@@ -7,7 +7,7 @@ import Components from 'unplugin-vue-components/vite';
 import { defineConfig } from 'vite';
 
 // The paths the web app serves itself, which the dev server passes through to it.
-const backEndPaths = ['/api', '/Account', '/updatehub', '/.well-known', '/css', '/img', '/js', '/lib', '/swagger'];
+const backEndPaths = ['/api', '/Account', '/updatehub', '/dev', '/.well-known', '/css', '/img', '/js', '/lib', '/swagger'];
 
 function proxyTo(target, secure) {
   return Object.fromEntries(backEndPaths.map((path) => [path, { target, changeOrigin: true, secure, ws: path === '/updatehub' }]));
