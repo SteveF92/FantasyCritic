@@ -11,17 +11,36 @@ namespace FantasyCritic.UiTests.Tests.ReadOnly;
 /// </summary>
 public sealed class NavigationTests : UiTestBase
 {
-    // Signed in, because /404 isn't public: logged out, it goes to the login page.
+    // Signed in, so that Go back home ends on the home page: the welcome page sends a signed-in user there.
     [Test]
     public async Task UnknownPathShowsNotFound()
     {
         var user = await NewUserAsync();
         var page = await NewSignedInPageAsync(user, "/no-such-page");
 
-        await Expect(page).ToHaveURLAsync(new Regex("/404$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/no-such-page$"));
         await Expect(Ui.Heading(page, "Woops!")).ToBeVisibleAsync();
         await Ui.LinkButton(page, "Go back home").ClickAsync();
         await Expect(Ui.Heading(page, $"Welcome {user.DisplayName}!")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task LoggedOutUnknownPathShowsNotFound()
+    {
+        var page = await NewPageAsync();
+        await page.GotoAsync("/no-such-page");
+
+        await Expect(Ui.Heading(page, "Woops!")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task OldCamelCaseUrlGoesToItsKebabCaseUrl()
+    {
+        var page = await NewPageAsync();
+        await page.GotoAsync("/publicLeagues?from=bookmark");
+
+        await Expect(page).ToHaveURLAsync(new Regex("/public-leagues\\?from=bookmark$"));
+        await Expect(Ui.Heading(page, "Public Leagues")).ToBeVisibleAsync();
     }
 
     [Test]

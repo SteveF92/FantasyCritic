@@ -19,7 +19,7 @@ public sealed class GameStatsTests : UiTestBase
     public async Task SectionLinksSwitchPanels()
     {
         var page = await NewPageAsync();
-        await page.GotoAsync("/advancedGameStats");
+        await page.GotoAsync("/advanced-game-stats");
         await Expect(page.GetByText("This is a list of unreleased games")).ToBeVisibleAsync();
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Longest Tenured (Released)" }).ClickAsync();
@@ -47,7 +47,7 @@ public sealed class GameStatsTests : UiTestBase
             return games;
         });
 
-        await page.GotoAsync("/advancedGameStats");
+        await page.GotoAsync("/advanced-game-stats");
         var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
         await Expect(rows).ToHaveCountAsync(2);
         await Expect(page.GetByRole(AriaRole.Table)).Not.ToContainTextAsync("Unannounced Game");
@@ -62,7 +62,7 @@ public sealed class GameStatsTests : UiTestBase
     public async Task GameChangesButtonsFilterByMode()
     {
         var page = await NewPageAsync();
-        await page.GotoAsync("/gameChanges");
+        await page.GotoAsync("/game-changes");
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table)).First).ToBeVisibleAsync();
 
         await page.RunAndWaitForRequestAsync(
@@ -97,7 +97,7 @@ public sealed class GameStatsTests : UiTestBase
         }).ToArray());
         await Ui.PlantJsonAsync(page, "**/api/Game/GetMostDesiredReviews", _ => Task.FromResult<JsonNode>(reviews));
 
-        await page.GotoAsync("/mostDesiredReviews");
+        await page.GotoAsync("/most-desired-reviews");
         var table = page.GetByRole(AriaRole.Table);
         var rows = Ui.BodyRows(table);
         await Expect(rows).ToHaveCountAsync(4);

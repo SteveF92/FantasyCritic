@@ -52,17 +52,17 @@ public sealed class RouteSmokeTests : UiTestBase
         {
             ("/about", "About"),
             ("/discord-bot", "Discord Bot"),
-            ("/howtoplay", "How to Play"),
+            ("/how-to-play", "How to Play"),
             ("/faq", "Frequently Asked Questions"),
             ("/site-updates", "Site updates"),
             ("/contact", "Contact"),
             ("/community", "Community"),
-            ("/fantasyCriticPlus", "What is Fantasy Critic Plus?"),
+            ("/fantasy-critic-plus", "What is Fantasy Critic Plus?"),
             ("/games", "Master Games List"),
-            ("/gameChanges", "Recent Master Game Changes"),
-            ("/mostDesiredReviews", "Most Desired Reviews"),
-            ("/advancedGameStats", "Advanced Game Stats"),
-            ("/publicLeagues", "Public Leagues"),
+            ("/game-changes", "Recent Master Game Changes"),
+            ("/most-desired-reviews", "Most Desired Reviews"),
+            ("/advanced-game-stats", "Advanced Game Stats"),
+            ("/public-leagues", "Public Leagues"),
         };
 
         foreach (var (path, heading) in pages)
@@ -110,12 +110,12 @@ public sealed class RouteSmokeTests : UiTestBase
         var (path, heading) = name switch
         {
             "home" => ("/home", $"Welcome {(await _league.Manager.Account.CurrentUserAsync()).DisplayName}!"),
-            "topBidsAndDrops" => ("/topBidsAndDrops", "Top Bids and Drops"),
+            "topBidsAndDrops" => ("/top-bids-and-drops", "Top Bids and Drops"),
             "league" => ($"/league/{_league.LeagueID}/{_league.Year}", _leagueName),
-            "leagueHistory" => ($"/leagueHistory/{_league.LeagueID}/{_league.Year}", $"{_leagueName} History ({_league.Year})"),
-            "leagueAllTimeStats" => ($"/leagueAllTimeStats/{_league.LeagueID}", $"{_leagueName} All Time Stats"),
+            "leagueHistory" => ($"/league-history/{_league.LeagueID}/{_league.Year}", $"{_leagueName} History ({_league.Year})"),
+            "leagueAllTimeStats" => ($"/league-all-time-stats/{_league.LeagueID}", $"{_leagueName} All Time Stats"),
             "publisher" => ($"/publisher/{_league.Publishers[0].PublisherID}", _publisherName),
-            "mastergame" => ($"/mastergame/{_masterGameID}", _masterGameName),
+            "mastergame" => ($"/master-game/{_masterGameID}", _masterGameName),
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
         };
 

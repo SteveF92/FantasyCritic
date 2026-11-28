@@ -37,7 +37,7 @@ public sealed class RoyaleTests : UiTestBase
     public async Task CreateAPublisher()
     {
         var user = await NewUserAsync();
-        var page = await NewSignedInPageAsync(user, "/criticsRoyale");
+        var page = await NewSignedInPageAsync(user, "/critics-royale");
         var publisherName = UniqueName("UI Royale");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Create Publisher" }).ClickAsync();
@@ -45,7 +45,7 @@ public sealed class RoyaleTests : UiTestBase
         await dialog.Locator("#publisherName").FillAsync(publisherName);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Create Publisher" }).ClickAsync();
 
-        await Expect(page).ToHaveURLAsync(new Regex("/royalePublisher/[0-9a-f-]{36}$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/royale-publisher/[0-9a-f-]{36}$"));
         await Expect(Ui.Heading(page, publisherName, 1)).ToBeVisibleAsync();
     }
 
@@ -54,7 +54,7 @@ public sealed class RoyaleTests : UiTestBase
     {
         var user = await NewUserAsync();
         var (publisherID, _, game) = await NewRoyalePublisherAsync(user);
-        var page = await NewSignedInPageAsync(user, $"/royalePublisher/{publisherID}");
+        var page = await NewSignedInPageAsync(user, $"/royale-publisher/{publisherID}");
         var gameName = game.MasterGame.GameName;
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Purchase a Game" }).ClickAsync();
@@ -127,10 +127,10 @@ public sealed class RoyaleTests : UiTestBase
         await page.GetByRole(AriaRole.Menuitem, new() { Name = previousYear.ToString(), Exact = true }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = $"Q{quarter.Quarter}", Exact = true }).ClickAsync();
         await page.GetByRole(AriaRole.Menuitem, new() { Name = $"{previousYear}-Q3" }).ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex($"/criticsRoyale/{previousYear}/3$"));
+        await Expect(page).ToHaveURLAsync(new Regex($"/critics-royale/{previousYear}/3$"));
         await Expect(Ui.Heading(page, $"Leaderboards {previousYear}-Q3")).ToBeVisibleAsync();
 
-        await page.GotoAsync($"/royalePublisher/{publisherID}");
+        await page.GotoAsync($"/royale-publisher/{publisherID}");
         await Ui.WaitUntilAsync(async () => await Ui.DrawnPixelsAsync(page.Locator("canvas").First) > 1000, "the publisher chart to draw");
     }
 
@@ -138,14 +138,14 @@ public sealed class RoyaleTests : UiTestBase
     public async Task GroupInviteJoinLeaveAndRemove()
     {
         var manager = await NewUserAsync();
-        var page = await NewSignedInPageAsync(manager, "/criticsRoyale");
+        var page = await NewSignedInPageAsync(manager, "/critics-royale");
         var groupName = UniqueName("UI Group");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Create Group" }).ClickAsync();
         var create = Ui.Dialog(page, "Create Royale Group");
         await create.Locator("#newGroupName").FillAsync(groupName);
         await create.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex("/royaleGroup/[0-9a-f-]{36}$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/royale-group/[0-9a-f-]{36}$"));
         await Expect(Ui.Heading(page, groupName, 1)).ToBeVisibleAsync();
         var groupPath = new Uri(page.Url).AbsolutePath;
 
@@ -165,7 +165,7 @@ public sealed class RoyaleTests : UiTestBase
         await leaverPage.GetByRole(AriaRole.Button, new() { Name = "Leave Group" }).ClickAsync();
         var leaveConfirm = leaverPage.GetByRole(AriaRole.Dialog).Filter(new() { HasText = "Are you sure you want to leave this group?" });
         await leaveConfirm.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
-        await Expect(leaverPage).ToHaveURLAsync(new Regex("/criticsRoyale(/[0-9]+/[0-9])?$"));
+        await Expect(leaverPage).ToHaveURLAsync(new Regex("/critics-royale(/[0-9]+/[0-9])?$"));
 
         // Another joins and the manager removes them.
         var removed = await NewUserAsync();

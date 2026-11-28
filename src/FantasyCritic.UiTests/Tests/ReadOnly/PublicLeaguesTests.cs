@@ -35,7 +35,7 @@ public sealed class PublicLeaguesTests : UiTestBase
             return Task.FromResult<JsonNode>(year == "2025" ? Leagues("Older League", 3) : Leagues("League", 12));
         });
 
-        await page.GotoAsync("/publicLeagues");
+        await page.GotoAsync("/public-leagues");
         var year = page.GetByRole(AriaRole.Combobox).Filter(new() { Has = page.GetByRole(AriaRole.Option, new() { Name = "2018", Exact = true }) });
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(10);
         return (page, year, await year.InputValueAsync());

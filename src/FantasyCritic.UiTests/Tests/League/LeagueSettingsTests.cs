@@ -21,7 +21,7 @@ public sealed class LeagueSettingsTests : UiTestBase
     public async Task EditLeagueLoadsAndSavesSettings()
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
-        var editPath = $"/editLeague/{league.LeagueID}/{league.Year}";
+        var editPath = $"/edit-league/{league.LeagueID}/{league.Year}";
         var page = await NewSignedInPageAsync(managerUserID, editPath);
 
         await Expect(Ui.Heading(page, "Edit League Year Settings")).ToBeVisibleAsync();
@@ -61,7 +61,7 @@ public sealed class LeagueSettingsTests : UiTestBase
     public async Task ManageDraftsAddsEditsAndDeletesADraft()
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
-        var page = await NewSignedInPageAsync(managerUserID, $"/manageDrafts/{league.LeagueID}/{league.Year}");
+        var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
         await Expect(page.GetByText("Draft 1:")).ToBeVisibleAsync();
 
         await page.GetByPlaceholder("e.g. Summer Draft").FillAsync("UI Second Draft");

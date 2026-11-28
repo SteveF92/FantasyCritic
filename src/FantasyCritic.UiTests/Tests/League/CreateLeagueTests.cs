@@ -19,7 +19,7 @@ public sealed class CreateLeagueTests : UiTestBase
     private async Task<(IPage Page, TestUser User, string LeagueName, int Year)> StartAsync(string gameMode, ViewportSize? viewport = null)
     {
         var user = await NewUserAsync();
-        var page = await NewSignedInPageAsync(user, "/createLeague", viewport);
+        var page = await NewSignedInPageAsync(user, "/create-league", viewport);
         var leagueName = NewLeagueName();
 
         await page.Locator("#leagueName").FillAsync(leagueName);

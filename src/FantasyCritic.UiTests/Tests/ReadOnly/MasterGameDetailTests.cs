@@ -54,6 +54,7 @@ public sealed class MasterGameDetailTests : UiTestBase
         await Ui.PlantJsonAsync(page, $"**/api/Game/MasterGameYearWithStatistics/{masterGameID}/*",
             route => Task.FromResult<JsonNode>(Statistics(int.Parse(route.Request.Url.Split('/').Last()))));
 
+        // The page's old URL, which Discord messages posted before the move to /master-game still link to.
         await page.GotoAsync($"/mastergame/{masterGameID}");
         var stats = page.GetByRole(AriaRole.Listitem);
         await Expect(stats.Filter(new() { HasText = "Hype Factor: 10" }).First).ToBeVisibleAsync();

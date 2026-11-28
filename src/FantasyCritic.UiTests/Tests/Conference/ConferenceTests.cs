@@ -71,7 +71,7 @@ public sealed class ConferenceTests : UiTestBase
     public async Task CreateAConference()
     {
         var manager = await NewPlusUserAsync();
-        var page = await NewSignedInPageAsync(manager, "/createConference");
+        var page = await NewSignedInPageAsync(manager, "/create-conference");
         var conferenceName = UniqueName("UI Conference");
         var primaryLeagueName = UniqueName("UI Primary");
 

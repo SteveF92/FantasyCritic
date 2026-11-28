@@ -17,7 +17,7 @@ public sealed class MasterGameRequestTests : UiTestBase
     public async Task RequestAGameThenCancelIt()
     {
         var user = await NewUserAsync();
-        var page = await NewSignedInPageAsync(user, "/masterGameRequest");
+        var page = await NewSignedInPageAsync(user, "/master-game-request");
         var gameName = $"UI Requested Game {Guid.NewGuid():N}"[..26];
         var submit = page.GetByRole(AriaRole.Button, new() { Name = "Submit" });
         await Expect(Ui.Heading(page, "Master Game Request")).ToBeVisibleAsync();
@@ -64,7 +64,7 @@ public sealed class MasterGameRequestTests : UiTestBase
         var page = await NewPageAsync();
         var game = (await Ui.GetJsonAsync(page, $"/api/Game/MasterGameYear/{year}")).AsArray()[0]!;
         var gameName = game["gameName"]!.GetValue<string>();
-        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString($"/masterGameChangeRequest?mastergameid={game["masterGameID"]}")}");
+        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString($"/master-game-change-request?mastergameid={game["masterGameID"]}")}");
 
         await Expect(Ui.Heading(page, gameName, 2)).ToBeVisibleAsync();
         var submit = page.GetByRole(AriaRole.Button, new() { Name = "Submit" });
