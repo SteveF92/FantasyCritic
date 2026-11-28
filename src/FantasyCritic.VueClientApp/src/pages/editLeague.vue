@@ -36,12 +36,30 @@
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
+import type { RouteLocationNormalized } from 'vue-router';
 
 import { leagueClient, leagueManagerClient, type DraftSettingsRequest, type EditLeagueYearRequest, type LeagueYearSettingsRequest, type LeagueYearViewModel } from '@/api/clients';
 import { getApiErrorMessage } from '@/utilities/apiError';
 import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
 import DraftCreationSettings from '@/components/DraftCreationSettings.vue';
 import LeagueYearSettings from '@/components/leagueYearSettings.vue';
+import { parseNumberParam } from '@/router';
+
+definePage({
+  name: 'editLeague',
+  meta: {
+    title: 'Edit League'
+  },
+  path: '/editLeague/:leagueid/:year',
+  props: (route: RouteLocationNormalized<'editLeague'>) => {
+    const parsedYear = parseNumberParam(route.params.year);
+
+    return {
+      leagueid: route.params.leagueid,
+      year: parsedYear
+    };
+  }
+});
 
 interface EditLeagueData {
   errorInfo: string;

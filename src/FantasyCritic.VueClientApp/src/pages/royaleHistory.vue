@@ -51,6 +51,16 @@ import { numericComparer } from '@/globalFunctions';
 import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatScore } from '@/utilities/formatters';
 
+definePage({
+  name: 'royaleHistory',
+  meta: {
+    title: 'Royale History',
+    isPublic: true
+  },
+  path: '/royaleHistory/:userid',
+  props: true
+});
+
 interface RoyaleHistoryData {
   errorInfo: string;
   historyData: UserRoyaleHistoryViewModel | null;

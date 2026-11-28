@@ -130,7 +130,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { RouteLocationRaw } from 'vue-router';
+import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router';
 import type { TableField } from 'bootstrap-vue-next';
 
 import { conferenceClient, royaleGroupClient } from '@/api/clients';
@@ -150,6 +150,25 @@ import { formatDateTime } from '@/utilities/formatters';
 import { makeToast } from '@/utilities/toast';
 import ConferenceManagerActions from '@/components/conferenceManagerActions.vue';
 import ConferenceYearStandings from '@/components/conferenceYearStandings.vue';
+import { parseNumberParam } from '@/router';
+
+definePage({
+  name: 'conference',
+  meta: {
+    title: 'Conference',
+    isPublic: true,
+    delayScroll: true
+  },
+  path: '/conference/:conferenceid/:year',
+  props: (route: RouteLocationNormalized<'conference'>) => {
+    const parsedYear = parseNumberParam(route.params.year);
+
+    return {
+      conferenceid: route.params.conferenceid,
+      year: parsedYear
+    };
+  }
+});
 
 interface ConferenceData {
   selectedYear: number | null;

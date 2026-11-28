@@ -88,6 +88,16 @@ import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatScore } from '@/utilities/formatters';
 import HallOfFameSection from '@/components/hallOfFameSection.vue';
 
+definePage({
+  name: 'leagueAllTimeStats',
+  meta: {
+    title: 'League All-Time Stats',
+    isPublic: true
+  },
+  path: '/leagueAllTimeStats/:leagueid',
+  props: true
+});
+
 interface LeagueAllTimeStatsData {
   errorInfo: string;
   forbidden: boolean;

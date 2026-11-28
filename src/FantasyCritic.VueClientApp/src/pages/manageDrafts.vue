@@ -166,6 +166,7 @@
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
+import type { RouteLocationNormalized } from 'vue-router';
 import type { ColorVariant } from 'bootstrap-vue-next';
 import { DateTime } from 'luxon';
 
@@ -181,6 +182,23 @@ import {
 } from '@/api/clients';
 import { getApiErrorMessage } from '@/utilities/apiError';
 import SpecialGameSlotSelector from '@/components/specialGameSlotSelector.vue';
+import { parseNumberParam } from '@/router';
+
+definePage({
+  name: 'manageDrafts',
+  meta: {
+    title: 'Manage Drafts'
+  },
+  path: '/manageDrafts/:leagueid/:year',
+  props: (route: RouteLocationNormalized<'manageDrafts'>) => {
+    const parsedYear = parseNumberParam(route.params.year);
+
+    return {
+      leagueid: route.params.leagueid,
+      year: parsedYear
+    };
+  }
+});
 
 const DRAFT_STATUS_LABELS: Record<string, string> = {
   NotStartedDraft: 'Not Started',

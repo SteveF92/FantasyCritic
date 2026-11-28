@@ -93,6 +93,16 @@ import { getApiErrorMessage } from '@/utilities/apiError';
 import { useConfirm } from '@/utilities/confirm';
 import RoyaleGroupInviteLinksModal from '@/components/modals/royaleGroupInviteLinksModal.vue';
 
+definePage({
+  name: 'royaleGroup',
+  meta: {
+    title: 'Royale Group',
+    isPublic: true
+  },
+  path: '/royaleGroup/:groupid',
+  props: true
+});
+
 interface RoyaleGroupData {
   group: RoyaleGroupViewModel | null;
   members: RoyaleGroupMemberListItemViewModel[] | null;

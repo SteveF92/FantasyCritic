@@ -73,6 +73,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
+import type { RouteLocationNormalized } from 'vue-router';
 import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type DeleteManagerMessageRequest, type LeagueActionViewModel, type ManagerMessageViewModel } from '@/api/clients';
@@ -81,6 +82,24 @@ import { formatDateLong, formatDateTime, formatYesNo } from '@/utilities/formatt
 import CollapseCard from '@/components/collapseCard.vue';
 import LeagueActionSet from '@/components/leagueActionSet.vue';
 import TradeSummary from '@/components/tradeSummary.vue';
+import { parseNumberParam } from '@/router';
+
+definePage({
+  name: 'leagueHistory',
+  meta: {
+    title: 'League History',
+    isPublic: true
+  },
+  path: '/leagueHistory/:leagueid/:year',
+  props: (route: RouteLocationNormalized<'leagueHistory'>) => {
+    const parsedYear = parseNumberParam(route.params.year);
+
+    return {
+      leagueid: route.params.leagueid,
+      year: parsedYear
+    };
+  }
+});
 
 interface LeagueHistoryData {
   errorInfo: string;

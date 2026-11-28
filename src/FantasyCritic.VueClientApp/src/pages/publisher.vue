@@ -139,6 +139,16 @@ import PlayerGameTable from '@/components/gameTables/playerGameTable.vue';
 import PublisherCoverView from '@/components/gameTables/publisherCoverView.vue';
 import ToggleSwitch from '@/components/toggleSwitch.vue';
 
+definePage({
+  name: 'publisher',
+  meta: {
+    title: 'Publisher',
+    isPublic: true
+  },
+  path: '/publisher/:publisherid',
+  props: true
+});
+
 interface PublisherData {
   renderingSnapshot: boolean;
 }

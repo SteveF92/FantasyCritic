@@ -25,11 +25,30 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
+import type { RouteLocationNormalized } from 'vue-router';
 
 import { conferenceClient, type DeleteConferenceManagerMessageRequest, type ManagerMessageViewModel } from '@/api/clients';
 import { useConferenceStore, type ConferencePageParams } from '@/store/conferenceStore';
 import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
+import { parseNumberParam } from '@/router';
+
+definePage({
+  name: 'conferenceHistory',
+  meta: {
+    title: 'Conference History',
+    isPublic: true
+  },
+  path: '/conferenceHistory/:conferenceid/:year',
+  props: (route: RouteLocationNormalized<'conferenceHistory'>) => {
+    const parsedYear = parseNumberParam(route.params.year);
+
+    return {
+      conferenceid: route.params.conferenceid,
+      year: parsedYear
+    };
+  }
+});
 
 interface ConferenceHistoryData {
   isBusy: boolean;

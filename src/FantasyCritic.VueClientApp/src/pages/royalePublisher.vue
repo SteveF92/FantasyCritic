@@ -203,6 +203,16 @@ import RoyalePurchaseGameForm from '@/components/modals/royalePurchaseGameForm.v
 import SellRoyaleGameModal from '@/components/modals/sellRoyaleGameModal.vue';
 import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
 
+definePage({
+  name: 'royalePublisher',
+  meta: {
+    title: 'Royale Publisher',
+    isPublic: true
+  },
+  path: '/royalePublisher/:publisherid',
+  props: true
+});
+
 interface RoyalePublisherData {
   errorInfo: string;
   publisher: RoyalePublisherViewModel | null;
