@@ -89,6 +89,15 @@ import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency, formatDateLong } from '@/utilities/formatters';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 
+definePage({
+  name: 'topBidsAndDrops',
+  meta: {
+    title: 'Top Bids And Drops'
+  },
+  path: '/topBidsAndDrops/:processDate?',
+  props: true
+});
+
 interface TopBidsAndDropsData {
   errorInfo: string;
   selectedYear: number | null;

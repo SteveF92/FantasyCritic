@@ -116,6 +116,7 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
+import type { RouteLocationNormalized } from 'vue-router';
 import type { BModal, BvTriggerableEvent, TableField } from 'bootstrap-vue-next';
 
 import {
@@ -146,7 +147,7 @@ definePage({
     isPublic: true
   },
   path: '/criticsRoyale/:year?/:quarter?',
-  props: (route) => {
+  props: (route: RouteLocationNormalized<'criticsRoyale'>) => {
     if (!route.params.year || !route.params.quarter) {
       return;
     }

@@ -41,6 +41,14 @@ import { CompleteMasterGameChangeViewModel, gameClient, RecentMasterGameChangeMo
 import { formatDateLong } from '@/utilities/formatters';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 
+definePage({
+  name: 'gameChanges',
+  meta: {
+    title: 'Game Changes',
+    isPublic: true
+  }
+});
+
 interface RecentMasterGameChangesData {
   mode: RecentMasterGameChangeMode;
   recentChanges: CompleteMasterGameChangeViewModel[] | null;

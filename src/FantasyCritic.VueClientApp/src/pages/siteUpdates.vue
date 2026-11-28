@@ -15,6 +15,14 @@ import { defineComponent } from 'vue';
 import { generalClient, SiteAnnouncementViewModel } from '@/api/clients';
 import SiteAnnouncementsWidget from '@/components/siteAnnouncementsWidget.vue';
 
+definePage({
+  name: 'siteUpdates',
+  meta: {
+    title: 'Site Updates',
+    isPublic: true
+  }
+});
+
 export default defineComponent({
   components: {
     SiteAnnouncementsWidget

@@ -164,7 +164,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import { RouteLocationRaw } from 'vue-router';
+import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router';
 import * as signalR from '@microsoft/signalr';
 
 import { leagueClient, leagueManagerClient, royaleGroupClient } from '@/api/clients';
@@ -197,6 +197,24 @@ import CreatePublisherForm from '@/components/modals/createPublisherForm.vue';
 import DraftCompleteModal from '@/components/modals/draftCompleteModal.vue';
 import StartDraftModal from '@/components/modals/startDraftModal.vue';
 import SpecialAuctionInfo from '@/components/specialAuctionInfo.vue';
+
+definePage({
+  name: 'league',
+  meta: {
+    title: 'League',
+    isPublic: true,
+    delayScroll: true
+  },
+  path: '/league/:leagueid/:year',
+  props: (route: RouteLocationNormalized<'league'>) => {
+    const parsedYear = parseNumberParam(route.params.year);
+
+    return {
+      leagueid: route.params.leagueid,
+      year: parsedYear
+    };
+  }
+});
 
 interface LeagueData {
   selectedYear: number | null;
@@ -489,6 +507,10 @@ export default defineComponent({
     }
   }
 });
+
+function parseNumberParam(year: any) {
+  throw new Error('Function not implemented.');
+}
 </script>
 
 <style scoped>
