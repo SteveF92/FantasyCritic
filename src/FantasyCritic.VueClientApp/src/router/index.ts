@@ -7,6 +7,15 @@ import { useLeagueStore } from '@/store/leagueStore';
 import { pinia } from '@/store/pinia';
 import { usePublisherStore } from '@/store/publisherStore';
 
+export function parseNumberParam(numberParam: string | string[]): number {
+  const parsedParam = Number.parseInt(String(numberParam), 10);
+  if (Number.isNaN(parsedParam)) {
+    return 0;
+  }
+
+  return parsedParam;
+}
+
 const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
   if (savedPosition) {
     return savedPosition;

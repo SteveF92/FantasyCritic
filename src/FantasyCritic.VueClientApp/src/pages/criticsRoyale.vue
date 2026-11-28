@@ -139,6 +139,7 @@ import CreateRoyalePublisherForm from '@/components/modals/createRoyalePublisher
 import RoyaleGroupsWidget from '@/components/royaleGroupsWidget.vue';
 import RoyalePodium from '@/components/royalePodium.vue';
 import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
+import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'criticsRoyale',
@@ -152,15 +153,8 @@ definePage({
       return;
     }
 
-    const parsedYear = Number.parseInt(String(route.params.year), 10);
-    if (Number.isNaN(parsedYear)) {
-      return;
-    }
-
-    const parsedQuarter = Number.parseInt(String(route.params.quarter), 10);
-    if (Number.isNaN(parsedQuarter)) {
-      return;
-    }
+    const parsedYear = parseNumberParam(route.params.year);
+    const parsedQuarter = parseNumberParam(route.params.quarter);
 
     return {
       year: parsedYear,

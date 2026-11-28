@@ -15,15 +15,6 @@ import RoyaleGroupQuarter from '@/pages/royaleGroupQuarter.vue';
 import RoyaleHistory from '@/pages/royaleHistory.vue';
 import RoyalePublisher from '@/pages/royalePublisher.vue';
 
-function parseNumberParam(numberParam: string | string[]): number {
-  const parsedParam = Number.parseInt(String(numberParam), 10);
-  if (Number.isNaN(parsedParam)) {
-    return 0;
-  }
-
-  return parsedParam;
-}
-
 export const routes: RouteRecordRaw[] = [
   { path: '/404', component: NotFound },
   { path: '/:pathMatch(.*)*', redirect: '/404' },

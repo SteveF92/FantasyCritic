@@ -197,6 +197,7 @@ import CreatePublisherForm from '@/components/modals/createPublisherForm.vue';
 import DraftCompleteModal from '@/components/modals/draftCompleteModal.vue';
 import StartDraftModal from '@/components/modals/startDraftModal.vue';
 import SpecialAuctionInfo from '@/components/specialAuctionInfo.vue';
+import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'league',
@@ -507,10 +508,6 @@ export default defineComponent({
     }
   }
 });
-
-function parseNumberParam(year: any) {
-  throw new Error('Function not implemented.');
-}
 </script>
 
 <style scoped>
