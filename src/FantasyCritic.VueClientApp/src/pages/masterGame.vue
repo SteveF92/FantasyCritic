@@ -103,6 +103,16 @@ import { openCriticLink } from '@/utilities/openCriticLinks';
 import MasterGameDetails from '@/components/masterGameDetails.vue';
 import MasterGameYearStats from '@/components/masterGameYearStats.vue';
 
+definePage({
+  name: 'mastergame',
+  meta: {
+    title: 'Master Game',
+    isPublic: true
+  },
+  path: '/masterGame/:mastergameid',
+  props: true
+});
+
 interface MasterGameData {
   masterGame: MasterGameViewModel | null;
   masterGameYears: MasterGameYearViewModel[];

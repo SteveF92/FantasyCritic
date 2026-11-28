@@ -159,6 +159,15 @@ import { getApiErrorMessage } from '@/utilities/apiError';
 import DateInput from '@/components/dateInput.vue';
 import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
 
+definePage({
+  name: 'masterGameEditor',
+  meta: {
+    title: 'Master Game Editor'
+  },
+  path: '/masterGameEditor/:mastergameid',
+  props: true
+});
+
 //The editable fields. Dates are null when cleared, as dateInput gives them.
 interface MasterGameEditForm {
   gameName: string;

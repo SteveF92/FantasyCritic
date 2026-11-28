@@ -229,7 +229,7 @@ declare module 'vue-router/auto-routes' {
     >,
     'mastergame': RouteRecordInfo<
       'mastergame',
-      '/mastergame/:mastergameid',
+      '/masterGame/:mastergameid',
       { mastergameid: ParamValue<true> },
       { mastergameid: ParamValue<false> },
       | never
@@ -250,7 +250,7 @@ declare module 'vue-router/auto-routes' {
     >,
     'masterGameEditor': RouteRecordInfo<
       'masterGameEditor',
-      '/mastergameeditor/:mastergameid',
+      '/masterGameEditor/:mastergameid',
       { mastergameid: ParamValue<true> },
       { mastergameid: ParamValue<false> },
       | never

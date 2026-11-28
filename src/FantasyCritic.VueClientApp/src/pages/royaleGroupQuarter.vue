@@ -87,6 +87,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue';
+import type { RouteLocationNormalized } from 'vue-router';
 import type { TableField } from 'bootstrap-vue-next';
 
 import { royaleClient, royaleGroupClient, type RoyaleGroupMemberRankedViewModel, type RoyaleGroupQuarterViewModel, type RoyaleYearQuarterViewModel } from '@/api/clients';
@@ -94,6 +95,22 @@ import { orderBy } from '@/globalFunctions';
 import type { RoyalePublisherGraphSeries } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
 import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
+
+definePage({
+  name: 'royaleGroupQuarter',
+  meta: {
+    title: 'Royale Group Quarter',
+    isPublic: true
+  },
+  path: '/royaleGroup/:groupid/:year/:quarter',
+  props: (route: RouteLocationNormalized<'royaleGroupQuarter'>) => {
+    const year = Number.parseInt(route.params.year);
+    const quarter = Number.parseInt(route.params.quarter);
+    if (Number.isInteger(year) && Number.isInteger(quarter)) {
+      return { groupid: route.params.groupid, year, quarter };
+    }
+  }
+});
 
 interface RoyaleGroupQuarterData {
   groupQuarter: RoyaleGroupQuarterViewModel | null;
