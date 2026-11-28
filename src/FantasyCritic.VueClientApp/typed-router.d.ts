@@ -38,6 +38,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    'notFound': RouteRecordInfo<
+      'notFound',
+      '/:pathMatch(.*)*',
+      { pathMatch?: ParamValueZeroOrMore<true> },
+      { pathMatch?: ParamValueZeroOrMore<false> },
+      | never
+    >,
     'about': RouteRecordInfo<
       'about',
       '/about',
@@ -269,13 +276,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/notFound': RouteRecordInfo<
-      '/notFound',
-      '/notFound',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     'pendingMasterGameUpdates': RouteRecordInfo<
       'pendingMasterGameUpdates',
       '/pendingMasterGameUpdates',
@@ -355,6 +355,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index.vue': {
       routes:
         | 'welcome'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/notFound.vue': {
+      routes:
+        | 'notFound'
       views:
         | never
       pathParamNames:
@@ -619,14 +627,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/mostDesiredReviews.vue': {
       routes:
         | 'mostDesiredReviews'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/notFound.vue': {
-      routes:
-        | '/notFound'
       views:
         | never
       pathParamNames:

@@ -161,10 +161,10 @@ import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
 
 definePage({
   name: 'masterGameEditor',
+  path: '/masterGameEditor/:mastergameid',
   meta: {
     title: 'Master Game Editor'
   },
-  path: '/masterGameEditor/:mastergameid',
   props: true
 });
 

@@ -5,3 +5,13 @@
     <b-button variant="primary" :to="{ name: 'welcome' }">Go back home</b-button>
   </div>
 </template>
+<script lang="ts">
+definePage({
+  name: 'notFound',
+  path: '/:pathMatch(.*)*',
+  meta: {
+    title: 'Page Not Found',
+    isPublic: true
+  }
+});
+</script>

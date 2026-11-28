@@ -47,10 +47,10 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'editLeague',
+  path: '/editLeague/:leagueid/:year',
   meta: {
     title: 'Edit League'
   },
-  path: '/editLeague/:leagueid/:year',
   props: (route: RouteLocationNormalized<'editLeague'>) => {
     const parsedYear = parseNumberParam(route.params.year);
 

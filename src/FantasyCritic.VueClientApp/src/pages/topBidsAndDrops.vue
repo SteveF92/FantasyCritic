@@ -91,10 +91,10 @@ import MasterGamePopover from '@/components/masterGamePopover.vue';
 
 definePage({
   name: 'topBidsAndDrops',
+  path: '/topBidsAndDrops/:processDate?',
   meta: {
     title: 'Top Bids And Drops'
   },
-  path: '/topBidsAndDrops/:processDate?',
   props: true
 });
 

@@ -201,12 +201,12 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'league',
+  path: '/league/:leagueid/:year',
   meta: {
     title: 'League',
     isPublic: true,
     delayScroll: true
   },
-  path: '/league/:leagueid/:year',
   props: (route: RouteLocationNormalized<'league'>) => {
     const parsedYear = parseNumberParam(route.params.year);
 

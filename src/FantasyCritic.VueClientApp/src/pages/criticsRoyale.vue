@@ -143,11 +143,11 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'criticsRoyale',
+  path: '/criticsRoyale/:year?/:quarter?',
   meta: {
     title: 'Critics Royale',
     isPublic: true
   },
-  path: '/criticsRoyale/:year?/:quarter?',
   props: (route: RouteLocationNormalized<'criticsRoyale'>) => {
     if (!route.params.year || !route.params.quarter) {
       return;

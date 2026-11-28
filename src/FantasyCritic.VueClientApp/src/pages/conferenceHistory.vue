@@ -35,11 +35,11 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'conferenceHistory',
+  path: '/conferenceHistory/:conferenceid/:year',
   meta: {
     title: 'Conference History',
     isPublic: true
   },
-  path: '/conferenceHistory/:conferenceid/:year',
   props: (route: RouteLocationNormalized<'conferenceHistory'>) => {
     const parsedYear = parseNumberParam(route.params.year);
 

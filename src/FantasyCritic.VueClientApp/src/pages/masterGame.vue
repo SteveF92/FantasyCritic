@@ -105,11 +105,11 @@ import MasterGameYearStats from '@/components/masterGameYearStats.vue';
 
 definePage({
   name: 'mastergame',
+  path: '/masterGame/:mastergameid',
   meta: {
     title: 'Master Game',
     isPublic: true
   },
-  path: '/masterGame/:mastergameid',
   props: true
 });
 

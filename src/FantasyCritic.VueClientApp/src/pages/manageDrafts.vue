@@ -186,10 +186,10 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'manageDrafts',
+  path: '/manageDrafts/:leagueid/:year',
   meta: {
     title: 'Manage Drafts'
   },
-  path: '/manageDrafts/:leagueid/:year',
   props: (route: RouteLocationNormalized<'manageDrafts'>) => {
     const parsedYear = parseNumberParam(route.params.year);
 

@@ -90,11 +90,11 @@ import HallOfFameSection from '@/components/hallOfFameSection.vue';
 
 definePage({
   name: 'leagueAllTimeStats',
+  path: '/leagueAllTimeStats/:leagueid',
   meta: {
     title: 'League All-Time Stats',
     isPublic: true
   },
-  path: '/leagueAllTimeStats/:leagueid',
   props: true
 });
 

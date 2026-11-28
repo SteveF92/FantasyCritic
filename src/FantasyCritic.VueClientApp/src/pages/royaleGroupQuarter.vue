@@ -98,11 +98,11 @@ import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
 
 definePage({
   name: 'royaleGroupQuarter',
+  path: '/royaleGroup/:groupid/:year/:quarter',
   meta: {
     title: 'Royale Group Quarter',
     isPublic: true
   },
-  path: '/royaleGroup/:groupid/:year/:quarter',
   props: (route: RouteLocationNormalized<'royaleGroupQuarter'>) => {
     const year = Number.parseInt(route.params.year);
     const quarter = Number.parseInt(route.params.quarter);

@@ -205,11 +205,11 @@ import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
 
 definePage({
   name: 'royalePublisher',
+  path: '/royalePublisher/:publisherid',
   meta: {
     title: 'Royale Publisher',
     isPublic: true
   },
-  path: '/royalePublisher/:publisherid',
   props: true
 });
 

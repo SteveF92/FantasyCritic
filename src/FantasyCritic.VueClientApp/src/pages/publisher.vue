@@ -141,11 +141,11 @@ import ToggleSwitch from '@/components/toggleSwitch.vue';
 
 definePage({
   name: 'publisher',
+  path: '/publisher/:publisherid',
   meta: {
     title: 'Publisher',
     isPublic: true
   },
-  path: '/publisher/:publisherid',
   props: true
 });
 

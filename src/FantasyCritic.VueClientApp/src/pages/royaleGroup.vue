@@ -95,11 +95,11 @@ import RoyaleGroupInviteLinksModal from '@/components/modals/royaleGroupInviteLi
 
 definePage({
   name: 'royaleGroup',
+  path: '/royaleGroup/:groupid',
   meta: {
     title: 'Royale Group',
     isPublic: true
   },
-  path: '/royaleGroup/:groupid',
   props: true
 });
 
