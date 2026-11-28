@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends object">
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import type { Size } from 'bootstrap-vue-next';
 
 type TPropertyName = keyof T & string;
@@ -48,11 +48,25 @@ const normalizedOptions = computed(() =>
 function remove(value: T) {
   model.value = model.value.filter((x) => keyOf(x) !== keyOf(value));
 }
+
+function closeAutocompleteIfOpen(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && autocompleteIsOpen.value) {
+    autocompleteIsOpen.value = false;
+    event.stopPropagation();
+  }
+}
+const autocompleteIsOpen = ref(false);
+onMounted(() => {
+  document.addEventListener('keydown', closeAutocompleteIfOpen, { capture: true });
+});
+onUnmounted(() => {
+  document.removeEventListener('keydown', closeAutocompleteIfOpen, { capture: true });
+});
 </script>
 
 <template>
   <div class="multiselect">
-    <BAutocomplete v-model="selectedKeys" :options="normalizedOptions" :placeholder="placeholderOnlyWhenEmpty" multiple tags open-on-focus open-on-click :size="size">
+    <BAutocomplete v-model="selectedKeys" v-model:open="autocompleteIsOpen" :options="normalizedOptions" :placeholder="placeholderOnlyWhenEmpty" multiple tags open-on-focus open-on-click :size="size">
       <template v-if="$slots.tag" #tags>
         <template v-for="singleModel in model" :key="keyOf(singleModel)">
           <slot name="tag" :option="singleModel" :remove="() => remove(singleModel)" />

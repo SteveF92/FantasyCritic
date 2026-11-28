@@ -123,9 +123,10 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await tags.GetByPlaceholder("Add Tags").FillAsync("Remaster");
         await Expect(page.GetByRole(AriaRole.Option, new() { Name = "Remaster", Exact = true })).ToBeVisibleAsync();
         await page.Keyboard.PressAsync("Enter");
-        // The list stays open for more picks, over the Set Tags button, until a click outside it.
-        await tags.GetByRole(AriaRole.Heading, new() { Name = "Manage Tag Overrides" }).ClickAsync();
+        // The list stays open for more picks, over the Set Tags button. Escape closes it and leaves the dialog open.
+        await page.Keyboard.PressAsync("Escape");
         await Expect(page.GetByRole(AriaRole.Listbox)).ToBeHiddenAsync();
+        await Expect(tags).ToBeVisibleAsync();
         await tags.GetByRole(AriaRole.Button, new() { Name = "Set Tags" }).ClickAsync();
         await Expect(page.GetByText($"{other} had its tags overridden.")).ToBeVisibleAsync();
         var overridden = tags.Locator("tbody tr").Filter(new() { HasText = other }).First;
