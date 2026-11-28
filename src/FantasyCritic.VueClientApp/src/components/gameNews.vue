@@ -43,15 +43,15 @@
           </div>
         </template>
         <template #cell(publisher)="data">
-          <span v-if="!data.item.leaguePublisherSets[0].counterPickPublisherID">
-            <router-link :to="{ name: 'publisher', params: { publisherid: data.item.leaguePublisherSets[0].publisherID } }">{{ data.item.leaguePublisherSets[0].publisherName }}</router-link>
-          </span>
-          <span v-else>
+          <span v-if="data.item.leaguePublisherSets[0].counterPickPublisherID">
             <router-link :to="{ name: 'publisher', params: { publisherid: getPrimaryPublisherSet(data.item).publisherID } }">{{ getPrimaryPublisherSet(data.item).publisherName }}</router-link>
             - Counter Picked by:
-            <router-link :to="{ name: 'publisher', params: { publisherid: getCounterPickPublisherID(data.item) } }">
+            <router-link :to="{ name: 'publisher', params: { publisherid: data.item.leaguePublisherSets[0].counterPickPublisherID } }">
               {{ getPrimaryPublisherSet(data.item).counterPickPublisherName }}
             </router-link>
+          </span>
+          <span v-else>
+            <router-link :to="{ name: 'publisher', params: { publisherid: data.item.leaguePublisherSets[0].publisherID } }">{{ data.item.leaguePublisherSets[0].publisherName }}</router-link>
           </span>
         </template>
       </b-table>
@@ -136,9 +136,6 @@ export default defineComponent({
     },
     getPrimaryPublisherSet(game: SingleGameNewsViewModel): SingleGameNewsPublisherViewModel {
       return game.leaguePublisherSets[0];
-    },
-    getCounterPickPublisherID(game: SingleGameNewsViewModel): string | undefined {
-      return this.getPrimaryPublisherSet(game).counterPickPublisherID;
     },
     getReleaseDate(game: SingleGameNewsViewModel): string {
       if (game.releaseDate) {

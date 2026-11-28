@@ -56,10 +56,10 @@ public class SingleGameNewsPublisherViewModel
         }
     }
 
-    public Guid? LeagueID { get; }
-    public int? Year { get; }
+    public Guid LeagueID { get; }
+    public int Year { get; }
     public string LeagueName { get; }
-    public Guid? PublisherID { get; }
+    public Guid PublisherID { get; }
     public string PublisherName { get; }
     public bool CounterPick { get; }
     public Guid? CounterPickPublisherID { get; }
