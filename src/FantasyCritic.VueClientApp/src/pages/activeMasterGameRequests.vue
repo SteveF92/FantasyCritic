@@ -66,6 +66,14 @@ import { defineComponent } from 'vue';
 import { factCheckerClient, type CompleteMasterGameRequestRequest, type MasterGameRequestViewModel } from '@/api/clients';
 import { getApiErrorMessage } from '@/utilities/apiError';
 
+definePage({
+  name: 'activeMasterGameRequests',
+  meta: {
+    title: 'Active Master Game Requests',
+    adminOnly: true
+  }
+});
+
 interface ActiveMasterGameRequestsData {
   activeRequests: MasterGameRequestViewModel[] | null;
   isBusy: boolean;

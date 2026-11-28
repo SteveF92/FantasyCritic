@@ -45,50 +45,50 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/actionProcessingDryRunResults': RouteRecordInfo<
+    'actionProcessingDryRunResults': RouteRecordInfo<
+      'actionProcessingDryRunResults',
       '/actionProcessingDryRunResults',
-      '/actionProcessingDryRunResults',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/activeMasterGameChangeRequests': RouteRecordInfo<
+    'activeMasterGameChangeRequests': RouteRecordInfo<
+      'activeMasterGameChangeRequests',
       '/activeMasterGameChangeRequests',
-      '/activeMasterGameChangeRequests',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/activeMasterGameRequests': RouteRecordInfo<
+    'activeMasterGameRequests': RouteRecordInfo<
+      'activeMasterGameRequests',
       '/activeMasterGameRequests',
-      '/activeMasterGameRequests',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/adminConsole': RouteRecordInfo<
+    'adminConsole': RouteRecordInfo<
+      'adminConsole',
       '/adminConsole',
-      '/adminConsole',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/adminSiteAnnouncements': RouteRecordInfo<
+    'adminSiteAnnouncements': RouteRecordInfo<
+      'adminSiteAnnouncements',
       '/adminSiteAnnouncements',
-      '/adminSiteAnnouncements',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/adminSupportTickets': RouteRecordInfo<
-      '/adminSupportTickets',
+    'adminSupportTickets': RouteRecordInfo<
+      'adminSupportTickets',
       '/adminSupportTickets',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/advancedGameStats': RouteRecordInfo<
-      '/advancedGameStats',
+    'advancedGameStats': RouteRecordInfo<
+      'advancedGameStats',
       '/advancedGameStats',
       Record<never, never>,
       Record<never, never>,
@@ -122,15 +122,15 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/createConference': RouteRecordInfo<
-      '/createConference',
+    'createConference': RouteRecordInfo<
+      'createConference',
       '/createConference',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/createLeague': RouteRecordInfo<
-      '/createLeague',
+    'createLeague': RouteRecordInfo<
+      'createLeague',
       '/createLeague',
       Record<never, never>,
       Record<never, never>,
@@ -227,15 +227,15 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/masterGameChangeRequest': RouteRecordInfo<
-      '/masterGameChangeRequest',
+    'masterGameChangeRequest': RouteRecordInfo<
+      'masterGameChangeRequest',
       '/masterGameChangeRequest',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/masterGameCreator': RouteRecordInfo<
-      '/masterGameCreator',
+    'masterGameCreator': RouteRecordInfo<
+      'masterGameCreator',
       '/masterGameCreator',
       Record<never, never>,
       Record<never, never>,
@@ -248,15 +248,15 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/masterGameRequest': RouteRecordInfo<
-      '/masterGameRequest',
+    'masterGameRequest': RouteRecordInfo<
+      'masterGameRequest',
       '/masterGameRequest',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/mostDesiredReviews': RouteRecordInfo<
-      '/mostDesiredReviews',
+    'mostDesiredReviews': RouteRecordInfo<
+      'mostDesiredReviews',
       '/mostDesiredReviews',
       Record<never, never>,
       Record<never, never>,
@@ -269,15 +269,15 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/pendingMasterGameUpdates': RouteRecordInfo<
-      '/pendingMasterGameUpdates',
+    'pendingMasterGameUpdates': RouteRecordInfo<
+      'pendingMasterGameUpdates',
       '/pendingMasterGameUpdates',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/publicLeagues': RouteRecordInfo<
-      '/publicLeagues',
+    'publicLeagues': RouteRecordInfo<
+      'publicLeagues',
       '/publicLeagues',
       Record<never, never>,
       Record<never, never>,
@@ -370,7 +370,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/actionProcessingDryRunResults.vue': {
       routes:
-        | '/actionProcessingDryRunResults'
+        | 'actionProcessingDryRunResults'
       views:
         | never
       pathParamNames:
@@ -378,7 +378,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/activeMasterGameChangeRequests.vue': {
       routes:
-        | '/activeMasterGameChangeRequests'
+        | 'activeMasterGameChangeRequests'
       views:
         | never
       pathParamNames:
@@ -386,7 +386,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/activeMasterGameRequests.vue': {
       routes:
-        | '/activeMasterGameRequests'
+        | 'activeMasterGameRequests'
       views:
         | never
       pathParamNames:
@@ -394,7 +394,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/adminConsole.vue': {
       routes:
-        | '/adminConsole'
+        | 'adminConsole'
       views:
         | never
       pathParamNames:
@@ -402,7 +402,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/adminSiteAnnouncements.vue': {
       routes:
-        | '/adminSiteAnnouncements'
+        | 'adminSiteAnnouncements'
       views:
         | never
       pathParamNames:
@@ -410,7 +410,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/adminSupportTickets.vue': {
       routes:
-        | '/adminSupportTickets'
+        | 'adminSupportTickets'
       views:
         | never
       pathParamNames:
@@ -418,7 +418,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/advancedGameStats.vue': {
       routes:
-        | '/advancedGameStats'
+        | 'advancedGameStats'
       views:
         | never
       pathParamNames:
@@ -458,7 +458,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/createConference.vue': {
       routes:
-        | '/createConference'
+        | 'createConference'
       views:
         | never
       pathParamNames:
@@ -466,7 +466,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/createLeague.vue': {
       routes:
-        | '/createLeague'
+        | 'createLeague'
       views:
         | never
       pathParamNames:
@@ -578,7 +578,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/masterGameChangeRequest.vue': {
       routes:
-        | '/masterGameChangeRequest'
+        | 'masterGameChangeRequest'
       views:
         | never
       pathParamNames:
@@ -586,7 +586,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/masterGameCreator.vue': {
       routes:
-        | '/masterGameCreator'
+        | 'masterGameCreator'
       views:
         | never
       pathParamNames:
@@ -602,7 +602,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/masterGameRequest.vue': {
       routes:
-        | '/masterGameRequest'
+        | 'masterGameRequest'
       views:
         | never
       pathParamNames:
@@ -610,7 +610,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/mostDesiredReviews.vue': {
       routes:
-        | '/mostDesiredReviews'
+        | 'mostDesiredReviews'
       views:
         | never
       pathParamNames:
@@ -626,7 +626,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/pendingMasterGameUpdates.vue': {
       routes:
-        | '/pendingMasterGameUpdates'
+        | 'pendingMasterGameUpdates'
       views:
         | never
       pathParamNames:
@@ -634,7 +634,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/publicLeagues.vue': {
       routes:
-        | '/publicLeagues'
+        | 'publicLeagues'
       views:
         | never
       pathParamNames:

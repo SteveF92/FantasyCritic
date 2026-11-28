@@ -69,6 +69,14 @@ import { getApiErrorMessage } from '@/utilities/apiError';
 import { useConfirm } from '@/utilities/confirm';
 import { formatDateTime } from '@/utilities/formatters';
 
+definePage({
+  name: 'adminSiteAnnouncements',
+  meta: {
+    title: 'Site Announcements',
+    adminOnly: true
+  }
+});
+
 interface AnnouncementForm {
   title: string;
   body: string;

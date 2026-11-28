@@ -148,6 +148,14 @@ import {
 import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
 
+definePage({
+  name: 'adminSupportTickets',
+  meta: {
+    title: 'Support Tickets',
+    adminOnly: true
+  }
+});
+
 interface AdminSupportTicketsData {
   isBusy: boolean;
   errorInfo: string;

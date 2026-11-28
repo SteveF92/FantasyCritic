@@ -97,6 +97,14 @@ import { useConfirm } from '@/utilities/confirm';
 import { formatScore } from '@/utilities/formatters';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 
+definePage({
+  name: 'pendingMasterGameUpdates',
+  meta: {
+    title: 'Pending Discord Game Updates',
+    adminOnly: true
+  }
+});
+
 type PendingUpdate = PendingNewMasterGameViewModel | PendingScoreUpdateViewModel | PendingMasterGameEditViewModel;
 
 interface PendingMasterGameUpdatesData {

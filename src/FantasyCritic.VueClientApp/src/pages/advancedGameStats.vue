@@ -25,6 +25,14 @@ import { defineComponent } from 'vue';
 import LongestTenuredGamesPanel from '@/components/gameStats/longestTenuredGamesPanel.vue';
 import MostDreamsDashedPanel from '@/components/gameStats/mostDreamsDashedPanel.vue';
 
+definePage({
+  name: 'advancedGameStats',
+  meta: {
+    title: 'Advanced Game Stats',
+    isPublic: true
+  }
+});
+
 interface AdvancedStatsSection {
   hash: string;
   label: string;

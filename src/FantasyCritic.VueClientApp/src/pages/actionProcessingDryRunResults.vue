@@ -88,6 +88,14 @@ import LeagueActionSet from '@/components/leagueActionSet.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
 
+definePage({
+  name: 'actionProcessingDryRunResults',
+  meta: {
+    title: 'Action Processing Dry Run Results',
+    adminOnly: true
+  }
+});
+
 interface ActionProcessingDryRunResultsData {
   dryRunResults: ActionedGameSetViewModel | null;
   errorInfo: string;

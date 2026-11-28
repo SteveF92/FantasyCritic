@@ -47,6 +47,14 @@ import { leagueClient, type PublicLeagueYearViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { getApiErrorMessage } from '@/utilities/apiError';
 
+definePage({
+  name: 'publicLeagues',
+  meta: {
+    title: 'Public Leagues',
+    isPublic: true
+  }
+});
+
 interface PublicLeaguesData {
   errorInfo: string;
   perPage: number;

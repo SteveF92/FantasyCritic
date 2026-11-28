@@ -155,6 +155,14 @@ import DateInput from '@/components/dateInput.vue';
 import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
 import LeagueOptionsModal from '@/components/modals/leagueOptionsModal.vue';
 
+definePage({
+  name: 'masterGameCreator',
+  meta: {
+    title: 'Master Game Creator',
+    adminOnly: true
+  }
+});
+
 interface RequestingPlayerLeague {
   key: string;
   options: LeagueYearSettingsResponse;

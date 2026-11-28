@@ -152,6 +152,13 @@ import DateInput from '@/components/dateInput.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import { ValidationForm } from '@/validation';
 
+definePage({
+  name: 'masterGameRequest',
+  meta: {
+    title: 'Master Game Request'
+  }
+});
+
 interface MasterGameRequestData {
   myRequests: MasterGameRequestViewModel[];
   showSent: boolean;

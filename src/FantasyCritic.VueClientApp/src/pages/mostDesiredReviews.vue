@@ -43,6 +43,14 @@ import { formatDateLong } from '@/utilities/formatters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 
+definePage({
+  name: 'mostDesiredReviews',
+  meta: {
+    title: 'Most Desired Reviews',
+    isPublic: true
+  }
+});
+
 type ReleaseDateFilter = 'week' | 'month' | '3months' | 'year';
 
 interface ReleaseDateFilterOption {

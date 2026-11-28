@@ -139,6 +139,13 @@ import DraftCreationSettings from '@/components/DraftCreationSettings.vue';
 import LeagueCreationPresets from '@/components/leagueCreationPresets.vue';
 import LeagueYearSettings from '@/components/leagueYearSettings.vue';
 
+definePage({
+  name: 'createLeague',
+  meta: {
+    title: 'Create League'
+  }
+});
+
 interface CreateLeagueData {
   errorInfo: string;
   leagueName: string;

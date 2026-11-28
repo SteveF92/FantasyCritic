@@ -159,6 +159,13 @@ import MasterGameDetails from '@/components/masterGameDetails.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import { ValidationForm } from '@/validation';
 
+definePage({
+  name: 'masterGameChangeRequest',
+  meta: {
+    title: 'Master Game Correction'
+  }
+});
+
 interface MasterGameChangeRequestData {
   myRequests: MasterGameChangeRequestViewModel[];
   showSent: boolean;

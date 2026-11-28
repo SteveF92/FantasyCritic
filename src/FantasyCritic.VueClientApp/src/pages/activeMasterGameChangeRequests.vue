@@ -109,6 +109,14 @@ import { getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 
+definePage({
+  name: 'activeMasterGameChangeRequests',
+  meta: {
+    title: 'Active Master Game Change Requests',
+    adminOnly: true
+  }
+});
+
 interface ActiveMasterGameChangeRequestsData {
   activeRequests: MasterGameChangeRequestViewModel[] | null;
   isBusy: boolean;

@@ -284,6 +284,14 @@ import RecentJobsTable from '@/components/recentJobsTable.vue';
 import ServiceMonitor from '@/components/serviceMonitor.vue';
 import ToggleSwitch from '@/components/toggleSwitch.vue';
 
+definePage({
+  name: 'adminConsole',
+  meta: {
+    title: 'Admin Console',
+    adminOnly: true
+  }
+});
+
 interface AdminConsoleData {
   isBusy: boolean;
   errorInfo: string;

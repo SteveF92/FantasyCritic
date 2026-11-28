@@ -1,38 +1,15 @@
 import { RouteRecordRaw } from 'vue-router';
 
-import About from '@/pages/about.vue';
-import ActionProcessingDryRunResults from '@/pages/actionProcessingDryRunResults.vue';
-import ActiveMasterGameChangeRequests from '@/pages/activeMasterGameChangeRequests.vue';
-import ActiveMasterGameRequests from '@/pages/activeMasterGameRequests.vue';
-import AdminConsole from '@/pages/adminConsole.vue';
-import AdminSiteAnnouncements from '@/pages/adminSiteAnnouncements.vue';
-import AdminSupportTickets from '@/pages/adminSupportTickets.vue';
-import AdvancedGameStats from '@/pages/advancedGameStats.vue';
-import Community from '@/pages/community.vue';
 import Conference from '@/pages/conference.vue';
 import ConferenceHistory from '@/pages/conferenceHistory.vue';
-import Contact from '@/pages/contact.vue';
-import CreateConference from '@/pages/createConference.vue';
-import CreateLeague from '@/pages/createLeague.vue';
-import CriticsRoyale from '@/pages/criticsRoyale.vue';
-import DiscordBot from '@/pages/discordBot.vue';
 import EditLeague from '@/pages/editLeague.vue';
-import FantasyCriticPlus from '@/pages/fantasyCriticPlus.vue';
-import Faq from '@/pages/faq.vue';
 import League from '@/pages/league.vue';
 import LeagueAllTimeStats from '@/pages/leagueAllTimeStats.vue';
 import LeagueHistory from '@/pages/leagueHistory.vue';
 import ManageDrafts from '@/pages/manageDrafts.vue';
 import MasterGame from '@/pages/masterGame.vue';
-import MasterGameChangeRequest from '@/pages/masterGameChangeRequest.vue';
-import MasterGameCreator from '@/pages/masterGameCreator.vue';
 import MasterGameEditor from '@/pages/masterGameEditor.vue';
-import MasterGameRequest from '@/pages/masterGameRequest.vue';
-import MasterGames from '@/pages/masterGames.vue';
-import MostDesiredReviews from '@/pages/mostDesiredReviews.vue';
 import NotFound from '@/pages/notFound.vue';
-import PendingMasterGameUpdates from '@/pages/pendingMasterGameUpdates.vue';
-import PublicLeagues from '@/pages/publicLeagues.vue';
 import Publisher from '@/pages/publisher.vue';
 import RecentMasterGameChanges from '@/pages/recentMasterGameChanges.vue';
 import RoyaleGroup from '@/pages/royaleGroup.vue';
@@ -54,15 +31,6 @@ function parseNumberParam(numberParam: string | string[]): number {
 export const routes: RouteRecordRaw[] = [
   { path: '/404', component: NotFound },
   { path: '/:pathMatch(.*)*', redirect: '/404' },
-  {
-    path: '/fantasyCriticPlus',
-    component: FantasyCriticPlus,
-    name: 'fantasyCriticPlus',
-    meta: {
-      title: 'Fantasy Critic Plus',
-      isPublic: true
-    }
-  },
   {
     path: '/site-updates',
     component: SiteUpdates,
@@ -89,65 +57,6 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: 'Game Changes',
       isPublic: true
-    }
-  },
-  {
-    path: '/mostDesiredReviews',
-    component: MostDesiredReviews,
-    name: 'mostDesiredReviews',
-    meta: {
-      title: 'Most Desired Reviews',
-      isPublic: true
-    }
-  },
-  {
-    path: '/advancedGameStats',
-    component: AdvancedGameStats,
-    name: 'advancedGameStats',
-    meta: {
-      title: 'Advanced Game Stats',
-      isPublic: true
-    }
-  },
-  {
-    path: '/masterGameRequest',
-    component: MasterGameRequest,
-    name: 'masterGameRequest',
-    meta: {
-      title: 'Master Game Request'
-    }
-  },
-  {
-    path: '/masterGameChangeRequest',
-    component: MasterGameChangeRequest,
-    name: 'masterGameChangeRequest',
-    meta: {
-      title: 'Master Game Correction'
-    }
-  },
-  {
-    path: '/publicLeagues',
-    component: PublicLeagues,
-    name: 'publicLeagues',
-    meta: {
-      title: 'Public Leagues',
-      isPublic: true
-    }
-  },
-  {
-    path: '/createLeague',
-    component: CreateLeague,
-    name: 'createLeague',
-    meta: {
-      title: 'Create League'
-    }
-  },
-  {
-    path: '/createConference',
-    component: CreateConference,
-    name: 'createConference',
-    meta: {
-      title: 'Create Conference'
     }
   },
   {
@@ -289,78 +198,6 @@ export const routes: RouteRecordRaw[] = [
       title: 'Master Game Editor'
     },
     props: true
-  },
-  {
-    path: '/adminConsole',
-    component: AdminConsole,
-    name: 'adminConsole',
-    meta: {
-      title: 'Admin Console',
-      adminOnly: true
-    }
-  },
-  {
-    path: '/adminSupportTickets',
-    component: AdminSupportTickets,
-    name: 'adminSupportTickets',
-    meta: {
-      title: 'Support Tickets',
-      adminOnly: true
-    }
-  },
-  {
-    path: '/adminSiteAnnouncements',
-    component: AdminSiteAnnouncements,
-    name: 'adminSiteAnnouncements',
-    meta: {
-      title: 'Site Announcements',
-      adminOnly: true
-    }
-  },
-  {
-    path: '/activeMasterGameRequests',
-    component: ActiveMasterGameRequests,
-    name: 'activeMasterGameRequests',
-    meta: {
-      title: 'Active Master Game Requests',
-      adminOnly: true
-    }
-  },
-  {
-    path: '/activeMasterGameChangeRequests',
-    component: ActiveMasterGameChangeRequests,
-    name: 'activeMasterGameChangeRequests',
-    meta: {
-      title: 'Active Master Game Change Requests',
-      adminOnly: true
-    }
-  },
-  {
-    path: '/pendingMasterGameUpdates',
-    component: PendingMasterGameUpdates,
-    name: 'pendingMasterGameUpdates',
-    meta: {
-      title: 'Pending Discord Game Updates',
-      adminOnly: true
-    }
-  },
-  {
-    path: '/masterGameCreator',
-    component: MasterGameCreator,
-    name: 'masterGameCreator',
-    meta: {
-      title: 'Master Game Creator',
-      adminOnly: true
-    }
-  },
-  {
-    path: '/actionProcessingDryRunResults',
-    component: ActionProcessingDryRunResults,
-    name: 'actionProcessingDryRunResults',
-    meta: {
-      title: 'Action Processing Dry Run Results',
-      adminOnly: true
-    }
   },
   {
     path: '/royalePublisher/:publisherid',

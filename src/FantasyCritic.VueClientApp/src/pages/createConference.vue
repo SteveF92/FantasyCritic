@@ -132,6 +132,13 @@ import DraftCreationSettings from '@/components/DraftCreationSettings.vue';
 import LeagueCreationPresets from '@/components/leagueCreationPresets.vue';
 import LeagueYearSettings from '@/components/leagueYearSettings.vue';
 
+definePage({
+  name: 'createConference',
+  meta: {
+    title: 'Create Conference'
+  }
+});
+
 interface CreateConferenceData {
   errorInfo: string;
   conferenceName: string;
