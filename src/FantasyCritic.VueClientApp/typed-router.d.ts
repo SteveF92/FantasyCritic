@@ -185,8 +185,8 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    'masterGames': RouteRecordInfo<
-      'masterGames',
+    'games': RouteRecordInfo<
+      'games',
       '/games',
       Record<never, never>,
       Record<never, never>,
@@ -530,7 +530,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/games.vue': {
       routes:
-        | 'masterGames'
+        | 'games'
       views:
         | never
       pathParamNames:

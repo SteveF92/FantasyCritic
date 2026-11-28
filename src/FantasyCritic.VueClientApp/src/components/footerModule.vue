@@ -13,7 +13,7 @@
             </router-link>
           </div>
           <div>
-            <router-link :to="{ name: 'masterGames' }" title="Games">
+            <router-link :to="{ name: 'games' }" title="Games">
               <font-awesome-icon icon="gamepad" size="lg" fixed-width />
               <span class="full-nav">Games</span>
             </router-link>

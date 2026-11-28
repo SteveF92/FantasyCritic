@@ -25,7 +25,7 @@
           <span class="full-nav">Royale</span>
         </b-nav-item>
 
-        <b-nav-item :to="{ name: 'masterGames' }">
+        <b-nav-item :to="{ name: 'games' }">
           <font-awesome-icon class="topnav-icon" icon="gamepad" size="lg" fixed-width />
           <span class="full-nav">Games</span>
         </b-nav-item>

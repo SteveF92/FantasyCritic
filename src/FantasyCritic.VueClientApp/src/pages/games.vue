@@ -15,9 +15,9 @@
     </div>
     <hr />
     <div class="master-games-nav">
-      <template v-for="(item, index) in navItems" :key="item.name">
-        <router-link :to="{ name: item.name }" class="master-games-nav-link text-primary">{{ item.label }}</router-link>
-        <span v-if="index < navItems.length - 1" :key="item.name + '-sep'" class="master-games-nav-sep">|</span>
+      <template v-for="(item, index) in navItems" :key="item.label">
+        <router-link :to="item.to" class="master-games-nav-link text-primary">{{ item.label }}</router-link>
+        <span v-if="index < navItems.length - 1" :key="item.label + '-sep'" class="master-games-nav-sep">|</span>
       </template>
     </div>
 
@@ -62,6 +62,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
+import { RouteLocationRaw } from 'vue-router';
 
 import { gameClient, leagueClient, LeagueWithStatusViewModel, MasterGameYearViewModel, PossibleMasterGameYearViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
@@ -69,20 +70,19 @@ import { useInterLeagueStore } from '@/store/interLeagueStore';
 import MasterGamesTable from '@/components/gameTables/masterGamesTable.vue';
 
 definePage({
-  name: 'masterGames',
+  name: 'games',
   meta: {
     title: 'Games',
-    isPublic: true,
-    publicOnly: true
+    isPublic: true
   }
 });
 
 interface NavButton {
-  name: string;
+  to: RouteLocationRaw;
   label: string;
 }
 
-interface MasterGamesData {
+interface GamesData {
   isBusy: boolean;
   selectedYear: number;
   eligibilityFilter: string | null;
@@ -95,22 +95,22 @@ interface MasterGamesData {
 }
 
 const loggedInNavItems: NavButton[] = [
-  { name: 'masterGameRequest', label: 'Request Game' },
-  { name: 'masterGameChangeRequest', label: 'Suggest Correction' }
+  { to: { name: 'masterGameRequest' }, label: 'Request Game' },
+  { to: { name: 'masterGameChangeRequest' }, label: 'Suggest Correction' }
 ];
 
 const unconditionalNavItems: NavButton[] = [
-  { name: 'gameChanges', label: 'Recent Changes' },
-  { name: 'mostDesiredReviews', label: 'Most Desired Reviews' },
-  { name: 'advancedGameStats', label: 'Advanced Stats' },
-  { name: 'topBidsAndDrops', label: 'Top Bids/Drops' }
+  { to: { name: 'gameChanges' }, label: 'Recent Changes' },
+  { to: { name: 'mostDesiredReviews' }, label: 'Most Desired Reviews' },
+  { to: { name: 'advancedGameStats' }, label: 'Advanced Stats' },
+  { to: { name: 'topBidsAndDrops' }, label: 'Top Bids/Drops' }
 ];
 
 export default defineComponent({
   components: {
     MasterGamesTable
   },
-  data(): MasterGamesData {
+  data(): GamesData {
     return {
       isBusy: true,
       selectedYear: useInterLeagueStore().supportedYears.filter((x) => x.openForPlay)[0].year,

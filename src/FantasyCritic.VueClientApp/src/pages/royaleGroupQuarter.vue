@@ -40,7 +40,7 @@
           <router-link :to="{ name: 'royaleHistory', params: { userid: data.item.userID } }">{{ data.item.displayName }}</router-link>
         </template>
         <template #cell(publisherName)="data">
-          <template v-if="data.item.hasPublisher">
+          <template v-if="data.item.publisherID">
             <router-link :to="{ name: 'royalePublisher', params: { publisherid: data.item.publisherID } }">
               {{ data.item.publisherName }}
             </router-link>
