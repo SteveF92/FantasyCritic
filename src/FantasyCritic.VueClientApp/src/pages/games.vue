@@ -68,6 +68,15 @@ import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import MasterGamesTable from '@/components/gameTables/masterGamesTable.vue';
 
+definePage({
+  name: 'masterGames',
+  meta: {
+    title: 'Games',
+    isPublic: true,
+    publicOnly: true
+  }
+});
+
 interface NavButton {
   name: string;
   label: string;

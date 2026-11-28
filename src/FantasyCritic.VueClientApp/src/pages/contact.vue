@@ -58,3 +58,12 @@
     </div>
   </div>
 </template>
+<script lang="ts">
+definePage({
+  name: 'contact',
+  meta: {
+    title: 'Contact',
+    isPublic: true
+  }
+});
+</script>

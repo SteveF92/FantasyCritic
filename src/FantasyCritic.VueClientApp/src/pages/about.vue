@@ -212,6 +212,14 @@
 import { generalClient } from '@/api/clients';
 import SiteCounts from '@/components/siteCounts.vue';
 
+definePage({
+  name: 'about',
+  meta: {
+    title: 'About',
+    isPublic: true
+  }
+});
+
 export default {
   components: {
     SiteCounts

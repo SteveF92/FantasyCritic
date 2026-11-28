@@ -143,6 +143,15 @@
     </div>
   </div>
 </template>
+<script lang="ts">
+definePage({
+  name: 'howtoplay',
+  meta: {
+    title: 'How to Play',
+    isPublic: true
+  }
+});
+</script>
 
 <style scoped>
 .how-step-header {

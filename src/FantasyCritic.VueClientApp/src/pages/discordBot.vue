@@ -726,6 +726,14 @@ import { defineComponent } from 'vue';
 
 import CollapseCard from '@/components/collapseCard.vue';
 
+definePage({
+  name: 'discordBot',
+  meta: {
+    title: 'Discord Bot',
+    isPublic: true
+  }
+});
+
 export default defineComponent({
   components: {
     CollapseCard

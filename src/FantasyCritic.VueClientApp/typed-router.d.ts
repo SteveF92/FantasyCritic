@@ -38,8 +38,8 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/about': RouteRecordInfo<
-      '/about',
+    'about': RouteRecordInfo<
+      'about',
       '/about',
       Record<never, never>,
       Record<never, never>,
@@ -94,8 +94,8 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/community': RouteRecordInfo<
-      '/community',
+    'community': RouteRecordInfo<
+      'community',
       '/community',
       Record<never, never>,
       Record<never, never>,
@@ -115,8 +115,8 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/contact': RouteRecordInfo<
-      '/contact',
+    'contact': RouteRecordInfo<
+      'contact',
       '/contact',
       Record<never, never>,
       Record<never, never>,
@@ -136,15 +136,15 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/criticsRoyale': RouteRecordInfo<
-      '/criticsRoyale',
-      '/criticsRoyale',
-      Record<never, never>,
-      Record<never, never>,
+    'criticsRoyale': RouteRecordInfo<
+      'criticsRoyale',
+      '/criticsRoyale/:year?/:quarter?',
+      { quarter?: ParamValueZeroOrOne<true>, year?: ParamValueZeroOrOne<true> },
+      { quarter?: ParamValueZeroOrOne<false>, year?: ParamValueZeroOrOne<false> },
       | never
     >,
-    '/discordBot': RouteRecordInfo<
-      '/discordBot',
+    'discordBot': RouteRecordInfo<
+      'discordBot',
       '/discordBot',
       Record<never, never>,
       Record<never, never>,
@@ -157,29 +157,36 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/fantasyCriticPlus': RouteRecordInfo<
+    'fantasyCriticPlus': RouteRecordInfo<
+      'fantasyCriticPlus',
       '/fantasyCriticPlus',
-      '/fantasyCriticPlus',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/faq': RouteRecordInfo<
+    'faq': RouteRecordInfo<
+      'faq',
       '/faq',
-      '/faq',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/home': RouteRecordInfo<
-      '/home',
+    'masterGames': RouteRecordInfo<
+      'masterGames',
+      '/games',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    'home': RouteRecordInfo<
+      'home',
       '/home',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/howToPlay': RouteRecordInfo<
-      '/howToPlay',
+    'howtoplay': RouteRecordInfo<
+      'howtoplay',
       '/howToPlay',
       Record<never, never>,
       Record<never, never>,
@@ -244,13 +251,6 @@ declare module 'vue-router/auto-routes' {
     '/masterGameRequest': RouteRecordInfo<
       '/masterGameRequest',
       '/masterGameRequest',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/masterGames': RouteRecordInfo<
-      '/masterGames',
-      '/masterGames',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -362,7 +362,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/about.vue': {
       routes:
-        | '/about'
+        | 'about'
       views:
         | never
       pathParamNames:
@@ -426,7 +426,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/community.vue': {
       routes:
-        | '/community'
+        | 'community'
       views:
         | never
       pathParamNames:
@@ -450,7 +450,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/contact.vue': {
       routes:
-        | '/contact'
+        | 'contact'
       views:
         | never
       pathParamNames:
@@ -474,7 +474,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/criticsRoyale.vue': {
       routes:
-        | '/criticsRoyale'
+        | 'criticsRoyale'
       views:
         | never
       pathParamNames:
@@ -482,7 +482,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/discordBot.vue': {
       routes:
-        | '/discordBot'
+        | 'discordBot'
       views:
         | never
       pathParamNames:
@@ -498,7 +498,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/fantasyCriticPlus.vue': {
       routes:
-        | '/fantasyCriticPlus'
+        | 'fantasyCriticPlus'
       views:
         | never
       pathParamNames:
@@ -506,7 +506,15 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/faq.vue': {
       routes:
-        | '/faq'
+        | 'faq'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/games.vue': {
+      routes:
+        | 'masterGames'
       views:
         | never
       pathParamNames:
@@ -514,7 +522,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/home.vue': {
       routes:
-        | '/home'
+        | 'home'
       views:
         | never
       pathParamNames:
@@ -522,7 +530,7 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/howToPlay.vue': {
       routes:
-        | '/howToPlay'
+        | 'howtoplay'
       views:
         | never
       pathParamNames:
@@ -595,14 +603,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/masterGameRequest.vue': {
       routes:
         | '/masterGameRequest'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/masterGames.vue': {
-      routes:
-        | '/masterGames'
       views:
         | never
       pathParamNames:

@@ -19,8 +19,6 @@ import DiscordBot from '@/pages/discordBot.vue';
 import EditLeague from '@/pages/editLeague.vue';
 import FantasyCriticPlus from '@/pages/fantasyCriticPlus.vue';
 import Faq from '@/pages/faq.vue';
-import Home from '@/pages/home.vue';
-import HowToPlay from '@/pages/howToPlay.vue';
 import League from '@/pages/league.vue';
 import LeagueAllTimeStats from '@/pages/leagueAllTimeStats.vue';
 import LeagueHistory from '@/pages/leagueHistory.vue';
@@ -43,7 +41,6 @@ import RoyaleHistory from '@/pages/royaleHistory.vue';
 import RoyalePublisher from '@/pages/royalePublisher.vue';
 import SiteUpdates from '@/pages/siteUpdates.vue';
 import TopBidsAndDrops from '@/pages/topBidsAndDrops.vue';
-import Welcome from '@/pages/welcome.vue';
 
 function parseNumberParam(numberParam: string | string[]): number {
   const parsedParam = Number.parseInt(String(numberParam), 10);
@@ -58,24 +55,6 @@ export const routes: RouteRecordRaw[] = [
   { path: '/404', component: NotFound },
   { path: '/:pathMatch(.*)*', redirect: '/404' },
   {
-    path: '/',
-    component: Welcome,
-    name: 'welcome',
-    meta: {
-      title: 'Welcome',
-      isPublic: true,
-      publicOnly: true
-    }
-  },
-  {
-    path: '/home',
-    component: Home,
-    name: 'home',
-    meta: {
-      title: 'Home'
-    }
-  },
-  {
     path: '/fantasyCriticPlus',
     component: FantasyCriticPlus,
     name: 'fantasyCriticPlus',
@@ -85,74 +64,11 @@ export const routes: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/about',
-    component: About,
-    name: 'about',
-    meta: {
-      title: 'About',
-      isPublic: true
-    }
-  },
-  {
-    path: '/discord-bot',
-    component: DiscordBot,
-    name: 'discordBot',
-    meta: {
-      title: 'Discord Bot',
-      isPublic: true
-    }
-  },
-  {
-    path: '/howtoplay',
-    component: HowToPlay,
-    name: 'howtoplay',
-    meta: {
-      title: 'How to Play',
-      isPublic: true
-    }
-  },
-  {
-    path: '/faq',
-    component: Faq,
-    name: 'faq',
-    meta: {
-      title: 'Frequently Asked Questions',
-      isPublic: true
-    }
-  },
-  {
     path: '/site-updates',
     component: SiteUpdates,
     name: 'siteUpdates',
     meta: {
       title: 'Site updates',
-      isPublic: true
-    }
-  },
-  {
-    path: '/contact',
-    component: Contact,
-    name: 'contact',
-    meta: {
-      title: 'Contact',
-      isPublic: true
-    }
-  },
-  {
-    path: '/community',
-    component: Community,
-    name: 'community',
-    meta: {
-      title: 'Community',
-      isPublic: true
-    }
-  },
-  {
-    path: '/games',
-    component: MasterGames,
-    name: 'masterGames',
-    meta: {
-      title: 'Games',
       isPublic: true
     }
   },
@@ -444,35 +360,6 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: 'Action Processing Dry Run Results',
       adminOnly: true
-    }
-  },
-  {
-    path: '/criticsRoyale/:year?/:quarter?',
-    component: CriticsRoyale,
-    name: 'criticsRoyale',
-    meta: {
-      title: 'Critics Royale',
-      isPublic: true
-    },
-    props: (route) => {
-      if (!route.params.year || !route.params.quarter) {
-        return;
-      }
-
-      const parsedYear = Number.parseInt(String(route.params.year), 10);
-      if (Number.isNaN(parsedYear)) {
-        return;
-      }
-
-      const parsedQuarter = Number.parseInt(String(route.params.quarter), 10);
-      if (Number.isNaN(parsedQuarter)) {
-        return;
-      }
-
-      return {
-        year: parsedYear,
-        quarter: parsedQuarter
-      };
     }
   },
   {

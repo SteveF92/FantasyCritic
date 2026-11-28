@@ -139,6 +139,35 @@ import RoyaleGroupsWidget from '@/components/royaleGroupsWidget.vue';
 import RoyalePodium from '@/components/royalePodium.vue';
 import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
 
+definePage({
+  name: 'criticsRoyale',
+  meta: {
+    title: 'Critics Royale',
+    isPublic: true
+  },
+  path: '/criticsRoyale/:year?/:quarter?',
+  props: (route) => {
+    if (!route.params.year || !route.params.quarter) {
+      return;
+    }
+
+    const parsedYear = Number.parseInt(String(route.params.year), 10);
+    if (Number.isNaN(parsedYear)) {
+      return;
+    }
+
+    const parsedQuarter = Number.parseInt(String(route.params.quarter), 10);
+    if (Number.isNaN(parsedQuarter)) {
+      return;
+    }
+
+    return {
+      year: parsedYear,
+      quarter: parsedQuarter
+    };
+  }
+});
+
 interface CriticsRoyaleData {
   errorInfo: string;
   currentPage: number;

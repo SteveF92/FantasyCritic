@@ -90,6 +90,16 @@
   </div>
 </template>
 
+<script lang="ts">
+definePage({
+  name: 'fantasyCriticPlus',
+  meta: {
+    title: 'Fantasy Critic Plus',
+    isPublic: true
+  }
+});
+</script>
+
 <style scoped>
 .plus-logo {
   margin-top: 10px;

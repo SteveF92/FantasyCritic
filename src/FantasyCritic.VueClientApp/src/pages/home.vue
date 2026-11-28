@@ -140,6 +140,13 @@ import LeagueTable from '@/components/leagueTable.vue';
 import SiteAnnouncementsWidget from '@/components/siteAnnouncementsWidget.vue';
 import TopBidsAndDrops from '@/components/topBidsAndDropsWidget.vue';
 
+definePage({
+  name: 'home',
+  meta: {
+    title: 'Home'
+  }
+});
+
 interface HomeData {
   errorInfo: string;
   myLeagues: LeagueWithStatusViewModel[];

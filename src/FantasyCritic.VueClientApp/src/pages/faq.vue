@@ -1165,6 +1165,14 @@ import { useInterLeagueStore } from '@/store/interLeagueStore';
 import CollapseCard from '@/components/collapseCard.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
 
+definePage({
+  name: 'faq',
+  meta: {
+    title: 'Frequently Asked Questions',
+    isPublic: true
+  }
+});
+
 export default defineComponent({
   components: {
     CollapseCard,

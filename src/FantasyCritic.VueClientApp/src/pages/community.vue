@@ -91,6 +91,16 @@
   </div>
 </template>
 
+<script lang="ts">
+definePage({
+  name: 'community',
+  meta: {
+    title: 'Community',
+    isPublic: true
+  }
+});
+</script>
+
 <style scoped>
 .fixed-image {
   max-width: 300px;
