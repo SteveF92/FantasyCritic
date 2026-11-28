@@ -86,7 +86,7 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'leagueHistory',
-  path: '/leagueHistory/:leagueid/:year',
+  path: '/league-history/:leagueid/:year',
   meta: {
     title: 'League History',
     isPublic: true

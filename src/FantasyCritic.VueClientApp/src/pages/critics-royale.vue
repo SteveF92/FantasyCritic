@@ -143,7 +143,7 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'criticsRoyale',
-  path: '/criticsRoyale/:year?/:quarter?',
+  path: '/critics-royale/:year?/:quarter?',
   meta: {
     title: 'Critics Royale',
     isPublic: true

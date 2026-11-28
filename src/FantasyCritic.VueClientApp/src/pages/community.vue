@@ -92,6 +92,8 @@
 </template>
 
 <script lang="ts">
+import { defineComponent } from 'vue';
+
 definePage({
   name: 'community',
   meta: {
@@ -99,6 +101,8 @@ definePage({
     isPublic: true
   }
 });
+
+export default defineComponent({});
 </script>
 
 <style scoped>

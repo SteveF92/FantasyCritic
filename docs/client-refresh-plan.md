@@ -341,17 +341,39 @@ page at once.
 #### 5. Routing
 
 Spike file-based routing. vue-router 5 has it built in, and it generates typed route names and params,
-which covers the typed routes step 16 skipped. What the spike has to answer:
+which covers the typed routes step 16 skipped.
 
-- Every URL stays exactly as it is (Discord bot links, emails and bookmarks point at them).
-- Where the `props: (route) => ...` parsing and the route `meta` (title, sign-in) go: `definePage` or
-  the component.
-- How layouts per route fit (step 6).
-- Lazy loading: every view is imported up front today, so the whole app is one 2 MB script. Either way,
-  routes should load their views lazily.
+Decided:
 
-If it's worth it, move the views into the new tree before the page pass, so files move once. If not,
-declare `RouteNamedMap` by hand.
+- **File-based routing**, with vue-router 5's plugin (`VueRouter()` from `vue-router/vite`). `views/` is
+  now `pages/`, one file per route, and `router/routes.ts` is gone. The plugin writes
+  `typed-router.d.ts`, which is committed and in `tsconfig.json`'s `include`: route names and params are
+  checked wherever a `{ name }` location is written.
+- **URLs are kebab-case**, and page files are named after them: `league-history.vue` is
+  `/league-history/...`. A page with no params gets its URL from its file name alone.
+- **Each page declares its route with `definePage`** at the top level of its `<script lang="ts">`: `name`,
+  then `path`, `alias`, `meta` and `props` as needed.
+  - Route names didn't change (`welcome`, `leagueHistory`, `mastergame`), so no link did.
+  - A page with params sets `path` rather than using `[param]` file names.
+  - The plugin lifts `definePage` out of the page. It can use imports, but nothing declared in the same
+    script, which is why `parseNumberParam` lives in `router/index.ts`.
+  - A props function types its argument as `RouteLocationNormalized<'leagueHistory'>`. Untyped, its
+    params are the union of every route's, and none can be read.
+  - Every page keeps its `export default defineComponent(...)`, even an empty one. A script holding
+    only `definePage` is left with no default export, which the dev server tolerates and the production
+    build doesn't.
+- **Route meta** is typed in `router/routeMeta.d.ts`, where `title` is now required.
+- **Lazy loading** comes with it: the generated routes import each page when it's first visited. The
+  entry script is 490 KB, down from one 2 MB script.
+- **Not found:** `not-found.vue` is the catch-all route. An unknown URL shows it in place, where it used
+  to redirect to `/404`.
+- **Old URLs still work.** A URL that lands on Not Found and whose first segment has capitals is
+  redirected to its kebab-case form, if that matches a route (`utilities/kebabCasePath.ts`). The three
+  old URLs that were all lowercase, `/howtoplay`, `/mastergame/...` and `/mastergameeditor/...`, have no
+  word breaks to find, so they're `alias`es. Discord messages already posted link to `/mastergame/...`.
+- **ESLint's `no-undef` is off** for `.vue` files. TypeScript checks undefined names, and ESLint doesn't
+  know the `definePage` global.
+- **Layouts per route** are left to step 6. Route meta can carry one.
 
 #### 6. Page layout in App.vue
 
@@ -441,3 +463,9 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 4 | `views/masterGameRequest.vue` | At 375px the My Current Requests table makes the page 467px wide, so it scrolls sideways | Left for the page pass |
 | 4 | UI suite | 19 tests fail on HEAD (bd753663d), checked with this step's changes stashed. 8 in `MasterGamesTests` and `PublicLeaguesTests`, and probably most of `GameStatsTests` and `LeagueHeaderTests`, match API URLs in lowercase (`**/api/game/...`), but the generated client calls `/api/Game/...` and Playwright's globs are case-sensitive. The rest wait for things recent page changes renamed or replaced: Change League Options' `#newleagueName`, Special Auctions' Cancel, the tag overrides' "Search or add a tag", the royale budget box, the leaderboard's canvas | Fixed after step 4, below |
 | 4 | UI suite, after step 4 | A rerun on HEAD c63f58ef9 failed 11, not 19, so some come and go. The URL patterns were written for the old axios calls: lowercase controllers, and `GetRecentMasterGameChanges?mode=NewGames` where the generated client sends the enum's number (`mode=1`). The rest followed page changes: `#newLeagueName`'s capital L; Special Auctions closes after Create since `c47befc67`; the tag box is now `multiselect.vue`, whose list stays open over Set Tags until a click outside it; the tag toasts say "had its tags overridden."; the royale budget box is a spinbutton (`type="number"`); the chart now reads each publisher's `publisherGames`, which the planted top 10 lacked ("e.publisherGames is not iterable") | Every URL pattern uses the generated client's casing; the tests follow the pages |
+| 5 | Every page URL | 31 of the 44 URLs changed to kebab-case (`/leagueHistory/...` is `/league-history/...`) | Old camelCase URLs redirect; `/howtoplay`, `/mastergame/...` and `/mastergameeditor/...` are aliases |
+| 5 | `GameUrlBuilder.cs` | The Discord bot's game links pointed at `/mastergame/` | They point at `/master-game/` |
+| 5 | `not-found.vue` | An unknown URL redirected to `/404`, and logged out, to the login page | The page shows at the URL that was asked for, signed in or not |
+| 5 | `SingleGameNewsPublisherViewModel` | `LeagueID`, `Year` and `PublisherID` were nullable though always set, so typed routes refused them as link params | Non-nullable. The JSON doesn't change |
+| 5 | `royale-group-quarter.vue` | The publisher link checked `hasPublisher`, so typed routes refused the optional `publisherID` | It checks `publisherID`. No visible change |
+| 5 | `games.vue` | The nav links took any string as a route name | Each holds a typed location |

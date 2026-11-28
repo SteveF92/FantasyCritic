@@ -186,7 +186,7 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'manageDrafts',
-  path: '/manageDrafts/:leagueid/:year',
+  path: '/manage-drafts/:leagueid/:year',
   meta: {
     title: 'Manage Drafts'
   },

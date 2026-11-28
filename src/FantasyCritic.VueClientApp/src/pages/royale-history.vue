@@ -53,7 +53,7 @@ import { formatScore } from '@/utilities/formatters';
 
 definePage({
   name: 'royaleHistory',
-  path: '/royaleHistory/:userid',
+  path: '/royale-history/:userid',
   meta: {
     title: 'Royale History',
     isPublic: true

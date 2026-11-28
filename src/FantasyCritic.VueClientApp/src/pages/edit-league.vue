@@ -47,7 +47,7 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'editLeague',
-  path: '/editLeague/:leagueid/:year',
+  path: '/edit-league/:leagueid/:year',
   meta: {
     title: 'Edit League'
   },

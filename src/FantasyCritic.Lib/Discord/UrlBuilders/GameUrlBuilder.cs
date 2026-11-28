@@ -7,7 +7,7 @@ public class GameUrlBuilder : UrlBuilder
 
     public GameUrlBuilder(string baseAddress, Guid masterGameId)
     {
-        UrlTemplate = $"{BaseAddressKeyword}/mastergame/{GameIdKeyword}";
+        UrlTemplate = $"{BaseAddressKeyword}/master-game/{GameIdKeyword}";
 
         UrlTemplateKeywordMapping.Add(BaseAddressKeyword, baseAddress);
         UrlTemplateKeywordMapping.Add(GameIdKeyword, masterGameId.ToString());

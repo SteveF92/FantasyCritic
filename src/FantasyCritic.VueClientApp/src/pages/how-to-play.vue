@@ -144,13 +144,18 @@
   </div>
 </template>
 <script lang="ts">
+import { defineComponent } from 'vue';
+
 definePage({
   name: 'howtoplay',
+  alias: '/howtoplay',
   meta: {
     title: 'How to Play',
     isPublic: true
   }
 });
+
+export default defineComponent({});
 </script>
 
 <style scoped>

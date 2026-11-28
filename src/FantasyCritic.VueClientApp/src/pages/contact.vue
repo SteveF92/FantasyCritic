@@ -59,6 +59,8 @@
   </div>
 </template>
 <script lang="ts">
+import { defineComponent } from 'vue';
+
 definePage({
   name: 'contact',
   meta: {
@@ -66,4 +68,6 @@ definePage({
     isPublic: true
   }
 });
+
+export default defineComponent({});
 </script>

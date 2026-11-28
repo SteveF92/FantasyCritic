@@ -35,7 +35,7 @@ import { parseNumberParam } from '@/router';
 
 definePage({
   name: 'conferenceHistory',
-  path: '/conferenceHistory/:conferenceid/:year',
+  path: '/conference-history/:conferenceid/:year',
   meta: {
     title: 'Conference History',
     isPublic: true

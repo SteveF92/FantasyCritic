@@ -6,6 +6,8 @@
   </div>
 </template>
 <script lang="ts">
+import { defineComponent } from 'vue';
+
 definePage({
   name: 'notFound',
   path: '/:pathMatch(.*)*',
@@ -14,4 +16,6 @@ definePage({
     isPublic: true
   }
 });
+
+export default defineComponent({});
 </script>

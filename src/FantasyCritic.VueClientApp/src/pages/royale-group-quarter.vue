@@ -98,7 +98,7 @@ import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
 
 definePage({
   name: 'royaleGroupQuarter',
-  path: '/royaleGroup/:groupid/:year/:quarter',
+  path: '/royale-group/:groupid/:year/:quarter',
   meta: {
     title: 'Royale Group Quarter',
     isPublic: true

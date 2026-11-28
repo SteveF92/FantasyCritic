@@ -85,7 +85,7 @@ Use `mostDreamsDashedPanel.vue` as your template. Key structure:
 - `b-table` with `masterGamePopover` for the game name cell, `masterGameTagBadge` for tags
 - If you need `supportedYears`, add `mixins: [BasicMixin]`
 
-**B. Register in [`advancedGameStats.vue`](src/FantasyCritic.VueClientApp/src/views/advancedGameStats.vue)**
+**B. Register in [`advanced-game-stats.vue`](src/FantasyCritic.VueClientApp/src/pages/advanced-game-stats.vue)**
 
 Add to `sections` array and `v-else-if` block:
 ```js

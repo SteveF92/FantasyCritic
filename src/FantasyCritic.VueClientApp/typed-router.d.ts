@@ -54,49 +54,49 @@ declare module 'vue-router/auto-routes' {
     >,
     'actionProcessingDryRunResults': RouteRecordInfo<
       'actionProcessingDryRunResults',
-      '/actionProcessingDryRunResults',
+      '/action-processing-dry-run-results',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'activeMasterGameChangeRequests': RouteRecordInfo<
       'activeMasterGameChangeRequests',
-      '/activeMasterGameChangeRequests',
+      '/active-master-game-change-requests',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'activeMasterGameRequests': RouteRecordInfo<
       'activeMasterGameRequests',
-      '/activeMasterGameRequests',
+      '/active-master-game-requests',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'adminConsole': RouteRecordInfo<
       'adminConsole',
-      '/adminConsole',
+      '/admin-console',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'adminSiteAnnouncements': RouteRecordInfo<
       'adminSiteAnnouncements',
-      '/adminSiteAnnouncements',
+      '/admin-site-announcements',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'adminSupportTickets': RouteRecordInfo<
       'adminSupportTickets',
-      '/adminSupportTickets',
+      '/admin-support-tickets',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'advancedGameStats': RouteRecordInfo<
       'advancedGameStats',
-      '/advancedGameStats',
+      '/advanced-game-stats',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -108,16 +108,16 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    'conference': RouteRecordInfo<
-      'conference',
-      '/conference/:conferenceid/:year',
+    'conferenceHistory': RouteRecordInfo<
+      'conferenceHistory',
+      '/conference-history/:conferenceid/:year',
       { conferenceid: ParamValue<true>, year: ParamValue<true> },
       { conferenceid: ParamValue<false>, year: ParamValue<false> },
       | never
     >,
-    'conferenceHistory': RouteRecordInfo<
-      'conferenceHistory',
-      '/conferenceHistory/:conferenceid/:year',
+    'conference': RouteRecordInfo<
+      'conference',
+      '/conference/:conferenceid/:year',
       { conferenceid: ParamValue<true>, year: ParamValue<true> },
       { conferenceid: ParamValue<false>, year: ParamValue<false> },
       | never
@@ -131,42 +131,42 @@ declare module 'vue-router/auto-routes' {
     >,
     'createConference': RouteRecordInfo<
       'createConference',
-      '/createConference',
+      '/create-conference',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'createLeague': RouteRecordInfo<
       'createLeague',
-      '/createLeague',
+      '/create-league',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'criticsRoyale': RouteRecordInfo<
       'criticsRoyale',
-      '/criticsRoyale/:year?/:quarter?',
+      '/critics-royale/:year?/:quarter?',
       { quarter?: ParamValueZeroOrOne<true>, year?: ParamValueZeroOrOne<true> },
       { quarter?: ParamValueZeroOrOne<false>, year?: ParamValueZeroOrOne<false> },
       | never
     >,
     'discordBot': RouteRecordInfo<
       'discordBot',
-      '/discordBot',
+      '/discord-bot',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'editLeague': RouteRecordInfo<
       'editLeague',
-      '/editLeague/:leagueid/:year',
+      '/edit-league/:leagueid/:year',
       { leagueid: ParamValue<true>, year: ParamValue<true> },
       { leagueid: ParamValue<false>, year: ParamValue<false> },
       | never
     >,
     'fantasyCriticPlus': RouteRecordInfo<
       'fantasyCriticPlus',
-      '/fantasyCriticPlus',
+      '/fantasy-critic-plus',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -180,7 +180,7 @@ declare module 'vue-router/auto-routes' {
     >,
     'gameChanges': RouteRecordInfo<
       'gameChanges',
-      '/gameChanges',
+      '/game-changes',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -201,9 +201,23 @@ declare module 'vue-router/auto-routes' {
     >,
     'howtoplay': RouteRecordInfo<
       'howtoplay',
-      '/howToPlay',
+      '/how-to-play',
       Record<never, never>,
       Record<never, never>,
+      | never
+    >,
+    'leagueAllTimeStats': RouteRecordInfo<
+      'leagueAllTimeStats',
+      '/league-all-time-stats/:leagueid',
+      { leagueid: ParamValue<true> },
+      { leagueid: ParamValue<false> },
+      | never
+    >,
+    'leagueHistory': RouteRecordInfo<
+      'leagueHistory',
+      '/league-history/:leagueid/:year',
+      { leagueid: ParamValue<true>, year: ParamValue<true> },
+      { leagueid: ParamValue<false>, year: ParamValue<false> },
       | never
     >,
     'league': RouteRecordInfo<
@@ -213,79 +227,65 @@ declare module 'vue-router/auto-routes' {
       { leagueid: ParamValue<false>, year: ParamValue<false> },
       | never
     >,
-    'leagueAllTimeStats': RouteRecordInfo<
-      'leagueAllTimeStats',
-      '/leagueAllTimeStats/:leagueid',
-      { leagueid: ParamValue<true> },
-      { leagueid: ParamValue<false> },
-      | never
-    >,
-    'leagueHistory': RouteRecordInfo<
-      'leagueHistory',
-      '/leagueHistory/:leagueid/:year',
-      { leagueid: ParamValue<true>, year: ParamValue<true> },
-      { leagueid: ParamValue<false>, year: ParamValue<false> },
-      | never
-    >,
     'manageDrafts': RouteRecordInfo<
       'manageDrafts',
-      '/manageDrafts/:leagueid/:year',
+      '/manage-drafts/:leagueid/:year',
       { leagueid: ParamValue<true>, year: ParamValue<true> },
       { leagueid: ParamValue<false>, year: ParamValue<false> },
-      | never
-    >,
-    'mastergame': RouteRecordInfo<
-      'mastergame',
-      '/masterGame/:mastergameid',
-      { mastergameid: ParamValue<true> },
-      { mastergameid: ParamValue<false> },
       | never
     >,
     'masterGameChangeRequest': RouteRecordInfo<
       'masterGameChangeRequest',
-      '/masterGameChangeRequest',
+      '/master-game-change-request',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'masterGameCreator': RouteRecordInfo<
       'masterGameCreator',
-      '/masterGameCreator',
+      '/master-game-creator',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'masterGameEditor': RouteRecordInfo<
       'masterGameEditor',
-      '/masterGameEditor/:mastergameid',
+      '/master-game-editor/:mastergameid',
       { mastergameid: ParamValue<true> },
       { mastergameid: ParamValue<false> },
       | never
     >,
     'masterGameRequest': RouteRecordInfo<
       'masterGameRequest',
-      '/masterGameRequest',
+      '/master-game-request',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
+    'mastergame': RouteRecordInfo<
+      'mastergame',
+      '/master-game/:mastergameid',
+      { mastergameid: ParamValue<true> },
+      { mastergameid: ParamValue<false> },
+      | never
+    >,
     'mostDesiredReviews': RouteRecordInfo<
       'mostDesiredReviews',
-      '/mostDesiredReviews',
+      '/most-desired-reviews',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'pendingMasterGameUpdates': RouteRecordInfo<
       'pendingMasterGameUpdates',
-      '/pendingMasterGameUpdates',
+      '/pending-master-game-updates',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'publicLeagues': RouteRecordInfo<
       'publicLeagues',
-      '/publicLeagues',
+      '/public-leagues',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -299,42 +299,42 @@ declare module 'vue-router/auto-routes' {
     >,
     'royaleGroup': RouteRecordInfo<
       'royaleGroup',
-      '/royaleGroup/:groupid',
+      '/royale-group/:groupid',
       { groupid: ParamValue<true> },
       { groupid: ParamValue<false> },
       | never
     >,
     'royaleGroupQuarter': RouteRecordInfo<
       'royaleGroupQuarter',
-      '/royaleGroup/:groupid/:year/:quarter',
+      '/royale-group/:groupid/:year/:quarter',
       { groupid: ParamValue<true>, quarter: ParamValue<true>, year: ParamValue<true> },
       { groupid: ParamValue<false>, quarter: ParamValue<false>, year: ParamValue<false> },
       | never
     >,
     'royaleHistory': RouteRecordInfo<
       'royaleHistory',
-      '/royaleHistory/:userid',
+      '/royale-history/:userid',
       { userid: ParamValue<true> },
       { userid: ParamValue<false> },
       | never
     >,
     'royalePublisher': RouteRecordInfo<
       'royalePublisher',
-      '/royalePublisher/:publisherid',
+      '/royale-publisher/:publisherid',
       { publisherid: ParamValue<true> },
       { publisherid: ParamValue<false> },
       | never
     >,
     'siteUpdates': RouteRecordInfo<
       'siteUpdates',
-      '/siteUpdates',
+      '/site-updates',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     'topBidsAndDrops': RouteRecordInfo<
       'topBidsAndDrops',
-      '/topBidsAndDrops/:processDate?',
+      '/top-bids-and-drops/:processDate?',
       { processDate?: ParamValueZeroOrOne<true> },
       { processDate?: ParamValueZeroOrOne<false> },
       | never
@@ -360,7 +360,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/notFound.vue': {
+    'src/pages/not-found.vue': {
       routes:
         | 'notFound'
       views:
@@ -376,7 +376,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/actionProcessingDryRunResults.vue': {
+    'src/pages/action-processing-dry-run-results.vue': {
       routes:
         | 'actionProcessingDryRunResults'
       views:
@@ -384,7 +384,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/activeMasterGameChangeRequests.vue': {
+    'src/pages/active-master-game-change-requests.vue': {
       routes:
         | 'activeMasterGameChangeRequests'
       views:
@@ -392,7 +392,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/activeMasterGameRequests.vue': {
+    'src/pages/active-master-game-requests.vue': {
       routes:
         | 'activeMasterGameRequests'
       views:
@@ -400,7 +400,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/adminConsole.vue': {
+    'src/pages/admin-console.vue': {
       routes:
         | 'adminConsole'
       views:
@@ -408,7 +408,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/adminSiteAnnouncements.vue': {
+    'src/pages/admin-site-announcements.vue': {
       routes:
         | 'adminSiteAnnouncements'
       views:
@@ -416,7 +416,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/adminSupportTickets.vue': {
+    'src/pages/admin-support-tickets.vue': {
       routes:
         | 'adminSupportTickets'
       views:
@@ -424,7 +424,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/advancedGameStats.vue': {
+    'src/pages/advanced-game-stats.vue': {
       routes:
         | 'advancedGameStats'
       views:
@@ -440,17 +440,17 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/conference.vue': {
+    'src/pages/conference-history.vue': {
       routes:
-        | 'conference'
+        | 'conferenceHistory'
       views:
         | never
       pathParamNames:
         | never
     }
-    'src/pages/conferenceHistory.vue': {
+    'src/pages/conference.vue': {
       routes:
-        | 'conferenceHistory'
+        | 'conference'
       views:
         | never
       pathParamNames:
@@ -464,7 +464,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/createConference.vue': {
+    'src/pages/create-conference.vue': {
       routes:
         | 'createConference'
       views:
@@ -472,7 +472,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/createLeague.vue': {
+    'src/pages/create-league.vue': {
       routes:
         | 'createLeague'
       views:
@@ -480,7 +480,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/criticsRoyale.vue': {
+    'src/pages/critics-royale.vue': {
       routes:
         | 'criticsRoyale'
       views:
@@ -488,7 +488,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/discordBot.vue': {
+    'src/pages/discord-bot.vue': {
       routes:
         | 'discordBot'
       views:
@@ -496,7 +496,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/editLeague.vue': {
+    'src/pages/edit-league.vue': {
       routes:
         | 'editLeague'
       views:
@@ -504,7 +504,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/fantasyCriticPlus.vue': {
+    'src/pages/fantasy-critic-plus.vue': {
       routes:
         | 'fantasyCriticPlus'
       views:
@@ -520,7 +520,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/gameChanges.vue': {
+    'src/pages/game-changes.vue': {
       routes:
         | 'gameChanges'
       views:
@@ -544,9 +544,25 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/howToPlay.vue': {
+    'src/pages/how-to-play.vue': {
       routes:
         | 'howtoplay'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/league-all-time-stats.vue': {
+      routes:
+        | 'leagueAllTimeStats'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/league-history.vue': {
+      routes:
+        | 'leagueHistory'
       views:
         | never
       pathParamNames:
@@ -560,23 +576,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/leagueAllTimeStats.vue': {
-      routes:
-        | 'leagueAllTimeStats'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/leagueHistory.vue': {
-      routes:
-        | 'leagueHistory'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/manageDrafts.vue': {
+    'src/pages/manage-drafts.vue': {
       routes:
         | 'manageDrafts'
       views:
@@ -584,15 +584,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/masterGame.vue': {
-      routes:
-        | 'mastergame'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/masterGameChangeRequest.vue': {
+    'src/pages/master-game-change-request.vue': {
       routes:
         | 'masterGameChangeRequest'
       views:
@@ -600,7 +592,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/masterGameCreator.vue': {
+    'src/pages/master-game-creator.vue': {
       routes:
         | 'masterGameCreator'
       views:
@@ -608,7 +600,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/masterGameEditor.vue': {
+    'src/pages/master-game-editor.vue': {
       routes:
         | 'masterGameEditor'
       views:
@@ -616,7 +608,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/masterGameRequest.vue': {
+    'src/pages/master-game-request.vue': {
       routes:
         | 'masterGameRequest'
       views:
@@ -624,7 +616,15 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/mostDesiredReviews.vue': {
+    'src/pages/master-game.vue': {
+      routes:
+        | 'mastergame'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/most-desired-reviews.vue': {
       routes:
         | 'mostDesiredReviews'
       views:
@@ -632,7 +632,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/pendingMasterGameUpdates.vue': {
+    'src/pages/pending-master-game-updates.vue': {
       routes:
         | 'pendingMasterGameUpdates'
       views:
@@ -640,7 +640,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/publicLeagues.vue': {
+    'src/pages/public-leagues.vue': {
       routes:
         | 'publicLeagues'
       views:
@@ -656,7 +656,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/royaleGroup.vue': {
+    'src/pages/royale-group.vue': {
       routes:
         | 'royaleGroup'
       views:
@@ -664,7 +664,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/royaleGroupQuarter.vue': {
+    'src/pages/royale-group-quarter.vue': {
       routes:
         | 'royaleGroupQuarter'
       views:
@@ -672,7 +672,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/royaleHistory.vue': {
+    'src/pages/royale-history.vue': {
       routes:
         | 'royaleHistory'
       views:
@@ -680,7 +680,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/royalePublisher.vue': {
+    'src/pages/royale-publisher.vue': {
       routes:
         | 'royalePublisher'
       views:
@@ -688,7 +688,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/siteUpdates.vue': {
+    'src/pages/site-updates.vue': {
       routes:
         | 'siteUpdates'
       views:
@@ -696,7 +696,7 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/topBidsAndDrops.vue': {
+    'src/pages/top-bids-and-drops.vue': {
       routes:
         | 'topBidsAndDrops'
       views:

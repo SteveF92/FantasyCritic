@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, RouterScrollBehavior } from 'vue-router';
+import { createRouter, createWebHistory, RouteLocationRaw, RouterScrollBehavior } from 'vue-router';
 import { handleHotUpdate, routes } from 'vue-router/auto-routes';
 
 import { useAuthStore } from '@/store/authStore';
@@ -6,6 +6,7 @@ import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useLeagueStore } from '@/store/leagueStore';
 import { pinia } from '@/store/pinia';
 import { usePublisherStore } from '@/store/publisherStore';
+import { kebabCaseFirstSegment } from '@/utilities/kebabCasePath';
 
 export function parseNumberParam(numberParam: string | string[]): number {
   const parsedParam = Number.parseInt(String(numberParam), 10);
@@ -46,7 +47,14 @@ if (import.meta.hot) {
   handleHotUpdate(router);
 }
 
-router.beforeEach(async function (toRoute, fromRoute): Promise<string | boolean> {
+router.beforeEach(async function (toRoute, fromRoute): Promise<RouteLocationRaw | boolean> {
+  if (toRoute.name === 'notFound') {
+    const kebabCasePath = kebabCaseFirstSegment(toRoute.path);
+    if (kebabCasePath && router.resolve(kebabCasePath).name !== 'notFound') {
+      return { path: kebabCasePath, query: toRoute.query, hash: toRoute.hash };
+    }
+  }
+
   const authStore = useAuthStore(pinia);
   const interLeagueStore = useInterLeagueStore(pinia);
   const leagueStore = useLeagueStore(pinia);
