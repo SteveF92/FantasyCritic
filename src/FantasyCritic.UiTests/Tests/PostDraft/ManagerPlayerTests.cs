@@ -107,7 +107,9 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         await dialog.Locator("input[type=datetime-local]").FillAsync(endTime.ToString("yyyy-MM-dd'T'HH:mm"));
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Create Special Auction" }).ClickAsync();
         await Expect(page.GetByText($"Special auction created for: {game.GameName}")).ToBeVisibleAsync();
+        await Expect(dialog).ToBeHiddenAsync();
 
+        await Ui.SidebarAction(page, "Special Auctions").ClickAsync();
         var auction = dialog.GetByRole(AriaRole.Row).Filter(new() { HasText = game.GameName });
         await Expect(auction.GetByRole(AriaRole.Button, new() { Name = "Cancel" })).ToBeVisibleAsync();
         Assert.That((await league.GetLeagueYearAsync()).ActiveSpecialAuctions.Select(a => a.MasterGameYear.GameName), Does.Contain(game.GameName));

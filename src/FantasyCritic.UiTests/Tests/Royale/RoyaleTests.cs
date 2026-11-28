@@ -73,7 +73,7 @@ public sealed class RoyaleTests : UiTestBase
 
         await row.GetByRole(AriaRole.Button, new() { Name = "Set Budget" }).ClickAsync();
         var budget = Ui.Dialog(page, "Set Advertising Budget");
-        await budget.GetByRole(AriaRole.Textbox).FillAsync("2");
+        await budget.GetByRole(AriaRole.Spinbutton, new() { Name = "Budget" }).FillAsync("2");
         await budget.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
         await Expect(row).ToContainTextAsync("$2.00");
 
@@ -107,8 +107,8 @@ public sealed class RoyaleTests : UiTestBase
         {
             var data = await Ui.FetchJsonAsync(route);
             data["topPublishers"] = new JsonArray(
-                new JsonObject { ["publisherName"] = "Chart Publisher A", ["statistics"] = Statistics(quarter.Year) },
-                new JsonObject { ["publisherName"] = "Chart Publisher B", ["statistics"] = Statistics(quarter.Year) });
+                new JsonObject { ["publisherID"] = Guid.NewGuid().ToString(), ["publisherName"] = "Chart Publisher A", ["statistics"] = Statistics(quarter.Year), ["publisherGames"] = new JsonArray() },
+                new JsonObject { ["publisherID"] = Guid.NewGuid().ToString(), ["publisherName"] = "Chart Publisher B", ["statistics"] = Statistics(quarter.Year), ["publisherGames"] = new JsonArray() });
             return data;
         });
         await Ui.PlantJsonAsync(page, $"**/api/Royale/GetRoyalePublisher/{publisherID}", async route =>

@@ -47,11 +47,11 @@ public sealed class MasterGameDetailTests : UiTestBase
         var openYear = await LeagueTestHelpers.GetOpenYearAsync(user.Session);
         var previousYear = openYear - 1;
         var page = await NewPageAsync();
-        var masterGameID = (await Ui.GetJsonAsync(page, $"/api/game/MasterGameYear/{openYear}")).AsArray()[0]!["masterGameID"]!.GetValue<string>();
+        var masterGameID = (await Ui.GetJsonAsync(page, $"/api/Game/MasterGameYear/{openYear}")).AsArray()[0]!["masterGameID"]!.GetValue<string>();
 
-        await Ui.PlantJsonAsync(page, $"**/api/game/MasterGameYears/{masterGameID}",
+        await Ui.PlantJsonAsync(page, $"**/api/Game/MasterGameYears/{masterGameID}",
             _ => Task.FromResult<JsonNode>(new JsonArray(YearStats(previousYear, 20m, 20m), YearStats(openYear, 10m, 50m))));
-        await Ui.PlantJsonAsync(page, $"**/api/game/MasterGameYearWithStatistics/{masterGameID}/*",
+        await Ui.PlantJsonAsync(page, $"**/api/Game/MasterGameYearWithStatistics/{masterGameID}/*",
             route => Task.FromResult<JsonNode>(Statistics(int.Parse(route.Request.Url.Split('/').Last()))));
 
         await page.GotoAsync($"/mastergame/{masterGameID}");
@@ -78,7 +78,7 @@ public sealed class MasterGameDetailTests : UiTestBase
         await YearToggle(openYear).ClickAsync();
         await page.RunAndWaitForRequestAsync(
             () => page.GetByRole(AriaRole.Menuitem, new() { Name = previousYear.ToString() }).ClickAsync(),
-            new Regex($"/api/game/MasterGameYearWithStatistics/{masterGameID}/{previousYear}$"));
+            new Regex($"/api/Game/MasterGameYearWithStatistics/{masterGameID}/{previousYear}$"));
         await Expect(stats.Filter(new() { HasText = "Hype Factor: 20" }).First).ToBeVisibleAsync();
         await Expect(stats.Filter(new() { HasText = "Peak Hype Factor" })).ToHaveCountAsync(0);
         await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = previousYear.ToString() })).ToBeHiddenAsync();

@@ -62,7 +62,7 @@ public sealed class MasterGameRequestTests : UiTestBase
         var user = await NewUserAsync();
         var year = await LeagueTestHelpers.GetOpenYearAsync(user.Session);
         var page = await NewPageAsync();
-        var game = (await Ui.GetJsonAsync(page, $"/api/game/MasterGameYear/{year}")).AsArray()[0]!;
+        var game = (await Ui.GetJsonAsync(page, $"/api/Game/MasterGameYear/{year}")).AsArray()[0]!;
         var gameName = game["gameName"]!.GetValue<string>();
         await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString($"/masterGameChangeRequest?mastergameid={game["masterGameID"]}")}");
 

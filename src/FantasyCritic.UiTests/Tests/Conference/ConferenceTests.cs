@@ -60,7 +60,7 @@ public sealed class ConferenceTests : UiTestBase
     /// </summary>
     private static async Task SubmitAsync(IPage page, ILocator submit, string endpoint, string toast)
     {
-        var response = await page.RunAndWaitForResponseAsync(() => submit.ClickAsync(), new Regex($"/api/conference/{endpoint}$", RegexOptions.IgnoreCase));
+        var response = await page.RunAndWaitForResponseAsync(() => submit.ClickAsync(), new Regex($"/api/Conference/{endpoint}$", RegexOptions.IgnoreCase));
         Assert.That(response.Ok, Is.True, $"{endpoint} returned {response.Status}.");
         await Expect(page.GetByText(toast, new() { Exact = true })).ToBeVisibleAsync();
     }
@@ -147,7 +147,7 @@ public sealed class ConferenceTests : UiTestBase
         Assert.That(leagueYear.Players.Select(player => player.User?.UserID), Does.Contain(assignee.UserID));
 
         // Locking turns the league's list into a plain one; unlocking turns it back.
-        var lockRequest = new Regex("/api/conference/SetConferenceLeagueLockStatus$", RegexOptions.IgnoreCase);
+        var lockRequest = new Regex("/api/Conference/SetConferenceLeagueLockStatus$", RegexOptions.IgnoreCase);
         var assignAgain = await ManagerActionAsync(page, "Assign Players to Leagues / Lock In Leagues", "Assign Players");
         var header = assignAgain.GetByRole(AriaRole.Heading, new() { Name = leagueName });
         await page.RunAndWaitForRequestAsync(() => header.Locator("svg").First.ClickAsync(), lockRequest);
@@ -170,7 +170,7 @@ public sealed class ConferenceTests : UiTestBase
         await Expect(alert).ToBeVisibleAsync();
         await page.RunAndWaitForRequestAsync(
             () => alert.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync(),
-            new Regex("/api/conference/DismissManagerMessage$", RegexOptions.IgnoreCase));
+            new Regex("/api/Conference/DismissManagerMessage$", RegexOptions.IgnoreCase));
         await page.ReloadAsync();
         await Expect(Ui.Heading(page, conference.ConferenceName, 1)).ToBeVisibleAsync();
         await Expect(page.GetByText(message)).ToHaveCountAsync(0);

@@ -53,7 +53,7 @@ public sealed class DraftOrderTests : DraftTestBase
         var dialog = Ui.Dialog(page, "Set Draft Order");
         await page.RunAndWaitForRequestAsync(
             () => dialog.GetByRole(AriaRole.Button, new() { Name = "Randomly" }).ClickAsync(),
-            new System.Text.RegularExpressions.Regex("/api/leagueManager/SetDraftOrder$", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+            new System.Text.RegularExpressions.Regex("/api/LeagueManager/SetDraftOrder$", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.GetByText("Draft order has been changed.")).ToBeVisibleAsync();
         await Expect(page.GetByText("Draft order is set.")).ToBeVisibleAsync();

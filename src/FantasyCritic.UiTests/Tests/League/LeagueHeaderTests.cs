@@ -37,7 +37,7 @@ public sealed class LeagueHeaderTests : UiTestBase
 
         await page.RunAndWaitForRequestAsync(
             () => alert.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync(),
-            new Regex("/api/league/DismissManagerMessage$"));
+            new Regex("/api/League/DismissManagerMessage$"));
         await Expect(alert).ToBeHiddenAsync();
 
         await page.ReloadAsync();
@@ -54,7 +54,7 @@ public sealed class LeagueHeaderTests : UiTestBase
 
         await Ui.SidebarAction(page, "Change General League Options").ClickAsync();
         var dialog = Ui.Dialog(page, "Change League Options");
-        var name = dialog.Locator("#newleagueName");
+        var name = dialog.Locator("#newLeagueName");
         await Expect(name).ToHaveValueAsync(originalName);
         await Expect(dialog.GetByRole(AriaRole.Checkbox, new() { Name = "Public League" })).Not.ToBeCheckedAsync();
 

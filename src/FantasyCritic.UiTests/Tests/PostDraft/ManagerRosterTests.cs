@@ -117,18 +117,20 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await Expect(page.GetByText($"{other}'s eligibility was reset to normal.")).ToBeVisibleAsync();
         await eligibility.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
 
-        // The tag picker is vue-multiselect.
         await Ui.SidebarAction(page, "Override Game Tags").ClickAsync();
         var tags = Ui.Dialog(page, "Manage Tag Overrides");
         await SearchAndPickAsync(tags, other);
-        await tags.GetByText("Search or add a tag").ClickAsync();
-        await page.Keyboard.TypeAsync("Remaster");
+        await tags.GetByPlaceholder("Add Tags").FillAsync("Remaster");
+        await Expect(page.GetByRole(AriaRole.Option, new() { Name = "Remaster", Exact = true })).ToBeVisibleAsync();
         await page.Keyboard.PressAsync("Enter");
+        // The list stays open for more picks, over the Set Tags button, until a click outside it.
+        await tags.GetByRole(AriaRole.Heading, new() { Name = "Manage Tag Overrides" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Listbox)).ToBeHiddenAsync();
         await tags.GetByRole(AriaRole.Button, new() { Name = "Set Tags" }).ClickAsync();
-        await Expect(page.GetByText($"{other} had it's tags overriden.")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"{other} had its tags overridden.")).ToBeVisibleAsync();
         var overridden = tags.Locator("tbody tr").Filter(new() { HasText = other }).First;
         await Expect(overridden).ToContainTextAsync("Remaster");
         await overridden.GetByRole(AriaRole.Button, new() { Name = "Reset" }).ClickAsync();
-        await Expect(page.GetByText($"{other} had it's tags reset.")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"{other} had its tags reset.")).ToBeVisibleAsync();
     }
 }

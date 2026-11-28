@@ -29,7 +29,7 @@ public sealed class PublicLeaguesTests : UiTestBase
     private async Task<(IPage Page, ILocator Year, string CurrentYear)> OpenAsync()
     {
         var page = await NewPageAsync();
-        await Ui.PlantJsonAsync(page, "**/api/league/PublicLeagues/*", route =>
+        await Ui.PlantJsonAsync(page, "**/api/League/PublicLeagues/*", route =>
         {
             var year = new Uri(route.Request.Url).Segments.Last();
             return Task.FromResult<JsonNode>(year == "2025" ? Leagues("Older League", 3) : Leagues("League", 12));
@@ -72,7 +72,7 @@ public sealed class PublicLeaguesTests : UiTestBase
         var (page, year, _) = await OpenAsync();
         var table = page.GetByRole(AriaRole.Table);
 
-        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/league/PublicLeagues/2025$"));
+        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/League/PublicLeagues/2025$"));
         await Expect(Ui.BodyRows(table)).ToHaveCountAsync(3);
         Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EqualTo(new[] { "Older League 03", "Older League 02", "Older League 01" }));
         await Expect(table.GetByRole(AriaRole.Link, new() { Name = "Older League 03" })).ToHaveAttributeAsync("href", $"/league/{LeagueID}/2025");

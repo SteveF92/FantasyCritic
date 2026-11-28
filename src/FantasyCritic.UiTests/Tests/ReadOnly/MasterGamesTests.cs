@@ -28,7 +28,7 @@ public sealed class MasterGamesTests : UiTestBase
     private async Task<IPage> OpenWithPlantedGamesAsync()
     {
         var page = await NewPageAsync();
-        await Ui.PlantJsonAsync(page, "**/api/game/MasterGameYear/*", async route =>
+        await Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYear/*", async route =>
         {
             var realGames = (await Ui.FetchJsonAsync(route)).AsArray();
             var planted = new JsonArray();
@@ -122,11 +122,11 @@ public sealed class MasterGamesTests : UiTestBase
         var currentYear = await year.InputValueAsync();
 
         // The local database only has master games for the current year, so another year's table is empty.
-        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/game/MasterGameYear/2025$"));
+        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/Game/MasterGameYear/2025$"));
         await Expect(year).ToHaveValueAsync("2025");
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(0);
 
-        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync(currentYear), new Regex($"/api/game/MasterGameYear/{currentYear}$"));
+        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync(currentYear), new Regex($"/api/Game/MasterGameYear/{currentYear}$"));
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(50);
     }
 
