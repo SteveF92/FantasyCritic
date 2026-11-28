@@ -259,6 +259,38 @@ The screenshot scripts from the first pass lived in session scratchpads and are 
 captures every page at 1600, 800 and 375px and diffs two runs, so "no visual change" can be checked
 rather than eyeballed. Add an accessibility scan (axe) to the UI suite to measure goal 3.
 
+Decided:
+
+- **One run compares two client builds.** `scripts/Compare-Screenshots.ps1` builds the client at a base
+  ref (`HEAD` by default) in a temporary git worktree, builds the working tree as usual, and runs the
+  `Screenshots` tests. They start two copies of Web on the same database, one serving each build, and
+  capture every item from both, one straight after the other. Data, clocks and Chrome are the same, so
+  only the client differs. Two runs taken minutes apart would drift: the UI tests never delete their
+  leagues, and counts and "x days ago" move.
+- **It lives in UiTests**, as `[Explicit]` tests in the `Screenshots` category, so the normal suite skips
+  them and they reuse its fixtures, sign-in-as and problem checks. The two packages it adds,
+  `SkiaSharp` (the pixel compare) and `Deque.AxeCore.Playwright`, are UiTests' alone.
+- **Steady pages.** The browser's clock is fixed at one instant for every page, both servers' clocks
+  start at that instant, animations are off, and a capture waits for the network to go quiet, spinners to
+  go and fonts to load. Requests to other hosts are refused, so cover art and the Google Fonts link never
+  load on either side (Roboto doesn't show on Windows anyway, see step 10).
+- **What's captured:** every route at 1600, 800 and 375px, full page, each width loaded fresh (a few
+  tables read `window.innerWidth` when they're built). The League page as its manager (a Plus user)
+  before, during and after the draft, and as a player after it; the Conference page as its manager;
+  the royale pages; the request pages; the admin pages as the local admin.
+- **Every modal on those pages**, at the three widths, as its own image. A modal is found through the
+  `aria-controls` that `v-b-modal` sets on whatever opens it, so a list item, a button or a dropdown
+  item all count, and a new modal is captured without being added to a list. A modal is named by its
+  id, with any GUID taken out.
+- **The report** (`TestResults/screenshots/report.html`): every capture that changed, most changed pixels
+  first, with base, working tree and the changed pixels in red; then what exists on only one side; then
+  how many were the same. The compare is exact. A change of size counts as a change.
+- **The axe scan** runs on the working tree's side, on every page and modal at 1600 and 375px, with
+  axe's WCAG 2.1 A and AA rules. This step measures and doesn't fail anything: it writes
+  `TestResults/screenshots/axe.md` (violations by rule, then by page), and the baseline goes below.
+  Colour contrast is counted separately, since fixing it means new colours. In step 11 each page
+  family's scan becomes an assertion.
+
 #### 5. Routing
 
 Spike file-based routing. vue-router 5 has it built in, and it generates typed route names and params,
