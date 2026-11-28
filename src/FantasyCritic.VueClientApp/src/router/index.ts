@@ -1,12 +1,11 @@
 import { createRouter, createWebHistory, RouterScrollBehavior } from 'vue-router';
+import { handleHotUpdate, routes } from 'vue-router/auto-routes';
 
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useLeagueStore } from '@/store/leagueStore';
 import { pinia } from '@/store/pinia';
 import { usePublisherStore } from '@/store/publisherStore';
-
-import { routes } from './routes.js';
 
 const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
   if (savedPosition) {
@@ -32,6 +31,11 @@ const router = createRouter({
   history: createWebHistory(),
   routes
 });
+
+// This will update routes at runtime without reloading the page
+if (import.meta.hot) {
+  handleHotUpdate(router);
+}
 
 router.beforeEach(async function (toRoute, fromRoute): Promise<string | boolean> {
   const authStore = useAuthStore(pinia);
