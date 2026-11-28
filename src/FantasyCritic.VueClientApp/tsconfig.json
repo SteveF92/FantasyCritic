@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "rootDir": ".",
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler", // Resolves imports the way Vite does
@@ -26,6 +27,7 @@
   },
   "include": [
     "components.d.ts",
+    "typed-router.d.ts",
     "src/**/*.ts",
     "src/**/*.d.ts",
     "src/**/*.vue",
@@ -33,6 +35,7 @@
   ],
   "exclude": [
     "node_modules",
-    "dist"
+    "dist",
+    "src/router/routes.ts"
   ]
 }

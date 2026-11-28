@@ -52,6 +52,8 @@ export default [
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       "no-console": process.env.NODE_ENV === "production" ? "warn" : "off",
       "no-debugger": process.env.NODE_ENV === "production" ? "warn" : "off",
+      //Typescript catches undef errors better than eslint
+      "no-undef": "off",
     },
   },
 ];

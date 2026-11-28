@@ -185,6 +185,15 @@ import { defineComponent } from 'vue';
 import HomeFaq from '@/components/homeFAQ.vue';
 import SiteCounts from '@/components/siteCounts.vue';
 
+definePage({
+  name: 'welcome',
+  meta: {
+    title: 'Welcome',
+    isPublic: true,
+    publicOnly: true
+  }
+});
+
 export default defineComponent({
   components: {
     HomeFaq,
