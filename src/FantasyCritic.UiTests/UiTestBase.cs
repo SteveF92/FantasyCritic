@@ -81,9 +81,12 @@ public abstract class UiTestBase
                     });
                 }
 
-                await context.Tracing.StopAsync(new TracingStopOptions { Path = Path.Combine(resultsDirectory, $"context{contextIndex}-trace.zip") });
+                if (TraceContexts)
+                {
+                    await context.Tracing.StopAsync(new TracingStopOptions { Path = Path.Combine(resultsDirectory, $"context{contextIndex}-trace.zip") });
+                }
             }
-            else
+            else if (TraceContexts)
             {
                 await context.Tracing.StopAsync();
             }
@@ -173,33 +176,51 @@ public abstract class UiTestBase
         return user;
     }
 
-    protected async Task<IPage> NewPageAsync(ViewportSize? viewport = null)
+    /// <summary>
+    /// A page in a new browser context, so a new user. It talks to <see cref="Factory"/> unless given another copy of the app.
+    /// </summary>
+    protected async Task<IPage> NewPageAsync(ViewportSize? viewport = null, UiWebApplicationFactory? factory = null)
     {
+        factory ??= Factory;
         var context = await UiRun.Browser.NewContextAsync(new BrowserNewContextOptions
         {
-            BaseURL = Factory.BaseAddress.ToString(),
+            BaseURL = factory.BaseAddress.ToString(),
             ViewportSize = viewport ?? new ViewportSize { Width = 1280, Height = 900 },
         });
         _contexts.Add(context);
-        WatchForProblems(context);
-        await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true });
+        WatchForProblems(context, factory);
+        await PrepareContextAsync(context);
+        if (TraceContexts)
+        {
+            await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true });
+        }
         return await context.NewPageAsync();
     }
 
     /// <summary>
+    /// Runs on each new browser context before its first page opens.
+    /// </summary>
+    protected virtual Task PrepareContextAsync(IBrowserContext context) => Task.CompletedTask;
+
+    /// <summary>
+    /// Whether each context records a Playwright trace, kept when the test fails.
+    /// </summary>
+    protected virtual bool TraceContexts => true;
+
+    /// <summary>
     /// A page signed in as the user through /dev/sign-in-as, opened at the path.
     /// </summary>
-    protected Task<IPage> NewSignedInPageAsync(TestUser user, string path = "/home", ViewportSize? viewport = null) =>
-        NewSignedInPageAsync(user.UserID, path, viewport);
+    protected Task<IPage> NewSignedInPageAsync(TestUser user, string path = "/home", ViewportSize? viewport = null, UiWebApplicationFactory? factory = null) =>
+        NewSignedInPageAsync(user.UserID, path, viewport, factory);
 
-    protected async Task<IPage> NewSignedInPageAsync(Guid userID, string path = "/home", ViewportSize? viewport = null)
+    protected async Task<IPage> NewSignedInPageAsync(Guid userID, string path = "/home", ViewportSize? viewport = null, UiWebApplicationFactory? factory = null)
     {
-        var page = await NewPageAsync(viewport);
+        var page = await NewPageAsync(viewport, factory);
         await page.GotoAsync($"/dev/sign-in-as?userId={userID}&returnUrl={Uri.EscapeDataString(path)}");
         return page;
     }
 
-    private void WatchForProblems(IBrowserContext context)
+    private void WatchForProblems(IBrowserContext context, UiWebApplicationFactory factory)
     {
         var test = $"{GetType().Name}.{TestContext.CurrentContext.Test.Name}";
 
@@ -225,7 +246,7 @@ public abstract class UiTestBase
         context.Response += (_, response) =>
         {
             var url = new Uri(response.Url);
-            if (url.Authority != Factory.BaseAddress.Authority)
+            if (url.Authority != factory.BaseAddress.Authority)
             {
                 return;
             }

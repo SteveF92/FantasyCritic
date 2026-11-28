@@ -1,0 +1,250 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using FantasyCritic.ApiClient;
+using FantasyCritic.IntegrationTests.Helpers;
+using Microsoft.Playwright;
+using NUnit.Framework;
+
+namespace FantasyCritic.UiTests.Screenshots;
+
+/// <summary>
+/// Every route, and every modal those pages can open, from both builds. The data is made once for the fixture: leagues
+/// before, during and after their draft, a conference, Critics Royale, game requests, and the local admin.
+/// </summary>
+public sealed class ScreenshotTests : ScreenshotTestBase
+{
+    private sealed record Data(
+        Guid ManagerUserID,
+        Guid PlayerUserID,
+        Guid LeagueID,
+        int Year,
+        Guid PublisherID,
+        Guid MasterGameID,
+        Guid PreDraftManagerUserID,
+        Guid PreDraftLeagueID,
+        Guid DraftingManagerUserID,
+        Guid DraftingLeagueID,
+        Guid ConferenceManagerUserID,
+        Guid ConferenceID,
+        Guid RoyalePublisherID,
+        Guid RoyaleGroupID,
+        int RoyaleYear,
+        int RoyaleQuarter);
+
+    private sealed record Item(string Name, Func<Data, string> Path, Func<Data, Guid?> User, Func<IPage, IEnumerable<ILocator>>? Masks = null);
+
+    private static readonly Guid LocalAdminUserID = Guid.Empty;
+
+    private static readonly LeagueScenario PostDraftScenario = new()
+    {
+        Name = "ScreenshotPostDraft",
+        PlayerCount = 3,
+        StandardGames = 4,
+        GamesToDraft = 2,
+        CounterPicks = 2,
+        CounterPicksToDraft = 1,
+        EnableBids = true,
+        WillReleaseDroppableGames = 2,
+        WillNotReleaseDroppableGames = 2,
+        DropOnlyDraftGames = true,
+        CounterPicksBlockDrops = false,
+        TradingSystem = "Standard",
+    };
+
+    private static readonly LeagueScenario DraftScenario = new()
+    {
+        Name = "ScreenshotDraft",
+        PlayerCount = 3,
+        StandardGames = 3,
+        GamesToDraft = 3,
+        CounterPicks = 1,
+        CounterPicksToDraft = 1,
+    };
+
+    private static readonly Item[] Items =
+    [
+        // Logged out.
+        new("welcome-logged-out", _ => "/", _ => null),
+        new("about-logged-out", _ => "/about", _ => null),
+
+        // Signed in as the post-draft league's manager, a Plus user.
+        new("home", _ => "/home", d => d.ManagerUserID),
+        new("about", _ => "/about", d => d.ManagerUserID),
+        new("discord-bot", _ => "/discord-bot", d => d.ManagerUserID),
+        new("how-to-play", _ => "/howtoplay", d => d.ManagerUserID),
+        new("faq", _ => "/faq", d => d.ManagerUserID),
+        new("site-updates", _ => "/site-updates", d => d.ManagerUserID),
+        new("contact", _ => "/contact", d => d.ManagerUserID),
+        new("community", _ => "/community", d => d.ManagerUserID),
+        new("fantasy-critic-plus", _ => "/fantasyCriticPlus", d => d.ManagerUserID),
+        new("not-found", _ => "/404", d => d.ManagerUserID),
+        new("master-games", _ => "/games", d => d.ManagerUserID),
+        new("master-game", d => $"/mastergame/{d.MasterGameID}", d => d.ManagerUserID),
+        new("game-changes", _ => "/gameChanges", d => d.ManagerUserID),
+        new("most-desired-reviews", _ => "/mostDesiredReviews", d => d.ManagerUserID),
+        new("advanced-game-stats", _ => "/advancedGameStats", d => d.ManagerUserID),
+        new("top-bids-and-drops", _ => "/topBidsAndDrops", d => d.ManagerUserID),
+        new("public-leagues", _ => "/publicLeagues", d => d.ManagerUserID),
+        new("master-game-request", _ => "/masterGameRequest", d => d.ManagerUserID),
+        new("master-game-change-request", _ => "/masterGameChangeRequest", d => d.ManagerUserID),
+        new("create-league", _ => "/createLeague", d => d.ManagerUserID),
+        new("create-conference", _ => "/createConference", d => d.ManagerUserID),
+
+        // Leagues.
+        new("league-pre-draft-manager", d => $"/league/{d.PreDraftLeagueID}/{d.Year}", d => d.PreDraftManagerUserID),
+        new("league-drafting-manager", d => $"/league/{d.DraftingLeagueID}/{d.Year}", d => d.DraftingManagerUserID),
+        new("league-manager", d => $"/league/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
+        new("league-player", d => $"/league/{d.LeagueID}/{d.Year}", d => d.PlayerUserID),
+        new("edit-league", d => $"/editLeague/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
+        new("manage-drafts", d => $"/manageDrafts/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
+        new("league-history", d => $"/leagueHistory/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
+        new("league-all-time-stats", d => $"/leagueAllTimeStats/{d.LeagueID}", d => d.ManagerUserID),
+        new("publisher", d => $"/publisher/{d.PublisherID}", d => d.ManagerUserID),
+
+        // Conference.
+        new("conference-manager", d => $"/conference/{d.ConferenceID}/{d.Year}", d => d.ConferenceManagerUserID),
+        new("conference-history", d => $"/conferenceHistory/{d.ConferenceID}/{d.Year}", d => d.ConferenceManagerUserID),
+
+        // Critics Royale.
+        new("critics-royale", _ => "/criticsRoyale", d => d.ManagerUserID),
+        new("royale-publisher", d => $"/royalePublisher/{d.RoyalePublisherID}", d => d.ManagerUserID),
+        new("royale-history", d => $"/royaleHistory/{d.ManagerUserID}", d => d.ManagerUserID),
+        new("royale-group", d => $"/royaleGroup/{d.RoyaleGroupID}", d => d.ManagerUserID),
+        new("royale-group-quarter", d => $"/royaleGroup/{d.RoyaleGroupID}/{d.RoyaleYear}/{d.RoyaleQuarter}", d => d.ManagerUserID),
+
+        // Admin pages, as the local admin.
+        new("admin-console", _ => "/adminConsole", _ => LocalAdminUserID, page =>
+        [
+            // Web's own health (its database round trip, memory) and when each copy of the app started.
+            page.GetByRole(AriaRole.Cell).Filter(new LocatorFilterOptions { HasText = "Database round trip" }),
+            page.Locator("th:text-is('Running since') + td"),
+        ]),
+        new("admin-support-tickets", _ => "/adminSupportTickets", _ => LocalAdminUserID),
+        new("admin-site-announcements", _ => "/adminSiteAnnouncements", _ => LocalAdminUserID),
+        new("active-master-game-requests", _ => "/activeMasterGameRequests", _ => LocalAdminUserID),
+        new("active-master-game-change-requests", _ => "/activeMasterGameChangeRequests", _ => LocalAdminUserID),
+        new("pending-master-game-updates", _ => "/pendingMasterGameUpdates", _ => LocalAdminUserID),
+        new("master-game-creator", _ => "/masterGameCreator", _ => LocalAdminUserID),
+        new("action-processing-dry-run-results", _ => "/actionProcessingDryRunResults", _ => LocalAdminUserID),
+        new("master-game-editor", d => $"/mastergameeditor/{d.MasterGameID}", _ => LocalAdminUserID),
+    ];
+
+    private readonly List<IAsyncDisposable> _fixtures = [];
+    private Data _data = null!;
+
+    public static IEnumerable<TestCaseData> ItemNames() => Items.Select(item => new TestCaseData(item.Name).SetArgDisplayNames(item.Name));
+
+    [OneTimeSetUp]
+    public async Task CreateData()
+    {
+        using var admin = new ApiSession(Factory);
+        await LocalAdmin.LoginAsync(admin);
+
+        // After the draft, with a bid, a watchlist game, a pending drop and a manager's message.
+        var league = await LeagueFixtureBuilder.CreateAndStartDraftAsync(Factory, PostDraftScenario, NewCredentials);
+        _fixtures.Add(league);
+        await league.DraftToCompletionAsync();
+        var managerUserID = (await league.Manager.Account.CurrentUserAsync()).UserID;
+        await admin.Admin.GrantRoleAsync(new UserRoleRequest { UserID = managerUserID, RoleName = "PlusUser" });
+        var playerUserID = (await league.Publishers[1].Session.Account.CurrentUserAsync()).UserID;
+        var managerPublisher = league.Publishers[0];
+        var leagueYear = await league.GetLeagueYearAsync();
+        var managerGames = leagueYear.Publishers.Single(p => p.PublisherID == managerPublisher.PublisherID).Games;
+        var masterGameID = managerGames.First(game => game.MasterGame is not null).MasterGame!.MasterGameID;
+
+        var available = (await managerPublisher.Session.League.TopAvailableGamesAsync(league.Year, league.LeagueID, managerPublisher.PublisherID, null))
+            .Where(game => game.IsAvailable && !game.Taken && !game.IsReleased)
+            .Select(game => game.MasterGame)
+            .Take(2)
+            .ToList();
+        await LeaguePickupActions.PlaceBidAsync(managerPublisher, available[0].MasterGameID, 5, counterPick: false);
+        await managerPublisher.Session.League.AddGameToQueueAsync(new AddGameToQueueRequest { PublisherID = managerPublisher.PublisherID, MasterGameID = available[1].MasterGameID });
+        await LeaguePickupActions.PlaceDropAsync(managerPublisher, managerGames.First(game => !game.CounterPick).PublisherGameID);
+        await league.Manager.LeagueManager.PostNewManagerMessageAsync(new PostNewManagerMessageRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            Message = "Welcome to the league. Bids process on Saturday.",
+            IsPublic = true,
+        });
+
+        // Before the draft, and during it, two picks in.
+        var preDraft = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, DraftScenario, NewCredentials);
+        _fixtures.Add(preDraft);
+        var drafting = await LeagueFixtureBuilder.CreateAndStartDraftAsync(Factory, DraftScenario, NewCredentials);
+        _fixtures.Add(drafting);
+        await drafting.DraftStandardPicksAsync(2);
+
+        // A conference with one player besides its manager.
+        var conferenceManager = await NewPlusUserAsync();
+        var conferencePlayer = await NewUserAsync();
+        var conferenceID = await ConferenceFixtureBuilder.CreateAsync(conferenceManager.Session, LeagueScenarios.TwoPlayerSmall, league.Year, "Screenshot Conference", "Screenshot Primary League");
+        await ConferenceFixtureBuilder.InviteAndJoinAsync(conferenceManager.Session, conferencePlayer.Session, conferenceID);
+
+        // Critics Royale: the manager's publisher with one game, and a group.
+        var quarter = await league.Manager.Royale.ActiveRoyaleQuarterAsync();
+        var royalePublisherID = await league.Manager.Royale.CreateRoyalePublisherAsync(new CreateRoyalePublisherRequest
+        {
+            Year = quarter.Year,
+            Quarter = quarter.Quarter,
+            PublisherName = "Screenshot Royale",
+        });
+        var royaleGame = (await league.Manager.Royale.PossibleMasterGamesAsync(null, royalePublisherID, RoyalePossibleMasterGamesReleaseFilter.All)).First(game => game.IsAvailable);
+        await league.Manager.Royale.PurchaseGameAsync(new PurchaseRoyaleGameRequest
+        {
+            PublisherID = royalePublisherID,
+            MasterGameID = royaleGame.MasterGame.MasterGameID,
+            ExpectedCost = royaleGame.Cost,
+        });
+        var group = await league.Manager.RoyaleGroup.CreateManualRoyaleGroupAsync(new CreateManualRoyaleGroupRequest { GroupName = "Screenshot Group" });
+
+        // A game request and a correction, for the request pages and the admin's lists.
+        await league.Manager.Game.CreateMasterGameRequestAsync(new MasterGameRequestRequest
+        {
+            GameName = "Screenshot Requested Game",
+            EstimatedReleaseDate = "Sometime in 2027",
+            RequestNote = "Announced at a showcase, with a trailer and a store page.",
+        });
+        await league.Manager.Game.CreateMasterGameChangeRequestAsync(new MasterGameChangeRequestRequest
+        {
+            MasterGameID = masterGameID,
+            RequestNote = "The release date moved to next spring.",
+        });
+
+        _data = new Data(
+            managerUserID,
+            playerUserID,
+            league.LeagueID,
+            league.Year,
+            managerPublisher.PublisherID,
+            masterGameID,
+            (await preDraft.Manager.Account.CurrentUserAsync()).UserID,
+            preDraft.LeagueID,
+            (await drafting.Manager.Account.CurrentUserAsync()).UserID,
+            drafting.LeagueID,
+            conferenceManager.UserID,
+            conferenceID,
+            royalePublisherID,
+            group.GroupID,
+            quarter.Year,
+            quarter.Quarter);
+    }
+
+    [OneTimeTearDown]
+    public async Task DisposeData()
+    {
+        foreach (var fixture in _fixtures)
+        {
+            await fixture.DisposeAsync();
+        }
+    }
+
+    [TestCaseSource(nameof(ItemNames))]
+    public Task Capture(string name)
+    {
+        var item = Items.Single(i => i.Name == name);
+        return CaptureAsync(item.Name, item.Path(_data), item.User(_data), item.Masks);
+    }
+}

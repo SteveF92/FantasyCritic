@@ -43,6 +43,11 @@ dotnet test src/FantasyCritic.IntegrationTests/FantasyCritic.IntegrationTests.cs
 scripts/Run-UiTests.ps1
 scripts/Run-UiTests.ps1 -Filter "FullyQualifiedName~HarnessTests" -Headed -SkipClientBuild
 
+# Screenshot every page and modal from the client at a base commit (HEAD by default) and from the working tree,
+# and report what changed, with an axe scan; results in src/FantasyCritic.UiTests/TestResults/screenshots
+scripts/Compare-Screenshots.ps1
+scripts/Compare-Screenshots.ps1 -Base HEAD~1 -Filter "FullyQualifiedName~league" -SkipClientBuild
+
 # Regenerate NSwag API clients — required after ANY API surface change, before integration tests
 dotnet build src/FantasyCritic.Web/FantasyCritic.Web.csproj
 scripts/Regenerate-ApiClient.ps1

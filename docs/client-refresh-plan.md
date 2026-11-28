@@ -291,6 +291,51 @@ Decided:
   Colour contrast is counted separately, since fixing it means new colours. In step 11 each page
   family's scan becomes an assertion.
 
+As built:
+
+- **48 items, 426 captures, about 7½ minutes**, plus the base's `npm ci` and build the first time it
+  meets a commit. The six pages of an item (three widths, two sides) work at once; one after another
+  took twice as long. `-Filter "FullyQualifiedName~league"` narrows it to the pages a change touches.
+- **Getting to zero differences.** Against HEAD the first full run had 3 changed captures and 9 with
+  differences of a shade or two. Each cause, and what fixed it:
+  - The Admin Console shows Web's database round trip and when each copy started: masked.
+  - A footer logo failed to load once under the parallel load: a capture now waits for every image,
+    and a local image that doesn't load fails it instead of showing as a difference.
+  - The draft guide on Community, a JPEG drawn at a quarter of its size, came out one of two ways a few
+    shades apart. The tests serve local JPEGs to the browser as PNGs (converted with SkiaSharp), which
+    decode one way.
+  - Bullets on long pages and the edges of letters differed by a shade between loads. Chrome now runs with
+    `--disable-gpu-rasterization` and `--disable-lcd-text` (in `UiRun`, so for the whole UI suite), and
+    each screenshot is retaken until two in a row match, as Playwright's own assertions do.
+  - The last two full runs against HEAD: 0 changed, 0 faint, 426 the same. The report keeps differences
+    of 2 shades or less per channel in their own section, so noise that comes back is visible and doesn't
+    hide a real change.
+- **It catches a real change.** `.form-group`'s margin at 1.25rem instead of 1rem showed in 15 captures on
+  3 pages, from 1,436 to 561,103 pixels each.
+- **Modals found:** 94 at each width, on 8 of the 48 items (31 on the League page as its manager, 18
+  before the draft, 16 during it). A modal opened only from code (the royale Sell confirmation,
+  `useConfirm()` dialogs) isn't captured.
+- `UiTestBase` gained a factory parameter on `NewPageAsync` and `NewSignedInPageAsync`, a
+  `PrepareContextAsync` hook and a `TraceContexts` switch (the captures don't trace). The output folder's
+  files are cleared, not the folder, since a browser or shell may have it open.
+
+Axe baseline (2026-11-28), 284 scans: every page at 1600 and 375px, and every modal at both:
+
+| Rule | Scans | Elements | Where |
+|---|---|---|---|
+| `image-alt` | 96 | 342 | The navbar and footer on every page: the logo, Royale and Plus icons |
+| `link-name` | 96 | 192 | The navbar brand and the icon-only Patreon and Discord links, every page |
+| `select-name` | 26 | 38 | Year selects (League, Conference, Master Games), auto draft selects, the counter pick bid select |
+| `label` | 6 | 16 | Edit League's drop limits, Reset Draft's confirmation box, the Master Game Editor |
+| `link-in-text-block` | 6 | 6 | Links told apart only by colour: royale pages, Welcome |
+| `aria-allowed-attr`, `aria-required-parent` | 5 each | 160 each | The accordions on FAQ, Discord Bot and Welcome |
+| `scrollable-region-focusable` | 3 | 3 | `table-responsive` wrappers on the Admin Console, Support Tickets and My Current Bids |
+| `list` | 2 | 2 | The logged-out navbar's `ul` |
+| `color-contrast` (counted apart) | 151 | about 1,000 | Most pages; the count moves a little between runs |
+
+The two navbar rules are most of the total, so the app shell's family in step 11 clears them for every
+page at once.
+
 #### 5. Routing
 
 Spike file-based routing. vue-router 5 has it built in, and it generates typed route names and params,
@@ -391,3 +436,5 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 3 | `proposeTradeForm.vue` | The remove icons were a clickable `div`, out of keyboard reach | Buttons named "Remove offered game N" and "Remove received game N". No visible change |
 | 3 | `ConferenceTests.CreateAConference` | Failed at its start since the "Select Preset" step (2026-11-15), as `CreateLeagueTests` did in step 2 | Presses Select Preset |
 | 3 | `BidTests.ReorderEditAndCancelBids` | Expected "Bid for X for $7 was made." after an edit, but the edit's toast says "was updated." since 0a2bd8a28 (2026-11-21) | Expects "was updated." |
+| 4 | `views/masterGameRequest.vue` | At 375px the My Current Requests table makes the page 467px wide, so it scrolls sideways | Left for the page pass |
+| 4 | UI suite | 19 tests fail on HEAD (bd753663d), checked with this step's changes stashed. 8 in `MasterGamesTests` and `PublicLeaguesTests`, and probably most of `GameStatsTests` and `LeagueHeaderTests`, match API URLs in lowercase (`**/api/game/...`), but the generated client calls `/api/Game/...` and Playwright's globs are case-sensitive. The rest wait for things recent page changes renamed or replaced: Change League Options' `#newleagueName`, Special Auctions' Cancel, the tag overrides' "Search or add a tag", the royale budget box, the leaderboard's canvas | Not fixed in this step |
