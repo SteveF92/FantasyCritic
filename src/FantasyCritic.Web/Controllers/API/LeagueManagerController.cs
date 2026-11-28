@@ -795,7 +795,7 @@ public class LeagueManagerController : BaseLeagueController
     public async Task<IActionResult> ManuallySetWillNotRelease([FromBody] ManualPublisherGameWillNotReleaseRequest request)
     {
         var leagueYearPublisherGameRecord = await GetExistingLeagueYearAndPublisherGame(request.PublisherID, request.PublisherGameID, ActionProcessingModeBehavior.Ban,
-            RequiredRelationship.LeagueManager, RequiredYearStatus.YearNotFinishedOrUnderReviewNoDraftsActive);
+            RequiredRelationship.LeagueManager, RequiredYearStatus.AnyYearNotFinished);
         if (leagueYearPublisherGameRecord.FailedResult is not null)
         {
             return leagueYearPublisherGameRecord.FailedResult;

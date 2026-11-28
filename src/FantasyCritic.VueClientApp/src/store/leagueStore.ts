@@ -189,11 +189,14 @@ export const useLeagueStore = defineStore('league', {
     dropsAllowed(): boolean {
       return this.firstDraftFinished && !this.activeDraft && !this.oneShotMode;
     },
+    yearIsFinished(): boolean {
+      return this.requiredSupportedYear.finished;
+    },
     postDraftPlayable(): boolean {
-      return this.firstDraftFinished && !this.leagueYear?.supportedYear.finished;
+      return this.firstDraftFinished && !this.yearIsFinished;
     },
     postDraftEditable(): boolean {
-      return this.firstDraftFinished && (!this.leagueYear?.supportedYear.finished || this.leagueYear.underReview);
+      return this.firstDraftFinished && (!this.yearIsFinished || !!this.leagueYear?.underReview);
     }
   },
   actions: {

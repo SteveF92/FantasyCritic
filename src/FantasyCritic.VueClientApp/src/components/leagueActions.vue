@@ -33,7 +33,7 @@
             <ul class="actions-list">
               <li class="fake-link action">
                 <router-link :to="{ name: 'publisher', params: { publisherid: userPublisher.publisherID } }">
-                  <template v-if="requiredLeagueYear.settings.hasSpecialSlots && !requiredLeagueYear.supportedYear.finished">My Publisher Details / Move Games</template>
+                  <template v-if="requiredLeagueYear.settings.hasSpecialSlots && !yearIsFinished">My Publisher Details / Move Games</template>
                   <template v-else>My Publisher Details</template>
                 </router-link>
               </li>
@@ -42,7 +42,7 @@
               <li v-if="isPlusUser" v-b-modal="'change-publisher-slogan-form'" class="fake-link action">Change Publisher Slogan</li>
             </ul>
           </li>
-          <template v-if="!requiredLeagueYear.supportedYear.finished">
+          <template v-if="!yearIsFinished">
             <li v-if="hasPendingOrActiveDraft">
               <strong>Draft Actions</strong>
               <ul class="actions-list">
@@ -103,16 +103,16 @@
             <ul class="actions-list">
               <li v-b-modal="'manager-message-modal'" class="fake-link action">Post new Message to League</li>
               <li v-b-modal="'change-league-options-form'" class="fake-link action">Change General League Options</li>
-              <li v-if="!requiredLeagueYear.supportedYear.finished" class="fake-link action">
+              <li v-if="!yearIsFinished" class="fake-link action">
                 <router-link :to="{ name: 'editLeague', params: { leagueid: requiredLeague.leagueID, year: requiredLeagueYear.year } }">Change Year-Specific Options</router-link>
               </li>
-              <li v-if="!requiredLeagueYear.supportedYear.finished" class="fake-link action">
+              <li v-if="!yearIsFinished" class="fake-link action">
                 <router-link :to="{ name: 'manageDrafts', params: { leagueid: requiredLeague.leagueID, year: requiredLeagueYear.year } }">Manage Drafts</router-link>
               </li>
               <li v-if="readyToSetDraftOrder" v-b-modal="'edit-draft-order-form'" class="fake-link action">Edit Draft Order</li>
               <li v-if="postDraftPlayable" v-b-modal="'special-auctions-modal'" class="fake-link action">Special Auctions</li>
               <li v-b-modal="'transfer-manager-modal'" class="fake-link action">Promote new League Manager</li>
-              <li v-if="firstDraftFinished && requiredLeagueYear.supportedYear.finished" v-b-modal="'under-review-modal'" class="fake-link action">
+              <li v-if="firstDraftFinished && yearIsFinished" v-b-modal="'under-review-modal'" class="fake-link action">
                 {{ requiredLeagueYear.underReview ? 'Disable Editing Finished Year' : 'Enable Editing Finished Year' }}
               </li>
               <li v-b-modal="'add-new-league-year-form'" class="fake-link action">Start New Year</li>
@@ -125,25 +125,23 @@
               <li v-if="!playStarted" v-b-modal="'manage-active-players-form'" class="fake-link action">Manage Active Players</li>
               <li v-if="!playStarted" v-b-modal="'create-publisher-for-user-form'" class="fake-link action">Create Publisher For User</li>
               <li v-if="hasPendingOrActiveDraft" v-b-modal="'manager-set-auto-draft-form'" class="fake-link action">Edit Player Auto Draft</li>
-              <li v-if="postDraftPlayable" v-b-modal="'manager-edit-publishers-form'" class="fake-link action">Edit Publishers</li>
+              <li v-if="!yearIsFinished" v-b-modal="'manager-edit-publishers-form'" class="fake-link action">Edit Publishers</li>
               <li v-if="postDraftEditable" v-b-modal="'manager-claim-game-form'" class="fake-link action">Add Publisher Game</li>
               <li v-if="postDraftEditable" v-b-modal="'remove-game-form'" class="fake-link action">Remove Publisher Game</li>
-              <li v-if="postDraftPlayable" v-b-modal="'reassign-publisher-modal'" class="fake-link action">Reassign a Publisher</li>
-              <li v-if="!requiredLeagueYear.supportedYear.finished && !draftIsActiveOrPaused" v-b-modal="'disconnect-player-modal'" class="fake-link action">Disconnect a Player</li>
-              <li v-if="!requiredLeagueYear.supportedYear.finished && !draftIsActiveOrPaused && hasPublisherWithNoPlayer" v-b-modal="'remove-publisher-modal'" class="fake-link action">
-                Remove a Publisher
-              </li>
+              <li v-if="!yearIsFinished && !draftIsActiveOrPaused" v-b-modal="'reassign-publisher-modal'" class="fake-link action">Reassign a Publisher</li>
+              <li v-if="!yearIsFinished && !draftIsActiveOrPaused" v-b-modal="'disconnect-player-modal'" class="fake-link action">Disconnect a Player</li>
+              <li v-if="!yearIsFinished && !draftIsActiveOrPaused && hasPublisherWithNoPlayer" v-b-modal="'remove-publisher-modal'" class="fake-link action">Remove a Publisher</li>
               <li v-b-modal="'remove-player-modal'" class="fake-link action">Remove a Player From the League</li>
             </ul>
           </li>
-          <li v-if="postDraftEditable || postDraftPlayable">
+          <li v-if="!yearIsFinished || postDraftEditable">
             <strong>Override Actions</strong>
             <ul class="actions-list">
               <li v-if="postDraftEditable" v-b-modal="'manager-associate-game-form'" class="fake-link action">Associate Unlinked Game</li>
               <li v-if="postDraftEditable" v-b-modal="'manually-score-game-form'" class="fake-link action">Score a Game Manually</li>
-              <li v-if="postDraftPlayable" v-b-modal="'manually-set-will-not-release-form'" class="fake-link action">Override "Will not Release"</li>
-              <li v-if="postDraftPlayable" v-b-modal="'manage-eligibility-overrides-modal'" class="fake-link action">Override Game Eligibility</li>
-              <li v-if="postDraftPlayable" v-b-modal="'manage-tag-overrides-modal'" class="fake-link action">Override Game Tags</li>
+              <li v-if="!yearIsFinished" v-b-modal="'manually-set-will-not-release-form'" class="fake-link action">Override "Will not Release"</li>
+              <li v-if="!yearIsFinished" v-b-modal="'manage-eligibility-overrides-modal'" class="fake-link action">Override Game Eligibility</li>
+              <li v-if="!yearIsFinished" v-b-modal="'manage-tag-overrides-modal'" class="fake-link action">Override Game Tags</li>
             </ul>
           </li>
         </ul>
@@ -343,6 +341,7 @@ export default defineComponent({
       'biddingAllowed',
       'tradesAllowed',
       'dropsAllowed',
+      'yearIsFinished',
       'postDraftPlayable',
       'postDraftEditable'
     ]),
