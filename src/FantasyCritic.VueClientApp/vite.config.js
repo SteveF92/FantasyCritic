@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue';
 import { BootstrapVueNextResolver } from 'bootstrap-vue-next/resolvers';
 import Components from 'unplugin-vue-components/vite';
 import { defineConfig } from 'vite';
+import VueRouter from 'vue-router/vite'
 
 // The paths the web app serves itself, which the dev server passes through to it.
 const backEndPaths = ['/api', '/Account', '/updatehub', '/dev', '/.well-known', '/css', '/img', '/js', '/lib', '/swagger'];
@@ -47,6 +48,9 @@ function productionServer() {
 export default defineConfig(({ command, mode }) => ({
   plugins: [
     vue(),
+    VueRouter({
+      // router options
+    }),
     Components({
       dirs: [],
       resolvers: [BootstrapVueNextResolver()]
