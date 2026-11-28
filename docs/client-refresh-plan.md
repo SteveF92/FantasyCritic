@@ -307,9 +307,11 @@ As built:
   - Bullets on long pages and the edges of letters differed by a shade between loads. Chrome now runs with
     `--disable-gpu-rasterization` and `--disable-lcd-text` (in `UiRun`, so for the whole UI suite), and
     each screenshot is retaken until two in a row match, as Playwright's own assertions do.
-  - The last two full runs against HEAD: 0 changed, 0 faint, 426 the same. The report keeps differences
-    of 2 shades or less per channel in their own section, so noise that comes back is visible and doesn't
-    hide a real change.
+  - Of the last three full runs against HEAD, two had 0 changed and 0 faint. The third had 2 changed
+    pixels and a few faint ones at the rounded corners of Most Desired Reviews' "Past week" button at
+    800px, which the earlier runs showed too: known noise. The report keeps differences of 2 shades or
+    less per channel in their own section, so noise is visible without hiding a real change (a colour
+    tweak can be that small too).
 - **It catches a real change.** `.form-group`'s margin at 1.25rem instead of 1rem showed in 15 captures on
   3 pages, from 1,436 to 561,103 pixels each.
 - **Modals found:** 94 at each width, on 8 of the 48 items (31 on the League page as its manager, 18
