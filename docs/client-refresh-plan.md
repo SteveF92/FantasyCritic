@@ -428,6 +428,73 @@ Survey the duplication first, then build what's worth it, with tests. Likely can
 
 Building them here doesn't adopt them everywhere; the page pass does that.
 
+Surveyed 2026-11-28. Proposed, awaiting approval:
+
+**A request composable, `useRequest`** (`composables/useRequest.ts`). Most of the duplication is here.
+
+- Today 68 components keep their own `isBusy` and 89 their own `errorInfo`, 94 wrap a client call in the
+  same try, catch and finally, and the four big game search forms each keep a `latestSearchID` to drop
+  stale responses. Step 3's checklist items 1, 2, 4 and 5 are all this.
+- It holds `isBusy`, `errorInfo` and `run(call, fallbackMessage)`. `run` clears the error, sets busy,
+  awaits the call, and on an API failure sets `errorInfo` with `getApiErrorMessage` (anything else is
+  rethrown, as now). Only the latest `run` counts: a response that arrives after a newer `run` or a
+  `reset()` changes nothing, its busy and error included. `reset()` drops what's in flight and clears
+  the error, for a modal's `@show` and `@hidden`.
+- `run` says what happened, since a form closes its modal only on success: `{ ok: true, value }` or
+  `{ ok: false }` (failed, or overtaken).
+- One per request a component makes. A form that searches and submits has two, so a search doesn't
+  disable the submit button. Called from `setup()`, which returns it (`submit: useRequest()`); the
+  component reads `this.submit.isBusy` and the template `submit.errorInfo`.
+- Proven on two components here: `changePublisherNameForm` (a submit) and one page with a selector
+  whose responses race (`publicLeagues`).
+
+**Alerts: one convention, no component.**
+
+- 82 `b-alert`s are the same line, `<b-alert v-if="errorInfo" variant="danger" :model-value="true">`.
+  A component would save the variant and the `model-value`, and add a layer.
+- `b-alert` for a message that appears because something happened: an error, a result, anything
+  dismissible. It renders `role="alert"`, so a screen reader announces it. A plain
+  `<div class="alert alert-info">` for copy that's always part of the page, which shouldn't be
+  announced. Today there are 187 raw alert divs in 74 files (38 of them danger, mostly errors, which
+  become `b-alert`s) and about 13 `b-alert`s of fixed copy (which become divs).
+- This replaces checklist item 3's "shared alert".
+
+**A loading spinner, `loadingSpinner.vue`.**
+
+- 19 copies of the `circle-notch` icon, at 3x or 5x, in the accent colour or black, each with its own
+  scoped `.spinner` rule (some centred with flex, some with a top margin). Nothing tells a screen reader
+  that anything is loading.
+- One component: the same icon in one size and colour, centred, with `role="status"` and a visually
+  hidden "Loading". The modals' black spinners and the 3x one on Home's Top Bids widget change; logged
+  when each page adopts it.
+- Whether it becomes Bootstrap 5's `b-spinner` is step 10's question, and then it's one file.
+
+**A game search box, `gameSearchBox.vue`.**
+
+- Ten forms repeat the same label, input and Search Game button in a `<form>`. On the League page that's
+  `id="searchGameName"` ten times (checklist item 14).
+- One component: `v-model` for the name, a `search` event on the button or Enter, its id from `useId()`.
+  Its `input-group-btn` wrapper goes, ahead of step 8.
+
+**The rest of the game search: left for the page pass.** Bid, Watchlist, Manager Draft and Player Draft
+repeat more than the box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
+results heading and table, "No games were found", and an identical `fetchGames`. They differ in which
+sources they offer (public bids, another publisher's watchlist, the publisher a manager drafts for), what
+choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms. Only those
+four use it, and its shape depends on their differences, so it's built when the League page family
+reworks them, on `useRequest`, where `fetchGames` shrinks to a few lines anyway.
+
+**No modal form shell.** With `useRequest`, what a shell would do is call `reset()` on `@show` and
+`@hidden` and put the error alert first. Wrapping `b-modal` would mean passing its id, title, size,
+footer and slots through a layer of ours for that. Checklist items 2 and 9 say what each modal does
+instead.
+
+**No `text-well` component.** It's one class of three properties, used 59 times. It moves to SCSS in step
+9, and where a well is a section with a heading, step 11 makes it a `<section class="text-well">`.
+
+Tests: Vitest for `useRequest` (busy, the error and its fallback, a non-API error rethrown, an overtaken
+response, `reset()`), and component tests for the spinner and the search box.
+
 ### Phase C: global CSS
 
 #### 8. Remove the Bootstrap 4 overrides
