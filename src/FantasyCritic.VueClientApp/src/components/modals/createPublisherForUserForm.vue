@@ -1,6 +1,6 @@
 <template>
   <b-modal id="create-publisher-for-user-form" ref="createPublisherForUserFormRef" title="Create Publisher For User" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">It is better that the players in your league create their own publishers, but if they cannot, you can create one for them here. They can rename it later.</div>
 
     <div class="form-group">
@@ -19,7 +19,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Create Publisher" :disabled="!playerToCreatePublisherFor || !publisherName.trim() || isBusy" @click="createPublisher" />
+      <input type="submit" class="btn btn-primary" value="Create Publisher" :disabled="!playerToCreatePublisherFor || !publisherName.trim() || submit.isBusy" @click="createPublisher" />
     </template>
   </b-modal>
 </template>
@@ -31,22 +31,21 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type CreatePublisherForUserRequest, type PlayerViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface CreatePublisherForUserFormData {
   playerToCreatePublisherFor: PlayerViewModel | null;
   publisherName: string;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): CreatePublisherForUserFormData {
     return {
       playerToCreatePublisherFor: null,
-      publisherName: '',
-      isBusy: false,
-      errorInfo: ''
+      publisherName: ''
     };
   },
   computed: {
@@ -70,23 +69,18 @@ export default defineComponent({
         publisherName: this.publisherName.trim()
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.createPublisherForUser(request);
-
-        (this.$refs.createPublisherForUserFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Publisher ' + request.publisherName + ' has been created.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when creating the publisher.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.createPublisherForUser(request), 'Something went wrong when creating the publisher.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.createPublisherForUserFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('Publisher ' + request.publisherName + ' has been created.');
     },
     clearData(): void {
       this.publisherName = '';
       this.playerToCreatePublisherFor = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

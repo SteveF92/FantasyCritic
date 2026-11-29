@@ -1,6 +1,6 @@
 <template>
   <b-modal id="change-publisher-icon-form" ref="changePublisherIconRef" title="Change Publisher Icon" @hidden="clearData" @show="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-show="!newPublisherIcon || !iconIsValid" class="alert alert-info">
       Your icon must be a single character, ideally an emoji.
       <br />
@@ -18,7 +18,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Icon" :disabled="!iconIsValid || isBusy" @click="changePublisherIcon" />
+      <input type="submit" class="btn btn-primary" value="Change Icon" :disabled="!iconIsValid || submit.isBusy" @click="changePublisherIcon" />
     </template>
   </b-modal>
 </template>
@@ -31,20 +31,19 @@ import type { BModal } from 'bootstrap-vue-next';
 import { leagueClient, type ChangePublisherIconRequest } from '@/api/clients';
 import { publisherIconIsValid } from '@/globalFunctions';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ChangePublisherIconFormData {
   newPublisherIcon: string | undefined;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): ChangePublisherIconFormData {
     return {
-      newPublisherIcon: '',
-      isBusy: false,
-      errorInfo: ''
+      newPublisherIcon: ''
     };
   },
   computed: {
@@ -61,22 +60,17 @@ export default defineComponent({
         publisherIcon: this.newPublisherIcon
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueClient.changePublisherIcon(request);
-
-        (this.$refs.changePublisherIconRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Publisher icon changed.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when changing your publisher icon.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueClient.changePublisherIcon(request), 'Something went wrong when changing your publisher icon.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.changePublisherIconRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('Publisher icon changed.');
     },
     clearData(): void {
       this.newPublisherIcon = this.requiredUserPublisher.publisherIcon;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

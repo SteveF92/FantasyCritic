@@ -1,6 +1,6 @@
 <template>
   <b-modal id="royaleChangePublisherIconForm" ref="changeRoyalePublisherIconRef" title="Change Publisher Icon" @hidden="clearData" @show="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-show="!newPublisherIcon || !iconIsValid" class="alert alert-info">
       Your icon must be a single character, ideally an emoji.
       <br />
@@ -29,14 +29,16 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { royaleClient, type ChangeRoyalePublisherIconRequest, type RoyalePublisherViewModel } from '@/api/clients';
 import { publisherIconIsValid } from '@/globalFunctions';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface RoyaleChangePublisherIconFormData {
   newPublisherIcon: string | undefined;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   props: {
     userRoyalePublisher: { type: Object as PropType<RoyalePublisherViewModel>, required: true }
   },
@@ -45,8 +47,7 @@ export default defineComponent({
   },
   data(): RoyaleChangePublisherIconFormData {
     return {
-      newPublisherIcon: '',
-      errorInfo: ''
+      newPublisherIcon: ''
     };
   },
   computed: {
@@ -59,23 +60,22 @@ export default defineComponent({
   },
   methods: {
     async changePublisherIcon(): Promise<void> {
-      this.errorInfo = '';
       const request: ChangeRoyalePublisherIconRequest = {
         publisherID: this.userRoyalePublisher.publisherID,
         publisherIcon: this.newPublisherIcon
       };
 
-      try {
-        await royaleClient.changePublisherIcon(request);
-        (this.$refs.changeRoyalePublisherIconRef as InstanceType<typeof BModal> | undefined)?.hide();
-        this.$emit('publisherIconChanged');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error);
+      const result = await this.submit.makeRequest(() => royaleClient.changePublisherIcon(request), 'Something went wrong.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.changeRoyalePublisherIconRef as InstanceType<typeof BModal> | undefined)?.hide();
+      this.$emit('publisherIconChanged');
     },
     clearData(): void {
       this.newPublisherIcon = this.userRoyalePublisher.publisherIcon;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

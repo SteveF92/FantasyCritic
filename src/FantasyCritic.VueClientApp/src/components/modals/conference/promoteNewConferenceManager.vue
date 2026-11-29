@@ -1,6 +1,6 @@
 <template>
   <b-modal id="promoteNewConferenceManager" ref="promoteNewConferenceManagerRef" title="Promote New Conference Manager" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! If you promote a new player to be Conference Manager, you will no longer be Conference Manager! There can only be one!</div>
     <div class="form-group">
       <label for="newConferenceManager" class="control-label">New Manager</label>
@@ -11,7 +11,7 @@
       </b-form-select>
       <br />
       <br />
-      <b-button variant="danger" class="full-width-button" :disabled="!newManager || isBusy" @click="promoteNewManager">Transfer Conference Manager</b-button>
+      <b-button variant="danger" class="full-width-button" :disabled="!newManager || submit.isBusy" @click="promoteNewManager">Transfer Conference Manager</b-button>
     </div>
   </b-modal>
 </template>
@@ -24,20 +24,19 @@ import type { BModal } from 'bootstrap-vue-next';
 import { conferenceClient, type ConferencePlayerViewModel, type PromoteNewConferenceManagerRequest } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useConferenceStore } from '@/store/conferenceStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface PromoteNewConferenceManagerData {
   newManager: ConferencePlayerViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): PromoteNewConferenceManagerData {
     return {
-      newManager: null,
-      isBusy: false,
-      errorInfo: ''
+      newManager: null
     };
   },
   computed: {
@@ -59,22 +58,17 @@ export default defineComponent({
         newManagerUserID: this.newManager.userID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.promoteNewConferenceManager(request);
-
-        (this.$refs.promoteNewConferenceManagerRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('You have transferred conference manager status.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when transferring conference manager status.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => conferenceClient.promoteNewConferenceManager(request), 'Something went wrong when transferring conference manager status.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.promoteNewConferenceManagerRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('You have transferred conference manager status.');
     },
     clearData(): void {
       this.newManager = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

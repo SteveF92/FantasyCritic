@@ -34,7 +34,7 @@
     </div>
     <div v-else class="alert alert-info history-table-area">This player has no Royale history yet.</div>
   </div>
-  <b-alert v-else-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-else class="spinner">
     <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
   </div>
@@ -46,8 +46,8 @@ import type { TableField } from 'bootstrap-vue-next';
 
 import { royaleClient, type RoyalePublisherHistoryViewModel, type UserRoyaleHistoryViewModel } from '@/api/clients';
 import { numericComparer } from '@/globalFunctions';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatScore } from '@/utilities/formatters';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'royaleHistory',
@@ -60,7 +60,6 @@ definePage({
 });
 
 interface RoyaleHistoryData {
-  errorInfo: string;
   historyData: UserRoyaleHistoryViewModel | null;
 }
 
@@ -73,14 +72,13 @@ export default defineComponent({
       { key: 'ranking', label: 'Ranking', thClass: ['bg-primary', 'ranking-column'], tdClass: 'ranking-column' }
     ];
 
-    return { historyFields };
+    return { historyFields, load: useRequest() };
   },
   props: {
     userid: { type: String, required: true }
   },
   data(): RoyaleHistoryData {
     return {
-      errorInfo: '',
       historyData: null
     };
   },
@@ -95,13 +93,13 @@ export default defineComponent({
   methods: {
     formatScore,
     async fetchHistory(): Promise<void> {
-      this.errorInfo = '';
       this.historyData = null;
-      try {
-        this.historyData = await royaleClient.userRoyaleHistory(this.userid);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load Royale history.');
+      const result = await this.load.makeRequest(() => royaleClient.userRoyaleHistory(this.userid), 'Failed to load Royale history.');
+      if (!result.ok) {
+        return;
       }
+
+      this.historyData = result.value;
     }
   }
 });

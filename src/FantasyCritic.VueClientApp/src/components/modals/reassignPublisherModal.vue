@@ -1,6 +1,6 @@
 <template>
   <b-modal id="reassign-publisher-modal" title="Reassign a Publisher" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-warning">
       This feature will allow you to replace the user of one of the leagues publishers with a different player who is currently inactive (does not have a publisher for this year). If you need to
@@ -39,7 +39,7 @@
     </div>
 
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Reassign Publisher" :disabled="!readyToReassign || isBusy" @click="reassignPublisher" />
+      <input type="submit" class="btn btn-primary" value="Reassign Publisher" :disabled="!readyToReassign || submit.isBusy" @click="reassignPublisher" />
     </template>
   </b-modal>
 </template>
@@ -50,24 +50,23 @@ import { mapActions, mapState } from 'pinia';
 
 import { leagueManagerClient, type PlayerViewModel, type PublisherViewModel, type ReassignPublisherRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ReassignPublisherModalData {
   publisherToReassign: PublisherViewModel | null;
   newUser: PlayerViewModel | null;
   reassignConfirmation: string;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): ReassignPublisherModalData {
     return {
       publisherToReassign: null,
       newUser: null,
-      reassignConfirmation: '',
-      isBusy: false,
-      errorInfo: ''
+      reassignConfirmation: ''
     };
   },
   computed: {
@@ -98,24 +97,19 @@ export default defineComponent({
         newUserID: this.newUser.userID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.reassignPublisher(request);
-
-        await this.notifyAction('Publisher has been reassigned.');
-        this.clearData();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when reassigning the publisher.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.reassignPublisher(request), 'Something went wrong when reassigning the publisher.');
+      if (!result.ok) {
+        return;
       }
+
+      await this.notifyAction('Publisher has been reassigned.');
+      this.clearData();
     },
     clearData(): void {
       this.publisherToReassign = null;
       this.newUser = null;
       this.reassignConfirmation = '';
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

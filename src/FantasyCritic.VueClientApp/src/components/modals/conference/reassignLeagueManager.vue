@@ -1,6 +1,6 @@
 <template>
   <b-modal id="reassignLeagueManager" ref="reassignLeagueManagerRef" title="Reassign League Manager" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">
       This option can be used to designate a new league manager for one of the leagues in this conference. This means that the player that is currently league manager will no longer be league manager
       of said league. Leagues can only ever have one manager.
@@ -20,7 +20,7 @@
       </b-form-select>
       <br />
       <br />
-      <b-button variant="danger" class="full-width-button" :disabled="!selectedLeague || !newManager || isBusy" @click="promoteNewManager">Transfer League Manager</b-button>
+      <b-button variant="danger" class="full-width-button" :disabled="!selectedLeague || !newManager || submit.isBusy" @click="promoteNewManager">Transfer League Manager</b-button>
     </div>
   </b-modal>
 </template>
@@ -32,22 +32,21 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { conferenceClient, type ConferenceLeagueViewModel, type ConferencePlayerViewModel, type PromoteNewLeagueManagerWithinConferenceRequest } from '@/api/clients';
 import { useConferenceStore } from '@/store/conferenceStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ReassignLeagueManagerData {
   selectedLeague: ConferenceLeagueViewModel | null;
   newManager: ConferencePlayerViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): ReassignLeagueManagerData {
     return {
       selectedLeague: null,
-      newManager: null,
-      isBusy: false,
-      errorInfo: ''
+      newManager: null
     };
   },
   computed: {
@@ -66,23 +65,18 @@ export default defineComponent({
         newManagerUserID: this.newManager.userID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.reassignLeagueManager(request);
-
-        (this.$refs.reassignLeagueManagerRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('League manager has been changed.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when changing the league manager.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => conferenceClient.reassignLeagueManager(request), 'Something went wrong when changing the league manager.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.reassignLeagueManagerRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('League manager has been changed.');
     },
     clearData(): void {
       this.selectedLeague = null;
       this.newManager = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

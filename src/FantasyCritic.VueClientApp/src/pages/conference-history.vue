@@ -6,11 +6,11 @@
     <h1>Conference History: {{ conference.conferenceName }} (Year {{ year }})</h1>
     <router-link :to="{ name: 'conference', params: { conferenceid, year } }">Back to Conference</router-link>
     <hr />
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-if="conferenceYear.managerMessages.length > 0">
       <h2>Manager's Messages</h2>
       <div v-for="message in conferenceYear.managerMessages" :key="message.messageID" class="alert alert-info">
-        <b-button v-if="conference.isManager" class="delete-button" variant="warning" :disabled="isBusy" @click="deleteMessage(message)">Delete</b-button>
+        <b-button v-if="conference.isManager" class="delete-button" variant="warning" :disabled="submit.isBusy" @click="deleteMessage(message)">Delete</b-button>
         <h5>{{ formatDateTime(message.timestamp) }}</h5>
         <div class="preserve-whitespace">{{ message.messageText }}</div>
       </div>
@@ -27,8 +27,8 @@ import type { RouteLocationNormalized } from 'vue-router';
 
 import { conferenceClient, type DeleteConferenceManagerMessageRequest, type ManagerMessageViewModel } from '@/api/clients';
 import { useConferenceStore, type ConferencePageParams } from '@/store/conferenceStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
+import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
 definePage({
@@ -48,21 +48,13 @@ definePage({
   }
 });
 
-interface ConferenceHistoryData {
-  isBusy: boolean;
-  errorInfo: string;
-}
-
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   props: {
     conferenceid: { type: String, required: true },
     year: { type: Number, required: true }
-  },
-  data(): ConferenceHistoryData {
-    return {
-      isBusy: false,
-      errorInfo: ''
-    };
   },
   computed: {
     ...mapState(useConferenceStore, ['conference', 'conferenceYear', 'requiredConferenceYear', 'hasError'])
@@ -81,7 +73,7 @@ export default defineComponent({
     ...mapActions(useConferenceStore, ['refreshConferenceYear']),
     formatDateTime,
     async initializePage(): Promise<void> {
-      this.errorInfo = '';
+      this.submit.reset();
       const conferencePageParams: ConferencePageParams = { conferenceID: this.conferenceid, year: this.year };
       const conferenceStore = useConferenceStore();
       await conferenceStore.initializeConferencePage(conferencePageParams);
@@ -93,16 +85,12 @@ export default defineComponent({
         messageID: message.messageID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.deleteConferenceManagerMessage(request);
-        await this.refreshConferenceYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when deleting the message.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => conferenceClient.deleteConferenceManagerMessage(request), 'Something went wrong when deleting the message.');
+      if (!result.ok) {
+        return;
       }
+
+      await this.refreshConferenceYear();
     }
   }
 });

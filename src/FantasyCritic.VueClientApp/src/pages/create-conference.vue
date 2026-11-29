@@ -1,7 +1,7 @@
 <template>
   <h1>Create a Conference</h1>
   <hr />
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
     Unfortunately, conferences cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
   </div>
@@ -124,11 +124,11 @@ import { mapState } from 'pinia';
 
 import { conferenceClient, type CreateConferenceRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
 import DraftCreationSettings from '@/components/DraftCreationSettings.vue';
 import LeagueCreationPresets from '@/components/leagueCreationPresets.vue';
 import LeagueYearSettings from '@/components/leagueYearSettings.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'createConference',
@@ -138,7 +138,6 @@ definePage({
 });
 
 interface CreateConferenceData {
-  errorInfo: string;
   conferenceName: string;
   primaryLeagueName: string;
   initialYear: number;
@@ -151,6 +150,9 @@ interface CreateConferenceData {
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   components: {
     LeagueYearSettings,
     LeagueCreationPresets,
@@ -166,7 +168,6 @@ export default defineComponent({
     const defaultSettings = computePreset(defaultGameMode, defaultExperienceLevel, defaultNumberOfPlayers, initialYear);
 
     return {
-      errorInfo: '',
       conferenceName: '',
       primaryLeagueName: '',
       initialYear: initialYear,
@@ -235,7 +236,6 @@ export default defineComponent({
       this.presetSelected = false;
     },
     async postRequest(): Promise<void> {
-      this.errorInfo = '';
       const request: CreateConferenceRequest = {
         conferenceName: this.conferenceName.trim(),
         primaryLeagueName: this.primaryLeagueName.trim(),
@@ -244,17 +244,18 @@ export default defineComponent({
         drafts: this.drafts
       };
 
-      try {
-        const newConferenceID = await conferenceClient.createConference(request);
-        this.$router.push({ name: 'conference', params: { conferenceid: newConferenceID, year: this.initialYear } });
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error);
+      const result = await this.submit.makeRequest(() => conferenceClient.createConference(request), 'Something went wrong.');
+      if (!result.ok) {
         window.scroll({
           top: 0,
           left: 0,
           behavior: 'smooth'
         });
+        return;
       }
+
+      const newConferenceID = result.value;
+      this.$router.push({ name: 'conference', params: { conferenceid: newConferenceID, year: this.initialYear } });
     }
   }
 });

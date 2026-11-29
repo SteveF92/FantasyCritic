@@ -1,6 +1,6 @@
 <template>
   <b-modal id="manager-message-modal" ref="managerMessageModalRef" size="lg" title="Post New Message to League" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">
         <label for="messageText" class="control-label">Message</label>
@@ -12,7 +12,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Post Message" :disabled="!messageText.trim() || isBusy" @click="postNewMessage" />
+      <input type="submit" class="btn btn-primary" value="Post Message" :disabled="!messageText.trim() || submit.isBusy" @click="postNewMessage" />
     </template>
   </b-modal>
 </template>
@@ -24,22 +24,21 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type PostNewManagerMessageRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ManagerMessageModalData {
   messageText: string;
   isPublic: boolean;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): ManagerMessageModalData {
     return {
       messageText: '',
-      isPublic: false,
-      isBusy: false,
-      errorInfo: ''
+      isPublic: false
     };
   },
   computed: {
@@ -55,22 +54,17 @@ export default defineComponent({
         isPublic: this.isPublic
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.postNewManagerMessage(request);
-
-        (this.$refs.managerMessageModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction("New manager's message posted.");
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when posting the message.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.postNewManagerMessage(request), 'Something went wrong when posting the message.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.managerMessageModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction("New manager's message posted.");
     },
     clearData(): void {
       this.messageText = '';
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

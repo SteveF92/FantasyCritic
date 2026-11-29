@@ -1,6 +1,6 @@
 <template>
   <b-modal id="under-review-modal" ref="underReviewModalRef" :title="actionText" @show="onShow">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-if="!requiredLeagueYear.underReview" class="alert alert-warning">
       <p class="text-white">
         <strong>Marking this league as Under Review</strong>
@@ -20,7 +20,7 @@
     </div>
 
     <template #footer>
-      <input type="submit" class="btn" :class="requiredLeagueYear.underReview ? 'btn-secondary' : 'btn-warning'" :value="actionText" :disabled="isBusy" @click="toggleUnderReview" />
+      <input type="submit" class="btn" :class="requiredLeagueYear.underReview ? 'btn-secondary' : 'btn-warning'" :value="actionText" :disabled="submit.isBusy" @click="toggleUnderReview" />
     </template>
   </b-modal>
 </template>
@@ -32,19 +32,11 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type SetUnderReviewStatusRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
-
-interface UnderReviewModalData {
-  isBusy: boolean;
-  errorInfo: string;
-}
+import { useRequest } from '@/composables/useRequest';
 
 export default defineComponent({
-  data(): UnderReviewModalData {
-    return {
-      isBusy: false,
-      errorInfo: ''
-    };
+  setup() {
+    return { submit: useRequest() };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear']),
@@ -55,7 +47,7 @@ export default defineComponent({
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     onShow(): void {
-      this.errorInfo = '';
+      this.submit.reset();
     },
     async toggleUnderReview(): Promise<void> {
       const request: SetUnderReviewStatusRequest = {
@@ -64,21 +56,16 @@ export default defineComponent({
         underReview: !this.requiredLeagueYear.underReview
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.setUnderReviewStatus(request);
+      const result = await this.submit.makeRequest(() => leagueManagerClient.setUnderReviewStatus(request), 'Request failed.');
+      if (!result.ok) {
+        return;
+      }
 
-        (this.$refs.underReviewModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-        if (request.underReview) {
-          await this.notifyAction("League has been marked as 'under review'.");
-        } else {
-          await this.notifyAction("League is no longer in 'under review' status.");
-        }
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Request failed.');
-      } finally {
-        this.isBusy = false;
+      (this.$refs.underReviewModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      if (request.underReview) {
+        await this.notifyAction("League has been marked as 'under review'.");
+      } else {
+        await this.notifyAction("League is no longer in 'under review' status.");
       }
     }
   }

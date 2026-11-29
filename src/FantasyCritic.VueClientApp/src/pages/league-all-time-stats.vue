@@ -1,5 +1,5 @@
 <template>
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
   <div v-if="forbidden">
     <div class="alert alert-danger" role="alert">You do not have permission to view this league.</div>
@@ -82,9 +82,9 @@ import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 
 import { leagueClient, type AllTimeStatsPublisherViewModel, type LeagueAllTimeStatsResponse, type LeaguePlayerAllTimeStatsResponse, type LeagueViewModel } from '@/api/clients';
 import { numericComparer, ordinal_suffix_of } from '@/globalFunctions';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatScore } from '@/utilities/formatters';
 import HallOfFameSection from '@/components/hallOfFameSection.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'leagueAllTimeStats',
@@ -97,7 +97,6 @@ definePage({
 });
 
 interface LeagueAllTimeStatsData {
-  errorInfo: string;
   forbidden: boolean;
   leagueAllTimeStats: LeagueAllTimeStatsResponse | null;
   playerSortBy: BTableSortBy[];
@@ -128,7 +127,7 @@ export default defineComponent({
       { key: 'averageCriticScore', label: 'Average Critic Score', thClass: 'bg-primary', sortable: true, sortCompare: numericComparer }
     ];
 
-    return { playerStatFieldsInternal, publisherFields };
+    return { playerStatFieldsInternal, publisherFields, load: useRequest() };
   },
   components: { HallOfFameSection },
   props: {
@@ -136,7 +135,6 @@ export default defineComponent({
   },
   data(): LeagueAllTimeStatsData {
     return {
-      errorInfo: '',
       forbidden: false,
       leagueAllTimeStats: null,
       playerSortBy: [{ key: 'totalFantasyPoints', order: 'desc' }],
@@ -182,12 +180,12 @@ export default defineComponent({
       window.location.href = `/api/league/DownloadConsolidatedLeagueData/${this.leagueid}`;
     },
     async initializePage(): Promise<void> {
-      this.errorInfo = '';
-      try {
-        this.leagueAllTimeStats = await leagueClient.getLeagueAllTimeStats(this.leagueid);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load league all time stats.');
+      const result = await this.load.makeRequest(() => leagueClient.getLeagueAllTimeStats(this.leagueid), 'Failed to load league all time stats.');
+      if (!result.ok) {
+        return;
       }
+
+      this.leagueAllTimeStats = result.value;
     }
   }
 });

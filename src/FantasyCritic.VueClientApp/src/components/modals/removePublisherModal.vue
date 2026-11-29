@@ -1,6 +1,6 @@
 <template>
   <b-modal id="remove-publisher-modal" ref="removePublisherModalRef" title="Remove a Publisher" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-info">Only a publisher with no player can be removed. To remove a player's publisher, use "Disconnect a Player" first.</div>
 
@@ -22,7 +22,7 @@
     </div>
 
     <template #footer>
-      <input type="submit" class="btn btn-danger" value="Remove Publisher" :disabled="!readyToRemove || isBusy" @click="removePublisher" />
+      <input type="submit" class="btn btn-danger" value="Remove Publisher" :disabled="!readyToRemove || submit.isBusy" @click="removePublisher" />
     </template>
   </b-modal>
 </template>
@@ -34,22 +34,21 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type PublisherViewModel, type RemovePublisherRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface RemovePublisherModalData {
   publisherToRemove: PublisherViewModel | null;
   removeConfirmation: string;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): RemovePublisherModalData {
     return {
       publisherToRemove: null,
-      removeConfirmation: '',
-      isBusy: false,
-      errorInfo: ''
+      removeConfirmation: ''
     };
   },
   computed: {
@@ -73,23 +72,18 @@ export default defineComponent({
         publisherID: publisher.publisherID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.removePublisher(request);
-
-        (this.$refs.removePublisherModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(`${publisher.publisherName} has been removed from the league.`);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when removing the publisher.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.removePublisher(request), 'Something went wrong when removing the publisher.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.removePublisherModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction(`${publisher.publisherName} has been removed from the league.`);
     },
     clearData(): void {
       this.publisherToRemove = null;
       this.removeConfirmation = '';
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

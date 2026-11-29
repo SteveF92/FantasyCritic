@@ -1,6 +1,6 @@
 <template>
   <b-modal id="royaleChangePublisherSloganForm" ref="changeRoyalePublisherSloganRef" title="Change Publisher Slogan" @hidden="clearData" @show="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">Your publisher slogan is a 'tagline' that you can choose to add to your publisher. Think of it like a "corporate motto".</div>
     <div class="form-horizontal">
       <div class="form-group">
@@ -19,14 +19,16 @@ import { defineComponent, type PropType } from 'vue';
 import type { BModal } from 'bootstrap-vue-next';
 
 import { royaleClient, type ChangeRoyalePublisherSloganRequest, type RoyalePublisherViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface RoyaleChangePublisherSloganFormData {
   newPublisherSlogan: string | undefined;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   props: {
     userRoyalePublisher: { type: Object as PropType<RoyalePublisherViewModel>, required: true }
   },
@@ -35,8 +37,7 @@ export default defineComponent({
   },
   data(): RoyaleChangePublisherSloganFormData {
     return {
-      newPublisherSlogan: '',
-      errorInfo: ''
+      newPublisherSlogan: ''
     };
   },
   created() {
@@ -44,22 +45,21 @@ export default defineComponent({
   },
   methods: {
     async changePublisherSlogan(): Promise<void> {
-      this.errorInfo = '';
       const request: ChangeRoyalePublisherSloganRequest = {
         publisherID: this.userRoyalePublisher.publisherID,
         publisherSlogan: this.newPublisherSlogan
       };
-      try {
-        await royaleClient.changePublisherSlogan(request);
-        (this.$refs.changeRoyalePublisherSloganRef as InstanceType<typeof BModal> | undefined)?.hide();
-        this.$emit('publisherSloganChanged');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error);
+      const result = await this.submit.makeRequest(() => royaleClient.changePublisherSlogan(request), 'Something went wrong.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.changeRoyalePublisherSloganRef as InstanceType<typeof BModal> | undefined)?.hide();
+      this.$emit('publisherSloganChanged');
     },
     clearData(): void {
       this.newPublisherSlogan = this.userRoyalePublisher.publisherSlogan;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

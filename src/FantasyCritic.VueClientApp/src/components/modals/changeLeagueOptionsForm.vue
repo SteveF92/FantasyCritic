@@ -1,6 +1,6 @@
 <template>
   <b-modal id="change-league-options-form" ref="changeLeagueOptionsFormRef" title="Change League Options" @show="initialize">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">
         <label for="newLeagueName" class="control-label">League Name</label>
@@ -43,7 +43,7 @@
     </b-alert>
 
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Settings" :disabled="!newLeagueName.trim() || isBusy" @click="changeLeagueOptions" />
+      <input type="submit" class="btn btn-primary" value="Change Settings" :disabled="!newLeagueName.trim() || submit.isBusy" @click="changeLeagueOptions" />
     </template>
   </b-modal>
 </template>
@@ -55,26 +55,25 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type ChangeLeagueOptionsRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ChangeLeagueOptionsFormData {
   newLeagueName: string;
   publicLeague: boolean;
   testLeague: boolean;
   customRulesLeague: boolean;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): ChangeLeagueOptionsFormData {
     return {
       newLeagueName: '',
       publicLeague: true,
       testLeague: false,
-      customRulesLeague: false,
-      isBusy: false,
-      errorInfo: ''
+      customRulesLeague: false
     };
   },
   computed: {
@@ -90,7 +89,7 @@ export default defineComponent({
       this.publicLeague = this.requiredLeague.publicLeague;
       this.testLeague = this.requiredLeague.testLeague;
       this.customRulesLeague = this.requiredLeague.customRulesLeague;
-      this.errorInfo = '';
+      this.submit.reset();
     },
     async changeLeagueOptions(): Promise<void> {
       const request: ChangeLeagueOptionsRequest = {
@@ -101,18 +100,13 @@ export default defineComponent({
         customRulesLeague: this.customRulesLeague
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.changeLeagueOptions(request);
-
-        (this.$refs.changeLeagueOptionsFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('League options have been updated.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when changing the league options.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.changeLeagueOptions(request), 'Something went wrong when changing the league options.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.changeLeagueOptionsFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('League options have been updated.');
     }
   }
 });

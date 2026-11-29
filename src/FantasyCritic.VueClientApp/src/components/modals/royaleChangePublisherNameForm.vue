@@ -1,6 +1,6 @@
 <template>
   <b-modal id="royaleChangePublisherNameForm" ref="changeRoyalePublisherNameRef" title="Change Publisher Name" @hidden="clearData" @show="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">
         <label for="newPublisherName" class="control-label">Publisher Name</label>
@@ -18,14 +18,16 @@ import { defineComponent, type PropType } from 'vue';
 import type { BModal } from 'bootstrap-vue-next';
 
 import { royaleClient, type ChangeRoyalePublisherNameRequest, type RoyalePublisherViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface RoyaleChangePublisherNameFormData {
   newPublisherName: string;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   props: {
     userRoyalePublisher: { type: Object as PropType<RoyalePublisherViewModel>, required: true }
   },
@@ -34,8 +36,7 @@ export default defineComponent({
   },
   data(): RoyaleChangePublisherNameFormData {
     return {
-      newPublisherName: '',
-      errorInfo: ''
+      newPublisherName: ''
     };
   },
   created() {
@@ -43,22 +44,21 @@ export default defineComponent({
   },
   methods: {
     async changePublisherName(): Promise<void> {
-      this.errorInfo = '';
       const request: ChangeRoyalePublisherNameRequest = {
         publisherID: this.userRoyalePublisher.publisherID,
         publisherName: this.newPublisherName.trim()
       };
-      try {
-        await royaleClient.changePublisherName(request);
-        (this.$refs.changeRoyalePublisherNameRef as InstanceType<typeof BModal> | undefined)?.hide();
-        this.$emit('publisherNameChanged');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error);
+      const result = await this.submit.makeRequest(() => royaleClient.changePublisherName(request), 'Something went wrong.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.changeRoyalePublisherNameRef as InstanceType<typeof BModal> | undefined)?.hide();
+      this.$emit('publisherNameChanged');
     },
     clearData(): void {
       this.newPublisherName = this.userRoyalePublisher.publisherName;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

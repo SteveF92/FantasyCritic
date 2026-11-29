@@ -1,6 +1,6 @@
 <template>
   <b-modal id="disconnect-player-modal" ref="disconnectPlayerModalRef" title="Disconnect a Player" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-warning">
       You can use this option to remove a player from the league.
@@ -22,7 +22,7 @@
     </div>
 
     <template #footer>
-      <input type="submit" class="btn btn-danger" value="Disconnect Player" :disabled="!publisherToDisconnect || isBusy" @click="disconnectPlayer" />
+      <input type="submit" class="btn btn-danger" value="Disconnect Player" :disabled="!publisherToDisconnect || submit.isBusy" @click="disconnectPlayer" />
     </template>
   </b-modal>
 </template>
@@ -34,20 +34,19 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type DisconnectPlayerRequest, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface DisconnectPlayerModalData {
   publisherToDisconnect: PublisherViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): DisconnectPlayerModalData {
     return {
-      publisherToDisconnect: null,
-      isBusy: false,
-      errorInfo: ''
+      publisherToDisconnect: null
     };
   },
   computed: {
@@ -69,22 +68,17 @@ export default defineComponent({
         publisherID: publisher.publisherID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.disconnectPlayer(request);
-
-        (this.$refs.disconnectPlayerModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(`${publisher.playerName} has been disconnected from ${publisher.publisherName}.`);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when disconnecting the player.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.disconnectPlayer(request), 'Something went wrong when disconnecting the player.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.disconnectPlayerModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction(`${publisher.playerName} has been disconnected from ${publisher.publisherName}.`);
     },
     clearData(): void {
       this.publisherToDisconnect = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

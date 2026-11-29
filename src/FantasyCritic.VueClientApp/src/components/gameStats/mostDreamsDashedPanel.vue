@@ -10,8 +10,8 @@
       <span class="checkbox-label">Include unannounced games</span>
     </b-form-checkbox>
 
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
-    <div v-else-if="isBusy" class="spinner">
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <div v-else-if="load.isBusy" class="spinner">
       <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
     </div>
     <div v-else>
@@ -40,9 +40,9 @@ import { type BTableSortBy, type TableField } from 'bootstrap-vue-next';
 import { gameClient, type LongestTenuredGameViewModel, type MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate } from '@/globalFunctions';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface DreamsDashedYearOption {
   value: number | null;
@@ -50,9 +50,7 @@ interface DreamsDashedYearOption {
 }
 
 interface MostDreamsDashedPanelData {
-  errorInfo: string;
   games: LongestTenuredGameViewModel[];
-  isBusy: boolean;
   dreamsDashedYear: number | null;
   includeUnannouncedGames: boolean;
   sortBy: BTableSortBy[];
@@ -67,7 +65,7 @@ export default defineComponent({
       { key: 'dreamsDashed', label: 'Dreams Dashed', sortable: true, thClass: 'bg-primary' }
     ];
 
-    return { gameFields };
+    return { gameFields, load: useRequest() };
   },
   components: {
     MasterGamePopover,
@@ -75,9 +73,7 @@ export default defineComponent({
   },
   data(): MostDreamsDashedPanelData {
     return {
-      errorInfo: '',
       games: [],
-      isBusy: true,
       dreamsDashedYear: null,
       includeUnannouncedGames: false,
       sortBy: [{ key: 'dreamsDashed', order: 'desc' }]
@@ -108,14 +104,12 @@ export default defineComponent({
       return formatMasterGameReleaseDate(game, false);
     },
     async fetchGames() {
-      this.isBusy = true;
-      try {
-        this.errorInfo = '';
-        this.games = await gameClient.getMostDreamsDashedGames(this.dreamsDashedYear);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load most dreams dashed games.');
+      const result = await this.load.makeRequest(() => gameClient.getMostDreamsDashedGames(this.dreamsDashedYear), 'Failed to load most dreams dashed games.');
+      if (!result.ok) {
+        return;
       }
-      this.isBusy = false;
+
+      this.games = result.value;
     }
   }
 });

@@ -1,6 +1,6 @@
 <template>
   <b-modal id="manager-set-auto-draft-form" ref="managerSetAutoDraftFormRef" size="lg" title="Edit Auto Draft" @show="onShow">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
       <p class="text-white">You can use this form to turn on or turn off autodraft for one of your players.</p>
       <p class="text-white">
@@ -22,7 +22,7 @@
     </b-form-group>
 
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Set Auto Draft" :disabled="isBusy" @click="setAutoDraft" />
+      <input type="submit" class="btn btn-primary" value="Set Auto Draft" :disabled="submit.isBusy" @click="setAutoDraft" />
     </template>
   </b-modal>
 </template>
@@ -34,7 +34,7 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type ManagerSetAutoDraftRequest, type PublisherAutoDraftSettingsRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface PublisherAutoDraftSettings {
   publisherID: string;
@@ -45,8 +45,6 @@ interface PublisherAutoDraftSettings {
 
 interface ManagerSetAutoDraftFormData {
   localPublisherSettings: PublisherAutoDraftSettings[];
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
@@ -57,16 +55,14 @@ export default defineComponent({
       { text: 'On (Including Counter Picks)', value: 'All' }
     ];
 
-    return { autoDraftOptions };
+    return { autoDraftOptions, submit: useRequest() };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear'])
   },
   data(): ManagerSetAutoDraftFormData {
     return {
-      localPublisherSettings: [],
-      isBusy: false,
-      errorInfo: ''
+      localPublisherSettings: []
     };
   },
   methods: {
@@ -78,7 +74,7 @@ export default defineComponent({
         autoDraftMode: p.autoDraftMode,
         onlyDraftFromWatchlist: p.onlyAutoDraftFromWatchlist
       }));
-      this.errorInfo = '';
+      this.submit.reset();
     },
     onModeChange(): void {
       for (const settings of this.localPublisherSettings) {
@@ -102,18 +98,13 @@ export default defineComponent({
         publisherAutoDraft
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.setAutoDraft(request);
-
-        (this.$refs.managerSetAutoDraftFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Auto draft changed.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when setting auto draft.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.setAutoDraft(request), 'Something went wrong when setting auto draft.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.managerSetAutoDraftFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('Auto draft changed.');
     }
   }
 });

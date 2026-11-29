@@ -1,26 +1,26 @@
 <template>
   <b-modal id="edit-draft-order-form" ref="editDraftOrderFormRef" title="Set Draft Order" no-footer @hidden="clearData" @show="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <label>How do you want to set the draft order?</label>
     <div v-if="isFirstDraft && hasPreviousYear" class="order-options-list">
       <label>Recommended:</label>
-      <b-button variant="success" size="sm" :disabled="isBusy" @click="setDraftOrder('InverseStandings')">Inverse of Last Year's Results</b-button>
+      <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseStandings')">Inverse of Last Year's Results</b-button>
       <label>Other Options:</label>
-      <b-button variant="secondary" size="sm" :disabled="isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
+      <b-button variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
       <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
     </div>
     <div v-else-if="isFirstDraft" class="order-options-list">
       <label>Recommended:</label>
-      <b-button variant="success" size="sm" :disabled="isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
+      <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
       <label>Other Options:</label>
       <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
     </div>
     <div v-else class="order-options-list">
       <label>Recommended:</label>
-      <b-button variant="success" size="sm" :disabled="isBusy" @click="setDraftOrder('InverseProjectedPoints')">Inverse of Current Projected Points</b-button>
+      <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseProjectedPoints')">Inverse of Current Projected Points</b-button>
       <label>Other Options:</label>
-      <b-button v-if="hasPreviousYear" variant="secondary" size="sm" :disabled="isBusy" @click="setDraftOrder('InverseStandings')">Inverse of Last Year's Results</b-button>
-      <b-button variant="secondary" size="sm" :disabled="isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
+      <b-button v-if="hasPreviousYear" variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseStandings')">Inverse of Last Year's Results</b-button>
+      <b-button variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
       <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
     </div>
 
@@ -36,7 +36,7 @@
         </VueDraggable>
       </div>
 
-      <b-button class="confirm-button" variant="primary" size="sm" :disabled="isBusy" @click="setDraftOrder('Manual')">Confirm Draft Order</b-button>
+      <b-button class="confirm-button" variant="primary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Manual')">Confirm Draft Order</b-button>
     </div>
   </b-modal>
 </template>
@@ -49,27 +49,26 @@ import { VueDraggable } from 'vue-draggable-plus';
 
 import { leagueManagerClient, type DraftOrderRequest, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 type DraftOrderType = 'Random' | 'Manual' | 'InverseStandings' | 'InverseProjectedPoints';
 
 interface EditDraftOrderFormData {
   showManualSettings: boolean;
   desiredDraftOrder: PublisherViewModel[];
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   components: {
     VueDraggable
   },
   data(): EditDraftOrderFormData {
     return {
       showManualSettings: false,
-      desiredDraftOrder: [],
-      isBusy: false,
-      errorInfo: ''
+      desiredDraftOrder: []
     };
   },
   computed: {
@@ -97,22 +96,18 @@ export default defineComponent({
         request.manualPublisherDraftPositions = this.desiredDraftOrder.map((x) => x.publisherID);
       }
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.setDraftOrder(request);
-        (this.$refs.editDraftOrderFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Draft order has been changed.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when setting draft order.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.setDraftOrder(request), 'Something went wrong when setting draft order.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.editDraftOrderFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('Draft order has been changed.');
     },
     clearData(): void {
       this.desiredDraftOrder = this.requiredLeagueYear.publishers;
       this.showManualSettings = false;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

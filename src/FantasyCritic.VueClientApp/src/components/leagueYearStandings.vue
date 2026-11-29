@@ -2,7 +2,7 @@
   <div>
     <h2>Standings</h2>
 
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <b-table v-model:sort-by="sortBy" :items="requiredLeagueYear.players" :fields="standingFields" :sort-compare="sortCompare" :tbody-tr-class="standingsRowClass" bordered small responsive striped>
       <template #cell(userName)="data">
         <span v-if="data.item.user">{{ data.item.user.displayName }}</span>
@@ -57,12 +57,11 @@ import { BTableSortBy, TableField, TableRowType, TableStrictClassValue } from 'b
 import { leagueManagerClient, type DeleteInviteRequest, type PlayerPublisherViewModel, type PlayerWithPublisherViewModel, type PublisherViewModel } from '@/api/clients';
 import { maxBy, ordinal_suffix_of } from '@/globalFunctions';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency, formatScore } from '@/utilities/formatters';
+import { useRequest } from '@/composables/useRequest';
 
 interface LeagueYearStandingsData {
   sortBy: BTableSortBy[];
-  errorInfo: string;
 }
 
 export default defineComponent({
@@ -93,15 +92,14 @@ export default defineComponent({
 
     const budgetField: TableField<PlayerWithPublisherViewModel> = { key: 'budget', label: 'Budget', thClass: 'bg-primary' };
 
-    return { leadingFields, preDraftFields, nextDraftOrderField, midYearFields, yearFinishedFields, budgetField };
+    return { leadingFields, preDraftFields, nextDraftOrderField, midYearFields, yearFinishedFields, budgetField, submit: useRequest() };
   },
   data(): LeagueYearStandingsData {
     const leagueStore = useLeagueStore();
     const firstDraftFinished = leagueStore.firstDraftFinished;
     const defaultSort: BTableSortBy = firstDraftFinished ? { key: 'totalFantasyPoints', order: 'desc' } : { key: 'draftPosition', order: 'asc' };
     return {
-      sortBy: [defaultSort],
-      errorInfo: ''
+      sortBy: [defaultSort]
     };
   },
   computed: {
@@ -155,18 +153,17 @@ export default defineComponent({
       return '';
     },
     async rescindInvite(inviteID: string, inviteName: string): Promise<void> {
-      this.errorInfo = '';
       const model: DeleteInviteRequest = {
         leagueID: this.requiredLeague.leagueID,
         inviteID: inviteID
       };
 
-      try {
-        await leagueManagerClient.rescindInvite(model);
-        this.notifyAction('The invite to ' + inviteName + ' has been rescinded.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when rescinding the invite.');
+      const result = await this.submit.makeRequest(() => leagueManagerClient.rescindInvite(model), 'Something went wrong when rescinding the invite.');
+      if (!result.ok) {
+        return;
       }
+
+      this.notifyAction('The invite to ' + inviteName + ' has been rescinded.');
     },
     isTopPublisher(publisher: PlayerPublisherViewModel): boolean {
       return !!this.topPublisher && this.topPublisher.publisherID === publisher.publisherID;

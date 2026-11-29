@@ -1,6 +1,6 @@
 <template>
   <b-modal id="current-drops-form" title="My Pending Drop Requests" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <table class="table table-sm table-bordered table-striped">
       <thead>
@@ -35,21 +35,22 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type DropGameRequestDeleteRequest, type DropGameRequestViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface CurrentDropsFormData {
   dropToCancel: DropGameRequestViewModel | null;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['requiredUserPublisher', 'currentDrops'])
   },
   data(): CurrentDropsFormData {
     return {
-      dropToCancel: null,
-      errorInfo: ''
+      dropToCancel: null
     };
   },
   methods: {
@@ -68,17 +69,18 @@ export default defineComponent({
         dropRequestID: this.dropToCancel.dropRequestID
       };
 
-      try {
-        await leagueClient.deleteDropRequest(request);
-        await this.notifyAction('Drop Request for ' + this.dropToCancel.masterGame.gameName + ' was cancelled.');
-        this.clearData();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to cancel drop request.');
+      const gameName = this.dropToCancel.masterGame.gameName;
+      const result = await this.submit.makeRequest(() => leagueClient.deleteDropRequest(request), 'Failed to cancel drop request.');
+      if (!result.ok) {
+        return;
       }
+
+      await this.notifyAction('Drop Request for ' + gameName + ' was cancelled.');
+      this.clearData();
     },
     clearData(): void {
       this.dropToCancel = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

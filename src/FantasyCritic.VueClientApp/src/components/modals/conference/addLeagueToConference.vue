@@ -1,6 +1,6 @@
 <template>
   <b-modal id="addLeagueToConference" ref="addLeagueToConferenceRef" title="Add League to Conference" size="lg" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
       All leagues added to your conference will start with the same options as the primary league in the conference. You only need to chose the league name, and the league manager. Both can be changed
       later.
@@ -30,7 +30,7 @@
     </div>
 
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Add New League" :disabled="!newLeagueName.trim() || !newLeagueManager || isBusy" @click="addNewLeague" />
+      <input type="submit" class="btn btn-primary" value="Add New League" :disabled="!newLeagueName.trim() || !newLeagueManager || submit.isBusy" @click="addNewLeague" />
     </template>
   </b-modal>
 </template>
@@ -42,25 +42,24 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { conferenceClient, type AddLeagueToConferenceRequest, type ConferencePlayerViewModel } from '@/api/clients';
 import { useConferenceStore } from '@/store/conferenceStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface AddLeagueToConferenceData {
   newLeagueName: string;
   newLeagueManager: ConferencePlayerViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useConferenceStore, ['requiredConference', 'requiredConferenceYear'])
   },
   data(): AddLeagueToConferenceData {
     return {
       newLeagueName: '',
-      newLeagueManager: null,
-      isBusy: false,
-      errorInfo: ''
+      newLeagueManager: null
     };
   },
   methods: {
@@ -77,23 +76,18 @@ export default defineComponent({
         leagueManager: this.newLeagueManager.userID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.addLeagueToConference(request);
-
-        (this.$refs.addLeagueToConferenceRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('A new league has been added.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when adding the league.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => conferenceClient.addLeagueToConference(request), 'Something went wrong when adding the league.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.addLeagueToConferenceRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('A new league has been added.');
     },
     clearData(): void {
       this.newLeagueName = '';
       this.newLeagueManager = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

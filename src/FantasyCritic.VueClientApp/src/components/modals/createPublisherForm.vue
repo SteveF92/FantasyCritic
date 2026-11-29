@@ -1,6 +1,6 @@
 <template>
   <b-modal id="create-publisher" ref="createPublisherRef" title="Create Publisher" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">
         <label for="publisherName" class="control-label">Publisher Name</label>
@@ -8,7 +8,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Create Publisher" :disabled="!publisherName.trim() || isBusy" @click="createPublisher" />
+      <input type="submit" class="btn btn-primary" value="Create Publisher" :disabled="!publisherName.trim() || submit.isBusy" @click="createPublisher" />
     </template>
   </b-modal>
 </template>
@@ -20,23 +20,22 @@ import { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type CreatePublisherRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface CreatePublisherFormData {
   publisherName: string;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear'])
   },
   data(): CreatePublisherFormData {
     return {
-      publisherName: '',
-      isBusy: false,
-      errorInfo: ''
+      publisherName: ''
     };
   },
   methods: {
@@ -48,23 +47,18 @@ export default defineComponent({
         publisherName: this.publisherName.trim()
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueClient.createPublisher(request);
-
-        (this.$refs.createPublisherRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(request.publisherName + ' created.');
-        this.clearData();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when creating your publisher.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueClient.createPublisher(request), 'Something went wrong when creating your publisher.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.createPublisherRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction(request.publisherName + ' created.');
+      this.clearData();
     },
     clearData(): void {
       this.publisherName = '';
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

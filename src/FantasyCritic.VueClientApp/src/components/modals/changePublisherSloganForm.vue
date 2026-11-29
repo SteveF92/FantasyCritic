@@ -1,6 +1,6 @@
 <template>
   <b-modal id="change-publisher-slogan-form" ref="changePublisherSloganRef" title="Change Publisher Slogan" @hidden="clearData" @show="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">Your publisher slogan is a 'tagline' that you can choose to add to your publisher. Think of it like a "corporate motto".</div>
     <div class="form-horizontal">
       <div class="form-group">
@@ -9,7 +9,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Slogan" :disabled="isBusy" @click="changePublisherSlogan" />
+      <input type="submit" class="btn btn-primary" value="Change Slogan" :disabled="submit.isBusy" @click="changePublisherSlogan" />
     </template>
   </b-modal>
 </template>
@@ -21,23 +21,22 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type ChangePublisherSloganRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ChangePublisherSloganFormData {
   newPublisherSlogan: string | undefined;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['requiredUserPublisher'])
   },
   data(): ChangePublisherSloganFormData {
     return {
-      newPublisherSlogan: '',
-      isBusy: false,
-      errorInfo: ''
+      newPublisherSlogan: ''
     };
   },
   methods: {
@@ -48,22 +47,17 @@ export default defineComponent({
         publisherSlogan: this.newPublisherSlogan?.trim()
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueClient.changePublisherSlogan(request);
-
-        (this.$refs.changePublisherSloganRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Publisher slogan changed.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when changing your publisher slogan.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueClient.changePublisherSlogan(request), 'Something went wrong when changing your publisher slogan.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.changePublisherSloganRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('Publisher slogan changed.');
     },
     clearData(): void {
       this.newPublisherSlogan = this.requiredUserPublisher.publisherSlogan;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

@@ -1,6 +1,6 @@
 <template>
   <b-modal id="remove-game-form" ref="removeGameFormRef" size="lg" title="Remove Publisher Game" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">
       Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be removing games from player's rosters.
     </div>
@@ -22,7 +22,7 @@
     </div>
 
     <div v-if="removeGame">
-      <b-button variant="primary" class="full-width-button" :disabled="isBusy" @click="removePublisherGame">Remove Game</b-button>
+      <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="removePublisherGame">Remove Game</b-button>
     </div>
   </b-modal>
 </template>
@@ -34,25 +34,24 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type GameRemoveRequest, type PublisherGameViewModel, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface RemoveGameFormData {
   removeGamePublisher: PublisherViewModel | null;
   removeGame: PublisherGameViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear'])
   },
   data(): RemoveGameFormData {
     return {
       removeGamePublisher: null,
-      removeGame: null,
-      isBusy: false,
-      errorInfo: ''
+      removeGame: null
     };
   },
   methods: {
@@ -72,23 +71,18 @@ export default defineComponent({
         publisherID: publisher.publisherID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.removePublisherGame(request);
-
-        (this.$refs.removeGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(game.gameName + ' removed from ' + publisher.publisherName);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when removing the game.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.removePublisherGame(request), 'Something went wrong when removing the game.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.removeGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction(game.gameName + ' removed from ' + publisher.publisherName);
     },
     clearData(): void {
       this.removeGamePublisher = null;
       this.removeGame = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

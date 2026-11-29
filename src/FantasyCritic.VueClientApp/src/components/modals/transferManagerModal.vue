@@ -1,6 +1,6 @@
 <template>
   <b-modal id="transfer-manager-modal" ref="transferManagerModalRef" size="lg" title="Transfer Manager" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! If you promote a new player to be League Manager, you will no longer be League Manager! There can only be one!</div>
     <div class="form-group">
       <label for="newManager" class="control-label">New Manager</label>
@@ -11,7 +11,7 @@
       </b-form-select>
       <br />
       <br />
-      <b-button variant="danger" :disabled="!newManager || isBusy" @click="promoteNewManager">Transfer League Manager</b-button>
+      <b-button variant="danger" :disabled="!newManager || submit.isBusy" @click="promoteNewManager">Transfer League Manager</b-button>
     </div>
   </b-modal>
 </template>
@@ -24,20 +24,19 @@ import type { BModal } from 'bootstrap-vue-next';
 import { leagueManagerClient, type PlayerViewModel, type PromoteNewLeagueManagerRequest } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface TransferManagerModalData {
   newManager: PlayerViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): TransferManagerModalData {
     return {
-      newManager: null,
-      isBusy: false,
-      errorInfo: ''
+      newManager: null
     };
   },
   computed: {
@@ -59,22 +58,17 @@ export default defineComponent({
         newManagerUserID: this.newManager.userID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.promoteNewLeagueManager(request);
-
-        (this.$refs.transferManagerModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('You have transferred league manager status.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when transferring league manager status.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.promoteNewLeagueManager(request), 'Something went wrong when transferring league manager status.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.transferManagerModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('You have transferred league manager status.');
     },
     clearData(): void {
       this.newManager = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

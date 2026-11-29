@@ -1,7 +1,7 @@
 <template>
   <h1>Action Processing Dry Run Results</h1>
 
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-else-if="dryRunResults">
     <h2>Drops</h2>
     <b-button v-b-toggle.drop-collapse variant="primary">Toggle Collapse</b-button>
@@ -80,11 +80,11 @@ import type { BTableSortBy, TableField, TableRowType, TableStrictClassValue } fr
 
 import { actionRunnerClient, type ActionedGameSetViewModel, type LeagueActionViewModel, type MasterGameViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate } from '@/globalFunctions';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime, formatYesNo } from '@/utilities/formatters';
 import LeagueActionSet from '@/components/leagueActionSet.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'actionProcessingDryRunResults',
@@ -96,7 +96,6 @@ definePage({
 
 interface ActionProcessingDryRunResultsData {
   dryRunResults: ActionedGameSetViewModel | null;
-  errorInfo: string;
   sortBy: BTableSortBy[];
 }
 
@@ -116,7 +115,7 @@ export default defineComponent({
       { key: 'managerAction', label: 'Manager Action?', thClass: 'bg-primary' }
     ];
 
-    return { gameFields, actionFields };
+    return { gameFields, actionFields, load: useRequest() };
   },
   components: {
     LeagueActionSet,
@@ -126,16 +125,16 @@ export default defineComponent({
   data(): ActionProcessingDryRunResultsData {
     return {
       dryRunResults: null,
-      errorInfo: '',
       sortBy: [{ key: 'timestamp', order: 'desc' }]
     };
   },
   async created() {
-    try {
-      this.dryRunResults = await actionRunnerClient.actionProcessingDryRun();
-    } catch (error) {
-      this.errorInfo = getApiErrorMessage(error, 'Something went wrong with the dry run.');
+    const result = await this.load.makeRequest(() => actionRunnerClient.actionProcessingDryRun(), 'Something went wrong with the dry run.');
+    if (!result.ok) {
+      return;
     }
+
+    this.dryRunResults = result.value;
   },
   methods: {
     formatDateTime,

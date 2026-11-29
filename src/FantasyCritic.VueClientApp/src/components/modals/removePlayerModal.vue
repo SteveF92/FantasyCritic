@@ -1,6 +1,6 @@
 <template>
   <b-modal id="remove-player-modal" ref="removePlayerModalRef" title="Remove a Player From the League" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-info">
       This option will let you remove a player from the league, provided they have no publishers, either in the current year, or in previous years.
@@ -20,7 +20,7 @@
     </div>
 
     <template #footer>
-      <input type="submit" class="btn btn-danger" value="Remove Player" :disabled="!playerToRemove || isBusy" @click="removePlayer" />
+      <input type="submit" class="btn btn-danger" value="Remove Player" :disabled="!playerToRemove || submit.isBusy" @click="removePlayer" />
     </template>
   </b-modal>
 </template>
@@ -32,20 +32,19 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type PlayerViewModel, type RemovePlayerFromLeagueRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface RemovePlayerModalData {
   playerToRemove: PlayerViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): RemovePlayerModalData {
     return {
-      playerToRemove: null,
-      isBusy: false,
-      errorInfo: ''
+      playerToRemove: null
     };
   },
   computed: {
@@ -67,22 +66,17 @@ export default defineComponent({
         userID: player.userID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.removePlayerFromLeague(request);
-
-        (this.$refs.removePlayerModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(`${player.displayName} has been removed from the league.`);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when removing the player.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.removePlayerFromLeague(request), 'Something went wrong when removing the player.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.removePlayerModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction(`${player.displayName} has been removed from the league.`);
     },
     clearData(): void {
       this.playerToRemove = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

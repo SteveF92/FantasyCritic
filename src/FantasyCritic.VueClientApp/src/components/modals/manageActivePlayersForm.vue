@@ -1,7 +1,7 @@
 <template>
   <b-modal id="manage-active-players-form" ref="manageActivePlayersFormRef" title="Manage Active Players" @show="setData">
     <h4 class="text-black">Active Players for {{ requiredLeagueYear.year }}</h4>
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <table class="table table-bordered table-striped table-sm">
       <thead>
         <tr class="bg-primary">
@@ -19,7 +19,7 @@
       </tbody>
     </table>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Set Active Players" :disabled="isBusy" @click="confirmActivePlayers" />
+      <input type="submit" class="btn btn-primary" value="Set Active Players" :disabled="submit.isBusy" @click="confirmActivePlayers" />
     </template>
   </b-modal>
 </template>
@@ -31,7 +31,7 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type LeaguePlayerActiveRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface PlayerActiveStatus {
   userID: string;
@@ -41,19 +41,18 @@ interface PlayerActiveStatus {
 
 interface ManageActivePlayersFormData {
   playerActiveStatus: PlayerActiveStatus[];
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear'])
   },
   data(): ManageActivePlayersFormData {
     return {
-      playerActiveStatus: [],
-      isBusy: false,
-      errorInfo: ''
+      playerActiveStatus: []
     };
   },
   methods: {
@@ -65,7 +64,7 @@ export default defineComponent({
         displayName: player.displayName,
         active: activeUserIDs.includes(player.userID)
       }));
-      this.errorInfo = '';
+      this.submit.reset();
     },
     async confirmActivePlayers(): Promise<void> {
       const activeStatus: Record<string, boolean> = {};
@@ -79,18 +78,13 @@ export default defineComponent({
         activeStatus
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.setPlayerActiveStatus(request);
-
-        (this.$refs.manageActivePlayersFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Active players were changed.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when setting the active players.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.setPlayerActiveStatus(request), 'Something went wrong when setting the active players.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.manageActivePlayersFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('Active players were changed.');
     }
   }
 });

@@ -1,6 +1,6 @@
 <template>
   <b-modal id="editConferenceSettings" ref="editConferenceSettingsRef" title="Change Conference Options" @show="initialize">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">If you want to edit the actual game settings, like how many games per player, or what games are allowed, you'll need to do that inside each of the leagues.</div>
     <div class="form-horizontal">
       <div class="form-group">
@@ -19,7 +19,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Settings" :disabled="!newConferenceName.trim() || isBusy" @click="changeConferenceSettings" />
+      <input type="submit" class="btn btn-primary" value="Change Settings" :disabled="!newConferenceName.trim() || submit.isBusy" @click="changeConferenceSettings" />
     </template>
   </b-modal>
 </template>
@@ -31,25 +31,24 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { conferenceClient, type EditConferenceRequest } from '@/api/clients';
 import { useConferenceStore } from '@/store/conferenceStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface EditConferenceSettingsData {
   newConferenceName: string;
   customRulesConference: boolean;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useConferenceStore, ['requiredConference'])
   },
   data(): EditConferenceSettingsData {
     return {
       newConferenceName: '',
-      customRulesConference: false,
-      isBusy: false,
-      errorInfo: ''
+      customRulesConference: false
     };
   },
   methods: {
@@ -57,7 +56,7 @@ export default defineComponent({
     initialize(): void {
       this.newConferenceName = this.requiredConference.conferenceName;
       this.customRulesConference = this.requiredConference.customRulesConference;
-      this.errorInfo = '';
+      this.submit.reset();
     },
     async changeConferenceSettings(): Promise<void> {
       const request: EditConferenceRequest = {
@@ -66,18 +65,13 @@ export default defineComponent({
         customRulesConference: this.customRulesConference
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.editConference(request);
-
-        (this.$refs.editConferenceSettingsRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Conference settings have been updated.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when changing the conference settings.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => conferenceClient.editConference(request), 'Something went wrong when changing the conference settings.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.editConferenceSettingsRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('Conference settings have been updated.');
     }
   }
 });
