@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="manager-associate-game-form" ref="managerAssociateGameFormRef" size="lg" title="Associate Publisher Game" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="manager-associate-game-form" ref="managerAssociateGameFormRef" size="lg" title="Associate Publisher Game" no-footer @show="clearData">
+    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">This form allows you to link a game that currently says "Not Linked to Master Game" with the correct master game.</div>
     <div class="form-group">
       <label for="associatePublisher" class="control-label">Publisher</label>
@@ -25,7 +26,7 @@
         <div class="input-group game-search-input">
           <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
           <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName || isBusy" @click="searchGame">Search Game</b-button>
+            <b-button variant="info" :disabled="!searchGameName || anyIsBusy" @click="searchGame">Search Game</b-button>
           </span>
         </div>
         <possibleMasterGamesTable
@@ -40,7 +41,7 @@
 
     <form v-if="associateMasterGame" method="post" class="form-horizontal" role="form" @submit.prevent="associateGame">
       <div>
-        <input type="submit" class="btn btn-primary full-width-button" value="Associate game" :disabled="!associatePublisherGame || isBusy" />
+        <input type="submit" class="btn btn-primary full-width-button" value="Associate game" :disabled="!associatePublisherGame || anyIsBusy" />
       </div>
 
       <div v-if="associateResult && !associateResult.success" class="alert associate-error" :class="{ 'alert-danger': !associateResult.overridable, 'alert-warning': associateResult.overridable }">
@@ -77,8 +78,8 @@ import {
   type PublisherViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface ManagerAssociateGameFormData {
   searchGameName: string;
@@ -88,16 +89,20 @@ interface ManagerAssociateGameFormData {
   associateOverride: boolean;
   associateResult: ManagerClaimResultViewModel | null;
   possibleMasterGames: PossibleMasterGameYearViewModel[];
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { search: useRequest(), submit: useRequest() };
+  },
   components: {
     PossibleMasterGamesTable
   },
   computed: {
-    ...mapState(useLeagueStore, ['requiredLeagueYear'])
+    ...mapState(useLeagueStore, ['requiredLeagueYear']),
+    anyIsBusy(): boolean {
+      return this.search.isBusy || this.submit.isBusy;
+    }
   },
   data(): ManagerAssociateGameFormData {
     return {
@@ -107,9 +112,7 @@ export default defineComponent({
       associateMasterGame: null,
       associateOverride: false,
       associateResult: null,
-      possibleMasterGames: [],
-      isBusy: false,
-      errorInfo: ''
+      possibleMasterGames: []
     };
   },
   methods: {
@@ -118,15 +121,15 @@ export default defineComponent({
       this.possibleMasterGames = [];
       this.associateResult = null;
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.possibleMasterGames = await leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when searching.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.search.makeRequest(
+        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID),
+        'Something went wrong when searching.'
+      );
+      if (!result.ok) {
+        return;
       }
+
+      this.possibleMasterGames = result.value;
     },
     async associateGame(): Promise<void> {
       const publisher = this.associatePublisher;
@@ -143,21 +146,22 @@ export default defineComponent({
         managerOverride: this.associateOverride
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.associateResult = await leagueManagerClient.managerAssociateGame(request);
-        if (!this.associateResult.success) {
-          return;
-        }
+      if (!this.associateOverride) {
+        //If the override box is checked, setting associateResult to null would hide it, so it stays up for the duration of the request in that case.
+        this.associateResult = null;
+      }
+      const result = await this.submit.makeRequest(() => leagueManagerClient.managerAssociateGame(request), 'Something went wrong when associating the game.');
+      if (!result.ok) {
+        return;
+      }
 
+      if (result.value.success) {
         (this.$refs.managerAssociateGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         await this.notifyAction(masterGame.gameName + ' successfully associated.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when associating the game.');
-      } finally {
-        this.isBusy = false;
+        return;
       }
+
+      this.associateResult = result.value;
     },
     clearData(): void {
       this.searchGameName = '';
@@ -167,7 +171,8 @@ export default defineComponent({
       this.associateOverride = false;
       this.associateResult = null;
       this.possibleMasterGames = [];
-      this.errorInfo = '';
+      this.search.reset();
+      this.submit.reset();
     },
     publisherSelected(): void {
       this.associatePublisherGame = null;
