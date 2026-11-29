@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="royalePurchaseGameForm" ref="royalePurchaseGameFormRef" size="lg" title="Purchase Game" no-footer @show="initialize">
+  <b-modal id="royalePurchaseGameForm" size="lg" title="Purchase Game" no-footer @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
     <p class="text-black">
       You can purchase up to 15 games, provided you have the money.
@@ -9,7 +9,7 @@
       game(s).
     </p>
 
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
+    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame(false)">
       <div class="form-group">
         <label for="royale-release-filter" class="control-label">Games shown</label>
         <div class="d-flex mb-3 royale-games-shown-row">
@@ -21,7 +21,7 @@
         <div class="input-group game-search-input">
           <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
           <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName" @click="searchGame">Search Game</b-button>
+            <b-button variant="info" :disabled="!searchGameName" @click="searchGame(false)">Search Game</b-button>
           </span>
         </div>
 
@@ -69,7 +69,6 @@
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
-import type { BModal } from 'bootstrap-vue-next';
 
 import {
   royaleClient,
@@ -143,17 +142,19 @@ export default defineComponent({
       this.purchaseResult = null;
       this.possibleMasterGames = [];
       this.searched = false;
-      await this.searchGame();
+      await this.searchGame(false);
     },
     async listGames(): Promise<void> {
       this.searchGameName = null;
-      await this.searchGame();
+      await this.searchGame(false);
     },
-    async searchGame(): Promise<void> {
-      this.searched = false;
-      this.searchedTop = false;
+    async searchGame(keepListVisibleWhileFetching: boolean): Promise<void> {
       this.purchaseResult = null;
-      this.possibleMasterGames = [];
+      if (!keepListVisibleWhileFetching) {
+        this.possibleMasterGames = [];
+        this.searched = false;
+        this.searchedTop = false;
+      }
 
       const result = await this.search.makeRequest(
         () => royaleClient.possibleMasterGames(this.searchGameName || null, this.userRoyalePublisher.publisherID, this.releaseFilter),
@@ -166,9 +167,7 @@ export default defineComponent({
       this.possibleMasterGames = result.value;
       this.searched = true;
       this.purchaseRoyaleGame = null;
-      if (!this.searchGameName) {
-        this.searchedTop = true;
-      }
+      this.searchedTop = !this.searchGameName;
     },
     async addGame(): Promise<void> {
       const purchaseRoyaleGame = this.purchaseRoyaleGame;
@@ -191,7 +190,9 @@ export default defineComponent({
       if (result.value.success) {
         const purchaseInfo: RoyaleGamePurchase = { gameName: purchaseRoyaleGame.masterGame.gameName, purchaseCost: purchaseRoyaleGame.cost };
         this.$emit('gamePurchased', purchaseInfo);
-        (this.$refs.royalePurchaseGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+        //Don't close the modal, the user may want to buy more games.
+        this.purchaseRoyaleGame = null;
+        await this.searchGame(true);
         return;
       }
 
