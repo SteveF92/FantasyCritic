@@ -2,7 +2,7 @@
   <div>
     <h2>Standings</h2>
 
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+    <b-alert v-if="submitRescindInvite.errorInfo" variant="danger" :model-value="true">{{ submitRescindInvite.errorInfo }}</b-alert>
     <b-table v-model:sort-by="sortBy" :items="requiredLeagueYear.players" :fields="standingFields" :sort-compare="sortCompare" :tbody-tr-class="standingsRowClass" bordered small responsive striped>
       <template #cell(userName)="data">
         <span v-if="data.item.user">{{ data.item.user.displayName }}</span>
@@ -92,7 +92,7 @@ export default defineComponent({
 
     const budgetField: TableField<PlayerWithPublisherViewModel> = { key: 'budget', label: 'Budget', thClass: 'bg-primary' };
 
-    return { leadingFields, preDraftFields, nextDraftOrderField, midYearFields, yearFinishedFields, budgetField, submit: useRequest() };
+    return { leadingFields, preDraftFields, nextDraftOrderField, midYearFields, yearFinishedFields, budgetField, submitRescindInvite: useRequest() };
   },
   data(): LeagueYearStandingsData {
     const leagueStore = useLeagueStore();
@@ -158,7 +158,7 @@ export default defineComponent({
         inviteID: inviteID
       };
 
-      const result = await this.submit.makeRequest(() => leagueManagerClient.rescindInvite(model), 'Something went wrong when rescinding the invite.');
+      const result = await this.submitRescindInvite.makeRequest(() => leagueManagerClient.rescindInvite(model), 'Something went wrong when rescinding the invite.');
       if (!result.ok) {
         return;
       }
