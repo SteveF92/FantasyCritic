@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="bid-counter-pick-form" ref="bidCounterPickFormRef" size="lg" title="Make a Counter Pick Bid" no-footer @hidden="clearData" @show="getPossibleCounterPicks">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="bid-counter-pick-form" ref="bidCounterPickFormRef" size="lg" title="Make a Counter Pick Bid" no-footer @show="initialize">
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <p>
       You can use this form to place a bid on a game.
       <br />
@@ -50,33 +51,35 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type PickupBidRequest, type PickupBidResultViewModel, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency } from '@/utilities/formatters';
+import { useRequest } from '@/composables/useRequest';
 
 interface BidCounterPickFormData {
   bidCounterPick: PublisherGameViewModel | null;
   bidAmount: number;
   bidResult: PickupBidResultViewModel | null;
   possibleCounterPicks: PublisherGameViewModel[];
-  errorInfo: string;
-  isBusy: boolean;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   data(): BidCounterPickFormData {
     return {
       bidCounterPick: null,
       bidAmount: 0,
       bidResult: null,
-      possibleCounterPicks: [],
-      errorInfo: '',
-      isBusy: false
+      possibleCounterPicks: []
     };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear', 'requiredUserPublisher', 'counterPickBiddingAllowed']),
+    anyIsBusy(): boolean {
+      return this.load.isBusy || this.submit.isBusy;
+    },
     canPlaceCounterPickBid(): boolean {
-      return !!this.bidCounterPick && !this.publisherSlotsAreFilled && !this.isBusy && !this.counterPickInvalid && this.counterPickBiddingAllowed;
+      return !!this.bidCounterPick && !this.publisherSlotsAreFilled && !this.anyIsBusy && !this.counterPickInvalid && this.counterPickBiddingAllowed;
     },
     publisherSlotsAreFilled(): boolean {
       const userGames = this.requiredUserPublisher.games;
@@ -94,17 +97,18 @@ export default defineComponent({
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     formatCurrency,
-    async getPossibleCounterPicks(): Promise<void> {
-      this.clearData();
-      this.isBusy = true;
+    async initialize(): Promise<void> {
+      this.submit.reset();
 
-      try {
-        this.possibleCounterPicks = await leagueClient.possibleCounterPicks(this.requiredUserPublisher.publisherID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load counter picks.');
-      } finally {
-        this.isBusy = false;
+      this.bidCounterPick = null;
+      this.bidResult = null;
+      this.bidAmount = 0;
+
+      const result = await this.load.makeRequest(() => leagueClient.possibleCounterPicks(this.requiredUserPublisher.publisherID), 'Failed to load counter picks.');
+      if (!result.ok) {
+        return;
       }
+      this.possibleCounterPicks = result.value;
     },
     async bidGame(): Promise<void> {
       if (!this.bidCounterPick) {
@@ -123,27 +127,19 @@ export default defineComponent({
         allowIneligibleSlot: false //This has no bearing on a counter pick request, but we must include it regardless. This could change if we add special slots for counter picks.
       };
 
-      this.isBusy = true;
-      try {
-        this.bidResult = await leagueClient.makePickupBid(request);
-        if (!this.bidResult.success) {
-          return;
-        }
+      this.bidResult = null;
+      const result = await this.submit.makeRequest(() => leagueClient.makePickupBid(request), 'Failed to place bid.');
+      if (!result.ok) {
+        return;
+      }
 
+      if (result.value.success) {
         (this.$refs.bidCounterPickFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         await this.notifyAction('Bid for ' + this.bidCounterPick.masterGame.gameName + ' for $' + this.bidAmount + ' was made.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to place bid.');
-      } finally {
-        this.isBusy = false;
+        return;
       }
-    },
-    clearData(): void {
-      this.errorInfo = '';
-      this.bidCounterPick = null;
-      this.bidResult = null;
-      this.bidAmount = 0;
-      this.isBusy = false;
+
+      this.bidResult = result.value;
     }
   }
 });
