@@ -17,8 +17,8 @@
       <span class="checkbox-label">Include unannounced games</span>
     </b-form-checkbox>
 
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
-    <div v-else-if="isBusy" class="spinner">
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <div v-else-if="load.isBusy" class="spinner">
       <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
     </div>
     <div v-else>
@@ -49,20 +49,21 @@ import { DateTime } from 'luxon';
 
 import { gameClient, type LongestTenuredGameViewModel, type MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate } from '@/globalFunctions';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateIso } from '@/utilities/formatters';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface LongestTenuredGamesPanelData {
-  errorInfo: string;
   games: LongestTenuredGameViewModel[];
-  isBusy: boolean;
   includeUnannouncedGames: boolean;
   sortBy: BTableSortBy[];
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest() };
+  },
   components: {
     MasterGamePopover,
     MasterGameTagBadge
@@ -72,9 +73,7 @@ export default defineComponent({
   },
   data(): LongestTenuredGamesPanelData {
     return {
-      errorInfo: '',
       games: [],
-      isBusy: true,
       includeUnannouncedGames: false,
       sortBy: [{ key: 'daysSinceAddition', order: 'desc' }]
     };
@@ -135,18 +134,15 @@ export default defineComponent({
       return Math.floor(now.diff(added, 'days').days);
     },
     async fetchGames() {
-      this.isBusy = true;
-      try {
-        this.errorInfo = '';
-        const games = await gameClient.getLongestTenuredGames(this.released);
-        this.games = games.map((game) => ({
-          ...game,
-          daysSinceAddition: this.getDaysSinceAddition(game.masterGame)
-        }));
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load longest tenured games.');
+      const result = await this.load.makeRequest(() => gameClient.getLongestTenuredGames(this.released), 'Failed to load longest tenured games.');
+      if (!result.ok) {
+        return;
       }
-      this.isBusy = false;
+
+      this.games = result.value.map((game) => ({
+        ...game,
+        daysSinceAddition: this.getDaysSinceAddition(game.masterGame)
+      }));
     }
   }
 });

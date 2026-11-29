@@ -1,9 +1,9 @@
 <template>
   <div>
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
     <div class="mb-2">
-      <b-button variant="info" size="sm" :disabled="isBusy" @click="refresh">Refresh</b-button>
+      <b-button variant="info" size="sm" :disabled="load.isBusy" @click="refresh">Refresh</b-button>
       <span v-if="lastRefreshedAt" class="ml-2">refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
     </div>
 
@@ -35,7 +35,7 @@ import type { ColorVariant, TableField } from 'bootstrap-vue-next';
 import { DateTime } from 'luxon';
 
 import { adminClient, type LogLinkViewModel, type ServiceHealthDetailViewModel, type ServiceHealthViewModel, type ServiceMonitorViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ServiceRow {
   name: string;
@@ -47,8 +47,6 @@ interface ServiceRow {
 
 interface ServiceMonitorData {
   monitor: ServiceMonitorViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
   lastRefreshedAt: DateTime | null;
 }
 
@@ -83,13 +81,11 @@ export default defineComponent({
       { key: 'logLinks', label: 'Logs', thClass: 'bg-primary' }
     ];
 
-    return { DateTime, fields };
+    return { DateTime, fields, load: useRequest() };
   },
   data(): ServiceMonitorData {
     return {
       monitor: null,
-      isBusy: false,
-      errorInfo: '',
       lastRefreshedAt: null
     };
   },
@@ -108,17 +104,13 @@ export default defineComponent({
   methods: {
     //There is no timer. Watching the worker go from Draining to Off is a matter of pressing Refresh.
     async refresh(): Promise<void> {
-      this.isBusy = true;
-      this.errorInfo = '';
-
-      try {
-        this.monitor = await adminClient.getServiceMonitor();
-        this.lastRefreshedAt = DateTime.now();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Could not refresh service monitor.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.load.makeRequest(() => adminClient.getServiceMonitor(), 'Could not refresh service monitor.');
+      if (!result.ok) {
+        return;
       }
+
+      this.monitor = result.value;
+      this.lastRefreshedAt = DateTime.now();
     },
     //Times are shown in the viewer's zone, with how long before the check they were, which is what says whether the worker is keeping up.
     detailValue(detail: ServiceHealthDetailViewModel): string {
