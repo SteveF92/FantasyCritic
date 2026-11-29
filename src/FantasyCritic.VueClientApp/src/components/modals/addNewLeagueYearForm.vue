@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="add-new-league-year-form" ref="addNewLeagueYearFormRef" title="Start New Year" @show="fetchAvailableYears">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="add-new-league-year-form" ref="addNewLeagueYearFormRef" title="Start New Year" @show="initialize">
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
       Starting a new year will not impact your current year. You will always be able to access all years of your league, and starting a new year does not end your current year.
     </div>
@@ -16,7 +17,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Start New Year" :disabled="!selectedYear || isBusy" @click="addNewLeagueYear" />
+      <input type="submit" class="btn btn-primary" value="Start New Year" :disabled="!selectedYear || submit.isBusy" @click="addNewLeagueYear" />
     </template>
   </b-modal>
 </template>
@@ -28,36 +29,36 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type NewLeagueYearRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface AddNewLeagueYearFormData {
   availableYears: number[];
   selectedYear: number | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeague'])
   },
   data(): AddNewLeagueYearFormData {
     return {
       availableYears: [],
-      selectedYear: null,
-      isBusy: false,
-      errorInfo: ''
+      selectedYear: null
     };
   },
   methods: {
-    async fetchAvailableYears(): Promise<void> {
+    async initialize(): Promise<void> {
       this.selectedYear = null;
-      this.errorInfo = '';
-      try {
-        this.availableYears = await leagueManagerClient.availableYears(this.requiredLeague.leagueID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load the years you can start.');
+      this.submit.reset();
+
+      const result = await this.load.makeRequest(() => leagueManagerClient.availableYears(this.requiredLeague.leagueID), 'Failed to load the years you can start.');
+      if (!result.ok) {
+        return;
       }
+      this.availableYears = result.value;
     },
     async addNewLeagueYear(): Promise<void> {
       if (!this.selectedYear) {
@@ -69,18 +70,13 @@ export default defineComponent({
         year: this.selectedYear
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.addNewLeagueYear(request);
-
-        (this.$refs.addNewLeagueYearFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.$router.push({ name: 'editLeague', params: { leagueid: request.leagueID, year: request.year }, query: { freshSettings: 'true' } });
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when starting the new year.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.addNewLeagueYear(request), 'Something went wrong when starting the new year.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.addNewLeagueYearFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.$router.push({ name: 'editLeague', params: { leagueid: request.leagueID, year: request.year }, query: { freshSettings: 'true' } });
     }
   }
 });
