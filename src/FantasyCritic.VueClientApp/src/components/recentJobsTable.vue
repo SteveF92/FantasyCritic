@@ -1,6 +1,7 @@
 <template>
   <div>
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="cancel.errorInfo" variant="danger" :model-value="true">{{ cancel.errorInfo }}</b-alert>
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
     <div class="form-row align-items-end">
       <div class="form-group col-sm-3 mb-1">
@@ -27,9 +28,9 @@
       </div>
     </div>
     <div class="mb-2">
-      <b-button variant="info" size="sm" :disabled="isBusy" @click="refresh">Refresh</b-button>
-      <b-button variant="secondary" size="sm" :disabled="isBusy || page === 1" @click="newerPage">Newer</b-button>
-      <b-button variant="secondary" size="sm" :disabled="isBusy || !mayHaveOlderPage" @click="olderPage">Older</b-button>
+      <b-button variant="info" size="sm" :disabled="load.isBusy" @click="refresh">Refresh</b-button>
+      <b-button variant="secondary" size="sm" :disabled="load.isBusy || page === 1" @click="newerPage">Newer</b-button>
+      <b-button variant="secondary" size="sm" :disabled="load.isBusy || !mayHaveOlderPage" @click="olderPage">Older</b-button>
       <span v-if="lastRefreshedAt" class="ml-2">Page {{ page }} &middot; refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
     </div>
 
@@ -42,7 +43,7 @@
             <button
               type="button"
               class="font-awesome-button"
-              :disabled="isBusy"
+              :disabled="load.isBusy"
               title="Show only this job type"
               :aria-label="`Show only ${jobTypeDisplayName(row.item.type)} jobs`"
               @click="filterJobType('only', row.item.type)">
@@ -51,7 +52,7 @@
             <button
               type="button"
               class="font-awesome-button"
-              :disabled="isBusy"
+              :disabled="load.isBusy"
               title="Hide this job type"
               :aria-label="`Hide ${jobTypeDisplayName(row.item.type)} jobs`"
               @click="filterJobType('hide', row.item.type)">
@@ -70,7 +71,7 @@
             <button
               type="button"
               class="font-awesome-button"
-              :disabled="isBusy"
+              :disabled="load.isBusy"
               title="Show only this status"
               :aria-label="`Show only ${spaceOutWords(row.item.status)} jobs`"
               @click="filterStatus('only', row.item.status)">
@@ -79,7 +80,7 @@
             <button
               type="button"
               class="font-awesome-button"
-              :disabled="isBusy"
+              :disabled="load.isBusy"
               title="Hide this status"
               :aria-label="`Hide ${spaceOutWords(row.item.status)} jobs`"
               @click="filterStatus('hide', row.item.status)">
@@ -98,7 +99,7 @@
         </div>
       </template>
       <template #cell(actions)="row">
-        <b-button v-if="isCancellable(row.item)" variant="danger" size="sm" :disabled="isBusy" @click="cancelJob(row.item)">Cancel</b-button>
+        <b-button v-if="isCancellable(row.item)" variant="danger" size="sm" :disabled="load.isBusy || cancel.isBusy" @click="cancelJob(row.item)">Cancel</b-button>
         <b-button variant="secondary" size="sm" @click="row.toggleExpansion()">{{ row.expansionShowing ? 'Hide' : 'Details' }}</b-button>
         <b-button v-if="row.item.logsUrl" variant="info" size="sm" :href="row.item.logsUrl" target="_blank" rel="noopener">Logs</b-button>
       </template>
@@ -154,9 +155,9 @@ import type { ColorVariant, TableField, TableRowType, TableStrictClassValue } fr
 import { DateTime, type Duration } from 'luxon';
 
 import { jobManagerClient, type FantasyCriticJobViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { useConfirm } from '@/utilities/confirm';
 import { makeToast } from '@/utilities/toast';
+import { useRequest } from '@/composables/useRequest';
 
 import Multiselect from './multiselect.vue';
 
@@ -186,8 +187,6 @@ interface RecentJobsTableData {
   selectedJobTypes: FilterOption[];
   statusMode: FilterMode;
   selectedStatuses: FilterOption[];
-  isBusy: boolean;
-  errorInfo: string;
   lastRefreshedAt: DateTime | null;
   highlightedJobID: string | null;
 }
@@ -278,7 +277,7 @@ export default defineComponent({
       { key: 'actions', label: '', thClass: 'bg-primary' }
     ];
 
-    return { confirm: useConfirm(), DateTime, fields, jobTypeOptions, statusOptions };
+    return { confirm: useConfirm(), load: useRequest(), cancel: useRequest(), DateTime, fields, jobTypeOptions, statusOptions };
   },
   components: { Multiselect },
   data(): RecentJobsTableData {
@@ -289,8 +288,6 @@ export default defineComponent({
       selectedJobTypes: [],
       statusMode: 'only',
       selectedStatuses: [],
-      isBusy: false,
-      errorInfo: '',
       lastRefreshedAt: null,
       highlightedJobID: null
     };
@@ -310,28 +307,29 @@ export default defineComponent({
   methods: {
     spaceOutWords,
     async refresh(): Promise<void> {
-      this.isBusy = true;
-      this.errorInfo = '';
       this.saveFilters();
+      const jobTypeValues = this.selectedJobTypes.map((x) => x.value);
+      const statusValues = this.selectedStatuses.map((x) => x.value);
 
-      try {
-        const jobTypeValues = this.selectedJobTypes.map((x) => x.value);
-        const statusValues = this.selectedStatuses.map((x) => x.value);
-        //b-table keeps open the jobs that were open before the refresh, since it tracks them by jobID.
-        this.jobs = await jobManagerClient.getJobs(
-          this.page,
-          pageSize,
-          this.jobTypeMode === 'only' ? jobTypeValues : null,
-          this.jobTypeMode === 'hide' ? jobTypeValues : null,
-          this.statusMode === 'only' ? statusValues : null,
-          this.statusMode === 'hide' ? statusValues : null
-        );
-        this.lastRefreshedAt = DateTime.now();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when retrieving jobs.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.load.makeRequest(
+        () =>
+          jobManagerClient.getJobs(
+            this.page,
+            pageSize,
+            this.jobTypeMode === 'only' ? jobTypeValues : null,
+            this.jobTypeMode === 'hide' ? jobTypeValues : null,
+            this.statusMode === 'only' ? statusValues : null,
+            this.statusMode === 'hide' ? statusValues : null
+          ),
+        'Something went wrong when retrieving jobs.'
+      );
+
+      if (!result.ok) {
+        return;
       }
+      //b-table keeps open the jobs that were open before the refresh, since it tracks them by jobID.
+      this.jobs = result.value;
+      this.lastRefreshedAt = DateTime.now();
     },
     //Jumps back to the newest jobs so a job the console just queued is on screen. A filter is only dropped if it would hide that job.
     async showLatest(job: FantasyCriticJobViewModel): Promise<void> {
@@ -419,23 +417,9 @@ export default defineComponent({
         return;
       }
 
-      this.isBusy = true;
-      this.errorInfo = '';
-
-      let cancelError = '';
-      try {
-        await jobManagerClient.cancelJob({ jobID: job.jobID });
-      } catch (error) {
-        cancelError = getApiErrorMessage(error, 'Something went wrong when cancelling the job.');
-      } finally {
-        this.isBusy = false;
-      }
-
+      // Refreshes even when the cancel fails: it usually fails because the job has already finished
+      await this.cancel.makeRequest(() => jobManagerClient.cancelJob({ jobID: job.jobID }), 'Something went wrong when cancelling the job.');
       await this.refresh();
-      //The refresh clears the error, so a failed cancel's message is put back after it.
-      if (cancelError) {
-        this.errorInfo = cancelError;
-      }
     },
     jobTypeDisplayName(jobType: string): string {
       return spaceOutWords(jobType);
