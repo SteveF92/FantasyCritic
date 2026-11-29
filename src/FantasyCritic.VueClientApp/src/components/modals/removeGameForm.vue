@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="remove-game-form" ref="removeGameFormRef" size="lg" title="Remove Publisher Game" no-footer @hidden="clearData">
+  <b-modal id="remove-game-form" ref="removeGameFormRef" size="lg" title="Remove Publisher Game" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">
       Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be removing games from player's rosters.

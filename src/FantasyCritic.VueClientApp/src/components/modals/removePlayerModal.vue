@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="remove-player-modal" ref="removePlayerModalRef" title="Remove a Player From the League" @hidden="clearData">
+  <b-modal id="remove-player-modal" ref="removePlayerModalRef" title="Remove a Player From the League" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-info">

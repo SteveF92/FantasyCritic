@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="disconnect-player-modal" ref="disconnectPlayerModalRef" title="Disconnect a Player" @hidden="clearData">
+  <b-modal id="disconnect-player-modal" ref="disconnectPlayerModalRef" title="Disconnect a Player" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-warning">

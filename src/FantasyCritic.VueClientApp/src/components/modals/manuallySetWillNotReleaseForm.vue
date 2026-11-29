@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="manually-set-will-not-release-form" ref="manuallySetWillNotReleaseFormRef" title="Manually Set Will Not Release" no-footer @hidden="clearData">
+  <b-modal id="manually-set-will-not-release-form" ref="manuallySetWillNotReleaseFormRef" title="Manually Set Will Not Release" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">This form can be used when your league is extremely confident that a player's game will not release this year, even though it is not confirmed.</div>
     <div class="form-group">

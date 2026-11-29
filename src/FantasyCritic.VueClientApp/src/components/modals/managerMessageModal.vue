@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="manager-message-modal" ref="managerMessageModalRef" size="lg" title="Post New Message to League" @hidden="clearData">
+  <b-modal id="manager-message-modal" ref="managerMessageModalRef" size="lg" title="Post New Message to League" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">

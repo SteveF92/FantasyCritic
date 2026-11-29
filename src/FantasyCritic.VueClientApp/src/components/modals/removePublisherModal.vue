@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="remove-publisher-modal" ref="removePublisherModalRef" title="Remove a Publisher" @hidden="clearData">
+  <b-modal id="remove-publisher-modal" ref="removePublisherModalRef" title="Remove a Publisher" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-info">Only a publisher with no player can be removed. To remove a player's publisher, use "Disconnect a Player" first.</div>

@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="transfer-manager-modal" ref="transferManagerModalRef" size="lg" title="Transfer Manager" no-footer @hidden="clearData">
+  <b-modal id="transfer-manager-modal" ref="transferManagerModalRef" size="lg" title="Transfer Manager" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! If you promote a new player to be League Manager, you will no longer be League Manager! There can only be one!</div>
     <div class="form-group">

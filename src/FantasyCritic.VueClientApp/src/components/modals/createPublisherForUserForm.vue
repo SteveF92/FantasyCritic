@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="create-publisher-for-user-form" ref="createPublisherForUserFormRef" title="Create Publisher For User" @hidden="clearData">
+  <b-modal id="create-publisher-for-user-form" ref="createPublisherForUserFormRef" title="Create Publisher For User" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">It is better that the players in your league create their own publishers, but if they cannot, you can create one for them here. They can rename it later.</div>
 

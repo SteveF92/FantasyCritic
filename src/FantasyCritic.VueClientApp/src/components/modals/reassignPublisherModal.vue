@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="reassign-publisher-modal" title="Reassign a Publisher" @hidden="clearData">
+  <b-modal id="reassign-publisher-modal" title="Reassign a Publisher" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-warning">

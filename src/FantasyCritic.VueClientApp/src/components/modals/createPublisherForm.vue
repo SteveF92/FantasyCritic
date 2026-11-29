@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="create-publisher" ref="createPublisherRef" title="Create Publisher" @hidden="clearData">
+  <b-modal id="create-publisher" ref="createPublisherRef" title="Create Publisher" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">
