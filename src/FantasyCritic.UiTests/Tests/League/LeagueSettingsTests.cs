@@ -9,7 +9,7 @@ using static Microsoft.Playwright.Assertions;
 namespace FantasyCritic.UiTests.Tests.League;
 
 /// <summary>
-/// A manager editing an existing league year: /editLeague's settings round trip, and /manageDrafts adding, editing
+/// A manager editing an existing league year: /edit-league's settings round trip, and /manage-drafts adding, editing
 /// and deleting a draft.
 /// </summary>
 public sealed class LeagueSettingsTests : UiTestBase

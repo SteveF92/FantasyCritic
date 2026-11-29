@@ -117,7 +117,7 @@ public sealed class RoyaleTests : UiTestBase
             publisher["statistics"] = Statistics(quarter.Year);
             return publisher;
         });
-        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl=/criticsRoyale");
+        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl=/critics-royale");
         await Expect(Ui.Heading(page, $"Leaderboards {quarter.Year}-Q{quarter.Quarter}")).ToBeVisibleAsync();
         await Expect(Ui.Heading(page, "Top 10 Publisher Statistics")).ToBeVisibleAsync();
         await Ui.WaitUntilAsync(async () => await Ui.DrawnPixelsAsync(page.Locator("canvas").First) > 1000, "the top 10 chart to draw");
