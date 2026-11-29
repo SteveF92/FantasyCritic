@@ -1,5 +1,6 @@
 <template>
-  <b-modal id="royalePurchaseGameForm" ref="royalePurchaseGameFormRef" size="lg" title="Purchase Game" no-footer @hidden="clearData">
+  <b-modal id="royalePurchaseGameForm" ref="royalePurchaseGameFormRef" size="lg" title="Purchase Game" no-footer @show="initialize">
+    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
     <p class="text-black">
       You can purchase up to 15 games, provided you have the money.
       <br />
@@ -46,7 +47,7 @@
 
     <div class="form-horizontal">
       <div>
-        <b-button v-if="purchaseRoyaleGame && formIsValid" variant="primary" class="full-width-button" :disabled="isBusy" @click="addGame">
+        <b-button v-if="purchaseRoyaleGame && formIsValid" variant="primary" class="full-width-button" :disabled="anyIsBusy" @click="addGame">
           Purchase Game for {{ formatCurrency(purchaseRoyaleGame.cost) }}
         </b-button>
         <b-alert v-else-if="purchaseRoyaleGame" variant="warning" :model-value="true">
@@ -61,7 +62,7 @@
           <li v-for="error in purchaseResult.errors" :key="error">{{ error }}</li>
         </ul>
       </div>
-      <b-alert v-if="errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ errorInfo }}</b-alert>
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ submit.errorInfo }}</b-alert>
     </div>
   </b-modal>
 </template>
@@ -79,9 +80,9 @@ import {
   type RoyalePublisherViewModel
 } from '@/api/clients';
 import type { RoyaleGamePurchase } from '@/types/vueTypes';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency } from '@/utilities/formatters';
 import PossibleRoyaleMasterGamesTable from '@/components/possibleRoyaleMasterGamesTable.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface RoyalePurchaseGameFormData {
   searchGameName: string | null;
@@ -90,9 +91,7 @@ interface RoyalePurchaseGameFormData {
   possibleMasterGames: PossibleRoyaleMasterGameViewModel[];
   searched: boolean;
   searchedTop: boolean;
-  isBusy: boolean;
   releaseFilter: RoyalePossibleMasterGamesReleaseFilter;
-  errorInfo: string;
 }
 
 export default defineComponent({
@@ -103,7 +102,7 @@ export default defineComponent({
       { value: RoyalePossibleMasterGamesReleaseFilter.ConfirmedReleaseInQuarter, text: 'Games with Confirmed Release in Quarter' }
     ];
 
-    return { releaseFilterOptions };
+    return { releaseFilterOptions, search: useRequest(), submit: useRequest() };
   },
   components: { PossibleRoyaleMasterGamesTable },
   props: {
@@ -120,12 +119,13 @@ export default defineComponent({
       possibleMasterGames: [],
       searched: false,
       searchedTop: false,
-      isBusy: false,
-      releaseFilter: RoyalePossibleMasterGamesReleaseFilter.All,
-      errorInfo: ''
+      releaseFilter: RoyalePossibleMasterGamesReleaseFilter.All
     };
   },
   computed: {
+    anyIsBusy(): boolean {
+      return this.search.isBusy || this.submit.isBusy;
+    },
     formIsValid(): boolean {
       return this.purchaseRoyaleGame !== null && this.purchaseRoyaleGame.isAvailable;
     },
@@ -133,11 +133,18 @@ export default defineComponent({
       return this.userRoyalePublisher.publisherGames.length;
     }
   },
-  async created() {
-    await this.searchGame();
-  },
   methods: {
     formatCurrency,
+    async initialize(): Promise<void> {
+      this.search.reset();
+      this.submit.reset();
+      this.searchGameName = null;
+      this.purchaseRoyaleGame = null;
+      this.purchaseResult = null;
+      this.possibleMasterGames = [];
+      this.searched = false;
+      await this.searchGame();
+    },
     async listGames(): Promise<void> {
       this.searchGameName = null;
       await this.searchGame();
@@ -147,14 +154,16 @@ export default defineComponent({
       this.searchedTop = false;
       this.purchaseResult = null;
       this.possibleMasterGames = [];
-      this.errorInfo = '';
 
-      try {
-        this.possibleMasterGames = await royaleClient.possibleMasterGames(this.searchGameName || null, this.userRoyalePublisher.publisherID, this.releaseFilter);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to search for games.');
+      const result = await this.search.makeRequest(
+        () => royaleClient.possibleMasterGames(this.searchGameName || null, this.userRoyalePublisher.publisherID, this.releaseFilter),
+        'Failed to search for games.'
+      );
+      if (!result.ok) {
         return;
       }
+
+      this.possibleMasterGames = result.value;
       this.searched = true;
       this.purchaseRoyaleGame = null;
       if (!this.searchGameName) {
@@ -167,40 +176,26 @@ export default defineComponent({
         return;
       }
 
-      this.isBusy = true;
-      this.errorInfo = '';
-
       const request: PurchaseRoyaleGameRequest = {
         publisherID: this.userRoyalePublisher.publisherID,
         masterGameID: purchaseRoyaleGame.masterGame.masterGameID,
         expectedCost: purchaseRoyaleGame.cost
       };
 
-      try {
-        this.purchaseResult = await royaleClient.purchaseGame(request);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to purchase the game.');
-        this.isBusy = false;
-        return;
-      }
-      if (!this.purchaseResult.success) {
-        this.isBusy = false;
+      this.purchaseResult = null;
+      const result = await this.submit.makeRequest(() => royaleClient.purchaseGame(request), 'Failed to purchase the game.');
+      if (!result.ok) {
         return;
       }
 
-      const purchaseInfo: RoyaleGamePurchase = { gameName: purchaseRoyaleGame.masterGame.gameName, purchaseCost: purchaseRoyaleGame.cost };
-      this.$emit('gamePurchased', purchaseInfo);
-      await this.clearData();
-      (this.$refs.royalePurchaseGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-    },
-    async clearData(): Promise<void> {
-      this.isBusy = false;
-      this.searchGameName = null;
-      this.purchaseRoyaleGame = null;
-      this.purchaseResult = null;
-      this.possibleMasterGames = [];
-      this.searched = false;
-      await this.searchGame();
+      if (result.value.success) {
+        const purchaseInfo: RoyaleGamePurchase = { gameName: purchaseRoyaleGame.masterGame.gameName, purchaseCost: purchaseRoyaleGame.cost };
+        this.$emit('gamePurchased', purchaseInfo);
+        (this.$refs.royalePurchaseGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+        return;
+      }
+
+      this.purchaseResult = result.value;
     },
     newGameSelected(): void {
       this.purchaseResult = null;
