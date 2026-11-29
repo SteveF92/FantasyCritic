@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="manager-claim-game-form" ref="managerClaimGameFormRef" size="lg" title="Add Publisher Game" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="manager-claim-game-form" ref="managerClaimGameFormRef" size="lg" title="Add Publisher Game" no-footer @show="initialize">
+    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be adding games to player's rosters.</div>
     <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
       <div class="form-group">
@@ -8,7 +9,7 @@
         <div class="input-group game-search-input">
           <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
           <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName || isBusy" @click="searchGame">Search Game</b-button>
+            <b-button variant="info" :disabled="!searchGameName || anyIsBusy" @click="searchGame">Search Game</b-button>
           </span>
         </div>
         <possibleMasterGamesTable
@@ -56,7 +57,7 @@
         </span>
       </div>
       <div>
-        <input v-if="formIsValid" type="submit" class="btn btn-primary full-width-button" value="Add game to publisher" :disabled="isBusy" />
+        <input v-if="formIsValid" type="submit" class="btn btn-primary full-width-button" value="Add game to publisher" :disabled="anyIsBusy" />
       </div>
       <div v-if="claimResult && !claimResult.success" class="alert claim-error" :class="{ 'alert-danger': !claimResult.showAsWarning, 'alert-warning': claimResult.showAsWarning }">
         <h3 v-if="claimResult.showAsWarning" class="alert-heading">Warning!</h3>
@@ -99,9 +100,9 @@ import {
   type PublisherViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface ManagerClaimGameFormData {
   searchGameName: string;
@@ -115,11 +116,12 @@ interface ManagerClaimGameFormData {
   searched: boolean;
   showingUnlistedField: boolean;
   allowIneligibleSlot: boolean;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { search: useRequest(), submit: useRequest() };
+  },
   components: {
     PossibleMasterGamesTable,
     MasterGameSummary
@@ -136,31 +138,37 @@ export default defineComponent({
       possibleMasterGames: [],
       searched: false,
       showingUnlistedField: false,
-      allowIneligibleSlot: false,
-      isBusy: false,
-      errorInfo: ''
+      allowIneligibleSlot: false
     };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear']),
+    anyIsBusy(): boolean {
+      return this.search.isBusy || this.submit.isBusy;
+    },
     formIsValid(): boolean {
       return (!!this.claimUnlistedGame || !!this.claimMasterGame) && !!this.claimPublisher;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
+    initialize(): void {
+      this.clearDataExceptSearch();
+      this.searchGameName = '';
+    },
     async searchGame(): Promise<void> {
       this.clearDataExceptSearch();
 
-      this.isBusy = true;
-      try {
-        this.possibleMasterGames = await leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID);
-        this.searched = true;
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when searching.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.search.makeRequest(
+        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID),
+        'Something went wrong when searching.'
+      );
+      if (!result.ok) {
+        return;
       }
+
+      this.possibleMasterGames = result.value;
+      this.searched = true;
     },
     async addGame(): Promise<void> {
       const publisher = this.claimPublisher;
@@ -178,21 +186,22 @@ export default defineComponent({
         allowIneligibleSlot: this.allowIneligibleSlot
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.claimResult = await leagueManagerClient.managerClaimGame(request);
-        if (!this.claimResult.success) {
-          return;
-        }
+      if (!(this.claimOverride || this.allowIneligibleSlot)) {
+        //If either of the override checkboxes are checked, setting claimResult to null would hide them, so let's leave it up for the duration of the request in that case.
+        this.claimResult = null;
+      }
+      const result = await this.submit.makeRequest(() => leagueManagerClient.managerClaimGame(request), 'Something went wrong when adding the game.');
+      if (!result.ok) {
+        return;
+      }
 
+      if (result.value.success) {
         (this.$refs.managerClaimGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         await this.notifyAction(gameName + ' added to ' + publisher.publisherName);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when adding the game.');
-      } finally {
-        this.isBusy = false;
+        return;
       }
+
+      this.claimResult = result.value;
     },
     showUnlistedField(): void {
       this.showingUnlistedField = true;
@@ -209,11 +218,8 @@ export default defineComponent({
       this.claimCounterPick = false;
       this.claimPublisher = null;
       this.allowIneligibleSlot = false;
-      this.errorInfo = '';
-    },
-    clearData(): void {
-      this.clearDataExceptSearch();
-      this.searchGameName = '';
+      this.search.reset();
+      this.submit.reset();
     },
     newGameSelected(): void {
       this.claimResult = null;
