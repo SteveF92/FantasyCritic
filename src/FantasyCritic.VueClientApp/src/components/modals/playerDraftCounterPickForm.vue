@@ -1,8 +1,9 @@
 <template>
-  <b-modal id="player-draft-counter-pick-form" ref="playerDraftCounterPickFormRef" size="lg" title="Select Counter Pick" no-footer @hidden="clearData" @show="getPossibleCounterPicks">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="player-draft-counter-pick-form" ref="playerDraftCounterPickFormRef" size="lg" title="Select Counter Pick" no-footer @show="initialize">
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <form class="form-horizontal" @submit.prevent="selectCounterPick">
-      <div v-if="!selectedCounterPick && isBusy" class="game-list-spinner">
+      <div v-if="!selectedCounterPick && load.isBusy" class="game-list-spinner">
         <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: 'black' }" />
       </div>
 
@@ -11,7 +12,7 @@
         <possibleCounterPicksTable v-model="selectedCounterPick" :possible-games="possibleCounterPicks" @update:model-value="newGameSelected"></possibleCounterPicksTable>
       </div>
 
-      <div v-if="possibleCounterPicks.length === 0 && !isBusy && !errorInfo" class="alert alert-info">No games are available for counter picks.</div>
+      <div v-if="possibleCounterPicks.length === 0 && !load.isBusy && !load.errorInfo" class="alert alert-info">No games are available for counter picks.</div>
 
       <div v-if="selectedCounterPick">
         <h3 class="selected-game text-black">Selected Game:</h3>
@@ -20,7 +21,7 @@
           <h4>{{ selectedCounterPick.gameName }}</h4>
           <div v-if="selectedCounterPick.publisherName">Currently owned by {{ selectedCounterPick.publisherName }}</div>
         </div>
-        <b-button variant="primary" class="full-width-button" :disabled="isBusy" @click="selectCounterPick">Select Game as Counter Pick</b-button>
+        <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="selectCounterPick">Select Game as Counter Pick</b-button>
       </div>
 
       <div v-if="draftResult && !draftResult.success" class="alert alert-danger bid-error">
@@ -40,20 +41,21 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type DraftGameRequest, type PlayerClaimResultViewModel, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { makeToast } from '@/utilities/toast';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleCounterPicksTable from '@/components/possibleCounterPicksTable.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface PlayerDraftCounterPickFormData {
   selectedCounterPick: PublisherGameViewModel | null;
   possibleCounterPicks: PublisherGameViewModel[];
   draftResult: PlayerClaimResultViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   components: {
     PossibleCounterPicksTable,
     MasterGameSummary
@@ -65,12 +67,23 @@ export default defineComponent({
     return {
       selectedCounterPick: null,
       possibleCounterPicks: [],
-      draftResult: null,
-      isBusy: false,
-      errorInfo: ''
+      draftResult: null
     };
   },
   methods: {
+    async initialize(): Promise<void> {
+      this.submit.reset();
+
+      this.possibleCounterPicks = [];
+      this.selectedCounterPick = null;
+      this.draftResult = null;
+
+      const result = await this.load.makeRequest(() => leagueClient.possibleCounterPicks(this.requiredUserPublisher.publisherID), 'Failed to load counter picks.');
+      if (!result.ok) {
+        return;
+      }
+      this.possibleCounterPicks = result.value;
+    },
     async selectCounterPick(): Promise<void> {
       const counterPick = this.selectedCounterPick;
       if (!counterPick) {
@@ -85,40 +98,20 @@ export default defineComponent({
         allowIneligibleSlot: false
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.draftResult = await leagueClient.draftGame(request);
-        if (!this.draftResult.success) {
-          return;
-        }
+      this.draftResult = null;
+      const result = await this.submit.makeRequest(() => leagueClient.draftGame(request), 'Something went wrong when selecting your counter pick.');
+      if (!result.ok) {
+        return;
+      }
 
+      if (result.value.success) {
         (this.$refs.playerDraftCounterPickFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         makeToast('You have selected ' + counterPick.gameName + ' as a counter pick.');
         this.selectedCounterPick = null;
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when selecting your counter pick.');
-      } finally {
-        this.isBusy = false;
+        return;
       }
-    },
-    async getPossibleCounterPicks(): Promise<void> {
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.possibleCounterPicks = await leagueClient.possibleCounterPicks(this.requiredUserPublisher.publisherID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load counter picks.');
-      } finally {
-        this.isBusy = false;
-      }
-    },
-    clearData(): void {
-      this.isBusy = false;
-      this.possibleCounterPicks = [];
-      this.selectedCounterPick = null;
-      this.draftResult = null;
-      this.errorInfo = '';
+
+      this.draftResult = result.value;
     },
     newGameSelected(): void {
       this.draftResult = null;

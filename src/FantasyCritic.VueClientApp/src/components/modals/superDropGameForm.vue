@@ -1,6 +1,6 @@
 <template>
-  <b-modal id="super-drop-game-form" ref="superDropGameFormRef" size="lg" title="Super Drop a Game" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="super-drop-game-form" ref="superDropGameFormRef" size="lg" title="Super Drop a Game" no-footer @show="clearData">
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-info">
       Super drops work differently from normal drops. You can drop any game you wish, and drops happen immediately, rather than having to wait until Saturday.
@@ -21,7 +21,7 @@
       </div>
 
       <div v-if="gameToDrop">
-        <input type="submit" class="btn btn-danger full-width-button" value="Super Drop Game" :disabled="isBusy" />
+        <input type="submit" class="btn btn-danger full-width-button" value="Super Drop Game" :disabled="submit.isBusy" />
       </div>
 
       <div v-if="dropResult && !dropResult.success" class="alert alert-danger bid-error">
@@ -41,22 +41,21 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type DropGameRequestRequest, type DropGameResultViewModel, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface SuperDropGameFormData {
   dropResult: DropGameResultViewModel | null;
   gameToDrop: PublisherGameViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): SuperDropGameFormData {
     return {
       dropResult: null,
-      gameToDrop: null,
-      isBusy: false,
-      errorInfo: ''
+      gameToDrop: null
     };
   },
   computed: {
@@ -74,26 +73,24 @@ export default defineComponent({
         publisherGameID: this.gameToDrop.publisherGameID
       };
 
-      this.isBusy = true;
       this.dropResult = null;
-      try {
-        this.dropResult = await leagueClient.useSuperDrop(request);
-        if (!this.dropResult.success) {
-          return;
-        }
+      const result = await this.submit.makeRequest(() => leagueClient.useSuperDrop(request), 'Failed to use super drop.');
+      if (!result.ok) {
+        return;
+      }
 
+      if (result.value.success) {
         (this.$refs.superDropGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         await this.notifyAction(this.gameToDrop.gameName + ' has been super dropped.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to use super drop.');
-      } finally {
-        this.isBusy = false;
+        return;
       }
+
+      this.dropResult = result.value;
     },
     clearData(): void {
       this.dropResult = null;
       this.gameToDrop = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

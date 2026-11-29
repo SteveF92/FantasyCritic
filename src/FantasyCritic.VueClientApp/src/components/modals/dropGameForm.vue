@@ -1,6 +1,6 @@
 <template>
-  <b-modal id="drop-game-form" ref="dropGameFormRef" size="lg" title="Drop a Game" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="drop-game-form" ref="dropGameFormRef" size="lg" title="Drop a Game" no-footer @show="clearData">
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <p>
       You can use this form to request to drop a game.
@@ -35,7 +35,7 @@
       </div>
 
       <div v-if="gameToDrop">
-        <input type="submit" class="btn btn-danger full-width-button" value="Make Drop Game Request" :disabled="isBusy" />
+        <input type="submit" class="btn btn-danger full-width-button" value="Make Drop Game Request" :disabled="submit.isBusy" />
       </div>
       <div v-if="dropResult && !dropResult.success" class="alert alert-danger bid-error">
         <h3 class="alert-heading">Error!</h3>
@@ -54,22 +54,21 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type DropGameRequestRequest, type DropGameResultViewModel, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface DropGameFormData {
   dropResult: DropGameResultViewModel | null;
   gameToDrop: PublisherGameViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): DropGameFormData {
     return {
       dropResult: null,
-      gameToDrop: null,
-      isBusy: false,
-      errorInfo: ''
+      gameToDrop: null
     };
   },
   computed: {
@@ -96,26 +95,24 @@ export default defineComponent({
         publisherGameID: this.gameToDrop.publisherGameID
       };
 
-      this.isBusy = true;
       this.dropResult = null;
-      try {
-        this.dropResult = await leagueClient.makeDropRequest(request);
-        if (!this.dropResult.success) {
-          return;
-        }
+      const result = await this.submit.makeRequest(() => leagueClient.makeDropRequest(request), 'Failed to place drop request.');
+      if (!result.ok) {
+        return;
+      }
 
+      if (result.value.success) {
         (this.$refs.dropGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         await this.notifyAction('Drop Request for ' + this.gameToDrop.gameName + ' was made.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to place drop request.');
-      } finally {
-        this.isBusy = false;
+        return;
       }
+
+      this.dropResult = result.value;
     },
     clearData(): void {
       this.dropResult = null;
       this.gameToDrop = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });
