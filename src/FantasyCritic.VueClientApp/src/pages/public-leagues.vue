@@ -1,40 +1,38 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <div class="row league-header">
-      <h1 class="header">Public Leagues</h1>
-      <div class="year-selector">
-        <b-form-select v-model="selectedYear" :options="supportedYears" value-field="year" text-field="year" @update:model-value="fetchPublicLeaguesForYear" />
-      </div>
+  <div class="row league-header">
+    <h1 class="header">Public Leagues</h1>
+    <div class="year-selector">
+      <b-form-select v-model="selectedYear" :options="supportedYears" value-field="year" text-field="year" @update:model-value="fetchPublicLeaguesForYear" />
     </div>
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
-    <div v-if="publicLeagues.length > 0" class="row">
-      <b-form-group>
-        <label>Search by League Name</label>
-        <b-input-group size="sm">
-          <b-form-input id="filter-input" v-model="filter" type="search" placeholder="Type to Search"></b-form-input>
-        </b-input-group>
-      </b-form-group>
+  </div>
+  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <div v-if="publicLeagues.length > 0" class="row">
+    <b-form-group>
+      <label>Search by League Name</label>
+      <b-input-group size="sm">
+        <b-form-input id="filter-input" v-model="filter" type="search" placeholder="Type to Search"></b-form-input>
+      </b-input-group>
+    </b-form-group>
 
-      <b-table
-        id="public-leagues-table"
-        v-model:sort-by="sortBy"
-        :items="publicLeagues"
-        :fields="leagueFields"
-        bordered
-        striped
-        responsive
-        :per-page="perPage"
-        :current-page="currentPage"
-        :filter="filter"
-        :filterable="filterable"
-        @filtered="onFiltered">
-        <template #cell(leagueName)="data">
-          <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: selectedYear } }">{{ data.item.leagueName }}</router-link>
-          <font-awesome-icon v-if="!data.item.anyDraftStarted" v-b-popover.hover.top="'This league has not started a draft yet for this year.'" icon="hourglass-half" class="not-started-icon" />
-        </template>
-      </b-table>
-      <b-pagination v-model="currentPage" class="pagination-dark" :total-rows="totalRows" :per-page="perPage" aria-controls="public-leagues-table"></b-pagination>
-    </div>
+    <b-table
+      id="public-leagues-table"
+      v-model:sort-by="sortBy"
+      :items="publicLeagues"
+      :fields="leagueFields"
+      bordered
+      striped
+      responsive
+      :per-page="perPage"
+      :current-page="currentPage"
+      :filter="filter"
+      :filterable="filterable"
+      @filtered="onFiltered">
+      <template #cell(leagueName)="data">
+        <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: selectedYear } }">{{ data.item.leagueName }}</router-link>
+        <font-awesome-icon v-if="!data.item.anyDraftStarted" v-b-popover.hover.top="'This league has not started a draft yet for this year.'" icon="hourglass-half" class="not-started-icon" />
+      </template>
+    </b-table>
+    <b-pagination v-model="currentPage" class="pagination-dark" :total-rows="totalRows" :per-page="perPage" aria-controls="public-leagues-table"></b-pagination>
   </div>
 </template>
 

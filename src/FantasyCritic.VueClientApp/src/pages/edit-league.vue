@@ -1,36 +1,34 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <h1>Edit League Year Settings</h1>
-    <hr />
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <h1>Edit League Year Settings</h1>
+  <hr />
+  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
 
-    <div v-if="leagueYearSettings && leagueYear">
-      <div class="text-well league-options">
-        <div class="form-group">
-          <label for="leagueYearName" class="control-label">League Year Name (Optional)</label>
-          <input id="leagueYearName" v-model="leagueYearName" name="League Year Name" type="text" class="form-control input" placeholder="Leave blank to use the league name" />
-          <p>If set, this name will be displayed instead of the league name for this specific year only.</p>
-        </div>
-        <leagueYearSettings v-model="leagueYearSettings" :year="year" edit-mode :fresh-settings="freshSettings" :is-multi-draft="isMultiDraft" :game-mode="gameMode" :league-id="leagueid">
-          <template v-if="!isMultiDraft && firstDraft && !oneShotMode" #draft-settings>
-            <hr />
-            <h3>Draft Settings</h3>
-            <DraftCreationSettings
-              v-model="firstDraftAsList"
-              :standard-games="leagueYearSettings.standardGames"
-              game-mode="Standard"
-              edit-mode
-              :bids-only-before-next-scheduled-draft="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-          </template>
-        </leagueYearSettings>
-      </div>
-
-      <b-alert v-if="bidsOnlyBeforeNextDraftScheduleError" variant="warning" :model-value="true">{{ bidsOnlyBeforeNextDraftScheduleError }}</b-alert>
-      <div v-else-if="!leagueYearIsValid" class="alert alert-warning disclaimer">Some of your settings are invalid.</div>
-
+  <div v-if="leagueYearSettings && leagueYear">
+    <div class="text-well league-options">
       <div class="form-group">
-        <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid" @click="postRequest">Confirm Settings</b-button>
+        <label for="leagueYearName" class="control-label">League Year Name (Optional)</label>
+        <input id="leagueYearName" v-model="leagueYearName" name="League Year Name" type="text" class="form-control input" placeholder="Leave blank to use the league name" />
+        <p>If set, this name will be displayed instead of the league name for this specific year only.</p>
       </div>
+      <leagueYearSettings v-model="leagueYearSettings" :year="year" edit-mode :fresh-settings="freshSettings" :is-multi-draft="isMultiDraft" :game-mode="gameMode" :league-id="leagueid">
+        <template v-if="!isMultiDraft && firstDraft && !oneShotMode" #draft-settings>
+          <hr />
+          <h3>Draft Settings</h3>
+          <DraftCreationSettings
+            v-model="firstDraftAsList"
+            :standard-games="leagueYearSettings.standardGames"
+            game-mode="Standard"
+            edit-mode
+            :bids-only-before-next-scheduled-draft="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+        </template>
+      </leagueYearSettings>
+    </div>
+
+    <b-alert v-if="bidsOnlyBeforeNextDraftScheduleError" variant="warning" :model-value="true">{{ bidsOnlyBeforeNextDraftScheduleError }}</b-alert>
+    <div v-else-if="!leagueYearIsValid" class="alert alert-warning disclaimer">Some of your settings are invalid.</div>
+
+    <div class="form-group">
+      <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid" @click="postRequest">Confirm Settings</b-button>
     </div>
   </div>
 </template>

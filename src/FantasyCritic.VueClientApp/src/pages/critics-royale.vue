@@ -1,116 +1,114 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <div v-if="royaleYearQuarterOptions && selectedYear" class="quarter-selection">
-      <b-dropdown id="dropdown-1" :text="selectedYear.toString()">
-        <b-dropdown-item v-for="year in years" :key="year" :active="selectedYear === year" @click="selectYear(year)">
-          {{ year }}
-        </b-dropdown-item>
-      </b-dropdown>
-      <b-dropdown :text="`Q${quarter}`">
-        <b-dropdown-item
-          v-for="royaleYearQuarterOption in quartersInSelectedYear"
-          :key="royaleYearQuarterOption.year + '-' + royaleYearQuarterOption.quarter"
-          :active="royaleYearQuarterOption.year === year && royaleYearQuarterOption.quarter === quarter"
-          :to="{ name: 'criticsRoyale', params: { year: royaleYearQuarterOption.year, quarter: royaleYearQuarterOption.quarter } }">
-          {{ royaleYearQuarterOption.year }}-Q{{ royaleYearQuarterOption.quarter }}
-        </b-dropdown-item>
-      </b-dropdown>
-    </div>
-    <div class="critic-royale-header-area bg-secondary">
-      <img class="critic-royale-header" src="@/assets/critic-royale-logo.svg" />
-    </div>
-
-    <div class="critic-royale-header-area-simple">
-      <h1>Critics Royale</h1>
-    </div>
-
-    <div v-if="!userPublisherBusy && !userRoyalePublisherID && royaleYearQuarter && royaleYearQuarter.openForPlay && !royaleYearQuarter.finished">
-      <div v-if="isAuth" class="alert alert-info">
-        Create your publisher to start playing!
-        <b-button v-b-modal="'createRoyalePublisher'" class="login-button" variant="primary">Create Publisher</b-button>
-        <createRoyalePublisherForm :royale-year-quarter="royaleYearQuarter"></createRoyalePublisherForm>
-      </div>
-      <div v-if="!isAuth" class="alert alert-success">
-        Sign up or log in to start playing now!
-        <b-button variant="info" href="/Account/Login">
-          <span>Log In</span>
-          <font-awesome-icon class="topnav-button-icon" icon="sign-in-alt" />
-        </b-button>
-        <b-button variant="primary" href="/Account/Register">
-          <span>Sign Up</span>
-          <font-awesome-icon class="topnav-button-icon" icon="user-plus" />
-        </b-button>
-      </div>
-    </div>
-
-    <RoyalePodium v-if="podium && podium.entries.length > 0" :podium="podium" />
-
-    <div class="row royale-leaderboard-row">
-      <div class="col-xl-8 col-lg-12">
-        <div class="leaderboard-header">
-          <h2>Leaderboards {{ year }}-Q{{ quarter }}</h2>
-          <b-button v-if="royaleStandings && userRoyalePublisherID" variant="info" :to="{ name: 'royalePublisher', params: { publisherid: userRoyalePublisherID } }">View My Publisher</b-button>
-        </div>
-        <div v-if="royaleStandings">
-          <b-table id="royale-standings-table" striped bordered responsive small :items="royaleStandings" :fields="standingsFields" :per-page="perPage" :current-page="currentPage">
-            <template #cell(ranking)="data">
-              <template v-if="data.item.ranking">
-                {{ data.item.ranking }}
-              </template>
-              <template v-else>--</template>
-            </template>
-            <template #cell(publisherName)="data">
-              <router-link :to="{ name: 'royalePublisher', params: { publisherid: data.item.publisherID } }">
-                {{ data.item.publisherName }}
-              </router-link>
-            </template>
-            <template #cell(playerName)="data">
-              <router-link :to="{ name: 'royaleHistory', params: { userid: data.item.userID } }">{{ data.item.playerName }}</router-link>
-              <font-awesome-icon v-if="data.item.previousQuarterWinner" v-b-popover.hover.focus="'Reigning Champion'" icon="crown" class="previous-quarter-winner" />
-              <font-awesome-icon v-if="data.item.oneTimeWinner && !data.item.previousQuarterWinner" v-b-popover.hover.focus="'Previous Champion'" icon="crown" class="onetime-winner" />
-            </template>
-            <template #cell(budget)="data">
-              <span>{{ formatCurrency(data.item.budget, 2) }}</span>
-            </template>
-          </b-table>
-          <b-pagination v-model="currentPage" class="pagination-dark" :total-rows="rows" :per-page="perPage" aria-controls="royale-standings-table"></b-pagination>
-        </div>
-        <b-alert v-else-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
-        <div v-else class="spinner">
-          <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-        </div>
-      </div>
-
-      <div class="col-xl-4 col-lg-12">
-        <RoyaleGroupsWidget
-          v-if="year && quarter"
-          :my-groups="myGroups"
-          :rules-based-groups="rulesBasedGroups"
-          :year="year"
-          :quarter="quarter"
-          :group-search-query="groupSearchQuery"
-          :group-search-results="groupSearchResults"
-          @search-query-change="onGroupSearchQueryChange"
-          @search-request="searchGroups" />
-      </div>
-
-      <div v-if="showTopRankedChart" class="col-lg-12 top-publishers-section">
-        <h3>Top 10 Publisher Statistics</h3>
-        <div class="royale-chart-container">
-          <RoyalePublisherGraph :royale-publishers="topPublishers" />
-        </div>
-      </div>
-    </div>
-
-    <b-modal id="createRoyaleGroupModal" ref="createRoyaleGroupModalRef" title="Create Royale Group" @ok="createGroup">
-      <div class="form-group">
-        <label for="newGroupName">Group Name</label>
-        <b-form-input id="newGroupName" v-model="newGroupName" placeholder="Enter a group name"></b-form-input>
-      </div>
-    </b-modal>
-
-    <CriticsRoyaleInfo class="critics-royale-info" :year="year" :quarter="quarter" />
+  <div v-if="royaleYearQuarterOptions && selectedYear" class="quarter-selection">
+    <b-dropdown id="dropdown-1" :text="selectedYear.toString()">
+      <b-dropdown-item v-for="year in years" :key="year" :active="selectedYear === year" @click="selectYear(year)">
+        {{ year }}
+      </b-dropdown-item>
+    </b-dropdown>
+    <b-dropdown :text="`Q${quarter}`">
+      <b-dropdown-item
+        v-for="royaleYearQuarterOption in quartersInSelectedYear"
+        :key="royaleYearQuarterOption.year + '-' + royaleYearQuarterOption.quarter"
+        :active="royaleYearQuarterOption.year === year && royaleYearQuarterOption.quarter === quarter"
+        :to="{ name: 'criticsRoyale', params: { year: royaleYearQuarterOption.year, quarter: royaleYearQuarterOption.quarter } }">
+        {{ royaleYearQuarterOption.year }}-Q{{ royaleYearQuarterOption.quarter }}
+      </b-dropdown-item>
+    </b-dropdown>
   </div>
+  <div class="critic-royale-header-area bg-secondary">
+    <img class="critic-royale-header" src="@/assets/critic-royale-logo.svg" />
+  </div>
+
+  <div class="critic-royale-header-area-simple">
+    <h1>Critics Royale</h1>
+  </div>
+
+  <div v-if="!userPublisherBusy && !userRoyalePublisherID && royaleYearQuarter && royaleYearQuarter.openForPlay && !royaleYearQuarter.finished">
+    <div v-if="isAuth" class="alert alert-info">
+      Create your publisher to start playing!
+      <b-button v-b-modal="'createRoyalePublisher'" class="login-button" variant="primary">Create Publisher</b-button>
+      <createRoyalePublisherForm :royale-year-quarter="royaleYearQuarter"></createRoyalePublisherForm>
+    </div>
+    <div v-if="!isAuth" class="alert alert-success">
+      Sign up or log in to start playing now!
+      <b-button variant="info" href="/Account/Login">
+        <span>Log In</span>
+        <font-awesome-icon class="topnav-button-icon" icon="sign-in-alt" />
+      </b-button>
+      <b-button variant="primary" href="/Account/Register">
+        <span>Sign Up</span>
+        <font-awesome-icon class="topnav-button-icon" icon="user-plus" />
+      </b-button>
+    </div>
+  </div>
+
+  <RoyalePodium v-if="podium && podium.entries.length > 0" :podium="podium" />
+
+  <div class="row royale-leaderboard-row">
+    <div class="col-xl-8 col-lg-12">
+      <div class="leaderboard-header">
+        <h2>Leaderboards {{ year }}-Q{{ quarter }}</h2>
+        <b-button v-if="royaleStandings && userRoyalePublisherID" variant="info" :to="{ name: 'royalePublisher', params: { publisherid: userRoyalePublisherID } }">View My Publisher</b-button>
+      </div>
+      <div v-if="royaleStandings">
+        <b-table id="royale-standings-table" striped bordered responsive small :items="royaleStandings" :fields="standingsFields" :per-page="perPage" :current-page="currentPage">
+          <template #cell(ranking)="data">
+            <template v-if="data.item.ranking">
+              {{ data.item.ranking }}
+            </template>
+            <template v-else>--</template>
+          </template>
+          <template #cell(publisherName)="data">
+            <router-link :to="{ name: 'royalePublisher', params: { publisherid: data.item.publisherID } }">
+              {{ data.item.publisherName }}
+            </router-link>
+          </template>
+          <template #cell(playerName)="data">
+            <router-link :to="{ name: 'royaleHistory', params: { userid: data.item.userID } }">{{ data.item.playerName }}</router-link>
+            <font-awesome-icon v-if="data.item.previousQuarterWinner" v-b-popover.hover.focus="'Reigning Champion'" icon="crown" class="previous-quarter-winner" />
+            <font-awesome-icon v-if="data.item.oneTimeWinner && !data.item.previousQuarterWinner" v-b-popover.hover.focus="'Previous Champion'" icon="crown" class="onetime-winner" />
+          </template>
+          <template #cell(budget)="data">
+            <span>{{ formatCurrency(data.item.budget, 2) }}</span>
+          </template>
+        </b-table>
+        <b-pagination v-model="currentPage" class="pagination-dark" :total-rows="rows" :per-page="perPage" aria-controls="royale-standings-table"></b-pagination>
+      </div>
+      <b-alert v-else-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+      <div v-else class="spinner">
+        <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-12">
+      <RoyaleGroupsWidget
+        v-if="year && quarter"
+        :my-groups="myGroups"
+        :rules-based-groups="rulesBasedGroups"
+        :year="year"
+        :quarter="quarter"
+        :group-search-query="groupSearchQuery"
+        :group-search-results="groupSearchResults"
+        @search-query-change="onGroupSearchQueryChange"
+        @search-request="searchGroups" />
+    </div>
+
+    <div v-if="showTopRankedChart" class="col-lg-12 top-publishers-section">
+      <h3>Top 10 Publisher Statistics</h3>
+      <div class="royale-chart-container">
+        <RoyalePublisherGraph :royale-publishers="topPublishers" />
+      </div>
+    </div>
+  </div>
+
+  <b-modal id="createRoyaleGroupModal" ref="createRoyaleGroupModalRef" title="Create Royale Group" @ok="createGroup">
+    <div class="form-group">
+      <label for="newGroupName">Group Name</label>
+      <b-form-input id="newGroupName" v-model="newGroupName" placeholder="Enter a group name"></b-form-input>
+    </div>
+  </b-modal>
+
+  <CriticsRoyaleInfo class="critics-royale-info" :year="year" :quarter="quarter" />
 </template>
 
 <script lang="ts">

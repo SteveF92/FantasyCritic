@@ -1,113 +1,111 @@
 <template>
-  <div>
-    <div class="col-md-12 col-lg-10 offset-md-0 offset-lg-1">
-      <div class="row hero-area">
-        <div class="col-md-5 offset-md-1 col-sm-12 hero-message-area">
-          <div class="hero-message">
-            <h1 class="hero-message-header shadowed">
-              Fantasy Football...
-              <br />
-              for video games!
-            </h1>
-            <p class="shadowed hero-message-details">
-              Fantasy Critic is a game where you get to play as your own "fantasy" video game publisher. It's your job to choose the best reviewing games to publish!
-            </p>
-          </div>
-        </div>
-        <div class="col-md-6 col-sm-12 registration-area">
-          <div class="registration-box shadowed">
-            <h2>Registration is free!</h2>
-            <b-button variant="primary" href="/Account/Register" class="px-3 py-2">
-              <span>Sign up</span>
-              <font-awesome-icon class="full-nav ms-1" icon="user-plus" />
-            </b-button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="row welcome-area bg-secondary">
-      <div class="col-md-5 offset-md-1 col-sm-12 welcome-heading">
-        <h1>Play free forever!</h1>
-      </div>
-      <div class="col-md-6 col-sm-12">
-        <p class="welcome-message">
-          Fantasy Critic is like fantasy football...but for video games! You and several friends will create your own virtual video game “Publishers”, and then you will assemble a roster of the games
-          you believe will review the best. Similar to fantasy football, the players will alternate picking games in a snake draft style to start the year. At the end of the year, the winner is the
-          team with the best lineup of video games based on scores from
-          <a href="https://opencritic.com/" target="_blank">
-            opencritic.com
-            <font-awesome-icon icon="external-link-alt" size="sm" />
-          </a>
-          .
+  <div class="row hero-area">
+    <div class="col-md-5 offset-md-1 col-sm-12 hero-message-area">
+      <div class="hero-message">
+        <h1 class="hero-message-header shadowed">
+          Fantasy Football...
+          <br />
+          for video games!
+        </h1>
+        <p class="shadowed hero-message-details">
+          Fantasy Critic is a game where you get to play as your own "fantasy" video game publisher. It's your job to choose the best reviewing games to publish!
         </p>
       </div>
     </div>
-
-    <br />
-
-    <div class="row welcome-area bg-secondary">
-      <div class="col-md-5 offset-md-1 col-sm-12 critic-royale-logo-area">
-        <img class="critic-royale-logo" src="@/assets/critic-royale-logo.svg" />
-      </div>
-      <div class="col-md-6 col-sm-12 welcome-message">
-        <h1 class="welcome-heading">Critics Royale!</h1>
-        <p>
-          Don't have a league to join? Want to start playing in the middle of the year? Our "Critics Royale" mode is structured similar to Daily Fantasy Sports, allowing you to compete on your own
-          against the entire site for a leaderboard position. Instead of drafting, you're given a 'budget' which you use to select your games. Your goal is to spend that money wisely and put together
-          the best lineup of games that you can.
-        </p>
+    <div class="col-md-6 col-sm-12 registration-area">
+      <div class="registration-box shadowed">
+        <h2>Registration is free!</h2>
+        <b-button variant="primary" href="/Account/Register" class="px-3 py-2">
+          <span>Sign up</span>
+          <font-awesome-icon class="full-nav ms-1" icon="user-plus" />
+        </b-button>
       </div>
     </div>
+  </div>
 
-    <div class="row justify-content-center">
-      <div class="col-xl-4 offset-xl-1 col-lg-5 offset-lg-1 col-md-0 offset-md-0 computer-image-area">
-        <img src="@/assets/monitor-mock.png" class="computer-image" />
+  <div class="row welcome-area bg-secondary">
+    <div class="col-md-5 offset-md-1 col-sm-12 welcome-heading">
+      <h1>Play free forever!</h1>
+    </div>
+    <div class="col-md-6 col-sm-12">
+      <p class="welcome-message">
+        Fantasy Critic is like fantasy football...but for video games! You and several friends will create your own virtual video game “Publishers”, and then you will assemble a roster of the games
+        you believe will review the best. Similar to fantasy football, the players will alternate picking games in a snake draft style to start the year. At the end of the year, the winner is the team
+        with the best lineup of video games based on scores from
+        <a href="https://opencritic.com/" target="_blank">
+          opencritic.com
+          <font-awesome-icon icon="external-link-alt" size="sm" />
+        </a>
+        .
+      </p>
+    </div>
+  </div>
+
+  <br />
+
+  <div class="row welcome-area bg-secondary">
+    <div class="col-md-5 offset-md-1 col-sm-12 critic-royale-logo-area">
+      <img class="critic-royale-logo" src="@/assets/critic-royale-logo.svg" />
+    </div>
+    <div class="col-md-6 col-sm-12 welcome-message">
+      <h1 class="welcome-heading">Critics Royale!</h1>
+      <p>
+        Don't have a league to join? Want to start playing in the middle of the year? Our "Critics Royale" mode is structured similar to Daily Fantasy Sports, allowing you to compete on your own
+        against the entire site for a leaderboard position. Instead of drafting, you're given a 'budget' which you use to select your games. Your goal is to spend that money wisely and put together
+        the best lineup of games that you can.
+      </p>
+    </div>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-xl-4 offset-xl-1 col-lg-5 offset-lg-1 col-md-0 offset-md-0 computer-image-area">
+      <img src="@/assets/monitor-mock.png" class="computer-image" />
+    </div>
+    <div class="col-lg-5 col-md-12 get-started-area">
+      <div class="get-started-message">
+        <h2>How to get Started</h2>
       </div>
-      <div class="col-lg-5 col-md-12 get-started-area">
-        <div class="get-started-message">
-          <h2>How to get Started</h2>
-        </div>
 
-        <div class="starting-steps">
-          <div class="starting-step">
-            <font-awesome-layers class="fa-4x">
-              <font-awesome-icon :icon="['far', 'circle']" />
-              <font-awesome-icon icon="trophy" transform="shrink-8" :style="{ color: 'd6993a' }" />
-            </font-awesome-layers>
-            <div class="starting-step-text">
-              <span class="step-number-text">Step 1:</span>
-              <br />
-              <span>Create a League</span>
-            </div>
+      <div class="starting-steps">
+        <div class="starting-step">
+          <font-awesome-layers class="fa-4x">
+            <font-awesome-icon :icon="['far', 'circle']" />
+            <font-awesome-icon icon="trophy" transform="shrink-8" :style="{ color: 'd6993a' }" />
+          </font-awesome-layers>
+          <div class="starting-step-text">
+            <span class="step-number-text">Step 1:</span>
+            <br />
+            <span>Create a League</span>
           </div>
-          <div class="starting-step">
-            <font-awesome-layers class="fa-4x">
-              <font-awesome-icon :icon="['far', 'circle']" />
-              <font-awesome-icon icon="user-friends" transform="shrink-9" :style="{ color: 'd6993a' }" />
-            </font-awesome-layers>
-            <div class="starting-step-text">
-              <span class="step-number-text">Step 2:</span>
-              <br />
-              <span>Invite your friends</span>
-            </div>
+        </div>
+        <div class="starting-step">
+          <font-awesome-layers class="fa-4x">
+            <font-awesome-icon :icon="['far', 'circle']" />
+            <font-awesome-icon icon="user-friends" transform="shrink-9" :style="{ color: 'd6993a' }" />
+          </font-awesome-layers>
+          <div class="starting-step-text">
+            <span class="step-number-text">Step 2:</span>
+            <br />
+            <span>Invite your friends</span>
           </div>
-          <div class="starting-step">
-            <font-awesome-layers class="fa-4x">
-              <font-awesome-icon :icon="['far', 'circle']" />
-              <font-awesome-icon icon="list-ol" transform="shrink-8" :style="{ color: 'd6993a' }" />
-            </font-awesome-layers>
-            <div class="starting-step-text">
-              <span class="step-number-text">Step 3:</span>
-              <br />
-              <span>Draft your roster</span>
-            </div>
+        </div>
+        <div class="starting-step">
+          <font-awesome-layers class="fa-4x">
+            <font-awesome-icon :icon="['far', 'circle']" />
+            <font-awesome-icon icon="list-ol" transform="shrink-8" :style="{ color: 'd6993a' }" />
+          </font-awesome-layers>
+          <div class="starting-step-text">
+            <span class="step-number-text">Step 3:</span>
+            <br />
+            <span>Draft your roster</span>
           </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <div class="col-md-12 col-lg-10 offset-md-0 offset-lg-1 features-area bg-secondary">
+  <div class="row features-area bg-secondary">
+    <div class="col-12">
       <h2 class="features-heading">Features and Highlights</h2>
       <div class="feature-highlights-area">
         <div class="row">
@@ -151,32 +149,26 @@
         </div>
       </div>
     </div>
+  </div>
 
-    <div class="row">
-      <div class="col-10 offset-1">
-        <h2>Frequently Asked Questions</h2>
-        <div class="full-welcome">
-          <homeFaq></homeFaq>
-          <div class="alert alert-secondary">
-            <div class="d-flex">
-              <div class="me-auto p-2">More Questions?</div>
-              <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
-            </div>
-          </div>
-        </div>
-        <div class="minimal-welcome">
-          <div class="alert alert-secondary">
-            <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
-          </div>
-        </div>
+  <h2>Frequently Asked Questions</h2>
+  <div class="full-welcome">
+    <homeFaq></homeFaq>
+    <div class="alert alert-secondary">
+      <div class="d-flex">
+        <div class="me-auto p-2">More Questions?</div>
+        <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
       </div>
     </div>
-
-    <div class="col-md-12 col-lg-10 offset-md-0 offset-lg-1">
-      <h2>So far we have...</h2>
-    </div>
-    <siteCounts></siteCounts>
   </div>
+  <div class="minimal-welcome">
+    <div class="alert alert-secondary">
+      <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
+    </div>
+  </div>
+
+  <h2>So far we have...</h2>
+  <siteCounts></siteCounts>
 </template>
 
 <script lang="ts">

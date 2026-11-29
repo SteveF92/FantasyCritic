@@ -1,6 +1,6 @@
 <template>
   <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
-  <div v-if="publisher && leagueYear" class="col-md-10 offset-md-1 col-sm-12">
+  <template v-if="publisher && leagueYear">
     <div v-if="isPlusUser" class="cover-art-mode-options">
       <b-button v-if="userIsPublisher" v-show="coverArtMode" variant="secondary" size="sm" @click="sharePublisher">
         <font-awesome-icon icon="share-alt" size="lg" />
@@ -122,7 +122,7 @@
         <b-button class="publisher-nav" variant="primary" :to="{ name: 'publisher', params: { publisherid: nextPublisher.publisherID } }">Next Publisher - {{ nextPublisher.publisherName }}</b-button>
       </div>
     </div>
-  </div>
+  </template>
 </template>
 
 <script lang="ts">

@@ -381,6 +381,33 @@ The page column moves from each view to `App.vue`, with a default and an opt-out
 need a different width (Welcome, Admin Console). Use route meta or a layout from step 5. Merging the
 `md-10` and `lg-10` versions changes the width between 768 and 991px; log it.
 
+Decided:
+
+- **One layout, no opt-out.** Every page sits in `col-md-10 offset-md-1`, the column 38 pages already use.
+  No route meta or layout yet. If a page turns out to need one, it's added then. Welcome and Admin Console
+  are in the same column as everything else, to see how they look.
+- **Pages lose their wrapper**, and any `<div>` left doing nothing around it: a page's template can have
+  several roots. Welcome's `lg-10` blocks and its FAQ's `col-10 offset-1` were page columns of their own,
+  and `siteCounts` had one inside it; they go too. The `lg-10` blocks nested inside a page's column (How to
+  Play, the request pages, the master game creator and editor) are page layout, left for step 11.
+- **Two commits.** The first moves the column and keeps the padding as it was: `main.col-12` with the
+  column inside it, two half gutters on each side. Only the pages that didn't use the `md-10` column change.
+  The second makes `main` the column, in the `.row`, as Bootstrap 5 lays it out: content gains a half
+  gutter (15px) on each side at every width.
+
+As built (first commit):
+
+- 40 pages lost their wrapper, and About, Home and Welcome the bare `<div>` around it. Publisher's wrapper
+  carried a `v-if`, so it's a `<template v-if>`. App.vue lost `#top-nav-bar` and an unstyled `<div>`
+  around the container and footer; nothing used either.
+- Welcome's features band was a column with a background, padded by its column. It's a `row` with a
+  `col-12` inside, which pads it the same way without CSS of its own. `siteCounts` is one `row` of four
+  columns.
+- The screenshot compare against HEAD changed 14 captures: Admin Console and Welcome at all widths they
+  were captured at, Master Games at 800px, and About. Home's alert needs an unconfirmed user and
+  Publisher's a failed load, so neither is captured. Two to four other short pages differ by 29 pixels in
+  the eyes of the footer's Discord logo, changing from run to run: noise, since the footer didn't change.
+
 #### 7. Shared components and composables
 
 Survey the duplication first, then build what's worth it, with tests. Likely candidates:
@@ -469,3 +496,8 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 5 | `SingleGameNewsPublisherViewModel` | `LeagueID`, `Year` and `PublisherID` were nullable though always set, so typed routes refused them as link params | Non-nullable. The JSON doesn't change |
 | 5 | `royale-group-quarter.vue` | The publisher link checked `hasPublisher`, so typed routes refused the optional `publisherID` | It checks `publisherID`. No visible change |
 | 5 | `games.vue` | The nav links took any string as a route name | Each holds a typed location |
+| 6 | `admin-console.vue` | The only page at full width | In the page column: 1/12 narrower each side from 768px up |
+| 6 | `games.vue` | The only page in a `col-lg-10` column, so full width between 768 and 991px | The `md-10` column: narrower between 768 and 991px |
+| 6 | `index.vue` (Welcome) | Its hero, features and "So far we have" blocks were `lg-10` columns; its other bands, the FAQ's `col-10 offset-1` and the counts ran the full width | All in the page column. Bands are as wide as the column; between 768 and 991px everything is narrower |
+| 6 | `about.vue` | The statistics band ran the full width | As wide as the page column |
+| 6 | `home.vue`, `publisher.vue` | The email confirmation alert (Home) and the load error (Publisher) were full width, above the column | Inside the column |

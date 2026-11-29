@@ -1,35 +1,33 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <h1>Most Desired Reviews</h1>
-    <p>These are the games that have the most interest in seeing more reviews written for them.</p>
+  <h1>Most Desired Reviews</h1>
+  <p>These are the games that have the most interest in seeing more reviews written for them.</p>
 
-    <b-form-group label="Released within" label-for="release-date-filter" label-size="sm" class="release-date-filter">
-      <b-form-radio-group id="release-date-filter" v-model="releaseDateFilter" :options="releaseDateFilterOptions" buttons button-variant="outline-primary" size="sm" />
-    </b-form-group>
+  <b-form-group label="Released within" label-for="release-date-filter" label-size="sm" class="release-date-filter">
+    <b-form-radio-group id="release-date-filter" v-model="releaseDateFilter" :options="releaseDateFilterOptions" buttons button-variant="outline-primary" size="sm" />
+  </b-form-group>
 
-    <div v-if="!isBusy">
-      <b-table small bordered striped responsive :items="filteredMostDesiredReviews" :fields="gameFields" v-model:sort-by="sortBy">
-        <template #cell(masterGame.gameName)="data">
-          <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
-        </template>
-        <template #cell(masterGame.maximumReleaseDate)="data">
-          {{ formatDateLong(data.item.masterGame.maximumReleaseDate) }}
-        </template>
-        <template #cell(openCriticLink)="data">
-          <a v-if="data.item.masterGame.openCriticID" :href="openCriticLink(data.item.masterGame)" target="_blank">
-            <strong>
-              OpenCritic
-              <font-awesome-icon icon="external-link-alt" />
-            </strong>
-          </a>
-          <span v-else>--</span>
-        </template>
-      </b-table>
-    </div>
+  <div v-if="!isBusy">
+    <b-table small bordered striped responsive :items="filteredMostDesiredReviews" :fields="gameFields" v-model:sort-by="sortBy">
+      <template #cell(masterGame.gameName)="data">
+        <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+      </template>
+      <template #cell(masterGame.maximumReleaseDate)="data">
+        {{ formatDateLong(data.item.masterGame.maximumReleaseDate) }}
+      </template>
+      <template #cell(openCriticLink)="data">
+        <a v-if="data.item.masterGame.openCriticID" :href="openCriticLink(data.item.masterGame)" target="_blank">
+          <strong>
+            OpenCritic
+            <font-awesome-icon icon="external-link-alt" />
+          </strong>
+        </a>
+        <span v-else>--</span>
+      </template>
+    </b-table>
+  </div>
 
-    <div v-else class="spinner">
-      <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-    </div>
+  <div v-else class="spinner">
+    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
   </div>
 </template>
 

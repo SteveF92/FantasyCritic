@@ -1,79 +1,77 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
 
-    <div v-if="forbidden">
-      <div class="alert alert-danger" role="alert">You do not have permission to view this league.</div>
+  <div v-if="forbidden">
+    <div class="alert alert-danger" role="alert">You do not have permission to view this league.</div>
+  </div>
+
+  <div v-if="league && !league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning" role="info">You are viewing a private league.</div>
+
+  <div v-if="leagueAllTimeStats && league">
+    <h1>{{ league.leagueName }} All Time Stats</h1>
+    <div v-if="canDownloadFullLeagueArchive" class="my-2">
+      <b-button variant="info" @click="downloadFullLeagueArchive">
+        <font-awesome-icon icon="download" />
+        Download full league data (ZIP)
+      </b-button>
     </div>
-
-    <div v-if="league && !league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning" role="info">You are viewing a private league.</div>
-
-    <div v-if="leagueAllTimeStats && league">
-      <h1>{{ league.leagueName }} All Time Stats</h1>
-      <div v-if="canDownloadFullLeagueArchive" class="my-2">
-        <b-button variant="info" @click="downloadFullLeagueArchive">
-          <font-awesome-icon icon="download" />
-          Download full league data (ZIP)
-        </b-button>
-      </div>
-      <hr />
-      <div v-if="league.years.length > 2">
-        <h2>Player Stats</h2>
-        <b-table v-model:sort-by="playerSortBy" :items="leagueAllTimeStats.playerAllTimeStats" :fields="playerStatFields" bordered small responsive striped>
-          <template #cell(playerName)="data">
-            <div>{{ data.item.playerName }}</div>
-            <div class="won-years">
-              <span v-for="year in data.item.yearsWon" :key="year" class="badge bg-success">
-                <font-awesome-icon icon="crown" class="year-winner-crown" />
-                {{ year }}
-              </span>
-            </div>
-          </template>
-          <template #cell(totalFantasyPoints)="data">
-            {{ formatScore(data.item.totalFantasyPoints, 2) }}
-          </template>
-          <template #cell(averageFinishRanking)="data">
-            {{ formatScore(data.item.averageFinishRanking, 2) }}
-          </template>
-          <template #cell(averageFantasyPoints)="data">
-            {{ formatScore(data.item.averageFantasyPoints, 2) }}
-          </template>
-          <template #cell(averageCriticScore)="data">
-            {{ formatScore(data.item.averageCriticScore, 2) }}
-          </template>
-        </b-table>
-
-        <div class="hall-of-fame">
-          <div class="hall-of-fame-lists">
-            <hallOfFameSection v-for="hallOfFameList in leagueAllTimeStats.hallOfFameGameLists" :key="hallOfFameList.name" :hallOfFameList="hallOfFameList"></hallOfFameSection>
+    <hr />
+    <div v-if="league.years.length > 2">
+      <h2>Player Stats</h2>
+      <b-table v-model:sort-by="playerSortBy" :items="leagueAllTimeStats.playerAllTimeStats" :fields="playerStatFields" bordered small responsive striped>
+        <template #cell(playerName)="data">
+          <div>{{ data.item.playerName }}</div>
+          <div class="won-years">
+            <span v-for="year in data.item.yearsWon" :key="year" class="badge bg-success">
+              <font-awesome-icon icon="crown" class="year-winner-crown" />
+              {{ year }}
+            </span>
           </div>
+        </template>
+        <template #cell(totalFantasyPoints)="data">
+          {{ formatScore(data.item.totalFantasyPoints, 2) }}
+        </template>
+        <template #cell(averageFinishRanking)="data">
+          {{ formatScore(data.item.averageFinishRanking, 2) }}
+        </template>
+        <template #cell(averageFantasyPoints)="data">
+          {{ formatScore(data.item.averageFantasyPoints, 2) }}
+        </template>
+        <template #cell(averageCriticScore)="data">
+          {{ formatScore(data.item.averageCriticScore, 2) }}
+        </template>
+      </b-table>
+
+      <div class="hall-of-fame">
+        <div class="hall-of-fame-lists">
+          <hallOfFameSection v-for="hallOfFameList in leagueAllTimeStats.hallOfFameGameLists" :key="hallOfFameList.name" :hallOfFameList="hallOfFameList"></hallOfFameSection>
         </div>
-        <h2>Individual Year Stats</h2>
-        <b-table v-model:sort-by="individualSortBy" :items="leagueAllTimeStats.publishers" :fields="publisherFields" bordered small responsive striped>
-          <template #cell(publisherName)="data">
-            <router-link :to="{ name: 'publisher', params: { publisherid: data.item.publisherID } }">
-              {{ data.item.publisherName }}
-            </router-link>
-          </template>
-          <template #cell(year)="data">
-            <router-link :to="{ name: 'league', params: { leagueid: league.leagueID, year: data.item.year } }">
-              {{ data.item.year }}
-            </router-link>
-          </template>
-          <template #cell(ranking)="data">
-            <span class="standings-position">{{ ordinal_suffix_of(data.item.ranking) }}</span>
-          </template>
-          <template #cell(totalFantasyPoints)="data">
-            {{ formatScore(data.item.totalFantasyPoints, 2) }}
-          </template>
-          <template #cell(averageCriticScore)="data">
-            {{ formatScore(data.item.averageCriticScore, 2) }}
-          </template>
-        </b-table>
       </div>
-      <div v-else>
-        <b-alert variant="warning" :model-value="true">This page is not available until you have completed at least two years of playing!</b-alert>
-      </div>
+      <h2>Individual Year Stats</h2>
+      <b-table v-model:sort-by="individualSortBy" :items="leagueAllTimeStats.publishers" :fields="publisherFields" bordered small responsive striped>
+        <template #cell(publisherName)="data">
+          <router-link :to="{ name: 'publisher', params: { publisherid: data.item.publisherID } }">
+            {{ data.item.publisherName }}
+          </router-link>
+        </template>
+        <template #cell(year)="data">
+          <router-link :to="{ name: 'league', params: { leagueid: league.leagueID, year: data.item.year } }">
+            {{ data.item.year }}
+          </router-link>
+        </template>
+        <template #cell(ranking)="data">
+          <span class="standings-position">{{ ordinal_suffix_of(data.item.ranking) }}</span>
+        </template>
+        <template #cell(totalFantasyPoints)="data">
+          {{ formatScore(data.item.totalFantasyPoints, 2) }}
+        </template>
+        <template #cell(averageCriticScore)="data">
+          {{ formatScore(data.item.averageCriticScore, 2) }}
+        </template>
+      </b-table>
+    </div>
+    <div v-else>
+      <b-alert variant="warning" :model-value="true">This page is not available until you have completed at least two years of playing!</b-alert>
     </div>
   </div>
 </template>

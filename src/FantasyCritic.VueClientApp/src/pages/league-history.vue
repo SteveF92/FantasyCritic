@@ -1,71 +1,69 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <div v-if="forbidden">
-      <div class="alert alert-danger" role="alert">You do not have permission to view this league.</div>
+  <div v-if="forbidden">
+    <div class="alert alert-danger" role="alert">You do not have permission to view this league.</div>
+  </div>
+
+  <div v-if="league && !league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning" role="info">You are viewing a private league.</div>
+
+  <div v-if="league && leagueYear">
+    <h1>{{ league.leagueName }} History ({{ year }})</h1>
+    <router-link :to="{ name: 'league', params: { leagueid: league.leagueID, year: leagueYear.year } }">Back to League</router-link>
+    <div v-if="canDownloadYearExports" class="history-download-actions">
+      <b-button variant="info" @click="exportHistoryToCsv">
+        <font-awesome-icon icon="download" />
+        Download History (CSV)
+      </b-button>
+      <b-button variant="info" @click="downloadYearAllDataJson">
+        <font-awesome-icon icon="download" />
+        Download All Data (JSON)
+      </b-button>
     </div>
-
-    <div v-if="league && !league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning" role="info">You are viewing a private league.</div>
-
-    <div v-if="league && leagueYear">
-      <h1>{{ league.leagueName }} History ({{ year }})</h1>
-      <router-link :to="{ name: 'league', params: { leagueid: league.leagueID, year: leagueYear.year } }">Back to League</router-link>
-      <div v-if="canDownloadYearExports" class="history-download-actions">
-        <b-button variant="info" @click="exportHistoryToCsv">
-          <font-awesome-icon icon="download" />
-          Download History (CSV)
-        </b-button>
-        <b-button variant="info" @click="downloadYearAllDataJson">
-          <font-awesome-icon icon="download" />
-          Download All Data (JSON)
-        </b-button>
+    <hr />
+    <div v-if="leagueYear && leagueYear.managerMessages && leagueYear.managerMessages.length > 0">
+      <h2>Manager's Messages</h2>
+      <div v-for="message in leagueYear.managerMessages" :key="message.messageID" class="alert alert-info">
+        <b-button v-if="league.isManager" class="delete-button" variant="warning" @click="deleteMessage(message)">Delete</b-button>
+        <h5>{{ formatDateTime(message.timestamp) }}</h5>
+        <div class="preserve-whitespace">{{ message.messageText }}</div>
       </div>
       <hr />
-      <div v-if="leagueYear && leagueYear.managerMessages && leagueYear.managerMessages.length > 0">
-        <h2>Manager's Messages</h2>
-        <div v-for="message in leagueYear.managerMessages" :key="message.messageID" class="alert alert-info">
-          <b-button v-if="league.isManager" class="delete-button" variant="warning" @click="deleteMessage(message)">Delete</b-button>
-          <h5>{{ formatDateTime(message.timestamp) }}</h5>
-          <div class="preserve-whitespace">{{ message.messageText }}</div>
-        </div>
-        <hr />
-      </div>
+    </div>
 
-      <div v-if="leagueActionSets && leagueActionSets.length > 0">
-        <h2 class="mb-3">Detailed Bid/Drop Results</h2>
-        <div v-for="leagueActionSet in leagueActionSets" :key="leagueActionSet.processSetID" class="history-table">
-          <collapseCard>
-            <template #header>
-              {{ formatDateLong(leagueActionSet.processTime) }}
-              <template v-if="leagueActionSet.isSpecialAuction">(Special Auction)</template>
-            </template>
-            <template #body>
-              <leagueActionSet :league-action-set="leagueActionSet" :mode="'leagueHistory'"></leagueActionSet>
-            </template>
-          </collapseCard>
-        </div>
+    <div v-if="leagueActionSets && leagueActionSets.length > 0">
+      <h2 class="mb-3">Detailed Bid/Drop Results</h2>
+      <div v-for="leagueActionSet in leagueActionSets" :key="leagueActionSet.processSetID" class="history-table">
+        <collapseCard>
+          <template #header>
+            {{ formatDateLong(leagueActionSet.processTime) }}
+            <template v-if="leagueActionSet.isSpecialAuction">(Special Auction)</template>
+          </template>
+          <template #body>
+            <leagueActionSet :league-action-set="leagueActionSet" :mode="'leagueHistory'"></leagueActionSet>
+          </template>
+        </collapseCard>
       </div>
+    </div>
 
-      <div v-if="historicalTrades && historicalTrades.length > 0">
-        <h2>Trades</h2>
-        <tradeSummary v-for="trade in historicalTrades" :key="trade.tradeID" :trade="trade"></tradeSummary>
-      </div>
+    <div v-if="historicalTrades && historicalTrades.length > 0">
+      <h2>Trades</h2>
+      <tradeSummary v-for="trade in historicalTrades" :key="trade.tradeID" :trade="trade"></tradeSummary>
+    </div>
 
-      <h2>Full Actions History</h2>
-      <div class="history-table">
-        <b-table v-model:sort-by="sortBy" :items="leagueActions ?? []" :fields="actionFields" bordered striped responsive>
-          <template #cell(timestamp)="data">
-            {{ formatDateTime(data.item.timestamp) }}
-          </template>
-          <template #cell(description)="data">
-            <span class="preserve-whitespace">
-              {{ data.item.description }}
-            </span>
-          </template>
-          <template #cell(managerAction)="data">
-            {{ formatYesNo(data.item.managerAction) }}
-          </template>
-        </b-table>
-      </div>
+    <h2>Full Actions History</h2>
+    <div class="history-table">
+      <b-table v-model:sort-by="sortBy" :items="leagueActions ?? []" :fields="actionFields" bordered striped responsive>
+        <template #cell(timestamp)="data">
+          {{ formatDateTime(data.item.timestamp) }}
+        </template>
+        <template #cell(description)="data">
+          <span class="preserve-whitespace">
+            {{ data.item.description }}
+          </span>
+        </template>
+        <template #cell(managerAction)="data">
+          {{ formatYesNo(data.item.managerAction) }}
+        </template>
+      </b-table>
     </div>
   </div>
 </template>

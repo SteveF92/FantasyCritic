@@ -1,76 +1,74 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <div v-if="joinMessage" class="alert" :class="joinSuccess ? 'alert-success' : 'alert-danger'">{{ joinMessage }}</div>
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <div v-if="joinMessage" class="alert" :class="joinSuccess ? 'alert-success' : 'alert-danger'">{{ joinMessage }}</div>
+  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
 
-    <div v-if="group">
-      <div v-if="pendingInviteCode && isAuth && !isMember" class="alert alert-info">
-        You've been invited to join this group!
-        <b-button variant="primary" class="ml-2" @click="joinViaInviteLink">Join Group</b-button>
-      </div>
+  <div v-if="group">
+    <div v-if="pendingInviteCode && isAuth && !isMember" class="alert alert-info">
+      You've been invited to join this group!
+      <b-button variant="primary" class="ml-2" @click="joinViaInviteLink">Join Group</b-button>
+    </div>
 
-      <div class="publisher-header bg-secondary">
-        <h1 class="publisher-name">{{ group.groupName }}</h1>
-        <h4 v-if="group.managerDisplayName">Managed by: {{ group.managerDisplayName }}</h4>
-        <h4>{{ group.memberCount }} members</h4>
-      </div>
+    <div class="publisher-header bg-secondary">
+      <h1 class="publisher-name">{{ group.groupName }}</h1>
+      <h4 v-if="group.managerDisplayName">Managed by: {{ group.managerDisplayName }}</h4>
+      <h4>{{ group.memberCount }} members</h4>
+    </div>
 
-      <div v-if="group.leagueID" class="league-link-area">
-        <router-link :to="{ name: 'league', params: { leagueid: group.leagueID, year: currentYear } }">View Linked League</router-link>
-      </div>
+    <div v-if="group.leagueID" class="league-link-area">
+      <router-link :to="{ name: 'league', params: { leagueid: group.leagueID, year: currentYear } }">View Linked League</router-link>
+    </div>
 
-      <div v-if="group.conferenceID" class="league-link-area">
-        <router-link :to="{ name: 'conference', params: { conferenceid: group.conferenceID, year: currentYear } }">View Linked Conference</router-link>
-      </div>
+    <div v-if="group.conferenceID" class="league-link-area">
+      <router-link :to="{ name: 'conference', params: { conferenceid: group.conferenceID, year: currentYear } }">View Linked Conference</router-link>
+    </div>
 
-      <div v-if="activeQuarter" class="view-quarter-area">
-        <b-button variant="primary" :to="{ name: 'royaleGroupQuarter', params: { groupid: groupid, year: activeQuarter.year, quarter: activeQuarter.quarter } }">
-          View Current Quarter Standings ({{ activeQuarter.year }}-Q{{ activeQuarter.quarter }})
-        </b-button>
-      </div>
+    <div v-if="activeQuarter" class="view-quarter-area">
+      <b-button variant="primary" :to="{ name: 'royaleGroupQuarter', params: { groupid: groupid, year: activeQuarter.year, quarter: activeQuarter.quarter } }">
+        View Current Quarter Standings ({{ activeQuarter.year }}-Q{{ activeQuarter.quarter }})
+      </b-button>
+    </div>
 
+    <hr />
+
+    <div v-if="isManager && group.groupType === 'Manual'" class="manager-actions">
+      <h3>Manager Actions</h3>
+      <b-button variant="primary" v-b-modal.royaleGroupInviteLinksModal>Invite Links</b-button>
+      <royale-group-invite-links-modal :groupid="groupid" />
       <hr />
-
-      <div v-if="isManager && group.groupType === 'Manual'" class="manager-actions">
-        <h3>Manager Actions</h3>
-        <b-button variant="primary" v-b-modal.royaleGroupInviteLinksModal>Invite Links</b-button>
-        <royale-group-invite-links-modal :groupid="groupid" />
-        <hr />
-      </div>
-
-      <h3>Members</h3>
-      <div v-if="members && members.length > 0">
-        <b-table striped bordered small responsive v-model:sort-by="sortBy" :items="members" :fields="memberFields">
-          <template #cell(displayName)="data">
-            <router-link :to="{ name: 'royaleHistory', params: { userid: data.item.userID } }">{{ data.item.displayName }}</router-link>
-          </template>
-          <template #cell(averageRankWithinGroup)="data">
-            <template v-if="data.item.averageRankWithinGroup != null">{{ formatAverageRank(data.item.averageRankWithinGroup) }}</template>
-            <template v-else>--</template>
-          </template>
-          <template #cell(averageRankOverall)="data">
-            <template v-if="data.item.averageRankOverall != null">{{ formatAverageRank(data.item.averageRankOverall) }}</template>
-            <template v-else>--</template>
-          </template>
-          <template #cell(actions)="data">
-            <b-button v-if="data.item.userID !== group.managerUserID" size="sm" variant="danger" @click="removeMember(data.item.userID)" class="remove-member-button">Remove</b-button>
-          </template>
-        </b-table>
-      </div>
-      <div v-else>
-        <p>No members yet.</p>
-      </div>
-
-      <div v-if="isMemberNotManager && group.groupType === 'Manual'" class="leave-area">
-        <b-button variant="outline-danger" @click="leaveGroup">Leave Group</b-button>
-      </div>
     </div>
-    <div v-else-if="notFound">
-      <div class="alert alert-warning">Group not found.</div>
+
+    <h3>Members</h3>
+    <div v-if="members && members.length > 0">
+      <b-table striped bordered small responsive v-model:sort-by="sortBy" :items="members" :fields="memberFields">
+        <template #cell(displayName)="data">
+          <router-link :to="{ name: 'royaleHistory', params: { userid: data.item.userID } }">{{ data.item.displayName }}</router-link>
+        </template>
+        <template #cell(averageRankWithinGroup)="data">
+          <template v-if="data.item.averageRankWithinGroup != null">{{ formatAverageRank(data.item.averageRankWithinGroup) }}</template>
+          <template v-else>--</template>
+        </template>
+        <template #cell(averageRankOverall)="data">
+          <template v-if="data.item.averageRankOverall != null">{{ formatAverageRank(data.item.averageRankOverall) }}</template>
+          <template v-else>--</template>
+        </template>
+        <template #cell(actions)="data">
+          <b-button v-if="data.item.userID !== group.managerUserID" size="sm" variant="danger" @click="removeMember(data.item.userID)" class="remove-member-button">Remove</b-button>
+        </template>
+      </b-table>
     </div>
-    <div v-else class="spinner">
-      <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
+    <div v-else>
+      <p>No members yet.</p>
     </div>
+
+    <div v-if="isMemberNotManager && group.groupType === 'Manual'" class="leave-area">
+      <b-button variant="outline-danger" @click="leaveGroup">Leave Group</b-button>
+    </div>
+  </div>
+  <div v-else-if="notFound">
+    <div class="alert alert-warning">Group not found.</div>
+  </div>
+  <div v-else class="spinner">
+    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
   </div>
 </template>
 

@@ -1,19 +1,17 @@
 <template>
   <BApp :defaults="bootstrapDefaults">
     <div id="vue-app">
-      <div id="top-nav-bar">
-        <top-navbar></top-navbar>
-      </div>
-      <div>
-        <div class="container-fluid">
-          <div class="row">
-            <main class="col-12 main-content">
+      <top-navbar></top-navbar>
+      <div class="container-fluid">
+        <div class="row">
+          <main class="col-12 main-content">
+            <div class="col-md-10 offset-md-1">
               <router-view></router-view>
-            </main>
-          </div>
+            </div>
+          </main>
         </div>
-        <footerModule></footerModule>
       </div>
+      <footerModule></footerModule>
       <toastHost></toastHost>
     </div>
   </BApp>

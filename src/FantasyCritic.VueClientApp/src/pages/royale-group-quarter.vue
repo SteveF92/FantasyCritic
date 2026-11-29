@@ -1,87 +1,85 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <div v-if="groupQuarter">
-      <div class="publisher-header bg-secondary">
-        <h1 class="publisher-name">{{ groupQuarter.groupName }}</h1>
-        <h4>
-          Year/Quarter:
-          <router-link :to="{ name: 'criticsRoyale', params: { year: groupQuarter.year, quarter: groupQuarter.quarter } }">{{ groupQuarter.year }}-Q{{ groupQuarter.quarter }}</router-link>
-        </h4>
-      </div>
+  <div v-if="groupQuarter">
+    <div class="publisher-header bg-secondary">
+      <h1 class="publisher-name">{{ groupQuarter.groupName }}</h1>
+      <h4>
+        Year/Quarter:
+        <router-link :to="{ name: 'criticsRoyale', params: { year: groupQuarter.year, quarter: groupQuarter.quarter } }">{{ groupQuarter.year }}-Q{{ groupQuarter.quarter }}</router-link>
+      </h4>
+    </div>
 
-      <div class="nav-area">
-        <router-link :to="{ name: 'royaleGroup', params: { groupid: groupid } }">Group Overview</router-link>
-      </div>
+    <div class="nav-area">
+      <router-link :to="{ name: 'royaleGroup', params: { groupid: groupid } }">Group Overview</router-link>
+    </div>
 
-      <div v-if="allQuarters && selectedYear" class="quarter-selection">
-        <b-dropdown :text="selectedYear.toString()">
-          <b-dropdown-item v-for="y in years" :key="y" :active="selectedYear === y" @click="selectYear(y)">
-            {{ y }}
-          </b-dropdown-item>
-        </b-dropdown>
-        <b-dropdown :text="`Q${quarter}`">
-          <b-dropdown-item
-            v-for="q in quartersInSelectedYear"
-            :key="q.year + '-' + q.quarter"
-            :active="q.year === year && q.quarter === quarter"
-            :to="{ name: 'royaleGroupQuarter', params: { groupid, year: q.year, quarter: q.quarter } }">
-            {{ q.year }}-Q{{ q.quarter }}
-          </b-dropdown-item>
-        </b-dropdown>
-      </div>
+    <div v-if="allQuarters && selectedYear" class="quarter-selection">
+      <b-dropdown :text="selectedYear.toString()">
+        <b-dropdown-item v-for="y in years" :key="y" :active="selectedYear === y" @click="selectYear(y)">
+          {{ y }}
+        </b-dropdown-item>
+      </b-dropdown>
+      <b-dropdown :text="`Q${quarter}`">
+        <b-dropdown-item
+          v-for="q in quartersInSelectedYear"
+          :key="q.year + '-' + q.quarter"
+          :active="q.year === year && q.quarter === quarter"
+          :to="{ name: 'royaleGroupQuarter', params: { groupid, year: q.year, quarter: q.quarter } }">
+          {{ q.year }}-Q{{ q.quarter }}
+        </b-dropdown-item>
+      </b-dropdown>
+    </div>
 
-      <h2>Standings</h2>
-      <b-table v-if="groupQuarter.members.length > 0" striped bordered small responsive :items="groupQuarter.members" :fields="standingsFields">
-        <template #cell(ranking)="data">
-          <template v-if="data.item.ranking">{{ data.item.ranking }}</template>
-          <template v-else>--</template>
-        </template>
-        <template #cell(displayName)="data">
-          <router-link :to="{ name: 'royaleHistory', params: { userid: data.item.userID } }">{{ data.item.displayName }}</router-link>
-        </template>
-        <template #cell(publisherName)="data">
-          <template v-if="data.item.publisherID">
-            <router-link :to="{ name: 'royalePublisher', params: { publisherid: data.item.publisherID } }">
-              {{ data.item.publisherName }}
-            </router-link>
-          </template>
-          <template v-else>
-            <span class="text-muted">No publisher yet</span>
-          </template>
-        </template>
-        <template #cell(totalFantasyPoints)="data">
-          <template v-if="data.item.hasPublisher">{{ data.item.totalFantasyPoints }}</template>
-          <template v-else>--</template>
-        </template>
-        <template #cell(budget)="data">
-          <template v-if="data.item.hasPublisher">{{ formatCurrency(data.item.budget, 2) }}</template>
-          <template v-else>--</template>
-        </template>
-        <template #cell(gamesPurchased)="data">
-          <template v-if="data.item.hasPublisher">{{ data.item.gamesPurchased }}</template>
-          <template v-else>--</template>
-        </template>
-        <template #cell(gamesReleased)="data">
-          <template v-if="data.item.hasPublisher">{{ data.item.gamesReleased }}</template>
-          <template v-else>--</template>
-        </template>
-      </b-table>
-      <div v-else>
-        <p>No members in this group.</p>
-      </div>
-
-      <template v-if="showGroupPointsChart">
-        <div class="royale-chart-container">
-          <RoyalePublisherGraph :royale-publishers="chartSeries" />
-        </div>
+    <h2>Standings</h2>
+    <b-table v-if="groupQuarter.members.length > 0" striped bordered small responsive :items="groupQuarter.members" :fields="standingsFields">
+      <template #cell(ranking)="data">
+        <template v-if="data.item.ranking">{{ data.item.ranking }}</template>
+        <template v-else>--</template>
       </template>
+      <template #cell(displayName)="data">
+        <router-link :to="{ name: 'royaleHistory', params: { userid: data.item.userID } }">{{ data.item.displayName }}</router-link>
+      </template>
+      <template #cell(publisherName)="data">
+        <template v-if="data.item.publisherID">
+          <router-link :to="{ name: 'royalePublisher', params: { publisherid: data.item.publisherID } }">
+            {{ data.item.publisherName }}
+          </router-link>
+        </template>
+        <template v-else>
+          <span class="text-muted">No publisher yet</span>
+        </template>
+      </template>
+      <template #cell(totalFantasyPoints)="data">
+        <template v-if="data.item.hasPublisher">{{ data.item.totalFantasyPoints }}</template>
+        <template v-else>--</template>
+      </template>
+      <template #cell(budget)="data">
+        <template v-if="data.item.hasPublisher">{{ formatCurrency(data.item.budget, 2) }}</template>
+        <template v-else>--</template>
+      </template>
+      <template #cell(gamesPurchased)="data">
+        <template v-if="data.item.hasPublisher">{{ data.item.gamesPurchased }}</template>
+        <template v-else>--</template>
+      </template>
+      <template #cell(gamesReleased)="data">
+        <template v-if="data.item.hasPublisher">{{ data.item.gamesReleased }}</template>
+        <template v-else>--</template>
+      </template>
+    </b-table>
+    <div v-else>
+      <p>No members in this group.</p>
     </div>
-    <div v-else-if="notFound">
-      <div class="alert alert-warning">Group or quarter not found.</div>
-    </div>
-    <div v-else class="spinner">
-      <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-    </div>
+
+    <template v-if="showGroupPointsChart">
+      <div class="royale-chart-container">
+        <RoyalePublisherGraph :royale-publishers="chartSeries" />
+      </div>
+    </template>
+  </div>
+  <div v-else-if="notFound">
+    <div class="alert alert-warning">Group or quarter not found.</div>
+  </div>
+  <div v-else class="spinner">
+    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
   </div>
 </template>
 

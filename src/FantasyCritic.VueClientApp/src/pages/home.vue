@@ -1,114 +1,106 @@
 <template>
-  <div>
-    <div v-if="userInfo && !userInfo.emailConfirmed" class="alert alert-warning">
-      <div>Your email address has not been confirmed. You cannot accept league invites via email until you do so.</div>
-      <div>Check your email account for an email from us.</div>
-      <span>
-        If you are having issues, check out our
-        <a href="/faq#technical" class="text-secondary" target="_blank">FAQ</a>
-        page.
-      </span>
+  <div v-if="userInfo && !userInfo.emailConfirmed" class="alert alert-warning">
+    <div>Your email address has not been confirmed. You cannot accept league invites via email until you do so.</div>
+    <div>Check your email account for an email from us.</div>
+    <span>
+      If you are having issues, check out our
+      <a href="/faq#technical" class="text-secondary" target="_blank">FAQ</a>
+      page.
+    </span>
+  </div>
+
+  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <div v-if="userInfo" class="text-well welcome-area">
+    <h2 class="welcome-header">Welcome {{ userInfo.displayName }}!</h2>
+    <div class="row welcome-main">
+      <div class="col-12 col-lg-4 mb-3 mb-lg-0 welcome-actions-col">
+        <div class="welcome-actions" role="toolbar" aria-label="Quick actions">
+          <b-button size="sm" variant="outline-primary" :to="{ name: 'createLeague' }" class="welcome-action-btn">Create a League</b-button>
+          <b-button v-if="isPlusUser" size="sm" variant="outline-primary" :to="{ name: 'createConference' }" class="welcome-action-btn">Create a Conference</b-button>
+          <b-button size="sm" variant="outline-primary" :to="{ name: 'criticsRoyale' }" class="welcome-action-btn">Play Critics Royale</b-button>
+          <b-button v-show="isFactChecker || isAdmin" size="sm" variant="outline-warning" :to="{ name: 'adminConsole' }" class="welcome-action-btn">
+            Admin Console
+            <b-badge v-if="adminTaskTotalCount" variant="danger" class="ms-1">{{ adminTaskTotalCount }}</b-badge>
+          </b-button>
+        </div>
+      </div>
+      <div class="col-lg-8 col-12 welcome-announcements-col">
+        <SiteAnnouncementsWidget :announcements="homeAnnouncementPreview" />
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8 col-md-12">
+      <b-card v-if="userInfo" title="Leagues">
+        <b-tabs pills class="league-tabs">
+          <b-tab title="My Leagues" title-item-class="tab-header">
+            <div v-if="myStandardLeagues.length > 0">
+              <leagueTable :leagues="myStandardLeagues" :league-icon="'user'" :show-archive="true"></leagueTable>
+            </div>
+            <div v-else>
+              <label>You are not in any leagues! Why not create one?</label>
+            </div>
+          </b-tab>
+          <b-tab v-if="invitedLeagues.length > 0" title-item-class="tab-header">
+            <template #title>
+              League Invites
+              <font-awesome-icon icon="exclamation-circle" size="lg" />
+            </template>
+            <leagueInviteTable :invites="invitedLeagues"></leagueInviteTable>
+          </b-tab>
+          <b-tab v-if="myConferences.length > 0" title="My Conferences" title-item-class="tab-header">
+            <conferenceTable :conferences="myConferences"></conferenceTable>
+          </b-tab>
+          <b-tab title="Followed Leagues" title-item-class="tab-header">
+            <div v-if="myFollowedLeagues.length > 0">
+              <leagueTable :leagues="myFollowedLeagues" :league-icon="'users'" :show-unfollow="true" @league-unfollowed="onLeagueUnfollowed"></leagueTable>
+            </div>
+            <div v-else>
+              <label>You are not following any public leagues!</label>
+            </div>
+          </b-tab>
+          <b-tab v-if="myArchivedLeagues.length > 0" title="Archived Leagues" title-item-class="tab-header">
+            <leagueTable :leagues="myArchivedLeagues" :league-icon="'archive'" :show-un-archive="true"></leagueTable>
+          </b-tab>
+          <b-tab v-if="myTestLeagues.length > 0" title="Test Leagues" title-item-class="tab-header">
+            <leagueTable :leagues="myTestLeagues" :league-icon="'atom'"></leagueTable>
+          </b-tab>
+        </b-tabs>
+      </b-card>
     </div>
 
-    <div class="col-md-10 offset-md-1 col-sm-12">
-      <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
-      <div v-if="userInfo" class="text-well welcome-area">
-        <h2 class="welcome-header">Welcome {{ userInfo.displayName }}!</h2>
-        <div class="row welcome-main">
-          <div class="col-12 col-lg-4 mb-3 mb-lg-0 welcome-actions-col">
-            <div class="welcome-actions" role="toolbar" aria-label="Quick actions">
-              <b-button size="sm" variant="outline-primary" :to="{ name: 'createLeague' }" class="welcome-action-btn">Create a League</b-button>
-              <b-button v-if="isPlusUser" size="sm" variant="outline-primary" :to="{ name: 'createConference' }" class="welcome-action-btn">Create a Conference</b-button>
-              <b-button size="sm" variant="outline-primary" :to="{ name: 'criticsRoyale' }" class="welcome-action-btn">Play Critics Royale</b-button>
-              <b-button v-show="isFactChecker || isAdmin" size="sm" variant="outline-warning" :to="{ name: 'adminConsole' }" class="welcome-action-btn">
-                Admin Console
-                <b-badge v-if="adminTaskTotalCount" variant="danger" class="ms-1">{{ adminTaskTotalCount }}</b-badge>
-              </b-button>
-            </div>
+    <div class="col-lg-4 col-md-12">
+      <hr class="d-md-block d-lg-none" />
+      <TopBidsAndDrops :top-bids-and-drops="topBidsAndDrops" :process-date="topBidsAndDropsProcessDate"></TopBidsAndDrops>
+    </div>
+  </div>
+
+  <hr />
+
+  <div class="row">
+    <div class="col-lg-8 col-md-12">
+      <b-card v-if="gameNews">
+        <gameNews :game-news="gameNews" mode="user" />
+      </b-card>
+    </div>
+
+    <div class="col-lg-4 col-md-12">
+      <hr class="d-md-block d-lg-none" />
+      <b-card title="Popular Public Leagues">
+        <h5><router-link :to="{ name: 'publicLeagues' }">View All</router-link></h5>
+
+        <div v-if="publicLeagues.length > 0" class="row">
+          <div class="col-12 px-0">
+            <b-table v-model:sort-by="sortBy" :items="publicLeagues" :fields="publicLeagueFields" bordered striped responsive small>
+              <template #cell(leagueName)="data">
+                <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: selectedYear } }">{{ data.item.leagueName }}</router-link>
+                <font-awesome-icon v-if="!data.item.anyDraftStarted" v-b-popover.hover.top="'This league has not started a draft yet for this year.'" icon="hourglass-half" class="not-started-icon" />
+              </template>
+            </b-table>
           </div>
-          <div class="col-lg-8 col-12 welcome-announcements-col">
-            <SiteAnnouncementsWidget :announcements="homeAnnouncementPreview" />
-          </div>
         </div>
-      </div>
-
-      <div class="row">
-        <div class="col-lg-8 col-md-12">
-          <b-card v-if="userInfo" title="Leagues">
-            <b-tabs pills class="league-tabs">
-              <b-tab title="My Leagues" title-item-class="tab-header">
-                <div v-if="myStandardLeagues.length > 0">
-                  <leagueTable :leagues="myStandardLeagues" :league-icon="'user'" :show-archive="true"></leagueTable>
-                </div>
-                <div v-else>
-                  <label>You are not in any leagues! Why not create one?</label>
-                </div>
-              </b-tab>
-              <b-tab v-if="invitedLeagues.length > 0" title-item-class="tab-header">
-                <template #title>
-                  League Invites
-                  <font-awesome-icon icon="exclamation-circle" size="lg" />
-                </template>
-                <leagueInviteTable :invites="invitedLeagues"></leagueInviteTable>
-              </b-tab>
-              <b-tab v-if="myConferences.length > 0" title="My Conferences" title-item-class="tab-header">
-                <conferenceTable :conferences="myConferences"></conferenceTable>
-              </b-tab>
-              <b-tab title="Followed Leagues" title-item-class="tab-header">
-                <div v-if="myFollowedLeagues.length > 0">
-                  <leagueTable :leagues="myFollowedLeagues" :league-icon="'users'" :show-unfollow="true" @league-unfollowed="onLeagueUnfollowed"></leagueTable>
-                </div>
-                <div v-else>
-                  <label>You are not following any public leagues!</label>
-                </div>
-              </b-tab>
-              <b-tab v-if="myArchivedLeagues.length > 0" title="Archived Leagues" title-item-class="tab-header">
-                <leagueTable :leagues="myArchivedLeagues" :league-icon="'archive'" :show-un-archive="true"></leagueTable>
-              </b-tab>
-              <b-tab v-if="myTestLeagues.length > 0" title="Test Leagues" title-item-class="tab-header">
-                <leagueTable :leagues="myTestLeagues" :league-icon="'atom'"></leagueTable>
-              </b-tab>
-            </b-tabs>
-          </b-card>
-        </div>
-
-        <div class="col-lg-4 col-md-12">
-          <hr class="d-md-block d-lg-none" />
-          <TopBidsAndDrops :top-bids-and-drops="topBidsAndDrops" :process-date="topBidsAndDropsProcessDate"></TopBidsAndDrops>
-        </div>
-      </div>
-
-      <hr />
-
-      <div class="row">
-        <div class="col-lg-8 col-md-12">
-          <b-card v-if="gameNews">
-            <gameNews :game-news="gameNews" mode="user" />
-          </b-card>
-        </div>
-
-        <div class="col-lg-4 col-md-12">
-          <hr class="d-md-block d-lg-none" />
-          <b-card title="Popular Public Leagues">
-            <h5><router-link :to="{ name: 'publicLeagues' }">View All</router-link></h5>
-
-            <div v-if="publicLeagues.length > 0" class="row">
-              <div class="col-12 px-0">
-                <b-table v-model:sort-by="sortBy" :items="publicLeagues" :fields="publicLeagueFields" bordered striped responsive small>
-                  <template #cell(leagueName)="data">
-                    <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: selectedYear } }">{{ data.item.leagueName }}</router-link>
-                    <font-awesome-icon
-                      v-if="!data.item.anyDraftStarted"
-                      v-b-popover.hover.top="'This league has not started a draft yet for this year.'"
-                      icon="hourglass-half"
-                      class="not-started-icon" />
-                  </template>
-                </b-table>
-              </div>
-            </div>
-          </b-card>
-        </div>
-      </div>
+      </b-card>
     </div>
   </div>
 </template>

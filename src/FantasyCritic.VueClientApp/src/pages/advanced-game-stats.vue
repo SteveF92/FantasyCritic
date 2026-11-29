@@ -1,21 +1,19 @@
 <template>
-  <div class="col-md-10 offset-md-1 col-sm-12">
-    <h1>Advanced Game Stats</h1>
+  <h1>Advanced Game Stats</h1>
 
-    <div class="advanced-stats-nav">
-      <template v-for="(section, index) in sections" :key="section.hash">
-        <router-link :to="{ hash: '#' + section.hash }" class="advanced-stats-nav-link text-primary" :class="{ 'active-section': activeSection === section.hash }">
-          {{ section.label }}
-        </router-link>
-        <span v-if="index < sections.length - 1" :key="section.hash + '-sep'" class="advanced-stats-nav-sep">|</span>
-      </template>
-    </div>
+  <div class="advanced-stats-nav">
+    <template v-for="(section, index) in sections" :key="section.hash">
+      <router-link :to="{ hash: '#' + section.hash }" class="advanced-stats-nav-link text-primary" :class="{ 'active-section': activeSection === section.hash }">
+        {{ section.label }}
+      </router-link>
+      <span v-if="index < sections.length - 1" :key="section.hash + '-sep'" class="advanced-stats-nav-sep">|</span>
+    </template>
+  </div>
 
-    <div class="section-content">
-      <longestTenuredGamesPanel v-if="activeSection === 'longestTenuredUnreleased'" :released="false"></longestTenuredGamesPanel>
-      <longestTenuredGamesPanel v-else-if="activeSection === 'longestTenuredReleased'" :released="true"></longestTenuredGamesPanel>
-      <mostDreamsDashedPanel v-else-if="activeSection === 'mostDreamsDashed'"></mostDreamsDashedPanel>
-    </div>
+  <div class="section-content">
+    <longestTenuredGamesPanel v-if="activeSection === 'longestTenuredUnreleased'" :released="false"></longestTenuredGamesPanel>
+    <longestTenuredGamesPanel v-else-if="activeSection === 'longestTenuredReleased'" :released="true"></longestTenuredGamesPanel>
+    <mostDreamsDashedPanel v-else-if="activeSection === 'mostDreamsDashed'"></mostDreamsDashedPanel>
   </div>
 </template>
 
