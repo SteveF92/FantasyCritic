@@ -4,10 +4,8 @@
       <top-navbar></top-navbar>
       <div class="container-fluid">
         <div class="row">
-          <main class="col-12 main-content">
-            <div class="col-md-10 offset-md-1">
-              <router-view></router-view>
-            </div>
+          <main class="col-md-10 offset-md-1 main-content">
+            <router-view></router-view>
           </main>
         </div>
       </div>

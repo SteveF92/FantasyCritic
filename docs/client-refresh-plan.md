@@ -408,6 +408,12 @@ As built (first commit):
   Publisher's a failed load, so neither is captured. Two to four other short pages differ by 29 pixels in
   the eyes of the footer's Discord logo, changing from run to run: noise, since the footer didn't change.
 
+As built (second commit):
+
+- `container-fluid > row > main.col-md-10.offset-md-1`, with the router view straight inside `main`.
+- Every page capture changed (144). 23 modal captures did too, by 4 to 1,399 pixels: the page shows
+  through the edge of a modal, and the page moved under it.
+
 #### 7. Shared components and composables
 
 Survey the duplication first, then build what's worth it, with tests. Likely candidates:
@@ -501,3 +507,4 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 6 | `index.vue` (Welcome) | Its hero, features and "So far we have" blocks were `lg-10` columns; its other bands, the FAQ's `col-10 offset-1` and the counts ran the full width | All in the page column. Bands are as wide as the column; between 768 and 991px everything is narrower |
 | 6 | `about.vue` | The statistics band ran the full width | As wide as the page column |
 | 6 | `home.vue`, `publisher.vue` | The email confirmation alert (Home) and the load error (Publisher) were full width, above the column | Inside the column |
+| 6 | `App.vue` | Page content had two half gutters of padding on each side: 30px from the screen's edge on a phone | `main` is the column, with one half gutter: every page's content is 15px wider on each side |
