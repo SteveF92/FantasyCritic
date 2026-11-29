@@ -5,7 +5,8 @@
   </div>
   <hr />
   <p>These are the messages that are planned to be sent with the next cache refresh. If you don't want one to go out, you can delete it here.</p>
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="remove.errorInfo" variant="danger" :model-value="true">{{ remove.errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
   <div v-if="pendingUpdates">
     <h3>New Games</h3>
@@ -21,7 +22,7 @@
         <tr v-for="update in pendingUpdates.newGames" :key="update.masterGameUpdateID">
           <td><masterGamePopover :master-game="update.masterGame"></masterGamePopover></td>
           <td class="select-cell">
-            <b-button variant="danger" size="sm" :disabled="isBusy" @click="deleteUpdate(update)">Delete</b-button>
+            <b-button variant="danger" size="sm" :disabled="anyIsBusy" @click="deleteUpdate(update)">Delete</b-button>
           </td>
         </tr>
       </tbody>
@@ -44,7 +45,7 @@
           <td>{{ formatScore(update.oldCriticScore, 1) }}</td>
           <td>{{ formatScore(update.newCriticScore, 1) }}</td>
           <td class="select-cell">
-            <b-button variant="danger" size="sm" :disabled="isBusy" @click="deleteUpdate(update)">Delete</b-button>
+            <b-button variant="danger" size="sm" :disabled="anyIsBusy" @click="deleteUpdate(update)">Delete</b-button>
           </td>
         </tr>
       </tbody>
@@ -70,7 +71,7 @@
               </ul>
             </td>
             <td class="select-cell">
-              <b-button variant="danger" size="sm" :disabled="isBusy" @click="deleteUpdate(update)">Delete</b-button>
+              <b-button variant="danger" size="sm" :disabled="anyIsBusy" @click="deleteUpdate(update)">Delete</b-button>
             </td>
           </tr>
         </tbody>
@@ -90,10 +91,10 @@ import {
   type PendingNewMasterGameViewModel,
   type PendingScoreUpdateViewModel
 } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { useConfirm } from '@/utilities/confirm';
 import { formatScore } from '@/utilities/formatters';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'pendingMasterGameUpdates',
@@ -107,23 +108,24 @@ type PendingUpdate = PendingNewMasterGameViewModel | PendingScoreUpdateViewModel
 
 interface PendingMasterGameUpdatesData {
   pendingUpdates: PendingMasterGameUpdatesViewModel | null;
-  errorInfo: string;
-  isBusy: boolean;
 }
 
 export default defineComponent({
   setup() {
-    return { confirm: useConfirm() };
+    return { confirm: useConfirm(), load: useRequest(), remove: useRequest() };
   },
   components: {
     MasterGamePopover
   },
   data(): PendingMasterGameUpdatesData {
     return {
-      pendingUpdates: null,
-      errorInfo: '',
-      isBusy: false
+      pendingUpdates: null
     };
+  },
+  computed: {
+    anyIsBusy(): boolean {
+      return this.load.isBusy || this.remove.isBusy;
+    }
   },
   async created() {
     await this.fetchPendingUpdates();
@@ -131,11 +133,11 @@ export default defineComponent({
   methods: {
     formatScore,
     async fetchPendingUpdates(): Promise<void> {
-      try {
-        this.pendingUpdates = await factCheckerClient.pendingMasterGameUpdates();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Could not load the pending updates.');
+      const result = await this.load.makeRequest(() => factCheckerClient.pendingMasterGameUpdates(), 'Could not load the pending updates.');
+      if (!result.ok) {
+        return;
       }
+      this.pendingUpdates = result.value;
     },
     async deleteUpdate(update: PendingUpdate): Promise<void> {
       const confirmed = await this.confirm(`Delete the pending update for ${update.masterGame.gameName}? It will not go to Discord.`, {
@@ -151,16 +153,8 @@ export default defineComponent({
       const request: DeletePendingMasterGameUpdateRequest = { masterGameUpdateID: update.masterGameUpdateID };
 
       //The list is refreshed even after a failure: a 400 usually means the update went out while the page was open.
-      this.errorInfo = '';
-      this.isBusy = true;
-      try {
-        await factCheckerClient.deletePendingMasterGameUpdate(request);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when deleting the update.');
-      } finally {
-        await this.fetchPendingUpdates();
-        this.isBusy = false;
-      }
+      await this.remove.makeRequest(() => factCheckerClient.deletePendingMasterGameUpdate(request), 'Something went wrong when deleting the update.');
+      await this.fetchPendingUpdates();
     }
   }
 });

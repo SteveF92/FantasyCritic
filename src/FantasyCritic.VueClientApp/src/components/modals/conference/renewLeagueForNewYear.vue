@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="renewLeagueForNewYear" ref="renewLeagueForNewYearRef" title="Renew League for New Year" size="lg" @show="initialize" @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="renewLeagueForNewYear" ref="renewLeagueForNewYearRef" title="Renew League for New Year" size="lg" @show="initialize">
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
       Renewing a league for {{ requiredConference.activeYear }} will use the settings you have chosen for the Primary League.
       <br />
@@ -18,7 +19,7 @@
     </div>
 
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Renew League" :disabled="!selectedLeague || isBusy" @click="renewLeague" />
+      <input type="submit" class="btn btn-primary" value="Renew League" :disabled="!selectedLeague || submit.isBusy" @click="renewLeague" />
     </template>
   </b-modal>
 </template>
@@ -30,39 +31,40 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { conferenceClient, type AddNewLeagueYearRequest, type ConferenceLeagueViewModel } from '@/api/clients';
 import { useConferenceStore } from '@/store/conferenceStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface RenewLeagueForNewYearData {
   renewableLeagues: ConferenceLeagueViewModel[];
   selectedLeague: ConferenceLeagueViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   computed: {
     ...mapState(useConferenceStore, ['requiredConference', 'requiredConferenceYear'])
   },
   data(): RenewLeagueForNewYearData {
     return {
       renewableLeagues: [],
-      selectedLeague: null,
-      isBusy: false,
-      errorInfo: ''
+      selectedLeague: null
     };
   },
   methods: {
     ...mapActions(useConferenceStore, ['notifyAction']),
     async initialize(): Promise<void> {
-      this.errorInfo = '';
-      try {
-        // The conference year only has the leagues already playing this year, so the full list comes from the conference.
-        const conference = await conferenceClient.getConference(this.requiredConference.conferenceID);
-        const leaguesAlreadyRenewed = this.requiredConferenceYear.leagueYears.map((x) => x.leagueID);
-        this.renewableLeagues = conference.leaguesInConference.filter((x) => !leaguesAlreadyRenewed.includes(x.leagueID));
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load the leagues in this conference.');
+      this.renewableLeagues = [];
+      this.selectedLeague = null;
+      this.submit.reset();
+
+      // The conference year only has the leagues already playing this year, so the full list comes from the conference.
+      const result = await this.load.makeRequest(() => conferenceClient.getConference(this.requiredConference.conferenceID), 'Failed to load the leagues in this conference.');
+      if (!result.ok) {
+        return;
       }
+      const leaguesAlreadyRenewed = this.requiredConferenceYear.leagueYears.map((x) => x.leagueID);
+      this.renewableLeagues = result.value.leaguesInConference.filter((x) => !leaguesAlreadyRenewed.includes(x.leagueID));
     },
     async renewLeague(): Promise<void> {
       if (!this.selectedLeague) {
@@ -75,23 +77,13 @@ export default defineComponent({
         leagueID: this.selectedLeague.leagueID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.addNewLeagueYear(request);
-
-        (this.$refs.renewLeagueForNewYearRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(`League has been renewed for ${request.year}.`);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when renewing the league.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => conferenceClient.addNewLeagueYear(request), 'Something went wrong when renewing the league.');
+      if (!result.ok) {
+        return;
       }
-    },
-    clearData(): void {
-      this.renewableLeagues = [];
-      this.selectedLeague = null;
-      this.errorInfo = '';
+
+      (this.$refs.renewLeagueForNewYearRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction(`League has been renewed for ${request.year}.`);
     }
   }
 });

@@ -4,7 +4,8 @@
     <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
   </div>
   <hr />
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="requestRespondedTo" variant="success" :model-value="true">Responded to the request for {{ requestRespondedTo.gameName }} by {{ requestRespondedTo.requesterDisplayName }}.</b-alert>
 
   <div v-if="requestSelected">
@@ -22,7 +23,7 @@
           </div>
           <div class="form-group">
             <div class="col-md-offset-2 col-md-4">
-              <input type="submit" class="btn btn-primary" value="Submit" :disabled="isBusy || !responseNote.trim()" />
+              <input type="submit" class="btn btn-primary" value="Submit" :disabled="submit.isBusy || !responseNote.trim()" />
             </div>
           </div>
         </form>
@@ -62,7 +63,7 @@
 import { defineComponent } from 'vue';
 
 import { factCheckerClient, type CompleteMasterGameRequestRequest, type MasterGameRequestViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'activeMasterGameRequests',
@@ -74,8 +75,6 @@ definePage({
 
 interface ActiveMasterGameRequestsData {
   activeRequests: MasterGameRequestViewModel[] | null;
-  isBusy: boolean;
-  errorInfo: string;
   requestRespondedTo: MasterGameRequestViewModel | null;
   requestSelected: MasterGameRequestViewModel | null;
   masterGameID: string;
@@ -83,11 +82,12 @@ interface ActiveMasterGameRequestsData {
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   data(): ActiveMasterGameRequestsData {
     return {
       activeRequests: null,
-      isBusy: false,
-      errorInfo: '',
       requestRespondedTo: null,
       requestSelected: null,
       masterGameID: '',
@@ -95,15 +95,15 @@ export default defineComponent({
     };
   },
   async created() {
-    try {
-      await this.fetchRequests();
-    } catch (error) {
-      this.errorInfo = getApiErrorMessage(error, 'Could not load the requests.');
-    }
+    await this.fetchRequests();
   },
   methods: {
     async fetchRequests(): Promise<void> {
-      this.activeRequests = await factCheckerClient.activeMasterGameRequests();
+      const result = await this.load.makeRequest(() => factCheckerClient.activeMasterGameRequests(), 'Could not load the requests.');
+      if (!result.ok) {
+        return;
+      }
+      this.activeRequests = result.value;
     },
     assignGame(request: MasterGameRequestViewModel): void {
       this.requestSelected = request;
@@ -131,19 +131,15 @@ export default defineComponent({
         masterGameID: masterGameID || undefined
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
       this.requestRespondedTo = null;
-      try {
-        await factCheckerClient.completeMasterGameRequest(request);
-        this.requestRespondedTo = this.requestSelected;
-        this.requestSelected = null;
-        await this.fetchRequests();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when responding to the request.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => factCheckerClient.completeMasterGameRequest(request), 'Something went wrong when responding to the request.');
+      if (!result.ok) {
+        return;
       }
+
+      this.requestRespondedTo = this.requestSelected;
+      this.requestSelected = null;
+      await this.fetchRequests();
     }
   }
 });
