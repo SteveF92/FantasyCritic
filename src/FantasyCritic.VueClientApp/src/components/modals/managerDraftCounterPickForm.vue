@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="manager-draft-counter-pick-form" ref="managerDraftCounterPickFormRef" title="Select Counter Pick" no-footer @hidden="clearData" @show="getPossibleCounterPicks">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="manager-draft-counter-pick-form" ref="managerDraftCounterPickFormRef" title="Select Counter Pick" no-footer @show="initialize">
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-if="nextPublisherUp">
       <div class="form-group">
         <label for="nextPublisherUp" class="control-label">Select the next counter pick for publisher:</label>
@@ -26,7 +27,7 @@
         </div>
 
         <div v-if="selectedCounterPick">
-          <input type="submit" class="btn btn-primary full-width-button" value="Select Game as Counter Pick" :disabled="isBusy" />
+          <input type="submit" class="btn btn-primary full-width-button" value="Select Game as Counter Pick" :disabled="submit.isBusy" />
         </div>
 
         <div v-if="draftResult && draftResult.overridable" class="plain-check">
@@ -47,19 +48,20 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, leagueManagerClient, type ManagerClaimResultViewModel, type ManagerDraftGameRequest, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { makeToast } from '@/utilities/toast';
+import { useRequest } from '@/composables/useRequest';
 
 interface ManagerDraftCounterPickFormData {
   selectedCounterPick: PublisherGameViewModel | null;
   possibleCounterPicks: PublisherGameViewModel[];
   draftResult: ManagerClaimResultViewModel | null;
   draftOverride: boolean;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['nextPublisherUp'])
   },
@@ -68,12 +70,29 @@ export default defineComponent({
       selectedCounterPick: null,
       possibleCounterPicks: [],
       draftResult: null,
-      draftOverride: false,
-      isBusy: false,
-      errorInfo: ''
+      draftOverride: false
     };
   },
   methods: {
+    async initialize(): Promise<void> {
+      this.selectedCounterPick = null;
+      this.possibleCounterPicks = [];
+      this.draftResult = null;
+      this.draftOverride = false;
+      this.submit.reset();
+
+      const nextPublisherUp = this.nextPublisherUp;
+      if (!nextPublisherUp) {
+        return;
+      }
+
+      const result = await this.load.makeRequest(() => leagueClient.possibleCounterPicks(nextPublisherUp.publisherID), 'Failed to load counter picks.');
+      if (!result.ok) {
+        return;
+      }
+
+      this.possibleCounterPicks = result.value;
+    },
     async selectCounterPick(): Promise<void> {
       const counterPick = this.selectedCounterPick;
       const publisher = this.nextPublisherUp;
@@ -90,44 +109,22 @@ export default defineComponent({
         allowIneligibleSlot: false
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.draftResult = await leagueManagerClient.managerDraftGame(request);
-        if (!this.draftResult.success) {
-          return;
-        }
-
-        (this.$refs.managerDraftCounterPickFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        makeToast(counterPick.gameName + ' selected as a counter pick by ' + publisher.publisherName);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when selecting the counter pick.');
-      } finally {
-        this.isBusy = false;
+      if (!this.draftOverride) {
+        //If the draft override box is checked, setting draftResult to null would hide it, so let's leave it up for the duration of the request in that case.
+        this.draftResult = null;
       }
-    },
-    async getPossibleCounterPicks(): Promise<void> {
-      if (!this.nextPublisherUp) {
+      const result = await this.submit.makeRequest(() => leagueManagerClient.managerDraftGame(request), 'Something went wrong when selecting the counter pick.');
+      if (!result.ok) {
         return;
       }
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.possibleCounterPicks = await leagueClient.possibleCounterPicks(this.nextPublisherUp.publisherID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load counter picks.');
-      } finally {
-        this.isBusy = false;
+      if (result.value.success) {
+        (this.$refs.managerDraftCounterPickFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+        makeToast(counterPick.gameName + ' selected as a counter pick by ' + publisher.publisherName);
+        return;
       }
-    },
-    clearData(): void {
-      this.isBusy = false;
-      this.selectedCounterPick = null;
-      this.possibleCounterPicks = [];
-      this.draftResult = null;
-      this.draftOverride = false;
-      this.errorInfo = '';
+
+      this.draftResult = result.value;
     },
     newGameSelected(): void {
       this.draftResult = null;
