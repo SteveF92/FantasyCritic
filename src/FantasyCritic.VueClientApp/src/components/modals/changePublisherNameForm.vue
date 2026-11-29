@@ -1,6 +1,6 @@
 <template>
   <b-modal id="change-publisher-name-form" ref="changePublisherNameRef" title="Change Publisher Name" @hidden="clearData" @show="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">
         <label for="newPublisherName" class="control-label">Publisher Name</label>
@@ -8,7 +8,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Name" :disabled="!newPublisherName.trim() || isBusy" @click="changePublisherName" />
+      <input type="submit" class="btn btn-primary" value="Change Name" :disabled="!newPublisherName.trim() || submit.isBusy" @click="changePublisherName" />
     </template>
   </b-modal>
 </template>
@@ -20,23 +20,22 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type ChangePublisherNameRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ChangePublisherNameFormData {
   newPublisherName: string;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['requiredUserPublisher'])
   },
   data(): ChangePublisherNameFormData {
     return {
-      newPublisherName: '',
-      isBusy: false,
-      errorInfo: ''
+      newPublisherName: ''
     };
   },
   methods: {
@@ -48,22 +47,17 @@ export default defineComponent({
         publisherName: this.newPublisherName.trim()
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueClient.changePublisherName(request);
-
-        (this.$refs.changePublisherNameRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Publisher name changed from ' + oldPublisherName + ' to ' + request.publisherName);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when changing your publisher name.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueClient.changePublisherName(request), 'Something went wrong when changing your publisher name.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.changePublisherNameRef as InstanceType<typeof BModal> | undefined)?.hide();
+      await this.notifyAction('Publisher name changed from ' + oldPublisherName + ' to ' + request.publisherName);
     },
     clearData(): void {
       this.newPublisherName = this.requiredUserPublisher.publisherName;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });
