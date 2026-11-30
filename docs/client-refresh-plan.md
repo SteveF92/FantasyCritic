@@ -806,6 +806,10 @@ Carried forward from earlier steps, for the family named:
   (step 7).
 - **Every family:** the fixed-copy `b-alert`s that should become divs, and `text-well` sections with a
   heading becoming `<section class="text-well">` (step 7).
+- **Every family** (phase C): `<br>`s after a select, which keep `.form-select`'s inline-block rule alive;
+  floats beside a responsive table (Current Bids' checkbox, the royale group standings' quarter picker), which
+  keep `.table-responsive`'s width rule; `fake-link` items (60) and `.btn`'s global 5px right margin, which
+  go when those become real buttons and button groups.
 - **For Steve, no step yet** (step 7's "Left as they are"): the draft control modals' errors as toasts,
   `royaleGroup`'s "Group not found" for any failure, and the loads that go through Pinia stores.
 
