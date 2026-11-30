@@ -650,6 +650,52 @@ job any more.
    screenshots don't move. For example `.form-group` → `mb-3`, `form-row` → `row g-2`, columns put inside
    rows, flex `.row`s replaced with `d-flex`.
 
+**Done** 2026-11-30 (150fd69ca to a862acbc8).
+
+As built:
+
+- **Blind spots** (150fd69ca): `league-drafting-next-player` (signed in as whoever drafts next, so the player
+  draft modal is found), `home-unconfirmed-email`, `publisher-not-found` (a publisher id that doesn't exist),
+  and a new `CodeOpenedDialog` list per item for modals opened from code: the Admin Console's `useConfirm()`
+  dialog and Grant Super Drops, Royale Publisher's Set Advertising Budget. The page is loaded afresh before each,
+  since finding the other modals opens and closes every menu. Still not captured: modals opened from inside
+  another modal (cancel a bid or drop, edit a watchlist note) and the draft-complete modal.
+- **One stylesheet** (60eb39c82): `scss/main.scss` loads Bootstrap (`_custom-bootstrap`), bootstrap-vue-next's
+  CSS, `_bootstrap-overrides`, `_site`, `_footer` and `_modal`, and `main.ts` imports it first. Sass loads
+  the bootstrap-vue-next CSS file by its full name (`@use '.../bootstrap-vue-next.css'`); without `.css`
+  the package's exports refuse it. bootstrap-vue-next's SCSS source isn't usable: it `@import`s Bootstrap's
+  default variables, not ours. No capture changed.
+- **Labels and form groups** (9663b934d, 5adbd5aff): 132 `control-label`s (Bootstrap 3's name) and 72 bare
+  labels are `form-label`; 172 `.form-group`s are `mb-3`, except where a scoped class sets its own margin.
+  bootstrap-vue-next's form text is a `div` by default (`BFormText` in App.vue's defaults), so it stays a block
+  without the `.form-text` rule.
+- **Rows and columns** (a18d200bb): the two global rules are gone. Rows holding no columns are plain blocks,
+  Bootstrap 3 offset columns are gone, and the three columns at a page's root (How to Play, Master Game
+  Request, Master Game Change Request) are in rows. Every column loses Bootstrap 4's `position: relative`;
+  Public Leagues' year selector was the only thing positioned against it.
+- **`form-row`** (36f2b6c83) is `row gx-2`.
+- **Bootstrap 4 utility classes** (89b952b15): 60 `ml-*`, `mr-*`, `text-right`, `badge-*` and `text-muted`
+  classes, which did nothing under Bootstrap 5, have Bootstrap 5's names.
+- **Dropdowns** (a862acbc8): each non-navbar `b-dropdown` has `class="btn-group"` in place of the global
+  `@extend`.
+
+Kept, each with a comment saying what depends on it:
+
+- `.table-responsive { width: 100% }`. A responsive table's wrapper scrolls, so beside a float (Current
+  Bids' checkbox, the royale group standings' quarter picker) it narrows to the space left.
+- `.form-select { display: inline-block }`. A select beside its label (Master Games' league), and selects
+  followed by `<br>`s, which each add a line under a block (the manager transfer modals). It can go with
+  the `<br>`s in step 11.
+- `.input-group-sm > .form-select` heights: bootstrap-vue-next renders `input-group-sm` from `size="sm"`, so a
+  search of the templates doesn't find it. It counters the site's 40px selects, and goes with them.
+
+Gotchas:
+
+- The UI tests check at start-up that the client build is newer than every source file, so the working tree
+  can't change between a compare's build and its first capture.
+- bootstrap-vue-next 1.2.3 gives `b-dropdown-item-button` `role="menu"`, not `menuitem`, so the item has no
+  accessible name. Screen readers announce a nameless menu. Logged below.
+
 #### 9. Site CSS cleanup
 
 Rules that are dead, or that Bootstrap already has, go: `.lg-screen-minimum` → `d-none d-lg-block`,
@@ -657,6 +703,20 @@ Rules that are dead, or that Bootstrap already has, go: `.lg-screen-minimum` →
 (`.toasted`, `.datepicker__title`, `.custom-select`, `.sr-only`). Where Bootstrap has a variable for what a
 rule does, the variable replaces the rule (`$btn-border-radius: 0`, the modal's colours). `text-well`
 (59 uses) stays a class, in SCSS (from step 7).
+
+**Done** 2026-11-30 (52db23c52). No capture changed.
+
+- Dead rules went: `v-cloak`, `toasted`, `datepicker__title`, `fb-icon`, `fake-button`, `unbulleted-list`,
+  `toast-body`, `critic-royale-nav`, `custom-select`, the `sr-only` fix, the `*-screen-minimum` classes and
+  `html`'s stray widths.
+- Bootstrap's classes replaced the site's copies: `d-none d-lg-table-cell` and `d-none d-md-table-cell` for
+  the screen-minimum classes (every use was a table cell), `fw-bold` for `text-bold`, `w-100` for
+  `modal-submit-button`. Bootstrap 5.3 has `text-black`.
+- Variables replaced rules for the white `hr`, square borderless alerts and selects, and borderless square
+  modals. `.modal-backdrop { opacity: 0.6 }` never applied (Bootstrap's `.modal-backdrop.show` outranks it),
+  so it went rather than becoming a variable.
+- Buttons stay a rule: it styles `a`, `input` and `button` buttons but not the `label` buttons of a radio
+  group, which Bootstrap's variables would reach too. Step 10 decides their size.
 
 #### 10. Bootstrap 5 defaults
 
@@ -755,3 +815,11 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 7 | `royalePurchaseGameForm.vue` | Enter with the box empty listed the top games, as List Games does | Enter does nothing for a blank name; List Games still lists them |
 | 7 | Every game search box | The button sat in an `input-group-btn` span, so its border sat beside the input's | The button is a direct child of the `input-group`, as in Bootstrap 5: its border overlaps the input's by 1px |
 | 7 | `create-league.vue`, `create-conference.vue`, `league.vue`, `conference.vue`, `leagueYearStandings`, `tradeSummary`, `currentDropsForm`, the four royale publisher forms | Each had `useRequest` but its buttons stayed enabled while a request ran, so a double click sent twice: Create League and Create Conference created two | Create, Join, Accept, Decline, Follow, Unfollow, Rescind Invite, every trade and vote button, Cancel (drop) and the royale publisher forms' buttons are disabled while their request runs |
+| 8 | `most-desired-reviews.vue` | The period buttons are labels, so the global label rule gave them an 8px bottom margin | The gap under them is the same 1rem as every other form group |
+| 8 | League, Conference, Master Games and Public Leagues headers; the request lists; Action Processing Dry Run; Master Game Editor's note; Master Game's sub games; League's invite buttons | Each was in a `.row` with no columns, whose negative margins put the content 15px outside the page column on each side | Plain blocks: the content lines up with the rest of the page |
+| 8 | `public-leagues.vue` | The year selector was positioned absolutely against the page column | A flex header like League's: the selector sits at the right of the heading's row |
+| 8 | The request pages, Master Game Creator | Submit sat in a Bootstrap 3 offset column, 15px in from the fields above | Lines up with the fields |
+| 8 | How to Play, Master Game Request, Master Game Change Request | A column outside a row was padded 15px more than the sections above it | In a row, lined up with them |
+| 8 | Admin Console's job filters, Support Tickets, Site Announcements | `form-row`'s 10px gutter; at phone width the fields sat side by side, squeezed | `row gx-2`'s 8px; below 576px each field is full width, one under another |
+| 8 | Admin Console, the royale pages, Manage Drafts, Master Game Change Request | Bootstrap 4's `ml-*`, `mr-*`, `text-right` and `badge-*` did nothing on this branch: buttons touched, numbers sat left, badges had no colour | Bootstrap 5's names: spaced, right-aligned and coloured as in production |
+| 8 | `b-dropdown-item-button` (bootstrap-vue-next 1.2.3) | Each item button has `role="menu"` instead of `menuitem`, so a screen reader announces a menu with no name | Not fixed: it's the library's. The Admin Console's Other Jobs and the year menus use it |
