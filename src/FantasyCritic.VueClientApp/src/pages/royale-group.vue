@@ -90,7 +90,7 @@ import { numericComparer } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import { useConfirm } from '@/utilities/confirm';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import RoyaleGroupInviteLinksModal from '@/components/modals/royaleGroupInviteLinksModal.vue';
+import RoyaleGroupInviteLinksModal from '@/components/royale/modals/royaleGroupInviteLinksModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

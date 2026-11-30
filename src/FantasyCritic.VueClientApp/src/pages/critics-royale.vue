@@ -130,12 +130,12 @@ import { useAuthStore } from '@/store/authStore';
 import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency } from '@/utilities/formatters';
 import { makeToast } from '@/utilities/toast';
-import CriticsRoyaleInfo from '@/components/criticsRoyaleInfo.vue';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import CreateRoyalePublisherForm from '@/components/modals/createRoyalePublisherForm.vue';
-import RoyaleGroupsWidget from '@/components/royaleGroupsWidget.vue';
-import RoyalePodium from '@/components/royalePodium.vue';
-import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
+import CriticsRoyaleInfo from '@/components/royale/criticsRoyaleInfo.vue';
+import CreateRoyalePublisherForm from '@/components/royale/modals/createRoyalePublisherForm.vue';
+import RoyaleGroupsWidget from '@/components/royale/royaleGroupsWidget.vue';
+import RoyalePodium from '@/components/royale/royalePodium.vue';
+import RoyalePublisherGraph from '@/components/royale/royalePublisherGraph.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 

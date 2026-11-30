@@ -72,7 +72,7 @@ import {
 } from '@/api/clients';
 import type { RoyaleGamePurchase } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
-import PossibleRoyaleMasterGamesTable from '@/components/possibleRoyaleMasterGamesTable.vue';
+import PossibleRoyaleMasterGamesTable from '@/components/royale/possibleRoyaleMasterGamesTable.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import { useRequest } from '@/composables/useRequest';
 

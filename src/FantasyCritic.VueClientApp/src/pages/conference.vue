@@ -145,8 +145,8 @@ import { useConferenceStore, type ConferencePageParams } from '@/store/conferenc
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatDateTime } from '@/utilities/formatters';
 import { makeToast } from '@/utilities/toast';
-import ConferenceManagerActions from '@/components/conferenceManagerActions.vue';
-import ConferenceYearStandings from '@/components/conferenceYearStandings.vue';
+import ConferenceManagerActions from '@/components/conference/conferenceManagerActions.vue';
+import ConferenceYearStandings from '@/components/conference/conferenceYearStandings.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 

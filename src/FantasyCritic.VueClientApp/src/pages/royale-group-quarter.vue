@@ -91,7 +91,7 @@ import { orderBy } from '@/globalFunctions';
 import type { RoyalePublisherGraphSeries } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
+import RoyalePublisherGraph from '@/components/royale/royalePublisherGraph.vue';
 
 definePage({
   name: 'royaleGroupQuarter',

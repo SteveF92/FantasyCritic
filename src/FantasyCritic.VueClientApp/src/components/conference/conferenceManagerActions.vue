@@ -33,16 +33,16 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 
-import AddLeagueToConference from '@/components/modals/conference/addLeagueToConference.vue';
-import AddNewConferenceYear from '@/components/modals/conference/addNewConferenceYear.vue';
-import AssignPlayers from '@/components/modals/conference/assignPlayers.vue';
-import ConferenceManagerMessageModal from '@/components/modals/conference/conferenceManagerMessageModal.vue';
-import EditConferenceSettings from '@/components/modals/conference/editConferenceSettings.vue';
-import InvitePlayers from '@/components/modals/conference/invitePlayers.vue';
-import ManageActivePlayers from '@/components/modals/conference/manageActivePlayers.vue';
-import PromoteNewConferenceManager from '@/components/modals/conference/promoteNewConferenceManager.vue';
-import ReassignLeagueManager from '@/components/modals/conference/reassignLeagueManager.vue';
-import RenewLeagueForNewYear from '@/components/modals/conference/renewLeagueForNewYear.vue';
+import AddLeagueToConference from '@/components/conference/modals/addLeagueToConference.vue';
+import AddNewConferenceYear from '@/components/conference/modals/addNewConferenceYear.vue';
+import AssignPlayers from '@/components/conference/modals/assignPlayers.vue';
+import ConferenceManagerMessageModal from '@/components/conference/modals/conferenceManagerMessageModal.vue';
+import EditConferenceSettings from '@/components/conference/modals/editConferenceSettings.vue';
+import InvitePlayers from '@/components/conference/modals/invitePlayers.vue';
+import ManageActivePlayers from '@/components/conference/modals/manageActivePlayers.vue';
+import PromoteNewConferenceManager from '@/components/conference/modals/promoteNewConferenceManager.vue';
+import ReassignLeagueManager from '@/components/conference/modals/reassignLeagueManager.vue';
+import RenewLeagueForNewYear from '@/components/conference/modals/renewLeagueForNewYear.vue';
 
 export default defineComponent({
   components: {
