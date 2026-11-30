@@ -5,9 +5,12 @@
   </div>
   <hr />
 
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">'{{ jobAttempted }}' failed: {{ errorInfo }}</b-alert>
-  <b-alert v-else-if="isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
-  <b-alert v-else-if="jobAttempted" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
+  <b-alert v-if="initialLoad.errorInfo" variant="danger" :model-value="true">{{ initialLoad.errorInfo }}</b-alert>
+  <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+
+  <b-alert v-if="anyIsBusy" variant="info" :model-value="true">Request is processing...</b-alert>
+  <b-alert v-if="jobAttempted && !anyIsBusy && !anyErrors" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
   <h2>Find user</h2>
   <p class="text-muted">Search by user ID, display name (exact match), or email (exact).</p>
@@ -25,7 +28,7 @@
       <input id="searchValue" v-model="searchValue" type="text" class="form-control" @keyup.enter="searchUsers" />
     </div>
     <div class="form-group col-md-3">
-      <b-button variant="primary" :disabled="isBusy" @click="searchUsers">Search</b-button>
+      <b-button variant="primary" :disabled="search.isBusy" @click="searchUsers">Search</b-button>
     </div>
   </div>
 
@@ -82,11 +85,11 @@
     <label for="issueDescription">Issue description (private)</label>
     <textarea id="issueDescription" v-model="supportTicketIssueDescription" class="form-control" rows="3"></textarea>
   </div>
-  <b-button variant="info" :disabled="!selectedUserId || isBusy" @click="openSupportTicket">Open support ticket</b-button>
+  <b-button variant="info" :disabled="!selectedUserId || submit.isBusy" @click="openSupportTicket">Open support ticket</b-button>
 
   <h2 class="mt-5">Active tickets</h2>
   <div>
-    <b-button variant="info" class="mb-2" :disabled="isBusy" @click="getActiveSupportTickets">Refresh</b-button>
+    <b-button variant="info" class="mb-2" :disabled="search.isBusy" @click="getActiveSupportTickets">Refresh</b-button>
   </div>
   <b-table v-if="activeSupportTickets" class="mt-2" :items="activeSupportTickets" :fields="activeSupportTicketFields" primary-key="supportTicketID" striped bordered responsive>
     <template #cell(emailAddress)="row">{{ row.item.user.emailAddress }}</template>
@@ -126,7 +129,7 @@
       <label for="supportTicketResolutionNotes">Resolution notes</label>
       <textarea id="supportTicketResolutionNotes" v-model="supportTicketResolutionNotes" class="form-control"></textarea>
     </div>
-    <b-button variant="warning" :disabled="isBusy" @click="closeSupportTicket">Close support ticket</b-button>
+    <b-button variant="warning" :disabled="submit.isBusy" @click="closeSupportTicket">Close support ticket</b-button>
   </div>
 </template>
 
@@ -143,8 +146,8 @@ import {
   type SupportUserSearchMatchViewModel,
   type SupportUserSearchRequest
 } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'adminSupportTickets',
@@ -155,8 +158,6 @@ definePage({
 });
 
 interface AdminSupportTicketsData {
-  isBusy: boolean;
-  errorInfo: string;
   jobAttempted: string;
   searchKind: SupportUserSearchKind;
   searchValue: string;
@@ -167,6 +168,8 @@ interface AdminSupportTicketsData {
   supportTicketResolutionNotes: string;
   activeSupportTickets: SupportTicketAdminListEntryViewModel[] | null;
 }
+
+const cannotLoadActiveSupportTicketsError = 'Something went wrong when loading active support tickets.';
 
 export default defineComponent({
   setup() {
@@ -179,12 +182,10 @@ export default defineComponent({
       { key: 'actions', label: '', thClass: 'bg-primary' }
     ];
 
-    return { activeSupportTicketFields, SupportUserSearchKind };
+    return { activeSupportTicketFields, SupportUserSearchKind, initialLoad: useRequest(), search: useRequest(), submit: useRequest() };
   },
   data(): AdminSupportTicketsData {
     return {
-      isBusy: false,
-      errorInfo: '',
       jobAttempted: '',
       searchKind: SupportUserSearchKind.UserId,
       searchValue: '',
@@ -197,12 +198,14 @@ export default defineComponent({
     };
   },
   async created() {
-    //Load quietly: the initial load isn't something the admin asked for, so it gets a banner only if it fails.
-    try {
-      await this.fetchActiveSupportTickets();
-    } catch (error) {
-      this.jobAttempted = 'Get active support tickets';
-      this.errorInfo = getApiErrorMessage(error);
+    await this.initialLoad.makeRequest(() => this.fetchActiveSupportTickets(), cannotLoadActiveSupportTicketsError);
+  },
+  computed: {
+    anyIsBusy(): boolean {
+      return this.initialLoad.isBusy || this.search.isBusy || this.submit.isBusy;
+    },
+    anyErrors(): boolean {
+      return !!this.initialLoad.errorInfo || !!this.search.errorInfo || !!this.submit.errorInfo;
     }
   },
   methods: {
@@ -214,29 +217,17 @@ export default defineComponent({
       this.selectedCloseTicket = ticket;
       this.supportTicketResolutionNotes = '';
     },
-    //Runs one request, with its result in the banner at the top of the page.
-    async runAction(label: string, call: () => Promise<void>): Promise<void> {
-      this.errorInfo = '';
-      this.jobAttempted = label;
-      this.isBusy = true;
-
-      try {
-        await call();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error);
-      } finally {
-        this.isBusy = false;
-      }
-    },
     async searchUsers(): Promise<void> {
       const request: SupportUserSearchRequest = {
         searchKind: this.searchKind,
         searchValue: this.searchValue
       };
 
-      await this.runAction('Search users', async () => {
-        this.searchMatches = await adminClient.searchSupportUsers(request);
-      });
+      const result = await this.search.makeRequest(() => adminClient.searchSupportUsers(request), 'Somethign went wrong when searching for users.');
+      if (result.ok) {
+        this.jobAttempted = 'Search users';
+        this.searchMatches = result.value;
+      }
     },
     async fetchActiveSupportTickets(): Promise<void> {
       this.activeSupportTickets = await adminClient.getActiveSupportTickets();
@@ -246,7 +237,10 @@ export default defineComponent({
       }
     },
     async getActiveSupportTickets(): Promise<void> {
-      await this.runAction('Get active support tickets', () => this.fetchActiveSupportTickets());
+      const result = await this.search.makeRequest(() => this.fetchActiveSupportTickets(), cannotLoadActiveSupportTicketsError);
+      if (result.ok) {
+        this.jobAttempted = 'Get active support tickets';
+      }
     },
     async openSupportTicket(): Promise<void> {
       if (!this.selectedUserId) {
@@ -258,10 +252,11 @@ export default defineComponent({
         issueDescription: this.supportTicketIssueDescription
       };
 
-      await this.runAction('Open support ticket', async () => {
-        await adminClient.openSupportTicket(request);
+      const result = await this.submit.makeRequest(() => adminClient.openSupportTicket(request), 'Something went wrong when opening the support ticket.');
+      if (result.ok) {
+        this.jobAttempted = 'Open support ticket';
         await this.fetchActiveSupportTickets();
-      });
+      }
     },
     async closeSupportTicket(): Promise<void> {
       if (!this.selectedCloseTicket) {
@@ -273,12 +268,13 @@ export default defineComponent({
         resolutionNotes: this.supportTicketResolutionNotes
       };
 
-      await this.runAction('Close support ticket', async () => {
-        await adminClient.closeSupportTicket(request);
+      const result = await this.submit.makeRequest(() => adminClient.closeSupportTicket(request), 'Something went wrong when closing the support ticket.');
+      if (result.ok) {
+        this.jobAttempted = 'Close support ticket';
         this.selectedCloseTicket = null;
         this.supportTicketResolutionNotes = '';
         await this.fetchActiveSupportTickets();
-      });
+      }
     }
   }
 });
