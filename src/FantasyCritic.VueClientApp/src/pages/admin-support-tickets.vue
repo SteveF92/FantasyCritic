@@ -5,11 +5,11 @@
   </div>
   <hr />
 
-  <b-alert v-if="initialLoad.errorInfo" variant="danger" :model-value="true">{{ initialLoad.errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
-  <b-alert v-if="anyIsBusy" variant="info" :model-value="true">Request is processing...</b-alert>
+  <b-alert v-if="search.isBusy || submit.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
   <b-alert v-if="jobAttempted && !anyIsBusy && !anyErrors" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
   <h2>Find user</h2>
@@ -89,7 +89,7 @@
 
   <h2 class="mt-5">Active tickets</h2>
   <div>
-    <b-button variant="info" class="mb-2" :disabled="search.isBusy" @click="getActiveSupportTickets">Refresh</b-button>
+    <b-button variant="info" class="mb-2" :disabled="load.isBusy" @click="getActiveSupportTickets">Refresh</b-button>
   </div>
   <b-table v-if="activeSupportTickets" class="mt-2" :items="activeSupportTickets" :fields="activeSupportTicketFields" primary-key="supportTicketID" striped bordered responsive>
     <template #cell(emailAddress)="row">{{ row.item.user.emailAddress }}</template>
@@ -182,7 +182,7 @@ export default defineComponent({
       { key: 'actions', label: '', thClass: 'bg-primary' }
     ];
 
-    return { activeSupportTicketFields, SupportUserSearchKind, initialLoad: useRequest(), search: useRequest(), submit: useRequest() };
+    return { activeSupportTicketFields, SupportUserSearchKind, load: useRequest(), search: useRequest(), submit: useRequest() };
   },
   data(): AdminSupportTicketsData {
     return {
@@ -198,14 +198,14 @@ export default defineComponent({
     };
   },
   async created() {
-    await this.initialLoad.makeRequest(() => this.fetchActiveSupportTickets(), cannotLoadActiveSupportTicketsError);
+    await this.fetchActiveSupportTickets();
   },
   computed: {
     anyIsBusy(): boolean {
-      return this.initialLoad.isBusy || this.search.isBusy || this.submit.isBusy;
+      return this.load.isBusy || this.search.isBusy || this.submit.isBusy;
     },
     anyErrors(): boolean {
-      return !!this.initialLoad.errorInfo || !!this.search.errorInfo || !!this.submit.errorInfo;
+      return !!this.load.errorInfo || !!this.search.errorInfo || !!this.submit.errorInfo;
     }
   },
   methods: {
@@ -223,22 +223,28 @@ export default defineComponent({
         searchValue: this.searchValue
       };
 
-      const result = await this.search.makeRequest(() => adminClient.searchSupportUsers(request), 'Somethign went wrong when searching for users.');
+      const result = await this.search.makeRequest(() => adminClient.searchSupportUsers(request), 'Something went wrong when searching for users.');
       if (result.ok) {
         this.jobAttempted = 'Search users';
         this.searchMatches = result.value;
       }
     },
-    async fetchActiveSupportTickets(): Promise<void> {
-      this.activeSupportTickets = await adminClient.getActiveSupportTickets();
+    async fetchActiveSupportTickets(): Promise<boolean> {
+      const result = await this.load.makeRequest(() => adminClient.getActiveSupportTickets(), cannotLoadActiveSupportTicketsError);
+      if (!result.ok) {
+        return false;
+      }
+
+      this.activeSupportTickets = result.value;
       const selectedTicketID = this.selectedCloseTicket?.supportTicketID;
       if (selectedTicketID) {
-        this.selectedCloseTicket = this.activeSupportTickets.find((x) => x.supportTicketID === selectedTicketID) ?? null;
+        this.selectedCloseTicket = result.value.find((x) => x.supportTicketID === selectedTicketID) ?? null;
       }
+      return true;
     },
     async getActiveSupportTickets(): Promise<void> {
-      const result = await this.search.makeRequest(() => this.fetchActiveSupportTickets(), cannotLoadActiveSupportTicketsError);
-      if (result.ok) {
+      const loaded = await this.fetchActiveSupportTickets();
+      if (loaded) {
         this.jobAttempted = 'Get active support tickets';
       }
     },
