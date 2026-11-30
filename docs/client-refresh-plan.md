@@ -429,7 +429,7 @@ Survey the duplication first, then build what's worth it, with tests. Likely can
 Building them here doesn't adopt them everywhere; the page pass does that.
 
 Surveyed 2026-11-28. `useRequest` and the alert convention are done (2026-11-29); the spinner and the
-search box are proposed, awaiting approval.
+search box are built (2026-11-29) but nothing uses them yet.
 
 **Done: a request composable, `useRequest`** (`composables/useRequest.ts`, written by Steve, tested in
 `tests/composables/useRequest.test.ts`).
@@ -500,22 +500,32 @@ divs are `b-alert`s now. The page pass checks them per page rather than fixing t
   deliberate exception: `masterGameYearStats` keeps its small warning-style div with `role="alert"`.
 - Still to do in the page pass: the fixed-copy `b-alert`s that should become divs, checked per page.
 
-**Proposed: a loading spinner, `loadingSpinner.vue`.**
+**Built: a loading spinner, `loadingSpinner.vue`.**
 
-- 19 copies of the `circle-notch` icon, at 3x or 5x, in the accent colour or black, each with its own
-  scoped `.spinner` rule (some centred with flex, some with a top margin). Nothing tells a screen reader
-  that anything is loading.
-- One component: the same icon in one size and colour, centred, with `role="status"` and a visually
-  hidden "Loading". The modals' black spinners and the 3x one on Home's Top Bids widget change; logged
-  when each page adopts it.
+- 17 copies of the `circle-notch` icon as a loading spinner: 12 at 5x in the accent colour, 4 black ones
+  in the bid, watchlist and draft modals, and a 3x one on Home's Top Bids widget. Each has its own scoped
+  `.spinner` rule (some centred with flex, some with a top margin). Nothing tells a screen reader that
+  anything is loading. The small spinning icons in `recentJobsTable` and `serviceMonitor` show a job's
+  or service's state, so they stay.
+- One component with no props: the icon at 5x in the accent colour, centred, with `role="status"` and a
+  visually hidden "Loading". The caller keeps its `v-if` or `v-show`, and adds any margin as a class. The
+  black spinners and Top Bids' 3x one change; logged when each is adopted.
 - Whether it becomes Bootstrap 5's `b-spinner` is step 10's question, and then it's one file.
 
-**Proposed: a game search box, `gameSearchBox.vue`.**
+**Built: a game search box, `gameSearchBox.vue`.**
 
-- Ten forms repeat the same label, input and Search Game button in a `<form>`. On the League page that's
+- Ten forms repeat the same label, input and Search Game button. On the League page that's
   `id="searchGameName"` ten times (checklist item 14).
-- One component: `v-model` for the name, a `search` event on the button or Enter, its id from `useId()`.
-  Its `input-group-btn` wrapper goes, ahead of step 8.
+- Only `gameQueueForm`'s `<form @submit.prevent="searchGame">` holds just the search. In the other nine
+  it also holds the slot badges, the results and, on the draft forms, the unlisted game box, so Enter in
+  that box runs a search. Enter also searches with the box empty, though the button is disabled then.
+  Five of the ten disable the button while the search runs; five don't.
+- One component that is its own `<form role="search">`: `v-model` for the name, a `busy` prop, and a
+  submit button that's disabled while busy or for a blank name. Submitting emits `search` with the name
+  trimmed. Its id comes from `useId()`. It keeps the 15px margin below that nine callers give
+  `game-search-input`, and drops the `input-group-btn` wrapper, ahead of step 8.
+- Forms can't nest, so adopting it means each caller's wrapping form goes in the same change. Royale's
+  name is `string | null` and its search takes an argument, so it changes a little more than the rest.
 
 **The rest of the game search: left for the page pass.** Bid, Watchlist, Manager Draft and Player Draft
 repeat more than the box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
@@ -534,11 +544,12 @@ instead.
 **No `text-well` component.** It's one class of three properties, used 59 times. It moves to SCSS in step
 9, and where a well is a section with a heading, step 11 makes it a `<section class="text-well">`.
 
-Tests: Vitest for `useRequest` (done: busy, the error and its fallback, a non-API error rethrown, an
-overtaken response, `reset()`), and component tests for the spinner and the search box.
+Tests: Vitest for `useRequest` (busy, the error and its fallback, a non-API error rethrown, an overtaken
+response, `reset()`), `loadingSpinner` (its status and text) and `gameSearchBox` (the label, an id per
+box, the typed and trimmed name, disabled and not searching while busy or blank).
 
-**What's left in step 7:** Steve's approval of the spinner and the search box, then building them with
-their tests. Adopting them across the pages is the page pass's job.
+**What's left in step 7:** deciding whether the spinner and the search box are adopted here or in the page
+pass.
 
 ### Phase C: global CSS
 
