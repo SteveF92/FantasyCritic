@@ -1,5 +1,8 @@
 # Organize the client app's components folder
 
+Done 2026-11-29: steps 2 to 6 are commits 08a738791, 1b4db8dd8, 3094ea469, dcb22b4b7 and the docs commit
+after them.
+
 ## Context
 
 `src/FantasyCritic.VueClientApp/src/components/` has 61 components loose at the top level, plus

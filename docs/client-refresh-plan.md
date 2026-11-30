@@ -41,8 +41,13 @@ filled in when we reach it, then built, tested, committed and reviewed before th
   go in `utilities/`.
 - **The Composition API only where the Options API can't do it.** A component uses
   `<script setup lang="ts">` only for something the Options API truly can't do, such as a generic
-  component. `components/multiselect.vue` is the first: its `generic="T"` lets each caller keep its own
-  object type.
+  component. `components/generic/multiselect.vue` is the first: its `generic="T"` lets each caller keep
+  its own object type.
+- **Components are filed by where they're used** (2026-11-29). `generic/` knows nothing about Fantasy
+  Critic, `shared/` is used by more than one page group, and each page group has its own folder (`league/`,
+  `leagueSettings/`, `conference/`, `royale/`, `home/`, ...) with its own `modals/`. Only the app shell
+  (`topNavBar`, `footerModule`, `toastHost`) sits at the top level. The full list is in
+  `docs/client-components-folders-plan.md`.
 - **One page column.** The `col-md-10 offset-md-1` and `col-lg-10 offset-lg-1` versions are probably
   merged into one; each page is checked when it's reached.
 - **Bootstrap 4 values** (gutters, container widths, font stack, square buttons) are decided one group
@@ -428,6 +433,9 @@ Survey the duplication first, then build what's worth it, with tests. Likely can
 
 Building them here doesn't adopt them everywhere; the page pass does that.
 
+A new one goes in `components/generic/` if it knows nothing about Fantasy Critic (`loadingSpinner`), or
+in `components/shared/` if it does (`gameSearchBox`, which says "Game Name").
+
 Surveyed 2026-11-28. `useRequest`, the alert convention and the spinner are done (2026-11-29); the search
 box is built but nothing uses it yet.
 
@@ -609,7 +617,13 @@ Linux desktops).
 
 In the first pass's order: shared leaves, app shell and static pages, master game pages, request pages,
 Home, Critics Royale, league creation and settings, Publisher, league history and stats, the League page
-(split as before), Conference, admin pages. On each page:
+(split as before), Conference, admin pages.
+
+The component folders follow the same groups, so a family's pass takes in its folder and that folder's
+`modals/` as well as its pages. If a pass changes which groups use a component, move the component to
+match: into the group's folder once only that group uses it, or into `shared/` once a second group does.
+
+On each page:
 
 - Remove elements that do nothing.
 - Semantic markup: `<header>`, `<nav>`, `<main>` and `<footer>` in the app shell; a `<section>` with its

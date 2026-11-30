@@ -122,6 +122,8 @@ Vue 3 (Options API with `<script lang="ts">`; stateful helpers as composables ca
 
 Use the Composition API (`<script setup lang="ts">`) only when it does something the Options API truly can't, such as a generic component. `components/generic/multiselect.vue` is the example: its `generic="T"` lets each caller keep its own object type.
 
+Components are filed by where they're used. `components/generic/` holds the ones that know nothing about Fantasy Critic, and `components/shared/` the Fantasy Critic ones used by more than one page group. Each page group (`league/`, `leagueSettings/`, `conference/`, `royale/`, `home/`, ...) has its own folder, with its modals in that folder's `modals/`. Only the app shell (`topNavBar`, `footerModule`, `toastHost`) sits at the top level. When the pages that use a component change, move the component to match. See `docs/client-components-folders-plan.md`.
+
 Routing is file-based (vue-router 5's plugin): each file in `src/pages/` is a route, named in kebab-case after its URL (`league-history.vue`). A page declares its route with `definePage({ name, path, alias, meta, props })` at the top level of its `<script lang="ts">`. Only a page with params sets `path`. `definePage` can use imports but nothing declared in the same script, and its props function types its argument as `RouteLocationNormalized<'routeName'>`. Keep the page's `export default defineComponent(...)` even when it's empty, or the production build fails. The plugin writes the committed `typed-router.d.ts`, which types every `{ name, params }` location. See step 5 of `docs/client-refresh-plan.md`.
 
 ## C# conventions

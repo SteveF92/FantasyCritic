@@ -24,6 +24,7 @@ alwaysApply: false
 ## Style
 
 - Follow colocated patterns in `src/` (components, pages, store, utilities) and existing **eslint / prettier** scripts in `package.json`.
+- Components are filed by where they're used: `components/generic/` knows nothing about Fantasy Critic, `components/shared/` is used by more than one page group, and each page group (`league/`, `leagueSettings/`, `conference/`, `royale/`, `home/`, ...) has its own folder with a `modals/` for its modals. Only the app shell (`topNavBar`, `footerModule`, `toastHost`) is at the top level. When the pages that use a component change, move the component to match.
 - API field names typically follow **JSON/camelCase** as emitted from the server; align with existing components rather than inventing new naming.
 
 ## Tests
