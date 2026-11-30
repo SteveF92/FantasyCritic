@@ -564,8 +564,15 @@ Tests: Vitest for `useRequest` (busy, the error and its fallback, a non-API erro
 response, `reset()`), `loadingSpinner` (its status and text) and `gameSearchBox` (the label, an id per
 box, the typed name, searching on submit, disabled and not searching while busy or blank).
 
-**Step 7 is done** (2026-11-29), apart from a screenshot compare and UI test run of the search box
-adoption.
+**Step 7 is done** (2026-11-29). Checked after the search box was adopted:
+
+- The Draft, PostDraft and Royale UI tests, the ones that search for games, passed (32 of 32).
+- The screenshot compare against f41e9e3ff, the commit before any adoption, changed 51 captures: every
+  modal with a search box, at every width, by the same 36 pixels, the button's left edge now on the
+  input's border. The other 4 were the footer's Discord Bot icon, which differs by 29 pixels from run
+  to run (step 6). Watchlist's box gained no gap: its 15px bottom margin collapses into the 16px of the
+  `form-group` around it. The axe totals match the baseline.
+- The player draft modal isn't among the captures, so it's covered by `DraftingTests` only.
 
 ### Phase C: global CSS
 
@@ -655,5 +662,4 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 7 | `playerDraftGameForm.vue` | Enter searched with the box empty; once the unlisted game box showed, Enter in the search box did nothing; Search Game stayed enabled while a search ran | `gameSearchBox`: Enter searches whenever Search Game is enabled, which it isn't for a blank name or during a search |
 | 7 | The other nine game search modals | The same Enter behaviour (on Claim and Manager Draft, Enter stopped searching once the unlisted game box showed). Bid, Watchlist, Manager Draft and Royale kept Search Game enabled during a search. On the League page the ten search boxes all had `id="searchGameName"`, so a label could point at another modal's box | `gameSearchBox` in each, with its own id |
 | 7 | `royalePurchaseGameForm.vue` | Enter with the box empty listed the top games, as List Games does | Enter does nothing for a blank name; List Games still lists them |
-| 7 | `gameQueueForm.vue` | Its search box had no gap below it, unlike the other nine | 15px, as in the others |
 | 7 | Every game search box | The button sat in an `input-group-btn` span, so its border sat beside the input's | The button is a direct child of the `input-group`, as in Bootstrap 5: its border overlaps the input's by 1px |
