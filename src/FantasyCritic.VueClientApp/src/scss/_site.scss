@@ -23,10 +23,6 @@ body {
   margin-bottom: 20px;
 }
 
-.table {
-  color: white;
-}
-
 h1,
 h2,
 h3,
@@ -97,18 +93,6 @@ button.btn:not(.nav-link) {
 .right-button {
   text-align: right;
   margin-right: 10px;
-}
-
-.pagination-dark li a,
-.pagination-dark li span,
-.pagination-dark li button {
-  background-color: #444444 !important;
-  font-weight: bold;
-}
-
-.pagination-dark li.active button {
-  background-color: #d6993a !important;
-  font-weight: bold;
 }
 
 svg {

@@ -43,7 +43,7 @@
       </b-col>
 
       <b-col sm="12" md="6" offset-md="6" lg="4" offset-lg="8" xl="3" offset-xl="9" class="my-1">
-        <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0 pagination-dark"></b-pagination>
+        <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
       </b-col>
     </b-row>
 
@@ -105,7 +105,7 @@
         </span>
       </template>
     </b-table>
-    <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0 pagination-dark"></b-pagination>
+    <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
   </div>
 </template>
 
@@ -142,8 +142,22 @@ export default defineComponent({
       { key: 'criticScore', label: 'Critic Score Link', thClass: ['bg-primary', 'd-none', 'd-md-table-cell', 'position-relative'], tdClass: ['d-none', 'd-md-table-cell'] },
       { key: 'dateAdjustedHypeFactor', label: 'Hype Factor', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer },
       { key: 'projectedOrRealFantasyPoints', label: 'Points', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer },
-      { key: 'eligiblePercentStandardGame', label: '% Picked', sortable: true, thClass: ['bg-primary', 'd-none', 'd-md-table-cell'], tdClass: ['d-none', 'd-md-table-cell'], sortCompare: numericComparer },
-      { key: 'adjustedPercentCounterPick', label: '% Counter Picked', sortable: true, thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'], sortCompare: numericComparer },
+      {
+        key: 'eligiblePercentStandardGame',
+        label: '% Picked',
+        sortable: true,
+        thClass: ['bg-primary', 'd-none', 'd-md-table-cell'],
+        tdClass: ['d-none', 'd-md-table-cell'],
+        sortCompare: numericComparer
+      },
+      {
+        key: 'adjustedPercentCounterPick',
+        label: '% Counter Picked',
+        sortable: true,
+        thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'],
+        tdClass: ['d-none', 'd-lg-table-cell'],
+        sortCompare: numericComparer
+      },
       { key: 'tags', label: 'Tags', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell', 'position-relative'], tdClass: ['d-none', 'd-lg-table-cell'] }
     ];
     const pageOptions: number[] = [10, 50, 100, 1000];

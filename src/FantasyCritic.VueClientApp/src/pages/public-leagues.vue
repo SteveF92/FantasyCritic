@@ -32,7 +32,7 @@
         <font-awesome-icon v-if="!data.item.anyDraftStarted" v-b-popover.hover.top="'This league has not started a draft yet for this year.'" icon="hourglass-half" class="not-started-icon" />
       </template>
     </b-table>
-    <b-pagination v-model="currentPage" class="pagination-dark" :total-rows="totalRows" :per-page="perPage" aria-controls="public-leagues-table"></b-pagination>
+    <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" aria-controls="public-leagues-table"></b-pagination>
   </div>
 </template>
 

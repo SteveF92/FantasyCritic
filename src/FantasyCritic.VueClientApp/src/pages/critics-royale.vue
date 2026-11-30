@@ -72,7 +72,7 @@
             <span>{{ formatCurrency(data.item.budget, 2) }}</span>
           </template>
         </b-table>
-        <b-pagination v-model="currentPage" class="pagination-dark" :total-rows="rows" :per-page="perPage" aria-controls="royale-standings-table"></b-pagination>
+        <b-pagination v-model="currentPage" :total-rows="rows" :per-page="perPage" aria-controls="royale-standings-table"></b-pagination>
       </div>
       <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
       <loadingSpinner v-else />

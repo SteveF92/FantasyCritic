@@ -55,7 +55,7 @@
           </span>
         </template>
       </b-table>
-      <b-pagination v-model="currentPage" :total-rows="gameNewsItems.length" :per-page="perPage" aria-controls="game-news-table" align="end" size="sm" class="my-0 pagination-dark"></b-pagination>
+      <b-pagination v-model="currentPage" :total-rows="gameNewsItems.length" :per-page="perPage" aria-controls="game-news-table" align="end" size="sm" class="my-0"></b-pagination>
     </div>
     <div v-else><h4>No Games Found</h4></div>
   </div>
