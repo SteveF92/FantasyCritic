@@ -39,7 +39,7 @@
               <leagueTable :leagues="myStandardLeagues" :league-icon="'user'" :show-archive="true"></leagueTable>
             </div>
             <div v-else>
-              <label>You are not in any leagues! Why not create one?</label>
+              <label class="form-label">You are not in any leagues! Why not create one?</label>
             </div>
           </b-tab>
           <b-tab v-if="invitedLeagues.length > 0" title-item-class="tab-header">
@@ -57,7 +57,7 @@
               <leagueTable :leagues="myFollowedLeagues" :league-icon="'users'" :show-unfollow="true" @league-unfollowed="onLeagueUnfollowed"></leagueTable>
             </div>
             <div v-else>
-              <label>You are not following any public leagues!</label>
+              <label class="form-label">You are not following any public leagues!</label>
             </div>
           </b-tab>
           <b-tab v-if="myArchivedLeagues.length > 0" title="Archived Leagues" title-item-class="tab-header">

@@ -6,7 +6,7 @@
       Starting a new year will not impact your current year. You will always be able to access all years of your league, and starting a new year does not end your current year.
     </div>
     <div class="form-horizontal">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="selectedYear" class="form-label">New Year to Play</label>
         <b-form-select id="selectedYear" v-model="selectedYear" class="form-control">
           <template #first>

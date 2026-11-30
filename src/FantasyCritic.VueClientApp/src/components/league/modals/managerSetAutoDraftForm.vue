@@ -13,9 +13,9 @@
       </p>
     </div>
 
-    <b-form-group class="form-checkbox-group">
+    <b-form-group class="form-checkbox-group mb-3">
       <div v-for="settings in localPublisherSettings" :key="settings.publisherID" class="publisher-autodraft">
-        <label class="publisher-name">{{ settings.publisherName }}</label>
+        <label class="form-label publisher-name">{{ settings.publisherName }}</label>
         <b-form-select v-model="settings.autoDraftMode" :options="autoDraftOptions" class="mode-select" @update:model-value="onModeChange()"></b-form-select>
         <b-form-checkbox v-model="settings.onlyDraftFromWatchlist" :disabled="settings.autoDraftMode === 'Off'" class="watchlist-checkbox">Only from Watchlist</b-form-checkbox>
       </div>

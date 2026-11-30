@@ -60,7 +60,7 @@
 
         <ValidationForm ref="form" v-slot="{ meta }" as="">
           <form @submit.prevent="sendMasterGameChangeRequestRequest">
-            <div class="form-group">
+            <div class="mb-3">
               <label for="requestNote" class="form-label">What seems to be the issue?</label>
               <ValidationField v-slot="{ errors }" :model-value="requestNote" name="Request Note" rules="required">
                 <input id="requestNote" v-model="requestNote" name="Request Note" type="text" class="form-control input" aria-describedby="requestNote-error" />
@@ -68,12 +68,12 @@
               </ValidationField>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
               <label for="openCriticLink" class="form-label">Link to OpenCritic Page (Optional)</label>
               <input id="openCriticLink" v-model="openCriticLink" name="openCriticLink" class="form-control input" />
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
               <label for="ggLink" class="form-label">Link to GG| Page (Optional)</label>
               <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control input" />
             </div>
@@ -83,7 +83,7 @@
               known title.
             </b-alert>
 
-            <div class="form-group">
+            <div class="mb-3">
               <div class="right-button">
                 <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy || invalidOpenCriticRequest" />
               </div>

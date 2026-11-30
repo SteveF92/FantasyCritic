@@ -42,7 +42,7 @@
         counter picked, just like a "will not release" game cannot be counter picked.
       </li>
       <li>
-        <label v-if="masterGame.averagedScore">This is an episodic game. We have caluclated an average score.</label>
+        <label class="form-label" v-if="masterGame.averagedScore">This is an episodic game. We have caluclated an average score.</label>
         <div>
           <span class="detail-label">Critic Score:</span>
           {{ formatScore(masterGame.criticScore, 2) }}

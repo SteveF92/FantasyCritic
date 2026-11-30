@@ -1,7 +1,7 @@
 <template>
   <form class="form-horizontal" no-footer>
     <b-modal id="propose-trade-form" ref="proposeTradeFormRef" size="lg" title="Propose Trade" @show="clearData">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="counterParty" class="form-label">Publisher to trade with</label>
         <b-form-select id="counterParty" v-model="counterParty">
           <option v-for="publisher in otherPublishers" :key="publisher.publisherID" :value="publisher">
@@ -18,7 +18,7 @@
             <div>
               <div v-for="(item, index) in proposerPublisherGames" :key="item.id">
                 <div class="trade-game-row">
-                  <label>{{ index + 1 }}</label>
+                  <label class="form-label">{{ index + 1 }}</label>
                   <b-form-select v-model="item.game">
                     <option v-for="publisherGame in requiredUserPublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
                       {{ getGameOptionName(publisherGame) }}
@@ -39,7 +39,7 @@
             <div>
               <div v-for="(item, index) in counterPartyPublisherGames" :key="item.id">
                 <div class="trade-game-row">
-                  <label>{{ index + 1 }}</label>
+                  <label class="form-label">{{ index + 1 }}</label>
                   <b-form-select v-model="item.game">
                     <option v-for="publisherGame in counterParty.games" :key="publisherGame.publisherGameID" :value="publisherGame">
                       {{ getGameOptionName(publisherGame) }}
@@ -57,16 +57,16 @@
         </div>
         <div class="row">
           <div class="col-6">
-            <label>Budget (Current Budget: ${{ requiredUserPublisher.budget }})</label>
+            <label class="form-label">Budget (Current Budget: ${{ requiredUserPublisher.budget }})</label>
             <input id="proposerBudgetSendAmount" v-model="proposerBudgetSendAmount" name="proposerBudgetSendAmount" type="number" class="form-control input" />
           </div>
           <div class="col-6">
-            <label>Budget (Current Budget: ${{ counterParty.budget }})</label>
+            <label class="form-label">Budget (Current Budget: ${{ counterParty.budget }})</label>
             <input id="counterPartyBudgetSendAmount" v-model="counterPartyBudgetSendAmount" name="counterPartyBudgetSendAmount" type="number" class="form-control input" />
           </div>
         </div>
 
-        <div class="form-group">
+        <div class="mb-3">
           <label for="messageText" class="form-label">Message (All players will see this message.)</label>
           <textarea id="messageText" v-model="message" class="form-control" rows="3"></textarea>
         </div>

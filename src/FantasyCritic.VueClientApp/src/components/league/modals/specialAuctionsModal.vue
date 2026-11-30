@@ -7,7 +7,7 @@
       announced and then released very shortly after.
     </div>
     <div v-if="requiredLeagueYear.activeSpecialAuctions.length > 0">
-      <label>Active Special Auctions</label>
+      <label class="form-label">Active Special Auctions</label>
       <b-table-lite :items="requiredLeagueYear.activeSpecialAuctions" :fields="activeSpecialAuctionFields" bordered responsive striped>
         <template #cell(masterGame)="data">
           <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
@@ -23,7 +23,7 @@
       </b-table-lite>
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
       <possibleMasterGamesTable v-if="possibleMasterGames.length > 0 && !specialAuctionMasterGame" v-model="specialAuctionMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
     </div>
@@ -41,7 +41,7 @@
         It is ultimately up to you though.
       </div>
       <hr />
-      <label>Auction End Time (In your local time zone)</label>
+      <label class="form-label">Auction End Time (In your local time zone)</label>
       <input v-model="scheduledEndTime" type="datetime-local" class="form-control" />
       <b-button variant="success" class="create-button" @click="createSpecialAuction" :disabled="!formIsValid || submit.isBusy">Create Special Auction</b-button>
     </div>

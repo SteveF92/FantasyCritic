@@ -7,8 +7,8 @@
   </div>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-if="publicLeagues.length > 0" class="row">
-    <b-form-group>
-      <label>Search by League Name</label>
+    <b-form-group class="mb-3">
+      <label class="form-label">Search by League Name</label>
       <b-input-group size="sm">
         <b-form-input id="filter-input" v-model="filter" type="search" placeholder="Type to Search"></b-form-input>
       </b-input-group>

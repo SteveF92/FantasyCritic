@@ -30,7 +30,7 @@
   <b-alert v-if="selectedYearWithinProcessDate && yearOptionsWithinProcessDate.length > 1" :model-value="true" variant="info">
     Since this date was at the end of the year, there was more than one season open when bids and drops were processed. You can choose to see the data for either year.
     <br />
-    <label class="multiple-season-year-select-label">Select a year:</label>
+    <label class="form-label multiple-season-year-select-label">Select a year:</label>
 
     <b-dropdown id="year-within-process-date-dropdown" :text="selectedYearWithinProcessDate.toString()">
       <b-dropdown-item v-for="year in yearOptionsWithinProcessDate" :key="year" :active="selectedYearWithinProcessDate === year" @click="selectedYearWithinProcessDate = year">

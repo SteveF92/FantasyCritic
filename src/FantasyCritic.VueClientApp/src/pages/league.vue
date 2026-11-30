@@ -51,7 +51,7 @@
     </div>
 
     <div>
-      <label>Followers:</label>
+      <label class="form-label">Followers:</label>
       {{ league.numberOfFollowers }}
     </div>
 

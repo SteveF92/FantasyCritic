@@ -9,7 +9,7 @@
       By default, the league will keep the same players as were in it last year. You can adjust this before you start the draft.
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="renewLeague" class="form-label">League</label>
       <b-form-select id="renewLeague" v-model="selectedLeague">
         <option v-for="league in renewableLeagues" :key="league.leagueID" :value="league">

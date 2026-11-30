@@ -5,12 +5,12 @@
     </div>
 
     <div v-for="(draft, index) in modelValue" :key="index" class="draft-section">
-      <div v-if="modelValue.length > 1" class="form-group">
+      <div v-if="modelValue.length > 1" class="mb-3">
         <label :for="`draftName-${index}`" class="form-label">Draft Name</label>
         <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" class="form-control input" />
       </div>
 
-      <div class="form-group">
+      <div class="mb-3">
         <label :for="`scheduledDate-${index}`" class="form-label">
           Scheduled Date
           <span v-show="isScheduledDateOptional(index)">(Optional)</span>
@@ -18,7 +18,7 @@
         <input :id="`scheduledDate-${index}`" type="date" :value="draft.scheduledDate" @input="updateDraftScheduledDate(index, $event)" class="form-control input" />
       </div>
 
-      <div class="form-group">
+      <div class="mb-3">
         <label :for="`gamesToDraft-${index}`" class="form-label">Games to Draft</label>
         <ValidationField v-slot="{ errors }" :model-value="numberOrEmpty(draft.gamesToDraft)" :name="`gamesToDraft-${index}`" label="Games to Draft" rules="required|min_value:1|max_value:50|integer">
           <input
@@ -32,7 +32,7 @@
         </ValidationField>
       </div>
 
-      <div class="form-group">
+      <div class="mb-3">
         <label :for="`counterPicksToDraft-${index}`" class="form-label">Counter Picks to Draft</label>
         <ValidationField
           v-slot="{ errors }"
@@ -51,7 +51,7 @@
         </ValidationField>
       </div>
 
-      <div v-if="gameMode === 'Multi Draft' && draft.counterPicksToDraft > 0" class="form-group">
+      <div v-if="gameMode === 'Multi Draft' && draft.counterPicksToDraft > 0" class="mb-3">
         <b-form-checkbox :model-value="draft.counterPicksMustBeFromThisDraft" @update:model-value="(checked) => updateDraftCounterPicksMustBeFromThisDraft(index, checked === true)">
           <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
           <p>

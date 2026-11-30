@@ -14,7 +14,7 @@
     <h3>Generated SQL</h3>
     <div class="row">
       <div class="col-xl-8 col-lg-10 col-md-12 text-well">
-        <div class="form-group">
+        <div class="mb-3">
           <label for="generatedSQL" class="form-label">GeneratedSQL</label>
           <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control input" />
         </div>
@@ -36,7 +36,7 @@
       <div class="col-lg-10 col-md-12 offset-lg-1 text-well">
         <ValidationForm v-slot="{ meta }" as="">
           <form @submit.prevent="sendEditMasterGameRequest">
-            <div class="form-group">
+            <div class="mb-3">
               <label for="gameName" class="form-label">Game Name</label>
               <ValidationField v-slot="{ errors }" :model-value="form.gameName" name="Game Name" rules="required">
                 <input id="gameName" v-model="form.gameName" name="Game Name" type="text" class="form-control input" aria-describedby="gameName-error" />
@@ -44,7 +44,7 @@
               </ValidationField>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
               <label for="releaseDate" class="form-label">Release Date</label>
               <dateInput id="releaseDate" v-model="form.releaseDate" />
             </div>
@@ -53,40 +53,40 @@
             <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
             <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
 
-            <div class="form-group">
+            <div class="mb-3">
               <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
               <input id="estimatedReleaseDate" v-model="form.estimatedReleaseDate" name="estimatedReleaseDate" class="form-control input" />
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <label for="minimumReleaseDate" class="form-label">Minimum Release Date</label>
               <ValidationField v-slot="{ errors }" :model-value="form.minimumReleaseDate" name="Minimum Release Date" rules="required">
                 <dateInput id="minimumReleaseDate" v-model="form.minimumReleaseDate" aria-describedby="minimumReleaseDate-error" />
                 <span id="minimumReleaseDate-error" class="text-danger">{{ errors[0] }}</span>
               </ValidationField>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <label for="maximumReleaseDate" class="form-label">Maximum Release Date</label>
               <dateInput id="maximumReleaseDate" v-model="form.maximumReleaseDate" />
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <label for="earlyAccessReleaseDate" class="form-label">Early Access Release Date</label>
               <dateInput id="earlyAccessReleaseDate" v-model="form.earlyAccessReleaseDate" />
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <label for="internationalReleaseDate" class="form-label">International Release Date</label>
               <dateInput id="internationalReleaseDate" v-model="form.internationalReleaseDate" />
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <label for="announcementDate" class="form-label">Announcement Date</label>
               <dateInput id="announcementDate" v-model="form.announcementDate" />
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
               <label for="openCriticID" class="form-label">OpenCritic ID</label>
               <input id="openCriticID" v-model="form.openCriticID" name="openCriticID" type="number" class="form-control input" />
             </div>
 
-            <div v-if="masterGame.criticScore" class="form-group">
+            <div v-if="masterGame.criticScore" class="mb-3">
               <label for="criticScore" class="form-label">Critic Score</label>
               <input id="criticScore" :value="masterGame.criticScore" name="criticScore" class="form-control input" disabled />
               <b-form-checkbox v-model="clearCriticScore">
@@ -94,7 +94,7 @@
               </b-form-checkbox>
             </div>
 
-            <div class="form-group">
+            <div class="mb-3">
               <label for="ggToken" class="form-label">GG Token</label>
               <input id="ggToken" v-model="form.ggToken" name="ggToken" class="form-control input" />
             </div>
@@ -102,33 +102,33 @@
             <h3>Tags</h3>
             <masterGameTagSelector v-model="tags" include-system></masterGameTagSelector>
 
-            <div class="form-group">
+            <div class="mb-3">
               <label for="notes" class="form-label">Other Notes</label>
               <input id="notes" v-model="form.notes" name="notes" class="form-control input" />
             </div>
 
             <h3>Other</h3>
-            <div class="form-group">
+            <div class="mb-3">
               <b-form-checkbox v-model="form.syncWithExternalAPIs">
                 <span class="checkbox-label">Sync with OpenCritic and GG|</span>
               </b-form-checkbox>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <b-form-checkbox v-model="form.useSimpleEligibility">
                 <span class="checkbox-label">Use Simple Eligibility</span>
               </b-form-checkbox>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <b-form-checkbox v-model="form.delayContention">
                 <span class="checkbox-label">Delay in Contention</span>
               </b-form-checkbox>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <b-form-checkbox v-model="form.showNote">
                 <span class="checkbox-label">Show Note on League Page</span>
               </b-form-checkbox>
             </div>
-            <div class="form-group">
+            <div class="mb-3">
               <label for="boxartFileName" class="form-label">Box Art File Name</label>
               <input id="boxartFileName" :value="masterGame.boxartFileName" name="boxartFileName" class="form-control input" disabled />
             </div>

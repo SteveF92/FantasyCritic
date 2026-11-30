@@ -4,7 +4,7 @@
     <div class="alert alert-warning">
       Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be removing games from player's rosters.
     </div>
-    <div class="form-group">
+    <div class="mb-3">
       <label for="removeGamePublisher" class="form-label">Publisher</label>
       <b-form-select id="removeGamePublisher" v-model="removeGamePublisher">
         <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">

@@ -3,7 +3,7 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">It is better that the players in your league create their own publishers, but if they cannot, you can create one for them here. They can rename it later.</div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="playerToCreatePublisherFor" class="form-label">Player</label>
       <b-form-select id="playerToCreatePublisherFor" v-model="playerToCreatePublisherFor">
         <option v-for="player in playersWithoutPublishers" :key="player.userID" :value="player">
@@ -13,7 +13,7 @@
     </div>
 
     <div class="form-horizontal">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="publisherName" class="form-label">Publisher Name</label>
         <input id="publisherName" v-model="publisherName" name="publisherName" type="text" class="form-control input" />
       </div>

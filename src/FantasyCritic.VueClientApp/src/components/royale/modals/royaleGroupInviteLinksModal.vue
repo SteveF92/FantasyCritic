@@ -2,7 +2,7 @@
   <b-modal id="royaleGroupInviteLinksModal" ref="royaleGroupInviteLinksRef" title="Invite Links" @show="initialize" no-footer>
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <label>Send one of these links to anyone you want to invite to the group.</label>
+    <label class="form-label">Send one of these links to anyone you want to invite to the group.</label>
     <div v-for="link in activeLinks" :key="link.inviteID" class="invite-link">
       <input type="text" class="form-control input" :value="inviteLinkUrl(link.inviteCode)" readonly />
       <b-button variant="info" size="sm" @click="copyInviteLink(link)">Copy</b-button>

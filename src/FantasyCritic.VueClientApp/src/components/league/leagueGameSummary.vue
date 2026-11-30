@@ -2,12 +2,12 @@
   <div class="container-fluid">
     <span class="full-toggle-section">
       <span v-if="requiredLeagueYear.settings.hasSpecialSlots" class="single-toggle-section">
-        <label>View Mode</label>
+        <label class="form-label">View Mode</label>
         <toggleSwitch v-model="editableDraftOrderView" class="toggle" :labels="{ checked: 'Draft Order', unchecked: 'Slot Order' }" :width="107" />
       </span>
 
       <span class="single-toggle-section">
-        <label>Show Projections</label>
+        <label class="form-label">Show Projections</label>
         <toggleSwitch v-model="editableShowProjections" class="toggle" :labels="{ checked: 'On', unchecked: 'Off' }" />
       </span>
     </span>

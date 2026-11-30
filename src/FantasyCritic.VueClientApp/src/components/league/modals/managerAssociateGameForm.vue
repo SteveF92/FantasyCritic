@@ -3,7 +3,7 @@
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">This form allows you to link a game that currently says "Not Linked to Master Game" with the correct master game.</div>
-    <div class="form-group">
+    <div class="mb-3">
       <label for="associatePublisher" class="form-label">Publisher</label>
       <b-form-select id="associatePublisher" v-model="associatePublisher" @update:model-value="publisherSelected()">
         <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
@@ -20,7 +20,7 @@
       </div>
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <gameSearchBox v-model="searchGameName" :busy="anyIsBusy" @search="searchGame" />
       <possibleMasterGamesTable
         v-if="possibleMasterGames.length > 0"
@@ -45,7 +45,7 @@
 
         <div v-if="associateResult.overridable" class="plain-check">
           <span>
-            <label for="associateOverride" class="text-white">Do you want to override these warnings?</label>
+            <label for="associateOverride" class="form-label text-white">Do you want to override these warnings?</label>
             <input id="associateOverride" v-model="associateOverride" class="plain-check-input override-checkbox" type="checkbox" />
           </span>
         </div>

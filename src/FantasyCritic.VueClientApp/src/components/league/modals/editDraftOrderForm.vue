@@ -1,31 +1,31 @@
 <template>
   <b-modal id="edit-draft-order-form" ref="editDraftOrderFormRef" title="Set Draft Order" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <label>How do you want to set the draft order?</label>
+    <label class="form-label">How do you want to set the draft order?</label>
     <div v-if="isFirstDraft && hasPreviousYear" class="order-options-list">
-      <label>Recommended:</label>
+      <label class="form-label">Recommended:</label>
       <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseStandings')">Inverse of Last Year's Results</b-button>
-      <label>Other Options:</label>
+      <label class="form-label">Other Options:</label>
       <b-button variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
       <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
     </div>
     <div v-else-if="isFirstDraft" class="order-options-list">
-      <label>Recommended:</label>
+      <label class="form-label">Recommended:</label>
       <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
-      <label>Other Options:</label>
+      <label class="form-label">Other Options:</label>
       <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
     </div>
     <div v-else class="order-options-list">
-      <label>Recommended:</label>
+      <label class="form-label">Recommended:</label>
       <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseProjectedPoints')">Inverse of Current Projected Points</b-button>
-      <label>Other Options:</label>
+      <label class="form-label">Other Options:</label>
       <b-button v-if="hasPreviousYear" variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseStandings')">Inverse of Last Year's Results</b-button>
       <b-button variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
       <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
     </div>
 
     <div v-show="showManualSettings">
-      <label>Drag and drop to change order.</label>
+      <label class="form-label">Drag and drop to change order.</label>
       <div class="fluid container draft-order-editor bg-secondary">
         <VueDraggable v-model="desiredDraftOrder" tag="ul" class="list-group" :animation="150" handle=".handle">
           <li v-for="(publisher, index) in desiredDraftOrder" :key="publisher.publisherID" class="draft-order-item">

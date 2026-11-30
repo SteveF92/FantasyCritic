@@ -131,7 +131,7 @@
       <p>Each dollar allocated will increase your fantasy points received by 5%</p>
       <p>You can spend up to $10 for a bonus of 50%.</p>
       <p>You can adjust this up until the game is locked, which happens when the game is 7 days away from release, or when it gets its first review on OpenCritic.</p>
-      <div class="form-group row">
+      <div class="mb-3 row">
         <label for="advertisingBudgetToSet" class="col-sm-2 col-form-label">Budget</label>
         <div class="col-sm-10">
           <input id="advertisingBudgetToSet" v-model.number="advertisingBudgetToSet" type="number" min="0" max="10" class="form-control" />

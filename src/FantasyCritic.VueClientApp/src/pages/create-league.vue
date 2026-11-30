@@ -10,7 +10,7 @@
       If you already have a league and are looking to renew it for a new year, use the "Start New League" link on the sidebar of your league. That will keep your years linked together.
     </div>
     <div class="text-well">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="leagueName" class="form-label">League Name</label>
         <ValidationField v-slot="{ errors }" :model-value="leagueName" name="League Name" rules="required">
           <input id="leagueName" v-model="leagueName" name="leagueName" type="text" class="form-control input" aria-describedby="leagueName-error" />
@@ -18,7 +18,7 @@
         </ValidationField>
       </div>
       <hr />
-      <div class="form-group">
+      <div class="mb-3">
         <label for="initialYear" class="form-label">Year to Play</label>
         <p>The best time to start a game is at the beginning of the year, the earlier the better. You are free to start playing as early as the December before the new year begins.</p>
         <select id="initialYear" v-model="initialYear" class="form-control" :disabled="presetSelected">
@@ -118,7 +118,7 @@
         <div v-else-if="!readyToSetupLeagueYear" class="alert alert-warning disclaimer">Can't create league. Enter a league name.</div>
         <div v-else-if="!leagueYearIsValid" class="alert alert-warning disclaimer">Can't create league. Some of your settings are invalid.</div>
 
-        <div class="form-group">
+        <div class="mb-3">
           <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Create League</b-button>
         </div>
       </div>

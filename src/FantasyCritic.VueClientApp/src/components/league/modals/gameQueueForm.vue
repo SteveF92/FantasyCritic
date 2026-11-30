@@ -2,7 +2,7 @@
   <b-modal id="gameQueueForm" ref="gameQueueFormRef" size="xl" title="My Watchlist" @show="onOpen">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="form-group">
+    <div class="mb-3">
       <h3 class="text-black">Add Game to Watchlist</h3>
       <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
     </div>
@@ -60,7 +60,7 @@
 
     <hr />
     <h3 class="text-black">Current Watchlist</h3>
-    <label>Drag and drop to change order.</label>
+    <label class="form-label">Drag and drop to change order.</label>
     <div class="table-responsive">
       <table class="table table-sm table-bordered table-striped watchlist-table">
         <thead>

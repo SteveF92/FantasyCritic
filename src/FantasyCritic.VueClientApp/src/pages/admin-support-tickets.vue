@@ -15,19 +15,19 @@
   <h2>Find user</h2>
   <p class="text-muted">Search by user ID, display name (exact match), or email (exact).</p>
   <div class="form-row align-items-end">
-    <div class="form-group col-md-3">
-      <label for="searchKind">Search by</label>
+    <div class="mb-3 col-md-3">
+      <label class="form-label" for="searchKind">Search by</label>
       <select id="searchKind" v-model="searchKind" class="form-control">
         <option :value="SupportUserSearchKind.UserId">User ID</option>
         <option :value="SupportUserSearchKind.DisplayName">Display name</option>
         <option :value="SupportUserSearchKind.Email">Email</option>
       </select>
     </div>
-    <div class="form-group col-md-6">
-      <label for="searchValue">Value</label>
+    <div class="mb-3 col-md-6">
+      <label class="form-label" for="searchValue">Value</label>
       <input id="searchValue" v-model="searchValue" type="text" class="form-control" @keyup.enter="searchUsers" />
     </div>
-    <div class="form-group col-md-3">
+    <div class="mb-3 col-md-3">
       <b-button variant="primary" :disabled="search.isBusy" @click="searchUsers">Search</b-button>
     </div>
   </div>
@@ -81,8 +81,8 @@
   </div>
 
   <h2 class="mt-5">Open ticket</h2>
-  <div class="form-group">
-    <label for="issueDescription">Issue description (private)</label>
+  <div class="mb-3">
+    <label class="form-label" for="issueDescription">Issue description (private)</label>
     <textarea id="issueDescription" v-model="supportTicketIssueDescription" class="form-control" rows="3"></textarea>
   </div>
   <b-button variant="info" :disabled="!selectedUserId || submit.isBusy" @click="openSupportTicket">Open support ticket</b-button>
@@ -125,8 +125,8 @@
         </div>
       </div>
     </div>
-    <div class="form-group">
-      <label for="supportTicketResolutionNotes">Resolution notes</label>
+    <div class="mb-3">
+      <label class="form-label" for="supportTicketResolutionNotes">Resolution notes</label>
       <textarea id="supportTicketResolutionNotes" v-model="supportTicketResolutionNotes" class="form-control"></textarea>
     </div>
     <b-button variant="warning" :disabled="submit.isBusy" @click="closeSupportTicket">Close support ticket</b-button>

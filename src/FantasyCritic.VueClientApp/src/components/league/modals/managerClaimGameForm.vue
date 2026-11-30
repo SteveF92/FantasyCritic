@@ -3,7 +3,7 @@
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be adding games to player's rosters.</div>
-    <div class="form-group">
+    <div class="mb-3">
       <gameSearchBox v-model="searchGameName" :busy="anyIsBusy" @search="searchGame" />
       <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" v-model="claimMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
 
@@ -30,7 +30,7 @@
       </div>
     </div>
     <form method="post" class="form-horizontal" role="form" @submit.prevent="addGame">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="claimPublisher" class="form-label">Publisher</label>
         <b-form-select id="claimPublisher" v-model="claimPublisher">
           <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
@@ -56,7 +56,7 @@
 
         <div v-if="claimResult.overridable" class="plain-check">
           <span>
-            <label for="claimOverride" class="text-white">Do you want to override these warnings?</label>
+            <label for="claimOverride" class="form-label text-white">Do you want to override these warnings?</label>
             <input id="claimOverride" v-model="claimOverride" class="plain-check-input override-checkbox" type="checkbox" />
           </span>
         </div>
@@ -64,7 +64,7 @@
         <div v-if="claimResult.noEligibleSpaceError" class="plain-check">
           <div class="text-white">This game is going to end up in an ineligible slot.</div>
           <span>
-            <label for="claimAllowIneligibleSlot" class="text-white">Do you want to add this game anyway?</label>
+            <label for="claimAllowIneligibleSlot" class="form-label text-white">Do you want to add this game anyway?</label>
             <input id="claimAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
           </span>
         </div>

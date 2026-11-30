@@ -11,7 +11,7 @@
       <template v-if="!requiredUserPublisher.superDropsAvailable">You do not currently have any super drops.</template>
     </div>
     <form class="form-horizontal" @submit.prevent="dropGame">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="game-to-super-drop" class="form-label">Game</label>
         <b-form-select id="game-to-super-drop" v-model="gameToDrop">
           <option v-for="publisherGame in requiredUserPublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">

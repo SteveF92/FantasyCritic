@@ -30,7 +30,9 @@ export default defineComponent({
       // Bootstrap-Vue 2 tables toggled between ascending and descending. bootstrap-vue-next clears the sort on a third click unless mustSort is set.
       // Bootstrap 4 dropped dropdown menus 0.125rem below their toggle; bootstrap-vue-next positions them with no gap.
       BTable: { mustSort: true, sortCompare: defaultTableComparer },
-      BDropdown: { offset: 2 }
+      BDropdown: { offset: 2 },
+      // A form group's description is a small by default, which sits inline; Bootstrap 5's .form-text is meant for a block.
+      BFormText: { tag: 'div' }
     };
     return { bootstrapDefaults };
   },

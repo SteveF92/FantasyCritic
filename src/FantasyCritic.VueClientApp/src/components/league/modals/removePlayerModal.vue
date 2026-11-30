@@ -12,7 +12,7 @@
       This particular feature is most useful for situations such as a player not showing up to the draft. If they never played at all, they can be removed here.
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="playerToRemove" class="form-label">Player</label>
       <b-form-select id="playerToRemove" v-model="playerToRemove">
         <option v-for="player in removablePlayers" :key="player.userID" :value="player">{{ player.displayName }}</option>

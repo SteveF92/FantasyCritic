@@ -9,7 +9,7 @@
       Starting the new year will renew your Primary League, and you will be able to choose your settings which will then be applied to any other leagues you renew.
     </div>
     <div class="form-horizontal">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="selectedYear" class="form-label">New Year to Play</label>
         <b-form-select id="selectedYear" v-model="selectedYear" class="form-control">
           <template #first>

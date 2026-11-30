@@ -100,8 +100,8 @@
   </div>
 
   <b-modal id="createRoyaleGroupModal" ref="createRoyaleGroupModalRef" title="Create Royale Group" @ok="createGroup">
-    <div class="form-group">
-      <label for="newGroupName">Group Name</label>
+    <div class="mb-3">
+      <label class="form-label" for="newGroupName">Group Name</label>
       <b-form-input id="newGroupName" v-model="newGroupName" placeholder="Enter a group name"></b-form-input>
     </div>
   </b-modal>

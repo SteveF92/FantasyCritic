@@ -2,7 +2,7 @@
   <b-modal id="royaleChangePublisherNameForm" ref="changeRoyalePublisherNameRef" title="Change Publisher Name" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="newPublisherName" class="form-label">Publisher Name</label>
         <input id="newPublisherName" v-model="newPublisherName" name="newPublisherName" type="text" class="form-control input" />
       </div>

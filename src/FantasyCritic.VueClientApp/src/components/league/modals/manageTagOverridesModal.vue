@@ -28,7 +28,7 @@
       </table>
       <hr />
     </div>
-    <div class="form-group">
+    <div class="mb-3">
       <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
       <possibleMasterGamesTable v-if="!overrideMasterGame && possibleMasterGames.length > 0" v-model="overrideMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
     </div>

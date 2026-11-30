@@ -6,7 +6,7 @@
         <font-awesome-icon icon="share-alt" size="lg" />
         <span>Share</span>
       </b-button>
-      <label>Cover Art Mode</label>
+      <label class="form-label">Cover Art Mode</label>
       <toggleSwitch v-model="editableCoverArtMode" class="toggle" :labels="{ checked: 'On', unchecked: 'Off' }" />
     </div>
     <div v-show="!coverArtMode">

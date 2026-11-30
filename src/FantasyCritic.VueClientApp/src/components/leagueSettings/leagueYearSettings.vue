@@ -1,7 +1,7 @@
 <template>
   <div>
     <div>
-      <div class="form-group">
+      <div class="mb-3">
         <label for="standardGames" class="form-label">Total Number of Games</label>
         <p>This is the total number of games that each player will have on their roster.</p>
 
@@ -11,7 +11,7 @@
         </ValidationField>
       </div>
 
-      <div class="form-group">
+      <div class="mb-3">
         <label for="counterPicks" class="form-label">Total Number of Counter Picks</label>
         <p>
           Counter picks are essentially bets against a game. For more details,
@@ -52,12 +52,12 @@
           If you want to keep playing the standard way, with fully secret bidding, you can chose the "secret bidding" option.
         </div>
 
-        <div class="form-group">
+        <div class="mb-3">
           <label for="biddingMode" class="form-label">Bidding System</label>
           <b-form-select id="biddingMode" v-model="biddingMode" :options="biddingModeOptions" :disabled="!enableBids"></b-form-select>
         </div>
 
-        <div v-if="publicBiddingSelected" class="form-group">
+        <div v-if="publicBiddingSelected" class="mb-3">
           <label for="counterPickHandling" class="form-label">Counter Pick Bids</label>
           <p>The options below allow you to choose how counter picks are handled within the public bidding system.</p>
           <b-form-select id="counterPickHandling" v-model="counterPickHandling" :options="counterPickHandlingOptions" :disabled="!enableBids"></b-form-select>
@@ -75,7 +75,7 @@
           </div>
         </div>
 
-        <div class="form-group">
+        <div class="mb-3">
           <label for="minimumBidAmount" class="form-label">Minimum Bid Amount</label>
           <ValidationField v-slot="{ errors }" :model-value="minimumBidAmount" name="Minimum Bid Amount" rules="required|min_value:0|max_value:100|integer">
             <input
@@ -91,7 +91,7 @@
           <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10</p>
         </div>
 
-        <div v-if="isMultiDraft && enableBids" class="form-group">
+        <div v-if="isMultiDraft && enableBids" class="mb-3">
           <b-form-checkbox v-model="bidsOnlyBeforeNextScheduledDraft">
             <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
             <p>
@@ -258,7 +258,7 @@
       </h3>
       <b-collapse id="advanced-settings-collapse">
         <div class="alert alert-info">We recommend you keep these settings to the default options.</div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="scoringSystem" class="form-label">90+ Points Rule</label>
           <b-form-select id="scoringSystem" v-model="scoringSystem" :options="possibleLeagueOptions.scoringSystems"></b-form-select>
           <p>
@@ -266,12 +266,12 @@
             with 1.
           </p>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="tiebreakSystem" class="form-label">Tiebreak System</label>
           <b-form-select id="tiebreakSystem" v-model="tiebreakSystem" :options="possibleLeagueOptions.tiebreakSystems"></b-form-select>
           <p>This setting handles how ties on bids are handled. We recommend you stick with 'Lowest Projected Points', as it keeps leagues more competitive.</p>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="releaseSystem" class="form-label">Game Release Rule</label>
           <b-form-select id="releaseSystem" v-model="releaseSystem" :options="possibleLeagueOptions.releaseSystems"></b-form-select>
           <p>
@@ -285,7 +285,7 @@
             count for points while they are in early access.
           </p>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="ineligibleGameSystem" class="form-label">Handling of Ineligible Games on Roster</label>
           <b-form-select id="ineligibleGameSystem" v-model="ineligibleGameSystem" :options="possibleLeagueOptions.ineligibleGameSystems"></b-form-select>
           <p>
@@ -298,7 +298,7 @@
             it will not release, then the game will be droppable as "Will Not Release". The system is always going to give the player the most lenient drop option available.
           </p>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="counterPickDeadline" class="form-label">Counter Pick Deadline</label>
           <dateInput id="counterPickDeadline" v-model="counterPickDeadline" />
           <p>
@@ -308,7 +308,7 @@
           <p>A 'confirmed release date' means a single date, like "December 12th, 2022". A release date of "2022" does not count.</p>
           <p>If you set this to December 31st, it will effectively have no relevance.</p>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="mightReleaseDroppableDate" class="form-label">Might Release Droppable Date</label>
           <div class="clearable-date">
             <dateInput id="mightReleaseDroppableDate" v-model="mightReleaseDroppableDate" />

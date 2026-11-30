@@ -2,7 +2,7 @@
   <b-modal id="promoteNewConferenceManager" ref="promoteNewConferenceManagerRef" title="Promote New Conference Manager" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! If you promote a new player to be Conference Manager, you will no longer be Conference Manager! There can only be one!</div>
-    <div class="form-group">
+    <div class="mb-3">
       <label for="newConferenceManager" class="form-label">New Manager</label>
       <b-form-select id="newConferenceManager" v-model="newManager">
         <option v-for="user in players" :key="user.userID" :value="user">

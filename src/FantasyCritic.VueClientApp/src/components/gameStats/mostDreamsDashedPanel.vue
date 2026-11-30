@@ -2,7 +2,7 @@
   <div>
     <p>Games that have dashed the most dreams — the total number of distinct players who had the game on a roster in a year it did not release.</p>
 
-    <b-form-group label="Year" label-for="dreams-dashed-year" label-size="sm" class="dreams-dashed-year-selector">
+    <b-form-group label="Year" label-for="dreams-dashed-year" label-size="sm" class="dreams-dashed-year-selector mb-3">
       <b-form-select id="dreams-dashed-year" v-model="dreamsDashedYear" :options="dreamsDashedYearOptions" size="sm" />
     </b-form-group>
 
@@ -117,7 +117,6 @@ export default defineComponent({
 
 <style scoped>
 .dreams-dashed-year-selector {
-  margin-bottom: 1rem;
   max-width: 200px;
 }
 

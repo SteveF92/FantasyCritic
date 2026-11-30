@@ -9,7 +9,7 @@
       game(s).
     </p>
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="royale-release-filter" class="form-label">Games shown</label>
       <div class="d-flex mb-3 royale-games-shown-row">
         <b-form-select id="royale-release-filter" v-model="releaseFilter" :options="releaseFilterOptions" class="flex-fill mr-2"></b-form-select>

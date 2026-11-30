@@ -5,7 +5,7 @@
       This option can be used to designate a new league manager for one of the leagues in this conference. This means that the player that is currently league manager will no longer be league manager
       of said league. Leagues can only ever have one manager.
     </div>
-    <div class="form-group">
+    <div class="mb-3">
       <label for="reassignLeague" class="form-label">League</label>
       <b-form-select id="reassignLeague" v-model="selectedLeague">
         <option v-for="league in requiredConference.leaguesInConference" :key="league.leagueID" :value="league">

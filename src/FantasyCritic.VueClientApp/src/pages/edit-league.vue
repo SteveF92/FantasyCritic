@@ -6,7 +6,7 @@
 
   <div v-if="leagueYearSettings && leagueYear">
     <div class="text-well league-options">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="leagueYearName" class="form-label">League Year Name (Optional)</label>
         <input id="leagueYearName" v-model="leagueYearName" name="League Year Name" type="text" class="form-control input" placeholder="Leave blank to use the league name" />
         <p>If set, this name will be displayed instead of the league name for this specific year only.</p>
@@ -28,7 +28,7 @@
     <b-alert v-if="bidsOnlyBeforeNextDraftScheduleError" variant="warning" :model-value="true">{{ bidsOnlyBeforeNextDraftScheduleError }}</b-alert>
     <div v-else-if="!leagueYearIsValid" class="alert alert-warning disclaimer">Some of your settings are invalid.</div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Confirm Settings</b-button>
     </div>
   </div>

@@ -3,14 +3,14 @@
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-if="nextPublisherUp">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="nextPublisherUp" class="form-label">Select the next counter pick for publisher:</label>
-        <label>
+        <label class="form-label">
           <strong>{{ nextPublisherUp.publisherName }} (Display Name: {{ nextPublisherUp.playerName }})</strong>
         </label>
       </div>
       <form class="form-horizontal" @submit.prevent="selectCounterPick">
-        <div class="form-group">
+        <div class="mb-3">
           <label for="selectedCounterPick" class="form-label">Game</label>
           <b-form-select id="selectedCounterPick" v-model="selectedCounterPick" @update:model-value="newGameSelected">
             <option v-for="publisherGame in possibleCounterPicks" :key="publisherGame.publisherGameID" :value="publisherGame">
@@ -32,7 +32,7 @@
 
         <div v-if="draftResult && draftResult.overridable" class="plain-check">
           <span>
-            <label for="managerDraftCounterPickOverride">Do you want to override these warnings?</label>
+            <label class="form-label" for="managerDraftCounterPickOverride">Do you want to override these warnings?</label>
             <input id="managerDraftCounterPickOverride" v-model="draftOverride" class="plain-check-input override-checkbox" type="checkbox" />
           </span>
         </div>

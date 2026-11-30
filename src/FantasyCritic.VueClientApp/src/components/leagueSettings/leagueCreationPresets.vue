@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="form-group">
+    <div class="mb-3">
       <label for="intendedNumberOfPlayers" class="form-label">{{ playerCountLabel }}</label>
       <ValidationField v-slot="{ errors }" :model-value="playerCount" name="Intended Number of Players" rules="required|min_value:2|max_value:20|integer">
         <input id="intendedNumberOfPlayers" v-model.number="playerCount" name="Intended Number of Players" type="number" class="form-control input" aria-describedby="intendedNumberOfPlayers-error" />
@@ -9,7 +9,7 @@
       <p>You aren't locked into this number of people. This is just to recommend how many games to have per person.</p>
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="gameMode" class="form-label">Game Mode</label>
       <p>
         <strong>Standard</strong>
@@ -24,7 +24,7 @@
       <b-form-select id="gameMode" v-model="gameMode" :options="gameModeOptions"></b-form-select>
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="experienceLevel" class="form-label">Experience Level</label>
       <p>Controls the recommended number of games per player and a few other settings.</p>
       <b-form-select id="experienceLevel" v-model="experienceLevel" :options="experienceLevelOptions"></b-form-select>

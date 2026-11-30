@@ -76,7 +76,7 @@
         <div v-if="draftResult.noEligibleSpaceError" class="plain-check">
           <div class="text-white">This game is going to end up in an ineligible slot.</div>
           <span>
-            <label for="playerDraftAllowIneligibleSlot" class="text-white">Do you want to draft this game anyway?</label>
+            <label for="playerDraftAllowIneligibleSlot" class="form-label text-white">Do you want to draft this game anyway?</label>
             <input id="playerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
           </span>
         </div>

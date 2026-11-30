@@ -29,7 +29,7 @@
       <div class="trade-status-list">
         <h5>Action Log</h5>
         <div>• Trade proposed by '{{ trade.proposerPublisherName }}' on {{ formatDateTimeAt(trade.proposedTimestamp) }}.</div>
-        <label>Message from {{ trade.proposerPublisherName }}:</label>
+        <label class="form-label">Message from {{ trade.proposerPublisherName }}:</label>
         <p class="component-row">{{ trade.message }}</p>
         <div v-if="trade.acceptedTimestamp">• Trade accepted by '{{ trade.counterPartyPublisherName }}' on {{ formatDateTimeAt(trade.acceptedTimestamp) }}.</div>
 
@@ -104,7 +104,7 @@
 
             <div v-if="canVote" class="alert alert-secondary">
               <h5>Vote</h5>
-              <div class="form-group">
+              <div class="mb-3">
                 <input v-model="comment" type="text" class="form-control" aria-label="Comment" placeholder="Enter a comment (Optional)" />
               </div>
               <b-button variant="success" :disabled="submit.isBusy" @click="vote(true)">Vote Approve</b-button>

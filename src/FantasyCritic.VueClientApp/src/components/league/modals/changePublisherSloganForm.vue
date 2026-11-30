@@ -3,7 +3,7 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">Your publisher slogan is a 'tagline' that you can choose to add to your publisher. Think of it like a "corporate motto".</div>
     <div class="form-horizontal">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="newPublisherSlogan" class="form-label">Publisher Slogan</label>
         <input id="newPublisherSlogan" v-model="newPublisherSlogan" name="newPublisherSlogan" type="text" class="form-control input" />
       </div>

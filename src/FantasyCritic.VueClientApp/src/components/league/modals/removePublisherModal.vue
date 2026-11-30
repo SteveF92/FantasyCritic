@@ -9,7 +9,7 @@
       not be done lightly, as it is not reversible. A publisher with no player connected to it is already effectively "frozen", that player cannot participate any longer.
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="publisherToRemove" class="form-label">Publisher</label>
       <b-form-select id="publisherToRemove" v-model="publisherToRemove">
         <option v-for="publisher in removablePublishers" :key="publisher.publisherID" :value="publisher">{{ publisher.publisherName }}</option>

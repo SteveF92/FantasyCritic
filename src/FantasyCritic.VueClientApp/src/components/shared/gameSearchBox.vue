@@ -1,6 +1,6 @@
 <template>
   <form role="search" class="game-search-box" @submit.prevent="submitSearch">
-    <label :for="inputID">Game Name</label>
+    <label class="form-label" :for="inputID">Game Name</label>
     <div class="input-group">
       <input :id="inputID" v-model="name" type="text" class="form-control" />
       <b-button type="submit" variant="info" :disabled="!canSearch">Search Game</b-button>

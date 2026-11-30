@@ -12,7 +12,7 @@
         <font-awesome-icon class="step-icon" icon="users" size="8x" />
       </div>
       <h2>Create or join a league</h2>
-      <label>Grab your friends and choose how you’d like your league configured.</label>
+      <label class="form-label">Grab your friends and choose how you’d like your league configured.</label>
     </div>
     <div class="col-xl-3 col-lg-6 col-md-12 how-step">
       <div class="how-step-header">
@@ -20,7 +20,7 @@
         <font-awesome-icon class="step-icon" icon="calendar-day" size="8x" />
       </div>
       <h2>Plan your draft</h2>
-      <label>While there is no time limit, the earlier in the year the better.</label>
+      <label class="form-label">While there is no time limit, the earlier in the year the better.</label>
     </div>
     <div class="col-xl-3 col-lg-6 col-md-12 how-step">
       <div class="how-step-header">
@@ -28,7 +28,7 @@
         <font-awesome-icon class="step-icon" icon="list-ol" size="8x" />
       </div>
       <h2>Draft your games</h2>
-      <label>Take turns adding next year’s hottest titles to your rosters.</label>
+      <label class="form-label">Take turns adding next year’s hottest titles to your rosters.</label>
     </div>
     <div class="col-xl-3 col-lg-6 col-md-12 how-step">
       <div class="how-step-header">
@@ -36,7 +36,7 @@
         <font-awesome-icon class="step-icon" icon="calendar-alt" size="8x" />
       </div>
       <h2>Watch the releases</h2>
-      <label>Find out what critics are thinking of your games and how your rankings change.</label>
+      <label class="form-label">Find out what critics are thinking of your games and how your rankings change.</label>
     </div>
   </div>
   <hr />

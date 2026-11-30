@@ -7,9 +7,9 @@
       should use "Draft Game" under "Player Actions"
     </div>
     <div v-if="nextPublisherUp">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="nextPublisherUp" class="form-label">Select the next game for publisher:</label>
-        <label>
+        <label class="form-label">
           <strong>{{ nextPublisherUp.publisherName }} (Display Name: {{ nextPublisherUp.playerName }})</strong>
         </label>
       </div>
@@ -73,7 +73,7 @@
 
           <div v-if="draftResult.overridable" class="plain-check">
             <span>
-              <label for="managerDraftOverride" class="text-white">Do you want to override these warnings?</label>
+              <label for="managerDraftOverride" class="form-label text-white">Do you want to override these warnings?</label>
               <input id="managerDraftOverride" v-model="draftOverride" class="plain-check-input override-checkbox" type="checkbox" />
             </span>
           </div>
@@ -81,7 +81,7 @@
           <div v-if="draftResult.noEligibleSpaceError" class="plain-check">
             <div class="text-white">This game is going to end up in an ineligible slot.</div>
             <span>
-              <label for="managerDraftAllowIneligibleSlot" class="text-white">Do you want to draft this game anyway?</label>
+              <label for="managerDraftAllowIneligibleSlot" class="form-label text-white">Do you want to draft this game anyway?</label>
               <input id="managerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
             </span>
           </div>

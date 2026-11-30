@@ -3,7 +3,7 @@
   <p>These are the games that have the most interest in seeing more reviews written for them.</p>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
-  <b-form-group label="Released within" label-for="release-date-filter" label-size="sm" class="release-date-filter">
+  <b-form-group label="Released within" label-for="release-date-filter" label-size="sm" class="mb-3">
     <b-form-radio-group id="release-date-filter" v-model="releaseDateFilter" :options="releaseDateFilterOptions" buttons button-variant="outline-primary" size="sm" />
   </b-form-group>
 
@@ -131,9 +131,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style scoped>
-.release-date-filter {
-  margin-bottom: 1rem;
-}
-</style>

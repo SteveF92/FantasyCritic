@@ -1,5 +1,5 @@
 <template>
-  <label class="toggle-switch" :class="{ disabled }">
+  <label class="form-label toggle-switch" :class="{ disabled }">
     <input type="checkbox" class="toggle-switch-input" :checked="modelValue" :disabled="disabled" @change.stop="toggle" />
     <span class="toggle-switch-core" :style="coreStyle">
       <span class="toggle-switch-button" :style="buttonStyle"></span>

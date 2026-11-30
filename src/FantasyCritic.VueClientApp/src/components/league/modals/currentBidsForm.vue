@@ -1,7 +1,7 @@
 <template>
   <b-modal id="current-bids-form" size="lg" title="My Current Bids" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <label v-show="settingPriority">Drag and drop to change order.</label>
+    <label class="form-label" v-show="settingPriority">Drag and drop to change order.</label>
 
     <b-form-checkbox v-model="settingPriority" class="priority-checkbox">
       <span class="checkbox-label">Change Priorities</span>
@@ -55,7 +55,7 @@
     <div v-if="bidBeingEdited">
       <h3 class="selected-game text-black">Edit Bid:</h3>
       <masterGameSummary :master-game="bidBeingEdited.masterGame"></masterGameSummary>
-      <div class="form-group">
+      <div class="mb-3">
         <label for="editBidAmount" class="form-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>
 
         <ValidationField v-slot="{ errors }" :model-value="bidAmount" name="bidAmount" label="Bid Amount" rules="required|integer">
@@ -63,7 +63,7 @@
           <span id="editBidAmount-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>
-      <div v-if="!bidBeingEdited.counterPick" class="form-group">
+      <div v-if="!bidBeingEdited.counterPick" class="mb-3">
         <label for="editBidConditionalDrop" class="form-label">Conditional Drop</label>
         <b-form-select id="editBidConditionalDrop" v-model="conditionalDrop">
           <template #first>

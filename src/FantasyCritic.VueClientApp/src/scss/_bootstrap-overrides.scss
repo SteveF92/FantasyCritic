@@ -73,22 +73,6 @@ $bs4-column-selectors: ();
   width: 100%;
 }
 
-// Bootstrap 4's reboot gave every label a bottom margin, except check labels. Bootstrap 5 only gives one to .form-label.
-:where(label) {
-  margin-bottom: 0.5rem;
-}
-
-.form-check-label {
-  margin-bottom: 0;
-}
-
-// Bootstrap 4's .form-group spaced each field 1rem from the next. Bootstrap 5 dropped the class, and
-// bootstrap-vue-next's b-form-group has no margin. mb-* utilities are !important, so they still win.
-.b-form-group,
-.form-group {
-  margin-bottom: 1rem;
-}
-
 // Bootstrap 5 paints every table cell with --bs-table-bg, which hides a background set on the row, and draws
 // stripes as an inset shadow, which hides a background set on the cell. Bootstrap 4 showed both.
 .table > :not(caption) > tr[class*='bg-'] {
@@ -157,29 +141,24 @@ $bs4-column-selectors: ();
   margin-left: -1.25rem;
 }
 
-.plain-check-label {
-  margin-bottom: 0;
-}
-
 // Bootstrap 4's inputs had a fixed height, so a taller button beside one in an input group didn't stretch it.
 .input-group:not(.input-group-sm, .input-group-lg) > input.form-control {
   height: calc(1.5em + 0.75rem + 2px);
-}
-
-// Bootstrap 5 overlaps the borders of input group children, which .input-group-btn's wrapper doesn't need.
-.input-group > .input-group-btn {
-  margin-left: 0 !important;
-}
-
-// Bootstrap 4's help text sat on its own line.
-.form-text {
-  display: block;
 }
 
 // Bootstrap 4's .custom-select was inline-block, so a select could sit beside its label.
 .form-select {
   display: inline-block;
   vertical-align: middle;
+}
+
+// The site's selects are 40px tall (site.css); in a small or large input group they match the inputs, as in Bootstrap 4.
+.input-group-sm > .form-select {
+  height: calc(1.5em + 0.5rem + 2px);
+}
+
+.input-group-lg > .form-select {
+  height: calc(1.5em + 1rem + 2px);
 }
 
 // Bootstrap 4 left the browser's own look on a .form-control: the arrow on a select, the spinner on a number. Bootstrap 5
@@ -207,15 +186,6 @@ select:disabled {
 ::-webkit-datetime-edit-month-field,
 ::-webkit-datetime-edit-day-field {
   padding: 1px;
-}
-
-// Bootstrap 4 sized selects to match the inputs in a small or large input group.
-.input-group-sm > .form-select {
-  height: calc(1.5em + 0.5rem + 2px);
-}
-
-.input-group-lg > .form-select {
-  height: calc(1.5em + 1rem + 2px);
 }
 
 // Bootstrap 5's reboot indents lists 2rem. Bootstrap 4 left the browser's 40px.

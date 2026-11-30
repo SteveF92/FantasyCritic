@@ -68,24 +68,24 @@
           <!-- Edit form -->
           <div v-else class="mt-2">
             <b-alert v-if="edit.errorInfo" variant="danger" :model-value="true">{{ edit.errorInfo }}</b-alert>
-            <div class="form-group">
-              <label for="editDraftName">Draft Name</label>
+            <div class="mb-3">
+              <label class="form-label" for="editDraftName">Draft Name</label>
               <input id="editDraftName" v-model="editForm.name" type="text" class="form-control" />
             </div>
-            <div class="form-group">
-              <label for="editDraftScheduledDate">Scheduled Date (optional)</label>
+            <div class="mb-3">
+              <label class="form-label" for="editDraftScheduledDate">Scheduled Date (optional)</label>
               <input id="editDraftScheduledDate" v-model="editForm.scheduledDate" type="date" class="form-control" />
             </div>
-            <div class="form-group">
-              <label for="editDraftGamesToDraft">Games to Draft</label>
+            <div class="mb-3">
+              <label class="form-label" for="editDraftGamesToDraft">Games to Draft</label>
               <input id="editDraftGamesToDraft" v-model.number="editForm.gamesToDraft" type="number" class="form-control" :disabled="draft.playStatus !== 'NotStartedDraft'" />
               <small v-if="draft.playStatus !== 'NotStartedDraft'" class="text-muted">Cannot change after draft has started.</small>
             </div>
-            <div class="form-group">
-              <label for="editDraftCounterPicksToDraft">Counter Picks to Draft</label>
+            <div class="mb-3">
+              <label class="form-label" for="editDraftCounterPicksToDraft">Counter Picks to Draft</label>
               <input id="editDraftCounterPicksToDraft" v-model.number="editForm.counterPicksToDraft" type="number" class="form-control" :disabled="draft.playStatus !== 'NotStartedDraft'" />
             </div>
-            <div v-if="leagueYear.drafts.length > 1 && editForm.counterPicksToDraft > 0" class="form-group">
+            <div v-if="leagueYear.drafts.length > 1 && editForm.counterPicksToDraft > 0" class="mb-3">
               <b-form-checkbox v-model="editForm.counterPicksMustBeFromThisDraft" :disabled="draft.playStatus !== 'NotStartedDraft'">
                 <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
                 <p>
@@ -106,23 +106,23 @@
         <h3>Add Another Draft</h3>
         <b-alert v-if="create.errorInfo" variant="danger" :model-value="true">{{ create.errorInfo }}</b-alert>
         <b-card>
-          <div class="form-group">
-            <label for="newDraftName">Draft Name</label>
+          <div class="mb-3">
+            <label class="form-label" for="newDraftName">Draft Name</label>
             <input id="newDraftName" v-model="newDraft.name" type="text" class="form-control" placeholder="e.g. Summer Draft" />
           </div>
-          <div class="form-group">
-            <label for="newDraftScheduledDate">Scheduled Date (optional)</label>
+          <div class="mb-3">
+            <label class="form-label" for="newDraftScheduledDate">Scheduled Date (optional)</label>
             <input id="newDraftScheduledDate" v-model="newDraft.scheduledDate" type="date" class="form-control" />
           </div>
-          <div class="form-group">
-            <label for="newDraftGamesToDraft">Games to Draft</label>
+          <div class="mb-3">
+            <label class="form-label" for="newDraftGamesToDraft">Games to Draft</label>
             <input id="newDraftGamesToDraft" v-model.number="newDraft.gamesToDraft" type="number" min="0" class="form-control" />
           </div>
-          <div class="form-group">
-            <label for="newDraftCounterPicksToDraft">Counter Picks to Draft</label>
+          <div class="mb-3">
+            <label class="form-label" for="newDraftCounterPicksToDraft">Counter Picks to Draft</label>
             <input id="newDraftCounterPicksToDraft" v-model.number="newDraft.counterPicksToDraft" type="number" min="0" class="form-control" />
           </div>
-          <div v-if="newDraft.counterPicksToDraft > 0" class="form-group">
+          <div v-if="newDraft.counterPicksToDraft > 0" class="mb-3">
             <b-form-checkbox v-model="newDraft.counterPicksMustBeFromThisDraft">
               <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
               <p>
@@ -131,19 +131,19 @@
               </p>
             </b-form-checkbox>
           </div>
-          <div class="form-group">
-            <label for="newDraftAdditionalStandardGames">Additional Standard Games</label>
+          <div class="mb-3">
+            <label class="form-label" for="newDraftAdditionalStandardGames">Additional Standard Games</label>
             <b-alert :model-value="true" variant="info">
               If you want, you can expand the total roster size to make room for this draft's picks. If you already have all the slots you want set up, you can leave this at 0.
             </b-alert>
             <input id="newDraftAdditionalStandardGames" v-model.number="newDraft.additionalStandardGames" type="number" min="0" class="form-control" />
           </div>
-          <div class="form-group">
-            <label for="newDraftAdditionalCounterPicks">Additional Counter Picks</label>
+          <div class="mb-3">
+            <label class="form-label" for="newDraftAdditionalCounterPicks">Additional Counter Picks</label>
             <input id="newDraftAdditionalCounterPicks" v-model.number="newDraft.additionalCounterPicks" type="number" min="0" class="form-control" />
           </div>
-          <div class="form-group">
-            <label>New Special Slots (optional)</label>
+          <div class="mb-3">
+            <label class="form-label">New Special Slots (optional)</label>
             <specialGameSlotSelector v-model="newDraft.newSpecialGameSlots"></specialGameSlotSelector>
             <b-alert :model-value="true" variant="warning" v-if="specialSlotsExceedStandardGames" class="mt-2">
               You are adding {{ newSpecialSlotCount }} special slot{{ newSpecialSlotCount !== 1 ? 's' : '' }} but only {{ newDraft.additionalStandardGames }} additional standard game{{

@@ -16,7 +16,7 @@
     <ValidationForm ref="form" v-slot="{ meta }" as="">
       <hr />
       <form @submit.prevent="sendMasterGameRequestRequest">
-        <div class="form-group">
+        <div class="mb-3">
           <label for="gameName" class="form-label">Game Name</label>
           <ValidationField v-slot="{ errors }" :model-value="gameName" name="Game Name" rules="required">
             <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control input" aria-describedby="gameName-error" />
@@ -24,7 +24,7 @@
           </ValidationField>
         </div>
 
-        <div class="form-group">
+        <div class="mb-3">
           <b-form-checkbox v-model="hasReleaseDate">
             <span class="checkbox-label">Does this game have a confirmed release date?</span>
           </b-form-checkbox>
@@ -40,20 +40,20 @@
             <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control input" />
           </div>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="steamLink" class="form-label">Link to Steam Page (Optional)</label>
           <input id="steamLink" v-model="steamLink" name="steamLink" class="form-control input" />
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="openCriticLink" class="form-label">Link to OpenCritic Page (Optional)</label>
           <input id="openCriticLink" v-model="openCriticLink" name="openCriticLink" class="form-control input" />
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="ggLink" class="form-label">Link to GG| Page (Optional)</label>
           <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control input" />
         </div>
 
-        <div class="form-group">
+        <div class="mb-3">
           <label for="requestNote" class="form-label">Any other notes?</label>
           <div class="alert alert-info">
             In particular, please indicate if this game needs any special tags. Such as:
@@ -89,7 +89,7 @@
           </b-form-checkbox>
         </div>
 
-        <div class="form-group">
+        <div class="mb-3">
           <div class="right-button">
             <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || !validRequest || submit.isBusy" />
           </div>

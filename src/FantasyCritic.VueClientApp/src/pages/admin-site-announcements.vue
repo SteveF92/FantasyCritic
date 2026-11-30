@@ -12,27 +12,27 @@
   <b-alert v-if="jobAttempted && !anyIsBusy && !anyErrors" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
   <h2>{{ isEditing ? 'Edit announcement' : 'New announcement' }}</h2>
-  <div class="form-group">
-    <label for="announcementTitle">Title</label>
+  <div class="mb-3">
+    <label class="form-label" for="announcementTitle">Title</label>
     <input id="announcementTitle" v-model="form.title" type="text" class="form-control" maxlength="255" />
   </div>
-  <div class="form-group">
-    <label for="announcementBody">Body</label>
+  <div class="mb-3">
+    <label class="form-label" for="announcementBody">Body</label>
     <textarea id="announcementBody" v-model="form.body" class="form-control" rows="5"></textarea>
     <small class="text-muted">Plain text. Line breaks are preserved when the announcement is displayed.</small>
   </div>
-  <div class="form-group">
-    <label for="announcementPostedAt">Posted at (in your local time zone)</label>
+  <div class="mb-3">
+    <label class="form-label" for="announcementPostedAt">Posted at (in your local time zone)</label>
     <input id="announcementPostedAt" v-model="form.postedAt" type="datetime-local" class="form-control" />
     <small class="text-muted">Announcements are shown newest first. Leave blank on a new announcement to use the current time. An edited announcement needs one.</small>
   </div>
   <div class="form-row">
-    <div class="form-group col-md-8">
-      <label for="announcementLinkAddress">Link address (optional)</label>
+    <div class="mb-3 col-md-8">
+      <label class="form-label" for="announcementLinkAddress">Link address (optional)</label>
       <input id="announcementLinkAddress" v-model="form.linkAddress" type="text" class="form-control" />
     </div>
-    <div class="form-group col-md-4">
-      <label for="announcementLinkLabel">Link label (optional)</label>
+    <div class="mb-3 col-md-4">
+      <label class="form-label" for="announcementLinkLabel">Link label (optional)</label>
       <input id="announcementLinkLabel" v-model="form.linkLabel" type="text" class="form-control" maxlength="255" />
     </div>
   </div>

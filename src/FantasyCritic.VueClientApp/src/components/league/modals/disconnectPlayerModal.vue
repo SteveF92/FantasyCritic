@@ -14,7 +14,7 @@
       If you chose to, you can transfer the publisher to a new player using the "Reassign a Publisher" option.
     </div>
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="publisherToDisconnect" class="form-label">Publisher</label>
       <b-form-select id="publisherToDisconnect" v-model="publisherToDisconnect">
         <option v-for="publisher in disconnectablePublishers" :key="publisher.publisherID" :value="publisher">{{ publisher.publisherName }} ({{ publisher.playerName }})</option>

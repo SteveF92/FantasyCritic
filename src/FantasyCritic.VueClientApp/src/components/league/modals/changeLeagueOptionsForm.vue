@@ -2,17 +2,17 @@
   <b-modal id="change-league-options-form" ref="changeLeagueOptionsFormRef" title="Change League Options" @show="initialize">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="newLeagueName" class="form-label">League Name</label>
         <input id="newLeagueName" v-model="newLeagueName" name="newLeagueName" type="text" class="form-control input" />
       </div>
-      <div class="form-group">
+      <div class="mb-3">
         <b-form-checkbox v-model="publicLeague">
           <span class="checkbox-label">Public League</span>
           <p>If checked, anyone with a link to your league will be able to view it. If unchecked, your league will only be viewable by its members.</p>
         </b-form-checkbox>
       </div>
-      <div class="form-group">
+      <div class="mb-3">
         <b-form-checkbox v-model="customRulesLeague">
           <span class="checkbox-label">Custom Rules League</span>
           <p>
@@ -22,7 +22,7 @@
           </p>
         </b-form-checkbox>
       </div>
-      <div class="form-group">
+      <div class="mb-3">
         <b-form-checkbox v-model="testLeague">
           <span class="checkbox-label">Test League</span>
           <p>

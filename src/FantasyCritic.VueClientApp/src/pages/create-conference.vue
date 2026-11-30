@@ -9,7 +9,7 @@
     <div class="alert alert-info">Conferences are intended for large groups that do not fit into one league. For more details, see the FAQ page.</div>
     <div class="text-well">
       <h2>Basic Settings</h2>
-      <div class="form-group">
+      <div class="mb-3">
         <label for="conferenceName" class="form-label">Conference Name</label>
         <ValidationField v-slot="{ errors }" :model-value="conferenceName" name="Conference Name" rules="required">
           <input id="conferenceName" v-model="conferenceName" name="conferenceName" type="text" class="form-control input" aria-describedby="conferenceName-error" />
@@ -22,7 +22,7 @@
         conference will have the same options as this league automatically set.
       </div>
 
-      <div class="form-group">
+      <div class="mb-3">
         <label for="primaryLeagueName" class="form-label">Primary League Name</label>
         <ValidationField v-slot="{ errors }" :model-value="primaryLeagueName" name="Primary League Name" rules="required">
           <input id="primaryLeagueName" v-model="primaryLeagueName" name="primaryLeagueName" type="text" class="form-control input" aria-describedby="primaryLeagueName-error" />
@@ -30,7 +30,7 @@
         </ValidationField>
       </div>
       <hr />
-      <div class="form-group">
+      <div class="mb-3">
         <label for="initialYear" class="form-label">Year to Play</label>
         <p>The best time to start a game is at the beginning of the year, the earlier the better. You are free to start playing as early as the December before the new year begins.</p>
         <select id="initialYear" v-model="initialYear" class="form-control" :disabled="presetSelected">
@@ -111,7 +111,7 @@
         <div v-else-if="!readyToSetupLeagueYear" class="alert alert-warning disclaimer">Can't create league. Enter a league name.</div>
         <div v-else-if="!leagueYearIsValid" class="alert alert-warning disclaimer">Can't create league. Some of your settings are invalid.</div>
 
-        <div class="form-group">
+        <div class="mb-3">
           <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Create Conference</b-button>
         </div>
       </div>

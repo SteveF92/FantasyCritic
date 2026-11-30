@@ -6,7 +6,7 @@
       <a href="/faq#scoring" class="text-secondary" target="_blank">FAQ</a>
       page for more info.
     </div>
-    <div class="form-group">
+    <div class="mb-3">
       <label for="manuallyScoreGamePublisher" class="form-label">Publisher</label>
       <b-form-select id="manuallyScoreGamePublisher" v-model="manuallyScoreGamePublisher">
         <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
