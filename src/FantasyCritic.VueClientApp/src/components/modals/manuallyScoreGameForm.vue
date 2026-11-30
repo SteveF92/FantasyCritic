@@ -1,6 +1,6 @@
 <template>
-  <b-modal id="manually-score-game-form" ref="manuallyScoreGameFormRef" title="Manually Score Publisher Game" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="manually-score-game-form" ref="manuallyScoreGameFormRef" title="Manually Score Publisher Game" no-footer @show="clearData">
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">
       Warning! This feature is intended to deal with exceptional circumstances. See the
       <a href="/faq#scoring" class="text-secondary" target="_blank">FAQ</a>
@@ -36,7 +36,7 @@
     </div>
 
     <div v-if="manuallyScoreGame && (manualScore !== '' || removeManualScore)">
-      <b-button variant="primary" class="full-width-button" :disabled="isBusy" @click="manuallyScorePublisherGame">{{ buttonText }}</b-button>
+      <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="manuallyScorePublisherGame">{{ buttonText }}</b-button>
     </div>
   </b-modal>
 </template>
@@ -48,7 +48,7 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type ManualPublisherGameScoreRequest, type PublisherGameViewModel, type PublisherViewModel, type RemoveManualPublisherGameScoreRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ManuallyScoreGameFormData {
   manuallyScoreGamePublisher: PublisherViewModel | null;
@@ -56,19 +56,18 @@ interface ManuallyScoreGameFormData {
   // A number input's v-model gives '' when the box is empty.
   manualScore: number | '';
   removeManualScore: boolean;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): ManuallyScoreGameFormData {
     return {
       manuallyScoreGamePublisher: null,
       manuallyScoreGame: null,
       manualScore: '',
-      removeManualScore: false,
-      isBusy: false,
-      errorInfo: ''
+      removeManualScore: false
     };
   },
   computed: {
@@ -86,7 +85,6 @@ export default defineComponent({
     newGameSelected(): void {
       this.manualScore = this.manuallyScoreGame?.criticScore ?? '';
       this.removeManualScore = false;
-      this.errorInfo = '';
     },
     async manuallyScorePublisherGame(): Promise<void> {
       const publisher = this.manuallyScoreGamePublisher;
@@ -95,21 +93,16 @@ export default defineComponent({
         return;
       }
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        if (this.removeManualScore) {
-          const request: RemoveManualPublisherGameScoreRequest = {
-            publisherGameID: game.publisherGameID,
-            publisherID: publisher.publisherID
-          };
-          await leagueManagerClient.removeManualPublisherGameScore(request);
-
-          (this.$refs.manuallyScoreGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-          await this.notifyAction(game.gameName + "'s manual score was removed.");
-          return;
-        }
-
+      let call: () => Promise<void>;
+      let successMessage: string;
+      if (this.removeManualScore) {
+        const request: RemoveManualPublisherGameScoreRequest = {
+          publisherGameID: game.publisherGameID,
+          publisherID: publisher.publisherID
+        };
+        call = () => leagueManagerClient.removeManualPublisherGameScore(request);
+        successMessage = `${game.gameName}'s manual score was removed.`;
+      } else {
         if (this.manualScore === '') {
           return;
         }
@@ -119,14 +112,14 @@ export default defineComponent({
           publisherID: publisher.publisherID,
           manualCriticScore: this.manualScore
         };
-        await leagueManagerClient.manuallyScorePublisherGame(request);
+        call = () => leagueManagerClient.manuallyScorePublisherGame(request);
+        successMessage = `${game.gameName} was given a score of ${request.manualCriticScore}.`;
+      }
 
+      const result = await this.submit.makeRequest(call, 'Something went wrong when setting the manual score.');
+      if (result.ok) {
         (this.$refs.manuallyScoreGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(game.gameName + ' was given a score of ' + request.manualCriticScore + '.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when setting the manual score.');
-      } finally {
-        this.isBusy = false;
+        await this.notifyAction(successMessage);
       }
     },
     clearData(): void {
@@ -134,7 +127,7 @@ export default defineComponent({
       this.manuallyScoreGame = null;
       this.manualScore = '';
       this.removeManualScore = false;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });

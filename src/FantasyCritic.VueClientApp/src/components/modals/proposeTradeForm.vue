@@ -1,6 +1,6 @@
 <template>
   <form class="form-horizontal" no-footer>
-    <b-modal id="propose-trade-form" ref="proposeTradeFormRef" size="lg" title="Propose Trade" @hidden="clearData">
+    <b-modal id="propose-trade-form" ref="proposeTradeFormRef" size="lg" title="Propose Trade" @show="clearData">
       <div class="form-group">
         <label for="counterParty" class="control-label">Publisher to trade with</label>
         <b-form-select id="counterParty" v-model="counterParty">
@@ -73,10 +73,10 @@
       </div>
 
       <div v-show="clientError" class="alert alert-warning">{{ clientError }}</div>
-      <div v-show="serverError" class="alert alert-danger">{{ serverError }}</div>
+      <div v-show="submit.errorInfo" class="alert alert-danger">{{ submit.errorInfo }}</div>
 
       <template #footer>
-        <input v-show="counterParty" type="submit" class="btn btn-primary" value="Propose Trade" :disabled="isBusy" @click="proposeTrade" />
+        <input v-show="counterParty" type="submit" class="btn btn-primary" value="Propose Trade" :disabled="submit.isBusy" @click="proposeTrade" />
       </template>
     </b-modal>
   </form>
@@ -85,11 +85,11 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import { BModal } from 'bootstrap-vue-next';
+import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type ProposeTradeRequest, type PublisherGameViewModel, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface TradableGame {
   id: number;
@@ -110,11 +110,12 @@ interface ProposeTradeFormData {
   message: string;
   indexer: number;
   clientError: string;
-  serverError: string;
-  isBusy: boolean;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): ProposeTradeFormData {
     return {
       counterParty: null,
@@ -124,9 +125,7 @@ export default defineComponent({
       counterPartyBudgetSendAmount: 0,
       message: '',
       indexer: 0,
-      clientError: '',
-      serverError: '',
-      isBusy: false
+      clientError: ''
     };
   },
   computed: {
@@ -206,18 +205,10 @@ export default defineComponent({
         message: this.message
       };
 
-      this.isBusy = true;
-      this.serverError = '';
-      try {
-        await leagueClient.proposeTrade(request);
-
+      const result = await this.submit.makeRequest(() => leagueClient.proposeTrade(request), 'Something went wrong with your trade proposal.');
+      if (result.ok) {
         (this.$refs.proposeTradeFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         await this.notifyAction('You proposed a trade.');
-        this.clearData();
-      } catch (error) {
-        this.serverError = getApiErrorMessage(error, 'Something went wrong with your trade proposal.');
-      } finally {
-        this.isBusy = false;
       }
     },
     clearData(): void {
@@ -228,7 +219,7 @@ export default defineComponent({
       this.counterPartyBudgetSendAmount = 0;
       this.message = '';
       this.clientError = '';
-      this.serverError = '';
+      this.submit.reset();
     }
   }
 });

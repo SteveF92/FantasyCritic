@@ -1,6 +1,6 @@
 <template>
-  <b-modal id="manager-edit-publishers-form" ref="managerEditPublishersFormRef" size="lg" title="Edit Publishers" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="manager-edit-publishers-form" ref="managerEditPublishersFormRef" size="lg" title="Edit Publishers" no-footer @show="clearData">
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be editing Publisher details.</div>
     <div class="form-horizontal">
       <div class="form-group">
@@ -43,7 +43,7 @@
         </div>
 
         <div>
-          <input type="submit" class="btn btn-primary modal-submit-button" value="Edit Publisher" :disabled="!newPublisherName.trim() || isBusy" @click="makeEditRequest" />
+          <input type="submit" class="btn btn-primary modal-submit-button" value="Edit Publisher" :disabled="!newPublisherName.trim() || submit.isBusy" @click="makeEditRequest" />
         </div>
       </div>
     </div>
@@ -57,7 +57,7 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type PublisherEditRequest, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface ManagerEditPublishersFormData {
   editPublisher: PublisherViewModel | null;
@@ -67,11 +67,12 @@ interface ManagerEditPublishersFormData {
   newWillNotReleaseGamesDropped: number;
   newWillReleaseGamesDropped: number;
   newSuperDropsAvailable: number;
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear'])
   },
@@ -83,9 +84,7 @@ export default defineComponent({
       newUnrestrictedReleaseStatusGamesDropped: 0,
       newWillNotReleaseGamesDropped: 0,
       newWillReleaseGamesDropped: 0,
-      newSuperDropsAvailable: 0,
-      isBusy: false,
-      errorInfo: ''
+      newSuperDropsAvailable: 0
     };
   },
   methods: {
@@ -102,7 +101,6 @@ export default defineComponent({
       this.newWillNotReleaseGamesDropped = selectedPublisher.willNotReleaseGamesDropped;
       this.newWillReleaseGamesDropped = selectedPublisher.willReleaseGamesDropped;
       this.newSuperDropsAvailable = selectedPublisher.superDropsAvailable;
-      this.errorInfo = '';
     },
     async makeEditRequest(): Promise<void> {
       if (!this.editPublisher) {
@@ -119,22 +117,15 @@ export default defineComponent({
         superDropsAvailable: this.newSuperDropsAvailable
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.editPublisher(request);
-
+      const result = await this.submit.makeRequest(() => leagueManagerClient.editPublisher(request), 'Something went wrong when editing the publisher.');
+      if (result.ok) {
         (this.$refs.managerEditPublishersFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         await this.notifyAction('Publisher has been edited.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when editing the publisher.');
-      } finally {
-        this.isBusy = false;
       }
     },
     clearData(): void {
       this.editPublisher = null;
-      this.errorInfo = '';
+      this.submit.reset();
     }
   }
 });
