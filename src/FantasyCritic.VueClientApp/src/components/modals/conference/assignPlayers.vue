@@ -1,6 +1,6 @@
 <template>
-  <b-modal id="assignPlayers" ref="assignPlayersRef" title="Assign Players" size="lg" @show="initialize" @hide="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="assignPlayers" ref="assignPlayersRef" title="Assign Players" size="lg" @show="initialize">
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
       <p class="text-white">
         This form allows you assign each of your conference's players to a league. If you want a player to be in more than one league, you'll need to do that manually by inviting them to the league
@@ -30,7 +30,7 @@
               type="button"
               class="font-awesome-button unlock-icon"
               :aria-label="`Lock ${league.leagueName}`"
-              :disabled="isBusy"
+              :disabled="submit.isBusy"
               v-b-popover.hover.focus.top="'Lock League (Enables Drafting)'"
               @click="setLockStatus(league, true)">
               <font-awesome-icon icon="lock-open" size="lg" />
@@ -40,7 +40,7 @@
               type="button"
               class="font-awesome-button lock-icon"
               :aria-label="`Unlock ${league.leagueName}`"
-              :disabled="isBusy"
+              :disabled="submit.isBusy"
               v-b-popover.hover.focus.top="'Unlock league (Enables Player Re-Assignment)'"
               @click="setLockStatus(league, false)">
               <font-awesome-icon icon="lock" size="lg" />
@@ -74,7 +74,7 @@
     </div>
     <template #footer>
       <b-button variant="warning" class="reset-button" @click="resetChanges">Reset Changes</b-button>
-      <input type="submit" class="btn btn-primary" value="Assign Players to Leagues" :disabled="isBusy" @click="submitAssignments" />
+      <input type="submit" class="btn btn-primary" value="Assign Players to Leagues" :disabled="submit.isBusy" @click="submitAssignments" />
     </template>
   </b-modal>
 </template>
@@ -87,7 +87,7 @@ import { VueDraggable } from 'vue-draggable-plus';
 
 import { conferenceClient, type AssignLeaguePlayersRequest, type ConferenceYearPlayerViewModel, type SetConferenceLeagueLockStatusRequest } from '@/api/clients';
 import { useConferenceStore } from '@/store/conferenceStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 interface LeagueAssignment {
   leagueID: string;
@@ -101,11 +101,12 @@ interface LeagueAssignment {
 interface AssignPlayersData {
   unassignedPlayers: ConferenceYearPlayerViewModel[];
   leagues: LeagueAssignment[];
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   components: {
     VueDraggable
   },
@@ -115,9 +116,7 @@ export default defineComponent({
   data(): AssignPlayersData {
     return {
       unassignedPlayers: [],
-      leagues: [],
-      isBusy: false,
-      errorInfo: ''
+      leagues: []
     };
   },
   methods: {
@@ -132,7 +131,7 @@ export default defineComponent({
         players: []
       }));
       this.resetChanges();
-      this.errorInfo = '';
+      this.submit.reset();
     },
     resetChanges(): void {
       // The lists are new arrays, so dragging never reorders the store's players.
@@ -150,21 +149,11 @@ export default defineComponent({
         locked
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.setConferenceLeagueLockStatus(request);
+      const result = await this.submit.makeRequest(() => conferenceClient.setConferenceLeagueLockStatus(request), 'Something went wrong when changing the lock status.');
+      if (result.ok) {
         league.locked = locked;
         await this.refreshConferenceYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when changing the lock status.');
-      } finally {
-        this.isBusy = false;
       }
-    },
-    clearData(): void {
-      this.errorInfo = '';
-      this.resetChanges();
     },
     async submitAssignments(): Promise<void> {
       const leagueAssignments: Record<string, string[]> = {};
@@ -178,17 +167,10 @@ export default defineComponent({
         leagueAssignments
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.assignLeaguePlayers(request);
-
+      const result = await this.submit.makeRequest(() => conferenceClient.assignLeaguePlayers(request), 'Something went wrong when assigning the players.');
+      if (result.ok) {
         (this.$refs.assignPlayersRef as InstanceType<typeof BModal> | undefined)?.hide();
         await this.notifyAction('Player Assignments have been updated.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when assigning the players.');
-      } finally {
-        this.isBusy = false;
       }
     }
   }

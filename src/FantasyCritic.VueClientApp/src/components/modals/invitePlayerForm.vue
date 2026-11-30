@@ -1,7 +1,8 @@
 <template>
   <ValidationForm v-slot="{ meta }" as="">
-    <b-modal id="invite-player-form" ref="invitePlayerFormRef" title="Invite a Player" @hidden="clearData" @show="fetchInviteLinks">
-      <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-modal id="invite-player-form" ref="invitePlayerFormRef" title="Invite a Player" @show="initialize">
+      <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
       <div v-if="playStarted" class="alert alert-warning">
         This year has already been started. Any players invited now will be marked as "inactive". The only reason to do this is if you intend to use the "Reassign Publisher" option.
       </div>
@@ -11,10 +12,10 @@
         <div v-for="inviteLink in inviteLinks" :key="inviteLink.inviteID" class="invite-link">
           <input type="text" class="form-control input" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
           <b-button variant="info" size="sm" @click="copyInviteLink(inviteLink)">Copy</b-button>
-          <b-button variant="danger" size="sm" :disabled="isBusy" @click="deleteInviteLink(inviteLink)">Delete</b-button>
+          <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deleteInviteLink(inviteLink)">Delete</b-button>
         </div>
         <br />
-        <b-button variant="primary" size="sm" :disabled="isBusy" @click="createInviteLink()">Create Invite Link</b-button>
+        <b-button variant="primary" size="sm" :disabled="submit.isBusy" @click="createInviteLink()">Create Invite Link</b-button>
       </div>
       <hr />
       <div>
@@ -45,7 +46,7 @@
         </div>
       </div>
       <template #footer>
-        <input type="submit" class="btn btn-primary" value="Send Invite" :disabled="!meta.valid || !valuesEntered || isBusy" @click="invitePlayer" />
+        <input type="submit" class="btn btn-primary" value="Send Invite" :disabled="!meta.valid || !valuesEntered || submit.isBusy" @click="invitePlayer" />
       </template>
     </b-modal>
   </ValidationForm>
@@ -58,8 +59,8 @@ import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type CreateInviteLinkRequest, type CreateInviteRequest, type DeleteInviteLinkRequest, type LeagueInviteLinkViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { makeToast } from '@/utilities/toast';
+import { useRequest } from '@/composables/useRequest';
 
 interface InvitePlayerFormData {
   inviteEmail: string;
@@ -67,19 +68,18 @@ interface InvitePlayerFormData {
   // A number input's v-model gives '' when the box is empty.
   inviteDisplayNumber: number | '';
   inviteLinks: LeagueInviteLinkViewModel[];
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   data(): InvitePlayerFormData {
     return {
       inviteEmail: '',
       inviteDisplayName: '',
       inviteDisplayNumber: '',
-      inviteLinks: [],
-      isBusy: false,
-      errorInfo: ''
+      inviteLinks: []
     };
   },
   computed: {
@@ -90,6 +90,14 @@ export default defineComponent({
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
+    async initialize(): Promise<void> {
+      this.inviteEmail = '';
+      this.inviteDisplayName = '';
+      this.inviteDisplayNumber = '';
+      this.load.reset();
+      this.submit.reset();
+      await this.fetchInviteLinks();
+    },
     async invitePlayer(): Promise<void> {
       const request: CreateInviteRequest = {
         leagueID: this.requiredLeague.leagueID,
@@ -99,17 +107,10 @@ export default defineComponent({
       };
       const inviteName = this.inviteDisplayName || this.inviteEmail;
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.invitePlayer(request);
-
+      const result = await this.submit.makeRequest(() => leagueManagerClient.invitePlayer(request), 'Something went wrong when sending the invite.');
+      if (result.ok) {
         (this.$refs.invitePlayerFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Invite was sent to ' + inviteName);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when sending the invite.');
-      } finally {
-        this.isBusy = false;
+        await this.notifyAction(`Invite was sent to ${inviteName}`);
       }
     },
     async createInviteLink(): Promise<void> {
@@ -117,15 +118,9 @@ export default defineComponent({
         leagueID: this.requiredLeague.leagueID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.createInviteLink(request);
+      const result = await this.submit.makeRequest(() => leagueManagerClient.createInviteLink(request), 'Something went wrong when creating the invite link.');
+      if (result.ok) {
         await this.fetchInviteLinks();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when creating the invite link.');
-      } finally {
-        this.isBusy = false;
       }
     },
     async copyInviteLink(inviteLink: LeagueInviteLinkViewModel): Promise<void> {
@@ -138,29 +133,16 @@ export default defineComponent({
         inviteID: inviteLink.inviteID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.deleteInviteLink(request);
+      const result = await this.submit.makeRequest(() => leagueManagerClient.deleteInviteLink(request), 'Something went wrong when deleting the invite link.');
+      if (result.ok) {
         await this.fetchInviteLinks();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when deleting the invite link.');
-      } finally {
-        this.isBusy = false;
       }
     },
     async fetchInviteLinks(): Promise<void> {
-      try {
-        this.inviteLinks = await leagueManagerClient.inviteLinks(this.requiredLeague.leagueID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load the invite links.');
+      const result = await this.load.makeRequest(() => leagueManagerClient.inviteLinks(this.requiredLeague.leagueID), 'Failed to load the invite links.');
+      if (result.ok) {
+        this.inviteLinks = result.value;
       }
-    },
-    clearData(): void {
-      this.inviteEmail = '';
-      this.inviteDisplayName = '';
-      this.inviteDisplayNumber = '';
-      this.errorInfo = '';
     }
   }
 });

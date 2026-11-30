@@ -1,6 +1,6 @@
 <template>
-  <b-modal id="current-bids-form" size="lg" title="My Current Bids" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="current-bids-form" size="lg" title="My Current Bids" no-footer @show="clearData">
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <label v-show="settingPriority">Drag and drop to change order.</label>
 
     <b-form-checkbox v-model="settingPriority" class="priority-checkbox">
@@ -51,7 +51,7 @@
         </b-tr>
       </b-tbody>
     </b-table-simple>
-    <b-button v-if="settingPriority" variant="primary" class="full-width-button" @click="setBidPriorityOrder()" :disabled="isBusy">Set Priority Order</b-button>
+    <b-button v-if="settingPriority" variant="primary" class="full-width-button" @click="setBidPriorityOrder()" :disabled="submit.isBusy">Set Priority Order</b-button>
     <div v-if="bidBeingEdited">
       <h3 class="selected-game text-black">Edit Bid:</h3>
       <masterGameSummary :master-game="bidBeingEdited.masterGame"></masterGameSummary>
@@ -84,7 +84,7 @@
           <font-awesome-icon v-b-popover.hover.focus="allowIneligibleText" icon="info-circle" />
         </label>
       </div>
-      <b-button variant="primary" class="full-width-button" :disabled="isBusy || !editHasBidSlotAcquisitionPath || typeof bidAmount !== 'number'" @click="editBid">Edit Bid</b-button>
+      <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy || !editHasBidSlotAcquisitionPath || typeof bidAmount !== 'number'" @click="editBid">Edit Bid</b-button>
       <div v-if="editBidResult && !editBidResult.success" class="alert alert-danger bid-error">
         <h3 class="alert-heading">Error!</h3>
         <ul>
@@ -119,19 +119,17 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import type { PopoverContent } from '@/types/vueTypes';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency, formatYesNo } from '@/utilities/formatters';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface CurrentBidsFormData {
   desiredBidPriorities: PickupBidViewModel[];
   settingPriority: boolean;
-  errorInfo: string;
   bidBeingEdited: PickupBidViewModel | null;
   bidAmount: number | null;
   conditionalDrop: PublisherGameViewModel | null;
   editBidResult: PickupBidResultViewModel | null;
-  isBusy: boolean;
   allowIneligibleSlot: boolean;
   bidToCancel: PickupBidViewModel | null;
 }
@@ -145,7 +143,7 @@ export default defineComponent({
         'If you check this box, then the bid would succeed, but the game will land in an ineligible slot.'
     };
 
-    return { allowIneligibleText };
+    return { allowIneligibleText, submit: useRequest() };
   },
   components: {
     VueDraggable,
@@ -155,12 +153,10 @@ export default defineComponent({
     return {
       desiredBidPriorities: [],
       settingPriority: false,
-      errorInfo: '',
       bidBeingEdited: null,
       bidAmount: null,
       conditionalDrop: null,
       editBidResult: null,
-      isBusy: false,
       allowIneligibleSlot: false,
       bidToCancel: null
     };
@@ -200,15 +196,10 @@ export default defineComponent({
         bidPriorities: this.desiredBidPriorities.map((x) => x.bidID)
       };
 
-      this.isBusy = true;
-      try {
-        await leagueClient.setBidPriorities(request);
+      const result = await this.submit.makeRequest(() => leagueClient.setBidPriorities(request), 'Failed to change bid priorities.');
+      if (result.ok) {
         await this.notifyAction('Bid priority has been changed.');
         this.settingPriority = false;
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to change bid priorities.');
-      } finally {
-        this.isBusy = false;
       }
     },
     startEditingBid(bid: PickupBidViewModel): void {
@@ -235,20 +226,20 @@ export default defineComponent({
         conditionalDropPublisherGameID: this.conditionalDrop?.publisherGameID
       };
 
-      this.isBusy = true;
+      const gameName = this.bidBeingEdited.masterGame.gameName;
       this.editBidResult = null;
-      try {
-        this.editBidResult = await leagueClient.editPickupBid(request);
-        if (!this.editBidResult.success) {
-          return;
-        }
-        await this.notifyAction('Bid for ' + this.bidBeingEdited.masterGame.gameName + ' for $' + this.bidAmount + ' was updated.');
-        this.clearData();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to edit bid.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueClient.editPickupBid(request), 'Failed to edit bid.');
+      if (!result.ok) {
+        return;
       }
+
+      if (result.value.success) {
+        await this.notifyAction(`Bid for ${gameName} for $${request.bidAmount} was updated.`);
+        this.clearData();
+        return;
+      }
+
+      this.editBidResult = result.value;
     },
     confirmCancelBid(bid: PickupBidViewModel): void {
       this.bidToCancel = bid;
@@ -264,15 +255,11 @@ export default defineComponent({
         publisherID: this.requiredUserPublisher.publisherID
       };
 
-      this.isBusy = true;
-      try {
-        await leagueClient.deletePickupBid(request);
-        await this.notifyAction('Bid for ' + this.bidToCancel.masterGame.gameName + ' for $' + this.bidToCancel.bidAmount + ' was canceled.');
+      const bid = this.bidToCancel;
+      const result = await this.submit.makeRequest(() => leagueClient.deletePickupBid(request), 'Failed to cancel bid.');
+      if (result.ok) {
+        await this.notifyAction(`Bid for ${bid.masterGame.gameName} for $${bid.bidAmount} was canceled.`);
         this.clearData();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to cancel bid.');
-      } finally {
-        this.isBusy = false;
       }
     },
     clearData(): void {
@@ -281,8 +268,8 @@ export default defineComponent({
       this.editBidResult = null;
       this.conditionalDrop = null;
       this.bidAmount = null;
-      this.errorInfo = '';
       this.bidToCancel = null;
+      this.submit.reset();
     }
   }
 });

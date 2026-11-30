@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="special-auctions-modal" ref="specialAuctionsModalRef" size="lg" title="Manage Special Auctions" no-footer @hidden="clearData">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="special-auctions-modal" ref="specialAuctionsModalRef" size="lg" title="Manage Special Auctions" no-footer @show="initialize">
+    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
       Special auctions allow your league to process the bids for a given game before the normal bid processing time. The main reason to do this is in case of 'shadow drops', which is when a game is
       announced and then released very shortly after.
@@ -17,7 +18,7 @@
         <template #cell(scheduledEndTime)="data">
           {{ formatDateTime(data.item.scheduledEndTime) }}
           <b-badge v-if="data.item.isLocked" variant="danger">Ended</b-badge>
-          <b-button v-else variant="danger" @click="cancelSpecialAuction(data.item.masterGameYear)" :disabled="isBusy">Cancel</b-button>
+          <b-button v-else variant="danger" @click="cancelSpecialAuction(data.item.masterGameYear)" :disabled="submit.isBusy">Cancel</b-button>
         </template>
       </b-table-lite>
     </div>
@@ -28,14 +29,13 @@
         <div class="input-group game-search-input">
           <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
           <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName" @click="searchGame">Search Game</b-button>
+            <b-button variant="info" :disabled="!searchGameName || search.isBusy" @click="searchGame">Search Game</b-button>
           </span>
         </div>
         <possibleMasterGamesTable
           v-if="possibleMasterGames.length > 0 && !specialAuctionMasterGame"
           v-model="specialAuctionMasterGame"
-          :possible-games="possibleMasterGames"
-          @update:model-value="newGameSelected"></possibleMasterGamesTable>
+          :possible-games="possibleMasterGames"></possibleMasterGamesTable>
       </div>
     </form>
     <div v-if="specialAuctionMasterGame">
@@ -54,7 +54,7 @@
       <hr />
       <label>Auction End Time (In your local time zone)</label>
       <input v-model="scheduledEndTime" type="datetime-local" class="form-control" />
-      <b-button variant="success" class="create-button" @click="createSpecialAuction" :disabled="!formIsValid || isBusy">Create Special Auction</b-button>
+      <b-button variant="success" class="create-button" @click="createSpecialAuction" :disabled="!formIsValid || submit.isBusy">Create Special Auction</b-button>
     </div>
   </b-modal>
 </template>
@@ -74,19 +74,17 @@ import {
   type SpecialAuctionViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface SpecialAuctionsModalData {
   searchGameName: string;
   specialAuctionMasterGame: MasterGameYearViewModel | null;
   scheduledEndTime: string;
   possibleMasterGames: PossibleMasterGameYearViewModel[];
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
@@ -97,7 +95,7 @@ export default defineComponent({
       { key: 'scheduledEndTime', label: 'End Time', thClass: ['bg-primary'] }
     ];
 
-    return { activeSpecialAuctionFields };
+    return { activeSpecialAuctionFields, search: useRequest(), submit: useRequest() };
   },
   components: {
     PossibleMasterGamesTable,
@@ -109,9 +107,7 @@ export default defineComponent({
       searchGameName: '',
       specialAuctionMasterGame: null,
       scheduledEndTime: '',
-      possibleMasterGames: [],
-      isBusy: false,
-      errorInfo: ''
+      possibleMasterGames: []
     };
   },
   computed: {
@@ -123,6 +119,14 @@ export default defineComponent({
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     formatDateTime,
+    initialize(): void {
+      this.searchGameName = '';
+      this.scheduledEndTime = '';
+      this.specialAuctionMasterGame = null;
+      this.possibleMasterGames = [];
+      this.search.reset();
+      this.submit.reset();
+    },
     async createSpecialAuction(): Promise<void> {
       if (!this.scheduledEndTime || !this.specialAuctionMasterGame) {
         throw new Error('Special auction form is not valid.');
@@ -138,18 +142,11 @@ export default defineComponent({
         scheduledEndTime: utcDate
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.createSpecialAuction(request);
-        const gameName = this.specialAuctionMasterGame.gameName;
+      const gameName = this.specialAuctionMasterGame.gameName;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.createSpecialAuction(request), 'Something went wrong when creating the special auction.');
+      if (result.ok) {
         (this.$refs.specialAuctionsModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Special auction created for: ' + gameName);
-        this.clearData();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when creating the special auction.');
-      } finally {
-        this.isBusy = false;
+        await this.notifyAction(`Special auction created for: ${gameName}`);
       }
     },
     async cancelSpecialAuction(masterGameYear: MasterGameYearViewModel): Promise<void> {
@@ -159,41 +156,25 @@ export default defineComponent({
         masterGameID: masterGameYear.masterGameID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await leagueManagerClient.cancelSpecialAuction(request);
-        await this.notifyAction('Cancelled special auction for: ' + masterGameYear.gameName);
-        this.clearData();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when cancelling the special auction.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.submit.makeRequest(() => leagueManagerClient.cancelSpecialAuction(request), 'Something went wrong when cancelling the special auction.');
+      if (result.ok) {
+        this.initialize();
+        await this.notifyAction(`Cancelled special auction for: ${masterGameYear.gameName}`);
       }
     },
     async searchGame(): Promise<void> {
       this.specialAuctionMasterGame = null;
       this.possibleMasterGames = [];
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.possibleMasterGames = await leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.leagueID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when searching.');
-      } finally {
-        this.isBusy = false;
+      const result = await this.search.makeRequest(
+        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.leagueID),
+        'Something went wrong when searching.'
+      );
+      if (!result.ok) {
+        return;
       }
-    },
-    clearData(): void {
-      this.searchGameName = '';
-      this.scheduledEndTime = '';
-      this.specialAuctionMasterGame = null;
-      this.possibleMasterGames = [];
-      this.errorInfo = '';
-    },
-    newGameSelected(): void {
-      this.errorInfo = '';
+
+      this.possibleMasterGames = result.value;
     }
   }
 });

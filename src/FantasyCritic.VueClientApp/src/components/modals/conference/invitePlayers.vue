@@ -1,23 +1,24 @@
 <template>
-  <b-modal id="invitePlayers" ref="invitePlayersRef" title="Invite/Remove Players" no-footer size="lg" @hidden="clearData" @show="fetchInviteLinks">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="invitePlayers" ref="invitePlayersRef" title="Invite/Remove Players" no-footer size="lg" @show="initialize">
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div>
       <h3 class="text-black">Invite Links</h3>
       <label>To invite players to your conference, create a link, and send it to anyone you want to invite.</label>
       <div v-for="inviteLink in inviteLinks" :key="inviteLink.inviteID" class="invite-link">
         <input type="text" class="form-control input" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
         <b-button variant="info" size="sm" @click="copyInviteLink(inviteLink)">Copy</b-button>
-        <b-button variant="danger" size="sm" :disabled="isBusy" @click="deleteInviteLink(inviteLink)">Delete</b-button>
+        <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deleteInviteLink(inviteLink)">Delete</b-button>
       </div>
       <br />
-      <b-button variant="primary" size="sm" :disabled="isBusy" @click="createInviteLink()">Create Invite Link</b-button>
+      <b-button variant="primary" size="sm" :disabled="submit.isBusy" @click="createInviteLink()">Create Invite Link</b-button>
     </div>
     <hr />
     <h3 class="text-black">Remove Players</h3>
     <div>
       <b-table :items="requiredConference.players" :fields="conferencePlayerFields" bordered small responsive striped>
         <template #cell(removePlayer)="data">
-          <b-button size="sm" variant="danger" :disabled="isBusy" @click="removePlayer(data.item.userID)">Remove Player</b-button>
+          <b-button size="sm" variant="danger" :disabled="submit.isBusy" @click="removePlayer(data.item.userID)">Remove Player</b-button>
         </template>
       </b-table>
     </div>
@@ -38,13 +39,11 @@ import {
   type RemovePlayerFromConferenceRequest
 } from '@/api/clients';
 import { useConferenceStore } from '@/store/conferenceStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { makeToast } from '@/utilities/toast';
+import { useRequest } from '@/composables/useRequest';
 
 interface InvitePlayersData {
   inviteLinks: ConferenceInviteLinkViewModel[];
-  isBusy: boolean;
-  errorInfo: string;
 }
 
 export default defineComponent({
@@ -55,34 +54,32 @@ export default defineComponent({
       { key: 'leaguesManaging.length', accessor: (player) => player.leaguesManaging.length, label: 'Leagues Managing', thClass: 'bg-primary' },
       { key: 'removePlayer', label: '', thClass: 'bg-primary' }
     ];
-    return { conferencePlayerFields };
+    return { conferencePlayerFields, load: useRequest(), submit: useRequest() };
   },
   computed: {
     ...mapState(useConferenceStore, ['requiredConference'])
   },
   data(): InvitePlayersData {
     return {
-      inviteLinks: [],
-      isBusy: false,
-      errorInfo: ''
+      inviteLinks: []
     };
   },
   methods: {
     ...mapActions(useConferenceStore, ['refreshConferenceYear']),
+    async initialize(): Promise<void> {
+      this.inviteLinks = [];
+      this.load.reset();
+      this.submit.reset();
+      await this.fetchInviteLinks();
+    },
     async createInviteLink(): Promise<void> {
       const request: CreateConferenceInviteLinkRequest = {
         conferenceID: this.requiredConference.conferenceID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.createInviteLink(request);
+      const result = await this.submit.makeRequest(() => conferenceClient.createInviteLink(request), 'Something went wrong when creating the invite link.');
+      if (result.ok) {
         await this.fetchInviteLinks();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when creating the invite link.');
-      } finally {
-        this.isBusy = false;
       }
     },
     async copyInviteLink(inviteLink: ConferenceInviteLinkViewModel): Promise<void> {
@@ -95,22 +92,15 @@ export default defineComponent({
         inviteID: inviteLink.inviteID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.deleteInviteLink(request);
+      const result = await this.submit.makeRequest(() => conferenceClient.deleteInviteLink(request), 'Something went wrong when deleting the invite link.');
+      if (result.ok) {
         await this.fetchInviteLinks();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when deleting the invite link.');
-      } finally {
-        this.isBusy = false;
       }
     },
     async fetchInviteLinks(): Promise<void> {
-      try {
-        this.inviteLinks = await conferenceClient.inviteLinks(this.requiredConference.conferenceID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load the invite links.');
+      const result = await this.load.makeRequest(() => conferenceClient.inviteLinks(this.requiredConference.conferenceID), 'Failed to load the invite links.');
+      if (result.ok) {
+        this.inviteLinks = result.value;
       }
     },
     async removePlayer(userID: string): Promise<void> {
@@ -119,20 +109,10 @@ export default defineComponent({
         userID
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        await conferenceClient.removePlayerFromConference(request);
+      const result = await this.submit.makeRequest(() => conferenceClient.removePlayerFromConference(request), 'Something went wrong when removing the player.');
+      if (result.ok) {
         await this.refreshConferenceYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when removing the player.');
-      } finally {
-        this.isBusy = false;
       }
-    },
-    clearData(): void {
-      this.inviteLinks = [];
-      this.errorInfo = '';
     }
   }
 });

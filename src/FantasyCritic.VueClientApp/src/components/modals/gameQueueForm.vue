@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="gameQueueForm" ref="gameQueueFormRef" size="xl" title="My Watchlist" @hidden="clearAllData" @show="onOpen">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="gameQueueForm" ref="gameQueueFormRef" size="xl" title="My Watchlist" @show="onOpen">
+    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-group">
       <h3 class="text-black">Add Game to Watchlist</h3>
       <form class="form-horizontal" role="form" @submit.prevent="searchGame">
@@ -51,7 +52,7 @@
       </span>
     </div>
 
-    <div v-show="isBusy" class="spinner">
+    <div v-show="search.isBusy || submit.isBusy" class="spinner">
       <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#000000' }" />
     </div>
 
@@ -148,12 +149,12 @@ import {
   type SetQueuedGameNotesRequest
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatScore } from '@/utilities/formatters';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
 import StatusBadge from '@/components/statusBadge.vue';
+import { useRequest } from '@/composables/useRequest';
 
 type SearchMode = 'search' | 'topAvailable' | 'otherPublisherWatchlist' | null;
 
@@ -161,22 +162,19 @@ interface GameQueueFormData {
   searchGameName: string;
   possibleMasterGames: PossibleMasterGameYearViewModel[];
   searchMode: SearchMode;
-  errorInfo: string;
   queueResult: QueueResultViewModel | null;
   desiredQueueRanks: QueuedGameViewModel[];
   gameToQueue: MasterGameYearViewModel | null;
-  isBusy: boolean;
   selectedSlot: PublisherSingleSlotRequirementsViewModel | null;
   selectedOtherPublisher: LeaguePublisherViewModel | null;
   gameToEditNotes: QueuedGameViewModel | null;
   notesInEdit: string;
-  latestSearchID: number;
 }
 
 export default defineComponent({
   setup() {
     const maximumNotesLength = 1000;
-    return { maximumNotesLength };
+    return { maximumNotesLength, search: useRequest(), submit: useRequest() };
   },
   components: {
     VueDraggable,
@@ -189,17 +187,14 @@ export default defineComponent({
     return {
       searchGameName: '',
       possibleMasterGames: [],
-      errorInfo: '',
       queueResult: null,
       desiredQueueRanks: [],
       gameToQueue: null,
       searchMode: null,
-      isBusy: false,
       selectedSlot: null,
       selectedOtherPublisher: null,
       gameToEditNotes: null,
-      notesInEdit: '',
-      latestSearchID: 0
+      notesInEdit: ''
     };
   },
   computed: {
@@ -228,6 +223,7 @@ export default defineComponent({
       this.desiredQueueRanks = this.queuedGames;
     },
     async onOpen(): Promise<void> {
+      this.clearAllData();
       this.initializeDesiredRankings();
       await this.getTopGames();
     },
@@ -253,29 +249,14 @@ export default defineComponent({
     async fetchGames(searchMode: SearchMode, slotToSelect: PublisherSingleSlotRequirementsViewModel | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
       this.clearDataExceptSearch();
       this.selectedSlot = slotToSelect;
-      this.isBusy = true;
-      const searchID = ++this.latestSearchID;
 
-      try {
-        const games = await searchAction();
-        if (searchID !== this.latestSearchID) {
-          return;
-        }
-
-        this.possibleMasterGames = games;
-        this.searchMode = searchMode;
-      } catch (error) {
-        const message = getApiErrorMessage(error, 'Failed to search for games.');
-        if (searchID !== this.latestSearchID) {
-          return;
-        }
-
-        this.errorInfo = message;
-      } finally {
-        if (searchID === this.latestSearchID) {
-          this.isBusy = false;
-        }
+      const result = await this.search.makeRequest(searchAction, 'Failed to search for games.');
+      if (!result.ok) {
+        return;
       }
+
+      this.possibleMasterGames = result.value;
+      this.searchMode = searchMode;
     },
     async addGameToQueue(): Promise<void> {
       if (!this.gameToQueue) {
@@ -287,19 +268,19 @@ export default defineComponent({
         masterGameID: this.gameToQueue.masterGameID
       };
 
-      this.errorInfo = '';
-      this.isBusy = true;
-      try {
-        this.queueResult = await leagueClient.addGameToQueue(request);
-        if (this.queueResult.success) {
-          await this.notifyAction('Game added to watchlist.');
-          this.initializeDesiredRankings();
-        }
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to queue game.');
-      } finally {
-        this.isBusy = false;
+      this.queueResult = null;
+      const result = await this.submit.makeRequest(() => leagueClient.addGameToQueue(request), 'Failed to queue game.');
+      if (!result.ok) {
+        return;
       }
+
+      if (result.value.success) {
+        await this.notifyAction('Game added to watchlist.');
+        this.initializeDesiredRankings();
+        return;
+      }
+
+      this.queueResult = result.value;
     },
     async setQueueRankings(): Promise<void> {
       const request: QueueRankingRequest = {
@@ -307,16 +288,10 @@ export default defineComponent({
         queueRanks: this.desiredQueueRanks.map((x) => x.masterGame.masterGameID)
       };
 
-      this.errorInfo = '';
-      this.isBusy = true;
-      try {
-        await leagueClient.setQueueRankings(request);
+      const result = await this.submit.makeRequest(() => leagueClient.setQueueRankings(request), 'Failed to change rankings.');
+      if (result.ok) {
         await this.notifyAction('Watchlist reordered.');
         this.initializeDesiredRankings();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to change rankings.');
-      } finally {
-        this.isBusy = false;
       }
     },
     startEditingNotes(queuedGame: QueuedGameViewModel) {
@@ -339,16 +314,10 @@ export default defineComponent({
         notes: this.notesInEdit
       };
 
-      this.errorInfo = '';
-      this.isBusy = true;
-      try {
-        await leagueClient.setQueuedGameNotes(request);
+      const result = await this.submit.makeRequest(() => leagueClient.setQueuedGameNotes(request), 'Failed to edit notes.');
+      if (result.ok) {
         await this.notifyAction('Watchlist notes saved.');
         this.initializeDesiredRankings();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to edit notes.');
-      } finally {
-        this.isBusy = false;
       }
     },
     async removeQueuedGame(game: QueuedGameViewModel): Promise<void> {
@@ -357,16 +326,10 @@ export default defineComponent({
         masterGameID: game.masterGame.masterGameID
       };
 
-      this.errorInfo = '';
-      this.isBusy = true;
-      try {
-        await leagueClient.deleteQueuedGame(request);
+      const result = await this.submit.makeRequest(() => leagueClient.deleteQueuedGame(request), 'Failed to remove game from watchlist.');
+      if (result.ok) {
         await this.notifyAction('Game removed from watchlist.');
         this.initializeDesiredRankings();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to remove game from watchlist.');
-      } finally {
-        this.isBusy = false;
       }
     },
     clearAllData(): void {
@@ -375,7 +338,8 @@ export default defineComponent({
       this.clearDataExceptSearch();
       this.searchGameName = '';
       this.selectedOtherPublisher = null;
-      this.latestSearchID++;
+      this.search.reset();
+      this.submit.reset();
     },
     clearQueueData(): void {
       this.desiredQueueRanks = this.queuedGames;
@@ -386,8 +350,6 @@ export default defineComponent({
       this.possibleMasterGames = [];
       this.searchMode = null;
       this.selectedSlot = null;
-      this.errorInfo = '';
-      this.isBusy = false;
     }
   }
 });
