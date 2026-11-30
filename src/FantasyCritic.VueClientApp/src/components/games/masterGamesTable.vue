@@ -139,7 +139,7 @@ export default defineComponent({
     const gameFields: TableField<MasterGameYearViewModel>[] = [
       { key: 'gameName', label: 'Name', sortable: true, thClass: 'bg-primary' },
       { key: 'maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
-      { key: 'criticScore', label: 'Critic Score Link', thClass: ['bg-primary', 'd-none', 'd-md-table-cell', 'position-relative'], tdClass: ['d-none', 'd-md-table-cell'] },
+      { key: 'criticScore', label: 'Critic Score Link', thClass: ['bg-primary', 'd-none', 'd-md-table-cell'], tdClass: ['d-none', 'd-md-table-cell'] },
       { key: 'dateAdjustedHypeFactor', label: 'Hype Factor', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer },
       { key: 'projectedOrRealFantasyPoints', label: 'Points', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer },
       {
@@ -158,7 +158,7 @@ export default defineComponent({
         tdClass: ['d-none', 'd-lg-table-cell'],
         sortCompare: numericComparer
       },
-      { key: 'tags', label: 'Tags', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell', 'position-relative'], tdClass: ['d-none', 'd-lg-table-cell'] }
+      { key: 'tags', label: 'Tags', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] }
     ];
     const pageOptions: number[] = [10, 50, 100, 1000];
 

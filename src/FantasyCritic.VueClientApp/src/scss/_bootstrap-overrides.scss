@@ -88,8 +88,11 @@ tr.table-warning td {
 }
 
 // Bootstrap-Vue 2 gave sticky-header table headings its default cell colour, so they weren't black.
-.b-table-sticky-header > .table > thead > tr > th {
+// Chrome snaps a stuck heading to a whole pixel, which can leave its top pixel row showing the rows scrolling beneath;
+// sticking it 1px higher puts that row outside the scroll box.
+.b-table-sticky-header > .table.b-table > thead > tr > th {
   color: #212529;
+  top: -1px;
 }
 
 // Bootstrap 4 chose button text with YIQ, which gives white on warning and info. Bootstrap 5 picks whichever of
