@@ -78,7 +78,7 @@ public abstract class PostDraftTestBase : DraftTestBase
     /// </summary>
     protected static async Task SearchAndPickAsync(ILocator dialog, string gameName)
     {
-        await dialog.Locator("#searchGameName").FillAsync(gameName);
+        await dialog.GetByLabel("Game Name", new() { Exact = true }).FillAsync(gameName);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Search Game" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Row).Filter(new() { Has = dialog.Page.GetByRole(AriaRole.Cell, new() { Name = gameName, Exact = true }) })
             .First.GetByRole(AriaRole.Button, new() { Name = "Select" }).ClickAsync();

@@ -9,41 +9,33 @@
       game(s).
     </p>
 
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame(false)">
-      <div class="form-group">
-        <label for="royale-release-filter" class="control-label">Games shown</label>
-        <div class="d-flex mb-3 royale-games-shown-row">
-          <b-form-select id="royale-release-filter" v-model="releaseFilter" :options="releaseFilterOptions" class="flex-fill mr-2"></b-form-select>
-          <b-button type="button" variant="secondary" @click="listGames">List Games</b-button>
-        </div>
-
-        <label for="searchGameName" class="control-label">Game Name</label>
-        <div class="input-group game-search-input">
-          <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-          <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName" @click="searchGame(false)">Search Game</b-button>
-          </span>
-        </div>
-
-        <h3 v-if="searchedTop" class="text-black">Top games</h3>
-        <possibleRoyaleMasterGamesTable
-          v-if="possibleMasterGames.length > 0"
-          v-model="purchaseRoyaleGame"
-          :possible-games="possibleMasterGames"
-          @update:model-value="newGameSelected"></possibleRoyaleMasterGamesTable>
-
-        <div
-          v-show="searched && !purchaseRoyaleGame && possibleMasterGames.length === 0"
-          class="alert"
-          :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
-          <div class="row">
-            <span class="col-12 col-md-7">No games were found.</span>
-          </div>
-        </div>
-
-        <label v-if="purchaseRoyaleGame" for="purchaseRoyaleGame" class="control-label">Selected Game: {{ purchaseRoyaleGame.masterGame.gameName }}</label>
+    <div class="form-group">
+      <label for="royale-release-filter" class="control-label">Games shown</label>
+      <div class="d-flex mb-3 royale-games-shown-row">
+        <b-form-select id="royale-release-filter" v-model="releaseFilter" :options="releaseFilterOptions" class="flex-fill mr-2"></b-form-select>
+        <b-button type="button" variant="secondary" @click="listGames">List Games</b-button>
       </div>
-    </form>
+
+      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame(false)" />
+
+      <h3 v-if="searchedTop" class="text-black">Top games</h3>
+      <possibleRoyaleMasterGamesTable
+        v-if="possibleMasterGames.length > 0"
+        v-model="purchaseRoyaleGame"
+        :possible-games="possibleMasterGames"
+        @update:model-value="newGameSelected"></possibleRoyaleMasterGamesTable>
+
+      <div
+        v-show="searched && !purchaseRoyaleGame && possibleMasterGames.length === 0"
+        class="alert"
+        :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
+        <div class="row">
+          <span class="col-12 col-md-7">No games were found.</span>
+        </div>
+      </div>
+
+      <label v-if="purchaseRoyaleGame" for="purchaseRoyaleGame" class="control-label">Selected Game: {{ purchaseRoyaleGame.masterGame.gameName }}</label>
+    </div>
 
     <div class="form-horizontal">
       <div>
@@ -80,11 +72,12 @@ import {
 } from '@/api/clients';
 import type { RoyaleGamePurchase } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import PossibleRoyaleMasterGamesTable from '@/components/possibleRoyaleMasterGamesTable.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface RoyalePurchaseGameFormData {
-  searchGameName: string | null;
+  searchGameName: string;
   purchaseRoyaleGame: PossibleRoyaleMasterGameViewModel | null;
   purchaseResult: PlayerClaimResultViewModel | null;
   possibleMasterGames: PossibleRoyaleMasterGameViewModel[];
@@ -103,7 +96,7 @@ export default defineComponent({
 
     return { releaseFilterOptions, search: useRequest(), submit: useRequest() };
   },
-  components: { PossibleRoyaleMasterGamesTable },
+  components: { PossibleRoyaleMasterGamesTable, GameSearchBox },
   props: {
     userRoyalePublisher: { type: Object as PropType<RoyalePublisherViewModel>, required: true }
   },
@@ -112,7 +105,7 @@ export default defineComponent({
   },
   data(): RoyalePurchaseGameFormData {
     return {
-      searchGameName: null,
+      searchGameName: '',
       purchaseRoyaleGame: null,
       purchaseResult: null,
       possibleMasterGames: [],
@@ -137,7 +130,7 @@ export default defineComponent({
     async initialize(): Promise<void> {
       this.search.reset();
       this.submit.reset();
-      this.searchGameName = null;
+      this.searchGameName = '';
       this.purchaseRoyaleGame = null;
       this.purchaseResult = null;
       this.possibleMasterGames = [];
@@ -145,7 +138,7 @@ export default defineComponent({
       await this.searchGame(false);
     },
     async listGames(): Promise<void> {
-      this.searchGameName = null;
+      this.searchGameName = '';
       await this.searchGame(false);
     },
     async searchGame(keepListVisibleWhileFetching: boolean): Promise<void> {
@@ -211,9 +204,6 @@ export default defineComponent({
 .royale-games-shown-row .btn {
   flex-shrink: 0;
   white-space: nowrap;
-}
-.game-search-input {
-  margin-bottom: 15px;
 }
 .text-black {
   color: black;

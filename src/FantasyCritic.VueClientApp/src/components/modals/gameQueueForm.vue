@@ -4,15 +4,7 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-group">
       <h3 class="text-black">Add Game to Watchlist</h3>
-      <form class="form-horizontal" role="form" @submit.prevent="searchGame">
-        <label for="searchGameName" class="control-label">Game Name</label>
-        <div class="input-group game-search-input">
-          <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-          <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName" @click="searchGame">Search Game</b-button>
-          </span>
-        </div>
-      </form>
+      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
     </div>
 
     <div v-if="!requiredLeagueYear.settings.hasSpecialSlots">
@@ -148,6 +140,7 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatScore } from '@/utilities/formatters';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
 import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
@@ -181,7 +174,8 @@ export default defineComponent({
     StatusBadge,
     SearchSlotTypeBadge,
     MasterGamePopover,
-    LoadingSpinner
+    LoadingSpinner,
+    GameSearchBox
   },
   data(): GameQueueFormData {
     return {

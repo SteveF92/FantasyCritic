@@ -3,44 +3,32 @@
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be adding games to player's rosters.</div>
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
-      <div class="form-group">
-        <label for="searchGameName" class="control-label">Game Name</label>
-        <div class="input-group game-search-input">
-          <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-          <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName || anyIsBusy" @click="searchGame">Search Game</b-button>
-          </span>
-        </div>
-        <possibleMasterGamesTable
-          v-if="possibleMasterGames.length > 0"
-          v-model="claimMasterGame"
-          :possible-games="possibleMasterGames"
-          @update:model-value="newGameSelected"></possibleMasterGamesTable>
+    <div class="form-group">
+      <gameSearchBox v-model="searchGameName" :busy="anyIsBusy" @search="searchGame" />
+      <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" v-model="claimMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
 
-        <div v-show="searched && !claimMasterGame" class="alert" :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
-          <div class="row">
-            <span v-show="possibleMasterGames.length > 0" class="col-12 col-md-7">Don't see the game you are looking for?</span>
-            <span v-show="possibleMasterGames.length === 0" class="col-12 col-md-7">No games were found.</span>
-            <b-button variant="primary" size="sm" class="col-12 col-md-5" @click="showUnlistedField">Select unlisted game.</b-button>
-          </div>
-
-          <div v-if="showingUnlistedField">
-            <label for="claimUnlistedGame" class="control-label">Custom Game Name</label>
-            <div class="input-group game-search-input">
-              <input id="claimUnlistedGame" v-model="claimUnlistedGame" name="claimUnlistedGame" type="text" class="form-control input" />
-            </div>
-            <div>Enter the full name of the game you want.</div>
-            <div>You as league manager can link this custom game with a "master game" later.</div>
-          </div>
+      <div v-show="searched && !claimMasterGame" class="alert" :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
+        <div class="row">
+          <span v-show="possibleMasterGames.length > 0" class="col-12 col-md-7">Don't see the game you are looking for?</span>
+          <span v-show="possibleMasterGames.length === 0" class="col-12 col-md-7">No games were found.</span>
+          <b-button variant="primary" size="sm" class="col-12 col-md-5" @click="showUnlistedField">Select unlisted game.</b-button>
         </div>
 
-        <div v-if="claimMasterGame">
-          <h3 class="selected-game text-black">Selected Game:</h3>
-          <masterGameSummary :master-game="claimMasterGame"></masterGameSummary>
+        <div v-if="showingUnlistedField">
+          <label for="claimUnlistedGame" class="control-label">Custom Game Name</label>
+          <div class="input-group game-search-input">
+            <input id="claimUnlistedGame" v-model="claimUnlistedGame" name="claimUnlistedGame" type="text" class="form-control input" />
+          </div>
+          <div>Enter the full name of the game you want.</div>
+          <div>You as league manager can link this custom game with a "master game" later.</div>
         </div>
       </div>
-    </form>
+
+      <div v-if="claimMasterGame">
+        <h3 class="selected-game text-black">Selected Game:</h3>
+        <masterGameSummary :master-game="claimMasterGame"></masterGameSummary>
+      </div>
+    </div>
     <form method="post" class="form-horizontal" role="form" @submit.prevent="addGame">
       <div class="form-group">
         <label for="claimPublisher" class="control-label">Publisher</label>
@@ -100,6 +88,7 @@ import {
   type PublisherViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -124,7 +113,8 @@ export default defineComponent({
   },
   components: {
     PossibleMasterGamesTable,
-    MasterGameSummary
+    MasterGameSummary,
+    GameSearchBox
   },
   data(): ManagerClaimGameFormData {
     return {

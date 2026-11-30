@@ -30,18 +30,10 @@
       </table>
       <hr />
     </div>
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
-      <div class="form-group">
-        <label for="searchGameName" class="control-label">Game Name</label>
-        <div class="input-group game-search-input">
-          <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-          <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName || search.isBusy" @click="searchGame">Search Game</b-button>
-          </span>
-        </div>
-        <possibleMasterGamesTable v-if="!overrideMasterGame && possibleMasterGames.length > 0" v-model="overrideMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
-      </div>
-    </form>
+    <div class="form-group">
+      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
+      <possibleMasterGamesTable v-if="!overrideMasterGame && possibleMasterGames.length > 0" v-model="overrideMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
+    </div>
     <label v-if="overrideMasterGame" class="control-label">Selected Game: {{ overrideMasterGame.gameName }}</label>
     <div v-if="overrideMasterGame" class="eligibility-set-buttons">
       <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="setEligibility(overrideMasterGame, false)">Ban Game</b-button>
@@ -64,6 +56,7 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatYesNo } from '@/utilities/formatters';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -78,7 +71,8 @@ export default defineComponent({
     return { search: useRequest(), submit: useRequest() };
   },
   components: {
-    PossibleMasterGamesTable
+    PossibleMasterGamesTable,
+    GameSearchBox
   },
   data(): ManageEligibilityOverridesModalData {
     return {
@@ -148,10 +142,6 @@ export default defineComponent({
 .select-cell {
   text-align: center;
 }
-.game-search-input {
-  margin-bottom: 15px;
-}
-
 .eligibility-set-buttons {
   display: flex;
   justify-content: space-around;

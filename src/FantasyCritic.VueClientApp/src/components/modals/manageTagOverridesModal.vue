@@ -28,18 +28,10 @@
       </table>
       <hr />
     </div>
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
-      <div class="form-group">
-        <label for="searchGameName" class="control-label">Game Name</label>
-        <div class="input-group game-search-input">
-          <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-          <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName || search.isBusy" @click="searchGame">Search Game</b-button>
-          </span>
-        </div>
-        <possibleMasterGamesTable v-if="!overrideMasterGame && possibleMasterGames.length > 0" v-model="overrideMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
-      </div>
-    </form>
+    <div class="form-group">
+      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
+      <possibleMasterGamesTable v-if="!overrideMasterGame && possibleMasterGames.length > 0" v-model="overrideMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
+    </div>
     <label v-if="overrideMasterGame" class="control-label">Selected Game: {{ overrideMasterGame.gameName }}</label>
     <div v-if="overrideMasterGame">
       <masterGameTagSelector v-model="chosenTags"></masterGameTagSelector>
@@ -62,6 +54,7 @@ import {
   type TagOverrideViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
 import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
@@ -81,7 +74,8 @@ export default defineComponent({
   components: {
     PossibleMasterGamesTable,
     MasterGameTagBadge,
-    MasterGameTagSelector
+    MasterGameTagSelector,
+    GameSearchBox
   },
   data(): ManageTagOverridesModalData {
     return {
@@ -152,9 +146,6 @@ export default defineComponent({
 <style scoped>
 .select-cell {
   text-align: center;
-}
-.game-search-input {
-  margin-bottom: 15px;
 }
 .set-tags-button {
   margin-top: 10px;

@@ -23,21 +23,10 @@
       </b-table-lite>
     </div>
 
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
-      <div class="form-group">
-        <label for="searchGameName" class="control-label">Game Name</label>
-        <div class="input-group game-search-input">
-          <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-          <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName || search.isBusy" @click="searchGame">Search Game</b-button>
-          </span>
-        </div>
-        <possibleMasterGamesTable
-          v-if="possibleMasterGames.length > 0 && !specialAuctionMasterGame"
-          v-model="specialAuctionMasterGame"
-          :possible-games="possibleMasterGames"></possibleMasterGamesTable>
-      </div>
-    </form>
+    <div class="form-group">
+      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
+      <possibleMasterGamesTable v-if="possibleMasterGames.length > 0 && !specialAuctionMasterGame" v-model="specialAuctionMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
+    </div>
     <div v-if="specialAuctionMasterGame">
       <h3 class="selected-game text-black">Selected Game:</h3>
       <masterGameSummary :master-game="specialAuctionMasterGame"></masterGameSummary>
@@ -75,6 +64,7 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatDateTime } from '@/utilities/formatters';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
@@ -100,7 +90,8 @@ export default defineComponent({
   components: {
     PossibleMasterGamesTable,
     MasterGameSummary,
-    MasterGamePopover
+    MasterGamePopover,
+    GameSearchBox
   },
   data(): SpecialAuctionsModalData {
     return {
@@ -181,10 +172,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.game-search-input {
-  margin-bottom: 15px;
-}
-
 .create-button {
   margin-top: 20px;
   width: 100%;

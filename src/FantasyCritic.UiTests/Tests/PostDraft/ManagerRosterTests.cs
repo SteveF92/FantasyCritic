@@ -51,7 +51,7 @@ public sealed class ManagerRosterTests : PostDraftTestBase
 
         await Ui.SidebarAction(page, "Add Publisher Game").ClickAsync();
         var add = Ui.Dialog(page, "Add Publisher Game");
-        await add.Locator("#searchGameName").FillAsync("zzz no such game zzz");
+        await add.GetByLabel("Game Name", new() { Exact = true }).FillAsync("zzz no such game zzz");
         await add.GetByRole(AriaRole.Button, new() { Name = "Search Game" }).ClickAsync();
         // The search is fuzzy, so it finds something anyway; the unlisted option is offered either way.
         await add.GetByRole(AriaRole.Button, new() { Name = "Select unlisted game." }).ClickAsync();

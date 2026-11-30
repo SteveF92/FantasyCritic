@@ -20,24 +20,16 @@
       </div>
     </div>
 
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
-      <div class="form-group">
-        <label for="searchGameName" class="control-label">Game Name</label>
-        <div class="input-group game-search-input">
-          <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-          <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName || anyIsBusy" @click="searchGame">Search Game</b-button>
-          </span>
-        </div>
-        <possibleMasterGamesTable
-          v-if="possibleMasterGames.length > 0"
-          v-model="associateMasterGame"
-          :possible-games="possibleMasterGames"
-          @update:model-value="newGameSelected"></possibleMasterGamesTable>
+    <div class="form-group">
+      <gameSearchBox v-model="searchGameName" :busy="anyIsBusy" @search="searchGame" />
+      <possibleMasterGamesTable
+        v-if="possibleMasterGames.length > 0"
+        v-model="associateMasterGame"
+        :possible-games="possibleMasterGames"
+        @update:model-value="newGameSelected"></possibleMasterGamesTable>
 
-        <label v-if="associateMasterGame" class="control-label">Selected Game: {{ associateMasterGame.gameName }}</label>
-      </div>
-    </form>
+      <label v-if="associateMasterGame" class="control-label">Selected Game: {{ associateMasterGame.gameName }}</label>
+    </div>
 
     <form v-if="associateMasterGame" method="post" class="form-horizontal" role="form" @submit.prevent="associateGame">
       <div>
@@ -78,6 +70,7 @@ import {
   type PublisherViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -96,7 +89,8 @@ export default defineComponent({
     return { search: useRequest(), submit: useRequest() };
   },
   components: {
-    PossibleMasterGamesTable
+    PossibleMasterGamesTable,
+    GameSearchBox
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear']),
@@ -189,9 +183,6 @@ export default defineComponent({
 <style scoped>
 .associate-error {
   margin-top: 10px;
-}
-.game-search-input {
-  margin-bottom: 15px;
 }
 .override-checkbox {
   margin-left: 10px;

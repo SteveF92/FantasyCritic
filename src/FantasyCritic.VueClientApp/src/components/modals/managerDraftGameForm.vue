@@ -13,66 +13,51 @@
           <strong>{{ nextPublisherUp.publisherName }} (Display Name: {{ nextPublisherUp.playerName }})</strong>
         </label>
       </div>
-      <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
-        <label for="searchGameName" class="control-label">Game Name</label>
-        <div class="input-group game-search-input">
-          <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-          <span class="input-group-btn">
-            <b-button variant="info" :disabled="!searchGameName" @click="searchGame">Search Game</b-button>
-          </span>
+      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
+
+      <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" class="show-top-button" @click="getTopGames">Show Top Available Games</b-button>
+
+      <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
+        <h5 class="text-black">Top Available by Slot</h5>
+        <span class="search-tags">
+          <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" name="ALL" :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
+          <searchSlotTypeBadge
+            :game-slot="requiredLeagueYear.slotInfo.regularSlot"
+            name="REG"
+            :selected="selectedSlotKey === 'regular'"
+            @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
+          <searchSlotTypeBadge
+            v-for="(specialSlot, index) in requiredLeagueYear.slotInfo.specialSlots"
+            :key="index"
+            :game-slot="specialSlot"
+            :selected="selectedSlotKey === `special-${index}`"
+            @click="getGamesForSlot(specialSlot, `special-${index}`)"></searchSlotTypeBadge>
+        </span>
+      </div>
+
+      <loadingSpinner v-show="search.isBusy" />
+
+      <div v-if="!draftMasterGame && searchMode && possibleMasterGames.length > 0" class="search-results">
+        <h3 class="text-black">{{ searchHeading }}</h3>
+        <possibleMasterGamesTable v-model="draftMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
+      </div>
+
+      <div v-show="(searchMode && !draftMasterGame) || showingUnlistedField" class="alert" :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
+        <div v-if="!showingUnlistedField">
+          <span v-show="possibleMasterGames.length > 0">Don't see the game you are looking for?</span>
+          <span v-show="possibleMasterGames.length === 0">No games were found.</span>
+          <b-button variant="primary" size="sm" class="unlisted-button" @click="showUnlistedField">Select unlisted game</b-button>
         </div>
 
-        <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" class="show-top-button" @click="getTopGames">Show Top Available Games</b-button>
-
-        <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
-          <h5 class="text-black">Top Available by Slot</h5>
-          <span class="search-tags">
-            <searchSlotTypeBadge
-              :game-slot="requiredLeagueYear.slotInfo.overallSlot"
-              name="ALL"
-              :selected="searchMode === 'topAvailable' && !selectedSlotKey"
-              @click="getTopGames"></searchSlotTypeBadge>
-            <searchSlotTypeBadge
-              :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-              name="REG"
-              :selected="selectedSlotKey === 'regular'"
-              @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
-            <searchSlotTypeBadge
-              v-for="(specialSlot, index) in requiredLeagueYear.slotInfo.specialSlots"
-              :key="index"
-              :game-slot="specialSlot"
-              :selected="selectedSlotKey === `special-${index}`"
-              @click="getGamesForSlot(specialSlot, `special-${index}`)"></searchSlotTypeBadge>
-          </span>
-        </div>
-
-        <loadingSpinner v-show="search.isBusy" />
-
-        <div v-if="!draftMasterGame && searchMode && possibleMasterGames.length > 0" class="search-results">
-          <h3 class="text-black">{{ searchHeading }}</h3>
-          <possibleMasterGamesTable v-model="draftMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
-        </div>
-
-        <div
-          v-show="(searchMode && !draftMasterGame) || showingUnlistedField"
-          class="alert"
-          :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
-          <div v-if="!showingUnlistedField">
-            <span v-show="possibleMasterGames.length > 0">Don't see the game you are looking for?</span>
-            <span v-show="possibleMasterGames.length === 0">No games were found.</span>
-            <b-button variant="primary" size="sm" class="unlisted-button" @click="showUnlistedField">Select unlisted game</b-button>
+        <div v-if="showingUnlistedField">
+          <h4>Custom Game Name</h4>
+          <div class="input-group game-search-input">
+            <input id="draftUnlistedGame" v-model="draftUnlistedGameName" name="draftUnlistedGame" type="text" class="form-control input" />
           </div>
-
-          <div v-if="showingUnlistedField">
-            <h4>Custom Game Name</h4>
-            <div class="input-group game-search-input">
-              <input id="draftUnlistedGame" v-model="draftUnlistedGameName" name="draftUnlistedGame" type="text" class="form-control input" />
-            </div>
-            <div>Enter the full name of the game you want.</div>
-            <div>You as league manager can link this custom game with a "master game" later.</div>
-          </div>
+          <div>Enter the full name of the game you want.</div>
+          <div>You as league manager can link this custom game with a "master game" later.</div>
         </div>
-      </form>
+      </div>
 
       <div v-if="draftMasterGame || draftUnlistedGameName">
         <h3 v-show="draftMasterGame" class="selected-game text-black">Selected Game:</h3>
@@ -122,6 +107,7 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { makeToast } from '@/utilities/toast';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
 import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
@@ -151,7 +137,8 @@ export default defineComponent({
     PossibleMasterGamesTable,
     MasterGameSummary,
     SearchSlotTypeBadge,
-    LoadingSpinner
+    LoadingSpinner,
+    GameSearchBox
   },
   data(): ManagerDraftGameFormData {
     return {

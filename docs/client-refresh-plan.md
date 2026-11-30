@@ -535,6 +535,13 @@ divs are `b-alert`s now. The page pass checks them per page rather than fixing t
 - Adopted first in `playerDraftGameForm`, for review: its form wrapped the whole modal, the Draft Game
   button included. The form is gone, and the box's `search` event calls `searchGame` as the form's submit
   did. `DraftingTests` finds the box by its label.
+- Then in the other nine. Each search form is gone; Bid's carried a `v-if`, which moved to a `<template>`.
+  Claim and Associate already had a form of their own for the action, which stays. Royale's name is a
+  string now, `''` when empty; its call already sent `null` for an empty name. The box's `busy` is the
+  caller's search request, or `anyIsBusy` where the caller had one. The UI tests find the box by its
+  exact label ("Game Name", not Claim's "Custom Game Name").
+- No `input-group-btn` wrapper is left in any template, so its override in `bootstrap-overrides.scss`
+  can go in step 8.
 
 **The rest of the game search: left for the page pass.** Bid, Watchlist, Manager Draft and Player Draft
 repeat more than the box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
@@ -557,7 +564,8 @@ Tests: Vitest for `useRequest` (busy, the error and its fallback, a non-API erro
 response, `reset()`), `loadingSpinner` (its status and text) and `gameSearchBox` (the label, an id per
 box, the typed name, searching on submit, disabled and not searching while busy or blank).
 
-**What's left in step 7:** deciding whether the search box is adopted here or in the page pass.
+**Step 7 is done** (2026-11-29), apart from a screenshot compare and UI test run of the search box
+adoption.
 
 ### Phase C: global CSS
 
@@ -645,3 +653,7 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 7 | `topBidsAndDropsWidget.vue` (Home) | Its spinner was 3x, smaller than every other | 5x |
 | 7 | `manage-drafts.vue` | Loading showed Bootstrap's small `b-spinner` | The site's spinner, keeping its top margin |
 | 7 | `playerDraftGameForm.vue` | Enter searched with the box empty; once the unlisted game box showed, Enter in the search box did nothing; Search Game stayed enabled while a search ran | `gameSearchBox`: Enter searches whenever Search Game is enabled, which it isn't for a blank name or during a search |
+| 7 | The other nine game search modals | The same Enter behaviour (on Claim and Manager Draft, Enter stopped searching once the unlisted game box showed). Bid, Watchlist, Manager Draft and Royale kept Search Game enabled during a search. On the League page the ten search boxes all had `id="searchGameName"`, so a label could point at another modal's box | `gameSearchBox` in each, with its own id |
+| 7 | `royalePurchaseGameForm.vue` | Enter with the box empty listed the top games, as List Games does | Enter does nothing for a blank name; List Games still lists them |
+| 7 | `gameQueueForm.vue` | Its search box had no gap below it, unlike the other nine | 15px, as in the others |
+| 7 | Every game search box | The button sat in an `input-group-btn` span, so its border sat beside the input's | The button is a direct child of the `input-group`, as in Bootstrap 5: its border overlaps the input's by 1px |

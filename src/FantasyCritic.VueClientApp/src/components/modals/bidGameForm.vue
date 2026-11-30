@@ -17,14 +17,8 @@
       </ul>
     </div>
 
-    <form v-if="!specialAuction" method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
-      <label for="searchGameName" class="control-label">Game Name</label>
-      <div class="input-group game-search-input">
-        <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-        <span class="input-group-btn">
-          <b-button variant="info" :disabled="!searchGameName" @click="searchGame">Search Game</b-button>
-        </span>
-      </div>
+    <template v-if="!specialAuction">
+      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
 
       <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" class="show-top-button" @click="getTopGames">Show Top Available Games</b-button>
       <b-button variant="secondary" class="show-top-button" @click="getQueuedGames">Show My Watchlist</b-button>
@@ -60,7 +54,7 @@
           <span class="col-12 col-md-7">No games were found.</span>
         </div>
       </div>
-    </form>
+    </template>
 
     <div v-if="bidMasterGame">
       <h3 class="selected-game text-black">Selected Game:</h3>
@@ -136,6 +130,7 @@ import {
 import { useLeagueStore } from '@/store/leagueStore';
 import { PopoverContent } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
 import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
@@ -171,7 +166,8 @@ export default defineComponent({
     PossibleMasterGamesTable,
     MasterGameSummary,
     SearchSlotTypeBadge,
-    LoadingSpinner
+    LoadingSpinner,
+    GameSearchBox
   },
   props: {
     specialAuction: { type: Object as PropType<SpecialAuctionViewModel | null>, required: false, default: null },
@@ -344,10 +340,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.game-search-input {
-  margin-bottom: 15px;
-}
-
 .search-results {
   margin-top: 20px;
 }

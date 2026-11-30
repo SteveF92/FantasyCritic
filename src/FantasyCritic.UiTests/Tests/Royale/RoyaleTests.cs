@@ -59,7 +59,7 @@ public sealed class RoyaleTests : UiTestBase
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Purchase a Game" }).ClickAsync();
         var purchase = Ui.Dialog(page, "Purchase Game");
-        await purchase.Locator("#searchGameName").FillAsync(gameName);
+        await purchase.GetByLabel("Game Name", new() { Exact = true }).FillAsync(gameName);
         await purchase.GetByRole(AriaRole.Button, new() { Name = "Search Game" }).ClickAsync();
         await purchase.GetByRole(AriaRole.Row).Filter(new() { Has = page.GetByRole(AriaRole.Cell, new() { Name = gameName, Exact = true }) })
             .First.GetByRole(AriaRole.Button, new() { Name = "Select" }).ClickAsync();
