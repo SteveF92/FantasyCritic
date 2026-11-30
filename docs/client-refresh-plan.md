@@ -732,6 +732,45 @@ Linux desktops).
 Also carried here: whether `loadingSpinner` becomes Bootstrap 5's `b-spinner` (from step 7; it's one
 file).
 
+**Done** 2026-11-30 (51edfd4a4 to eb2f15c3c), in five groups, each compared against the commit before it.
+
+- **Dark colour mode** (51edfd4a4). `data-bs-theme="dark"` is on App.vue's `#vue-app`, not `<html>`:
+  bootstrap-vue-next renders modals in `<body>`, so they stay light without fighting Bootstrap's
+  `[data-bs-theme=dark] .x` rules inside them. `html` has `color-scheme: dark` for the scrollbars, `.modal`
+  `light`. Links keep the brand orange (`$link-color-dark`). The Bootstrap 4 colours that didn't follow the
+  mode had to go with it (input text and border, select arrow, check, dropdown, popover and card borders):
+  `$input-color: #495057` would have put dark grey text in dark inputs.
+- **Grid and type** (2f4faca8c): Bootstrap 5's breakpoints (`xl` 1200px, `xxl` 1400px) and container widths,
+  1.5rem gutters, responsive font sizes, smooth scrolling, the system font stack. The Roboto link is gone; it
+  only ever showed where Segoe UI and Apple's fonts aren't installed.
+- **Buttons and form controls** (e4b713b25): buttons stay square, through `$btn-border-radius: 0`, but lose
+  the 40px minimum height. That was the "big button" Steve noticed: a small button was 40px too, and
+  set the height of every table row it sat in. Selects match inputs (38px, bordered, rounded); `plain-check` is
+  `form-check`.
+- **Tables and the rest** (eb2f15c3c): table, badge, card, alert, dropdown and popover padding, the 1px header
+  line, bootstrap-vue-next's own sort arrows, 2rem list indents, dark mode's pagination.
+- **Kept, deliberately:** solid-colour alerts and table row variants with white text (Bootstrap 5's pale tints
+  look washed out on a black page); white text on info and warning buttons; the site's table colours
+  (Bootstrap's dark-mode table is all but the same, and the sticky-column rules need solid colours);
+  uppercase bold buttons; `loadingSpinner` (the brand's accent-coloured spinner, already accessible).
+
+What's left in `_bootstrap-overrides.scss` is the site's own look (solid alerts and row variants, white button
+text, the sticky-column colours, the bg-primary header row), three rules with a named dependent (above,
+step 8), and two fixes (the navbar toggler's mouse focus ring, bootstrap-vue-next's hidden sort text widening
+a phone page). It went from 323 lines to 123, and the global styles as a whole from 762 to 402.
+
+Checked after the last group:
+
+- **Accessibility didn't suffer.** The axe scan of the client from before phase C, on the same captures:
+  958 elements outside colour contrast, 1,654 in it. After: 957 and 1,630. `scrollable-region-focusable`
+  went from 3 scans to 2, and no rule got worse. Most of what's left in colour contrast is white text on the
+  info-blue and orange buttons and alerts, the site's palette, which this phase kept.
+- **The UI suite** passed 197 of 198. `BidTests.PlaceACounterPickBid` fails, before and after a re-run, because
+  the server refuses the bid: the first game in the list "does not have a confirmed release date in 2026,
+  and the 'counter pick deadline' has already passed". The calendar has caught up with the test's choice of
+  game; nothing in the page changed.
+- Vitest (86 tests), ESLint, Prettier and `dotnet format` on the UI tests are clean.
+
 ### Phase D: page by page
 
 #### 11. Page families
@@ -823,3 +862,14 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 8 | Admin Console's job filters, Support Tickets, Site Announcements | `form-row`'s 10px gutter; at phone width the fields sat side by side, squeezed | `row gx-2`'s 8px; below 576px each field is full width, one under another |
 | 8 | Admin Console, the royale pages, Manage Drafts, Master Game Change Request | Bootstrap 4's `ml-*`, `mr-*`, `text-right` and `badge-*` did nothing on this branch: buttons touched, numbers sat left, badges had no colour | Bootstrap 5's names: spaced, right-aligned and coloured as in production |
 | 8 | `b-dropdown-item-button` (bootstrap-vue-next 1.2.3) | Each item button has `role="menu"` instead of `menuitem`, so a screen reader announces a menu with no name | Not fixed: it's the library's. The Admin Console's Other Jobs and the year menus use it |
+| 10 | Every page | The pages were light Bootstrap painted dark one override at a time | Bootstrap 5.3's dark colour mode: inputs, selects and dropdowns on the pages are dark, table and accordion borders a softer grey, secondary text lighter. Modals stay light |
+| 10 | Every modal | Inputs had Bootstrap 4's #495057 text and #ced4da border | Bootstrap 5's: text a shade darker, border a shade lighter |
+| 10 | Every page | 30px gutters; `xl` started at 1550px | 1.5rem gutters (content 3px wider each side); `xl` at 1200px and `xxl` at 1400px, so `col-xl-*` layouts (How to Play's four steps) start at 1200px |
+| 10 | Every page | Headings were the same size on a phone as on a desktop | Responsive font sizes: an h1 is about 28px at 375px, 40px from 1200px |
+| 10 | `index.html` | Every page downloaded Roboto from Google Fonts | Gone. The stack starts with `system-ui`, which is Segoe UI on Windows, as before |
+| 10 | Every button | At least 40px tall, small ones included, so a row with a small button was 40px+ | 36px, small 29px: tables with Select or Details buttons are noticeably denser |
+| 10 | Selects | Borderless, square and 40px, unlike the inputs beside them | Bordered, rounded and 38px, like the inputs |
+| 10 | `plain-check` checkboxes (bid, claim, draft, message forms) | The browser's own checkbox | Bootstrap's, like the b-form-checkbox ones |
+| 10 | Every table | 0.75rem cell padding, a 2px header line, Bootstrap-Vue 2's double sort triangles | 0.5rem padding, a 1px line, bootstrap-vue-next's single arrow |
+| 10 | Badges, cards, alerts, dropdowns, popovers, lists | Bootstrap 4's padding and the browser's 40px list indent | Bootstrap 5's: alerts and cards a little roomier, badges a little larger, lists indented 2rem |
+| 10 | Pagination | `pagination-dark`'s #444 buttons | Dark mode's own pagination, with the orange active page |
