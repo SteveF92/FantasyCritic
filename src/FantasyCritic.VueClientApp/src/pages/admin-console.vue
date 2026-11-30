@@ -1,7 +1,7 @@
 <template>
   <h1>Admin Console</h1>
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">'{{ jobAttempted }}' failed: {{ errorInfo }}</b-alert>
-  <b-alert v-else-if="isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
+  <b-alert v-if="action.errorInfo" variant="danger" :model-value="true">'{{ jobAttempted }}' failed: {{ action.errorInfo }}</b-alert>
+  <b-alert v-else-if="action.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
   <b-alert v-else-if="jobAttempted && lastQueuedJob" variant="success" :model-value="true">'{{ jobAttempted }}' queued.</b-alert>
   <b-alert v-else-if="jobAttempted" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
@@ -31,7 +31,7 @@
             <label for="mergeIntoMasterGameID" class="control-label">Master Game ID (To Merge Into)</label>
             <input id="mergeIntoMasterGameID" v-model="mergeIntoMasterGameID" type="text" class="form-control form-control-sm input" />
           </div>
-          <b-button variant="danger" size="sm" :disabled="isBusy || !removeMasterGameID.trim() || !mergeIntoMasterGameID.trim()" @click="mergeMasterGame">Merge Games</b-button>
+          <b-button variant="danger" size="sm" :disabled="action.isBusy || !removeMasterGameID.trim() || !mergeIntoMasterGameID.trim()" @click="mergeMasterGame">Merge Games</b-button>
         </div>
       </div>
 
@@ -49,11 +49,15 @@
       <div v-if="isFactChecker" class="mb-3">
         <h4>Data Refresh Jobs</h4>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="isBusy" @click="enqueueJob('Full Refresh', () => factCheckerClient.fullDataRefresh())">Full Refresh</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="isBusy" @click="enqueueJob('Refresh Critic Scores', () => factCheckerClient.refreshCriticInfo())">Critic Scores</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="isBusy" @click="enqueueJob('Refresh GG Info', () => factCheckerClient.refreshGGInfo())">GG Info</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="isBusy" @click="enqueueJob('Update Fantasy Points', () => factCheckerClient.updateFantasyPoints())">Fantasy Points</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="isBusy" @click="enqueueJob('Refresh Caches', () => factCheckerClient.refreshCaches())">Caches</b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Full Refresh', () => factCheckerClient.fullDataRefresh())">Full Refresh</b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh Critic Scores', () => factCheckerClient.refreshCriticInfo())">
+            Critic Scores
+          </b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh GG Info', () => factCheckerClient.refreshGGInfo())">GG Info</b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Update Fantasy Points', () => factCheckerClient.updateFantasyPoints())">
+            Fantasy Points
+          </b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh Caches', () => factCheckerClient.refreshCaches())">Caches</b-button>
         </div>
       </div>
 
@@ -63,17 +67,19 @@
           <toggleSwitch
             v-model="actionProcessingModeSwitch"
             class="toggle align-middle"
-            :disabled="isBusy"
+            :disabled="action.isBusy"
             :labels="{ checked: 'On', unchecked: 'Off' }"
             :height="24"
             @change="changeActionProcessingMode" />
           <span class="ml-2 align-middle">Action processing mode</span>
         </div>
+
+        <b-alert v-if="loadAutomatedActionProcessing.errorInfo" variant="danger" :model-value="true">{{ loadAutomatedActionProcessing.errorInfo }}</b-alert>
         <div v-if="automatedActionProcessingLoaded" class="mb-2">
           <toggleSwitch
             v-model="automatedActionProcessingSwitch"
             class="toggle align-middle"
-            :disabled="isBusy"
+            :disabled="action.isBusy"
             :labels="{ checked: 'On', unchecked: 'Off' }"
             :height="24"
             @change="changeAutomatedActionProcessing" />
@@ -86,20 +92,24 @@
             size="sm"
             class="mr-1 mb-1"
             variant="info"
-            :disabled="isBusy"
+            :disabled="action.isBusy"
             @click="runAction('Send Action Processing Pre-Check Email', () => actionRunnerClient.sendActionProcessingPreCheckEmail())">
             Send Action Processing Pre-Check Email
           </b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="danger" :disabled="isBusy" @click="enqueueJob('Process Actions', () => actionRunnerClient.processActions())">Process Actions</b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="danger" :disabled="action.isBusy" @click="enqueueJob('Process Actions', () => actionRunnerClient.processActions())">Process Actions</b-button>
         </div>
       </div>
 
       <div v-if="isActionRunner" class="mb-3">
         <h4>Database</h4>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="isBusy" @click="getRecentDatabaseSnapshots">Show Snapshots</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="warning" :disabled="isBusy" @click="enqueueJob('Snapshot Database', () => actionRunnerClient.snapshotDatabase())">Snapshot Database</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="warning" :disabled="isBusy" @click="enqueueJob('Archive Database', () => actionRunnerClient.archiveDatabase())">Archive Database</b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="getRecentDatabaseSnapshots">Show Snapshots</b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Snapshot Database', () => actionRunnerClient.snapshotDatabase())">
+            Snapshot Database
+          </b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Archive Database', () => actionRunnerClient.archiveDatabase())">
+            Archive Database
+          </b-button>
         </div>
         <b-table v-if="recentSnapshots" :items="recentSnapshots" class="mt-2" striped bordered responsive small></b-table>
       </div>
@@ -107,8 +117,8 @@
       <div v-if="isAdmin" class="mb-3">
         <h4>Worker</h4>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="danger" :disabled="isBusy" @click="turnOffWorker">Turn Off Worker</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="isBusy" @click="turnOnWorker">Turn On Worker</b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="danger" :disabled="action.isBusy" @click="turnOffWorker">Turn Off Worker</b-button>
+          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="turnOnWorker">Turn On Worker</b-button>
         </div>
       </div>
 
@@ -117,14 +127,14 @@
         <div>
           <b-button v-if="isAdmin" size="sm" class="mr-1 mb-1" variant="info" @click="showRecentConfirmationEmail = true">Resend Confirmation Email</b-button>
 
-          <b-dropdown v-if="isDevelopment && isAdmin" text="Discord Test Pushes" size="sm" variant="danger" class="mr-1 mb-1" :disabled="isBusy">
+          <b-dropdown v-if="isDevelopment && isAdmin" text="Discord Test Pushes" size="sm" variant="danger" class="mr-1 mb-1" :disabled="action.isBusy">
             <b-dropdown-item-button @click="runAction('Send Spoof Score Update', () => adminClient.sendSpoofScoreUpdate())">Spoof Score Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof Edit Update', () => adminClient.sendSpoofEditUpdate())">Spoof Edit Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof NewGame Update', () => adminClient.sendSpoofNewUpdate())">Spoof NewGame Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof Released Update', () => adminClient.sendSpoofReleasedUpdate())">Spoof Released Update</b-dropdown-item-button>
           </b-dropdown>
 
-          <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="mr-1 mb-1" :disabled="isBusy">
+          <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="mr-1 mb-1" :disabled="action.isBusy">
             <template v-if="isActionRunner">
               <b-dropdown-header>Bids and auctions</b-dropdown-header>
               <b-dropdown-item-button @click="confirmOtherJob('Process Special Auctions', () => actionRunnerClient.processSpecialAuctions())">Process Special Auctions</b-dropdown-item-button>
@@ -169,13 +179,13 @@
             <label for="resendConfirmationUserID" class="control-label">User ID</label>
             <input id="resendConfirmationUserID" v-model="resendConfirmationUserID" type="text" class="form-control form-control-sm input" />
           </div>
-          <b-button variant="info" size="sm" :disabled="isBusy || !resendConfirmationUserID.trim()" @click="resendConfirmationEmail">Send Confirmation</b-button>
+          <b-button variant="info" size="sm" :disabled="action.isBusy || !resendConfirmationUserID.trim()" @click="resendConfirmationEmail">Send Confirmation</b-button>
         </div>
       </div>
 
       <div v-if="isAdmin">
         <h4>Build</h4>
-        <b-alert v-if="buildInfoError" variant="danger" :model-value="true">Could not load build info: {{ buildInfoError }}</b-alert>
+        <b-alert v-if="loadBuildInfo.errorInfo" variant="danger" :model-value="true">Could not load build info: {{ loadBuildInfo.errorInfo }}</b-alert>
         <div v-else-if="buildInfo">
           <b-alert v-if="buildInfo.isLocalBuild" variant="info" :model-value="true">No release file found, so this is a local build. Deployed instances get one from the deploy pipeline.</b-alert>
           <table class="table table-sm table-bordered w-auto">
@@ -271,12 +281,12 @@ import {
 import { useAdminStore } from '@/store/adminStore';
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { useConfirm } from '@/utilities/confirm';
 import { formatDateTime } from '@/utilities/formatters';
 import RecentJobsTable from '@/components/recentJobsTable.vue';
 import ServiceMonitor from '@/components/serviceMonitor.vue';
 import ToggleSwitch from '@/components/toggleSwitch.vue';
+import { useRequest, type RequestResult } from '@/composables/useRequest';
 
 definePage({
   name: 'adminConsole',
@@ -287,8 +297,6 @@ definePage({
 });
 
 interface AdminConsoleData {
-  isBusy: boolean;
-  errorInfo: string;
   jobAttempted: string;
   lastQueuedJob: FantasyCriticJobViewModel | null;
   recentSnapshots: DatabaseSnapshotInfoViewModel[] | null;
@@ -302,13 +310,21 @@ interface AdminConsoleData {
   automatedActionProcessingSwitch: boolean;
   automatedActionProcessingLoaded: boolean;
   buildInfo: BuildInfoViewModel | null;
-  buildInfoError: string;
 }
 
 export default defineComponent({
   setup() {
     //The template calls the clients directly. Returned from setup, so Vue does not try to make the singletons reactive.
-    return { confirm: useConfirm(), actionRunnerClient, adminClient, factCheckerClient, isDevelopment: import.meta.env.DEV };
+    return {
+      confirm: useConfirm(),
+      loadAutomatedActionProcessing: useRequest(),
+      loadBuildInfo: useRequest(),
+      action: useRequest(),
+      actionRunnerClient,
+      adminClient,
+      factCheckerClient,
+      isDevelopment: import.meta.env.DEV
+    };
   },
   components: {
     RecentJobsTable,
@@ -317,8 +333,6 @@ export default defineComponent({
   },
   data(): AdminConsoleData {
     return {
-      isBusy: false,
-      errorInfo: '',
       jobAttempted: '',
       lastQueuedJob: null,
       recentSnapshots: null,
@@ -331,8 +345,7 @@ export default defineComponent({
       actionProcessingModeSwitch: false,
       automatedActionProcessingSwitch: false,
       automatedActionProcessingLoaded: false,
-      buildInfo: null,
-      buildInfoError: ''
+      buildInfo: null
     };
   },
   computed: {
@@ -384,12 +397,13 @@ export default defineComponent({
         return;
       }
 
-      try {
-        this.automatedActionProcessingSwitch = await actionRunnerClient.getEnableAutomatedActionProcessing();
+      const result = await this.loadAutomatedActionProcessing.makeRequest(
+        () => actionRunnerClient.getEnableAutomatedActionProcessing(),
+        'Something went wrong when fetching automated action processing status.'
+      );
+      if (result.ok) {
+        this.automatedActionProcessingSwitch = result.value;
         this.automatedActionProcessingLoaded = true;
-      } catch (error) {
-        this.jobAttempted = 'Get automated action processing';
-        this.errorInfo = getApiErrorMessage(error);
       }
     },
     async fetchBuildInfo(): Promise<void> {
@@ -398,16 +412,15 @@ export default defineComponent({
         return;
       }
 
-      try {
-        this.buildInfo = await adminClient.buildInfo();
-      } catch (error) {
-        this.buildInfoError = getApiErrorMessage(error, 'Error when getting build info.');
+      const result = await this.loadBuildInfo.makeRequest(() => adminClient.buildInfo(), 'Something went wrong.');
+      if (result.ok) {
+        this.buildInfo = result.value;
       }
     },
     //For buttons that queue a background job. The call returns the queued job.
     async enqueueJob(label: string, call: () => Promise<FantasyCriticJobViewModel>): Promise<void> {
       const result = await this.runActionWithResult(label, call);
-      if (!result.succeeded) {
+      if (!result.ok) {
         return;
       }
 
@@ -431,24 +444,14 @@ export default defineComponent({
     //For everything that still does its work inside the request. Returns false if the request failed.
     async runAction(label: string, call: () => Promise<unknown>): Promise<boolean> {
       const result = await this.runActionWithResult(label, call);
-      return result.succeeded;
+      return result.ok;
     },
     //Like runAction, for a call whose response the console uses.
-    async runActionWithResult<T>(label: string, call: () => Promise<T>): Promise<{ succeeded: true; value: T } | { succeeded: false }> {
-      this.errorInfo = '';
+    async runActionWithResult<T>(label: string, call: () => Promise<T>): Promise<RequestResult<T>> {
       this.lastQueuedJob = null;
       this.jobAttempted = label;
-      this.isBusy = true;
 
-      try {
-        return { succeeded: true, value: await call() };
-      } catch (error) {
-        //A 400 from the API carries its reason, e.g. "FullDataRefresh is already queued or running."
-        this.errorInfo = getApiErrorMessage(error);
-        return { succeeded: false };
-      } finally {
-        this.isBusy = false;
-      }
+      return this.action.makeRequest(call, 'Something went wrong.');
     },
     syncActionProcessingModeSwitch(): void {
       this.actionProcessingModeSwitch = this.bidTimes.actionProcessingMode;
@@ -466,14 +469,9 @@ export default defineComponent({
     async changeAutomatedActionProcessing(enabled: boolean): Promise<void> {
       const label = enabled ? 'Turn on automated action processing' : 'Turn off automated action processing';
       const call = enabled ? () => actionRunnerClient.turnOnAutomatedActionProcessing() : () => actionRunnerClient.turnOffAutomatedActionProcessing();
-      const succeeded = await this.runAction(label, call);
-      if (!succeeded) {
-        //Re-reading the setting would replace the failure's message, so the switch goes back by itself.
-        this.automatedActionProcessingSwitch = !enabled;
-        return;
-      }
+      await this.runAction(label, call);
 
-      //As with the mode switch, the server is the truth.
+      //As with the mode switch, the server is the truth. If the request failed, this also puts the switch back where it was.
       await this.fetchAutomatedActionProcessing();
     },
     //Turning the worker off only stops it pulling new jobs. The service monitor shows it Draining, then Off.
@@ -521,7 +519,7 @@ export default defineComponent({
     },
     async getRecentDatabaseSnapshots(): Promise<void> {
       const result = await this.runActionWithResult('Getting snapshots', () => actionRunnerClient.getRecentDatabaseSnapshots());
-      if (result.succeeded) {
+      if (result.ok) {
         this.recentSnapshots = result.value;
       }
     },
