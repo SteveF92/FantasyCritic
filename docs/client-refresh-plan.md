@@ -520,15 +520,20 @@ divs are `b-alert`s now. The page pass checks them per page rather than fixing t
 - Ten forms repeat the same label, input and Search Game button. On the League page that's
   `id="searchGameName"` ten times (checklist item 14).
 - Only `gameQueueForm`'s `<form @submit.prevent="searchGame">` holds just the search. In the other nine
-  it also holds the slot badges, the results and, on the draft forms, the unlisted game box, so Enter in
-  that box runs a search. Enter also searches with the box empty, though the button is disabled then.
-  Five of the ten disable the button while the search runs; five don't.
+  it also holds the slot badges, the results and, on the draft forms, the unlisted game box. None of these
+  forms has a submit button, and without one a browser submits on Enter only when the form has a single
+  text box. So Enter searches even with the box empty, though the button is disabled then; and on the
+  draft forms, once the unlisted game box shows, Enter does nothing in either box. Five of the ten disable
+  the button while the search runs; five don't.
 - One component that is its own `<form role="search">`: `v-model` for the name, a `busy` prop, and a
   submit button that's disabled while busy or for a blank name. Submitting emits `search` with the name
   trimmed. Its id comes from `useId()`. It keeps the 15px margin below that nine callers give
   `game-search-input`, and drops the `input-group-btn` wrapper, ahead of step 8.
 - Forms can't nest, so adopting it means each caller's wrapping form goes in the same change. Royale's
   name is `string | null` and its search takes an argument, so it changes a little more than the rest.
+- Adopted first in `playerDraftGameForm`, for review: its form wrapped the whole modal, the Draft Game
+  button included. The form is gone, and `searchGame` takes the trimmed name from the `search` event.
+  `DraftingTests` finds the box by its label.
 
 **The rest of the game search: left for the page pass.** Bid, Watchlist, Manager Draft and Player Draft
 repeat more than the box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
@@ -638,3 +643,4 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 7 | `managerDraftGameForm`, `playerDraftGameForm` | The search spinner sat at the left of the modal | Centred |
 | 7 | `topBidsAndDropsWidget.vue` (Home) | Its spinner was 3x, smaller than every other | 5x |
 | 7 | `manage-drafts.vue` | Loading showed Bootstrap's small `b-spinner` | The site's spinner, keeping its top margin |
+| 7 | `playerDraftGameForm.vue` | Enter searched with the box empty; once the unlisted game box showed, Enter in the search box did nothing; Search Game stayed enabled while a search ran | `gameSearchBox`: Enter searches whenever Search Game is enabled, which it isn't for a blank name or during a search |

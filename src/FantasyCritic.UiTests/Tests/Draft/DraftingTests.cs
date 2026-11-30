@@ -39,7 +39,7 @@ public sealed class DraftingTests : DraftTestBase
         await Ui.ButtonElement(firstPage.Locator("body"), "Draft Game").ClickAsync();
         var dialog = Ui.Dialog(firstPage, "Select Draft Game");
         await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
-        await dialog.Locator("#searchGameName").FillAsync(firstGame);
+        await dialog.GetByLabel("Game Name").FillAsync(firstGame);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Search Game" }).ClickAsync();
         await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Search Results" })).ToBeVisibleAsync();
         await SelectGameRowAsync(dialog, firstGame);

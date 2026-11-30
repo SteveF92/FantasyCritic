@@ -2,94 +2,86 @@
   <b-modal id="player-draft-game-form" ref="playerDraftGameFormRef" size="lg" title="Select Draft Game" no-footer @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="searchGame">
-      <label for="searchGameName" class="control-label">Game Name</label>
-      <div class="input-group game-search-input">
-        <input id="searchGameName" v-model="searchGameName" name="searchGameName" type="text" class="form-control input" />
-        <span class="input-group-btn">
-          <b-button variant="info" :disabled="!searchGameName" @click="searchGame">Search Game</b-button>
-        </span>
+    <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
+
+    <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" class="show-top-button" @click="getTopGames">Show Top Available Games</b-button>
+    <b-button variant="secondary" class="show-top-button" @click="getQueuedGames">Show My Watchlist</b-button>
+
+    <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
+      <h5 class="text-black">Top Available by Slot</h5>
+      <span class="search-tags">
+        <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" name="ALL" :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
+        <searchSlotTypeBadge
+          :game-slot="requiredLeagueYear.slotInfo.regularSlot"
+          name="REG"
+          :selected="selectedSlotKey === 'regular'"
+          @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
+        <searchSlotTypeBadge
+          v-for="(specialSlot, index) in requiredLeagueYear.slotInfo.specialSlots"
+          :key="index"
+          :game-slot="specialSlot"
+          :selected="selectedSlotKey === `special-${index}`"
+          @click="getGamesForSlot(specialSlot, `special-${index}`)"></searchSlotTypeBadge>
+      </span>
+    </div>
+
+    <loadingSpinner v-show="search.isBusy" />
+
+    <div v-if="!draftMasterGame && searchMode && possibleMasterGames.length > 0" class="search-results">
+      <h3 class="text-black">{{ searchHeading }}</h3>
+      <possibleMasterGamesTable v-model="draftMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
+    </div>
+
+    <div v-show="(searchMode && !draftMasterGame) || showingUnlistedField" class="alert" :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
+      <div v-if="!showingUnlistedField">
+        <span v-show="possibleMasterGames.length > 0">Don't see the game you are looking for?</span>
+        <span v-show="possibleMasterGames.length === 0">No games were found.</span>
+        <b-button variant="primary" size="sm" class="unlisted-button" @click="showUnlistedField">Select unlisted game</b-button>
       </div>
 
-      <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" class="show-top-button" @click="getTopGames">Show Top Available Games</b-button>
-      <b-button variant="secondary" class="show-top-button" @click="getQueuedGames">Show My Watchlist</b-button>
-
-      <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
-        <h5 class="text-black">Top Available by Slot</h5>
-        <span class="search-tags">
-          <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" name="ALL" :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
-          <searchSlotTypeBadge
-            :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-            name="REG"
-            :selected="selectedSlotKey === 'regular'"
-            @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
-          <searchSlotTypeBadge
-            v-for="(specialSlot, index) in requiredLeagueYear.slotInfo.specialSlots"
-            :key="index"
-            :game-slot="specialSlot"
-            :selected="selectedSlotKey === `special-${index}`"
-            @click="getGamesForSlot(specialSlot, `special-${index}`)"></searchSlotTypeBadge>
-        </span>
+      <div v-if="showingUnlistedField">
+        <h4>Custom Game Name</h4>
+        <div class="input-group game-search-input">
+          <input id="draftUnlistedGame" v-model="draftUnlistedGameName" name="draftUnlistedGame" type="text" class="form-control input" />
+        </div>
+        <div>Enter the full name of the game you want.</div>
+        <div v-show="!isManager">Your league manager can link this custom game with a "master game" later.</div>
+        <div v-show="isManager">You as league manager can link this custom game with a "master game" later.</div>
       </div>
+    </div>
 
-      <loadingSpinner v-show="search.isBusy" />
+    <div v-if="draftMasterGame || draftUnlistedGameName">
+      <h3 v-show="draftMasterGame" class="selected-game text-black">Selected Game:</h3>
+      <masterGameSummary v-if="draftMasterGame" :master-game="draftMasterGame"></masterGameSummary>
+      <b-button v-if="formIsValid" variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="addGame">Draft Game</b-button>
+      <div v-if="draftResult && !draftResult.success" class="alert draft-error" :class="{ 'alert-danger': !draftResult.showAsWarning, 'alert-warning': draftResult.showAsWarning }">
+        <hr />
+        <h3 v-if="draftResult.showAsWarning" class="alert-heading">Warning!</h3>
+        <h3 v-else class="alert-heading">Error!</h3>
+        <ul>
+          <li v-for="error in draftResult.errors" :key="error">{{ error }}</li>
+        </ul>
 
-      <div v-if="!draftMasterGame && searchMode && possibleMasterGames.length > 0" class="search-results">
-        <h3 class="text-black">{{ searchHeading }}</h3>
-        <possibleMasterGamesTable v-model="draftMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
-      </div>
-
-      <div v-show="(searchMode && !draftMasterGame) || showingUnlistedField" class="alert" :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
-        <div v-if="!showingUnlistedField">
-          <span v-show="possibleMasterGames.length > 0">Don't see the game you are looking for?</span>
-          <span v-show="possibleMasterGames.length === 0">No games were found.</span>
-          <b-button variant="primary" size="sm" class="unlisted-button" @click="showUnlistedField">Select unlisted game</b-button>
+        <div v-if="draftResult.overridable" class="plain-check">
+          <span>
+            <label v-show="!isManager" class="plain-check-label">Your league manager can override these warnings.</label>
+            <label v-show="isManager" class="plain-check-label">
+              <span class="text-white">You as league manager can override these warnings.</span>
+              <br />
+              <span class="text-white">Use the "Select Next Game" button under "Manager Actions".</span>
+            </label>
+          </span>
         </div>
 
-        <div v-if="showingUnlistedField">
-          <h4>Custom Game Name</h4>
-          <div class="input-group game-search-input">
-            <input id="draftUnlistedGame" v-model="draftUnlistedGameName" name="draftUnlistedGame" type="text" class="form-control input" />
-          </div>
-          <div>Enter the full name of the game you want.</div>
-          <div v-show="!isManager">Your league manager can link this custom game with a "master game" later.</div>
-          <div v-show="isManager">You as league manager can link this custom game with a "master game" later.</div>
+        <div v-if="draftResult.noEligibleSpaceError" class="plain-check">
+          <div class="text-white">This game is going to end up in an ineligible slot.</div>
+          <span>
+            <label for="playerDraftAllowIneligibleSlot" class="text-white">Do you want to draft this game anyway?</label>
+            <input id="playerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
+          </span>
         </div>
       </div>
-
-      <div v-if="draftMasterGame || draftUnlistedGameName">
-        <h3 v-show="draftMasterGame" class="selected-game text-black">Selected Game:</h3>
-        <masterGameSummary v-if="draftMasterGame" :master-game="draftMasterGame"></masterGameSummary>
-        <b-button v-if="formIsValid" variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="addGame">Draft Game</b-button>
-        <div v-if="draftResult && !draftResult.success" class="alert draft-error" :class="{ 'alert-danger': !draftResult.showAsWarning, 'alert-warning': draftResult.showAsWarning }">
-          <hr />
-          <h3 v-if="draftResult.showAsWarning" class="alert-heading">Warning!</h3>
-          <h3 v-else class="alert-heading">Error!</h3>
-          <ul>
-            <li v-for="error in draftResult.errors" :key="error">{{ error }}</li>
-          </ul>
-
-          <div v-if="draftResult.overridable" class="plain-check">
-            <span>
-              <label v-show="!isManager" class="plain-check-label">Your league manager can override these warnings.</label>
-              <label v-show="isManager" class="plain-check-label">
-                <span class="text-white">You as league manager can override these warnings.</span>
-                <br />
-                <span class="text-white">Use the "Select Next Game" button under "Manager Actions".</span>
-              </label>
-            </span>
-          </div>
-
-          <div v-if="draftResult.noEligibleSpaceError" class="plain-check">
-            <div class="text-white">This game is going to end up in an ineligible slot.</div>
-            <span>
-              <label for="playerDraftAllowIneligibleSlot" class="text-white">Do you want to draft this game anyway?</label>
-              <input id="playerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
-            </span>
-          </div>
-        </div>
-      </div>
-    </form>
+    </div>
   </b-modal>
 </template>
 
@@ -108,6 +100,7 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { makeToast } from '@/utilities/toast';
+import GameSearchBox from '@/components/gameSearchBox.vue';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
 import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
@@ -136,6 +129,7 @@ export default defineComponent({
     PossibleMasterGamesTable,
     MasterGameSummary,
     SearchSlotTypeBadge,
+    GameSearchBox,
     LoadingSpinner
   },
   data(): PlayerDraftGameForm {
@@ -175,8 +169,8 @@ export default defineComponent({
       this.clearData();
       await this.getTopGames();
     },
-    async searchGame(): Promise<void> {
-      await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
+    async searchGame(gameName: string): Promise<void> {
+      await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(gameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
     },
     async getTopGames(): Promise<void> {
       await this.fetchGames('topAvailable', null, () =>
