@@ -144,14 +144,6 @@ ul {
   box-shadow: none;
 }
 
-// Bootstrap-Vue 2 rendered popover titles as an h3, so they had heading weight and line height, and
-// Bootstrap 4 drew the line under them a shade darker than the title background.
-.popover-header {
-  font-weight: 700;
-  line-height: 1.2;
-  border-bottom-color: #ebebeb;
-}
-
 // A responsive table's wrapper scrolls, so beside a float it narrows to the space left (Current Bids, Royale group
 // standings). Full width puts it below the float instead, as Bootstrap 4's did.
 .table-responsive {
