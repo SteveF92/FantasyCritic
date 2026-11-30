@@ -115,7 +115,7 @@ Kept or moved:
 - **vee-validate stays, with `@vee-validate/rules` and `@vee-validate/i18n`.** It's the usual choice in
   Vue, and i18n is its documented source of messages for string rules. What needs fixing is how we use
   it, which goes on step 3's checklist.
-- **Stylesheet order** moves to step 9. `bootstrap-vue-next.css` is imported in `main.ts` after `App`, so
+- **Stylesheet order** moves to step 8. `bootstrap-vue-next.css` is imported in `main.ts` after `App`, so
   it loads after our overrides and site CSS. Putting it straight after Bootstrap is the clear order,
   but it could change what wins, and there's no screenshot check until step 4.
 - **Lazy-loaded routes** move to step 5. `routes.ts` imports all 45 views, so the app is one 2 MB
@@ -610,42 +610,60 @@ box, the typed name, searching on submit, disabled and not searching while busy 
 
 ### Phase C: global CSS
 
-#### 8. Remove the Bootstrap 4 overrides
+Steve handed this phase over on 2026-11-30: it runs from step 8 to the end of step 10 without stopping for
+review. Before any decision he might want a say in, the work so far is committed, so he can step back from
+there.
 
-One override at a time: fix the markup that needs it across the app, delete the rule, and check the
-screenshots don't move. For example `.form-group` → `mb-3`, `plain-check` → `form-check`, `form-row` →
-`row g-2`, `input-group-btn` wrappers removed, columns put inside rows, flex `.row`s replaced with
-`d-flex`.
+Decided for the whole phase:
 
-Before starting:
+- **The move comes first.** Turning the plain CSS into SCSS and fixing the stylesheet order is the change
+  that can alter which rule wins, so it's done first, as a move with no visible change. The overrides then
+  come out against the final cascade. That's why step 8 now starts with what used to be step 9's move.
+- **Square buttons stay**: they're the site's look, not Bootstrap 4's. Where a button is bigger than it
+  needs to be and makes a table row or a section taller, it can be smaller, case by case, as long as it
+  stays easy to hit and to read.
+- **Bootstrap 5.3's dark colour mode.** The site is dark, made out of light Bootstrap one override at a time
+  (table text, card text, `hr`, the body). `data-bs-theme="dark"` does that natively. Tried as a group in
+  step 10.
+- **Container widths and breakpoints go back to Bootstrap 5's**, which run from phones to wide monitors.
+  The 1550px `xl` was set for an ultrawide monitor.
+- **Scoped styles** (2,827 lines in 116 components) change only when a global change makes them redundant,
+  or when one global rule clearly replaces a bunch of them. The rest is the page pass's.
+- **Invisible and visible changes are separate commits**, and every visible change goes in the log.
 
-- **Take a fresh inventory.** The counts in [Where we start](#where-we-start-2026-11-22) are from before
-  steps 6 and 7.
-- **Decide what to do about the screenshots' blind spots.** These aren't captured, so an override that
-  changes them won't show: the player draft modal, modals opened only from code (the royale Sell
-  confirmation, `useConfirm()` dialogs), Home's alert for an unconfirmed email, and Publisher's load
-  error. Either capture them first or accept the gap.
+Inventory (2026-11-30): `bootstrap-overrides.scss` 323 lines, `custom-bootstrap.scss` 83, `site.css` 284,
+`footer.css` 29, `modal.css` 43. In templates: `.form-group` 196 uses in 69 files, `plain-check` 37 in 10,
+`form-row` 6 in 3, selects styled with `form-control` 4, about 113 column classes in 41 files with a `.row`,
+many outside one. `input-group-btn` has no uses left. `vue-multiselect` is gone (Steve's
+`components/generic/multiselect.vue` wraps bootstrap-vue-next's `BAutocomplete`), so its styling isn't a
+job any more.
 
-#### 9. Site CSS into SCSS
+#### 8. One stylesheet, then remove the Bootstrap 4 overrides
 
-`site.css`, `footer.css` and `modal.css` become SCSS, using Bootstrap's variables where one exists (for
-example `$btn-border-radius: 0` instead of a rule). Hand-written utilities that Bootstrap has
-(`.lg-screen-minimum` → `d-none d-lg-block`, `.text-black`) go.
+1. **Capture the screenshots' blind spots** first, so an override that changes them shows: the player draft
+   modal, modals opened only from code (the royale Sell confirmation, `useConfirm()` dialogs), Home's alert
+   for an unconfirmed email, and Publisher's load error.
+2. **One stylesheet.** `site.css`, `footer.css` and `modal.css` move into `scss/`, and one entry imports
+   everything in a fixed order: Bootstrap, bootstrap-vue-next, our overrides, then the site's own styles.
+   Today `bootstrap-vue-next.css` loads last, because `main.ts` imports it after `App`. No visible change.
+3. **The overrides, one at a time**: fix the markup that needs it across the app, delete the rule, check the
+   screenshots don't move. For example `.form-group` → `mb-3`, `form-row` → `row g-2`, columns put inside
+   rows, flex `.row`s replaced with `d-flex`.
 
-Set the stylesheet order explicitly in one place: Bootstrap, bootstrap-vue-next, our overrides, then the
-site's own CSS. Today `bootstrap-vue-next.css` loads last, because `main.ts` imports it after `App`.
+#### 9. Site CSS cleanup
 
-Also carried here:
-
-- `text-well` (one class, 59 uses) moves into SCSS (from step 7).
-- `vue-multiselect`'s styling, to sit with Bootstrap 5's form controls (from step 1).
+Rules that are dead, or that Bootstrap already has, go: `.lg-screen-minimum` → `d-none d-lg-block`,
+`.text-bold` → `fw-bold`, `.text-black` (Bootstrap 5.3 has it), and the rules for packages that are gone
+(`.toasted`, `.datepicker__title`, `.custom-select`, `.sr-only`). Where Bootstrap has a variable for what a
+rule does, the variable replaces the rule (`$btn-border-radius: 0`, the modal's colours). `text-well`
+(59 uses) stays a class, in SCSS (from step 7).
 
 #### 10. Bootstrap 5 defaults
 
 The visible part. Return `custom-bootstrap.scss`'s Bootstrap 4 values to Bootstrap 5's defaults a group
-at a time: gutters, container widths, font stack and RFS, card and alert padding, border radii, form
-controls, table padding, sort icons, badges. Each group gets before and after screenshots, and is kept
-or reverted.
+at a time: dark colour mode, container widths and breakpoints, gutters, font stack and RFS, card and alert
+padding, border radii, form controls, table padding, sort icons, badges, button sizes. Each group gets
+before and after screenshots, and is kept or reverted.
 
 The font stack group includes `index.html`'s Google Fonts link to Roboto. Roboto is fourth in the stack,
 so the download only shows where Apple's and Segoe UI aren't installed and Roboto isn't either (mostly
