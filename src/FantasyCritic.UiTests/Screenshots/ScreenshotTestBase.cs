@@ -134,7 +134,8 @@ public abstract partial class ScreenshotTestBase : UiTestBase
     /// The six pages (three widths, two sides) work at the same time. Each page is still driven one step at a time.
     /// </remarks>
     /// <param name="masks">Parts of the page that show live values, such as a timing, covered on both sides.</param>
-    protected async Task CaptureAsync(string group, string path, Guid? userID, Func<IPage, IEnumerable<ILocator>>? masks = null)
+    /// <param name="dialogs">Modals the page opens from code, which can't be found through an opener's aria-controls.</param>
+    protected async Task CaptureAsync(string group, string path, Guid? userID, Func<IPage, IEnumerable<ILocator>>? masks = null, IReadOnlyList<CodeOpenedDialog>? dialogs = null)
     {
         // Contexts are opened one at a time, since the base class keeps them in a list.
         var pages = new List<(ViewportSize Viewport, IPage Base, IPage Head)>();
@@ -150,10 +151,17 @@ public abstract partial class ScreenshotTestBase : UiTestBase
             await SettleAsync(page);
         }));
 
-        await Task.WhenAll(pages.Select(p => CaptureWidthAsync(group, path, p.Viewport, p.Base, p.Head, masks)));
+        await Task.WhenAll(pages.Select(p => CaptureWidthAsync(group, path, p.Viewport, p.Base, p.Head, masks, dialogs ?? [])));
     }
 
-    private async Task CaptureWidthAsync(string group, string path, ViewportSize viewport, IPage basePage, IPage headPage, Func<IPage, IEnumerable<ILocator>>? masks)
+    private async Task CaptureWidthAsync(
+        string group,
+        string path,
+        ViewportSize viewport,
+        IPage basePage,
+        IPage headPage,
+        Func<IPage, IEnumerable<ILocator>>? masks,
+        IReadOnlyList<CodeOpenedDialog> dialogs)
     {
         var scan = AxeWidths.Contains(viewport.Width);
         var pageShots = await Task.WhenAll(FullPageAsync(basePage, masks), FullPageAsync(headPage, masks));
@@ -169,12 +177,27 @@ public abstract partial class ScreenshotTestBase : UiTestBase
         {
             var name = $"modal-{GuidPattern().Replace(modalID, "x")}";
             var baseShot = baseModals.TryGetValue(modalID, out var baseOpener)
-                ? CaptureModalAsync(basePage, viewport, baseOpener, path)
+                ? CaptureModalAsync(basePage, viewport, () => OpenModalAsync(basePage, baseOpener), path)
                 : Task.FromResult<byte[]?>(null);
             var headShot = headModals.TryGetValue(modalID, out var headOpener)
-                ? CaptureModalAsync(headPage, viewport, headOpener, path, scan ? dialog => ScanAsync(group, name, viewport.Width, dialog) : null)
+                ? CaptureModalAsync(headPage, viewport, () => OpenModalAsync(headPage, headOpener), path, scan ? dialog => ScanAsync(group, name, viewport.Width, dialog) : null)
                 : Task.FromResult<byte[]?>(null);
             await ScreenshotRun.RecordAsync(group, name, viewport.Width, await baseShot, await headShot);
+        }
+
+        foreach (var codeOpened in dialogs)
+        {
+            // Finding the other modals opens and closes every menu, so each of these starts from a fresh load.
+            await Task.WhenAll(new[] { basePage, headPage }.Select(async page =>
+            {
+                await page.GotoAsync(path);
+                await SettleAsync(page);
+            }));
+
+            var shots = await Task.WhenAll(
+                CaptureModalAsync(basePage, viewport, () => OpenFromCodeAsync(basePage, codeOpened), path),
+                CaptureModalAsync(headPage, viewport, () => OpenFromCodeAsync(headPage, codeOpened), path, scan ? dialog => ScanAsync(group, codeOpened.Name, viewport.Width, dialog) : null));
+            await ScreenshotRun.RecordAsync(group, codeOpened.Name, viewport.Width, shots[0], shots[1]);
         }
     }
 
@@ -251,6 +274,12 @@ public abstract partial class ScreenshotTestBase : UiTestBase
     private sealed record ModalOpener(string ModalID, int Toggle);
 
     /// <summary>
+    /// A modal the page opens from code (a <c>useConfirm()</c> dialog, a modal shown through its ref), named for the
+    /// report, and the clicks that open it.
+    /// </summary>
+    protected sealed record CodeOpenedDialog(string Name, Func<IPage, Task> Open);
+
+    /// <summary>
     /// The modals the page can open, found through the aria-controls that v-b-modal sets on whatever opens one, including
     /// items in dropdown menus. Keyed by modal id, in page order.
     /// </summary>
@@ -301,10 +330,7 @@ public abstract partial class ScreenshotTestBase : UiTestBase
         return ids;
     }
 
-    /// <summary>
-    /// Opens the modal, captures its content box (making the viewport tall enough to hold it), and closes it again.
-    /// </summary>
-    private async Task<byte[]?> CaptureModalAsync(IPage page, ViewportSize viewport, ModalOpener opener, string path, Func<ILocator, Task>? whileOpen = null)
+    private static async Task<ILocator> OpenModalAsync(IPage page, ModalOpener opener)
     {
         if (opener.Toggle >= 0)
         {
@@ -312,12 +338,26 @@ public abstract partial class ScreenshotTestBase : UiTestBase
         }
 
         await page.Locator($"[aria-controls~='{opener.ModalID}']").Filter(new LocatorFilterOptions { Visible = true }).First.ClickAsync();
-        var dialog = page.Locator($"[id='{opener.ModalID}']");
+        return page.Locator($"[id='{opener.ModalID}']");
+    }
+
+    private static async Task<ILocator> OpenFromCodeAsync(IPage page, CodeOpenedDialog dialog)
+    {
+        await dialog.Open(page);
+        return page.GetByRole(AriaRole.Dialog).Last;
+    }
+
+    /// <summary>
+    /// Opens the modal, captures its content box (making the viewport tall enough to hold it), and closes it again.
+    /// </summary>
+    private async Task<byte[]?> CaptureModalAsync(IPage page, ViewportSize viewport, Func<Task<ILocator>> open, string path, Func<ILocator, Task>? whileOpen = null)
+    {
+        var dialog = await open();
         var content = dialog.Locator(".modal-content");
         await content.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 5000 });
         await SettleAsync(page);
 
-        var box = await content.BoundingBoxAsync() ?? throw new InvalidOperationException($"Modal {opener.ModalID} has no box.");
+        var box = await content.BoundingBoxAsync() ?? throw new InvalidOperationException($"A modal on {path} has no box.");
         var neededHeight = (int)Math.Ceiling(box.Y + box.Height + 40);
         if (neededHeight > viewport.Height)
         {

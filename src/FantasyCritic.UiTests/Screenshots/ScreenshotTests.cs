@@ -26,6 +26,8 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         Guid PreDraftLeagueID,
         Guid DraftingManagerUserID,
         Guid DraftingLeagueID,
+        Guid NextToDraftUserID,
+        Guid UnconfirmedUserID,
         Guid ConferenceManagerUserID,
         Guid ConferenceID,
         Guid RoyalePublisherID,
@@ -33,7 +35,12 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         int RoyaleYear,
         int RoyaleQuarter);
 
-    private sealed record Item(string Name, Func<Data, string> Path, Func<Data, Guid?> User, Func<IPage, IEnumerable<ILocator>>? Masks = null);
+    private sealed record Item(
+        string Name,
+        Func<Data, string> Path,
+        Func<Data, Guid?> User,
+        Func<IPage, IEnumerable<ILocator>>? Masks = null,
+        IReadOnlyList<CodeOpenedDialog>? Dialogs = null);
 
     private static readonly Guid LocalAdminUserID = Guid.Empty;
 
@@ -71,6 +78,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
 
         // Signed in as the post-draft league's manager, a Plus user.
         new("home", _ => "/home", d => d.ManagerUserID),
+        new("home-unconfirmed-email", _ => "/home", d => d.UnconfirmedUserID),
         new("about", _ => "/about", d => d.ManagerUserID),
         new("discord-bot", _ => "/discord-bot", d => d.ManagerUserID),
         new("how-to-play", _ => "/how-to-play", d => d.ManagerUserID),
@@ -95,6 +103,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         // Leagues.
         new("league-pre-draft-manager", d => $"/league/{d.PreDraftLeagueID}/{d.Year}", d => d.PreDraftManagerUserID),
         new("league-drafting-manager", d => $"/league/{d.DraftingLeagueID}/{d.Year}", d => d.DraftingManagerUserID),
+        new("league-drafting-next-player", d => $"/league/{d.DraftingLeagueID}/{d.Year}", d => d.NextToDraftUserID),
         new("league-manager", d => $"/league/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
         new("league-player", d => $"/league/{d.LeagueID}/{d.Year}", d => d.PlayerUserID),
         new("edit-league", d => $"/edit-league/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
@@ -102,6 +111,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         new("league-history", d => $"/league-history/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
         new("league-all-time-stats", d => $"/league-all-time-stats/{d.LeagueID}", d => d.ManagerUserID),
         new("publisher", d => $"/publisher/{d.PublisherID}", d => d.ManagerUserID),
+        new("publisher-not-found", _ => $"/publisher/{Guid.Empty}", d => d.ManagerUserID),
 
         // Conference.
         new("conference-manager", d => $"/conference/{d.ConferenceID}/{d.Year}", d => d.ConferenceManagerUserID),
@@ -109,7 +119,10 @@ public sealed class ScreenshotTests : ScreenshotTestBase
 
         // Critics Royale.
         new("critics-royale", _ => "/critics-royale", d => d.ManagerUserID),
-        new("royale-publisher", d => $"/royale-publisher/{d.RoyalePublisherID}", d => d.ManagerUserID),
+        new("royale-publisher", d => $"/royale-publisher/{d.RoyalePublisherID}", d => d.ManagerUserID, Dialogs:
+        [
+            new("modal-setAdvertisingMoneyModal", page => page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Set Budget" }).First.ClickAsync()),
+        ]),
         new("royale-history", d => $"/royale-history/{d.ManagerUserID}", d => d.ManagerUserID),
         new("royale-group", d => $"/royale-group/{d.RoyaleGroupID}", d => d.ManagerUserID),
         new("royale-group-quarter", d => $"/royale-group/{d.RoyaleGroupID}/{d.RoyaleYear}/{d.RoyaleQuarter}", d => d.ManagerUserID),
@@ -120,6 +133,10 @@ public sealed class ScreenshotTests : ScreenshotTestBase
             // Web's own health (its database round trip, memory) and when each copy of the app started.
             page.GetByRole(AriaRole.Cell).Filter(new LocatorFilterOptions { HasText = "Database round trip" }),
             page.Locator("th:text-is('Running since') + td"),
+        ], Dialogs:
+        [
+            new("modal-confirm", page => OtherJobAsync(page, "Expire Trades")),
+            new("modal-grantSuperDrops", page => OtherJobAsync(page, "Grant Super Drops")),
         ]),
         new("admin-support-tickets", _ => "/admin-support-tickets", _ => LocalAdminUserID),
         new("admin-site-announcements", _ => "/admin-site-announcements", _ => LocalAdminUserID),
@@ -176,6 +193,11 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         var drafting = await LeagueFixtureBuilder.CreateAndStartDraftAsync(Factory, DraftScenario, NewCredentials);
         _fixtures.Add(drafting);
         await drafting.DraftStandardPicksAsync(2);
+        var nextToDraft = (await drafting.GetLeagueYearAsync()).Publishers.Single(publisher => publisher.NextToDraft);
+        var nextToDraftSession = drafting.Publishers.Single(publisher => publisher.PublisherID == nextToDraft.PublisherID).Session;
+
+        // A user who hasn't confirmed their email, for Home's alert.
+        var unconfirmed = await NewUserAsync();
 
         // A conference with one player besides its manager.
         var conferenceManager = await NewPlusUserAsync();
@@ -224,6 +246,8 @@ public sealed class ScreenshotTests : ScreenshotTestBase
             preDraft.LeagueID,
             (await drafting.Manager.Account.CurrentUserAsync()).UserID,
             drafting.LeagueID,
+            (await nextToDraftSession.Account.CurrentUserAsync()).UserID,
+            unconfirmed.UserID,
             conferenceManager.UserID,
             conferenceID,
             royalePublisherID,
@@ -245,6 +269,14 @@ public sealed class ScreenshotTests : ScreenshotTestBase
     public Task Capture(string name)
     {
         var item = Items.Single(i => i.Name == name);
-        return CaptureAsync(item.Name, item.Path(_data), item.User(_data), item.Masks);
+        return CaptureAsync(item.Name, item.Path(_data), item.User(_data), item.Masks, item.Dialogs);
+    }
+
+    private static async Task OtherJobAsync(IPage page, string job)
+    {
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Other Jobs" }).ClickAsync();
+        // bootstrap-vue-next 1.2.3 gives each b-dropdown-item-button role="menu" instead of "menuitem", and a menu is named
+        // only by a label, so the item has no role and name to find it by.
+        await page.Locator(".dropdown-menu.show button.dropdown-item").GetByText(job, new LocatorGetByTextOptions { Exact = true }).ClickAsync();
     }
 }
