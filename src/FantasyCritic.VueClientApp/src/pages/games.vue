@@ -13,6 +13,8 @@
     </div>
   </div>
   <hr />
+  <b-alert v-if="loadLeagues.errorInfo" variant="danger" :model-value="true">{{ loadLeagues.errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div class="master-games-nav">
     <template v-for="(item, index) in navItems" :key="item.label">
       <router-link :to="item.to" class="master-games-nav-link text-primary">{{ item.label }}</router-link>
@@ -48,11 +50,11 @@
     </b-form-checkbox>
   </div>
 
-  <div v-if="!isBusy">
+  <div v-if="!load.isBusy && !load.errorInfo">
     <masterGamesTable :master-games="gamesToShow" :show-year-stats="selectedYearIsOpenForPlayOrFinished"></masterGamesTable>
   </div>
 
-  <div v-else class="spinner">
+  <div v-else-if="load.isBusy" class="spinner">
     <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
   </div>
 </template>
@@ -60,12 +62,13 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
-import { RouteLocationRaw } from 'vue-router';
+import { type RouteLocationRaw } from 'vue-router';
 
-import { gameClient, leagueClient, LeagueWithStatusViewModel, MasterGameYearViewModel, PossibleMasterGameYearViewModel } from '@/api/clients';
+import { gameClient, leagueClient, type LeagueWithStatusViewModel, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import MasterGamesTable from '@/components/gameTables/masterGamesTable.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'games',
@@ -81,7 +84,6 @@ interface NavButton {
 }
 
 interface GamesData {
-  isBusy: boolean;
   selectedYear: number;
   eligibilityFilter: string | null;
   takenStatusFilter: string | null;
@@ -105,12 +107,14 @@ const unconditionalNavItems: NavButton[] = [
 ];
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), loadLeagues: useRequest() };
+  },
   components: {
     MasterGamesTable
   },
   data(): GamesData {
     return {
-      isBusy: true,
       selectedYear: useInterLeagueStore().supportedYears.filter((x) => x.openForPlay)[0].year,
       eligibilityFilter: null,
       takenStatusFilter: null,
@@ -179,25 +183,34 @@ export default defineComponent({
     await Promise.all([this.fetchGamesForYear(), this.fetchMyLeaguesForYear()]);
   },
   methods: {
-    async fetchGamesForYear() {
-      this.isBusy = true;
+    async fetchGamesForYear(): Promise<void> {
       this.flatMasterGameYears = null;
       this.possibleMasterGameYears = null;
 
-      if (!this.selectedLeague) {
-        this.flatMasterGameYears = await gameClient.masterGameYearAll(this.selectedYear);
-      } else {
-        this.possibleMasterGameYears = await gameClient.masterGameYearInLeagueContext(this.selectedYear, this.selectedLeague.leagueID);
+      const year = this.selectedYear;
+      const league = this.selectedLeague;
+      if (!league) {
+        const result = await this.load.makeRequest(() => gameClient.masterGameYearAll(year), 'Something went wrong when loading the games.');
+        if (result.ok) {
+          this.flatMasterGameYears = result.value;
+        }
+        return;
       }
 
-      this.isBusy = false;
+      const result = await this.load.makeRequest(() => gameClient.masterGameYearInLeagueContext(year, league.leagueID), 'Something went wrong when loading the games.');
+      if (result.ok) {
+        this.possibleMasterGameYears = result.value;
+      }
     },
-    async fetchMyLeaguesForYear() {
+    async fetchMyLeaguesForYear(): Promise<void> {
       if (!this.isAuth) {
         return;
       }
-      const response = await leagueClient.myLeagues(this.selectedYear);
-      this.myLeaguesForYear = response.filter((x) => !x.testLeague && !x.userIsFollowingLeague && x.userIsActiveInMostRecentYearForLeague && x.leagueIsActiveInActiveYear);
+
+      const result = await this.loadLeagues.makeRequest(() => leagueClient.myLeagues(this.selectedYear), 'Something went wrong when loading your leagues.');
+      if (result.ok) {
+        this.myLeaguesForYear = result.value.filter((x) => !x.testLeague && !x.userIsFollowingLeague && x.userIsActiveInMostRecentYearForLeague && x.leagueIsActiveInActiveYear);
+      }
     },
     async changeYear() {
       await Promise.all([this.fetchGamesForYear(), this.fetchMyLeaguesForYear()]);

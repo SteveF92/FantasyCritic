@@ -1,13 +1,16 @@
 <template>
   <h1>Recent Master Game Changes</h1>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
   <div class="mb-3">
-    <b-button class="me-2" :variant="mode === RecentMasterGameChangeMode.All ? 'primary' : 'secondary'" :disabled="isBusy" @click="mode = RecentMasterGameChangeMode.All">All</b-button>
-    <b-button class="me-2" :variant="mode === RecentMasterGameChangeMode.NewGames ? 'primary' : 'secondary'" :disabled="isBusy" @click="mode = RecentMasterGameChangeMode.NewGames">New games</b-button>
-    <b-button :variant="mode === RecentMasterGameChangeMode.Changes ? 'primary' : 'secondary'" :disabled="isBusy" @click="mode = RecentMasterGameChangeMode.Changes">Changes</b-button>
+    <b-button class="me-2" :variant="mode === RecentMasterGameChangeMode.All ? 'primary' : 'secondary'" :disabled="load.isBusy" @click="mode = RecentMasterGameChangeMode.All">All</b-button>
+    <b-button class="me-2" :variant="mode === RecentMasterGameChangeMode.NewGames ? 'primary' : 'secondary'" :disabled="load.isBusy" @click="mode = RecentMasterGameChangeMode.NewGames">
+      New games
+    </b-button>
+    <b-button :variant="mode === RecentMasterGameChangeMode.Changes ? 'primary' : 'secondary'" :disabled="load.isBusy" @click="mode = RecentMasterGameChangeMode.Changes">Changes</b-button>
   </div>
 
-  <div v-if="recentChanges && !isBusy">
+  <div v-if="recentChanges && !load.isBusy && !load.errorInfo">
     <b-table small bordered striped responsive :items="recentChanges" :fields="gameFields">
       <template #cell(masterGame.gameName)="data">
         <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
@@ -24,18 +27,19 @@
     </b-table>
   </div>
 
-  <div v-else class="spinner">
+  <div v-else-if="load.isBusy" class="spinner">
     <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { TableField } from 'bootstrap-vue-next';
+import { type TableField } from 'bootstrap-vue-next';
 
-import { CompleteMasterGameChangeViewModel, gameClient, RecentMasterGameChangeMode } from '@/api/clients';
+import { gameClient, RecentMasterGameChangeMode, type CompleteMasterGameChangeViewModel } from '@/api/clients';
 import { formatDateLong } from '@/utilities/formatters';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'gameChanges',
@@ -48,12 +52,11 @@ definePage({
 interface RecentMasterGameChangesData {
   mode: RecentMasterGameChangeMode;
   recentChanges: CompleteMasterGameChangeViewModel[] | null;
-  isBusy: boolean;
 }
 
 export default defineComponent({
   setup() {
-    return { RecentMasterGameChangeMode };
+    return { RecentMasterGameChangeMode, load: useRequest() };
   },
   components: {
     MasterGamePopover
@@ -61,8 +64,7 @@ export default defineComponent({
   data(): RecentMasterGameChangesData {
     return {
       mode: RecentMasterGameChangeMode.All,
-      recentChanges: null,
-      isBusy: true
+      recentChanges: null
     };
   },
   computed: {
@@ -92,10 +94,11 @@ export default defineComponent({
   },
   methods: {
     formatDateLong,
-    async fetchRecentChanges() {
-      this.isBusy = true;
-      this.recentChanges = await gameClient.getRecentMasterGameChanges(this.mode);
-      this.isBusy = false;
+    async fetchRecentChanges(): Promise<void> {
+      const result = await this.load.makeRequest(() => gameClient.getRecentMasterGameChanges(this.mode), 'Something went wrong when loading the recent changes.');
+      if (result.ok) {
+        this.recentChanges = result.value;
+      }
     }
   }
 });
