@@ -53,7 +53,7 @@
     </b-table-simple>
     <b-button v-if="settingPriority" variant="primary" class="full-width-button" @click="setBidPriorityOrder()" :disabled="submit.isBusy">Set Priority Order</b-button>
     <div v-if="bidBeingEdited">
-      <h3 class="selected-game text-black">Edit Bid:</h3>
+      <h3 class="selected-game">Edit Bid:</h3>
       <masterGameSummary :master-game="bidBeingEdited.masterGame"></masterGameSummary>
       <div class="mb-3">
         <label for="editBidAmount" class="form-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>

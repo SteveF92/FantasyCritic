@@ -1,7 +1,6 @@
 <template>
   <BApp :defaults="bootstrapDefaults">
-    <!-- Bootstrap's dark colour mode for the pages. Modals render in <body>, outside it, so they stay light. -->
-    <div id="vue-app" data-bs-theme="dark">
+    <div id="vue-app">
       <top-navbar></top-navbar>
       <div class="container-fluid">
         <div class="row">

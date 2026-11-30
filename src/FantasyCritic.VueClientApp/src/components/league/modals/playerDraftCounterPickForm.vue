@@ -6,16 +6,16 @@
       <loadingSpinner v-if="!selectedCounterPick && load.isBusy" class="spinner" />
 
       <div v-if="possibleCounterPicks.length > 0">
-        <h3 class="text-black">Available Counter Picks</h3>
+        <h3>Available Counter Picks</h3>
         <possibleCounterPicksTable v-model="selectedCounterPick" :possible-games="possibleCounterPicks" @update:model-value="newGameSelected"></possibleCounterPicksTable>
       </div>
 
       <div v-if="possibleCounterPicks.length === 0 && !load.isBusy && !load.errorInfo" class="alert alert-info">No games are available for counter picks.</div>
 
       <div v-if="selectedCounterPick">
-        <h3 class="selected-game text-black">Selected Game:</h3>
+        <h3 class="selected-game">Selected Game:</h3>
         <masterGameSummary v-if="selectedCounterPick.masterGame" :master-game="selectedCounterPick.masterGame"></masterGameSummary>
-        <div v-else class="text-black">
+        <div v-else>
           <h4>{{ selectedCounterPick.gameName }}</h4>
           <div v-if="selectedCounterPick.publisherName">Currently owned by {{ selectedCounterPick.publisherName }}</div>
         </div>

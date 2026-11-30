@@ -737,7 +737,9 @@ file).
 - **Dark colour mode** (51edfd4a4). `data-bs-theme="dark"` is on App.vue's `#vue-app`, not `<html>`:
   bootstrap-vue-next renders modals in `<body>`, so they stay light without fighting Bootstrap's
   `[data-bs-theme=dark] .x` rules inside them. `html` has `color-scheme: dark` for the scrollbars, `.modal`
-  `light`. Links keep the brand orange (`$link-color-dark`). The Bootstrap 4 colours that didn't follow the
+  `light`. *Revised after review:* modals and popovers are dark too, so `data-bs-theme` moved to `<html>` in
+  index.html, the modal body takes dark mode's background, and the `text-black` headings and black popover
+  text are gone. Links keep the brand orange (`$link-color-dark`). The Bootstrap 4 colours that didn't follow the
   mode had to go with it (input text and border, select arrow, check, dropdown, popover and card borders):
   `$input-color: #495057` would have put dark grey text in dark inputs.
 - **Grid and type** (2f4faca8c): Bootstrap 5's breakpoints (`xl` 1200px, `xxl` 1400px) and container widths,
@@ -866,7 +868,7 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 8 | Admin Console's job filters, Support Tickets, Site Announcements | `form-row`'s 10px gutter; at phone width the fields sat side by side, squeezed | `row gx-2`'s 8px; below 576px each field is full width, one under another |
 | 8 | Admin Console, the royale pages, Manage Drafts, Master Game Change Request | Bootstrap 4's `ml-*`, `mr-*`, `text-right` and `badge-*` did nothing on this branch: buttons touched, numbers sat left, badges had no colour | Bootstrap 5's names: spaced, right-aligned and coloured as in production |
 | 8 | `b-dropdown-item-button` (bootstrap-vue-next 1.2.3) | Each item button has `role="menu"` instead of `menuitem`, so a screen reader announces a menu with no name | Not fixed: it's the library's. The Admin Console's Other Jobs and the year menus use it |
-| 10 | Every page | The pages were light Bootstrap painted dark one override at a time | Bootstrap 5.3's dark colour mode: inputs, selects and dropdowns on the pages are dark, table and accordion borders a softer grey, secondary text lighter. Modals stay light |
+| 10 | Every page | The pages were light Bootstrap painted dark one override at a time | Bootstrap 5.3's dark colour mode: inputs, selects and dropdowns on the pages are dark, table and accordion borders a softer grey, secondary text lighter. Modals stayed light at first; see the next row |
 | 10 | Every modal | Inputs had Bootstrap 4's #495057 text and #ced4da border | Bootstrap 5's: text a shade darker, border a shade lighter |
 | 10 | Every page | 30px gutters; `xl` started at 1550px | 1.5rem gutters (content 3px wider each side); `xl` at 1200px and `xxl` at 1400px, so `col-xl-*` layouts (How to Play's four steps) start at 1200px |
 | 10 | Every page | Headings were the same size on a phone as on a desktop | Responsive font sizes: an h1 is about 28px at 375px, 40px from 1200px |
@@ -879,3 +881,4 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 10 | Pagination | `pagination-dark`'s #444 buttons | Dark mode's own pagination, with the orange active page |
 | 10 | `masterGamesTable.vue` | Critic Score Link and Tags scrolled away with the rows: their `position-relative` beat bootstrap-vue-next's sticky positioning, which, unlike Bootstrap-Vue 2's, isn't `!important`. The other headings let the rows show through their top pixel | The two headings lose `position-relative`; sticky headings stick 1px higher |
 | 10 | `minimalPlayerGameTable.vue` | The league page's publisher boxes and their game cells had white borders | Dark mode's border colour, as on every other table; the next-to-draft green border is unchanged |
+| 10 | Every modal and popover | Light: a #d4d4d4 modal body with black text, white inputs, light pagination and near-white borders on the site's dark tables; game popovers light, others dark | Dark mode, like the pages: modals on dark mode's #212529 with light text, popovers all dark. The header and white × are unchanged |

@@ -18,7 +18,7 @@
       <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" class="show-top-button" @click="getTopGames">Show Top Available Games</b-button>
 
       <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
-        <h5 class="text-black">Top Available by Slot</h5>
+        <h5>Top Available by Slot</h5>
         <span class="search-tags">
           <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" name="ALL" :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
           <searchSlotTypeBadge
@@ -38,7 +38,7 @@
       <loadingSpinner v-show="search.isBusy" />
 
       <div v-if="!draftMasterGame && searchMode && possibleMasterGames.length > 0" class="search-results">
-        <h3 class="text-black">{{ searchHeading }}</h3>
+        <h3>{{ searchHeading }}</h3>
         <possibleMasterGamesTable v-model="draftMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
       </div>
 
@@ -60,7 +60,7 @@
       </div>
 
       <div v-if="draftMasterGame || draftUnlistedGameName">
-        <h3 v-show="draftMasterGame" class="selected-game text-black">Selected Game:</h3>
+        <h3 v-show="draftMasterGame" class="selected-game">Selected Game:</h3>
         <masterGameSummary v-if="draftMasterGame" :master-game="draftMasterGame"></masterGameSummary>
         <hr />
         <b-button v-if="formIsValid" variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="addGame">Add Game to Publisher</b-button>

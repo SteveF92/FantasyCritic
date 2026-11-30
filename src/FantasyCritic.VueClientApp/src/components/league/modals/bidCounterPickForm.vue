@@ -16,7 +16,7 @@
 
     <form method="post" class="form-horizontal" role="form" @submit.prevent>
       <div class="search-results">
-        <h3 class="text-black">Available Counter Picks</h3>
+        <h3>Available Counter Picks</h3>
         <b-form-select v-model="bidCounterPick">
           <option v-for="publisherGame in availableCounterPicks" :key="publisherGame.publisherGameID" :value="publisherGame">
             {{ publisherGame.gameName }}

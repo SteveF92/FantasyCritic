@@ -105,10 +105,6 @@ export default defineComponent({
   align-items: center;
 }
 
-.popover-header {
-  color: black;
-}
-
 .counter-pick-badge {
   background-color: #aa1e1e;
   color: white;

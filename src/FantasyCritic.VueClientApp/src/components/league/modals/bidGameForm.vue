@@ -25,7 +25,7 @@
       <b-button variant="secondary" class="show-top-button" @click="getThisWeeksPublicBids" v-if="requiredLeagueYear.publicBiddingGames">Show This Week's Bids</b-button>
 
       <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
-        <h5 class="text-black">Top Available by Slot</h5>
+        <h5>Top Available by Slot</h5>
         <span class="search-tags">
           <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" name="ALL" :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
           <searchSlotTypeBadge
@@ -45,7 +45,7 @@
       <loadingSpinner v-show="search.isBusy" class="spinner" />
 
       <div v-if="!bidMasterGame && searchMode && possibleMasterGames.length > 0" class="search-results">
-        <h3 class="text-black">{{ searchHeading }}</h3>
+        <h3>{{ searchHeading }}</h3>
         <possibleMasterGamesTable v-model="bidMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected" bid-mode></possibleMasterGamesTable>
       </div>
 
@@ -57,7 +57,7 @@
     </template>
 
     <div v-if="bidMasterGame">
-      <h3 class="selected-game text-black">Selected Game:</h3>
+      <h3 class="selected-game">Selected Game:</h3>
       <masterGameSummary :master-game="bidMasterGame"></masterGameSummary>
       <hr />
       <div class="mb-3">

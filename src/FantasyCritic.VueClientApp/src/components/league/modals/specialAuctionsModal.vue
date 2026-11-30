@@ -28,7 +28,7 @@
       <possibleMasterGamesTable v-if="possibleMasterGames.length > 0 && !specialAuctionMasterGame" v-model="specialAuctionMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
     </div>
     <div v-if="specialAuctionMasterGame">
-      <h3 class="selected-game text-black">Selected Game:</h3>
+      <h3 class="selected-game">Selected Game:</h3>
       <masterGameSummary :master-game="specialAuctionMasterGame"></masterGameSummary>
       <div v-if="specialAuctionMasterGame.releasingToday" class="alert alert-warning">
         This game is releasing today. It may already be released. You can make a special auction, but it's up to you to decide if there is already too much information out about this game. You should

@@ -1,7 +1,7 @@
 <template>
   <b-modal id="royalePurchaseGameForm" size="lg" title="Purchase Game" no-footer @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
-    <p class="text-black">
+    <p>
       You can purchase up to 15 games, provided you have the money.
       <br />
       You currently have
@@ -18,7 +18,7 @@
 
       <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame(false)" />
 
-      <h3 v-if="searchedTop" class="text-black">Top games</h3>
+      <h3 v-if="searchedTop">Top games</h3>
       <possibleRoyaleMasterGamesTable
         v-if="possibleMasterGames.length > 0"
         v-model="purchaseRoyaleGame"
@@ -204,8 +204,5 @@ export default defineComponent({
 .royale-games-shown-row .btn {
   flex-shrink: 0;
   white-space: nowrap;
-}
-.text-black {
-  color: black;
 }
 </style>

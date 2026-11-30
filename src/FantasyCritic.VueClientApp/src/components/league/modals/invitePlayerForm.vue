@@ -7,7 +7,7 @@
         This year has already been started. Any players invited now will be marked as "inactive". The only reason to do this is if you intend to use the "Reassign Publisher" option.
       </div>
       <div v-if="!playStarted">
-        <h3 class="text-black">Invite Links</h3>
+        <h3>Invite Links</h3>
         <label class="form-label">This is the easiest way to invite players. Just send one link to anyone you want to invite.</label>
         <div v-for="inviteLink in inviteLinks" :key="inviteLink.inviteID" class="invite-link">
           <input type="text" class="form-control input" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
@@ -19,7 +19,7 @@
       </div>
       <hr />
       <div>
-        <h3 class="text-black">Invite Single Player</h3>
+        <h3>Invite Single Player</h3>
         <div class="form-horizontal">
           <div class="email-form">
             <label for="inviteEmail" class="form-label">Email Address</label>
@@ -30,7 +30,7 @@
           </div>
         </div>
 
-        <h3 class="text-black">OR</h3>
+        <h3>OR</h3>
         <div class="form-horizontal">
           <div class="mb-3">
             <label for="inviteDisplayName" class="form-label">Display Name</label>
@@ -151,9 +151,6 @@ export default defineComponent({
 <style scoped>
 .email-form {
   margin-bottom: 10px;
-}
-.text-black {
-  color: black !important;
 }
 .invite-link {
   display: flex;

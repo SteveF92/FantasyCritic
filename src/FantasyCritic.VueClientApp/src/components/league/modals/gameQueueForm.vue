@@ -3,7 +3,7 @@
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="mb-3">
-      <h3 class="text-black">Add Game to Watchlist</h3>
+      <h3>Add Game to Watchlist</h3>
       <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
     </div>
 
@@ -20,7 +20,7 @@
     </div>
     <div v-else>
       <div class="watchlist-flex-area">
-        <h5 class="text-black">Top Available by Slot</h5>
+        <h5>Top Available by Slot</h5>
         <b-dropdown class="btn-group" text="My Other Watchlists">
           <b-dropdown-item v-for="publisher in otherPublishers" :key="publisher.publisherID" @click="getOtherPublisher(publisher)">
             <div>{{ publisher.leagueName }}</div>
@@ -46,7 +46,7 @@
 
     <loadingSpinner v-show="search.isBusy || submit.isBusy" class="spinner" />
 
-    <h3 v-if="searchHeading" class="text-black">{{ searchHeading }}</h3>
+    <h3 v-if="searchHeading">{{ searchHeading }}</h3>
 
     <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" v-model="gameToQueue" :possible-games="possibleMasterGames" @update:model-value="addGameToQueue"></possibleMasterGamesTable>
     <div v-if="searchMode && possibleMasterGames.length === 0" class="alert alert-info">No games available to display.</div>
@@ -59,7 +59,7 @@
     </div>
 
     <hr />
-    <h3 class="text-black">Current Watchlist</h3>
+    <h3>Current Watchlist</h3>
     <label class="form-label">Drag and drop to change order.</label>
     <div class="table-responsive">
       <table class="table table-sm table-bordered table-striped watchlist-table">

@@ -93,10 +93,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.popover-header {
-  color: black;
-}
-
 .slot-badge {
   margin-right: 8px;
 }

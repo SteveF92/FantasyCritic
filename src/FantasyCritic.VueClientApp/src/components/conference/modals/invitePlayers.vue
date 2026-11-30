@@ -3,7 +3,7 @@
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div>
-      <h3 class="text-black">Invite Links</h3>
+      <h3>Invite Links</h3>
       <label class="form-label">To invite players to your conference, create a link, and send it to anyone you want to invite.</label>
       <div v-for="inviteLink in inviteLinks" :key="inviteLink.inviteID" class="invite-link">
         <input type="text" class="form-control input" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
@@ -14,7 +14,7 @@
       <b-button variant="primary" size="sm" :disabled="submit.isBusy" @click="createInviteLink()">Create Invite Link</b-button>
     </div>
     <hr />
-    <h3 class="text-black">Remove Players</h3>
+    <h3>Remove Players</h3>
     <div>
       <b-table :items="requiredConference.players" :fields="conferencePlayerFields" bordered small responsive striped>
         <template #cell(removePlayer)="data">

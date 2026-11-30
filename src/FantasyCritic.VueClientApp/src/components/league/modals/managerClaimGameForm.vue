@@ -25,7 +25,7 @@
       </div>
 
       <div v-if="claimMasterGame">
-        <h3 class="selected-game text-black">Selected Game:</h3>
+        <h3 class="selected-game">Selected Game:</h3>
         <masterGameSummary :master-game="claimMasterGame"></masterGameSummary>
       </div>
     </div>

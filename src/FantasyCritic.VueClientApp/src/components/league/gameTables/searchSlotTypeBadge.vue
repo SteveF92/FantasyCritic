@@ -39,10 +39,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.popover-header {
-  color: black;
-}
-
 .regular-slot-badge {
   color: #ffffff;
   text-shadow:

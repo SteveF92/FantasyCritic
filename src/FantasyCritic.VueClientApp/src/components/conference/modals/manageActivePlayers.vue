@@ -1,6 +1,6 @@
 <template>
   <b-modal id="manageActivePlayers" ref="manageActivePlayersRef" title="Manage Active Players" @show="setData">
-    <h4 class="text-black">Active Players for {{ requiredConferenceYear.year }}</h4>
+    <h4>Active Players for {{ requiredConferenceYear.year }}</h4>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <table class="table table-bordered table-striped table-sm">
       <thead>
@@ -89,9 +89,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style scoped>
-.text-black {
-  color: black !important;
-}
-</style>

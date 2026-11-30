@@ -142,7 +142,6 @@ export default defineComponent({
   flex-wrap: wrap;
   justify-content: space-evenly;
   align-items: center;
-  color: black;
   padding: 5px;
   gap: 10px;
   text-align: center;

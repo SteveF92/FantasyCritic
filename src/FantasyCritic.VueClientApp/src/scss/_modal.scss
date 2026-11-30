@@ -16,6 +16,8 @@
   margin: -1rem -1rem -1rem auto;
   align-self: flex-start;
   background: none;
+  // Dark mode inverts the icon with a filter, which would turn the white × black.
+  filter: none;
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1;
@@ -24,8 +26,4 @@
 
 .modal-header .btn-close::before {
   content: '\00d7';
-}
-
-.modal-body {
-  color: black;
 }

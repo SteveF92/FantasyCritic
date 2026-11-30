@@ -13,7 +13,7 @@
       <div v-if="counterParty">
         <div class="row">
           <div class="col-6">
-            <h4 class="text-black">Offer</h4>
+            <h4>Offer</h4>
 
             <div>
               <div v-for="(item, index) in proposerPublisherGames" :key="item.id">
@@ -34,7 +34,7 @@
             </div>
           </div>
           <div class="col-6">
-            <h4 class="text-black">Receive</h4>
+            <h4>Receive</h4>
 
             <div>
               <div v-for="(item, index) in counterPartyPublisherGames" :key="item.id">
