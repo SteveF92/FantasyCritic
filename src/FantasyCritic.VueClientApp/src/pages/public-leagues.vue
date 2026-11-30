@@ -5,7 +5,7 @@
       <b-form-select v-model="selectedYear" :options="supportedYears" value-field="year" text-field="year" @update:model-value="fetchPublicLeaguesForYear" />
     </div>
   </div>
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-if="publicLeagues.length > 0" class="row">
     <b-form-group>
       <label>Search by League Name</label>
@@ -43,7 +43,7 @@ import { type BTableSortBy, type TableField } from 'bootstrap-vue-next';
 
 import { leagueClient, type PublicLeagueYearViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'publicLeagues',
@@ -54,7 +54,6 @@ definePage({
 });
 
 interface PublicLeaguesData {
-  errorInfo: string;
   perPage: number;
   currentPage: number;
   totalRows: number;
@@ -73,11 +72,10 @@ export default defineComponent({
 
     const filterable: (keyof PublicLeagueYearViewModel)[] = ['leagueName'];
 
-    return { leagueFields, filterable };
+    return { leagueFields, filterable, load: useRequest() };
   },
   data(): PublicLeaguesData {
     return {
-      errorInfo: '',
       perPage: 10,
       currentPage: 1,
       totalRows: 1,
@@ -101,14 +99,17 @@ export default defineComponent({
     },
     async fetchPublicLeaguesForYear() {
       this.filter = '';
-      this.errorInfo = '';
-      try {
-        this.publicLeagues = await leagueClient.publicLeagues(this.selectedYear, null);
-      } catch (error) {
-        this.publicLeagues = [];
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load public leagues.');
+      //Cleared first, so a failure never leaves another year's leagues next to the error.
+      this.publicLeagues = [];
+      this.totalRows = 0;
+
+      const result = await this.load.makeRequest(() => leagueClient.publicLeagues(this.selectedYear, null), 'Failed to load public leagues.');
+      if (!result.ok) {
+        return;
       }
-      this.totalRows = this.publicLeagues.length;
+
+      this.publicLeagues = result.value;
+      this.totalRows = result.value.length;
     }
   }
 });

@@ -39,7 +39,7 @@
     </b-dropdown>
   </b-alert>
 
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-else-if="!topBidsAndDrops" class="spinner">
     <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
   </div>
@@ -83,9 +83,9 @@ import { DateTime } from 'luxon';
 
 import { gameClient, type TopBidsAndDropsGameViewModel } from '@/api/clients';
 import { orderBy, orderByDescending } from '@/globalFunctions';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency, formatDateLong } from '@/utilities/formatters';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'topBidsAndDrops',
@@ -97,7 +97,6 @@ definePage({
 });
 
 interface TopBidsAndDropsData {
-  errorInfo: string;
   selectedYear: number | null;
   selectedMonth: number | null;
   processDateInternal: string | null;
@@ -134,7 +133,7 @@ export default defineComponent({
 
     const months: number[] = Array.from({ length: 12 }, (_, i) => i + 1);
 
-    return { standardBidFields, counterPickFields, dropFields, months };
+    return { standardBidFields, counterPickFields, dropFields, months, load: useRequest() };
   },
   components: {
     MasterGamePopover
@@ -144,7 +143,6 @@ export default defineComponent({
   },
   data(): TopBidsAndDropsData {
     return {
-      errorInfo: '',
       selectedYear: null,
       selectedMonth: null,
       processDateInternal: null,
@@ -209,24 +207,28 @@ export default defineComponent({
     formatCurrency,
     formatDateLong,
     async initializePage() {
-      try {
-        this.allTopBidsAndDrops = null;
-        this.selectedYearWithinProcessDate = null;
-        this.processDateInternal = this.processDate ?? null;
+      this.allTopBidsAndDrops = null;
+      this.selectedYearWithinProcessDate = null;
+      this.processDateInternal = this.processDate ?? null;
 
-        this.errorInfo = '';
-        this.processDateOptions = await gameClient.getProcessingDatesForTopBidsAndDrops();
-
-        const response = await gameClient.getTopBidsAndDrops(this.processDateInternal);
-        this.allTopBidsAndDrops = response.data;
-        this.processDateInternal = response.processDate;
-        const processDate = DateTime.fromISO(response.processDate);
-        this.selectedYear = processDate.year;
-        this.selectedMonth = processDate.month;
-        this.selectedYearWithinProcessDate = response.yearWithMostData;
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load top bids and drops.');
+      const requestedProcessDate = this.processDateInternal;
+      const result = await this.load.makeRequest(async () => {
+        const processDateOptions = await gameClient.getProcessingDatesForTopBidsAndDrops();
+        const response = await gameClient.getTopBidsAndDrops(requestedProcessDate);
+        return { processDateOptions, response };
+      }, 'Failed to load top bids and drops.');
+      if (!result.ok) {
+        return;
       }
+
+      const { processDateOptions, response } = result.value;
+      this.processDateOptions = processDateOptions;
+      this.allTopBidsAndDrops = response.data;
+      this.processDateInternal = response.processDate;
+      const processDate = DateTime.fromISO(response.processDate);
+      this.selectedYear = processDate.year;
+      this.selectedMonth = processDate.month;
+      this.selectedYearWithinProcessDate = response.yearWithMostData;
     },
     convertMonth(month: number): string {
       return DateTime.now().set({ month }).toFormat('MMMM');

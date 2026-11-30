@@ -35,7 +35,7 @@
         <li>Counter Picked in {{ formatPercent(selectedMasterGameYear.percentCounterPick, 1) }} of leagues total.</li>
       </ul>
 
-      <div v-if="statisticsLoadError" class="alert alert-warning small mt-3" role="alert">{{ statisticsLoadError }}</div>
+      <div v-if="loadStatistics.errorInfo" class="alert alert-warning small mt-3" role="alert">{{ loadStatistics.errorInfo }}</div>
 
       <div v-if="chartHasData" class="master-game-year-stats-chart">
         <h3 class="chart-heading">Statistics over time</h3>
@@ -54,8 +54,8 @@ import { Line as LineChartGenerator } from 'vue-chartjs';
 
 import { gameClient, type MasterGameYearStatisticsViewModel, type MasterGameYearViewModel, type MasterGameYearWithStatisticsViewModel } from '@/api/clients';
 import type { PopoverContent } from '@/types/vueTypes';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatPercent, formatScore } from '@/utilities/formatters';
+import { useRequest } from '@/composables/useRequest';
 
 interface StatisticsChartSeries {
   key: Exclude<keyof MasterGameYearStatisticsViewModel, 'date'>;
@@ -82,7 +82,6 @@ function valueForChart(series: StatisticsChartSeries, row: MasterGameYearStatist
 interface MasterGameYearStatsData {
   selectedYear: number | null;
   masterGameYearWithStatistics: MasterGameYearWithStatisticsViewModel | null;
-  statisticsLoadError: string | null;
 }
 
 export default defineComponent({
@@ -93,7 +92,7 @@ export default defineComponent({
         "Sometimes a game's hype factor will go down over the course of the year, particularly if it gets delayed and many players drop it. " +
         "This number is the highest this game's hype factor ever was in the year."
     };
-    return { peakHypeFactorText };
+    return { peakHypeFactorText, loadStatistics: useRequest() };
   },
   components: { LineChartGenerator },
   props: {
@@ -103,8 +102,7 @@ export default defineComponent({
   data(): MasterGameYearStatsData {
     return {
       selectedYear: null,
-      masterGameYearWithStatistics: null,
-      statisticsLoadError: null
+      masterGameYearWithStatistics: null
     };
   },
   computed: {
@@ -200,6 +198,7 @@ export default defineComponent({
     selectedYear(year: number | null) {
       if (year === null) {
         this.masterGameYearWithStatistics = null;
+        this.loadStatistics.reset();
         return;
       }
 
@@ -216,12 +215,11 @@ export default defineComponent({
       this.selectedYear = year;
     },
     async fetchMasterGameYearWithStatistics(year: number) {
-      this.statisticsLoadError = null;
-      try {
-        this.masterGameYearWithStatistics = await gameClient.masterGameYearWithStatistics(this.masterGameId, year);
-      } catch (error) {
-        this.statisticsLoadError = getApiErrorMessage(error, 'Failed to load year statistics.');
-        this.masterGameYearWithStatistics = null;
+      //Cleared first, so a failure never leaves another year's chart next to the error.
+      this.masterGameYearWithStatistics = null;
+      const result = await this.loadStatistics.makeRequest(() => gameClient.masterGameYearWithStatistics(this.masterGameId, year), 'Failed to load year statistics.');
+      if (result.ok) {
+        this.masterGameYearWithStatistics = result.value;
       }
     }
   }

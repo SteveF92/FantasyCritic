@@ -1,5 +1,8 @@
 <template>
-  <b-alert v-if="error" variant="danger" :model-value="true">{{ error }}</b-alert>
+  <b-alert v-if="loadGame.errorInfo" variant="danger" :model-value="true">{{ loadGame.errorInfo }}</b-alert>
+  <b-alert v-if="loadChangeLog.errorInfo" variant="danger" :model-value="true">{{ loadChangeLog.errorInfo }}</b-alert>
+  <b-alert v-if="loadYears.errorInfo" variant="danger" :model-value="true">{{ loadYears.errorInfo }}</b-alert>
+  <b-alert v-if="loadLeagues.errorInfo" variant="danger" :model-value="true">{{ loadLeagues.errorInfo }}</b-alert>
   <template v-if="masterGame">
     <div class="row master-game-section">
       <div class="col-xl-6 col-lg-12">
@@ -94,12 +97,12 @@ import { type TableField } from 'bootstrap-vue-next';
 
 import { gameClient, LeagueYearWithMasterGameViewModel, MasterGameChangeLogEntryViewModel, MasterGameViewModel, MasterGameYearViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateLong } from '@/utilities/formatters';
 import { getGGCoverArtLinkForGame, getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import MasterGameDetails from '@/components/masterGameDetails.vue';
 import MasterGameYearStats from '@/components/masterGameYearStats.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'mastergame',
@@ -117,7 +120,6 @@ interface MasterGameData {
   masterGameYears: MasterGameYearViewModel[];
   leaguesWithGameByYear: Record<number, LeagueYearWithMasterGameViewModel[]>;
   changeLog: MasterGameChangeLogEntryViewModel[];
-  error: string;
 }
 
 export default defineComponent({
@@ -128,7 +130,7 @@ export default defineComponent({
     ];
     const factCheckerChangeLogFields: TableField<MasterGameChangeLogEntryViewModel>[] = [{ key: 'changedByUser', label: 'Changed by', thClass: 'bg-primary' }];
 
-    return { baseChangeLogFields, factCheckerChangeLogFields };
+    return { baseChangeLogFields, factCheckerChangeLogFields, loadGame: useRequest(), loadChangeLog: useRequest(), loadYears: useRequest(), loadLeagues: useRequest() };
   },
   components: {
     MasterGameDetails,
@@ -142,8 +144,7 @@ export default defineComponent({
       masterGame: null,
       masterGameYears: [],
       leaguesWithGameByYear: {},
-      changeLog: [],
-      error: ''
+      changeLog: []
     };
   },
   computed: {
@@ -190,39 +191,35 @@ export default defineComponent({
       await Promise.all(tasks);
     },
     async fetchMasterGame() {
-      try {
-        this.masterGame = await gameClient.masterGame(this.mastergameid);
-      } catch (error) {
-        this.error = getApiErrorMessage(error);
+      const result = await this.loadGame.makeRequest(() => gameClient.masterGame(this.mastergameid), 'Failed to load the game.');
+      if (result.ok) {
+        this.masterGame = result.value;
       }
     },
     async fetchMasterGameChangeLog() {
-      try {
-        this.changeLog = await gameClient.masterGameChangeLog(this.mastergameid);
-      } catch (error) {
-        this.error = getApiErrorMessage(error);
+      const result = await this.loadChangeLog.makeRequest(() => gameClient.masterGameChangeLog(this.mastergameid), "Failed to load the game's change log.");
+      if (result.ok) {
+        this.changeLog = result.value;
       }
     },
     async fetchMasterGameYears() {
-      try {
-        this.masterGameYears = await gameClient.masterGameYears(this.mastergameid);
-      } catch (error) {
-        this.error = getApiErrorMessage(error);
+      const result = await this.loadYears.makeRequest(() => gameClient.masterGameYears(this.mastergameid), "Failed to load the game's yearly stats.");
+      if (result.ok) {
+        this.masterGameYears = result.value;
       }
     },
     async fetchLeaguesWithMasterGame() {
-      try {
-        const leagues = await gameClient.leagueYearsWithMasterGame(this.mastergameid);
-        const sortedLeagues = [...leagues].sort((a, b) => a.leagueName.toLowerCase().localeCompare(b.leagueName.toLowerCase()));
-
-        const leaguesByYear: Record<number, LeagueYearWithMasterGameViewModel[]> = {};
-        for (const league of sortedLeagues) {
-          (leaguesByYear[league.year] ??= []).push(league);
-        }
-        this.leaguesWithGameByYear = leaguesByYear;
-      } catch (error) {
-        this.error = getApiErrorMessage(error);
+      const result = await this.loadLeagues.makeRequest(() => gameClient.leagueYearsWithMasterGame(this.mastergameid), 'Failed to load the leagues with this game.');
+      if (!result.ok) {
+        return;
       }
+
+      const sortedLeagues = [...result.value].sort((a, b) => a.leagueName.toLowerCase().localeCompare(b.leagueName.toLowerCase()));
+      const leaguesByYear: Record<number, LeagueYearWithMasterGameViewModel[]> = {};
+      for (const league of sortedLeagues) {
+        (leaguesByYear[league.year] ??= []).push(league);
+      }
+      this.leaguesWithGameByYear = leaguesByYear;
     },
     leagueLink(leagueId: string, year: number): string {
       return `/league/${leagueId}/${year}`;

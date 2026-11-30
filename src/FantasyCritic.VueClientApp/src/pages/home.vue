@@ -9,7 +9,7 @@
     </span>
   </div>
 
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-if="userInfo" class="text-well welcome-area">
     <h2 class="welcome-header">Welcome {{ userInfo.displayName }}!</h2>
     <div class="row welcome-main">
@@ -124,13 +124,13 @@ import {
 import { useAdminStore } from '@/store/adminStore';
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import ConferenceTable from '@/components/conferenceTable.vue';
 import GameNews from '@/components/gameNews.vue';
 import LeagueInviteTable from '@/components/leagueInviteTable.vue';
 import LeagueTable from '@/components/leagueTable.vue';
 import SiteAnnouncementsWidget from '@/components/siteAnnouncementsWidget.vue';
 import TopBidsAndDrops from '@/components/topBidsAndDropsWidget.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'home',
@@ -140,7 +140,6 @@ definePage({
 });
 
 interface HomeData {
-  errorInfo: string;
   myLeagues: LeagueWithStatusViewModel[];
   invitedLeagues: CompleteLeagueInviteViewModel[];
   myFollowedLeagues: LeagueWithStatusViewModel[];
@@ -161,7 +160,8 @@ export default defineComponent({
       { key: 'numberOfFollowers', label: 'Followers', sortable: true, thClass: 'bg-primary' }
     ];
 
-    return { publicLeagueFields };
+    //loadAnnouncements has no alert: the announcements are extra, so a failure just leaves them out.
+    return { publicLeagueFields, load: useRequest(), loadAnnouncements: useRequest() };
   },
   components: {
     LeagueTable,
@@ -173,7 +173,6 @@ export default defineComponent({
   },
   data(): HomeData {
     return {
-      errorInfo: '',
       myLeagues: [],
       invitedLeagues: [],
       myFollowedLeagues: [],
@@ -212,47 +211,47 @@ export default defineComponent({
   },
   methods: {
     async fetchSiteAnnouncements() {
-      try {
-        this.siteAnnouncements = await generalClient.siteAnnouncements();
-      } catch {
-        this.siteAnnouncements = [];
+      const result = await this.loadAnnouncements.makeRequest(() => generalClient.siteAnnouncements(), 'Failed to load the site announcements.');
+      if (result.ok) {
+        this.siteAnnouncements = result.value;
       }
     },
     onLeagueUnfollowed(leagueID: string) {
       this.myFollowedLeagues = this.myFollowedLeagues.filter((x) => x.leagueID !== leagueID);
     },
     async fetchHomePageData() {
-      try {
-        const response = await combinedDataClient.homePageData();
-
-        //My Leagues
-        this.myLeagues = response.myLeagues.filter((x) => x.userIsInLeague);
-        this.myFollowedLeagues = response.myLeagues.filter((x) => x.userIsFollowingLeague);
-
-        //Invited Leagues
-        this.invitedLeagues = response.myInvites;
-
-        //My Conferences
-        this.myConferences = response.myConferences;
-
-        //Game News
-        this.gameNews = response.myGameNews;
-
-        //Top Bids and Drops
-        if (response.topBidsAndDrops) {
-          this.topBidsAndDropsProcessDate = response.topBidsAndDrops.processDate;
-          const allData = response.topBidsAndDrops.data;
-          const yearWithMostData = response.topBidsAndDrops.yearWithMostData;
-          this.topBidsAndDrops = allData[yearWithMostData];
-        } else {
-          this.topBidsAndDrops = [];
-        }
-
-        //Public Leagues
-        this.publicLeagues = response.publicLeagues;
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load your home page.');
+      const result = await this.load.makeRequest(() => combinedDataClient.homePageData(), 'Failed to load your home page.');
+      if (!result.ok) {
+        return;
       }
+
+      const response = result.value;
+
+      //My Leagues
+      this.myLeagues = response.myLeagues.filter((x) => x.userIsInLeague);
+      this.myFollowedLeagues = response.myLeagues.filter((x) => x.userIsFollowingLeague);
+
+      //Invited Leagues
+      this.invitedLeagues = response.myInvites;
+
+      //My Conferences
+      this.myConferences = response.myConferences;
+
+      //Game News
+      this.gameNews = response.myGameNews;
+
+      //Top Bids and Drops
+      if (response.topBidsAndDrops) {
+        this.topBidsAndDropsProcessDate = response.topBidsAndDrops.processDate;
+        const allData = response.topBidsAndDrops.data;
+        const yearWithMostData = response.topBidsAndDrops.yearWithMostData;
+        this.topBidsAndDrops = allData[yearWithMostData];
+      } else {
+        this.topBidsAndDrops = [];
+      }
+
+      //Public Leagues
+      this.publicLeagues = response.publicLeagues;
     }
   }
 });
