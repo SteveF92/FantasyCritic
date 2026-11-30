@@ -55,8 +55,8 @@ export default defineComponent({
     const gameFields: TableField<PublisherGameViewModel>[] = [
       { key: 'gameName', label: 'Name', sortable: true, thClass: 'bg-primary' },
       { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
-      { key: 'masterGame.dateAdjustedHypeFactor', label: 'Hype Factor', sortable: true, thClass: ['bg-primary', 'lg-screen-minimum'], tdClass: 'lg-screen-minimum', sortCompare: numericComparer },
-      { key: 'publisherName', label: 'Owned By', sortable: true, thClass: ['bg-primary', 'lg-screen-minimum'], tdClass: 'lg-screen-minimum' },
+      { key: 'masterGame.dateAdjustedHypeFactor', label: 'Hype Factor', sortable: true, thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'], sortCompare: numericComparer },
+      { key: 'publisherName', label: 'Owned By', sortable: true, thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
       { key: 'select', label: '', thClass: 'bg-primary' }
     ];
 
@@ -97,9 +97,4 @@ export default defineComponent({
   margin-left: 5px;
 }
 
-@media only screen and (max-width: 450px) {
-  .lg-screen-minimum {
-    display: none;
-  }
-}
 </style>

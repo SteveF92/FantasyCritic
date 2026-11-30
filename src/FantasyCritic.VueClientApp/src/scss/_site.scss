@@ -1,13 +1,7 @@
-[v-cloak] {
-  display: none;
-}
-
 html {
   position: relative;
   min-height: 100%;
   min-width: 375px;
-  width: auto !important;
-  width: 375px;
   overflow-y: scroll;
 }
 
@@ -39,14 +33,6 @@ label {
   font-weight: bold;
 }
 
-hr {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  border: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  border-color: white;
-}
-
 .shadowed {
   background: rgba(0, 0, 0, 0.39);
   padding: 10px;
@@ -66,10 +52,7 @@ button.btn:not(.nav-link) {
   text-transform: uppercase;
 }
 
-div.alert {
-  border-radius: 0;
-  color: white;
-  border: none;
+.alert {
   font-weight: bold;
 }
 
@@ -77,14 +60,7 @@ div.alert {
   font-weight: bold;
 }
 
-.text-black {
-  color: black !important;
-}
-
-.custom-select,
 .form-select {
-  border-radius: 0;
-  border: none;
   height: 40px;
 }
 
@@ -94,21 +70,6 @@ div.alert {
 
 .fake-link:hover {
   text-decoration: underline !important;
-}
-
-.fake-button {
-  cursor: pointer !important;
-}
-
-.toasted.primary.default {
-  background: #3aacd6;
-  color: white;
-  font-weight: bold;
-  padding: 5px;
-}
-
-.fb-icon {
-  color: #3b5998;
 }
 
 .github-icon {
@@ -133,22 +94,6 @@ div.alert {
   border-radius: 5px;
 }
 
-@media only screen and (max-width: 992px) {
-  .lg-screen-minimum {
-    display: none;
-  }
-}
-@media only screen and (max-width: 768px) {
-  .md-screen-minimum {
-    display: none;
-  }
-}
-@media only screen and (max-width: 576px) {
-  .sm-screen-minimum {
-    display: none;
-  }
-}
-
 .right-button {
   text-align: right;
   margin-right: 10px;
@@ -166,22 +111,12 @@ div.alert {
   font-weight: bold;
 }
 
-.datepicker__title {
-  background-color: #d6993a;
-  font-weight: bolder;
-}
-
-svg,
-img.critic-royale-nav {
+svg {
   margin-right: 4px;
 }
 
 .btn:not(.nav-link) {
   margin-right: 5px;
-}
-
-.modal-submit-button {
-  width: 100%;
 }
 
 .bg-primary,
@@ -193,17 +128,8 @@ img.critic-royale-nav {
   font-style: italic;
 }
 
-/*This fixes an issue with VueBootstrap responsive sortable tables*/
-.table-responsive table thead th span.sr-only {
-  display: none;
-}
-
 .preserve-whitespace {
   white-space: pre-line;
-}
-
-.unbulleted-list {
-  list-style: none;
 }
 
 .nested-list {
@@ -243,10 +169,6 @@ img.critic-royale-nav {
   font-style: italic;
 }
 
-.text-bold {
-  font-weight: bold;
-}
-
 .search-tags {
   display: flex;
   flex-wrap: wrap;
@@ -255,10 +177,6 @@ img.critic-royale-nav {
   border-radius: 5px;
   justify-content: space-around;
   margin-bottom: 10px;
-}
-
-.toast-body {
-  flex-grow: 1;
 }
 
 .toast-flex {

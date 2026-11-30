@@ -1,11 +1,3 @@
-.modal-dialog,
-.modal-header,
-.modal-footer,
-.modal-content {
-  border-radius: 0;
-  border: none;
-}
-
 .modal-header {
   background-color: #0d0d0d;
   color: white;
@@ -38,6 +30,3 @@
   color: black;
 }
 
-.modal-backdrop {
-  opacity: 0.6;
-}

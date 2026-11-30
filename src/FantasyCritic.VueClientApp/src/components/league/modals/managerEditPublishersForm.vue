@@ -43,7 +43,7 @@
         </div>
 
         <div>
-          <input type="submit" class="btn btn-primary modal-submit-button" value="Edit Publisher" :disabled="!newPublisherName.trim() || submit.isBusy" @click="makeEditRequest" />
+          <input type="submit" class="btn btn-primary w-100" value="Edit Publisher" :disabled="!newPublisherName.trim() || submit.isBusy" @click="makeEditRequest" />
         </div>
       </div>
     </div>

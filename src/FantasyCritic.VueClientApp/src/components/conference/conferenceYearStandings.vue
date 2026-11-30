@@ -25,11 +25,11 @@
 
       <template #cell(projectedFantasyPoints)="data">
         {{ formatScore(data.item.projectedFantasyPoints, 2) }}
-        <span v-if="playStarted" class="standings-position" :class="{ 'text-bold': isProjectedTopPublisher(data.item) }">- {{ ordinal_suffix_of(data.item.projectedRanking) }}</span>
+        <span v-if="playStarted" class="standings-position" :class="{ 'fw-bold': isProjectedTopPublisher(data.item) }">- {{ ordinal_suffix_of(data.item.projectedRanking) }}</span>
       </template>
       <template #cell(totalFantasyPoints)="data">
         {{ formatScore(data.item.totalFantasyPoints, 2) }}
-        <span v-if="playStarted" class="standings-position" :class="{ 'text-bold': isTopPublisher(data.item) }">- {{ ordinal_suffix_of(data.item.ranking) }}</span>
+        <span v-if="playStarted" class="standings-position" :class="{ 'fw-bold': isTopPublisher(data.item) }">- {{ ordinal_suffix_of(data.item.ranking) }}</span>
       </template>
 
       <template #cell(leagueRanking)="data">

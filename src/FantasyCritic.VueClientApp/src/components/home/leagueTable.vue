@@ -33,7 +33,7 @@
           </div>
           <div class="league-detail">
             Manager:
-            <span v-if="data.item.leagueManager.userID === userInfo!.userID" class="text-bold">
+            <span v-if="data.item.leagueManager.userID === userInfo!.userID" class="fw-bold">
               {{ data.item.leagueManager.displayName }}
             </span>
             <span v-else>{{ data.item.leagueManager.displayName }}</span>

@@ -63,8 +63,8 @@ export default defineComponent({
     const gameFields: TableField<PossibleMasterGameYearViewModel>[] = [
       { key: 'masterGame.gameName', label: 'Name', sortable: true, thClass: 'bg-primary' },
       { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
-      { key: 'masterGame.dateAdjustedHypeFactor', label: 'Hype Factor', sortable: true, thClass: ['bg-primary', 'lg-screen-minimum'], tdClass: 'lg-screen-minimum', sortCompare: numericComparer },
-      { key: 'status', label: 'Status', thClass: ['bg-primary', 'lg-screen-minimum'], tdClass: 'lg-screen-minimum' },
+      { key: 'masterGame.dateAdjustedHypeFactor', label: 'Hype Factor', sortable: true, thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'], sortCompare: numericComparer },
+      { key: 'status', label: 'Status', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
       { key: 'select', label: '', thClass: 'bg-primary' }
     ];
 

@@ -75,7 +75,7 @@ export default defineComponent({
     const gameFields: TableField<MostDesiredReviewViewModel>[] = [
       { key: 'masterGame.gameName', label: 'Name', sortable: true, thClass: 'bg-primary' },
       { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
-      { key: 'openCriticLink', label: 'Open Critic Link', thClass: ['bg-primary', 'md-screen-minimum', 'position-relative'], tdClass: 'md-screen-minimum' },
+      { key: 'openCriticLink', label: 'Open Critic Link', thClass: ['bg-primary', 'd-none', 'd-md-table-cell', 'position-relative'], tdClass: ['d-none', 'd-md-table-cell'] },
       { key: 'desireFactor', label: 'Desire Factor', sortable: true, thClass: 'bg-primary' }
     ];
 

@@ -89,8 +89,8 @@ export default defineComponent({
       const base: TableField<LongestTenuredGameViewModel>[] = [
         { key: 'masterGame.gameName', label: 'Game', sortable: true, thClass: 'bg-primary' },
         { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
-        { key: 'masterGame.tags', label: 'Tags', thClass: ['bg-primary', 'lg-screen-minimum'], tdClass: 'lg-screen-minimum' },
-        { key: 'masterGame.addedTimestamp', label: 'Date Added', sortable: true, thClass: ['bg-primary', 'md-screen-minimum'], tdClass: 'md-screen-minimum' },
+        { key: 'masterGame.tags', label: 'Tags', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
+        { key: 'masterGame.addedTimestamp', label: 'Date Added', sortable: true, thClass: ['bg-primary', 'd-none', 'd-md-table-cell'], tdClass: ['d-none', 'd-md-table-cell'] },
         {
           key: 'daysSinceAddition',
           label: this.released ? 'Days Before Release' : 'Days Since Addition',

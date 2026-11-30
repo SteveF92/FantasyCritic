@@ -60,7 +60,7 @@ export default defineComponent({
     const gameFields: TableField<LongestTenuredGameViewModel>[] = [
       { key: 'masterGame.gameName', label: 'Game', sortable: true, thClass: 'bg-primary' },
       { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
-      { key: 'masterGame.tags', label: 'Tags', thClass: ['bg-primary', 'lg-screen-minimum'], tdClass: 'lg-screen-minimum' },
+      { key: 'masterGame.tags', label: 'Tags', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
       { key: 'dreamsDashed', label: 'Dreams Dashed', sortable: true, thClass: 'bg-primary' }
     ];
 
