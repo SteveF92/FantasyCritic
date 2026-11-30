@@ -14,7 +14,7 @@
 
   <h2>Find user</h2>
   <p class="text-muted">Search by user ID, display name (exact match), or email (exact).</p>
-  <div class="form-row align-items-end">
+  <div class="row gx-2 align-items-end">
     <div class="mb-3 col-md-3">
       <label class="form-label" for="searchKind">Search by</label>
       <select id="searchKind" v-model="searchKind" class="form-control">

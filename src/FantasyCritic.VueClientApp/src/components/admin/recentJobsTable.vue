@@ -3,7 +3,7 @@
     <b-alert v-if="cancel.errorInfo" variant="danger" :model-value="true">{{ cancel.errorInfo }}</b-alert>
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
-    <div class="form-row align-items-end">
+    <div class="row gx-2 align-items-end">
       <div class="col-sm-3 mb-1">
         <label class="form-label" for="jobTypeMode">Job types</label>
         <select id="jobTypeMode" v-model="jobTypeMode" class="form-control form-control-sm" @change="changeFilter">
@@ -15,7 +15,7 @@
         <multiselect v-model="selectedJobTypes" :options="jobTypeOptions" key-field="value" label-field="label" placeholder="All job types" @update:model-value="changeFilter" size="sm"></multiselect>
       </div>
     </div>
-    <div class="form-row align-items-end">
+    <div class="row gx-2 align-items-end">
       <div class="col-sm-3 mb-1">
         <label class="form-label" for="statusMode">Statuses</label>
         <select id="statusMode" v-model="statusMode" class="form-control form-control-sm" @change="changeFilter">

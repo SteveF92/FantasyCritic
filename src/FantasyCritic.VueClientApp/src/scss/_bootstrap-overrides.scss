@@ -73,20 +73,6 @@ tr.table-warning td {
   padding-left: 0.6em;
 }
 
-// Bootstrap 5 dropped .form-row. Bootstrap 4's was a flex row with 5px of padding either side of each column.
-.form-row {
-  display: flex;
-  flex-wrap: wrap;
-  margin-right: -5px;
-  margin-left: -5px;
-
-  > .col,
-  > [class*='col-'] {
-    padding-right: 5px;
-    padding-left: 5px;
-  }
-}
-
 // Bootstrap-Vue 2 laid out horizontal form groups (label-cols) as a .form-row, with 10px gutters.
 .b-form-group > .row {
   --#{bs.$prefix}gutter-x: 10px;

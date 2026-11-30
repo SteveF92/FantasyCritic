@@ -26,7 +26,7 @@
     <input id="announcementPostedAt" v-model="form.postedAt" type="datetime-local" class="form-control" />
     <small class="text-muted">Announcements are shown newest first. Leave blank on a new announcement to use the current time. An edited announcement needs one.</small>
   </div>
-  <div class="form-row">
+  <div class="row gx-2">
     <div class="mb-3 col-md-8">
       <label class="form-label" for="announcementLinkAddress">Link address (optional)</label>
       <input id="announcementLinkAddress" v-model="form.linkAddress" type="text" class="form-control" />
