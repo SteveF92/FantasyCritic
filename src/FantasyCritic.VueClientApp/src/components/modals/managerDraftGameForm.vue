@@ -1,6 +1,7 @@
 <template>
-  <b-modal id="manager-draft-game-form" ref="managerDraftGameFormRef" size="lg" title="Select Draft Game" no-footer @hidden="clearData" @show="getTopGames">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal id="manager-draft-game-form" ref="managerDraftGameFormRef" size="lg" title="Select Draft Game" no-footer @show="initialize">
+    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
       This form will allow you to draft a game for another player. You can use this if you are running a draft off of one computer, for example. If you are just looking to draft your own games, you
       should use "Draft Game" under "Player Actions"
@@ -45,7 +46,7 @@
           </span>
         </div>
 
-        <div v-show="isBusy" class="spinner">
+        <div v-show="search.isBusy" class="spinner">
           <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#000000' }" />
         </div>
 
@@ -79,7 +80,7 @@
         <h3 v-show="draftMasterGame" class="selected-game text-black">Selected Game:</h3>
         <masterGameSummary v-if="draftMasterGame" :master-game="draftMasterGame"></masterGameSummary>
         <hr />
-        <b-button v-if="formIsValid" variant="primary" class="full-width-button" :disabled="draftRequestIsBusy" @click="addGame">Add Game to Publisher</b-button>
+        <b-button v-if="formIsValid" variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="addGame">Add Game to Publisher</b-button>
         <div v-if="draftResult && !draftResult.success" class="alert draft-error" :class="{ 'alert-danger': !draftResult.showAsWarning, 'alert-warning': draftResult.showAsWarning }">
           <h3 v-if="draftResult.showAsWarning" class="alert-heading">Warning!</h3>
           <h3 v-else class="alert-heading">Error!</h3>
@@ -122,11 +123,11 @@ import {
   type PublisherSingleSlotRequirementsViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { makeToast } from '@/utilities/toast';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import { useRequest } from '@/composables/useRequest';
 
 type SearchMode = 'search' | 'topAvailable' | null;
 
@@ -139,15 +140,14 @@ interface ManagerDraftGameFormData {
   possibleMasterGames: PossibleMasterGameYearViewModel[];
   showingUnlistedField: boolean;
   searchMode: SearchMode;
-  isBusy: boolean;
-  draftRequestIsBusy: boolean;
-  errorInfo: string;
   selectedSlotKey: string | null;
   allowIneligibleSlot: boolean;
-  latestSearchID: number;
 }
 
 export default defineComponent({
+  setup() {
+    return { search: useRequest(), submit: useRequest() };
+  },
   components: {
     PossibleMasterGamesTable,
     MasterGameSummary,
@@ -163,12 +163,8 @@ export default defineComponent({
       possibleMasterGames: [],
       showingUnlistedField: false,
       searchMode: null,
-      isBusy: false,
-      draftRequestIsBusy: false,
-      errorInfo: '',
       selectedSlotKey: null,
-      allowIneligibleSlot: false,
-      latestSearchID: 0
+      allowIneligibleSlot: false
     };
   },
   computed: {
@@ -188,6 +184,11 @@ export default defineComponent({
     }
   },
   methods: {
+    async initialize(): Promise<void> {
+      this.submit.reset();
+      this.clearData();
+      await this.getTopGames();
+    },
     async searchGame(): Promise<void> {
       await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
     },
@@ -212,29 +213,14 @@ export default defineComponent({
     async fetchGames(searchMode: SearchMode, slotKeyToSelect: string | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
       this.clearDataExceptSearch();
       this.selectedSlotKey = slotKeyToSelect;
-      this.isBusy = true;
-      const searchID = ++this.latestSearchID;
 
-      try {
-        const games = await searchAction();
-        if (searchID !== this.latestSearchID) {
-          return;
-        }
-
-        this.possibleMasterGames = games;
-        this.searchMode = searchMode;
-      } catch (error) {
-        const message = getApiErrorMessage(error, 'Failed to search for games.');
-        if (searchID !== this.latestSearchID) {
-          return;
-        }
-
-        this.errorInfo = message;
-      } finally {
-        if (searchID === this.latestSearchID) {
-          this.isBusy = false;
-        }
+      const result = await this.search.makeRequest(searchAction, 'Failed to search for games.');
+      if (!result.ok) {
+        return;
       }
+
+      this.possibleMasterGames = result.value;
+      this.searchMode = searchMode;
     },
     showUnlistedField(): void {
       this.showingUnlistedField = true;
@@ -256,25 +242,24 @@ export default defineComponent({
         allowIneligibleSlot: this.allowIneligibleSlot
       };
 
-      this.draftRequestIsBusy = true;
-      this.errorInfo = '';
-      try {
-        this.draftResult = await leagueManagerClient.managerDraftGame(request);
-        if (!this.draftResult.success) {
-          return;
-        }
+      if (!(this.draftOverride || this.allowIneligibleSlot)) {
+        //If either of the override checkboxes are checked, setting draftResult to null would hide them, so leave it up for the duration of the request in that case.
+        this.draftResult = null;
+      }
+      const result = await this.submit.makeRequest(() => leagueManagerClient.managerDraftGame(request), 'Failed to draft game.');
+      if (!result.ok) {
+        return;
+      }
 
+      if (result.value.success) {
         (this.$refs.managerDraftGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
         makeToast(gameName + ' drafted by ' + publisher.publisherName);
-        this.clearData();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to draft game.');
-      } finally {
-        this.draftRequestIsBusy = false;
+        return;
       }
+
+      this.draftResult = result.value;
     },
     clearDataExceptSearch(): void {
-      this.isBusy = false;
       this.draftUnlistedGameName = '';
       this.draftMasterGame = null;
       this.draftResult = null;
@@ -284,12 +269,10 @@ export default defineComponent({
       this.selectedSlotKey = null;
       this.showingUnlistedField = false;
       this.allowIneligibleSlot = false;
-      this.errorInfo = '';
     },
     clearData(): void {
       this.clearDataExceptSearch();
       this.searchGameName = '';
-      this.latestSearchID++;
     },
     newGameSelected(): void {
       this.draftResult = null;

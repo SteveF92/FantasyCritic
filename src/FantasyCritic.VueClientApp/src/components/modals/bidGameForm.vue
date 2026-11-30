@@ -1,6 +1,7 @@
 <template>
-  <b-modal :id="modalId" size="lg" title="Make a Bid" no-footer @hidden="clearData" @show="initialize">
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-modal :id="modalId" size="lg" title="Make a Bid" no-footer @show="initialize">
+    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-if="!specialAuction" class="alert alert-info">
       You can use this form to place a bid on a game.
       <br />
@@ -47,7 +48,7 @@
         </span>
       </div>
 
-      <div v-show="isBusy" class="spinner">
+      <div v-show="search.isBusy" class="spinner">
         <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#000000' }" />
       </div>
 
@@ -136,11 +137,11 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { PopoverContent } from '@/types/vueTypes';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency } from '@/utilities/formatters';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import { useRequest } from '@/composables/useRequest';
 
 type SearchMode = 'search' | 'topAvailable' | 'watchlist' | 'publicBids' | null;
 
@@ -152,12 +153,8 @@ interface BidGameFormData {
   conditionalDrop: PublisherGameViewModel | null;
   possibleMasterGames: PossibleMasterGameYearViewModel[];
   searchMode: SearchMode;
-  errorInfo: string;
-  isBusy: boolean;
-  bidRequestIsBusy: boolean;
   selectedSlotKey: string | null;
   allowIneligibleSlot: boolean;
-  latestSearchID: number;
 }
 
 export default defineComponent({
@@ -169,7 +166,7 @@ export default defineComponent({
         'If you check this box, then the bid would succeed, but the game will land in an ineligible slot.'
     };
 
-    return { allowIneligibleText };
+    return { allowIneligibleText, search: useRequest(), submit: useRequest() };
   },
   components: {
     PossibleMasterGamesTable,
@@ -193,13 +190,9 @@ export default defineComponent({
       bidResult: null,
       conditionalDrop: null,
       possibleMasterGames: [],
-      errorInfo: '',
       searchMode: null,
-      isBusy: false,
-      bidRequestIsBusy: false,
       selectedSlotKey: null,
-      allowIneligibleSlot: false,
-      latestSearchID: 0
+      allowIneligibleSlot: false
     };
   },
   computed: {
@@ -233,7 +226,7 @@ export default defineComponent({
       return this.currentDrops.length > 0;
     },
     canPlaceBid(): boolean {
-      return !!this.bidMasterGame && this.hasBidSlotAcquisitionPath && !this.bidRequestIsBusy;
+      return !!this.bidMasterGame && this.hasBidSlotAcquisitionPath && !this.submit.isBusy;
     },
     publisherSlotsAreFilled(): boolean {
       const userGames = this.requiredUserPublisher.games;
@@ -249,6 +242,8 @@ export default defineComponent({
     ...mapActions(useLeagueStore, ['notifyAction']),
     formatCurrency,
     async initialize(): Promise<void> {
+      this.submit.reset();
+      this.clearData();
       if (this.specialAuction) {
         return;
       }
@@ -280,29 +275,14 @@ export default defineComponent({
     async fetchGames(searchMode: SearchMode, slotKeyToSelect: string | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
       this.clearDataExceptSearch();
       this.selectedSlotKey = slotKeyToSelect;
-      this.isBusy = true;
-      const searchID = ++this.latestSearchID;
 
-      try {
-        const games = await searchAction();
-        if (searchID !== this.latestSearchID) {
-          return;
-        }
-
-        this.possibleMasterGames = games;
-        this.searchMode = searchMode;
-      } catch (error) {
-        const message = getApiErrorMessage(error, 'Failed to search for games.');
-        if (searchID !== this.latestSearchID) {
-          return;
-        }
-
-        this.errorInfo = message;
-      } finally {
-        if (searchID === this.latestSearchID) {
-          this.isBusy = false;
-        }
+      const result = await this.search.makeRequest(searchAction, 'Failed to search for games.');
+      if (!result.ok) {
+        return;
       }
+
+      this.possibleMasterGames = result.value;
+      this.searchMode = searchMode;
     },
     async bidGame(): Promise<void> {
       if (!this.bidMasterGame) {
@@ -318,20 +298,20 @@ export default defineComponent({
         conditionalDropPublisherGameID: this.conditionalDrop?.publisherGameID
       };
 
-      this.bidRequestIsBusy = true;
-      try {
-        this.bidResult = await leagueClient.makePickupBid(request);
-        if (!this.bidResult.success) {
-          return;
-        }
-
-        await this.notifyAction('Bid for ' + this.bidMasterGame.gameName + ' for $' + this.bidAmount + ' was made.');
-        this.clearDataAfterBid();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to place bid.');
-      } finally {
-        this.bidRequestIsBusy = false;
+      const gameName = this.bidMasterGame.gameName;
+      this.bidResult = null;
+      const result = await this.submit.makeRequest(() => leagueClient.makePickupBid(request), 'Failed to place bid.');
+      if (!result.ok) {
+        return;
       }
+
+      if (result.value.success) {
+        await this.notifyAction(`Bid for ${gameName} for $${request.bidAmount} was made.`);
+        this.clearDataAfterBid();
+        return;
+      }
+
+      this.bidResult = result.value;
     },
     clearDataAfterBid(): void {
       if (!this.specialAuction) {
@@ -349,17 +329,12 @@ export default defineComponent({
       this.bidAmount = 0;
       this.possibleMasterGames = [];
       this.searchMode = null;
-      this.isBusy = false;
-      this.bidRequestIsBusy = false;
       this.conditionalDrop = null;
       this.selectedSlotKey = null;
-      this.errorInfo = '';
     },
     clearData(): void {
       this.clearDataExceptSearch();
       this.searchGameName = '';
-      this.latestSearchID++;
-      this.isBusy = false;
     },
     newGameSelected(): void {
       this.bidResult = null;
