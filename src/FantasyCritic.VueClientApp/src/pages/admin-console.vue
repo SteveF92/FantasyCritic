@@ -283,9 +283,9 @@ import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useConfirm } from '@/utilities/confirm';
 import { formatDateTime } from '@/utilities/formatters';
+import RecentJobsTable from '@/components/admin/recentJobsTable.vue';
+import ServiceMonitor from '@/components/admin/serviceMonitor.vue';
 import ToggleSwitch from '@/components/generic/toggleSwitch.vue';
-import RecentJobsTable from '@/components/recentJobsTable.vue';
-import ServiceMonitor from '@/components/serviceMonitor.vue';
 import { useRequest, type RequestResult } from '@/composables/useRequest';
 
 definePage({

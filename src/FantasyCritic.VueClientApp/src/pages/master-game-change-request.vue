@@ -154,7 +154,7 @@ import {
 import { formatDateTime } from '@/utilities/formatters';
 import { getGGCoverArtLinkForGame, getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
-import MasterGameDetails from '@/components/masterGameDetails.vue';
+import MasterGameDetails from '@/components/games/masterGameDetails.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 import { ValidationForm } from '@/validation';

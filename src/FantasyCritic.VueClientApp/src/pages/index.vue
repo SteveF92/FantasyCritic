@@ -174,8 +174,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 
-import HomeFaq from '@/components/homeFAQ.vue';
-import SiteCounts from '@/components/siteCounts.vue';
+import HomeFaq from '@/components/info/homeFAQ.vue';
+import SiteCounts from '@/components/info/siteCounts.vue';
 
 definePage({
   name: 'welcome',

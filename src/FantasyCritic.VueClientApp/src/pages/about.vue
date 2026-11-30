@@ -203,7 +203,7 @@
 </template>
 <script lang="ts">
 import { generalClient } from '@/api/clients';
-import SiteCounts from '@/components/siteCounts.vue';
+import SiteCounts from '@/components/info/siteCounts.vue';
 
 definePage({
   name: 'about',

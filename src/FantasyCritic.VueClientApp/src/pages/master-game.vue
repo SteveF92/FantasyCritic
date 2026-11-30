@@ -100,8 +100,8 @@ import { useAuthStore } from '@/store/authStore';
 import { formatDateLong } from '@/utilities/formatters';
 import { getGGCoverArtLinkForGame, getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
-import MasterGameDetails from '@/components/masterGameDetails.vue';
-import MasterGameYearStats from '@/components/masterGameYearStats.vue';
+import MasterGameDetails from '@/components/games/masterGameDetails.vue';
+import MasterGameYearStats from '@/components/games/masterGameYearStats.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

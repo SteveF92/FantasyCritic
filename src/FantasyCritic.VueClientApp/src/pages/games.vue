@@ -65,7 +65,7 @@ import { type RouteLocationRaw } from 'vue-router';
 import { gameClient, leagueClient, type LeagueWithStatusViewModel, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import MasterGamesTable from '@/components/gameTables/masterGamesTable.vue';
+import MasterGamesTable from '@/components/games/masterGamesTable.vue';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
