@@ -12,7 +12,7 @@
             <div class="group-detail text-white">{{ data.item.memberCount }} members</div>
           </template>
         </b-table>
-        <div v-else-if="myGroups" class="text-muted small">No groups yet.</div>
+        <div v-else-if="myGroups" class="text-body-secondary small">No groups yet.</div>
         <b-button v-b-modal="'createRoyaleGroupModal'" variant="primary" size="sm" class="mb-2">Create Group</b-button>
       </b-tab>
 
@@ -29,10 +29,10 @@
           class="royale-groups-table">
           <template #cell(groupName)="data">
             <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-muted">{{ data.item.memberCount }} members</div>
+            <div class="group-detail text-body-secondary">{{ data.item.memberCount }} members</div>
           </template>
         </b-table>
-        <div v-else-if="rulesBasedGroups" class="text-muted small">No featured groups.</div>
+        <div v-else-if="rulesBasedGroups" class="text-body-secondary small">No featured groups.</div>
       </b-tab>
 
       <b-tab title="Search" title-item-class="tab-header">
@@ -58,10 +58,10 @@
           class="royale-groups-table">
           <template #cell(groupName)="data">
             <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-muted">{{ data.item.memberCount }} members &middot; {{ data.item.groupType }}</div>
+            <div class="group-detail text-body-secondary">{{ data.item.memberCount }} members &middot; {{ data.item.groupType }}</div>
           </template>
         </b-table>
-        <div v-if="groupSearchQuery && groupSearchQuery.trim().length >= 2 && groupSearchResults && groupSearchResults.length === 0" class="text-muted small">No groups found.</div>
+        <div v-if="groupSearchQuery && groupSearchQuery.trim().length >= 2 && groupSearchResults && groupSearchResults.length === 0" class="text-body-secondary small">No groups found.</div>
       </b-tab>
     </b-tabs>
   </b-card>

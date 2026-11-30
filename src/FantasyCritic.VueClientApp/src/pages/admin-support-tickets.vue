@@ -13,7 +13,7 @@
   <b-alert v-if="jobAttempted && !anyIsBusy && !anyErrors" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
   <h2>Find user</h2>
-  <p class="text-muted">Search by user ID, display name (exact match), or email (exact).</p>
+  <p class="text-body-secondary">Search by user ID, display name (exact match), or email (exact).</p>
   <div class="row gx-2 align-items-end">
     <div class="mb-3 col-md-3">
       <label class="form-label" for="searchKind">Search by</label>
@@ -41,8 +41,8 @@
         <div class="d-flex flex-wrap justify-content-between align-items-start">
           <div>
             <strong>{{ match.user.displayName }}</strong>
-            <span class="text-muted">#{{ match.user.displayNumber }}</span>
-            <div class="small text-muted">{{ match.user.emailAddress }}</div>
+            <span class="text-body-secondary">#{{ match.user.displayNumber }}</span>
+            <div class="small text-body-secondary">{{ match.user.emailAddress }}</div>
             <div class="small font-monospace">User ID: {{ match.user.userID }}</div>
           </div>
           <b-button :variant="selectedUserId === match.user.userID ? 'success' : 'outline-primary'" @click="selectUserForTicket(match.user.userID)">
@@ -50,7 +50,7 @@
           </b-button>
         </div>
 
-        <div v-if="match.leagues.length === 0" class="mt-2 text-muted small">No league publishers on file for this user.</div>
+        <div v-if="match.leagues.length === 0" class="mt-2 text-body-secondary small">No league publishers on file for this user.</div>
         <table class="table table-sm table-responsive-sm table-bordered table-striped">
           <thead>
             <tr class="bg-primary">

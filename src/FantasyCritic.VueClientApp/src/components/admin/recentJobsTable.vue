@@ -31,7 +31,7 @@
       <b-button variant="info" size="sm" :disabled="load.isBusy" @click="refresh">Refresh</b-button>
       <b-button variant="secondary" size="sm" :disabled="load.isBusy || page === 1" @click="newerPage">Newer</b-button>
       <b-button variant="secondary" size="sm" :disabled="load.isBusy || !mayHaveOlderPage" @click="olderPage">Older</b-button>
-      <span v-if="lastRefreshedAt" class="ml-2">Page {{ page }} &middot; refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
+      <span v-if="lastRefreshedAt" class="ms-2">Page {{ page }} &middot; refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
     </div>
 
     <p v-if="jobs && !jobs.length">{{ hasFilters ? 'No jobs match these filters.' : 'No jobs yet.' }}</p>
@@ -64,7 +64,7 @@
       <template #cell(status)="row">
         <div class="row-filter-cell">
           <b-badge :variant="statusVariant(row.item.status)">
-            <font-awesome-icon v-if="row.item.status === 'Running'" icon="circle-notch" spin class="mr-1" />
+            <font-awesome-icon v-if="row.item.status === 'Running'" icon="circle-notch" spin class="me-1" />
             {{ row.item.status }}
           </b-badge>
           <span class="row-filters">
@@ -94,7 +94,7 @@
       <template #cell(duration)="row">{{ duration(row.item) }}</template>
       <template #cell(detail)="row">
         <div class="d-flex">
-          <font-awesome-icon v-if="isRunningSuspiciouslyLong(row.item)" icon="exclamation-triangle" class="text-warning mr-1 mt-1" title="Running for over an hour. The worker may have died." />
+          <font-awesome-icon v-if="isRunningSuspiciouslyLong(row.item)" icon="exclamation-triangle" class="text-warning me-1 mt-1" title="Running for over an hour. The worker may have died." />
           <span class="job-detail-summary" :title="detailSummary(row.item)">{{ detailSummary(row.item) }}</span>
         </div>
       </template>
@@ -137,7 +137,7 @@
               <div class="job-error">
                 <div class="d-flex align-items-start">
                   <div class="job-error-message flex-grow-1">{{ errorParts(row.item.errorMessage).message }}</div>
-                  <b-button variant="secondary" size="sm" class="ml-2" @click="copyError(row.item.errorMessage)">Copy</b-button>
+                  <b-button variant="secondary" size="sm" class="ms-2" @click="copyError(row.item.errorMessage)">Copy</b-button>
                 </div>
                 <pre v-if="errorParts(row.item.errorMessage).trace" class="job-error-trace">{{ errorParts(row.item.errorMessage).trace }}</pre>
               </div>

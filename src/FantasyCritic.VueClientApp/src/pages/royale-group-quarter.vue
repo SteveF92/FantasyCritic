@@ -45,7 +45,7 @@
           </router-link>
         </template>
         <template v-else>
-          <span class="text-muted">No publisher yet</span>
+          <span class="text-body-secondary">No publisher yet</span>
         </template>
       </template>
       <template #cell(totalFantasyPoints)="data">

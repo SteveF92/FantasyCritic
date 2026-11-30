@@ -20,7 +20,7 @@
     </div>
 
     <div v-if="publisher.quartersWon.length > 0" class="won-quarters">
-      <span v-for="quarter in publisher.quartersWon" :key="`${quarter.year}-${quarter.quarter}`" class="badge badge-success">
+      <span v-for="quarter in publisher.quartersWon" :key="`${quarter.year}-${quarter.quarter}`" class="badge text-bg-success">
         <font-awesome-icon icon="crown" class="quarter-winner-crown" />
         {{ quarter.year }}-Q{{ quarter.quarter }} Winner
       </span>

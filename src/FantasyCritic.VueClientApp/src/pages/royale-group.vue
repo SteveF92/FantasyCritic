@@ -6,7 +6,7 @@
   <div v-if="group">
     <div v-if="pendingInviteCode && isAuth && !isMember" class="alert alert-info">
       You've been invited to join this group!
-      <b-button variant="primary" class="ml-2" :disabled="join.isBusy" @click="joinViaInviteLink">Join Group</b-button>
+      <b-button variant="primary" class="ms-2" :disabled="join.isBusy" @click="joinViaInviteLink">Join Group</b-button>
     </div>
 
     <div class="publisher-header bg-secondary">
@@ -119,14 +119,14 @@ export default defineComponent({
       key: 'quartersParticipated',
       label: 'Quarters Played',
       thClass: 'bg-primary',
-      tdClass: 'text-right',
+      tdClass: 'text-end',
       sortable: true
     };
     const averageRankField: TableField<RoyaleGroupMemberListItemViewModel> = {
       key: 'averageRankWithinGroup',
       label: 'Avg. Rank (Within Group)',
       thClass: 'bg-primary',
-      tdClass: 'text-right',
+      tdClass: 'text-end',
       sortable: true,
       sortCompare: numericComparer
     };
@@ -134,7 +134,7 @@ export default defineComponent({
       key: 'averageRankOverall',
       label: 'Avg. Rank (Overall)',
       thClass: 'bg-primary',
-      tdClass: 'text-right',
+      tdClass: 'text-end',
       sortable: true,
       sortCompare: numericComparer
     };
@@ -142,7 +142,7 @@ export default defineComponent({
       key: 'totalPoints',
       label: 'Total Points',
       thClass: 'bg-primary',
-      tdClass: 'text-right',
+      tdClass: 'text-end',
       sortable: true,
       sortCompare: numericComparer
     };

@@ -19,12 +19,12 @@
   <div class="mb-3">
     <label class="form-label" for="announcementBody">Body</label>
     <textarea id="announcementBody" v-model="form.body" class="form-control" rows="5"></textarea>
-    <small class="text-muted">Plain text. Line breaks are preserved when the announcement is displayed.</small>
+    <small class="text-body-secondary">Plain text. Line breaks are preserved when the announcement is displayed.</small>
   </div>
   <div class="mb-3">
     <label class="form-label" for="announcementPostedAt">Posted at (in your local time zone)</label>
     <input id="announcementPostedAt" v-model="form.postedAt" type="datetime-local" class="form-control" />
-    <small class="text-muted">Announcements are shown newest first. Leave blank on a new announcement to use the current time. An edited announcement needs one.</small>
+    <small class="text-body-secondary">Announcements are shown newest first. Leave blank on a new announcement to use the current time. An edited announcement needs one.</small>
   </div>
   <div class="row gx-2">
     <div class="mb-3 col-md-8">
@@ -46,7 +46,7 @@
   <div>
     <b-button variant="info" class="mb-2" :disabled="load.isBusy" @click="refreshAnnouncements">Refresh</b-button>
   </div>
-  <p v-if="announcements && !announcements.length" class="text-muted">No announcements have been posted yet.</p>
+  <p v-if="announcements && !announcements.length" class="text-body-secondary">No announcements have been posted yet.</p>
   <b-table v-else-if="announcements" :items="announcements" :fields="announcementFields" primary-key="id" striped bordered responsive>
     <template #cell(postedAt)="row">{{ formatDateTime(row.item.postedAt) }}</template>
     <template #cell(link)="row">

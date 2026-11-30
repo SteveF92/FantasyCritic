@@ -10,17 +10,17 @@
       <div v-if="isFactChecker" class="mb-3">
         <h4>Master Games</h4>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :to="{ name: 'activeMasterGameRequests' }">
+          <b-button size="sm" class="me-1 mb-1" variant="info" :to="{ name: 'activeMasterGameRequests' }">
             Requests
-            <b-badge v-if="masterGameRequestCount" variant="danger" class="ml-1">{{ masterGameRequestCount }}</b-badge>
+            <b-badge v-if="masterGameRequestCount" variant="danger" class="ms-1">{{ masterGameRequestCount }}</b-badge>
           </b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">
+          <b-button size="sm" class="me-1 mb-1" variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">
             Change requests
-            <b-badge v-if="masterGameChangeRequestCount" variant="danger" class="ml-1">{{ masterGameChangeRequestCount }}</b-badge>
+            <b-badge v-if="masterGameChangeRequestCount" variant="danger" class="ms-1">{{ masterGameChangeRequestCount }}</b-badge>
           </b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :to="{ name: 'masterGameCreator' }">Add new</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="warning" @click="showMergeMasterGame = true">Merge</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :to="{ name: 'pendingMasterGameUpdates' }">Pending Discord updates</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" :to="{ name: 'masterGameCreator' }">Add new</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="warning" @click="showMergeMasterGame = true">Merge</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" :to="{ name: 'pendingMasterGameUpdates' }">Pending Discord updates</b-button>
         </div>
         <div v-show="showMergeMasterGame" class="mt-2">
           <div class="mb-3">
@@ -38,26 +38,26 @@
       <div v-if="isAdmin" class="mb-3">
         <h4>Site Management</h4>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :to="{ name: 'adminSupportTickets' }">
+          <b-button size="sm" class="me-1 mb-1" variant="info" :to="{ name: 'adminSupportTickets' }">
             Support tickets
-            <b-badge v-if="supportTicketCount" variant="danger" class="ml-1">{{ supportTicketCount }}</b-badge>
+            <b-badge v-if="supportTicketCount" variant="danger" class="ms-1">{{ supportTicketCount }}</b-badge>
           </b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :to="{ name: 'adminSiteAnnouncements' }">Site announcements</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" :to="{ name: 'adminSiteAnnouncements' }">Site announcements</b-button>
         </div>
       </div>
 
       <div v-if="isFactChecker" class="mb-3">
         <h4>Data Refresh Jobs</h4>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Full Refresh', () => factCheckerClient.fullDataRefresh())">Full Refresh</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh Critic Scores', () => factCheckerClient.refreshCriticInfo())">
+          <b-button size="sm" class="me-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Full Refresh', () => factCheckerClient.fullDataRefresh())">Full Refresh</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh Critic Scores', () => factCheckerClient.refreshCriticInfo())">
             Critic Scores
           </b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh GG Info', () => factCheckerClient.refreshGGInfo())">GG Info</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Update Fantasy Points', () => factCheckerClient.updateFantasyPoints())">
+          <b-button size="sm" class="me-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh GG Info', () => factCheckerClient.refreshGGInfo())">GG Info</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Update Fantasy Points', () => factCheckerClient.updateFantasyPoints())">
             Fantasy Points
           </b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh Caches', () => factCheckerClient.refreshCaches())">Caches</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh Caches', () => factCheckerClient.refreshCaches())">Caches</b-button>
         </div>
       </div>
 
@@ -71,7 +71,7 @@
             :labels="{ checked: 'On', unchecked: 'Off' }"
             :height="24"
             @change="changeActionProcessingMode" />
-          <span class="ml-2 align-middle">Action processing mode</span>
+          <span class="ms-2 align-middle">Action processing mode</span>
         </div>
 
         <b-alert v-if="loadAutomatedActionProcessing.errorInfo" variant="danger" :model-value="true">{{ loadAutomatedActionProcessing.errorInfo }}</b-alert>
@@ -83,31 +83,31 @@
             :labels="{ checked: 'On', unchecked: 'Off' }"
             :height="24"
             @change="changeAutomatedActionProcessing" />
-          <span class="ml-2 align-middle">Automated action processing</span>
+          <span class="ms-2 align-middle">Automated action processing</span>
         </div>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :to="{ name: 'actionProcessingDryRunResults' }">Dry Run</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" href="/api/ActionRunner/ComparableActionProcessingDryRun">Comparable Dry Run (CSV)</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" :to="{ name: 'actionProcessingDryRunResults' }">Dry Run</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" href="/api/ActionRunner/ComparableActionProcessingDryRun">Comparable Dry Run (CSV)</b-button>
           <b-button
             size="sm"
-            class="mr-1 mb-1"
+            class="me-1 mb-1"
             variant="info"
             :disabled="action.isBusy"
             @click="runAction('Send Action Processing Pre-Check Email', () => actionRunnerClient.sendActionProcessingPreCheckEmail())">
             Send Action Processing Pre-Check Email
           </b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="danger" :disabled="action.isBusy" @click="enqueueJob('Process Actions', () => actionRunnerClient.processActions())">Process Actions</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="danger" :disabled="action.isBusy" @click="enqueueJob('Process Actions', () => actionRunnerClient.processActions())">Process Actions</b-button>
         </div>
       </div>
 
       <div v-if="isActionRunner" class="mb-3">
         <h4>Database</h4>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="getRecentDatabaseSnapshots">Show Snapshots</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Snapshot Database', () => actionRunnerClient.snapshotDatabase())">
+          <b-button size="sm" class="me-1 mb-1" variant="info" :disabled="action.isBusy" @click="getRecentDatabaseSnapshots">Show Snapshots</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Snapshot Database', () => actionRunnerClient.snapshotDatabase())">
             Snapshot Database
           </b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Archive Database', () => actionRunnerClient.archiveDatabase())">
+          <b-button size="sm" class="me-1 mb-1" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Archive Database', () => actionRunnerClient.archiveDatabase())">
             Archive Database
           </b-button>
         </div>
@@ -117,24 +117,24 @@
       <div v-if="isAdmin" class="mb-3">
         <h4>Worker</h4>
         <div>
-          <b-button size="sm" class="mr-1 mb-1" variant="danger" :disabled="action.isBusy" @click="turnOffWorker">Turn Off Worker</b-button>
-          <b-button size="sm" class="mr-1 mb-1" variant="info" :disabled="action.isBusy" @click="turnOnWorker">Turn On Worker</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="danger" :disabled="action.isBusy" @click="turnOffWorker">Turn Off Worker</b-button>
+          <b-button size="sm" class="me-1 mb-1" variant="info" :disabled="action.isBusy" @click="turnOnWorker">Turn On Worker</b-button>
         </div>
       </div>
 
       <div v-if="isAdmin || isActionRunner" class="mb-3">
         <h4>Other Actions</h4>
         <div>
-          <b-button v-if="isAdmin" size="sm" class="mr-1 mb-1" variant="info" @click="showRecentConfirmationEmail = true">Resend Confirmation Email</b-button>
+          <b-button v-if="isAdmin" size="sm" class="me-1 mb-1" variant="info" @click="showRecentConfirmationEmail = true">Resend Confirmation Email</b-button>
 
-          <b-dropdown v-if="isDevelopment && isAdmin" text="Discord Test Pushes" size="sm" variant="danger" class="mr-1 mb-1" :disabled="action.isBusy">
+          <b-dropdown v-if="isDevelopment && isAdmin" text="Discord Test Pushes" size="sm" variant="danger" class="me-1 mb-1" :disabled="action.isBusy">
             <b-dropdown-item-button @click="runAction('Send Spoof Score Update', () => adminClient.sendSpoofScoreUpdate())">Spoof Score Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof Edit Update', () => adminClient.sendSpoofEditUpdate())">Spoof Edit Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof NewGame Update', () => adminClient.sendSpoofNewUpdate())">Spoof NewGame Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof Released Update', () => adminClient.sendSpoofReleasedUpdate())">Spoof Released Update</b-dropdown-item-button>
           </b-dropdown>
 
-          <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="mr-1 mb-1" :disabled="action.isBusy">
+          <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="me-1 mb-1" :disabled="action.isBusy">
             <template v-if="isActionRunner">
               <b-dropdown-header>Bids and auctions</b-dropdown-header>
               <b-dropdown-item-button @click="confirmOtherJob('Process Special Auctions', () => actionRunnerClient.processSpecialAuctions())">Process Special Auctions</b-dropdown-item-button>

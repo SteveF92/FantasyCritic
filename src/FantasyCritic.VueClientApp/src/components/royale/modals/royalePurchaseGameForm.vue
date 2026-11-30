@@ -12,7 +12,7 @@
     <div class="mb-3">
       <label for="royale-release-filter" class="form-label">Games shown</label>
       <div class="d-flex mb-3 royale-games-shown-row">
-        <b-form-select id="royale-release-filter" v-model="releaseFilter" :options="releaseFilterOptions" class="flex-fill mr-2"></b-form-select>
+        <b-form-select id="royale-release-filter" v-model="releaseFilter" :options="releaseFilterOptions" class="flex-fill me-2"></b-form-select>
         <b-button type="button" variant="secondary" @click="listGames">List Games</b-button>
       </div>
 

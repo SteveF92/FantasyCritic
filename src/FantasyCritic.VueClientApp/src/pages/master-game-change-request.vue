@@ -38,12 +38,12 @@
                   <font-awesome-icon icon="external-link-alt" size="xs" />
                   OpenCritic
                 </a>
-                <span v-else class="badge badge-secondary link-missing-badge">No OpenCritic link</span>
+                <span v-else class="badge text-bg-secondary link-missing-badge">No OpenCritic link</span>
                 <a v-if="gameGGLink" :href="gameGGLink" target="_blank" class="game-link btn btn-sm btn-outline-info">
                   <font-awesome-icon icon="external-link-alt" size="xs" />
                   GG|
                 </a>
-                <span v-else class="badge badge-secondary link-missing-badge">No GG| link</span>
+                <span v-else class="badge text-bg-secondary link-missing-badge">No GG| link</span>
               </div>
               <masterGameDetails :master-game="masterGame" :hide-notes="true"></masterGameDetails>
             </div>

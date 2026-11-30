@@ -79,7 +79,7 @@
             <div class="mb-3">
               <label class="form-label" for="editDraftGamesToDraft">Games to Draft</label>
               <input id="editDraftGamesToDraft" v-model.number="editForm.gamesToDraft" type="number" class="form-control" :disabled="draft.playStatus !== 'NotStartedDraft'" />
-              <small v-if="draft.playStatus !== 'NotStartedDraft'" class="text-muted">Cannot change after draft has started.</small>
+              <small v-if="draft.playStatus !== 'NotStartedDraft'" class="text-body-secondary">Cannot change after draft has started.</small>
             </div>
             <div class="mb-3">
               <label class="form-label" for="editDraftCounterPicksToDraft">Counter Picks to Draft</label>

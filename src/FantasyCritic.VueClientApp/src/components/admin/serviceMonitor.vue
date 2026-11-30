@@ -4,13 +4,13 @@
 
     <div class="mb-2">
       <b-button variant="info" size="sm" :disabled="load.isBusy" @click="refresh">Refresh</b-button>
-      <span v-if="lastRefreshedAt" class="ml-2">refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
+      <span v-if="lastRefreshedAt" class="ms-2">refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
     </div>
 
     <b-table v-if="monitor" :items="services" :fields="fields" striped bordered responsive small>
       <template #cell(state)="row">
         <b-badge :variant="stateVariant(row.item.state)">
-          <font-awesome-icon v-if="row.item.state === 'Draining'" icon="circle-notch" spin class="mr-1" />
+          <font-awesome-icon v-if="row.item.state === 'Draining'" icon="circle-notch" spin class="me-1" />
           {{ row.item.state }}
         </b-badge>
       </template>
@@ -21,7 +21,7 @@
         </div>
       </template>
       <template #cell(logLinks)="row">
-        <b-button v-for="link in row.item.logLinks" :key="link.label" :variant="logLinkVariant(link)" size="sm" class="mr-1 mb-1" :href="link.url" target="_blank" rel="noopener">
+        <b-button v-for="link in row.item.logLinks" :key="link.label" :variant="logLinkVariant(link)" size="sm" class="me-1 mb-1" :href="link.url" target="_blank" rel="noopener">
           {{ link.label }}
         </b-button>
       </template>
