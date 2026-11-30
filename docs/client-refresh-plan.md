@@ -878,3 +878,4 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 10 | Badges, cards, alerts, dropdowns, popovers, lists | Bootstrap 4's padding and the browser's 40px list indent | Bootstrap 5's: alerts and cards a little roomier, badges a little larger, lists indented 2rem |
 | 10 | Pagination | `pagination-dark`'s #444 buttons | Dark mode's own pagination, with the orange active page |
 | 10 | `masterGamesTable.vue` | Critic Score Link and Tags scrolled away with the rows: their `position-relative` beat bootstrap-vue-next's sticky positioning, which, unlike Bootstrap-Vue 2's, isn't `!important`. The other headings let the rows show through their top pixel | The two headings lose `position-relative`; sticky headings stick 1px higher |
+| 10 | `minimalPlayerGameTable.vue` | The league page's publisher boxes and their game cells had white borders | Dark mode's border colour, as on every other table; the next-to-draft green border is unchanged |

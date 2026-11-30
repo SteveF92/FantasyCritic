@@ -214,9 +214,7 @@ export default defineComponent({
 <style scoped>
 .player-summary {
   margin-bottom: 10px;
-  padding: 5px;
-  border: solid;
-  border-width: 1px;
+  border: 1px solid var(--bs-border-color);
   padding: 0;
 }
 
@@ -358,7 +356,7 @@ export default defineComponent({
 
 /* The game rows are minimalPlayerGameSlotRow's, so their cells need :deep(). */
 .player-summary table :deep(td) {
-  border: 1px solid white;
+  border: 1px solid var(--bs-border-color);
 }
 
 .player-summary table thead tr th {
