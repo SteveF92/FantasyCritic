@@ -1,5 +1,5 @@
 <template>
-  <div v-if="load.errorInfo" class="alert alert-danger">{{ load.errorInfo }}</div>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="successMessage" variant="success" :model-value="true" dismissible @close="successMessage = null">{{ successMessage }}</b-alert>
 
   <div v-if="leagueYear">
@@ -53,7 +53,7 @@
               </b-button>
 
               <div v-if="deletingDraftId === draft.draftID" class="alert alert-warning mt-2">
-                <div v-if="remove.errorInfo" class="alert alert-danger">{{ remove.errorInfo }}</div>
+                <b-alert v-if="remove.errorInfo" variant="danger" :model-value="true">{{ remove.errorInfo }}</b-alert>
                 <p>
                   Are you sure you want to delete
                   <strong>{{ draft.name }}</strong>
@@ -67,7 +67,7 @@
 
           <!-- Edit form -->
           <div v-else class="mt-2">
-            <div v-if="edit.errorInfo" class="alert alert-danger">{{ edit.errorInfo }}</div>
+            <b-alert v-if="edit.errorInfo" variant="danger" :model-value="true">{{ edit.errorInfo }}</b-alert>
             <div class="form-group">
               <label for="editDraftName">Draft Name</label>
               <input id="editDraftName" v-model="editForm.name" type="text" class="form-control" />
@@ -104,7 +104,7 @@
 
       <div v-if="!activeDraft">
         <h3>Add Another Draft</h3>
-        <div v-if="create.errorInfo" class="alert alert-danger">{{ create.errorInfo }}</div>
+        <b-alert v-if="create.errorInfo" variant="danger" :model-value="true">{{ create.errorInfo }}</b-alert>
         <b-card>
           <div class="form-group">
             <label for="newDraftName">Draft Name</label>

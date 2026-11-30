@@ -72,8 +72,8 @@
         </div>
       </div>
 
-      <div v-show="clientError" class="alert alert-warning">{{ clientError }}</div>
-      <div v-show="submit.errorInfo" class="alert alert-danger">{{ submit.errorInfo }}</div>
+      <b-alert v-if="clientError" variant="warning" :model-value="true">{{ clientError }}</b-alert>
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
       <template #footer>
         <input v-show="counterParty" type="submit" class="btn btn-primary" value="Propose Trade" :disabled="submit.isBusy" @click="proposeTrade" />
