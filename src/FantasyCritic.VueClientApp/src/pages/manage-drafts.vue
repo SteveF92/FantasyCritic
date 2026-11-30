@@ -1,5 +1,5 @@
 <template>
-  <div v-if="errorInfo" class="alert alert-danger">{{ errorInfo }}</div>
+  <div v-if="load.errorInfo" class="alert alert-danger">{{ load.errorInfo }}</div>
   <b-alert v-if="successMessage" variant="success" :model-value="true" dismissible @close="successMessage = null">{{ successMessage }}</b-alert>
 
   <div v-if="leagueYear">
@@ -53,21 +53,21 @@
               </b-button>
 
               <div v-if="deletingDraftId === draft.draftID" class="alert alert-warning mt-2">
-                <div v-if="deleteError" class="alert alert-danger">{{ deleteError }}</div>
+                <div v-if="remove.errorInfo" class="alert alert-danger">{{ remove.errorInfo }}</div>
                 <p>
                   Are you sure you want to delete
                   <strong>{{ draft.name }}</strong>
                   ? This cannot be undone.
                 </p>
-                <b-button size="sm" variant="danger" @click="submitDelete(draft)">Confirm Delete</b-button>
-                <b-button size="sm" variant="secondary" class="ms-2" @click="cancelDelete()">Cancel</b-button>
+                <b-button size="sm" variant="danger" :disabled="remove.isBusy" @click="submitDelete(draft)">Confirm Delete</b-button>
+                <b-button size="sm" variant="secondary" class="ms-2" :disabled="remove.isBusy" @click="cancelDelete()">Cancel</b-button>
               </div>
             </div>
           </div>
 
           <!-- Edit form -->
           <div v-else class="mt-2">
-            <div v-if="editError" class="alert alert-danger">{{ editError }}</div>
+            <div v-if="edit.errorInfo" class="alert alert-danger">{{ edit.errorInfo }}</div>
             <div class="form-group">
               <label for="editDraftName">Draft Name</label>
               <input id="editDraftName" v-model="editForm.name" type="text" class="form-control" />
@@ -94,8 +94,8 @@
                 </p>
               </b-form-checkbox>
             </div>
-            <b-button size="sm" variant="primary" :disabled="!editForm.name.trim()" @click="submitEdit(draft)">Save</b-button>
-            <b-button size="sm" variant="secondary" class="ms-2" @click="cancelEdit()">Cancel</b-button>
+            <b-button size="sm" variant="primary" :disabled="!editForm.name.trim() || edit.isBusy" @click="submitEdit(draft)">Save</b-button>
+            <b-button size="sm" variant="secondary" class="ms-2" :disabled="edit.isBusy" @click="cancelEdit()">Cancel</b-button>
           </div>
         </b-card>
       </div>
@@ -104,7 +104,7 @@
 
       <div v-if="!activeDraft">
         <h3>Add Another Draft</h3>
-        <div v-if="newDraftError" class="alert alert-danger">{{ newDraftError }}</div>
+        <div v-if="create.errorInfo" class="alert alert-danger">{{ create.errorInfo }}</div>
         <b-card>
           <div class="form-group">
             <label for="newDraftName">Draft Name</label>
@@ -151,7 +151,7 @@
               }}. You must add at least as many 'Additional Standard Games' as new special slots, otherwise the new special slots would convert existing standard slots into special slots.
             </b-alert>
           </div>
-          <b-button variant="success" :disabled="!newDraft.name.trim() || specialSlotsExceedStandardGames" @click="submitNewDraft()">Add Draft</b-button>
+          <b-button variant="success" :disabled="!newDraft.name.trim() || specialSlotsExceedStandardGames || create.isBusy" @click="submitNewDraft()">Add Draft</b-button>
         </b-card>
       </div>
       <div v-else class="alert alert-info">You cannot add a draft while one is in progress.</div>
@@ -178,8 +178,8 @@ import {
   type LeagueYearViewModel,
   type SpecialGameSlotViewModel
 } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import SpecialGameSlotSelector from '@/components/specialGameSlotSelector.vue';
+import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
 definePage({
@@ -228,18 +228,17 @@ interface NewDraftForm extends EditDraftForm {
 
 interface ManageDraftsData {
   leagueYear: LeagueYearViewModel | null;
-  errorInfo: string | null;
   editingDraftId: string | null;
   editForm: EditDraftForm;
-  editError: string | null;
   deletingDraftId: string | null;
-  deleteError: string | null;
   newDraft: NewDraftForm;
-  newDraftError: string | null;
   successMessage: string | null;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), edit: useRequest(), remove: useRequest(), create: useRequest() };
+  },
   components: {
     SpecialGameSlotSelector
   },
@@ -250,7 +249,6 @@ export default defineComponent({
   data(): ManageDraftsData {
     return {
       leagueYear: null,
-      errorInfo: null,
       editingDraftId: null,
       editForm: {
         name: '',
@@ -259,9 +257,7 @@ export default defineComponent({
         counterPicksToDraft: 0,
         counterPicksMustBeFromThisDraft: true
       },
-      editError: null,
       deletingDraftId: null,
-      deleteError: null,
       newDraft: {
         name: '',
         scheduledDate: null,
@@ -272,7 +268,6 @@ export default defineComponent({
         additionalCounterPicks: 0,
         newSpecialGameSlots: []
       },
-      newDraftError: null,
       successMessage: null
     };
   },
@@ -295,10 +290,9 @@ export default defineComponent({
   },
   methods: {
     async fetchLeagueYear(): Promise<void> {
-      try {
-        this.leagueYear = await leagueClient.getLeagueYear(this.leagueid, this.year, undefined);
-      } catch {
-        this.errorInfo = 'Failed to load league data.';
+      const result = await this.load.makeRequest(() => leagueClient.getLeagueYear(this.leagueid, this.year, undefined), 'Failed to load league data.');
+      if (result.ok) {
+        this.leagueYear = result.value;
       }
     },
     draftDateLabel(draft: LeagueDraftViewModel): string {
@@ -326,11 +320,11 @@ export default defineComponent({
         counterPicksMustBeFromThisDraft: draft.counterPicksMustBeFromThisDraft ?? true
       };
       this.deletingDraftId = null;
-      this.editError = null;
+      this.edit.reset();
     },
     cancelEdit(): void {
       this.editingDraftId = null;
-      this.editError = null;
+      this.edit.reset();
     },
     async submitEdit(draft: LeagueDraftViewModel): Promise<void> {
       const request: EditLeagueDraftRequest = {
@@ -343,23 +337,20 @@ export default defineComponent({
         counterPicksToDraft: this.editForm.counterPicksToDraft,
         counterPicksMustBeFromThisDraft: this.editForm.counterPicksMustBeFromThisDraft
       };
-      try {
-        await leagueManagerClient.editLeagueDraft(request);
+      const result = await this.edit.makeRequest(() => leagueManagerClient.editLeagueDraft(request), 'An error occurred saving the draft.');
+      if (result.ok) {
         this.editingDraftId = null;
-        this.editError = null;
         await this.fetchLeagueYear();
-      } catch (error) {
-        this.editError = getApiErrorMessage(error, 'An error occurred saving the draft.');
       }
     },
     confirmDelete(draft: LeagueDraftViewModel): void {
       this.deletingDraftId = draft.draftID;
       this.editingDraftId = null;
-      this.deleteError = null;
+      this.remove.reset();
     },
     cancelDelete(): void {
       this.deletingDraftId = null;
-      this.deleteError = null;
+      this.remove.reset();
     },
     async submitDelete(draft: LeagueDraftViewModel): Promise<void> {
       const request: DeleteLeagueDraftRequest = {
@@ -367,12 +358,10 @@ export default defineComponent({
         leagueID: this.leagueid,
         year: this.year
       };
-      try {
-        await leagueManagerClient.deleteLeagueDraft(request);
+      const result = await this.remove.makeRequest(() => leagueManagerClient.deleteLeagueDraft(request), 'An error occurred deleting the draft.');
+      if (result.ok) {
         this.deletingDraftId = null;
         await this.fetchLeagueYear();
-      } catch (error) {
-        this.deleteError = getApiErrorMessage(error, 'An error occurred deleting the draft.');
       }
     },
     resetNewDraftForm(): void {
@@ -386,10 +375,8 @@ export default defineComponent({
         additionalCounterPicks: 0,
         newSpecialGameSlots: []
       };
-      this.newDraftError = null;
     },
     async submitNewDraft(): Promise<void> {
-      this.newDraftError = null;
       this.successMessage = null;
       const draftName = this.newDraft.name.trim();
       const request: CreateLeagueDraftRequest = {
@@ -405,17 +392,17 @@ export default defineComponent({
         counterPicksMustBeFromThisDraft: this.newDraft.counterPicksMustBeFromThisDraft
       };
 
-      try {
-        await leagueManagerClient.createLeagueDraft(request);
-        this.resetNewDraftForm();
-        await this.fetchLeagueYear();
-        this.successMessage = `Draft "${draftName}" was added.`;
-        this.$nextTick(() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      } catch (error) {
-        this.newDraftError = getApiErrorMessage(error, 'An error occurred adding the draft.');
+      const result = await this.create.makeRequest(() => leagueManagerClient.createLeagueDraft(request), 'An error occurred adding the draft.');
+      if (!result.ok) {
+        return;
       }
+
+      this.resetNewDraftForm();
+      await this.fetchLeagueYear();
+      this.successMessage = `Draft "${draftName}" was added.`;
+      this.$nextTick(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     }
   }
 });

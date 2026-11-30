@@ -143,9 +143,9 @@
         </div>
       </div>
 
-      <div v-show="errorInfo" class="alert alert-danger">
+      <div v-show="submit.errorInfo" class="alert alert-danger">
         <h3>Error!</h3>
-        {{ errorInfo }}
+        {{ submit.errorInfo }}
       </div>
     </template>
   </collapseCard>
@@ -159,12 +159,15 @@ import { leagueClient, leagueManagerClient, type BasicTradeRequest, type TradeVi
 import { except, formatLongDateTime, startCase } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatApprovedRejected, formatDateTimeAt } from '@/utilities/formatters';
 import CollapseCard from '@/components/collapseCard.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
+import { useRequest } from '@/composables/useRequest';
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   components: {
     MasterGamePopover,
     CollapseCard
@@ -180,8 +183,7 @@ export default defineComponent({
         { key: 'displayName', label: 'Display Name', thClass: ['bg-primary'] },
         { key: 'approved', label: 'Vote', thClass: ['bg-primary'] },
         { key: 'comment', label: 'Comment', thClass: ['bg-primary'] }
-      ],
-      errorInfo: ''
+      ]
     };
   },
   computed: {
@@ -265,11 +267,9 @@ export default defineComponent({
         year: this.requiredLeagueYear.year
       };
 
-      try {
-        await action(model);
+      const result = await this.submit.makeRequest(() => action(model), 'Something went wrong with your request.');
+      if (result.ok) {
         this.notifyAction(message);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong with your request.');
       }
     },
     async vote(approved: boolean): Promise<void> {
@@ -281,12 +281,10 @@ export default defineComponent({
         comment: this.comment
       };
 
-      try {
-        await leagueClient.voteOnTrade(model);
+      const result = await this.submit.makeRequest(() => leagueClient.voteOnTrade(model), 'Failed to vote on trade.');
+      if (result.ok) {
         this.notifyAction('Voted on trade.');
         this.comment = '';
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to vote on trade.');
       }
     },
     async deleteVote(): Promise<void> {
@@ -296,11 +294,9 @@ export default defineComponent({
         year: this.requiredLeagueYear.year
       };
 
-      try {
-        await leagueClient.deleteTradeVote(model);
+      const result = await this.submit.makeRequest(() => leagueClient.deleteTradeVote(model), 'Failed to delete vote on trade.');
+      if (result.ok) {
         this.notifyAction('Deleted vote on trade.');
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to delete vote on trade.');
       }
     }
   }

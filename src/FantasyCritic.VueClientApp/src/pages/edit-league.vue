@@ -1,7 +1,8 @@
 <template>
   <h1>Edit League Year Settings</h1>
   <hr />
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
   <div v-if="leagueYearSettings && leagueYear">
     <div class="text-well league-options">
@@ -28,7 +29,7 @@
     <div v-else-if="!leagueYearIsValid" class="alert alert-warning disclaimer">Some of your settings are invalid.</div>
 
     <div class="form-group">
-      <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid" @click="postRequest">Confirm Settings</b-button>
+      <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Confirm Settings</b-button>
     </div>
   </div>
 </template>
@@ -37,10 +38,10 @@ import { defineComponent } from 'vue';
 import type { RouteLocationNormalized } from 'vue-router';
 
 import { leagueClient, leagueManagerClient, type DraftSettingsRequest, type EditLeagueYearRequest, type LeagueYearSettingsRequest, type LeagueYearViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
 import DraftCreationSettings from '@/components/DraftCreationSettings.vue';
 import LeagueYearSettings from '@/components/leagueYearSettings.vue';
+import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
 definePage({
@@ -60,7 +61,6 @@ definePage({
 });
 
 interface EditLeagueData {
-  errorInfo: string;
   leagueYearSettings: LeagueYearSettingsRequest | null;
   leagueYearName: string | null;
   leagueYear: LeagueYearViewModel | null;
@@ -69,6 +69,9 @@ interface EditLeagueData {
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   components: {
     LeagueYearSettings,
     DraftCreationSettings
@@ -79,7 +82,6 @@ export default defineComponent({
   },
   data(): EditLeagueData {
     return {
-      errorInfo: '',
       leagueYearSettings: null,
       leagueYearName: null,
       leagueYear: null,
@@ -148,28 +150,28 @@ export default defineComponent({
       this.firstDraft = buildOneShotDraft(this.leagueYearSettings.standardGames, this.leagueYearSettings.counterPicks, this.firstDraft ?? undefined);
     },
     async fetchLeagueYear(): Promise<void> {
-      try {
-        const leagueYear = await leagueClient.getLeagueYear(this.leagueid, this.year, undefined);
-
-        this.leagueYear = leagueYear;
-        this.leagueYearSettings = leagueYear.settings;
-        this.leagueYearName = leagueYear.settings.leagueYearName ?? null;
-        if (!this.isMultiDraft && leagueYear.drafts && leagueYear.drafts.length > 0) {
-          const d = leagueYear.drafts[0];
-          this.firstDraft = {
-            name: d.name,
-            scheduledDate: d.scheduledDate ?? undefined,
-            gamesToDraft: d.gamesToDraft,
-            counterPicksToDraft: d.counterPicksToDraft,
-            counterPicksMustBeFromThisDraft: d.counterPicksMustBeFromThisDraft
-          };
-        }
-        this.syncOneShotDraft();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error);
+      const result = await this.load.makeRequest(() => leagueClient.getLeagueYear(this.leagueid, this.year, undefined), 'Something went wrong when loading the league.');
+      if (!result.ok) {
+        return;
       }
+
+      const leagueYear = result.value;
+      this.leagueYear = leagueYear;
+      this.leagueYearSettings = leagueYear.settings;
+      this.leagueYearName = leagueYear.settings.leagueYearName ?? null;
+      if (!this.isMultiDraft && leagueYear.drafts && leagueYear.drafts.length > 0) {
+        const d = leagueYear.drafts[0];
+        this.firstDraft = {
+          name: d.name,
+          scheduledDate: d.scheduledDate ?? undefined,
+          gamesToDraft: d.gamesToDraft,
+          counterPicksToDraft: d.counterPicksToDraft,
+          counterPicksMustBeFromThisDraft: d.counterPicksMustBeFromThisDraft
+        };
+      }
+      this.syncOneShotDraft();
     },
-    postRequest(): void {
+    async postRequest(): Promise<void> {
       if (!this.leagueYear || !this.leagueYearSettings) {
         throw new Error('League Year settings not initialized');
       }
@@ -182,7 +184,6 @@ export default defineComponent({
         firstDraft = this.firstDraft;
       }
 
-      this.errorInfo = '';
       const request: EditLeagueYearRequest = {
         leagueID: this.leagueid,
         year: this.year,
@@ -190,18 +191,17 @@ export default defineComponent({
         leagueYearSettings: this.leagueYearSettings,
         firstDraft: firstDraft
       };
-      leagueManagerClient.editLeagueYearSettings(request).then(this.responseHandler).catch(this.catchHandler);
-    },
-    responseHandler(): void {
+      const result = await this.submit.makeRequest(() => leagueManagerClient.editLeagueYearSettings(request), 'Something went wrong when saving the settings.');
+      if (!result.ok) {
+        window.scroll({
+          top: 0,
+          left: 0,
+          behavior: 'smooth'
+        });
+        return;
+      }
+
       this.$router.push({ name: 'league', params: { leagueid: this.leagueid, year: this.year } });
-    },
-    catchHandler(returnedError: unknown): void {
-      this.errorInfo = getApiErrorMessage(returnedError);
-      window.scroll({
-        top: 0,
-        left: 0,
-        behavior: 'smooth'
-      });
     }
   }
 });

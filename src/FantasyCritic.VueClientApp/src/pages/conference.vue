@@ -3,7 +3,7 @@
     Something went wrong with this conference. Contact us on Discord or via email for support. Please include the conference ID in your message (Linking the URL will do).
   </div>
 
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="conferenceYear">
     <div v-if="isConferenceManager && !isPlusUser" class="alert alert-danger" role="alert">
       Your Fantasy Critic Plus membership has expired. In order to continue acting as conference manager, you must resubscribe to Fantasy Critic Plus. The only conference action you can take while not
@@ -143,11 +143,11 @@ import type {
 import { useAuthStore } from '@/store/authStore';
 import { useConferenceStore, type ConferencePageParams } from '@/store/conferenceStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
 import { makeToast } from '@/utilities/toast';
 import ConferenceManagerActions from '@/components/conferenceManagerActions.vue';
 import ConferenceYearStandings from '@/components/conferenceYearStandings.vue';
+import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
 definePage({
@@ -170,7 +170,6 @@ definePage({
 
 interface ConferenceData {
   selectedYear: number | null;
-  errorInfo: string;
   royaleGroupData: RoyaleGroupStatusViewModel | null;
 }
 
@@ -184,7 +183,7 @@ export default defineComponent({
       { key: 'leagueName', label: 'League', thClass: 'bg-primary' },
       { key: 'leagueManager', label: 'League Manager', thClass: 'bg-primary' }
     ];
-    return { leagueYearFields };
+    return { leagueYearFields, submit: useRequest() };
   },
   props: {
     conferenceid: { type: String, required: true },
@@ -193,7 +192,6 @@ export default defineComponent({
   data(): ConferenceData {
     return {
       selectedYear: null,
-      errorInfo: '',
       royaleGroupData: null
     };
   },
@@ -264,7 +262,7 @@ export default defineComponent({
     formatDateTime,
     async initializePage(): Promise<void> {
       this.selectedYear = this.year;
-      this.errorInfo = '';
+      this.submit.reset();
       this.royaleGroupData = null;
       let inviteCode = undefined;
       if (typeof this.$route.query.inviteCode === 'string') {
@@ -291,12 +289,9 @@ export default defineComponent({
         inviteCode: this.conferenceInviteCode
       };
 
-      this.errorInfo = '';
-      try {
-        await conferenceClient.joinWithInviteLink(request);
+      const result = await this.submit.makeRequest(() => conferenceClient.joinWithInviteLink(request), 'Something went wrong joining the conference.');
+      if (result.ok) {
         await this.refreshConferenceYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong joining the conference.');
       }
     },
     async copyConferenceID(): Promise<void> {
@@ -311,12 +306,9 @@ export default defineComponent({
         messageID: this.mostRecentManagerMessage.messageID
       };
 
-      this.errorInfo = '';
-      try {
-        await conferenceClient.dismissManagerMessage(request);
+      const result = await this.submit.makeRequest(() => conferenceClient.dismissManagerMessage(request), 'Failed to dismiss manager message.');
+      if (result.ok) {
         await this.refreshConferenceYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to dismiss manager message.');
       }
     },
     async fetchRoyaleGroupForConference(): Promise<void> {
@@ -332,12 +324,9 @@ export default defineComponent({
         conferenceID: this.conferenceid
       };
 
-      this.errorInfo = '';
-      try {
-        const response = await royaleGroupClient.createConferenceTiedRoyaleGroup(request);
-        this.$router.push({ name: 'royaleGroup', params: { groupid: response.groupID } });
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to enable Royale for this conference.');
+      const result = await this.submit.makeRequest(() => royaleGroupClient.createConferenceTiedRoyaleGroup(request), 'Failed to enable Royale for this conference.');
+      if (result.ok) {
+        this.$router.push({ name: 'royaleGroup', params: { groupid: result.value.groupID } });
       }
     }
   }

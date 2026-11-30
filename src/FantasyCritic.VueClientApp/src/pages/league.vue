@@ -5,7 +5,7 @@
   <div v-if="hasError" class="alert alert-danger" role="alert">
     Something went wrong with this league. Contact us on Discord or via email for support. Please include the league ID in your message (Linking the URL will do).
   </div>
-  <div v-if="errorInfo" class="alert alert-danger" role="alert">{{ errorInfo }}</div>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="league && leagueYear">
     <div class="row">
       <div class="league-header-row">
@@ -180,7 +180,6 @@ import type {
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { LeaguePageParams, useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
 import { makeToast } from '@/utilities/toast';
 import ActiveBids from '@/components/activeBids.vue';
@@ -195,6 +194,7 @@ import CreatePublisherForm from '@/components/modals/createPublisherForm.vue';
 import DraftCompleteModal from '@/components/modals/draftCompleteModal.vue';
 import StartDraftModal from '@/components/modals/startDraftModal.vue';
 import SpecialAuctionInfo from '@/components/specialAuctionInfo.vue';
+import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
 definePage({
@@ -217,14 +217,13 @@ definePage({
 
 interface LeagueData {
   selectedYear: number | null;
-  errorInfo: string;
   royaleGroupData: RoyaleGroupStatusViewModel | null;
 }
 
 export default defineComponent({
   setup() {
     const oneShotText = "This is a 'one shot' league, meaning there are no bids or drops. The draft is final.";
-    return { oneShotText };
+    return { oneShotText, submit: useRequest() };
   },
   components: {
     LeagueGameSummary,
@@ -247,7 +246,6 @@ export default defineComponent({
   data(): LeagueData {
     return {
       selectedYear: null,
-      errorInfo: '',
       royaleGroupData: null
     };
   },
@@ -345,6 +343,7 @@ export default defineComponent({
     ...mapActions(useLeagueStore, ['refreshLeagueYear']),
     async initializePage(): Promise<void> {
       this.selectedYear = this.year;
+      this.submit.reset();
       let inviteCode = undefined;
       if (typeof this.$route.query.inviteCode === 'string') {
         inviteCode = this.$route.query.inviteCode;
@@ -365,11 +364,9 @@ export default defineComponent({
       const request: AcceptInviteRequest = {
         leagueID: this.requiredLeagueYear.leagueID
       };
-      try {
-        await leagueClient.acceptInvite(request);
+      const result = await this.submit.makeRequest(() => leagueClient.acceptInvite(request), 'Failed to accept invite.');
+      if (result.ok) {
         await this.refreshLeagueYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to accept invite');
       }
     },
     async declineInvite(): Promise<void> {
@@ -381,11 +378,9 @@ export default defineComponent({
         leagueID: invite.leagueID,
         inviteID: invite.inviteID
       };
-      try {
-        await leagueClient.declineInvite(request);
+      const result = await this.submit.makeRequest(() => leagueClient.declineInvite(request), 'Failed to decline invite.');
+      if (result.ok) {
         this.$router.push({ name: 'home' });
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to decline invite');
       }
     },
     async joinWithInviteLink(): Promise<void> {
@@ -396,11 +391,9 @@ export default defineComponent({
         leagueID: this.requiredLeagueYear.leagueID,
         inviteCode: this.inviteCode
       };
-      try {
-        await leagueClient.joinWithInviteLink(request);
+      const result = await this.submit.makeRequest(() => leagueClient.joinWithInviteLink(request), 'Failed to join league.');
+      if (result.ok) {
         await this.refreshLeagueYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to join league.');
       }
     },
     async startDraft(): Promise<void> {
@@ -408,34 +401,28 @@ export default defineComponent({
         leagueID: this.requiredLeagueYear.leagueID,
         year: this.requiredLeagueYear.year
       };
-      try {
-        await leagueManagerClient.startDraft(request);
+      const result = await this.submit.makeRequest(() => leagueManagerClient.startDraft(request), 'Failed to start draft.');
+      if (result.ok) {
         await this.refreshLeagueYear();
         await this.startHubConnection();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to start draft.');
       }
     },
     async followLeague(): Promise<void> {
       const model: FollowLeagueRequest = {
         leagueID: this.requiredLeagueYear.leagueID
       };
-      try {
-        await leagueClient.followLeague(model);
+      const result = await this.submit.makeRequest(() => leagueClient.followLeague(model), 'Failed to follow league.');
+      if (result.ok) {
         await this.refreshLeagueYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to follow league.');
       }
     },
     async unfollowLeague(): Promise<void> {
       const model: FollowLeagueRequest = {
         leagueID: this.requiredLeagueYear.leagueID
       };
-      try {
-        await leagueClient.unfollowLeague(model);
+      const result = await this.submit.makeRequest(() => leagueClient.unfollowLeague(model), 'Failed to unfollow league.');
+      if (result.ok) {
         await this.refreshLeagueYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to unfollow league.');
       }
     },
     async dismissRecentManagerMessage(): Promise<void> {
@@ -446,11 +433,9 @@ export default defineComponent({
         messageID: this.mostRecentManagerMessage.messageID
       };
 
-      try {
-        await leagueClient.dismissManagerMessage(model);
+      const result = await this.submit.makeRequest(() => leagueClient.dismissManagerMessage(model), 'Failed to dismiss manager message.');
+      if (result.ok) {
         await this.refreshLeagueYear();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to dismiss manager message.');
       }
     },
     async startHubConnection(): Promise<void> {
@@ -493,15 +478,13 @@ export default defineComponent({
       }
     },
     async enableRoyale(): Promise<void> {
-      try {
-        const request: CreateLeagueTiedRoyaleGroupRequest = {
-          groupName: this.requiredLeague.leagueName + ' Royale',
-          leagueID: this.leagueid
-        };
-        const response = await royaleGroupClient.createLeagueTiedRoyaleGroup(request);
-        this.$router.push({ name: 'royaleGroup', params: { groupid: response.groupID } });
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to enable Royale for this league.');
+      const request: CreateLeagueTiedRoyaleGroupRequest = {
+        groupName: this.requiredLeague.leagueName + ' Royale',
+        leagueID: this.leagueid
+      };
+      const result = await this.submit.makeRequest(() => royaleGroupClient.createLeagueTiedRoyaleGroup(request), 'Failed to enable Royale for this league.');
+      if (result.ok) {
+        this.$router.push({ name: 'royaleGroup', params: { groupid: result.value.groupID } });
       }
     }
   }
