@@ -355,7 +355,6 @@ export default defineComponent({
   margin-bottom: 10px;
 }
 
-
 .conference-header-flex {
   display: flex;
   justify-content: space-between;

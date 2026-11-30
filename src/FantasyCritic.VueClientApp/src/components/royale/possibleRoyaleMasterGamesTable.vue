@@ -47,7 +47,14 @@ export default defineComponent({
     const gameFields: TableField<PossibleRoyaleMasterGameViewModel>[] = [
       { key: 'masterGame.gameName', label: 'Name', sortable: true, thClass: 'bg-primary' },
       { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
-      { key: 'masterGame.dateAdjustedHypeFactor', label: 'Hype Factor', sortable: true, thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'], sortCompare: numericComparer },
+      {
+        key: 'masterGame.dateAdjustedHypeFactor',
+        label: 'Hype Factor',
+        sortable: true,
+        thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'],
+        tdClass: ['d-none', 'd-lg-table-cell'],
+        sortCompare: numericComparer
+      },
       { key: 'cost', label: 'Cost', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer },
       { key: 'status', label: 'Status', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
       { key: 'select', label: '', thClass: 'bg-primary' }

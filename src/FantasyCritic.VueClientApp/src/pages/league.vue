@@ -495,7 +495,6 @@ export default defineComponent({
   padding-top: 3px;
 }
 
-
 .league-header-flex {
   display: flex;
   justify-content: space-between;

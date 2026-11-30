@@ -82,8 +82,8 @@
               can be linked to a master game later if it does in fact get announced.
             </p>
             <p>
-              If you are requesting this in order to bid on it, then it will need to be added to the master games list. Please use the 'notes' field above to provide an explanation of your situation and
-              as much detail on this predicted game as you can.
+              If you are requesting this in order to bid on it, then it will need to be added to the master games list. Please use the 'notes' field above to provide an explanation of your situation
+              and as much detail on this predicted game as you can.
             </p>
             <b-form-checkbox v-model="unannouncedCheckbox">
               <span class="checkbox-label">I have read and understand this message.</span>

@@ -221,7 +221,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-
 .header-flex {
   display: flex;
   justify-content: space-between;
