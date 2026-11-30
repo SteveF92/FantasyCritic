@@ -7,7 +7,9 @@
   </div>
   <hr />
   <b-alert v-if="edited" variant="success" :model-value="true">Master Game edited successfully!</b-alert>
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <b-alert v-if="parse.errorInfo" variant="danger" :model-value="true">{{ parse.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="generatedSQL">
     <h3>Generated SQL</h3>
     <div class="row">
@@ -136,7 +138,7 @@
             </b-alert>
 
             <div class="submit-button">
-              <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || isBusy" />
+              <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy" />
               <b-form-checkbox v-model="minorEdit">
                 <span class="checkbox-label">Minor Edit (Will not push to Discord)</span>
               </b-form-checkbox>
@@ -153,9 +155,9 @@ import { defineComponent } from 'vue';
 
 import { factCheckerClient, gameClient, type EditMasterGameRequest, type MasterGameChangeRequestViewModel, type MasterGameTagViewModel, type MasterGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import DateInput from '@/components/dateInput.vue';
 import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'masterGameEditor',
@@ -188,8 +190,6 @@ interface MasterGameEditForm {
 }
 
 interface MasterGameEditorData {
-  isBusy: boolean;
-  errorInfo: string;
   masterGame: MasterGameViewModel | null;
   form: MasterGameEditForm | null;
   changeRequest: MasterGameChangeRequestViewModel | null;
@@ -224,6 +224,9 @@ function toForm(masterGame: MasterGameViewModel): MasterGameEditForm {
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), parse: useRequest(), submit: useRequest() };
+  },
   components: {
     DateInput,
     MasterGameTagSelector
@@ -233,8 +236,6 @@ export default defineComponent({
   },
   data(): MasterGameEditorData {
     return {
-      isBusy: false,
-      errorInfo: '',
       masterGame: null,
       form: null,
       changeRequest: null,
@@ -255,27 +256,24 @@ export default defineComponent({
   },
   methods: {
     async initializePage(): Promise<void> {
-      this.errorInfo = '';
+      this.parse.reset();
+      this.submit.reset();
       this.edited = false;
       this.clearCriticScore = false;
-      try {
-        const masterGame = await gameClient.masterGame(this.mastergameid);
-        this.masterGame = masterGame;
-        this.form = toForm(masterGame);
-        this.populateTags(masterGame);
-        await this.fetchChangeRequest();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when loading the master game.');
-      }
-    },
-    async fetchChangeRequest(): Promise<void> {
-      const changeRequestID = this.$route.query.changeRequestID;
-      if (typeof changeRequestID !== 'string') {
-        this.changeRequest = null;
-        return;
-      }
 
-      this.changeRequest = await factCheckerClient.getMasterGameChangeRequest(changeRequestID);
+      const masterGameID = this.mastergameid;
+      const changeRequestID = this.$route.query.changeRequestID;
+      const result = await this.load.makeRequest(async () => {
+        const masterGame = await gameClient.masterGame(masterGameID);
+        const changeRequest = typeof changeRequestID === 'string' ? await factCheckerClient.getMasterGameChangeRequest(changeRequestID) : null;
+        return { masterGame, changeRequest };
+      }, 'Something went wrong when loading the master game.');
+      if (result.ok) {
+        this.masterGame = result.value.masterGame;
+        this.form = toForm(result.value.masterGame);
+        this.populateTags(result.value.masterGame);
+        this.changeRequest = result.value.changeRequest;
+      }
     },
     populateTags(masterGame: MasterGameViewModel): void {
       const interLeagueStore = useInterLeagueStore();
@@ -287,12 +285,11 @@ export default defineComponent({
         return;
       }
 
-      try {
-        const parsed = await factCheckerClient.parseEstimatedDate(form.estimatedReleaseDate);
-        form.minimumReleaseDate = parsed.minimumReleaseDate ?? null;
-        form.maximumReleaseDate = parsed.maximumReleaseDate ?? null;
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when parsing the estimated release date.');
+      const estimatedReleaseDate = form.estimatedReleaseDate;
+      const result = await this.parse.makeRequest(() => factCheckerClient.parseEstimatedDate(estimatedReleaseDate), 'Something went wrong when parsing the estimated release date.');
+      if (result.ok) {
+        form.minimumReleaseDate = result.value.minimumReleaseDate ?? null;
+        form.maximumReleaseDate = result.value.maximumReleaseDate ?? null;
       }
     },
     propagateDate(): void {
@@ -347,11 +344,10 @@ export default defineComponent({
         minorEdit: this.minorEdit
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
       this.edited = false;
-      try {
-        this.masterGame = await factCheckerClient.editMasterGame(request);
+      const result = await this.submit.makeRequest(() => factCheckerClient.editMasterGame(request), 'Something went wrong when editing the master game.');
+      if (result.ok) {
+        this.masterGame = result.value;
         this.edited = true;
         this.clearCriticScore = false;
         window.scroll({
@@ -359,10 +355,6 @@ export default defineComponent({
           left: 0,
           behavior: 'smooth'
         });
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when editing the master game.');
-      } finally {
-        this.isBusy = false;
       }
     },
     generateSQL(): void {

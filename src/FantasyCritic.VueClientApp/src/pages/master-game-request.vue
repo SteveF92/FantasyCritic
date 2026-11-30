@@ -3,7 +3,8 @@
   <hr />
   <div v-if="showSent" class="alert alert-success">Master Game request made.</div>
   <div v-if="showDeleted" class="alert alert-success">Master Game request was deleted.</div>
-  <div v-if="errorInfo" class="alert alert-danger">{{ errorInfo }}</div>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0 text-well">
     <p>
       <strong>
@@ -90,7 +91,7 @@
 
         <div class="form-group">
           <div class="right-button">
-            <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || !validRequest || isBusy" />
+            <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || !validRequest || submit.isBusy" />
           </div>
         </div>
       </form>
@@ -130,8 +131,8 @@
               <span v-else>&lt;Pending&gt;</span>
             </td>
             <td class="select-cell">
-              <span v-if="request.answered"><b-button variant="info" size="sm" @click="dismissRequest(request)">Dismiss Request</b-button></span>
-              <span v-else><b-button variant="danger" size="sm" @click="cancelRequest(request)">Cancel Request</b-button></span>
+              <span v-if="request.answered"><b-button variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button></span>
+              <span v-else><b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button></span>
             </td>
           </tr>
         </tbody>
@@ -144,10 +145,10 @@
 import { defineComponent } from 'vue';
 
 import { gameClient, type MasterGameRequestRequest, type MasterGameRequestViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
 import DateInput from '@/components/dateInput.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
+import { useRequest } from '@/composables/useRequest';
 import { ValidationForm } from '@/validation';
 
 definePage({
@@ -161,7 +162,6 @@ interface MasterGameRequestData {
   myRequests: MasterGameRequestViewModel[];
   showSent: boolean;
   showDeleted: boolean;
-  errorInfo: string;
   gameName: string;
   requestNote: string;
   steamLink: string;
@@ -173,10 +173,12 @@ interface MasterGameRequestData {
   wantToPickup: boolean;
   nearCertainInterested: boolean;
   unannouncedCheckbox: boolean;
-  isBusy: boolean;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   components: {
     DateInput,
     MasterGamePopover
@@ -186,7 +188,6 @@ export default defineComponent({
       myRequests: [],
       showSent: false,
       showDeleted: false,
-      errorInfo: '',
       gameName: '',
       requestNote: '',
       steamLink: '',
@@ -197,8 +198,7 @@ export default defineComponent({
       hasReleaseDate: false,
       wantToPickup: false,
       nearCertainInterested: false,
-      unannouncedCheckbox: false,
-      isBusy: false
+      unannouncedCheckbox: false
     };
   },
   computed: {
@@ -232,8 +232,11 @@ export default defineComponent({
   },
   methods: {
     formatDateTime,
-    async fetchMyRequests() {
-      this.myRequests = await gameClient.myMasterGameRequests();
+    async fetchMyRequests(): Promise<void> {
+      const result = await this.load.makeRequest(() => gameClient.myMasterGameRequests(), 'Something went wrong when loading your requests.');
+      if (result.ok) {
+        this.myRequests = result.value;
+      }
     },
     async sendMasterGameRequestRequest() {
       const request: MasterGameRequestRequest = {
@@ -253,10 +256,8 @@ export default defineComponent({
         request.estimatedReleaseDate = this.releaseDate;
       }
 
-      try {
-        this.isBusy = true;
-        this.errorInfo = '';
-        await gameClient.createMasterGameRequest(request);
+      const result = await this.submit.makeRequest(() => gameClient.createMasterGameRequest(request), 'Something went wrong with your request.');
+      if (result.ok) {
         this.showSent = true;
         window.scroll({
           top: 0,
@@ -265,10 +266,6 @@ export default defineComponent({
         });
         this.clearData();
         await this.fetchMyRequests();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong with your request.');
-      } finally {
-        this.isBusy = false;
       }
     },
     clearData() {
@@ -281,20 +278,24 @@ export default defineComponent({
       this.estimatedReleaseDate = '';
       (this.$refs.form as InstanceType<typeof ValidationForm>).resetForm();
     },
-    async cancelRequest(request: MasterGameRequestViewModel) {
-      let model = {
+    async cancelRequest(request: MasterGameRequestViewModel): Promise<void> {
+      const model = {
         requestID: request.requestID
       };
-      await gameClient.deleteMasterGameRequest(model);
-      this.showDeleted = true;
-      await this.fetchMyRequests();
+      const result = await this.submit.makeRequest(() => gameClient.deleteMasterGameRequest(model), 'Something went wrong when cancelling the request.');
+      if (result.ok) {
+        this.showDeleted = true;
+        await this.fetchMyRequests();
+      }
     },
-    async dismissRequest(request: MasterGameRequestViewModel) {
-      let model = {
+    async dismissRequest(request: MasterGameRequestViewModel): Promise<void> {
+      const model = {
         requestID: request.requestID
       };
-      await gameClient.dismissMasterGameRequest(model);
-      await this.fetchMyRequests();
+      const result = await this.submit.makeRequest(() => gameClient.dismissMasterGameRequest(model), 'Something went wrong when dismissing the request.');
+      if (result.ok) {
+        await this.fetchMyRequests();
+      }
     }
   }
 });

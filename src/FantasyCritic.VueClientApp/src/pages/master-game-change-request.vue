@@ -3,7 +3,9 @@
   <hr />
   <div v-if="showSent" class="alert alert-success">Master Game request made.</div>
   <div v-if="showDeleted" class="alert alert-success">Master Game request was deleted.</div>
-  <div v-if="errorInfo" class="alert alert-danger">{{ errorInfo }}</div>
+  <b-alert v-if="loadGame.errorInfo" variant="danger" :model-value="true">{{ loadGame.errorInfo }}</b-alert>
+  <b-alert v-if="loadRequests.errorInfo" variant="danger" :model-value="true">{{ loadRequests.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0">
     <div class="text-well">
       <p>If you see an issue with a game on the site, for example an incorrect release date, you can send me a note and I'll get it fixed.</p>
@@ -83,7 +85,7 @@
 
             <div class="form-group">
               <div class="right-button">
-                <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || isBusy || invalidOpenCriticRequest" />
+                <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy || invalidOpenCriticRequest" />
               </div>
             </div>
           </form>
@@ -127,8 +129,8 @@
                 <span v-else>&lt;Pending&gt;</span>
               </td>
               <td class="select-cell">
-                <span v-if="request.answered"><b-button variant="info" size="sm" @click="dismissRequest(request)">Dismiss Request</b-button></span>
-                <span v-else><b-button variant="danger" size="sm" @click="cancelRequest(request)">Cancel Request</b-button></span>
+                <span v-if="request.answered"><b-button variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button></span>
+                <span v-else><b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button></span>
               </td>
             </tr>
           </tbody>
@@ -149,12 +151,12 @@ import {
   type MasterGameChangeRequestViewModel,
   type MasterGameViewModel
 } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatDateTime } from '@/utilities/formatters';
 import { getGGCoverArtLinkForGame, getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import MasterGameDetails from '@/components/masterGameDetails.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
+import { useRequest } from '@/composables/useRequest';
 import { ValidationForm } from '@/validation';
 
 definePage({
@@ -168,15 +170,16 @@ interface MasterGameChangeRequestData {
   myRequests: MasterGameChangeRequestViewModel[];
   showSent: boolean;
   showDeleted: boolean;
-  errorInfo: string;
   masterGame: MasterGameViewModel | null;
   requestNote: string;
   openCriticLink: string;
   ggLink: string;
-  isBusy: boolean;
 }
 
 export default defineComponent({
+  setup() {
+    return { loadGame: useRequest(), loadRequests: useRequest(), submit: useRequest() };
+  },
   components: {
     MasterGamePopover,
     MasterGameDetails
@@ -186,12 +189,10 @@ export default defineComponent({
       myRequests: [],
       showSent: false,
       showDeleted: false,
-      errorInfo: '',
       masterGame: null,
       requestNote: '',
       openCriticLink: '',
-      ggLink: '',
-      isBusy: false
+      ggLink: ''
     };
   },
   async created() {
@@ -238,8 +239,11 @@ export default defineComponent({
         await this.fetchMasterGame(masterGameID);
       }
     },
-    async fetchMyRequests() {
-      this.myRequests = await gameClient.myMasterGameChangeRequests();
+    async fetchMyRequests(): Promise<void> {
+      const result = await this.loadRequests.makeRequest(() => gameClient.myMasterGameChangeRequests(), 'Something went wrong when loading your requests.');
+      if (result.ok) {
+        this.myRequests = result.value;
+      }
     },
     async sendMasterGameChangeRequestRequest() {
       if (!this.masterGame) {
@@ -255,10 +259,8 @@ export default defineComponent({
         ggLink: this.ggLink
       };
 
-      try {
-        this.errorInfo = '';
-        this.isBusy = true;
-        await gameClient.createMasterGameChangeRequest(request);
+      const result = await this.submit.makeRequest(() => gameClient.createMasterGameChangeRequest(request), 'Something went wrong with your request.');
+      if (result.ok) {
         this.showSent = true;
         window.scroll({
           top: 0,
@@ -267,10 +269,6 @@ export default defineComponent({
         });
         this.clearData();
         await this.fetchMyRequests();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong with your request.');
-      } finally {
-        this.isBusy = false;
       }
     },
     clearData() {
@@ -279,26 +277,29 @@ export default defineComponent({
       this.ggLink = '';
       (this.$refs.form as InstanceType<typeof ValidationForm>).resetForm();
     },
-    async cancelRequest(request: MasterGameChangeRequestViewModel) {
+    async cancelRequest(request: MasterGameChangeRequestViewModel): Promise<void> {
       const model: MasterGameChangeRequestDeletionRequest = {
         requestID: request.requestID
       };
-      await gameClient.deleteMasterGameChangeRequest(model);
-      this.showDeleted = true;
-      await this.fetchMyRequests();
+      const result = await this.submit.makeRequest(() => gameClient.deleteMasterGameChangeRequest(model), 'Something went wrong when cancelling the request.');
+      if (result.ok) {
+        this.showDeleted = true;
+        await this.fetchMyRequests();
+      }
     },
-    async dismissRequest(request: MasterGameChangeRequestViewModel) {
+    async dismissRequest(request: MasterGameChangeRequestViewModel): Promise<void> {
       const model: MasterGameChangeRequestDismissRequest = {
         requestID: request.requestID
       };
-      await gameClient.dismissMasterGameChangeRequest(model);
-      await this.fetchMyRequests();
+      const result = await this.submit.makeRequest(() => gameClient.dismissMasterGameChangeRequest(model), 'Something went wrong when dismissing the request.');
+      if (result.ok) {
+        await this.fetchMyRequests();
+      }
     },
-    async fetchMasterGame(masterGameID: string) {
-      try {
-        this.masterGame = await gameClient.masterGame(masterGameID);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to fetch game.');
+    async fetchMasterGame(masterGameID: string): Promise<void> {
+      const result = await this.loadGame.makeRequest(() => gameClient.masterGame(masterGameID), 'Failed to fetch game.');
+      if (result.ok) {
+        this.masterGame = result.value;
       }
     }
   }

@@ -10,7 +10,9 @@
     <b-button variant="info" size="sm" @click="copyMasterGameID">Copy</b-button>
     <b-button variant="warning" :to="{ name: 'masterGameEditor', params: { mastergameid: createdGame.masterGameID } }">Edit Master Game</b-button>
   </div>
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <b-alert v-if="parse.errorInfo" variant="danger" :model-value="true">{{ parse.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="openCriticLink || steamID || ggLink">
     <h2>Links</h2>
     <ul>
@@ -123,7 +125,7 @@
 
           <div class="form-group">
             <div class="col-md-offset-2 col-md-4">
-              <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || isBusy" />
+              <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy" />
             </div>
           </div>
         </form>
@@ -146,12 +148,12 @@ import {
   type SupportedYearViewModel
 } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import DateInput from '@/components/dateInput.vue';
 import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
 import LeagueOptionsModal from '@/components/modals/leagueOptionsModal.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'masterGameCreator',
@@ -170,8 +172,6 @@ interface RequestingPlayerLeague {
 
 interface MasterGameCreatorData {
   createdGame: MasterGameViewModel | null;
-  isBusy: boolean;
-  errorInfo: string;
   request: MasterGameRequestViewModel | null;
   //A number input's value: '' when empty.
   openCriticID: number | '';
@@ -188,6 +188,9 @@ interface MasterGameCreatorData {
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), parse: useRequest(), submit: useRequest() };
+  },
   components: {
     DateInput,
     MasterGameTagSelector,
@@ -196,8 +199,6 @@ export default defineComponent({
   data(): MasterGameCreatorData {
     return {
       createdGame: null,
-      isBusy: false,
-      errorInfo: '',
       request: null,
       openCriticID: '',
       ggToken: '',
@@ -264,19 +265,14 @@ export default defineComponent({
         showNote: false
       };
 
-      this.isBusy = true;
-      this.errorInfo = '';
-      try {
-        this.createdGame = await factCheckerClient.createMasterGame(request);
+      const result = await this.submit.makeRequest(() => factCheckerClient.createMasterGame(request), 'Something went wrong when creating the master game.');
+      if (result.ok) {
+        this.createdGame = result.value;
         window.scroll({
           top: 0,
           left: 0,
           behavior: 'smooth'
         });
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when creating the master game.');
-      } finally {
-        this.isBusy = false;
       }
     },
     async copyMasterGameID(): Promise<void> {
@@ -291,12 +287,11 @@ export default defineComponent({
         return;
       }
 
-      try {
-        const parsed = await factCheckerClient.parseEstimatedDate(this.estimatedReleaseDate);
-        this.minimumReleaseDate = parsed.minimumReleaseDate ?? null;
-        this.maximumReleaseDate = parsed.maximumReleaseDate ?? null;
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when parsing the estimated release date.');
+      const estimatedReleaseDate = this.estimatedReleaseDate;
+      const result = await this.parse.makeRequest(() => factCheckerClient.parseEstimatedDate(estimatedReleaseDate), 'Something went wrong when parsing the estimated release date.');
+      if (result.ok) {
+        this.minimumReleaseDate = result.value.minimumReleaseDate ?? null;
+        this.maximumReleaseDate = result.value.maximumReleaseDate ?? null;
       }
     },
     async fetchRequest(): Promise<void> {
@@ -305,8 +300,9 @@ export default defineComponent({
         return;
       }
 
-      try {
-        const request = await factCheckerClient.getMasterGameRequest(requestID);
+      const result = await this.load.makeRequest(() => factCheckerClient.getMasterGameRequest(requestID), 'Something went wrong when loading the request.');
+      if (result.ok) {
+        const request = result.value;
         this.request = request;
         this.gameName = request.gameName;
         this.estimatedReleaseDate = request.estimatedReleaseDate;
@@ -317,8 +313,6 @@ export default defineComponent({
         }
         this.openCriticID = request.openCriticID ?? '';
         this.ggToken = request.ggToken ?? '';
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Something went wrong when loading the request.');
       }
     },
     propagateDate(): void {
