@@ -4,7 +4,8 @@
     <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
   </div>
   <hr />
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <b-alert v-if="successMessage" variant="success" :model-value="true">{{ successMessage }}</b-alert>
 
   <b-alert v-if="activeRequests && activeRequests.length === 0" variant="info" :model-value="true">No active requests.</b-alert>
@@ -56,10 +57,10 @@
             <b-button variant="info" size="sm" @click="generateSQL(request)">Generate SQL</b-button>
           </td>
           <td class="select-cell">
-            <b-button v-if="request.openCriticID" variant="danger" size="sm" :disabled="isBusy" @click="linkToOpenCritic(request, request.openCriticID)">Link OpenCritic</b-button>
+            <b-button v-if="request.openCriticID" variant="danger" size="sm" :disabled="submit.isBusy" @click="linkToOpenCritic(request, request.openCriticID)">Link OpenCritic</b-button>
           </td>
           <td class="select-cell">
-            <b-button v-if="request.ggToken" variant="danger" size="sm" :disabled="isBusy" @click="linkToGG(request, request.ggToken)">Link GG|</b-button>
+            <b-button v-if="request.ggToken" variant="danger" size="sm" :disabled="submit.isBusy" @click="linkToGG(request, request.ggToken)">Link GG|</b-button>
           </td>
         </tr>
       </tbody>
@@ -89,7 +90,7 @@
           </div>
           <div class="form-group">
             <div class="col-md-offset-2 col-md-4">
-              <input type="submit" class="btn btn-primary" value="Submit" :disabled="isBusy || !responseNote.trim()" />
+              <input type="submit" class="btn btn-primary" value="Submit" :disabled="submit.isBusy || !responseNote.trim()" />
             </div>
           </div>
         </form>
@@ -102,10 +103,10 @@
 import { defineComponent } from 'vue';
 
 import { factCheckerClient, type CompleteMasterGameChangeRequestRequest, type LinkGameToGGRequest, type LinkGameToOpenCriticRequest, type MasterGameChangeRequestViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'activeMasterGameChangeRequests',
@@ -117,8 +118,6 @@ definePage({
 
 interface ActiveMasterGameChangeRequestsData {
   activeRequests: MasterGameChangeRequestViewModel[] | null;
-  isBusy: boolean;
-  errorInfo: string;
   successMessage: string;
   requestSelected: MasterGameChangeRequestViewModel | null;
   responseNote: string;
@@ -126,14 +125,15 @@ interface ActiveMasterGameChangeRequestsData {
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest(), submit: useRequest() };
+  },
   components: {
     MasterGamePopover
   },
   data(): ActiveMasterGameChangeRequestsData {
     return {
       activeRequests: null,
-      isBusy: false,
-      errorInfo: '',
       successMessage: '',
       requestSelected: null,
       responseNote: '',
@@ -141,35 +141,20 @@ export default defineComponent({
     };
   },
   async created() {
-    try {
-      await this.fetchRequests();
-    } catch (error) {
-      this.errorInfo = getApiErrorMessage(error, 'Could not load the change requests.');
-    }
+    await this.fetchRequests();
   },
   methods: {
     openCriticLink,
     getGGLinkForGame,
     async fetchRequests(): Promise<void> {
-      this.activeRequests = await factCheckerClient.activeMasterGameChangeRequests();
+      const result = await this.load.makeRequest(() => factCheckerClient.activeMasterGameChangeRequests(), 'Could not load the change requests.');
+      if (result.ok) {
+        this.activeRequests = result.value;
+      }
     },
     createResponse(request: MasterGameChangeRequestViewModel): void {
       this.requestSelected = request;
       this.responseNote = 'Got that fixed, thanks!';
-    },
-    //Runs one request, with its result in the banners at the top of the page.
-    async runAction(successMessage: string, fallback: string, call: () => Promise<unknown>): Promise<void> {
-      this.isBusy = true;
-      this.errorInfo = '';
-      this.successMessage = '';
-      try {
-        await call();
-        this.successMessage = successMessage;
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, fallback);
-      } finally {
-        this.isBusy = false;
-      }
     },
     async respondToRequest(): Promise<void> {
       const requestSelected = this.requestSelected;
@@ -182,11 +167,13 @@ export default defineComponent({
         responseNote: this.responseNote
       };
 
-      await this.runAction(`Responded to the request for ${requestSelected.masterGame.gameName}.`, 'Something went wrong when responding to the request.', async () => {
-        await factCheckerClient.completeMasterGameChangeRequest(request);
+      this.successMessage = '';
+      const result = await this.submit.makeRequest(() => factCheckerClient.completeMasterGameChangeRequest(request), 'Something went wrong when responding to the request.');
+      if (result.ok) {
+        this.successMessage = `Responded to the request for ${requestSelected.masterGame.gameName}.`;
         this.requestSelected = null;
         await this.fetchRequests();
-      });
+      }
     },
     async linkToOpenCritic(request: MasterGameChangeRequestViewModel, openCriticID: number): Promise<void> {
       const linkRequest: LinkGameToOpenCriticRequest = {
@@ -194,9 +181,11 @@ export default defineComponent({
         openCriticID
       };
 
-      await this.runAction(`${request.masterGame.gameName} has been linked to OpenCritic.`, 'Something went wrong when linking to OpenCritic.', () =>
-        factCheckerClient.linkGameToOpenCritic(linkRequest)
-      );
+      this.successMessage = '';
+      const result = await this.submit.makeRequest(() => factCheckerClient.linkGameToOpenCritic(linkRequest), 'Something went wrong when linking to OpenCritic.');
+      if (result.ok) {
+        this.successMessage = `${request.masterGame.gameName} has been linked to OpenCritic.`;
+      }
     },
     async linkToGG(request: MasterGameChangeRequestViewModel, ggToken: string): Promise<void> {
       const linkRequest: LinkGameToGGRequest = {
@@ -204,7 +193,11 @@ export default defineComponent({
         ggToken
       };
 
-      await this.runAction(`${request.masterGame.gameName} has been linked to GG|.`, 'Something went wrong when linking to GG|.', () => factCheckerClient.linkGameToGG(linkRequest));
+      this.successMessage = '';
+      const result = await this.submit.makeRequest(() => factCheckerClient.linkGameToGG(linkRequest), 'Something went wrong when linking to GG|.');
+      if (result.ok) {
+        this.successMessage = `${request.masterGame.gameName} has been linked to GG|.`;
+      }
     },
     generateSQL(request: MasterGameChangeRequestViewModel): void {
       this.generatedSQL = `select * from tbl_mastergame where MasterGameID = '${request.masterGame.masterGameID}';`;

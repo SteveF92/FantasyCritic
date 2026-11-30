@@ -5,9 +5,11 @@
   </div>
   <hr />
 
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">'{{ jobAttempted }}' failed: {{ errorInfo }}</b-alert>
-  <b-alert v-else-if="isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
-  <b-alert v-else-if="jobAttempted" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+
+  <b-alert v-if="submit.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
+  <b-alert v-if="jobAttempted && !anyIsBusy && !anyErrors" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
   <h2>{{ isEditing ? 'Edit announcement' : 'New announcement' }}</h2>
   <div class="form-group">
@@ -35,14 +37,14 @@
     </div>
   </div>
   <div>
-    <b-button v-if="isEditing" variant="primary" :disabled="!formIsValid || isBusy" @click="saveEdit">Save changes</b-button>
-    <b-button v-else variant="success" :disabled="!formIsValid || isBusy" @click="createAnnouncement">Post announcement</b-button>
-    <b-button v-if="isEditing" variant="secondary" :disabled="isBusy" @click="clearForm">Cancel</b-button>
+    <b-button v-if="isEditing" variant="primary" :disabled="!formIsValid || submit.isBusy" @click="saveEdit">Save changes</b-button>
+    <b-button v-else variant="success" :disabled="!formIsValid || submit.isBusy" @click="createAnnouncement">Post announcement</b-button>
+    <b-button v-if="isEditing" variant="secondary" :disabled="submit.isBusy" @click="clearForm">Cancel</b-button>
   </div>
 
   <h2 class="mt-5">Posted announcements</h2>
   <div>
-    <b-button variant="info" class="mb-2" :disabled="isBusy" @click="refreshAnnouncements">Refresh</b-button>
+    <b-button variant="info" class="mb-2" :disabled="load.isBusy" @click="refreshAnnouncements">Refresh</b-button>
   </div>
   <p v-if="announcements && !announcements.length" class="text-muted">No announcements have been posted yet.</p>
   <b-table v-else-if="announcements" :items="announcements" :fields="announcementFields" primary-key="id" striped bordered responsive>
@@ -51,8 +53,8 @@
       <b-link v-if="row.item.linkAddress" :href="row.item.linkAddress" target="_blank" rel="noopener">{{ row.item.linkLabel || row.item.linkAddress }}</b-link>
     </template>
     <template #cell(actions)="row">
-      <b-button variant="primary" size="sm" class="me-1" :disabled="isBusy" @click="startEdit(row.item)">Edit</b-button>
-      <b-button variant="danger" size="sm" :disabled="isBusy" @click="confirmDelete(row.item)">Delete</b-button>
+      <b-button variant="primary" size="sm" class="me-1" :disabled="submit.isBusy" @click="startEdit(row.item)">Edit</b-button>
+      <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="confirmDelete(row.item)">Delete</b-button>
     </template>
   </b-table>
 </template>
@@ -63,9 +65,9 @@ import type { TableField } from 'bootstrap-vue-next';
 import { DateTime } from 'luxon';
 
 import { adminClient, type CreateSiteAnnouncementRequest, type DeleteSiteAnnouncementRequest, type EditSiteAnnouncementRequest, type SiteAnnouncementViewModel } from '@/api/clients';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { useConfirm } from '@/utilities/confirm';
 import { formatDateTime } from '@/utilities/formatters';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'adminSiteAnnouncements',
@@ -85,8 +87,6 @@ interface AnnouncementForm {
 }
 
 interface AdminSiteAnnouncementsData {
-  isBusy: boolean;
-  errorInfo: string;
   jobAttempted: string;
   announcements: SiteAnnouncementViewModel[] | null;
   editingAnnouncementID: string | null;
@@ -112,12 +112,10 @@ export default defineComponent({
       { key: 'actions', label: '', thClass: 'bg-primary' }
     ];
 
-    return { confirm: useConfirm(), announcementFields };
+    return { confirm: useConfirm(), announcementFields, load: useRequest(), submit: useRequest() };
   },
   data(): AdminSiteAnnouncementsData {
     return {
-      isBusy: false,
-      errorInfo: '',
       jobAttempted: '',
       announcements: null,
       editingAnnouncementID: null,
@@ -125,6 +123,12 @@ export default defineComponent({
     };
   },
   computed: {
+    anyIsBusy(): boolean {
+      return this.load.isBusy || this.submit.isBusy;
+    },
+    anyErrors(): boolean {
+      return !!this.load.errorInfo || !!this.submit.errorInfo;
+    },
     isEditing(): boolean {
       return !!this.editingAnnouncementID;
     },
@@ -134,13 +138,7 @@ export default defineComponent({
     }
   },
   async created() {
-    //Load quietly: the initial load isn't something the admin asked for, so it gets a banner only if it fails.
-    try {
-      await this.fetchAnnouncements();
-    } catch (error) {
-      this.jobAttempted = 'Get site announcements';
-      this.errorInfo = getApiErrorMessage(error);
-    }
+    await this.fetchAnnouncements();
   },
   methods: {
     formatDateTime,
@@ -159,25 +157,20 @@ export default defineComponent({
       };
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    async fetchAnnouncements(): Promise<void> {
-      this.announcements = await adminClient.getSiteAnnouncements();
-    },
-    //Runs one request, with its result in the banner at the top of the page.
-    async runAction(label: string, call: () => Promise<void>): Promise<void> {
-      this.errorInfo = '';
-      this.jobAttempted = label;
-      this.isBusy = true;
-
-      try {
-        await call();
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error);
-      } finally {
-        this.isBusy = false;
+    async fetchAnnouncements(): Promise<boolean> {
+      const result = await this.load.makeRequest(() => adminClient.getSiteAnnouncements(), 'Something went wrong when loading the site announcements.');
+      if (!result.ok) {
+        return false;
       }
+
+      this.announcements = result.value;
+      return true;
     },
     async refreshAnnouncements(): Promise<void> {
-      await this.runAction('Get site announcements', () => this.fetchAnnouncements());
+      const loaded = await this.fetchAnnouncements();
+      if (loaded) {
+        this.jobAttempted = 'Get site announcements';
+      }
     },
     async createAnnouncement(): Promise<void> {
       if (!this.formIsValid) {
@@ -192,11 +185,12 @@ export default defineComponent({
         linkLabel: this.form.linkLabel
       };
 
-      await this.runAction('Create site announcement', async () => {
-        await adminClient.createSiteAnnouncement(request);
+      const result = await this.submit.makeRequest(() => adminClient.createSiteAnnouncement(request), 'Something went wrong when creating the site announcement.');
+      if (result.ok) {
+        this.jobAttempted = 'Create site announcement';
         this.clearForm();
         await this.fetchAnnouncements();
-      });
+      }
     },
     async saveEdit(): Promise<void> {
       if (!this.formIsValid || !this.editingAnnouncementID) {
@@ -212,11 +206,12 @@ export default defineComponent({
         linkLabel: this.form.linkLabel
       };
 
-      await this.runAction('Edit site announcement', async () => {
-        await adminClient.editSiteAnnouncement(request);
+      const result = await this.submit.makeRequest(() => adminClient.editSiteAnnouncement(request), 'Something went wrong when editing the site announcement.');
+      if (result.ok) {
+        this.jobAttempted = 'Edit site announcement';
         this.clearForm();
         await this.fetchAnnouncements();
-      });
+      }
     },
     async confirmDelete(announcement: SiteAnnouncementViewModel): Promise<void> {
       const confirmed = await this.confirm(`Are you sure you want to delete '${announcement.title}'? It will no longer show on the site or in the RSS feed.`, {
@@ -233,13 +228,14 @@ export default defineComponent({
         announcementID: announcement.id
       };
 
-      await this.runAction('Delete site announcement', async () => {
-        await adminClient.deleteSiteAnnouncement(request);
+      const result = await this.submit.makeRequest(() => adminClient.deleteSiteAnnouncement(request), 'Something went wrong when deleting the site announcement.');
+      if (result.ok) {
+        this.jobAttempted = 'Delete site announcement';
         if (this.editingAnnouncementID === announcement.id) {
           this.clearForm();
         }
         await this.fetchAnnouncements();
-      });
+      }
     }
   }
 });
