@@ -2,7 +2,7 @@
   <div>
     <div>
       <div class="form-group">
-        <label for="standardGames" class="control-label">Total Number of Games</label>
+        <label for="standardGames" class="form-label">Total Number of Games</label>
         <p>This is the total number of games that each player will have on their roster.</p>
 
         <ValidationField v-slot="{ errors }" :model-value="standardGames" name="Total Number of Games" rules="required|min_value:1|max_value:50|integer">
@@ -12,7 +12,7 @@
       </div>
 
       <div class="form-group">
-        <label for="counterPicks" class="control-label">Total Number of Counter Picks</label>
+        <label for="counterPicks" class="form-label">Total Number of Counter Picks</label>
         <p>
           Counter picks are essentially bets against a game. For more details,
           <a href="/faq#scoring" target="_blank">click here.</a>
@@ -53,12 +53,12 @@
         </div>
 
         <div class="form-group">
-          <label for="biddingMode" class="control-label">Bidding System</label>
+          <label for="biddingMode" class="form-label">Bidding System</label>
           <b-form-select id="biddingMode" v-model="biddingMode" :options="biddingModeOptions" :disabled="!enableBids"></b-form-select>
         </div>
 
         <div v-if="publicBiddingSelected" class="form-group">
-          <label for="counterPickHandling" class="control-label">Counter Pick Bids</label>
+          <label for="counterPickHandling" class="form-label">Counter Pick Bids</label>
           <p>The options below allow you to choose how counter picks are handled within the public bidding system.</p>
           <b-form-select id="counterPickHandling" v-model="counterPickHandling" :options="counterPickHandlingOptions" :disabled="!enableBids"></b-form-select>
 
@@ -76,7 +76,7 @@
         </div>
 
         <div class="form-group">
-          <label for="minimumBidAmount" class="control-label">Minimum Bid Amount</label>
+          <label for="minimumBidAmount" class="form-label">Minimum Bid Amount</label>
           <ValidationField v-slot="{ errors }" :model-value="minimumBidAmount" name="Minimum Bid Amount" rules="required|min_value:0|max_value:100|integer">
             <input
               id="minimumBidAmount"
@@ -105,7 +105,7 @@
       <div v-show="gameMode !== 'One Shot'">
         <hr />
         <h3>Trade Settings</h3>
-        <label for="tradingSystem" class="control-label">Trading System</label>
+        <label for="tradingSystem" class="form-label">Trading System</label>
         <b-form-select id="tradingSystem" v-model="tradingSystem" :options="possibleLeagueOptions.tradingSystems"></b-form-select>
       </div>
 
@@ -259,7 +259,7 @@
       <b-collapse id="advanced-settings-collapse">
         <div class="alert alert-info">We recommend you keep these settings to the default options.</div>
         <div class="form-group">
-          <label for="scoringSystem" class="control-label">90+ Points Rule</label>
+          <label for="scoringSystem" class="form-label">90+ Points Rule</label>
           <b-form-select id="scoringSystem" v-model="scoringSystem" :options="possibleLeagueOptions.scoringSystems"></b-form-select>
           <p>
             This option controls how many fantasy points each critic score point over 90 counts as. To be truthful, any option other than 1 is a bit of a "legacy feature", and I'd recommend you stick
@@ -267,12 +267,12 @@
           </p>
         </div>
         <div class="form-group">
-          <label for="tiebreakSystem" class="control-label">Tiebreak System</label>
+          <label for="tiebreakSystem" class="form-label">Tiebreak System</label>
           <b-form-select id="tiebreakSystem" v-model="tiebreakSystem" :options="possibleLeagueOptions.tiebreakSystems"></b-form-select>
           <p>This setting handles how ties on bids are handled. We recommend you stick with 'Lowest Projected Points', as it keeps leagues more competitive.</p>
         </div>
         <div class="form-group">
-          <label for="releaseSystem" class="control-label">Game Release Rule</label>
+          <label for="releaseSystem" class="form-label">Game Release Rule</label>
           <b-form-select id="releaseSystem" v-model="releaseSystem" :options="possibleLeagueOptions.releaseSystems"></b-form-select>
           <p>
             This setting handles whether or not a game must be officially released in order to get points. By default, they do. However, recently, more and more games have had "strange" release
@@ -286,7 +286,7 @@
           </p>
         </div>
         <div class="form-group">
-          <label for="ineligibleGameSystem" class="control-label">Handling of Ineligible Games on Roster</label>
+          <label for="ineligibleGameSystem" class="form-label">Handling of Ineligible Games on Roster</label>
           <b-form-select id="ineligibleGameSystem" v-model="ineligibleGameSystem" :options="possibleLeagueOptions.ineligibleGameSystems"></b-form-select>
           <p>
             Controls how the league treats standard games on a roster that are ineligible under the league tag rules. This can happen in a couple of ways, but the most common is if a game's tags
@@ -299,7 +299,7 @@
           </p>
         </div>
         <div class="form-group">
-          <label for="counterPickDeadline" class="control-label">Counter Pick Deadline</label>
+          <label for="counterPickDeadline" class="form-label">Counter Pick Deadline</label>
           <dateInput id="counterPickDeadline" v-model="counterPickDeadline" />
           <p>
             After this date, a game without a confirmed release date can no longer be counter picked. This is only relevant if your league has "pickup counter picks". The intention for this is to
@@ -309,7 +309,7 @@
           <p>If you set this to December 31st, it will effectively have no relevance.</p>
         </div>
         <div class="form-group">
-          <label for="mightReleaseDroppableDate" class="control-label">Might Release Droppable Date</label>
+          <label for="mightReleaseDroppableDate" class="form-label">Might Release Droppable Date</label>
           <div class="clearable-date">
             <dateInput id="mightReleaseDroppableDate" v-model="mightReleaseDroppableDate" />
             <b-button variant="warning" size="sm" @click="mightReleaseDroppableDate = undefined">Clear</b-button>

@@ -4,7 +4,7 @@
     <div class="alert alert-info">If you want to edit the actual game settings, like how many games per player, or what games are allowed, you'll need to do that inside each of the leagues.</div>
     <div class="form-horizontal">
       <div class="form-group">
-        <label for="newConferenceName" class="control-label">Conference Name</label>
+        <label for="newConferenceName" class="form-label">Conference Name</label>
         <input id="newConferenceName" v-model="newConferenceName" name="newConferenceName" type="text" class="form-control input" />
       </div>
       <div class="form-group">

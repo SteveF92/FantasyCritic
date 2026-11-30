@@ -15,7 +15,7 @@
     </div>
 
     <div class="form-group">
-      <label for="publisherToDisconnect" class="control-label">Publisher</label>
+      <label for="publisherToDisconnect" class="form-label">Publisher</label>
       <b-form-select id="publisherToDisconnect" v-model="publisherToDisconnect">
         <option v-for="publisher in disconnectablePublishers" :key="publisher.publisherID" :value="publisher">{{ publisher.publisherName }} ({{ publisher.playerName }})</option>
       </b-form-select>

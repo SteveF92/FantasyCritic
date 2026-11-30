@@ -3,7 +3,7 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">
-        <label for="messageText" class="control-label">Message</label>
+        <label for="messageText" class="form-label">Message</label>
         <textarea id="messageText" v-model="messageText" class="form-control" rows="3"></textarea>
         <div class="plain-check">
           <input id="isPublic" v-model="isPublic" type="checkbox" class="plain-check-input" />

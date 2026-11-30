@@ -6,12 +6,12 @@
 
     <div v-for="(draft, index) in modelValue" :key="index" class="draft-section">
       <div v-if="modelValue.length > 1" class="form-group">
-        <label :for="`draftName-${index}`" class="control-label">Draft Name</label>
+        <label :for="`draftName-${index}`" class="form-label">Draft Name</label>
         <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" class="form-control input" />
       </div>
 
       <div class="form-group">
-        <label :for="`scheduledDate-${index}`" class="control-label">
+        <label :for="`scheduledDate-${index}`" class="form-label">
           Scheduled Date
           <span v-show="isScheduledDateOptional(index)">(Optional)</span>
         </label>
@@ -19,7 +19,7 @@
       </div>
 
       <div class="form-group">
-        <label :for="`gamesToDraft-${index}`" class="control-label">Games to Draft</label>
+        <label :for="`gamesToDraft-${index}`" class="form-label">Games to Draft</label>
         <ValidationField v-slot="{ errors }" :model-value="numberOrEmpty(draft.gamesToDraft)" :name="`gamesToDraft-${index}`" label="Games to Draft" rules="required|min_value:1|max_value:50|integer">
           <input
             :id="`gamesToDraft-${index}`"
@@ -33,7 +33,7 @@
       </div>
 
       <div class="form-group">
-        <label :for="`counterPicksToDraft-${index}`" class="control-label">Counter Picks to Draft</label>
+        <label :for="`counterPicksToDraft-${index}`" class="form-label">Counter Picks to Draft</label>
         <ValidationField
           v-slot="{ errors }"
           :model-value="numberOrEmpty(draft.counterPicksToDraft)"

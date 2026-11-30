@@ -7,7 +7,7 @@
     </div>
     <div class="form-horizontal">
       <div class="form-group">
-        <label for="selectedYear" class="control-label">New Year to Play</label>
+        <label for="selectedYear" class="form-label">New Year to Play</label>
         <b-form-select id="selectedYear" v-model="selectedYear" class="form-control">
           <template #first>
             <option :value="null">Select a Year</option>

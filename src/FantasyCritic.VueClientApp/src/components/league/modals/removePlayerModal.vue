@@ -13,7 +13,7 @@
     </div>
 
     <div class="form-group">
-      <label for="playerToRemove" class="control-label">Player</label>
+      <label for="playerToRemove" class="form-label">Player</label>
       <b-form-select id="playerToRemove" v-model="playerToRemove">
         <option v-for="player in removablePlayers" :key="player.userID" :value="player">{{ player.displayName }}</option>
       </b-form-select>

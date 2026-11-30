@@ -13,7 +13,7 @@
     </div>
     <div class="form-horizontal">
       <div class="form-group">
-        <label for="newPublisherIcon" class="control-label">Publisher Icon</label>
+        <label for="newPublisherIcon" class="form-label">Publisher Icon</label>
         <input id="newPublisherIcon" v-model="newPublisherIcon" name="newPublisherIcon" type="text" class="form-control input" />
       </div>
     </div>

@@ -3,7 +3,7 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="form-horizontal">
       <div class="form-group">
-        <label for="newPublisherName" class="control-label">Publisher Name</label>
+        <label for="newPublisherName" class="form-label">Publisher Name</label>
         <input id="newPublisherName" v-model="newPublisherName" name="newPublisherName" type="text" class="form-control input" />
       </div>
     </div>

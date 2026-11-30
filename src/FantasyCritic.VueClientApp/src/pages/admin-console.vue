@@ -24,11 +24,11 @@
         </div>
         <div v-show="showMergeMasterGame" class="mt-2">
           <div class="form-group">
-            <label for="removeMasterGameID" class="control-label">Master Game ID (To Remove)</label>
+            <label for="removeMasterGameID" class="form-label">Master Game ID (To Remove)</label>
             <input id="removeMasterGameID" v-model="removeMasterGameID" type="text" class="form-control form-control-sm input" />
           </div>
           <div class="form-group">
-            <label for="mergeIntoMasterGameID" class="control-label">Master Game ID (To Merge Into)</label>
+            <label for="mergeIntoMasterGameID" class="form-label">Master Game ID (To Merge Into)</label>
             <input id="mergeIntoMasterGameID" v-model="mergeIntoMasterGameID" type="text" class="form-control form-control-sm input" />
           </div>
           <b-button variant="danger" size="sm" :disabled="action.isBusy || !removeMasterGameID.trim() || !mergeIntoMasterGameID.trim()" @click="mergeMasterGame">Merge Games</b-button>
@@ -176,7 +176,7 @@
         </div>
         <div v-show="showRecentConfirmationEmail" class="mt-2">
           <div class="form-group">
-            <label for="resendConfirmationUserID" class="control-label">User ID</label>
+            <label for="resendConfirmationUserID" class="form-label">User ID</label>
             <input id="resendConfirmationUserID" v-model="resendConfirmationUserID" type="text" class="form-control form-control-sm input" />
           </div>
           <b-button variant="info" size="sm" :disabled="action.isBusy || !resendConfirmationUserID.trim()" @click="resendConfirmationEmail">Send Confirmation</b-button>

@@ -7,14 +7,14 @@
       page for more info.
     </div>
     <div class="form-group">
-      <label for="manuallyScoreGamePublisher" class="control-label">Publisher</label>
+      <label for="manuallyScoreGamePublisher" class="form-label">Publisher</label>
       <b-form-select id="manuallyScoreGamePublisher" v-model="manuallyScoreGamePublisher">
         <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
           {{ publisher.publisherName }}
         </option>
       </b-form-select>
       <div v-if="manuallyScoreGamePublisher">
-        <label for="manuallyScoreGame" class="control-label">Game</label>
+        <label for="manuallyScoreGame" class="form-label">Game</label>
         <b-form-select id="manuallyScoreGame" v-model="manuallyScoreGame" @update:model-value="newGameSelected()">
           <option v-for="publisherGame in manuallyScoreGamePublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
             {{ publisherGame.gameName }}
@@ -29,7 +29,7 @@
           </span>
         </div>
         <div v-if="!removeManualScore">
-          <label for="manualScore" class="control-label">Score</label>
+          <label for="manualScore" class="form-label">Score</label>
           <input id="manualScore" v-model="manualScore" name="manualScore" type="number" step="any" class="form-control input" />
         </div>
       </div>

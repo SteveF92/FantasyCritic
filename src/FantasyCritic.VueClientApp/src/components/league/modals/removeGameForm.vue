@@ -5,14 +5,14 @@
       Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be removing games from player's rosters.
     </div>
     <div class="form-group">
-      <label for="removeGamePublisher" class="control-label">Publisher</label>
+      <label for="removeGamePublisher" class="form-label">Publisher</label>
       <b-form-select id="removeGamePublisher" v-model="removeGamePublisher">
         <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
           {{ publisher.publisherName }}
         </option>
       </b-form-select>
       <div v-if="removeGamePublisher">
-        <label for="removeGame" class="control-label">Game</label>
+        <label for="removeGame" class="form-label">Game</label>
         <b-form-select id="removeGame" v-model="removeGame">
           <option v-for="publisherGame in removeGamePublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
             {{ formatGameOption(publisherGame) }}

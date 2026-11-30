@@ -10,7 +10,7 @@
     </div>
 
     <div class="form-group">
-      <label for="publisherToRemove" class="control-label">Publisher</label>
+      <label for="publisherToRemove" class="form-label">Publisher</label>
       <b-form-select id="publisherToRemove" v-model="publisherToRemove">
         <option v-for="publisher in removablePublishers" :key="publisher.publisherID" :value="publisher">{{ publisher.publisherName }}</option>
       </b-form-select>

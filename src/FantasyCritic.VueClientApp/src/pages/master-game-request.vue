@@ -17,7 +17,7 @@
       <hr />
       <form @submit.prevent="sendMasterGameRequestRequest">
         <div class="form-group">
-          <label for="gameName" class="control-label">Game Name</label>
+          <label for="gameName" class="form-label">Game Name</label>
           <ValidationField v-slot="{ errors }" :model-value="gameName" name="Game Name" rules="required">
             <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control input" aria-describedby="gameName-error" />
             <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
@@ -29,32 +29,32 @@
             <span class="checkbox-label">Does this game have a confirmed release date?</span>
           </b-form-checkbox>
           <div v-if="hasReleaseDate">
-            <label for="releaseDate" class="control-label">Release Date</label>
+            <label for="releaseDate" class="form-label">Release Date</label>
             <dateInput id="releaseDate" v-model="releaseDate" />
           </div>
           <div v-if="!hasReleaseDate">
             <div class="alert alert-info">
               Please note that when we ask for "Estimated Release Date", we are looking for something with a source we can cite, not just your own personal estimate of when the game will release.
             </div>
-            <label for="estimatedReleaseDate" class="control-label">Estimated Release Date</label>
+            <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
             <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control input" />
           </div>
         </div>
         <div class="form-group">
-          <label for="steamLink" class="control-label">Link to Steam Page (Optional)</label>
+          <label for="steamLink" class="form-label">Link to Steam Page (Optional)</label>
           <input id="steamLink" v-model="steamLink" name="steamLink" class="form-control input" />
         </div>
         <div class="form-group">
-          <label for="openCriticLink" class="control-label">Link to OpenCritic Page (Optional)</label>
+          <label for="openCriticLink" class="form-label">Link to OpenCritic Page (Optional)</label>
           <input id="openCriticLink" v-model="openCriticLink" name="openCriticLink" class="form-control input" />
         </div>
         <div class="form-group">
-          <label for="ggLink" class="control-label">Link to GG| Page (Optional)</label>
+          <label for="ggLink" class="form-label">Link to GG| Page (Optional)</label>
           <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control input" />
         </div>
 
         <div class="form-group">
-          <label for="requestNote" class="control-label">Any other notes?</label>
+          <label for="requestNote" class="form-label">Any other notes?</label>
           <div class="alert alert-info">
             In particular, please indicate if this game needs any special tags. Such as:
             <ul>

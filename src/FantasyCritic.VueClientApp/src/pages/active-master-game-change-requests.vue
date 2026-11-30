@@ -72,7 +72,7 @@
     <div class="row">
       <div class="col-xl-8 col-lg-10 col-md-12 text-well">
         <div class="form-group">
-          <label for="generatedSQL" class="control-label">GeneratedSQL</label>
+          <label for="generatedSQL" class="form-label">GeneratedSQL</label>
           <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control input" />
         </div>
       </div>
@@ -85,7 +85,7 @@
       <div class="col-xl-8 col-lg-10 col-md-12 text-well">
         <form @submit.prevent="respondToRequest">
           <div class="form-group">
-            <label for="responseNote" class="control-label">Response Note</label>
+            <label for="responseNote" class="form-label">Response Note</label>
             <input id="responseNote" v-model="responseNote" name="responseNote" class="form-control input" />
           </div>
           <div class="form-group">

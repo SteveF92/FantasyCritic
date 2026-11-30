@@ -61,7 +61,7 @@
       <masterGameSummary :master-game="bidMasterGame"></masterGameSummary>
       <hr />
       <div class="form-group">
-        <label for="bidAmount" class="control-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget) }})</label>
+        <label for="bidAmount" class="form-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget) }})</label>
 
         <ValidationField v-slot="{ errors }" :model-value="bidAmount" name="bidAmount" label="Bid Amount" rules="required|integer">
           <input id="bidAmount" v-model="bidAmount" name="bidAmount" type="number" class="form-control input" aria-describedby="bidAmount-error" />
@@ -69,7 +69,7 @@
         </ValidationField>
       </div>
       <div class="form-group">
-        <label for="bidConditionalDrop" class="control-label">
+        <label for="bidConditionalDrop" class="form-label">
           Conditional Drop (Optional)
           <font-awesome-icon v-b-popover.hover.focus="'You can use this to drop a game only if your bid succeeds.'" icon="info-circle" />
         </label>

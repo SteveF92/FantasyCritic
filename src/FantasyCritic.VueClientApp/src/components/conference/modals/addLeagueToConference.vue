@@ -15,12 +15,12 @@
 
     <div class="form-horizontal">
       <div class="form-group">
-        <label for="newLeagueName" class="control-label">League Name</label>
+        <label for="newLeagueName" class="form-label">League Name</label>
         <input id="newLeagueName" v-model="newLeagueName" name="newLeagueName" type="text" class="form-control input" />
       </div>
 
       <div class="form-group">
-        <label for="newLeagueManager" class="control-label">League Manager</label>
+        <label for="newLeagueManager" class="form-label">League Manager</label>
         <b-form-select id="newLeagueManager" v-model="newLeagueManager">
           <option v-for="player in requiredConference.players" :key="player.userID" :value="player">
             {{ player.displayName }}

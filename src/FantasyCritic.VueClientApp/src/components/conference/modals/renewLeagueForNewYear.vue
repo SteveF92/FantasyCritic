@@ -10,7 +10,7 @@
     </div>
 
     <div class="form-group">
-      <label for="renewLeague" class="control-label">League</label>
+      <label for="renewLeague" class="form-label">League</label>
       <b-form-select id="renewLeague" v-model="selectedLeague">
         <option v-for="league in renewableLeagues" :key="league.leagueID" :value="league">
           {{ league.leagueName }}

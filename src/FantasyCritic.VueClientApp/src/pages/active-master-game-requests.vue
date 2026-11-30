@@ -14,11 +14,11 @@
       <div class="col-xl-8 col-lg-10 col-md-12 text-well">
         <form @submit.prevent="respondToRequest">
           <div class="form-group">
-            <label for="masterGameID" class="control-label">Master Game ID</label>
+            <label for="masterGameID" class="form-label">Master Game ID</label>
             <input id="masterGameID" v-model="masterGameID" name="masterGameID" class="form-control input" />
           </div>
           <div class="form-group">
-            <label for="responseNote" class="control-label">Response Note</label>
+            <label for="responseNote" class="form-label">Response Note</label>
             <input id="responseNote" v-model="responseNote" name="responseNote" class="form-control input" />
           </div>
           <div class="form-group">

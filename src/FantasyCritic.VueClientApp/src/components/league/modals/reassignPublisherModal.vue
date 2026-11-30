@@ -16,14 +16,14 @@
     <div class="alert alert-warning">You can also use this to assign a player to a publisher that has no player attached to it, which you can do by using the "Disconnect Player" option.</div>
     <div class="form-horizontal">
       <div class="form-group">
-        <label for="publisherToReassign" class="control-label">Publisher to Reassign</label>
+        <label for="publisherToReassign" class="form-label">Publisher to Reassign</label>
         <b-form-select id="publisherToReassign" v-model="publisherToReassign">
           <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">{{ publisher.publisherName }} ({{ publisher.playerName }})</option>
         </b-form-select>
       </div>
 
       <div v-if="inactiveUsers.length > 0" class="form-group">
-        <label for="newUser" class="control-label">New User to Assign Publisher To</label>
+        <label for="newUser" class="form-label">New User to Assign Publisher To</label>
         <b-form-select id="newUser" v-model="newUser">
           <option v-for="user in inactiveUsers" :key="user.userID" :value="user">
             {{ user.displayName }}

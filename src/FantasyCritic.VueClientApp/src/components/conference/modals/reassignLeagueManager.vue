@@ -6,13 +6,13 @@
       of said league. Leagues can only ever have one manager.
     </div>
     <div class="form-group">
-      <label for="reassignLeague" class="control-label">League</label>
+      <label for="reassignLeague" class="form-label">League</label>
       <b-form-select id="reassignLeague" v-model="selectedLeague">
         <option v-for="league in requiredConference.leaguesInConference" :key="league.leagueID" :value="league">
           {{ league.leagueName }}
         </option>
       </b-form-select>
-      <label for="reassignLeagueNewManager" class="control-label">New Manager</label>
+      <label for="reassignLeagueNewManager" class="form-label">New Manager</label>
       <b-form-select id="reassignLeagueNewManager" v-model="newManager">
         <option v-for="user in requiredConference.players" :key="user.userID" :value="user">
           {{ user.displayName }}

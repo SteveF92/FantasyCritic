@@ -56,7 +56,7 @@
       <h3 class="selected-game text-black">Edit Bid:</h3>
       <masterGameSummary :master-game="bidBeingEdited.masterGame"></masterGameSummary>
       <div class="form-group">
-        <label for="editBidAmount" class="control-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>
+        <label for="editBidAmount" class="form-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>
 
         <ValidationField v-slot="{ errors }" :model-value="bidAmount" name="bidAmount" label="Bid Amount" rules="required|integer">
           <input id="editBidAmount" v-model="bidAmount" name="bidAmount" type="number" class="form-control input" aria-describedby="editBidAmount-error" />
@@ -64,7 +64,7 @@
         </ValidationField>
       </div>
       <div v-if="!bidBeingEdited.counterPick" class="form-group">
-        <label for="editBidConditionalDrop" class="control-label">Conditional Drop</label>
+        <label for="editBidConditionalDrop" class="form-label">Conditional Drop</label>
         <b-form-select id="editBidConditionalDrop" v-model="conditionalDrop">
           <template #first>
             <option :value="null">None</option>

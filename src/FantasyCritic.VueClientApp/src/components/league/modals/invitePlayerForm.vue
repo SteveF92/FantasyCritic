@@ -22,7 +22,7 @@
         <h3 class="text-black">Invite Single Player</h3>
         <div class="form-horizontal">
           <div class="form-group email-form">
-            <label for="inviteEmail" class="control-label">Email Address</label>
+            <label for="inviteEmail" class="form-label">Email Address</label>
             <ValidationField v-slot="{ errors }" :model-value="inviteEmail" name="Email Address" rules="email">
               <input id="inviteEmail" v-model="inviteEmail" name="inviteEmail" type="text" class="form-control input" aria-describedby="inviteEmail-error" />
               <span id="inviteEmail-error" class="text-danger">{{ errors[0] }}</span>
@@ -33,11 +33,11 @@
         <h3 class="text-black">OR</h3>
         <div class="form-horizontal">
           <div class="form-group">
-            <label for="inviteDisplayName" class="control-label">Display Name</label>
+            <label for="inviteDisplayName" class="form-label">Display Name</label>
             <input id="inviteDisplayName" v-model="inviteDisplayName" name="inviteDisplayName" type="text" class="form-control input" />
           </div>
           <div class="form-group">
-            <label for="inviteDisplayNumber" class="control-label">Display Number (Found in the username dropdown)</label>
+            <label for="inviteDisplayNumber" class="form-label">Display Number (Found in the username dropdown)</label>
             <ValidationField v-slot="{ errors }" :model-value="inviteDisplayNumber" name="Display Number" rules="min_value:1000|max_value:9999">
               <input id="inviteDisplayNumber" v-model="inviteDisplayNumber" name="inviteDisplayNumber" type="number" class="form-control input" aria-describedby="inviteDisplayNumber-error" />
               <span id="inviteDisplayNumber-error" class="text-danger">{{ errors[0] }}</span>

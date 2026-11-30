@@ -4,7 +4,7 @@
     <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be editing Publisher details.</div>
     <div class="form-horizontal">
       <div class="form-group">
-        <label for="editPublisher" class="control-label">Publisher to Edit</label>
+        <label for="editPublisher" class="form-label">Publisher to Edit</label>
         <b-form-select id="editPublisher" v-model="editPublisher" @update:model-value="selectPublisher()">
           <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
             {{ publisher.publisherName }}
@@ -13,15 +13,15 @@
       </div>
       <div v-if="editPublisher">
         <div class="form-group">
-          <label for="newPublisherName" class="control-label">Publisher Name</label>
+          <label for="newPublisherName" class="form-label">Publisher Name</label>
           <input id="newPublisherName" v-model="newPublisherName" name="newPublisherName" type="text" class="form-control input" />
         </div>
         <div class="form-group">
-          <label for="newBudget" class="control-label">Budget</label>
+          <label for="newBudget" class="form-label">Budget</label>
           <input id="newBudget" v-model="newBudget" name="newBudget" type="number" class="form-control input" />
         </div>
         <div class="form-group">
-          <label for="newUnrestrictedReleaseStatusGamesDropped" class="control-label">"Any Unreleased" Games Dropped</label>
+          <label for="newUnrestrictedReleaseStatusGamesDropped" class="form-label">"Any Unreleased" Games Dropped</label>
           <input
             id="newUnrestrictedReleaseStatusGamesDropped"
             v-model="newUnrestrictedReleaseStatusGamesDropped"
@@ -30,15 +30,15 @@
             class="form-control input" />
         </div>
         <div class="form-group">
-          <label for="newWillNotReleaseGamesDropped" class="control-label">Will not Release Games Dropped</label>
+          <label for="newWillNotReleaseGamesDropped" class="form-label">Will not Release Games Dropped</label>
           <input id="newWillNotReleaseGamesDropped" v-model="newWillNotReleaseGamesDropped" name="newWillNotReleaseGamesDropped" type="number" class="form-control input" />
         </div>
         <div class="form-group">
-          <label for="newWillReleaseGamesDropped" class="control-label">Will Release Games Dropped</label>
+          <label for="newWillReleaseGamesDropped" class="form-label">Will Release Games Dropped</label>
           <input id="newWillReleaseGamesDropped" v-model="newWillReleaseGamesDropped" name="newWillReleaseGamesDropped" type="number" class="form-control input" />
         </div>
         <div class="form-group">
-          <label for="newSuperDropsAvailable" class="control-label">Super Drops Available</label>
+          <label for="newSuperDropsAvailable" class="form-label">Super Drops Available</label>
           <input id="newSuperDropsAvailable" v-model="newSuperDropsAvailable" name="newSuperDropsAvailable" type="number" class="form-control input" />
         </div>
 

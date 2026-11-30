@@ -4,14 +4,14 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-if="nextPublisherUp">
       <div class="form-group">
-        <label for="nextPublisherUp" class="control-label">Select the next counter pick for publisher:</label>
+        <label for="nextPublisherUp" class="form-label">Select the next counter pick for publisher:</label>
         <label>
           <strong>{{ nextPublisherUp.publisherName }} (Display Name: {{ nextPublisherUp.playerName }})</strong>
         </label>
       </div>
       <form class="form-horizontal" @submit.prevent="selectCounterPick">
         <div class="form-group">
-          <label for="selectedCounterPick" class="control-label">Game</label>
+          <label for="selectedCounterPick" class="form-label">Game</label>
           <b-form-select id="selectedCounterPick" v-model="selectedCounterPick" @update:model-value="newGameSelected">
             <option v-for="publisherGame in possibleCounterPicks" :key="publisherGame.publisherGameID" :value="publisherGame">
               {{ publisherGame.gameName }}

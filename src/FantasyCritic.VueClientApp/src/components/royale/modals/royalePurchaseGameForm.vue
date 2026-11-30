@@ -10,7 +10,7 @@
     </p>
 
     <div class="form-group">
-      <label for="royale-release-filter" class="control-label">Games shown</label>
+      <label for="royale-release-filter" class="form-label">Games shown</label>
       <div class="d-flex mb-3 royale-games-shown-row">
         <b-form-select id="royale-release-filter" v-model="releaseFilter" :options="releaseFilterOptions" class="flex-fill mr-2"></b-form-select>
         <b-button type="button" variant="secondary" @click="listGames">List Games</b-button>
@@ -34,7 +34,7 @@
         </div>
       </div>
 
-      <label v-if="purchaseRoyaleGame" for="purchaseRoyaleGame" class="control-label">Selected Game: {{ purchaseRoyaleGame.masterGame.gameName }}</label>
+      <label v-if="purchaseRoyaleGame" for="purchaseRoyaleGame" class="form-label">Selected Game: {{ purchaseRoyaleGame.masterGame.gameName }}</label>
     </div>
 
     <div class="form-horizontal">

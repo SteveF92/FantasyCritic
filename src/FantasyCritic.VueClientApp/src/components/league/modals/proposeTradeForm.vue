@@ -2,7 +2,7 @@
   <form class="form-horizontal" no-footer>
     <b-modal id="propose-trade-form" ref="proposeTradeFormRef" size="lg" title="Propose Trade" @show="clearData">
       <div class="form-group">
-        <label for="counterParty" class="control-label">Publisher to trade with</label>
+        <label for="counterParty" class="form-label">Publisher to trade with</label>
         <b-form-select id="counterParty" v-model="counterParty">
           <option v-for="publisher in otherPublishers" :key="publisher.publisherID" :value="publisher">
             {{ publisher.publisherName }}
@@ -67,7 +67,7 @@
         </div>
 
         <div class="form-group">
-          <label for="messageText" class="control-label">Message (All players will see this message.)</label>
+          <label for="messageText" class="form-label">Message (All players will see this message.)</label>
           <textarea id="messageText" v-model="message" class="form-control" rows="3"></textarea>
         </div>
       </div>

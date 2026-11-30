@@ -15,7 +15,7 @@
         </div>
 
         <div v-if="showingUnlistedField">
-          <label for="claimUnlistedGame" class="control-label">Custom Game Name</label>
+          <label for="claimUnlistedGame" class="form-label">Custom Game Name</label>
           <div class="input-group game-search-input">
             <input id="claimUnlistedGame" v-model="claimUnlistedGame" name="claimUnlistedGame" type="text" class="form-control input" />
           </div>
@@ -31,7 +31,7 @@
     </div>
     <form method="post" class="form-horizontal" role="form" @submit.prevent="addGame">
       <div class="form-group">
-        <label for="claimPublisher" class="control-label">Publisher</label>
+        <label for="claimPublisher" class="form-label">Publisher</label>
         <b-form-select id="claimPublisher" v-model="claimPublisher">
           <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
             {{ publisher.publisherName }}

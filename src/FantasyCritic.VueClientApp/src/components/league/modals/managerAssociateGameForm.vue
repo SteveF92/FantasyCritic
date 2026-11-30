@@ -4,14 +4,14 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">This form allows you to link a game that currently says "Not Linked to Master Game" with the correct master game.</div>
     <div class="form-group">
-      <label for="associatePublisher" class="control-label">Publisher</label>
+      <label for="associatePublisher" class="form-label">Publisher</label>
       <b-form-select id="associatePublisher" v-model="associatePublisher" @update:model-value="publisherSelected()">
         <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
           {{ publisher.publisherName }}
         </option>
       </b-form-select>
       <div v-if="associatePublisher">
-        <label for="associatePublisherGame" class="control-label">Game</label>
+        <label for="associatePublisherGame" class="form-label">Game</label>
         <b-form-select id="associatePublisherGame" v-model="associatePublisherGame" @update:model-value="newGameSelected()">
           <option v-for="publisherGame in associatePublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
             {{ publisherGame.gameName }}
@@ -28,7 +28,7 @@
         :possible-games="possibleMasterGames"
         @update:model-value="newGameSelected"></possibleMasterGamesTable>
 
-      <label v-if="associateMasterGame" class="control-label">Selected Game: {{ associateMasterGame.gameName }}</label>
+      <label v-if="associateMasterGame" class="form-label">Selected Game: {{ associateMasterGame.gameName }}</label>
     </div>
 
     <form v-if="associateMasterGame" method="post" class="form-horizontal" role="form" @submit.prevent="associateGame">

@@ -23,7 +23,7 @@
           </option>
         </b-form-select>
 
-        <label for="counterPickBidAmount" class="control-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>
+        <label for="counterPickBidAmount" class="form-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>
 
         <ValidationField v-slot="{ errors }" :model-value="bidAmount" name="bidAmount" label="Bid Amount" rules="required|integer">
           <input id="counterPickBidAmount" v-model="bidAmount" name="bidAmount" type="number" class="form-control input" aria-describedby="counterPickBidAmount-error" />

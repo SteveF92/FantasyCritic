@@ -61,7 +61,7 @@
         <ValidationForm ref="form" v-slot="{ meta }" as="">
           <form @submit.prevent="sendMasterGameChangeRequestRequest">
             <div class="form-group">
-              <label for="requestNote" class="control-label">What seems to be the issue?</label>
+              <label for="requestNote" class="form-label">What seems to be the issue?</label>
               <ValidationField v-slot="{ errors }" :model-value="requestNote" name="Request Note" rules="required">
                 <input id="requestNote" v-model="requestNote" name="Request Note" type="text" class="form-control input" aria-describedby="requestNote-error" />
                 <span id="requestNote-error" class="text-danger">{{ errors[0] }}</span>
@@ -69,12 +69,12 @@
             </div>
 
             <div class="form-group">
-              <label for="openCriticLink" class="control-label">Link to OpenCritic Page (Optional)</label>
+              <label for="openCriticLink" class="form-label">Link to OpenCritic Page (Optional)</label>
               <input id="openCriticLink" v-model="openCriticLink" name="openCriticLink" class="form-control input" />
             </div>
 
             <div class="form-group">
-              <label for="ggLink" class="control-label">Link to GG| Page (Optional)</label>
+              <label for="ggLink" class="form-label">Link to GG| Page (Optional)</label>
               <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control input" />
             </div>
 

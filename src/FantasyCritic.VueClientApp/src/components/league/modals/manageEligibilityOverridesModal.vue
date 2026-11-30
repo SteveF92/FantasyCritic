@@ -34,7 +34,7 @@
       <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
       <possibleMasterGamesTable v-if="!overrideMasterGame && possibleMasterGames.length > 0" v-model="overrideMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
     </div>
-    <label v-if="overrideMasterGame" class="control-label">Selected Game: {{ overrideMasterGame.gameName }}</label>
+    <label v-if="overrideMasterGame" class="form-label">Selected Game: {{ overrideMasterGame.gameName }}</label>
     <div v-if="overrideMasterGame" class="eligibility-set-buttons">
       <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="setEligibility(overrideMasterGame, false)">Ban Game</b-button>
       <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setEligibility(overrideMasterGame, true)">Allow Game</b-button>

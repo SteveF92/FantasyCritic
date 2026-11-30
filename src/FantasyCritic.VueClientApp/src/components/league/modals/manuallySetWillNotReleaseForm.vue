@@ -3,14 +3,14 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">This form can be used when your league is extremely confident that a player's game will not release this year, even though it is not confirmed.</div>
     <div class="form-group">
-      <label for="willNotReleasePublisher" class="control-label">Publisher</label>
+      <label for="willNotReleasePublisher" class="form-label">Publisher</label>
       <b-form-select id="willNotReleasePublisher" v-model="manuallySetWillNotReleasePublisher">
         <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
           {{ publisher.publisherName }}
         </option>
       </b-form-select>
       <div v-if="manuallySetWillNotReleasePublisher">
-        <label for="willNotReleaseGame" class="control-label">Game</label>
+        <label for="willNotReleaseGame" class="form-label">Game</label>
         <b-form-select id="willNotReleaseGame" v-model="manuallySetWillNotReleaseGame">
           <option v-for="publisherGame in manuallySetWillNotReleasePublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
             {{ publisherGame.gameName }}

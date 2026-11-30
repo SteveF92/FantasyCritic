@@ -68,7 +68,7 @@
       <ValidationForm v-slot="{ meta }" as="">
         <form @submit.prevent="createMasterGame">
           <div class="form-group">
-            <label for="gameName" class="control-label">Game Name</label>
+            <label for="gameName" class="form-label">Game Name</label>
             <ValidationField v-slot="{ errors }" :model-value="gameName" name="Game Name" rules="required">
               <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control input" aria-describedby="gameName-error" />
               <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
@@ -76,7 +76,7 @@
           </div>
 
           <div class="form-group">
-            <label for="releaseDate" class="control-label">Release Date</label>
+            <label for="releaseDate" class="form-label">Release Date</label>
             <dateInput id="releaseDate" v-model="releaseDate" />
           </div>
 
@@ -85,33 +85,33 @@
           <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
 
           <div class="form-group">
-            <label for="estimatedReleaseDate" class="control-label">Estimated Release Date</label>
+            <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
             <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control input" />
           </div>
           <div class="form-group">
-            <label for="minimumReleaseDate" class="control-label">Minimum Release Date</label>
+            <label for="minimumReleaseDate" class="form-label">Minimum Release Date</label>
             <dateInput id="minimumReleaseDate" v-model="minimumReleaseDate" />
           </div>
           <div class="form-group">
-            <label for="maximumReleaseDate" class="control-label">Maximum Release Date</label>
+            <label for="maximumReleaseDate" class="form-label">Maximum Release Date</label>
             <dateInput id="maximumReleaseDate" v-model="maximumReleaseDate" />
           </div>
           <div class="form-group">
-            <label for="earlyAccessReleaseDate" class="control-label">Early Access Release Date</label>
+            <label for="earlyAccessReleaseDate" class="form-label">Early Access Release Date</label>
             <dateInput id="earlyAccessReleaseDate" v-model="earlyAccessReleaseDate" />
           </div>
           <div class="form-group">
-            <label for="internationalReleaseDate" class="control-label">International Release Date</label>
+            <label for="internationalReleaseDate" class="form-label">International Release Date</label>
             <dateInput id="internationalReleaseDate" v-model="internationalReleaseDate" />
           </div>
 
           <div class="form-group">
-            <label for="openCriticID" class="control-label">OpenCritic ID</label>
+            <label for="openCriticID" class="form-label">OpenCritic ID</label>
             <input id="openCriticID" v-model="openCriticID" name="openCriticID" type="number" class="form-control input" />
           </div>
 
           <div class="form-group">
-            <label for="ggToken" class="control-label">GG| Token</label>
+            <label for="ggToken" class="form-label">GG| Token</label>
             <input id="ggToken" v-model="ggToken" name="ggToken" class="form-control input" />
           </div>
 
@@ -119,7 +119,7 @@
           <masterGameTagSelector v-model="tags" include-system></masterGameTagSelector>
 
           <div class="form-group">
-            <label for="notes" class="control-label">Other Notes</label>
+            <label for="notes" class="form-label">Other Notes</label>
             <input id="notes" v-model="notes" name="notes" class="form-control input" />
           </div>
 

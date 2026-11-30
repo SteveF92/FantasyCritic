@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="form-group">
-      <label for="intendedNumberOfPlayers" class="control-label">{{ playerCountLabel }}</label>
+      <label for="intendedNumberOfPlayers" class="form-label">{{ playerCountLabel }}</label>
       <ValidationField v-slot="{ errors }" :model-value="playerCount" name="Intended Number of Players" rules="required|min_value:2|max_value:20|integer">
         <input id="intendedNumberOfPlayers" v-model.number="playerCount" name="Intended Number of Players" type="number" class="form-control input" aria-describedby="intendedNumberOfPlayers-error" />
         <span id="intendedNumberOfPlayers-error" class="text-danger">{{ errors[0] }}</span>
@@ -10,7 +10,7 @@
     </div>
 
     <div class="form-group">
-      <label for="gameMode" class="control-label">Game Mode</label>
+      <label for="gameMode" class="form-label">Game Mode</label>
       <p>
         <strong>Standard</strong>
         — the full Fantasy Critic experience with one draft, then you bid for games throughout the rest of the year.
@@ -25,7 +25,7 @@
     </div>
 
     <div class="form-group">
-      <label for="experienceLevel" class="control-label">Experience Level</label>
+      <label for="experienceLevel" class="form-label">Experience Level</label>
       <p>Controls the recommended number of games per player and a few other settings.</p>
       <b-form-select id="experienceLevel" v-model="experienceLevel" :options="experienceLevelOptions"></b-form-select>
     </div>

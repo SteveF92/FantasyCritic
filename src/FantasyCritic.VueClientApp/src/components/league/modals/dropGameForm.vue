@@ -26,7 +26,7 @@
     </div>
     <form class="form-horizontal" @submit.prevent="dropGame">
       <div class="form-group">
-        <label for="game-to-drop" class="control-label">Game</label>
+        <label for="game-to-drop" class="form-label">Game</label>
         <b-form-select id="game-to-drop" v-model="gameToDrop">
           <option v-for="publisherGame in droppableGames" :key="publisherGame.publisherGameID" :value="publisherGame">
             {{ publisherGame.gameName }}

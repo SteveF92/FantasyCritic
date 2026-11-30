@@ -8,7 +8,7 @@
     </div>
     <div v-if="nextPublisherUp">
       <div class="form-group">
-        <label for="nextPublisherUp" class="control-label">Select the next game for publisher:</label>
+        <label for="nextPublisherUp" class="form-label">Select the next game for publisher:</label>
         <label>
           <strong>{{ nextPublisherUp.publisherName }} (Display Name: {{ nextPublisherUp.playerName }})</strong>
         </label>

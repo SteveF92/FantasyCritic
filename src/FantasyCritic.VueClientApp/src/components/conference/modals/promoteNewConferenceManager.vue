@@ -3,7 +3,7 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! If you promote a new player to be Conference Manager, you will no longer be Conference Manager! There can only be one!</div>
     <div class="form-group">
-      <label for="newConferenceManager" class="control-label">New Manager</label>
+      <label for="newConferenceManager" class="form-label">New Manager</label>
       <b-form-select id="newConferenceManager" v-model="newManager">
         <option v-for="user in players" :key="user.userID" :value="user">
           {{ user.displayName }}
