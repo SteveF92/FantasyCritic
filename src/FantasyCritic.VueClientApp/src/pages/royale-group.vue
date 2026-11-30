@@ -1,11 +1,12 @@
 <template>
-  <div v-if="joinMessage" class="alert" :class="joinSuccess ? 'alert-success' : 'alert-danger'">{{ joinMessage }}</div>
-  <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <div v-if="joined" class="alert alert-success">You have joined the group!</div>
+  <b-alert v-if="join.errorInfo" variant="danger" :model-value="true">{{ join.errorInfo }}</b-alert>
+  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
   <div v-if="group">
     <div v-if="pendingInviteCode && isAuth && !isMember" class="alert alert-info">
       You've been invited to join this group!
-      <b-button variant="primary" class="ml-2" @click="joinViaInviteLink">Join Group</b-button>
+      <b-button variant="primary" class="ml-2" :disabled="join.isBusy" @click="joinViaInviteLink">Join Group</b-button>
     </div>
 
     <div class="publisher-header bg-secondary">
@@ -52,7 +53,9 @@
           <template v-else>--</template>
         </template>
         <template #cell(actions)="data">
-          <b-button v-if="data.item.userID !== group.managerUserID" size="sm" variant="danger" @click="removeMember(data.item.userID)" class="remove-member-button">Remove</b-button>
+          <b-button v-if="data.item.userID !== group.managerUserID" size="sm" variant="danger" :disabled="submit.isBusy" @click="removeMember(data.item.userID)" class="remove-member-button">
+            Remove
+          </b-button>
         </template>
       </b-table>
     </div>
@@ -61,7 +64,7 @@
     </div>
 
     <div v-if="isMemberNotManager && group.groupType === 'Manual'" class="leave-area">
-      <b-button variant="outline-danger" @click="leaveGroup">Leave Group</b-button>
+      <b-button variant="outline-danger" :disabled="submit.isBusy" @click="leaveGroup">Leave Group</b-button>
     </div>
   </div>
   <div v-else-if="notFound">
@@ -87,9 +90,9 @@ import {
 } from '@/api/clients';
 import { numericComparer } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { useConfirm } from '@/utilities/confirm';
 import RoyaleGroupInviteLinksModal from '@/components/modals/royaleGroupInviteLinksModal.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'royaleGroup',
@@ -106,9 +109,7 @@ interface RoyaleGroupData {
   members: RoyaleGroupMemberListItemViewModel[] | null;
   activeQuarter: RoyaleYearQuarterViewModel | null;
   notFound: boolean;
-  joinMessage: string | null;
-  joinSuccess: boolean;
-  errorInfo: string;
+  joined: boolean;
   sortBy: BTableSortBy[];
 }
 
@@ -150,6 +151,8 @@ export default defineComponent({
 
     return {
       confirm: useConfirm(),
+      submit: useRequest(),
+      join: useRequest(),
       displayNameField,
       quartersParticipatedField,
       averageRankField,
@@ -168,9 +171,7 @@ export default defineComponent({
       members: null,
       activeQuarter: null,
       notFound: false,
-      joinMessage: null,
-      joinSuccess: false,
-      errorInfo: '',
+      joined: false,
       sortBy: [{ key: 'averageRankWithinGroup', order: 'asc' }]
     };
   },
@@ -237,27 +238,19 @@ export default defineComponent({
     async removeMember(userID: string): Promise<void> {
       const confirmed = await this.confirm('Are you sure you want to remove this member?');
       if (!confirmed) return;
-      this.errorInfo = '';
       const request: RemoveRoyaleGroupMemberRequest = { groupID: this.groupid, userID };
-      try {
-        await royaleGroupClient.removeMember(request);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to remove the member.');
-        return;
+      const result = await this.submit.makeRequest(() => royaleGroupClient.removeMember(request), 'Failed to remove the member.');
+      if (result.ok) {
+        await this.fetchData();
       }
-      await this.fetchData();
     },
     async leaveGroup(): Promise<void> {
       const confirmed = await this.confirm('Are you sure you want to leave this group?');
       if (!confirmed) return;
-      this.errorInfo = '';
-      try {
-        await royaleGroupClient.leaveGroup(this.groupid);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to leave the group.');
-        return;
+      const result = await this.submit.makeRequest(() => royaleGroupClient.leaveGroup(this.groupid), 'Failed to leave the group.');
+      if (result.ok) {
+        this.$router.push({ name: 'criticsRoyale' });
       }
-      this.$router.push({ name: 'criticsRoyale' });
     },
     async joinViaInviteLink(): Promise<void> {
       if (!this.pendingInviteCode) {
@@ -265,15 +258,12 @@ export default defineComponent({
       }
 
       const request: JoinRoyaleGroupWithInviteLinkRequest = { inviteCode: this.pendingInviteCode };
-      try {
-        await royaleGroupClient.joinWithInviteLink(request);
-        this.joinMessage = 'You have joined the group!';
-        this.joinSuccess = true;
+      this.joined = false;
+      const result = await this.join.makeRequest(() => royaleGroupClient.joinWithInviteLink(request), 'Failed to join group.');
+      if (result.ok) {
+        this.joined = true;
         this.$router.replace({ query: {} });
         await this.fetchData();
-      } catch (error) {
-        this.joinMessage = getApiErrorMessage(error, 'Failed to join group.');
-        this.joinSuccess = false;
       }
     }
   }

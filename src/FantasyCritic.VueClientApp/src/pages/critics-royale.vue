@@ -74,7 +74,7 @@
         </b-table>
         <b-pagination v-model="currentPage" class="pagination-dark" :total-rows="rows" :per-page="perPage" aria-controls="royale-standings-table"></b-pagination>
       </div>
-      <b-alert v-else-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+      <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
       <div v-else class="spinner">
         <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
       </div>
@@ -137,6 +137,7 @@ import CreateRoyalePublisherForm from '@/components/modals/createRoyalePublisher
 import RoyaleGroupsWidget from '@/components/royaleGroupsWidget.vue';
 import RoyalePodium from '@/components/royalePodium.vue';
 import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
+import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
 definePage({
@@ -162,7 +163,6 @@ definePage({
 });
 
 interface CriticsRoyaleData {
-  errorInfo: string;
   currentPage: number;
   selectedYear: number | null;
   userRoyalePublisherID: string | null;
@@ -192,7 +192,7 @@ export default defineComponent({
       { key: 'gamesReleased', label: 'Games Released', thClass: 'bg-primary' }
     ];
 
-    return { perPage, standingsFields };
+    return { perPage, standingsFields, load: useRequest() };
   },
   components: {
     CreateRoyalePublisherForm,
@@ -207,7 +207,6 @@ export default defineComponent({
   },
   data(): CriticsRoyaleData {
     return {
-      errorInfo: '',
       currentPage: 1,
       selectedYear: null,
       userRoyalePublisherID: null,
@@ -267,7 +266,6 @@ export default defineComponent({
   methods: {
     formatCurrency,
     async initializePage(): Promise<void> {
-      this.errorInfo = '';
       this.currentPage = 1;
       this.royaleStandings = null;
       this.topPublishers = [];
@@ -275,34 +273,31 @@ export default defineComponent({
       this.userRoyalePublisherID = null;
       this.userPublisherBusy = true;
 
-      try {
-        if (!this.year || !this.quarter) {
-          const royaleYearQuarterOptions = await this.fetchRoyaleQuarters();
-          const mostRecentQuarter = royaleYearQuarterOptions[royaleYearQuarterOptions.length - 1];
-          const parameters = {
-            year: mostRecentQuarter.year.toString(),
-            quarter: mostRecentQuarter.quarter.toString()
-          };
-          this.$router.replace({ params: parameters });
+      if (!this.year || !this.quarter) {
+        const quartersResult = await this.load.makeRequest(() => royaleClient.royaleQuarters(), 'Failed to load Critics Royale.');
+        if (!quartersResult.ok) {
           return;
         }
 
-        this.selectedYear = this.year;
-        await this.fetchRoyaleData(this.year, this.quarter);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error, 'Failed to load Critics Royale.');
+        this.royaleYearQuarterOptions = quartersResult.value;
+        const mostRecentQuarter = quartersResult.value[quartersResult.value.length - 1];
+        const parameters = {
+          year: mostRecentQuarter.year.toString(),
+          quarter: mostRecentQuarter.quarter.toString()
+        };
+        this.$router.replace({ params: parameters });
+        return;
       }
-    },
-    selectYear(year: number): void {
+
+      const year = this.year;
+      const quarter = this.quarter;
       this.selectedYear = year;
-    },
-    async fetchRoyaleQuarters(): Promise<RoyaleYearQuarterViewModel[]> {
-      const royaleYearQuarterOptions = await royaleClient.royaleQuarters();
-      this.royaleYearQuarterOptions = royaleYearQuarterOptions;
-      return royaleYearQuarterOptions;
-    },
-    async fetchRoyaleData(year: number, quarter: number): Promise<void> {
-      const response = await royaleClient.royaleData(year, quarter);
+      const result = await this.load.makeRequest(() => royaleClient.royaleData(year, quarter), 'Failed to load Critics Royale.');
+      if (!result.ok) {
+        return;
+      }
+
+      const response = result.value;
       this.royaleYearQuarterOptions = response.royaleYearQuarters;
       this.royaleYearQuarter = response.royaleYearQuarter;
       this.royaleStandings = response.royaleStandings;
@@ -311,6 +306,9 @@ export default defineComponent({
       this.podium = response.podium ?? null;
       this.userPublisherBusy = false;
       await Promise.all([this.fetchMyGroups(), this.fetchRulesBasedGroups()]);
+    },
+    selectYear(year: number): void {
+      this.selectedYear = year;
     },
     async fetchMyGroups(): Promise<void> {
       if (!this.isAuth) return;

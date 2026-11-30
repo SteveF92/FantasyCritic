@@ -48,7 +48,8 @@
     </div>
 
     <hr />
-    <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submitErrorPrefix }} {{ submit.errorInfo }}</b-alert>
 
     <h2>Games</h2>
     <b-table v-if="publisher.publisherGames.length !== 0" striped bordered small responsive :items="publisher.publisherGames" :fields="allGameFields" :tbody-tr-class="publisherGameRowClass">
@@ -118,7 +119,7 @@
 
     <sellRoyaleGameModal :publisher-game="gameToModify" @sellGame="sellGame"></sellRoyaleGameModal>
   </div>
-  <b-alert v-else-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
+  <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
   <b-modal id="setAdvertisingMoneyModal" ref="setAdvertisingMoneyModalRef" title="Set Advertising Budget" @ok="setBudget">
     <div v-if="gameToModify">
@@ -189,7 +190,6 @@ import {
 import { formatMoney, numericComparer, publisherIconIsValid } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import type { PopoverContent, RoyaleGamePurchase } from '@/types/vueTypes';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency, formatDateIso, formatDateTime, formatScore } from '@/utilities/formatters';
 import { asOwnRoyalePublisherGame, type OwnRoyalePublisherGame } from '@/utilities/royaleGames';
 import { makeToast } from '@/utilities/toast';
@@ -200,6 +200,7 @@ import RoyaleChangePublisherSloganForm from '@/components/modals/royaleChangePub
 import RoyalePurchaseGameForm from '@/components/modals/royalePurchaseGameForm.vue';
 import SellRoyaleGameModal from '@/components/modals/sellRoyaleGameModal.vue';
 import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'royalePublisher',
@@ -212,7 +213,7 @@ definePage({
 });
 
 interface RoyalePublisherData {
-  errorInfo: string;
+  submitErrorPrefix: string;
   publisher: RoyalePublisherViewModel | null;
   gameToModify: OwnRoyalePublisherGame | null;
   advertisingBudgetToSet: number;
@@ -238,7 +239,7 @@ export default defineComponent({
     const lockDateTimeField: TableField<RoyalePublisherGameViewModel> = { key: 'lockDateTime', label: 'Locks In', thClass: 'bg-primary', sortable: true };
     const sellGameField: TableField<RoyalePublisherGameViewModel> = { key: 'sellGame', thClass: 'bg-primary', label: 'Sell' };
 
-    return { gameFields, actionFields, lockDateTimeField, sellGameField };
+    return { gameFields, actionFields, lockDateTimeField, sellGameField, load: useRequest(), submit: useRequest() };
   },
   components: {
     RoyaleChangePublisherNameForm,
@@ -254,7 +255,7 @@ export default defineComponent({
   },
   data(): RoyalePublisherData {
     return {
-      errorInfo: '',
+      submitErrorPrefix: '',
       publisher: null,
       gameToModify: null,
       advertisingBudgetToSet: 0
@@ -301,10 +302,9 @@ export default defineComponent({
     formatDateTime,
     formatScore,
     async fetchPublisher(): Promise<void> {
-      try {
-        this.publisher = await royaleClient.getRoyalePublisher(this.publisherid);
-      } catch (error) {
-        this.errorInfo = getApiErrorMessage(error);
+      const result = await this.load.makeRequest(() => royaleClient.getRoyalePublisher(this.publisherid), 'Something went wrong when loading the publisher.');
+      if (result.ok) {
+        this.publisher = result.value;
       }
     },
     async gamePurchased(purchaseInfo: RoyaleGamePurchase): Promise<void> {
@@ -335,7 +335,6 @@ export default defineComponent({
         return;
       }
 
-      this.errorInfo = '';
       const request: SellRoyaleGameRequest = {
         publisherID: this.publisher.publisherID,
         masterGameID: this.gameToModify.masterGame.masterGameID,
@@ -343,14 +342,13 @@ export default defineComponent({
         expectedAdvertisingMoney: this.gameToModify.advertisingMoney
       };
 
-      try {
-        await royaleClient.sellGame(request);
-        await this.fetchPublisher();
-        let message = this.gameToModify.masterGame.gameName + ' was sold for ' + formatMoney(this.gameToModify.refundAmount, 2);
-        makeToast(message);
-      } catch (error) {
-        this.errorInfo = "You can't sell that game. " + getApiErrorMessage(error);
-        await this.fetchPublisher();
+      const soldMessage = `${this.gameToModify.masterGame.gameName} was sold for ${formatMoney(this.gameToModify.refundAmount, 2)}`;
+
+      this.submitErrorPrefix = "You can't sell that game.";
+      const result = await this.submit.makeRequest(() => royaleClient.sellGame(request), 'Something went wrong.');
+      await this.fetchPublisher();
+      if (result.ok) {
+        makeToast(soldMessage);
       }
     },
     setGameToSetBudget(publisherGame: RoyalePublisherGameViewModel): void {
@@ -363,20 +361,17 @@ export default defineComponent({
         return;
       }
 
-      this.errorInfo = '';
       const request: SetAdvertisingMoneyRequest = {
         publisherID: this.publisher.publisherID,
         masterGameID: this.gameToModify.masterGame.masterGameID,
         advertisingMoney: this.advertisingBudgetToSet
       };
 
-      try {
-        await royaleClient.setAdvertisingMoney(request);
+      this.submitErrorPrefix = "You can't set that budget.";
+      const result = await this.submit.makeRequest(() => royaleClient.setAdvertisingMoney(request), 'Something went wrong.');
+      this.advertisingBudgetToSet = 0;
+      if (result.ok) {
         await this.fetchPublisher();
-        this.advertisingBudgetToSet = 0;
-      } catch (error) {
-        this.advertisingBudgetToSet = 0;
-        this.errorInfo = "You can't set that budget. " + getApiErrorMessage(error);
       }
     },
     getReleaseDate(game: MasterGameYearViewModel): string {
