@@ -11,7 +11,7 @@
 import { defineComponent } from 'vue';
 
 import { generalClient, SiteAnnouncementViewModel } from '@/api/clients';
-import SiteAnnouncementsWidget from '@/components/siteAnnouncementsWidget.vue';
+import SiteAnnouncementsWidget from '@/components/shared/siteAnnouncementsWidget.vue';
 
 definePage({
   name: 'siteUpdates',

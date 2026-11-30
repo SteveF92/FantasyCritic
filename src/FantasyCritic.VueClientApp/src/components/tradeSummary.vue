@@ -160,8 +160,8 @@ import { except, formatLongDateTime, startCase } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatApprovedRejected, formatDateTimeAt } from '@/utilities/formatters';
-import CollapseCard from '@/components/collapseCard.vue';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import CollapseCard from '@/components/generic/collapseCard.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 
 export default defineComponent({

@@ -125,10 +125,10 @@ import { useAdminStore } from '@/store/adminStore';
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import ConferenceTable from '@/components/conferenceTable.vue';
-import GameNews from '@/components/gameNews.vue';
 import LeagueInviteTable from '@/components/leagueInviteTable.vue';
 import LeagueTable from '@/components/leagueTable.vue';
-import SiteAnnouncementsWidget from '@/components/siteAnnouncementsWidget.vue';
+import GameNews from '@/components/shared/gameNews.vue';
+import SiteAnnouncementsWidget from '@/components/shared/siteAnnouncementsWidget.vue';
 import TopBidsAndDrops from '@/components/topBidsAndDropsWidget.vue';
 import { useRequest } from '@/composables/useRequest';
 

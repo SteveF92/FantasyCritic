@@ -137,7 +137,7 @@ import { formatCurrency } from '@/utilities/formatters';
 import { shareElementAsImage } from '@/utilities/shareImage';
 import PlayerGameTable from '@/components/gameTables/playerGameTable.vue';
 import PublisherCoverView from '@/components/gameTables/publisherCoverView.vue';
-import ToggleSwitch from '@/components/toggleSwitch.vue';
+import ToggleSwitch from '@/components/generic/toggleSwitch.vue';
 
 definePage({
   name: 'publisher',

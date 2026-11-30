@@ -11,9 +11,8 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { MasterGameTagViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
-
-import Multiselect from './multiselect.vue';
+import Multiselect from '@/components/generic/multiselect.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
   components: {

@@ -133,7 +133,7 @@ import { LeagueDraftViewModel, LeagueViewModel, LeagueYearSettingsResponse, Supp
 import { formatLongDate } from '@/globalFunctions';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatScore, formatYesNo, selectTextFromPossibleOptions } from '@/utilities/formatters';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
   components: {

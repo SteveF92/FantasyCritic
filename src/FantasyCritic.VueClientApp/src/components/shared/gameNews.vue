@@ -69,8 +69,8 @@ import { DateTime } from 'luxon';
 
 import type { GameNewsViewModel, SingleGameNewsPublisherViewModel, SingleGameNewsViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
-import ToggleSwitch from '@/components/toggleSwitch.vue';
+import ToggleSwitch from '@/components/generic/toggleSwitch.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 interface GameNewsData {
   recentReleasesMode: boolean;

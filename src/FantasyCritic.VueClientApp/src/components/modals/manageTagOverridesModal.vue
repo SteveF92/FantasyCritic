@@ -54,10 +54,10 @@ import {
   type TagOverrideViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import GameSearchBox from '@/components/gameSearchBox.vue';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
-import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
+import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface ManageTagOverridesModalData {

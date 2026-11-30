@@ -155,8 +155,8 @@ import { defineComponent } from 'vue';
 
 import { factCheckerClient, gameClient, type EditMasterGameRequest, type MasterGameChangeRequestViewModel, type MasterGameTagViewModel, type MasterGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import DateInput from '@/components/dateInput.vue';
-import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
+import DateInput from '@/components/generic/dateInput.vue';
+import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

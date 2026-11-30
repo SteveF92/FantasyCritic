@@ -40,9 +40,9 @@ import type { BModal } from 'bootstrap-vue-next';
 import { leagueClient, type DraftGameRequest, type PlayerClaimResultViewModel, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { makeToast } from '@/utilities/toast';
-import LoadingSpinner from '@/components/loadingSpinner.vue';
-import MasterGameSummary from '@/components/masterGameSummary.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import PossibleCounterPicksTable from '@/components/possibleCounterPicksTable.vue';
+import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface PlayerDraftCounterPickFormData {

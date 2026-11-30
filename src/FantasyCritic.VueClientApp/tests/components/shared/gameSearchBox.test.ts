@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import GameSearchBox from '@/components/gameSearchBox.vue';
+import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 
 function mountBox(modelValue: string, busy = false) {
   return mount(GameSearchBox, { props: { modelValue, busy } });

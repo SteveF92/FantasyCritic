@@ -47,7 +47,7 @@ import { DateTime } from 'luxon';
 import type { MasterGameYearViewModel, PublicBiddingMasterGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import type { PopoverContent } from '@/types/vueTypes';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 interface ActiveBidsData {
   sortBy: BTableSortBy[];

@@ -34,7 +34,7 @@ import { defineComponent, type CSSProperties, type PropType } from 'vue';
 import type { MasterGameTagViewModel, PublisherSlotViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { PopoverContent } from '@/types/vueTypes';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
   setup() {

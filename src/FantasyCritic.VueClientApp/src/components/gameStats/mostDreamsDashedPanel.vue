@@ -38,9 +38,9 @@ import { type BTableSortBy, type TableField } from 'bootstrap-vue-next';
 import { gameClient, type LongestTenuredGameViewModel, type MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate } from '@/globalFunctions';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import LoadingSpinner from '@/components/loadingSpinner.vue';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface DreamsDashedYearOption {

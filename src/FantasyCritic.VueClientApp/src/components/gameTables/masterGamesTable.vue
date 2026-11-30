@@ -117,8 +117,8 @@ import { MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate, numericComparer } from '@/globalFunctions';
 import { formatPercent, formatScore } from '@/utilities/formatters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 interface MasterGamesTableData {
   totalRows: number;

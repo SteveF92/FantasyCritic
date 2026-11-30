@@ -61,7 +61,7 @@ import { VueDraggable } from 'vue-draggable-plus';
 import type { LeagueTagOptionsViewModel } from '@/api/clients';
 import { intersection } from '@/globalFunctions';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 interface TagLists {
   banned: string[];

@@ -21,7 +21,7 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { PublisherSingleSlotRequirementsViewModel } from '@/api/clients';
 import { getMultiBadgeColor } from '@/utilities/masterGameTags';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
   setup() {

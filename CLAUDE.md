@@ -120,7 +120,7 @@ Integration tests and the Vue client both consume clients generated from the Ope
 
 Vue 3 (Options API with `<script lang="ts">`; stateful helpers as composables called from `setup()`) + Vite + Bootstrap 5/bootstrap-vue-next + Pinia + vue-router + vee-validate + Luxon. Generated TS client at `src/FantasyCritic.VueClientApp/src/api/generated/` with hand-written singletons in `src/FantasyCritic.VueClientApp/src/api/clients.ts`.
 
-Use the Composition API (`<script setup lang="ts">`) only when it does something the Options API truly can't, such as a generic component. `components/multiselect.vue` is the example: its `generic="T"` lets each caller keep its own object type.
+Use the Composition API (`<script setup lang="ts">`) only when it does something the Options API truly can't, such as a generic component. `components/generic/multiselect.vue` is the example: its `generic="T"` lets each caller keep its own object type.
 
 Routing is file-based (vue-router 5's plugin): each file in `src/pages/` is a route, named in kebab-case after its URL (`league-history.vue`). A page declares its route with `definePage({ name, path, alias, meta, props })` at the top level of its `<script lang="ts">`. Only a page with params sets `path`. `definePage` can use imports but nothing declared in the same script, and its props function types its argument as `RouteLocationNormalized<'routeName'>`. Keep the page's `export default defineComponent(...)` even when it's empty, or the production build fails. The plugin writes the committed `typed-router.d.ts`, which types every `{ name, params }` location. See step 5 of `docs/client-refresh-plan.md`.
 

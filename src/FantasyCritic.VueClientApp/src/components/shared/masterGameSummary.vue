@@ -95,7 +95,7 @@ import { useAuthStore } from '@/store/authStore';
 import { formatPercent, formatScore } from '@/utilities/formatters';
 import { getGGCoverArtLinkForGame, getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
   components: {

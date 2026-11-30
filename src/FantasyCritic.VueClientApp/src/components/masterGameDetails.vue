@@ -80,7 +80,7 @@ import { MasterGameViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { formatScore } from '@/utilities/formatters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
   components: {

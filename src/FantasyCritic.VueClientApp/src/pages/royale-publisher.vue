@@ -193,13 +193,13 @@ import type { PopoverContent, RoyaleGamePurchase } from '@/types/vueTypes';
 import { formatCurrency, formatDateIso, formatDateTime, formatScore } from '@/utilities/formatters';
 import { asOwnRoyalePublisherGame, type OwnRoyalePublisherGame } from '@/utilities/royaleGames';
 import { makeToast } from '@/utilities/toast';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
 import RoyaleChangePublisherIconForm from '@/components/modals/royaleChangePublisherIconForm.vue';
 import RoyaleChangePublisherNameForm from '@/components/modals/royaleChangePublisherNameForm.vue';
 import RoyaleChangePublisherSloganForm from '@/components/modals/royaleChangePublisherSloganForm.vue';
 import RoyalePurchaseGameForm from '@/components/modals/royalePurchaseGameForm.vue';
 import SellRoyaleGameModal from '@/components/modals/sellRoyaleGameModal.vue';
 import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

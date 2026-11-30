@@ -26,7 +26,7 @@ import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
 
 import { useLeagueStore } from '@/store/leagueStore';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
   components: {

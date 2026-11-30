@@ -9,7 +9,7 @@ alwaysApply: false
 ## Stack
 
 - **Vue 3**, Options API with `<script lang="ts">`; stateful helpers are composables called from `setup()`.
-- Use the Composition API (`<script setup lang="ts">`) only when it does something the Options API truly can't, such as a generic component (`components/multiselect.vue`).
+- Use the Composition API (`<script setup lang="ts">`) only when it does something the Options API truly can't, such as a generic component (`components/generic/multiselect.vue`).
 - **Vite** for dev/build; **Bootstrap 5** + **bootstrap-vue-next** for UI primitives.
 - **Luxon** for dates/times in the browser; the generated API client (`src/api/clients.ts`) for HTTP.
 

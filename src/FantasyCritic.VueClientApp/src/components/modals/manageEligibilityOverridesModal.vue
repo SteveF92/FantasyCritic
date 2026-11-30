@@ -56,8 +56,8 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatYesNo } from '@/utilities/formatters';
-import GameSearchBox from '@/components/gameSearchBox.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface ManageEligibilityOverridesModalData {

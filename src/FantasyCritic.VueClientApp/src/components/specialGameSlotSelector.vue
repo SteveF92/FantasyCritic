@@ -27,7 +27,7 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { MasterGameTagViewModel, SpecialGameSlotViewModel } from '@/api/clients';
 import { getMatchingTags } from '@/utilities/masterGameTags';
-import MasterGameTagSelector from '@/components/masterGameTagSelector.vue';
+import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 
 export default defineComponent({
   components: {

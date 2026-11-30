@@ -35,7 +35,7 @@ import { defineComponent, useId, type PropType } from 'vue';
 import type { HallOfFameGameResponse, HallOfFameGameStatResponse, MasterGameYearViewModel } from '@/api/clients';
 import { formatMoney, roundNumber } from '@/globalFunctions';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
-import MasterGameSummary from '@/components/masterGameSummary.vue';
+import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 
 export default defineComponent({
   setup() {

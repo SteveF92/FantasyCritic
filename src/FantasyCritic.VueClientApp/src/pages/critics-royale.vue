@@ -131,7 +131,7 @@ import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency } from '@/utilities/formatters';
 import { makeToast } from '@/utilities/toast';
 import CriticsRoyaleInfo from '@/components/criticsRoyaleInfo.vue';
-import LoadingSpinner from '@/components/loadingSpinner.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import CreateRoyalePublisherForm from '@/components/modals/createRoyalePublisherForm.vue';
 import RoyaleGroupsWidget from '@/components/royaleGroupsWidget.vue';
 import RoyalePodium from '@/components/royalePodium.vue';

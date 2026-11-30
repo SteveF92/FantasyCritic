@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
-import DateInput from '@/components/dateInput.vue';
+import DateInput from '@/components/generic/dateInput.vue';
 
 function inputValue(wrapper: VueWrapper) {
   return (wrapper.element as HTMLInputElement).value;

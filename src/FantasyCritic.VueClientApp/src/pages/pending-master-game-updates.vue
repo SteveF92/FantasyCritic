@@ -93,7 +93,7 @@ import {
 } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
 import { formatScore } from '@/utilities/formatters';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

@@ -22,7 +22,7 @@ import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import Countdown from '@/components/countdown.vue';
+import Countdown from '@/components/generic/countdown.vue';
 
 type CountdownMode = 'NextBid' | 'NextPublic';
 

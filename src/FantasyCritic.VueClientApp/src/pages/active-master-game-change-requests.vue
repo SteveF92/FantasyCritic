@@ -105,7 +105,7 @@ import { defineComponent } from 'vue';
 import { factCheckerClient, type CompleteMasterGameChangeRequestRequest, type LinkGameToGGRequest, type LinkGameToOpenCriticRequest, type MasterGameChangeRequestViewModel } from '@/api/clients';
 import { getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

@@ -49,8 +49,8 @@ import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 import type { TopBidsAndDropsGameViewModel } from '@/api/clients';
 import { orderByDescending } from '@/globalFunctions';
 import { formatCurrency } from '@/utilities/formatters';
-import LoadingSpinner from '@/components/loadingSpinner.vue';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 interface TopBidsAndDropsWidgetData {
   standardSortBy: BTableSortBy[];

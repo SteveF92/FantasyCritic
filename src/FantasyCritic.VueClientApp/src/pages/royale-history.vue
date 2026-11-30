@@ -45,7 +45,7 @@ import type { TableField } from 'bootstrap-vue-next';
 import { royaleClient, type RoyalePublisherHistoryViewModel, type UserRoyaleHistoryViewModel } from '@/api/clients';
 import { numericComparer } from '@/globalFunctions';
 import { formatScore } from '@/utilities/formatters';
-import LoadingSpinner from '@/components/loadingSpinner.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

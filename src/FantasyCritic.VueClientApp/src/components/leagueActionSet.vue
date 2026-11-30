@@ -63,7 +63,7 @@ import { type TableField } from 'bootstrap-vue-next';
 import type { DropGameRequestViewModel, LeagueActionProcessingSetViewModel, PickupBidViewModel } from '@/api/clients';
 import { numericComparer } from '@/globalFunctions';
 import { formatDateTime, formatScore, formatYesNo } from '@/utilities/formatters';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 export default defineComponent({
   setup() {

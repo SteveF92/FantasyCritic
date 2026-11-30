@@ -140,12 +140,12 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatScore } from '@/utilities/formatters';
-import GameSearchBox from '@/components/gameSearchBox.vue';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
-import LoadingSpinner from '@/components/loadingSpinner.vue';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
-import StatusBadge from '@/components/statusBadge.vue';
+import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
+import StatusBadge from '@/components/shared/statusBadge.vue';
 import { useRequest } from '@/composables/useRequest';
 
 type SearchMode = 'search' | 'topAvailable' | 'otherPublisherWatchlist' | null;

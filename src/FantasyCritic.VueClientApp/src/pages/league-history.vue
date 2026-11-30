@@ -77,7 +77,7 @@ import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 import { leagueManagerClient, type DeleteManagerMessageRequest, type LeagueActionViewModel, type ManagerMessageViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatDateLong, formatDateTime, formatYesNo } from '@/utilities/formatters';
-import CollapseCard from '@/components/collapseCard.vue';
+import CollapseCard from '@/components/generic/collapseCard.vue';
 import LeagueActionSet from '@/components/leagueActionSet.vue';
 import TradeSummary from '@/components/tradeSummary.vue';
 import { parseNumberParam } from '@/router';

@@ -34,8 +34,8 @@ import type { TableField } from 'bootstrap-vue-next';
 import type { PossibleRoyaleMasterGameViewModel } from '@/api/clients';
 import { numericComparer } from '@/globalFunctions';
 import { formatCurrency, formatScore } from '@/utilities/formatters';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
-import StatusBadge from '@/components/statusBadge.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
+import StatusBadge from '@/components/shared/statusBadge.vue';
 
 interface PossibleRoyaleMasterGamesTableData {
   currentPage: number;

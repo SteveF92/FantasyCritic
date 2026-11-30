@@ -47,8 +47,8 @@ import { numericComparer } from '@/globalFunctions';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatScore } from '@/utilities/formatters';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
-import StatusBadge from '@/components/statusBadge.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
+import StatusBadge from '@/components/shared/statusBadge.vue';
 
 interface PossibleMasterGamesTableData {
   perPage: number;

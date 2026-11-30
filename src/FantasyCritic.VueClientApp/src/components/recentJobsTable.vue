@@ -157,9 +157,8 @@ import { DateTime, type Duration } from 'luxon';
 import { jobManagerClient, type FantasyCriticJobViewModel } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
 import { makeToast } from '@/utilities/toast';
+import Multiselect from '@/components/generic/multiselect.vue';
 import { useRequest } from '@/composables/useRequest';
-
-import Multiselect from './multiselect.vue';
 
 type FilterMode = 'only' | 'hide';
 

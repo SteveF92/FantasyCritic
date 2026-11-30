@@ -66,7 +66,7 @@ import { gameClient, leagueClient, type LeagueWithStatusViewModel, type MasterGa
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import MasterGamesTable from '@/components/gameTables/masterGamesTable.vue';
-import LoadingSpinner from '@/components/loadingSpinner.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

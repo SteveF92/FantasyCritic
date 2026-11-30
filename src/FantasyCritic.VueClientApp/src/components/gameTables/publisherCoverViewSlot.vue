@@ -50,7 +50,7 @@ import { usePublisherStore } from '@/store/publisherStore';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
 import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
 import SlotTypeBadge from '@/components/gameTables/slotTypeBadge.vue';
-import MasterGameSummary from '@/components/masterGameSummary.vue';
+import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 
 export default defineComponent({
   setup() {

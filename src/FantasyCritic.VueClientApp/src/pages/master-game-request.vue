@@ -146,8 +146,8 @@ import { defineComponent } from 'vue';
 
 import { gameClient, type MasterGameRequestRequest, type MasterGameRequestViewModel } from '@/api/clients';
 import { formatDateTime } from '@/utilities/formatters';
-import DateInput from '@/components/dateInput.vue';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import DateInput from '@/components/generic/dateInput.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 import { ValidationForm } from '@/validation';
 

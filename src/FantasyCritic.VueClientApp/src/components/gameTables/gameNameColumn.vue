@@ -109,7 +109,7 @@ import { formatLongDate } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import type { PopoverContent } from '@/types/vueTypes';
 import SlotTypeBadge from '@/components/gameTables/slotTypeBadge.vue';
-import MasterGamePopover from '@/components/masterGamePopover.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 export default defineComponent({
   setup() {

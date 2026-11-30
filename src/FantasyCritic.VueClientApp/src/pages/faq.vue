@@ -1158,8 +1158,8 @@ import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
 
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import CollapseCard from '@/components/collapseCard.vue';
-import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
+import CollapseCard from '@/components/generic/collapseCard.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 definePage({
   name: 'faq',

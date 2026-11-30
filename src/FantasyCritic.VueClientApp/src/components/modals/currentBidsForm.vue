@@ -120,7 +120,7 @@ import {
 import { useLeagueStore } from '@/store/leagueStore';
 import type { PopoverContent } from '@/types/vueTypes';
 import { formatCurrency, formatYesNo } from '@/utilities/formatters';
-import MasterGameSummary from '@/components/masterGameSummary.vue';
+import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface CurrentBidsFormData {

@@ -720,7 +720,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 
-import CollapseCard from '@/components/collapseCard.vue';
+import CollapseCard from '@/components/generic/collapseCard.vue';
 
 definePage({
   name: 'discordBot',
