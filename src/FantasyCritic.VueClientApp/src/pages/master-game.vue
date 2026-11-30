@@ -70,7 +70,7 @@
       </div>
     </div>
 
-    <div v-if="masterGame.subGames && masterGame.subGames.length > 0" class="row">
+    <div v-if="masterGame.subGames && masterGame.subGames.length > 0">
       <h2>Sub Games (Episodes)</h2>
       <div v-for="subGame in masterGame.subGames" :key="subGame.masterGameID">
         <h3>{{ subGame.gameName }}</h3>

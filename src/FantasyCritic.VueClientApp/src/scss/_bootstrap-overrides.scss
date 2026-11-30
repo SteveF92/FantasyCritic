@@ -1,6 +1,5 @@
 // Rules that need Bootstrap's own CSS to come first.
 @use 'sass:color';
-@use 'sass:list';
 @use 'sass:map';
 @use 'custom-bootstrap' as bs;
 
@@ -36,41 +35,6 @@ tr.table-danger td {
 
 tr.table-warning td {
   background-color: bs.$warning !important;
-}
-
-// Bootstrap 5 only pads columns that are children of a .row. Bootstrap 4 padded every column class, and many
-// templates put columns outside a row. :where() keeps this at zero specificity, so .row > *, g-0 and px-* still win.
-$bs4-column-selectors: ();
-@each $breakpoint in map.keys(bs.$grid-breakpoints) {
-  $infix: bs.breakpoint-infix($breakpoint, bs.$grid-breakpoints);
-  $bs4-column-selectors: list.append($bs4-column-selectors, '.col#{$infix}', comma);
-  $bs4-column-selectors: list.append($bs4-column-selectors, '.col#{$infix}-auto', comma);
-  @for $i from 1 through bs.$grid-columns {
-    $bs4-column-selectors: list.append($bs4-column-selectors, '.col#{$infix}-#{$i}', comma);
-  }
-}
-
-:where(#{$bs4-column-selectors}) {
-  position: relative;
-  padding-right: bs.$grid-gutter-width * 0.5;
-  padding-left: bs.$grid-gutter-width * 0.5;
-}
-
-// Bootstrap 5 sizes and pads every child of a .row as a column. Bootstrap 4 left children without a
-// column class alone, and many templates use .row as a plain flex wrapper. :where() keeps this at
-// the same specificity as Bootstrap's .row > *, so page styles still win.
-.row > :where(:not([class^='col'], [class*=' col'])) {
-  flex-shrink: 1;
-  width: auto;
-  max-width: none;
-  padding-right: 0;
-  padding-left: 0;
-  margin-top: 0;
-}
-
-// The reset above would also drop a table's own width: 100%, which Bootstrap 4 kept inside a .row.
-.row > .table {
-  width: 100%;
 }
 
 // Bootstrap 5 paints every table cell with --bs-table-bg, which hides a background set on the row, and draws
@@ -218,7 +182,8 @@ ul {
   border-bottom-color: #ebebeb;
 }
 
-// Bootstrap 4's .table-responsive was full width on its own, so it filled a .row it sat in.
+// A responsive table's wrapper scrolls, so beside a float it narrows to the space left (Current Bids, Royale group
+// standings). Full width puts it below the float instead, as Bootstrap 4's did.
 .table-responsive {
   width: 100%;
 }

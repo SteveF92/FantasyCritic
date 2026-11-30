@@ -1,15 +1,11 @@
 <template>
-  <div class="row">
-    <div class="header-row">
-      <div class="header-flex">
-        <div class="page-name">
-          <h1 class="header">Master Games List</h1>
-        </div>
+  <div class="header-flex">
+    <div class="page-name">
+      <h1 class="header">Master Games List</h1>
+    </div>
 
-        <div class="selector-area">
-          <b-form-select v-model="selectedYear" :options="selectableYears" class="year-selector" @update:model-value="changeYear" />
-        </div>
-      </div>
+    <div class="selector-area">
+      <b-form-select v-model="selectedYear" :options="selectableYears" class="year-selector" @update:model-value="changeYear" />
     </div>
   </div>
   <hr />
@@ -225,9 +221,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.header-row {
-  width: 100%;
-}
 
 .header-flex {
   display: flex;

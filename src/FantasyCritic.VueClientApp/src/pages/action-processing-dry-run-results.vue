@@ -46,24 +46,22 @@
     <h2>Actions</h2>
     <b-button v-b-toggle.action-collapse variant="primary">Toggle Collapse</b-button>
     <b-collapse id="action-collapse" class="mt-2">
-      <div class="row">
-        <div class="history-table">
-          <b-table v-model:sort-by="sortBy" :items="dryRunResults.leagueActions" :fields="actionFields" bordered striped responsive>
-            <template #cell(timestamp)="data">
-              {{ formatDateTime(data.item.timestamp) }}
-            </template>
-            <template #cell(managerAction)="data">
-              {{ formatYesNo(data.item.managerAction) }}
-            </template>
-          </b-table>
-        </div>
+      <div class="history-table">
+        <b-table v-model:sort-by="sortBy" :items="dryRunResults.leagueActions" :fields="actionFields" bordered striped responsive>
+          <template #cell(timestamp)="data">
+            {{ formatDateTime(data.item.timestamp) }}
+          </template>
+          <template #cell(managerAction)="data">
+            {{ formatYesNo(data.item.managerAction) }}
+          </template>
+        </b-table>
       </div>
     </b-collapse>
 
     <h2>League Action Sets</h2>
     <b-button v-b-toggle.league-action-sets-collapse variant="primary">Toggle Collapse</b-button>
     <b-collapse id="league-action-sets-collapse" class="mt-2">
-      <div v-for="leagueActionSet in dryRunResults.leagueActionSets" :key="`${leagueActionSet.leagueID}-${leagueActionSet.processSetID}`" class="row">
+      <div v-for="leagueActionSet in dryRunResults.leagueActionSets" :key="`${leagueActionSet.leagueID}-${leagueActionSet.processSetID}`">
         <leagueActionSet :league-action-set="leagueActionSet" mode="dryRunPage"></leagueActionSet>
       </div>
     </b-collapse>

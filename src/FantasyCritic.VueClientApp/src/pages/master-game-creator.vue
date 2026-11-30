@@ -45,7 +45,6 @@
       <h2>Request Note</h2>
       <p>{{ request.requestNote }}</p>
     </div>
-    <hr />
   </div>
   <div v-if="requestingPlayerLeagues.length > 0" class="row">
     <div class="col-lg-10 col-md-12 offset-lg-1 text-well">
@@ -61,7 +60,6 @@
         </li>
       </ul>
     </div>
-    <hr />
   </div>
   <div class="row">
     <div class="col-lg-10 col-md-12 offset-lg-1 text-well">
@@ -124,9 +122,7 @@
           </div>
 
           <div class="mb-3">
-            <div class="col-md-offset-2 col-md-4">
-              <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy" />
-            </div>
+            <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy" />
           </div>
         </form>
       </ValidationForm>

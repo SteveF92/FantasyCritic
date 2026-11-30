@@ -9,29 +9,25 @@
       Your Fantasy Critic Plus membership has expired. In order to continue acting as conference manager, you must resubscribe to Fantasy Critic Plus. The only conference action you can take while not
       a Fantasy Critic Plus member is to pass the conference manager role to another player in your conference.
     </div>
-    <div class="row">
-      <div class="conference-header-row">
-        <div class="conference-header-flex">
-          <div class="conference-name">
-            <h1>
-              {{ requiredConference.conferenceName }}
-              <span @click="copyConferenceID">
-                <font-awesome-icon v-b-popover.hover.focus="'Copy Conference ID to Clipboard'" :icon="['far', 'copy']" size="xs" class="fake-link" />
-              </span>
-            </h1>
-            <div class="conference-extra-links">
-              <router-link v-if="conferenceYear.managerMessages.length > 0" :to="{ name: 'conferenceHistory', params: { conferenceid: requiredConference.conferenceID, year: conferenceYear.year } }">
-                Conference History
-              </router-link>
-              <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
-              <a v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isConferenceManager" href="#" @click.prevent="enableRoyale">Enable Royale</a>
-            </div>
-          </div>
-
-          <div class="selector-area">
-            <b-form-select v-model="selectedYear" :options="requiredConference.years" class="year-selector" @update:model-value="changeConferenceYear" />
-          </div>
+    <div class="conference-header-flex">
+      <div class="conference-name">
+        <h1>
+          {{ requiredConference.conferenceName }}
+          <span @click="copyConferenceID">
+            <font-awesome-icon v-b-popover.hover.focus="'Copy Conference ID to Clipboard'" :icon="['far', 'copy']" size="xs" class="fake-link" />
+          </span>
+        </h1>
+        <div class="conference-extra-links">
+          <router-link v-if="conferenceYear.managerMessages.length > 0" :to="{ name: 'conferenceHistory', params: { conferenceid: requiredConference.conferenceID, year: conferenceYear.year } }">
+            Conference History
+          </router-link>
+          <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
+          <a v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isConferenceManager" href="#" @click.prevent="enableRoyale">Enable Royale</a>
         </div>
+      </div>
+
+      <div class="selector-area">
+        <b-form-select v-model="selectedYear" :options="requiredConference.years" class="year-selector" @update:model-value="changeConferenceYear" />
       </div>
     </div>
 
@@ -359,9 +355,6 @@ export default defineComponent({
   margin-bottom: 10px;
 }
 
-.conference-header-row {
-  width: 100%;
-}
 
 .conference-header-flex {
   display: flex;

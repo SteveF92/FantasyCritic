@@ -24,11 +24,9 @@
   <div v-if="masterGame && form">
     <h2>{{ masterGame.gameName }}</h2>
     <router-link class="text-primary" :to="{ name: 'mastergame', params: { mastergameid: masterGame.masterGameID } }"><strong>View full details</strong></router-link>
-    <div v-if="changeRequest" class="row">
-      <div class="text-well">
-        <h2>Request Note</h2>
-        <p>{{ changeRequest.requestNote }}</p>
-      </div>
+    <div v-if="changeRequest" class="text-well">
+      <h2>Request Note</h2>
+      <p>{{ changeRequest.requestNote }}</p>
     </div>
     <hr />
 

@@ -10,7 +10,7 @@
 
   <b-alert v-if="activeRequests && activeRequests.length === 0" variant="info" :model-value="true">No active requests.</b-alert>
 
-  <div v-if="activeRequests && activeRequests.length !== 0" class="row">
+  <div v-if="activeRequests && activeRequests.length !== 0">
     <table class="table table-sm table-responsive-sm table-bordered table-striped">
       <thead>
         <tr class="bg-primary">
@@ -89,9 +89,7 @@
             <input id="responseNote" v-model="responseNote" name="responseNote" class="form-control input" />
           </div>
           <div class="mb-3">
-            <div class="col-md-offset-2 col-md-4">
-              <input type="submit" class="btn btn-primary" value="Submit" :disabled="submit.isBusy || !responseNote.trim()" />
-            </div>
+            <input type="submit" class="btn btn-primary" value="Submit" :disabled="submit.isBusy || !responseNote.trim()" />
           </div>
         </form>
       </div>

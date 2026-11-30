@@ -7,36 +7,32 @@
   </div>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="league && leagueYear">
-    <div class="row">
-      <div class="league-header-row">
-        <div class="league-header-flex">
-          <div class="league-name">
-            <h1>
-              {{ leagueYear.settings.leagueYearName || league.leagueName }}
-              <font-awesome-layers v-if="oneShotMode" v-b-popover.hover.focus.right="oneShotText">
-                <font-awesome-icon icon="square" :style="{ color: '#d6993a' }" />
-                <font-awesome-icon icon="1" size="xs" :style="{ color: 'white' }" />
-              </font-awesome-layers>
-              <span @click="copyLeagueID">
-                <font-awesome-icon v-b-popover.hover.focus="'Copy League ID to Clipboard'" :icon="['far', 'copy']" size="xs" class="fake-link" />
-              </span>
-            </h1>
-            <h4 v-if="leagueYear.settings.leagueYearName" class="league-year-name">{{ league.leagueName }}</h4>
-            <div class="league-extra-links">
-              <router-link v-if="league.years.length > 2" :to="{ name: 'leagueAllTimeStats', params: { leagueid: league.leagueID } }">All-Time League Stats</router-link>
-              <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
-              <a v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isManager" href="#" @click.prevent="enableRoyale">Enable Royale</a>
-            </div>
-          </div>
-
-          <div class="selector-area">
-            <div v-if="!league.userIsInLeague && isAuth">
-              <b-button v-if="!league.userIsFollowingLeague" variant="primary" :disabled="submit.isBusy" @click="followLeague">Follow</b-button>
-              <b-button v-if="league.userIsFollowingLeague" variant="secondary" :disabled="submit.isBusy" @click="unfollowLeague">Unfollow</b-button>
-            </div>
-            <b-form-select v-model="selectedYear" :options="league.years" class="year-selector" @update:model-value="changeLeagueYear" />
-          </div>
+    <div class="league-header-flex">
+      <div class="league-name">
+        <h1>
+          {{ leagueYear.settings.leagueYearName || league.leagueName }}
+          <font-awesome-layers v-if="oneShotMode" v-b-popover.hover.focus.right="oneShotText">
+            <font-awesome-icon icon="square" :style="{ color: '#d6993a' }" />
+            <font-awesome-icon icon="1" size="xs" :style="{ color: 'white' }" />
+          </font-awesome-layers>
+          <span @click="copyLeagueID">
+            <font-awesome-icon v-b-popover.hover.focus="'Copy League ID to Clipboard'" :icon="['far', 'copy']" size="xs" class="fake-link" />
+          </span>
+        </h1>
+        <h4 v-if="leagueYear.settings.leagueYearName" class="league-year-name">{{ league.leagueName }}</h4>
+        <div class="league-extra-links">
+          <router-link v-if="league.years.length > 2" :to="{ name: 'leagueAllTimeStats', params: { leagueid: league.leagueID } }">All-Time League Stats</router-link>
+          <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
+          <a v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isManager" href="#" @click.prevent="enableRoyale">Enable Royale</a>
         </div>
+      </div>
+
+      <div class="selector-area">
+        <div v-if="!league.userIsInLeague && isAuth">
+          <b-button v-if="!league.userIsFollowingLeague" variant="primary" :disabled="submit.isBusy" @click="followLeague">Follow</b-button>
+          <b-button v-if="league.userIsFollowingLeague" variant="secondary" :disabled="submit.isBusy" @click="unfollowLeague">Unfollow</b-button>
+        </div>
+        <b-form-select v-model="selectedYear" :options="league.years" class="year-selector" @update:model-value="changeLeagueYear" />
       </div>
     </div>
     <div v-if="league.conferenceID">
@@ -82,11 +78,9 @@
 
     <div v-if="league.outstandingInvite" class="alert alert-info">
       You have been invited to join this league. Do you wish to join?
-      <div class="row">
-        <div class="btn-toolbar">
-          <b-button variant="primary" class="mx-2" :disabled="submit.isBusy" @click="acceptInvite">Join</b-button>
-          <b-button variant="secondary" class="mx-2" :disabled="submit.isBusy" @click="declineInvite">Decline</b-button>
-        </div>
+      <div class="btn-toolbar">
+        <b-button variant="primary" class="mx-2" :disabled="submit.isBusy" @click="acceptInvite">Join</b-button>
+        <b-button variant="secondary" class="mx-2" :disabled="submit.isBusy" @click="declineInvite">Decline</b-button>
       </div>
     </div>
 
@@ -501,9 +495,6 @@ export default defineComponent({
   padding-top: 3px;
 }
 
-.league-header-row {
-  width: 100%;
-}
 
 .league-header-flex {
   display: flex;
