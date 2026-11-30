@@ -797,7 +797,10 @@ On each page:
 
 To decide before the first family: what "a clean accessibility scan" means for `color-contrast` (about
 1,000 elements) and `link-in-text-block`. Fixing them means new colours, which is out of scope, so either
-the assertion leaves them out or they become a decision of their own.
+the assertion leaves them out or they become a decision of their own. Two examples, both older than
+phase C: Change Publisher Icon's Emojipedia link (league and royale) is the brand orange on the blue info
+alert, and Manually Score Publisher Game's FAQ link is `text-secondary` (#414141) on the orange warning.
+Links on an alert could take one style, such as Bootstrap 5's `.alert-link`.
 
 Carried forward from earlier steps, for the family named:
 
@@ -806,6 +809,8 @@ Carried forward from earlier steps, for the family named:
   blocks inside the page column (step 6).
 - **League page:** the rest of the game search that Bid, Watchlist, Manager Draft and Player Draft repeat
   (step 7).
+  Add Publisher Game's Counter Pick checkbox sits below and left of its label: the label comes first, and
+  both are in a `<span>` inside the `form-check` (phase C, dark modals).
 - **Every family:** the fixed-copy `b-alert`s that should become divs, and `text-well` sections with a
   heading becoming `<section class="text-well">` (step 7).
 - **Every family** (phase C): `<br>`s after a select, which keep `.form-select`'s inline-block rule alive;
