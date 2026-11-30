@@ -104,7 +104,7 @@ import { useLeagueStore } from '@/store/leagueStore';
 import type { PopoverContent } from '@/types/vueTypes';
 import { formatCurrency, formatScore } from '@/utilities/formatters';
 import { shareElementAsImage } from '@/utilities/shareImage';
-import MinimalPlayerGameSlotRow from '@/components/gameTables/minimalPlayerGameSlotRow.vue';
+import MinimalPlayerGameSlotRow from '@/components/league/gameTables/minimalPlayerGameSlotRow.vue';
 
 interface MinimalPlayerGameTableData {
   renderingSnapshot: boolean;

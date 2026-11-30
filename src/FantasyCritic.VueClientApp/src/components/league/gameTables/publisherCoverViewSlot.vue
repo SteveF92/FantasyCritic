@@ -49,7 +49,7 @@ import { formatPublisherGameReleaseDate, roundNumber } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
 import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
-import SlotTypeBadge from '@/components/gameTables/slotTypeBadge.vue';
+import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 
 export default defineComponent({

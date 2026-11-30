@@ -92,7 +92,7 @@ import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clien
 import { formatPublisherGameAcquiredDate, formatPublisherGameReleaseDate, formatPublisherGameRemovedDate, numericComparer } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import { formatScore } from '@/utilities/formatters';
-import GameNameColumn from '@/components/gameTables/gameNameColumn.vue';
+import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 
 interface PlayerGameTableData {
   sortBy: BTableSortBy[];

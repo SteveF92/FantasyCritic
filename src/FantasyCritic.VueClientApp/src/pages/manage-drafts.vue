@@ -177,7 +177,7 @@ import {
   type SpecialGameSlotViewModel
 } from '@/api/clients';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import SpecialGameSlotSelector from '@/components/specialGameSlotSelector.vue';
+import SpecialGameSlotSelector from '@/components/leagueSettings/specialGameSlotSelector.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 

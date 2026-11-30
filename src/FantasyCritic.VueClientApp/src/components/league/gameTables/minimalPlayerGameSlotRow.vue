@@ -24,7 +24,7 @@ import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clien
 import { useAuthStore } from '@/store/authStore';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatScore } from '@/utilities/formatters';
-import GameNameColumn from '@/components/gameTables/gameNameColumn.vue';
+import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 
 type ScoreColumnMode = 'RealScore' | 'ProjectedPoints' | 'Empty';
 

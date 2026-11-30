@@ -12,7 +12,7 @@ import { mapState } from 'pinia';
 
 import { type TradeViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import TradeSummary from '@/components/tradeSummary.vue';
+import TradeSummary from '@/components/league/tradeSummary.vue';
 
 export default defineComponent({
   components: {

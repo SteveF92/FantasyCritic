@@ -31,7 +31,7 @@ import type { SpecialAuctionViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatDateTime, formatDateTimeAt } from '@/utilities/formatters';
 import Countdown from '@/components/generic/countdown.vue';
-import BidGameForm from '@/components/modals/bidGameForm.vue';
+import BidGameForm from '@/components/league/modals/bidGameForm.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 interface SpecialAuctionInfoData {

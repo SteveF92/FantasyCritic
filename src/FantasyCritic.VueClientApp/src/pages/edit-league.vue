@@ -39,8 +39,8 @@ import type { RouteLocationNormalized } from 'vue-router';
 
 import { leagueClient, leagueManagerClient, type DraftSettingsRequest, type EditLeagueYearRequest, type LeagueYearSettingsRequest, type LeagueYearViewModel } from '@/api/clients';
 import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
-import DraftCreationSettings from '@/components/DraftCreationSettings.vue';
-import LeagueYearSettings from '@/components/leagueYearSettings.vue';
+import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
+import LeagueYearSettings from '@/components/leagueSettings/leagueYearSettings.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 

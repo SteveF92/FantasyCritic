@@ -83,7 +83,7 @@ import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 import { leagueClient, type AllTimeStatsPublisherViewModel, type LeagueAllTimeStatsResponse, type LeaguePlayerAllTimeStatsResponse, type LeagueViewModel } from '@/api/clients';
 import { numericComparer, ordinal_suffix_of } from '@/globalFunctions';
 import { formatScore } from '@/utilities/formatters';
-import HallOfFameSection from '@/components/hallOfFameSection.vue';
+import HallOfFameSection from '@/components/leagueAllTimeStats/hallOfFameSection.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

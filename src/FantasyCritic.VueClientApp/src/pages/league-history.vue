@@ -78,8 +78,8 @@ import { leagueManagerClient, type DeleteManagerMessageRequest, type LeagueActio
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatDateLong, formatDateTime, formatYesNo } from '@/utilities/formatters';
 import CollapseCard from '@/components/generic/collapseCard.vue';
-import LeagueActionSet from '@/components/leagueActionSet.vue';
-import TradeSummary from '@/components/tradeSummary.vue';
+import LeagueActionSet from '@/components/league/leagueActionSet.vue';
+import TradeSummary from '@/components/league/tradeSummary.vue';
 import { parseNumberParam } from '@/router';
 
 definePage({

@@ -54,7 +54,7 @@ import {
   type TagOverrideViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';

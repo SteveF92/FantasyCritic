@@ -88,7 +88,7 @@ import {
   type PublisherViewModel
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';

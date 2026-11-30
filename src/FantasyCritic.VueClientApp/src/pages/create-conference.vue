@@ -125,9 +125,9 @@ import { mapState } from 'pinia';
 import { conferenceClient, type CreateConferenceRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
-import DraftCreationSettings from '@/components/DraftCreationSettings.vue';
-import LeagueCreationPresets from '@/components/leagueCreationPresets.vue';
-import LeagueYearSettings from '@/components/leagueYearSettings.vue';
+import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
+import LeagueCreationPresets from '@/components/leagueSettings/leagueCreationPresets.vue';
+import LeagueYearSettings from '@/components/leagueSettings/leagueYearSettings.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({

@@ -41,7 +41,7 @@ import { leagueClient, type DraftGameRequest, type PlayerClaimResultViewModel, t
 import { useLeagueStore } from '@/store/leagueStore';
 import { makeToast } from '@/utilities/toast';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import PossibleCounterPicksTable from '@/components/possibleCounterPicksTable.vue';
+import PossibleCounterPicksTable from '@/components/league/possibleCounterPicksTable.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';
 

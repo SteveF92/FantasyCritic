@@ -11,7 +11,7 @@
 import { defineComponent, type PropType } from 'vue';
 
 import type { HallOfFameGameListResponse } from '@/api/clients';
-import HallOfFameGame from '@/components/hallOfFameGame.vue';
+import HallOfFameGame from '@/components/leagueAllTimeStats/hallOfFameGame.vue';
 
 export default defineComponent({
   components: {

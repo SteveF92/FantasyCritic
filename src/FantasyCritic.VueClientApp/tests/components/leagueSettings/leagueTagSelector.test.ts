@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import type { BasicDataViewModel, LeagueTagOptionsViewModel, MasterGameTagViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import LeagueTagSelector from '@/components/leagueTagSelector.vue';
+import LeagueTagSelector from '@/components/leagueSettings/leagueTagSelector.vue';
 
 function tag(name: string, readableName: string, systemTagOnly = false) {
   return { name, readableName, shortName: name, systemTagOnly, badgeColor: '000000', description: '', examples: [] } as unknown as MasterGameTagViewModel;

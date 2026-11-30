@@ -107,9 +107,9 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { makeToast } from '@/utilities/toast';
-import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
+import SearchSlotTypeBadge from '@/components/league/gameTables/searchSlotTypeBadge.vue';
+import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';

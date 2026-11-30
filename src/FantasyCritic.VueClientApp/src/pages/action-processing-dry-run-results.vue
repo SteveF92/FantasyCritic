@@ -80,7 +80,7 @@ import { actionRunnerClient, type ActionedGameSetViewModel, type LeagueActionVie
 import { formatMasterGameReleaseDate } from '@/globalFunctions';
 import { formatDateTime, formatYesNo } from '@/utilities/formatters';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import LeagueActionSet from '@/components/leagueActionSet.vue';
+import LeagueActionSet from '@/components/league/leagueActionSet.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 import { useRequest } from '@/composables/useRequest';

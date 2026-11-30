@@ -135,9 +135,9 @@ import { useAuthStore } from '@/store/authStore';
 import { usePublisherStore } from '@/store/publisherStore';
 import { formatCurrency } from '@/utilities/formatters';
 import { shareElementAsImage } from '@/utilities/shareImage';
-import PlayerGameTable from '@/components/gameTables/playerGameTable.vue';
-import PublisherCoverView from '@/components/gameTables/publisherCoverView.vue';
 import ToggleSwitch from '@/components/generic/toggleSwitch.vue';
+import PlayerGameTable from '@/components/league/gameTables/playerGameTable.vue';
+import PublisherCoverView from '@/components/league/gameTables/publisherCoverView.vue';
 
 definePage({
   name: 'publisher',

@@ -25,8 +25,8 @@ import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
 
 import { useLeagueStore } from '@/store/leagueStore';
-import MinimalPlayerGameTable from '@/components/gameTables/minimalPlayerGameTable.vue';
 import ToggleSwitch from '@/components/generic/toggleSwitch.vue';
+import MinimalPlayerGameTable from '@/components/league/gameTables/minimalPlayerGameTable.vue';
 
 export default defineComponent({
   components: {

@@ -11,7 +11,7 @@ import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
 
 import { usePublisherStore } from '@/store/publisherStore';
-import PublisherCoverViewSlot from '@/components/gameTables/publisherCoverViewSlot.vue';
+import PublisherCoverViewSlot from '@/components/league/gameTables/publisherCoverViewSlot.vue';
 
 export default defineComponent({
   components: {
