@@ -169,8 +169,8 @@ export default defineComponent({
       this.clearData();
       await this.getTopGames();
     },
-    async searchGame(gameName: string): Promise<void> {
-      await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(gameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
+    async searchGame(): Promise<void> {
+      await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
     },
     async getTopGames(): Promise<void> {
       await this.fetchGames('topAvailable', null, () =>

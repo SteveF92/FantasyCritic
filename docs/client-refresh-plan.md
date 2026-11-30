@@ -526,14 +526,15 @@ divs are `b-alert`s now. The page pass checks them per page rather than fixing t
   draft forms, once the unlisted game box shows, Enter does nothing in either box. Five of the ten disable
   the button while the search runs; five don't.
 - One component that is its own `<form role="search">`: `v-model` for the name, a `busy` prop, and a
-  submit button that's disabled while busy or for a blank name. Submitting emits `search` with the name
-  trimmed. Its id comes from `useId()`. It keeps the 15px margin below that nine callers give
+  submit button that's disabled while busy or for a blank name. Submitting emits `search`, with nothing:
+  the caller reads the name from its own `v-model` data. The name isn't trimmed before it's sent; the
+  server's fuzzy match barely notices spaces. Its id comes from `useId()`. It keeps the 15px margin below that nine callers give
   `game-search-input`, and drops the `input-group-btn` wrapper, ahead of step 8.
 - Forms can't nest, so adopting it means each caller's wrapping form goes in the same change. Royale's
   name is `string | null` and its search takes an argument, so it changes a little more than the rest.
 - Adopted first in `playerDraftGameForm`, for review: its form wrapped the whole modal, the Draft Game
-  button included. The form is gone, and `searchGame` takes the trimmed name from the `search` event.
-  `DraftingTests` finds the box by its label.
+  button included. The form is gone, and the box's `search` event calls `searchGame` as the form's submit
+  did. `DraftingTests` finds the box by its label.
 
 **The rest of the game search: left for the page pass.** Bid, Watchlist, Manager Draft and Player Draft
 repeat more than the box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
@@ -554,7 +555,7 @@ instead.
 
 Tests: Vitest for `useRequest` (busy, the error and its fallback, a non-API error rethrown, an overtaken
 response, `reset()`), `loadingSpinner` (its status and text) and `gameSearchBox` (the label, an id per
-box, the typed and trimmed name, disabled and not searching while busy or blank).
+box, the typed name, searching on submit, disabled and not searching while busy or blank).
 
 **What's left in step 7:** deciding whether the search box is adopted here or in the page pass.
 

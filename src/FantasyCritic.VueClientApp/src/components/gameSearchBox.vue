@@ -21,7 +21,7 @@ export default defineComponent({
   },
   emits: {
     'update:modelValue': (_value: string) => true,
-    search: (_name: string) => true
+    search: () => true
   },
   computed: {
     name: {
@@ -32,17 +32,14 @@ export default defineComponent({
         this.$emit('update:modelValue', value);
       }
     },
-    trimmedName(): string {
-      return this.modelValue.trim();
-    },
     canSearch(): boolean {
-      return !this.busy && this.trimmedName.length > 0;
+      return !this.busy && this.modelValue.trim().length > 0;
     }
   },
   methods: {
     submitSearch() {
       if (this.canSearch) {
-        this.$emit('search', this.trimmedName);
+        this.$emit('search');
       }
     }
   }

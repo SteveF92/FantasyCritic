@@ -34,10 +34,10 @@ describe('gameSearchBox', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([['Zelda']]);
   });
 
-  it('searches for the trimmed name when the form is submitted', async () => {
-    const wrapper = mountBox('  Zelda ');
+  it('searches when the form is submitted', async () => {
+    const wrapper = mountBox('Zelda');
     await wrapper.get('form').trigger('submit');
-    expect(wrapper.emitted('search')).toEqual([['Zelda']]);
+    expect(wrapper.emitted('search')).toEqual([[]]);
   });
 
   it('is disabled, and does not search, for a blank name', async () => {
