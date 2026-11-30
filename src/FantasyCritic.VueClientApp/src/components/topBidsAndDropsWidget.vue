@@ -8,9 +8,7 @@
         <router-link :to="{ name: 'topBidsAndDrops' }" title="Trending">Trending</router-link>
       </h2>
     </template>
-    <div v-if="!topBidsAndDrops" class="spinner">
-      <font-awesome-icon icon="circle-notch" size="3x" spin :style="{ color: '#D6993A' }" />
-    </div>
+    <loadingSpinner v-if="!topBidsAndDrops" />
     <div v-else-if="topBidsAndDrops.length === 0">No Bids and Drops Found.</div>
     <b-tabs v-else pills class="top-bids-and-drops-tabs">
       <b-tab title="Top Bids" title-item-class="tab-header">
@@ -51,6 +49,7 @@ import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 import type { TopBidsAndDropsGameViewModel } from '@/api/clients';
 import { orderByDescending } from '@/globalFunctions';
 import { formatCurrency } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 
 interface TopBidsAndDropsWidgetData {
@@ -79,7 +78,8 @@ export default defineComponent({
     return { standardBidFields, counterPickFields, dropFields };
   },
   components: {
-    MasterGamePopover
+    MasterGamePopover,
+    LoadingSpinner
   },
   props: {
     topBidsAndDrops: { type: Array as PropType<TopBidsAndDropsGameViewModel[] | null>, default: null },
@@ -131,11 +131,6 @@ export default defineComponent({
   font-size: 25px;
   margin-bottom: 0;
   padding-bottom: 0;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 
 .top-bids-drops-widget-table {

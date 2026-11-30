@@ -47,7 +47,6 @@ declare module 'vue' {
     BPagination: typeof import('bootstrap-vue-next/components/BPagination')['BPagination']
     BPopover: typeof import('bootstrap-vue-next/components/BPopover')['BPopover']
     BRow: typeof import('bootstrap-vue-next/components/BContainer')['BRow']
-    BSpinner: typeof import('bootstrap-vue-next/components/BSpinner')['BSpinner']
     BTab: typeof import('bootstrap-vue-next/components/BTabs')['BTab']
     BTable: typeof import('bootstrap-vue-next/components/BTable')['BTable']
     BTableLite: typeof import('bootstrap-vue-next/components/BTable')['BTableLite']

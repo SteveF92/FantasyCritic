@@ -46,9 +46,7 @@
           </span>
         </div>
 
-        <div v-show="search.isBusy" class="spinner">
-          <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#000000' }" />
-        </div>
+        <loadingSpinner v-show="search.isBusy" />
 
         <div v-if="!draftMasterGame && searchMode && possibleMasterGames.length > 0" class="search-results">
           <h3 class="text-black">{{ searchHeading }}</h3>
@@ -125,6 +123,7 @@ import {
 import { useLeagueStore } from '@/store/leagueStore';
 import { makeToast } from '@/utilities/toast';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -151,7 +150,8 @@ export default defineComponent({
   components: {
     PossibleMasterGamesTable,
     MasterGameSummary,
-    SearchSlotTypeBadge
+    SearchSlotTypeBadge,
+    LoadingSpinner
   },
   data(): ManagerDraftGameFormData {
     return {

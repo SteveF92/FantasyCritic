@@ -428,8 +428,8 @@ Survey the duplication first, then build what's worth it, with tests. Likely can
 
 Building them here doesn't adopt them everywhere; the page pass does that.
 
-Surveyed 2026-11-28. `useRequest` and the alert convention are done (2026-11-29); the spinner and the
-search box are built (2026-11-29) but nothing uses them yet.
+Surveyed 2026-11-28. `useRequest`, the alert convention and the spinner are done (2026-11-29); the search
+box is built but nothing uses it yet.
 
 **Done: a request composable, `useRequest`** (`composables/useRequest.ts`, written by Steve, tested in
 `tests/composables/useRequest.test.ts`).
@@ -500,16 +500,19 @@ divs are `b-alert`s now. The page pass checks them per page rather than fixing t
   deliberate exception: `masterGameYearStats` keeps its small warning-style div with `role="alert"`.
 - Still to do in the page pass: the fixed-copy `b-alert`s that should become divs, checked per page.
 
-**Built: a loading spinner, `loadingSpinner.vue`.**
+**Done: a loading spinner, `loadingSpinner.vue`.**
 
-- 17 copies of the `circle-notch` icon as a loading spinner: 12 at 5x in the accent colour, 4 black ones
-  in the bid, watchlist and draft modals, and a 3x one on Home's Top Bids widget. Each has its own scoped
-  `.spinner` rule (some centred with flex, some with a top margin). Nothing tells a screen reader that
-  anything is loading. The small spinning icons in `recentJobsTable` and `serviceMonitor` show a job's
-  or service's state, so they stay.
+- 17 copies of the `circle-notch` icon as a loading spinner: 11 at 5x in the accent colour, 5 black ones
+  in the bid, watchlist, draft and counter pick modals, and a 3x one on Home's Top Bids widget. Manage
+  Drafts had a `b-spinner` instead. Each had its own scoped rule (some centred with flex, some with a
+  top margin, two draft modals not centred at all). Nothing told a screen reader that anything was
+  loading. The small spinning icons in `recentJobsTable` and `serviceMonitor` show a job's or service's
+  state, so they stay.
 - One component with no props: the icon at 5x in the accent colour, centred, with `role="status"` and a
-  visually hidden "Loading". The caller keeps its `v-if` or `v-show`, and adds any margin as a class. The
-  black spinners and Top Bids' 3x one change; logged when each is adopted.
+  visually hidden "Loading". The caller keeps its `v-if` or `v-show`, and gives it any margin with a
+  class (`royale-history`'s 50px, the modals' 20px, Manage Drafts' `mt-4`).
+- Adopted everywhere in two commits: the 11 that already looked like it, then the 7 that change, logged
+  below. The global `.game-list-spinner` rule had one user and went with it.
 - Whether it becomes Bootstrap 5's `b-spinner` is step 10's question, and then it's one file.
 
 **Built: a game search box, `gameSearchBox.vue`.**
@@ -548,8 +551,7 @@ Tests: Vitest for `useRequest` (busy, the error and its fallback, a non-API erro
 response, `reset()`), `loadingSpinner` (its status and text) and `gameSearchBox` (the label, an id per
 box, the typed and trimmed name, disabled and not searching while busy or blank).
 
-**What's left in step 7:** deciding whether the spinner and the search box are adopted here or in the page
-pass.
+**What's left in step 7:** deciding whether the search box is adopted here or in the page pass.
 
 ### Phase C: global CSS
 
@@ -631,3 +633,8 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 6 | `about.vue` | The statistics band ran the full width | As wide as the page column |
 | 6 | `home.vue`, `publisher.vue` | The email confirmation alert (Home) and the load error (Publisher) were full width, above the column | Inside the column |
 | 6 | `App.vue` | Page content had two half gutters of padding on each side: 30px from the screen's edge on a phone | `main` is the column, with one half gutter: every page's content is 15px wider on each side |
+| 7 | Every loading spinner | Nothing told a screen reader that anything was loading | `loadingSpinner` has `role="status"` and a visually hidden "Loading". No visible change |
+| 7 | `bidGameForm`, `gameQueueForm`, `managerDraftGameForm`, `playerDraftGameForm`, `playerDraftCounterPickForm` | The search and load spinners in these modals were black, unlike every other spinner | In the accent colour |
+| 7 | `managerDraftGameForm`, `playerDraftGameForm` | The search spinner sat at the left of the modal | Centred |
+| 7 | `topBidsAndDropsWidget.vue` (Home) | Its spinner was 3x, smaller than every other | 5x |
+| 7 | `manage-drafts.vue` | Loading showed Bootstrap's small `b-spinner` | The site's spinner, keeping its top margin |

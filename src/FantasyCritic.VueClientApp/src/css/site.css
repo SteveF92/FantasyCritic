@@ -247,11 +247,6 @@ img.critic-royale-nav {
   font-weight: bold;
 }
 
-.game-list-spinner {
-  display: flex;
-  justify-content: center;
-}
-
 .search-tags {
   display: flex;
   flex-wrap: wrap;

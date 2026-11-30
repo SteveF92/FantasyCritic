@@ -52,9 +52,7 @@
       </span>
     </div>
 
-    <div v-show="search.isBusy || submit.isBusy" class="spinner">
-      <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#000000' }" />
-    </div>
+    <loadingSpinner v-show="search.isBusy || submit.isBusy" class="spinner" />
 
     <h3 v-if="searchHeading" class="text-black">{{ searchHeading }}</h3>
 
@@ -151,6 +149,7 @@ import {
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatScore } from '@/utilities/formatters';
 import SearchSlotTypeBadge from '@/components/gameTables/searchSlotTypeBadge.vue';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import PossibleMasterGamesTable from '@/components/possibleMasterGamesTable.vue';
 import StatusBadge from '@/components/statusBadge.vue';
@@ -181,7 +180,8 @@ export default defineComponent({
     PossibleMasterGamesTable,
     StatusBadge,
     SearchSlotTypeBadge,
-    MasterGamePopover
+    MasterGamePopover,
+    LoadingSpinner
   },
   data(): GameQueueFormData {
     return {
@@ -362,7 +362,6 @@ export default defineComponent({
 
 .spinner {
   margin-top: 20px;
-  text-align: center;
 }
 
 .show-top-button {

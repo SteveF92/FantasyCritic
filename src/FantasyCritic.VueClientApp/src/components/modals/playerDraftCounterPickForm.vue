@@ -3,9 +3,7 @@
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <form class="form-horizontal" @submit.prevent="selectCounterPick">
-      <div v-if="!selectedCounterPick && load.isBusy" class="game-list-spinner">
-        <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: 'black' }" />
-      </div>
+      <loadingSpinner v-if="!selectedCounterPick && load.isBusy" class="spinner" />
 
       <div v-if="possibleCounterPicks.length > 0">
         <h3 class="text-black">Available Counter Picks</h3>
@@ -42,6 +40,7 @@ import type { BModal } from 'bootstrap-vue-next';
 import { leagueClient, type DraftGameRequest, type PlayerClaimResultViewModel, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { makeToast } from '@/utilities/toast';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGameSummary from '@/components/masterGameSummary.vue';
 import PossibleCounterPicksTable from '@/components/possibleCounterPicksTable.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -58,7 +57,8 @@ export default defineComponent({
   },
   components: {
     PossibleCounterPicksTable,
-    MasterGameSummary
+    MasterGameSummary,
+    LoadingSpinner
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredUserPublisher'])
@@ -121,8 +121,7 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.game-list-spinner {
-  text-align: center;
+.spinner {
   margin: 20px 0;
 }
 

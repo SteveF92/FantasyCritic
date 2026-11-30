@@ -158,9 +158,7 @@
     </template>
   </div>
 
-  <div v-else class="text-center mt-4">
-    <b-spinner></b-spinner>
-  </div>
+  <loadingSpinner v-else class="mt-4" />
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
@@ -178,6 +176,7 @@ import {
   type LeagueYearViewModel,
   type SpecialGameSlotViewModel
 } from '@/api/clients';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import SpecialGameSlotSelector from '@/components/specialGameSlotSelector.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
@@ -240,7 +239,8 @@ export default defineComponent({
     return { load: useRequest(), edit: useRequest(), remove: useRequest(), create: useRequest() };
   },
   components: {
-    SpecialGameSlotSelector
+    SpecialGameSlotSelector,
+    LoadingSpinner
   },
   props: {
     leagueid: { type: String, required: true },
