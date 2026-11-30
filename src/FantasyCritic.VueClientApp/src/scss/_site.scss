@@ -50,8 +50,6 @@ button.btn:not(.nav-link) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0;
-  min-height: 40px;
   color: white;
   border: none;
   font-weight: bold;
@@ -64,10 +62,6 @@ button.btn:not(.nav-link) {
 
 .text-danger {
   font-weight: bold;
-}
-
-.form-select {
-  height: 40px;
 }
 
 .fake-link {

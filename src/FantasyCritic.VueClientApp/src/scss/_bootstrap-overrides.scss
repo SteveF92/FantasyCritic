@@ -61,64 +61,12 @@ tr.table-warning td {
   padding-left: 0.6em;
 }
 
-// Bootstrap-Vue 2 laid out horizontal form groups (label-cols) as a .form-row, with 10px gutters.
-.b-form-group > .row {
-  --#{bs.$prefix}gutter-x: 10px;
-}
-
-// Bootstrap 4 left a checkbox without b-form-checkbox's custom control looking like the browser's own.
-.plain-check {
-  position: relative;
-  display: block;
-  padding-left: 1.25rem;
-}
-
-.plain-check-input {
-  position: absolute;
-  margin-top: 0.3rem;
-  margin-left: -1.25rem;
-}
-
-// Bootstrap 4's inputs had a fixed height, so a taller button beside one in an input group didn't stretch it.
-.input-group:not(.input-group-sm, .input-group-lg) > input.form-control {
-  height: calc(1.5em + 0.75rem + 2px);
-}
-
-// The site's selects are 40px tall (site.css); in a small or large input group they match the inputs, as in Bootstrap 4.
-.input-group-sm > .form-select {
-  height: calc(1.5em + 0.5rem + 2px);
-}
-
-.input-group-lg > .form-select {
-  height: calc(1.5em + 1rem + 2px);
-}
-
 // Bootstrap 4's .custom-select was inline-block. Several forms rely on it: a select beside its label (Master Games'
 // league), or a select followed by <br>s that would each add a line under a block (the manager transfer modals).
 // It can go once those <br>s are margins (step 11).
 .form-select {
   display: inline-block;
   vertical-align: middle;
-}
-
-// Bootstrap 4 left the browser's own look on a .form-control: the arrow on a select, the spinner on a number. Bootstrap 5
-// turns appearance off, which leaves a select looking like a text box. Its selects also lost their fixed height.
-input.form-control,
-select.form-control:not(.form-select) {
-  appearance: auto;
-}
-
-select.form-control:not(.form-select) {
-  height: calc(1.5em + 0.75rem + 2px);
-}
-
-select.form-control-sm:not(.form-select) {
-  height: calc(1.5em + 0.5rem + 2px);
-}
-
-// Bootstrap 5's reboot takes away the fade browsers give a disabled select.
-select:disabled {
-  opacity: 0.7;
 }
 
 // Bootstrap 5's reboot takes away the spacing browsers give the fields of a date input.

@@ -5,9 +5,9 @@
       <div class="mb-3">
         <label for="conferenceMessageText" class="form-label">Message</label>
         <textarea id="conferenceMessageText" v-model="messageText" class="form-control" rows="3"></textarea>
-        <div class="plain-check">
-          <input id="conferenceMessageIsPublic" v-model="isPublic" type="checkbox" class="plain-check-input" />
-          <label class="plain-check-label" for="conferenceMessageIsPublic">Show message to users not in conference?</label>
+        <div class="form-check">
+          <input id="conferenceMessageIsPublic" v-model="isPublic" type="checkbox" class="form-check-input" />
+          <label class="form-check-label" for="conferenceMessageIsPublic">Show message to users not in conference?</label>
         </div>
       </div>
     </div>

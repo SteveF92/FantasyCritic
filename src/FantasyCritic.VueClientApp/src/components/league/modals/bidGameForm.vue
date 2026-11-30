@@ -88,9 +88,9 @@
         bid for it (provided there are no other reasons it could be banned), but do so at your own risk, as early access games don't often get reviewed.
       </b-alert>
 
-      <div v-if="requiredLeagueYear.settings.hasSpecialSlots" class="plain-check">
-        <input id="bidAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
-        <label for="bidAllowIneligibleSlot" class="plain-check-label">
+      <div v-if="requiredLeagueYear.settings.hasSpecialSlots" class="form-check">
+        <input id="bidAllowIneligibleSlot" v-model="allowIneligibleSlot" class="form-check-input override-checkbox" type="checkbox" />
+        <label for="bidAllowIneligibleSlot" class="form-check-label">
           Allow bid to succeed even if there are no slots this game is eligible in.
           <font-awesome-icon v-b-popover.hover.focus="allowIneligibleText" icon="info-circle" />
         </label>

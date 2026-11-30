@@ -30,10 +30,10 @@
           <input type="submit" class="btn btn-primary full-width-button" value="Select Game as Counter Pick" :disabled="submit.isBusy" />
         </div>
 
-        <div v-if="draftResult && draftResult.overridable" class="plain-check">
+        <div v-if="draftResult && draftResult.overridable" class="form-check">
           <span>
             <label class="form-label" for="managerDraftCounterPickOverride">Do you want to override these warnings?</label>
-            <input id="managerDraftCounterPickOverride" v-model="draftOverride" class="plain-check-input override-checkbox" type="checkbox" />
+            <input id="managerDraftCounterPickOverride" v-model="draftOverride" class="form-check-input override-checkbox" type="checkbox" />
           </span>
         </div>
       </form>

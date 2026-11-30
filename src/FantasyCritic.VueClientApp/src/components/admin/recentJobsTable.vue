@@ -6,7 +6,7 @@
     <div class="row gx-2 align-items-end">
       <div class="col-sm-3 mb-1">
         <label class="form-label" for="jobTypeMode">Job types</label>
-        <select id="jobTypeMode" v-model="jobTypeMode" class="form-control form-control-sm" @change="changeFilter">
+        <select id="jobTypeMode" v-model="jobTypeMode" class="form-select form-select-sm" @change="changeFilter">
           <option value="only">Show only</option>
           <option value="hide">Hide</option>
         </select>
@@ -18,7 +18,7 @@
     <div class="row gx-2 align-items-end">
       <div class="col-sm-3 mb-1">
         <label class="form-label" for="statusMode">Statuses</label>
-        <select id="statusMode" v-model="statusMode" class="form-control form-control-sm" @change="changeFilter">
+        <select id="statusMode" v-model="statusMode" class="form-select form-select-sm" @change="changeFilter">
           <option value="only">Show only</option>
           <option value="hide">Hide</option>
         </select>

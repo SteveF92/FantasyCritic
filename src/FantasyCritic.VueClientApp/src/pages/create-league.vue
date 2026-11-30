@@ -21,7 +21,7 @@
       <div class="mb-3">
         <label for="initialYear" class="form-label">Year to Play</label>
         <p>The best time to start a game is at the beginning of the year, the earlier the better. You are free to start playing as early as the December before the new year begins.</p>
-        <select id="initialYear" v-model="initialYear" class="form-control" :disabled="presetSelected">
+        <select id="initialYear" v-model="initialYear" class="form-select" :disabled="presetSelected">
           <option v-for="possibleYear in possibleLeagueOptions.openYears" :key="possibleYear" :value="possibleYear">{{ possibleYear }}</option>
         </select>
       </div>

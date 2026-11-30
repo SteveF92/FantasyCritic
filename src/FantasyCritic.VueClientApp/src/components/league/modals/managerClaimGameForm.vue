@@ -38,10 +38,10 @@
           </option>
         </b-form-select>
       </div>
-      <div class="plain-check">
+      <div class="form-check">
         <span>
-          <label for="claimCounterPick" class="plain-check-label">Counter Pick</label>
-          <input id="claimCounterPick" v-model="claimCounterPick" class="plain-check-input override-checkbox" type="checkbox" />
+          <label for="claimCounterPick" class="form-check-label">Counter Pick</label>
+          <input id="claimCounterPick" v-model="claimCounterPick" class="form-check-input override-checkbox" type="checkbox" />
         </span>
       </div>
       <div>
@@ -54,18 +54,18 @@
           <li v-for="error in claimResult.errors" :key="error">{{ error }}</li>
         </ul>
 
-        <div v-if="claimResult.overridable" class="plain-check">
+        <div v-if="claimResult.overridable" class="form-check">
           <span>
             <label for="claimOverride" class="form-label text-white">Do you want to override these warnings?</label>
-            <input id="claimOverride" v-model="claimOverride" class="plain-check-input override-checkbox" type="checkbox" />
+            <input id="claimOverride" v-model="claimOverride" class="form-check-input override-checkbox" type="checkbox" />
           </span>
         </div>
 
-        <div v-if="claimResult.noEligibleSpaceError" class="plain-check">
+        <div v-if="claimResult.noEligibleSpaceError" class="form-check">
           <div class="text-white">This game is going to end up in an ineligible slot.</div>
           <span>
             <label for="claimAllowIneligibleSlot" class="form-label text-white">Do you want to add this game anyway?</label>
-            <input id="claimAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
+            <input id="claimAllowIneligibleSlot" v-model="allowIneligibleSlot" class="form-check-input override-checkbox" type="checkbox" />
           </span>
         </div>
       </div>

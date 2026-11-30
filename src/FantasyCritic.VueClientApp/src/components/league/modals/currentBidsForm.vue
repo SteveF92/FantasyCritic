@@ -77,9 +77,9 @@
           You have no open roster spots. Add a conditional drop to this bid or place a pending drop request before saving.
         </div>
       </div>
-      <div v-if="requiredLeagueYear.settings.hasSpecialSlots" class="plain-check">
-        <input id="editBidAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
-        <label for="editBidAllowIneligibleSlot" class="plain-check-label">
+      <div v-if="requiredLeagueYear.settings.hasSpecialSlots" class="form-check">
+        <input id="editBidAllowIneligibleSlot" v-model="allowIneligibleSlot" class="form-check-input override-checkbox" type="checkbox" />
+        <label for="editBidAllowIneligibleSlot" class="form-check-label">
           Allow bid to succeed even if there are no slots this game is eligible in.
           <font-awesome-icon v-b-popover.hover.focus="allowIneligibleText" icon="info-circle" />
         </label>

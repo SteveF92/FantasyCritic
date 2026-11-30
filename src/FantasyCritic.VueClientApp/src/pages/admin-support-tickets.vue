@@ -17,7 +17,7 @@
   <div class="row gx-2 align-items-end">
     <div class="mb-3 col-md-3">
       <label class="form-label" for="searchKind">Search by</label>
-      <select id="searchKind" v-model="searchKind" class="form-control">
+      <select id="searchKind" v-model="searchKind" class="form-select">
         <option :value="SupportUserSearchKind.UserId">User ID</option>
         <option :value="SupportUserSearchKind.DisplayName">Display name</option>
         <option :value="SupportUserSearchKind.Email">Email</option>

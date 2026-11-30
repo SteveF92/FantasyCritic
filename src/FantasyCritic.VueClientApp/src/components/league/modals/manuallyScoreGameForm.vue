@@ -22,10 +22,10 @@
         </b-form-select>
       </div>
       <div v-if="manuallyScoreGame">
-        <div v-if="manuallyScoreGame.manualCriticScore" class="plain-check">
+        <div v-if="manuallyScoreGame.manualCriticScore" class="form-check">
           <span>
-            <label for="removeManualScore" class="plain-check-label">Remove Manual Score?</label>
-            <input id="removeManualScore" v-model="removeManualScore" class="plain-check-input remove-manual-score-checkbox" type="checkbox" />
+            <label for="removeManualScore" class="form-check-label">Remove Manual Score?</label>
+            <input id="removeManualScore" v-model="removeManualScore" class="form-check-input remove-manual-score-checkbox" type="checkbox" />
           </span>
         </div>
         <div v-if="!removeManualScore">

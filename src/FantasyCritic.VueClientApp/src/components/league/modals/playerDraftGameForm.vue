@@ -62,10 +62,10 @@
           <li v-for="error in draftResult.errors" :key="error">{{ error }}</li>
         </ul>
 
-        <div v-if="draftResult.overridable" class="plain-check">
+        <div v-if="draftResult.overridable" class="form-check">
           <span>
-            <label v-show="!isManager" class="plain-check-label">Your league manager can override these warnings.</label>
-            <label v-show="isManager" class="plain-check-label">
+            <label v-show="!isManager" class="form-check-label">Your league manager can override these warnings.</label>
+            <label v-show="isManager" class="form-check-label">
               <span class="text-white">You as league manager can override these warnings.</span>
               <br />
               <span class="text-white">Use the "Select Next Game" button under "Manager Actions".</span>
@@ -73,11 +73,11 @@
           </span>
         </div>
 
-        <div v-if="draftResult.noEligibleSpaceError" class="plain-check">
+        <div v-if="draftResult.noEligibleSpaceError" class="form-check">
           <div class="text-white">This game is going to end up in an ineligible slot.</div>
           <span>
             <label for="playerDraftAllowIneligibleSlot" class="form-label text-white">Do you want to draft this game anyway?</label>
-            <input id="playerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="plain-check-input override-checkbox" type="checkbox" />
+            <input id="playerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="form-check-input override-checkbox" type="checkbox" />
           </span>
         </div>
       </div>

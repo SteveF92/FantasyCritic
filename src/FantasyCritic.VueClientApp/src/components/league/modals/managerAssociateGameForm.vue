@@ -43,10 +43,10 @@
           <li v-for="error in associateResult.errors" :key="error">{{ error }}</li>
         </ul>
 
-        <div v-if="associateResult.overridable" class="plain-check">
+        <div v-if="associateResult.overridable" class="form-check">
           <span>
             <label for="associateOverride" class="form-label text-white">Do you want to override these warnings?</label>
-            <input id="associateOverride" v-model="associateOverride" class="plain-check-input override-checkbox" type="checkbox" />
+            <input id="associateOverride" v-model="associateOverride" class="form-check-input override-checkbox" type="checkbox" />
           </span>
         </div>
       </div>
