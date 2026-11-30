@@ -1,3 +1,5 @@
+import './scss/main.scss';
+
 import { createApp } from 'vue';
 import { CategoryScale, Chart as ChartJS, Filler, Legend, LinearScale, LineElement, PointElement, Title, Tooltip } from 'chart.js';
 import annotationPlugin from 'chartjs-plugin-annotation';
@@ -8,8 +10,6 @@ import App from './App.vue';
 import { FontAwesomeIcon, FontAwesomeLayers, FontAwesomeLayersText } from './icons';
 import router from './router/index';
 import { ValidationField, ValidationForm } from './validation';
-
-import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
 
 const app = createApp(App);
 

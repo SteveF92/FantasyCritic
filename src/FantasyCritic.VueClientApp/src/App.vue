@@ -42,12 +42,3 @@ export default defineComponent({
 });
 </script>
 
-<style lang="scss">
-@use './scss/bootstrap-overrides';
-</style>
-
-<style>
-@import './css/site.css';
-@import './css/footer.css';
-@import './css/modal.css';
-</style>
