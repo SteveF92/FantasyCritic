@@ -18,12 +18,12 @@ filled in when we reach it, then built, tested, committed and reviewed before th
 2. Simplify the markup: remove elements that do nothing.
 3. Make the markup semantic: the right element in the right place.
 4. Move the page column (`<div class="col-md-10 offset-md-1 col-sm-12">` and its variants) up into
-   `App.vue`.
-5. Make the league tag selector on the create pages work on phones.
+   `App.vue`. Done in step 6.
+5. Make the league tag selector on the create pages work on phones. Done in step 2.
 6. Build repeated code into components, composables or helpers.
 7. Simplify the CSS and SCSS. Take Bootstrap 5's defaults where they aren't worse, instead of keeping
    Bootstrap 4's.
-8. Look into file-based routing.
+8. Look into file-based routing. Adopted in step 5.
 9. Catch what the first pass missed, especially patterns settled late in it that earlier pages don't
    follow.
 10. More unit, component and UI tests.
@@ -48,8 +48,8 @@ filled in when we reach it, then built, tested, committed and reviewed before th
   `leagueSettings/`, `conference/`, `royale/`, `home/`, ...) with its own `modals/`. Only the app shell
   (`topNavBar`, `footerModule`, `toastHost`) sits at the top level. The full list is in
   `docs/client-components-folders-plan.md`.
-- **One page column.** The `col-md-10 offset-md-1` and `col-lg-10 offset-lg-1` versions are probably
-  merged into one; each page is checked when it's reached.
+- **One page column** (step 6). Every page sits in `App.vue`'s `col-md-10 offset-md-1` column, with no
+  opt-out. A page that turns out to need another width gets a layout then.
 - **Bootstrap 4 values** (gutters, container widths, font stack, square buttons) are decided one group
   at a time in step 10, not up front.
 
@@ -86,6 +86,8 @@ filled in when we reach it, then built, tested, committed and reviewed before th
 
 #### 1. Packages and tooling
 
+**Done** 2026-11-22 (c4db9eb6b).
+
 Decided:
 
 - **One Vite config.** `vite.config.js` absorbs `vite.build.config.js`, `vite.client.config.js` and
@@ -109,7 +111,7 @@ Decided:
 Kept or moved:
 
 - **`vue-multiselect` stays.** bootstrap-vue-next has no searchable multi-select, and building one is
-  new UI, not a quick win. Its styling can be looked at in step 9 or 10.
+  new UI, not a quick win. Its styling goes on step 9's list.
 - **vee-validate stays, with `@vee-validate/rules` and `@vee-validate/i18n`.** It's the usual choice in
   Vue, and i18n is its documented source of messages for string rules. What needs fixing is how we use
   it, which goes on step 3's checklist.
@@ -122,6 +124,8 @@ Kept or moved:
 `luxon` stays.
 
 #### 2. League tag selector on phones
+
+**Done** 2026-11-22 (dbe5a2b7a).
 
 At phone width the create pages scroll sideways because the two tag columns don't fit (logged in the
 first pass, step 10). `leagueTagSelector` is used once, in `leagueYearSettings`, so this covers both
@@ -162,6 +166,8 @@ As built:
 
 #### 3. List the late conventions
 
+**Done** 2026-11-22 (1c63e2a4b). The checklist below was brought up to date on 2026-11-29, after step 7.
+
 A survey, not a code change. Go through the first pass's Conventions and its log from step 9 on, and list
 what later steps did that earlier ones don't. For example: disabling a submit button while its request
 runs, clearing errors when a modal opens or closes, rejecting names of only spaces, `type="number"` for
@@ -198,28 +204,35 @@ than by hand here.
 `model-value`; no `_rowVariant`; every `aria-controls` names a real id; no `encodeURI`'d queries; no
 `@input` on `vue-multiselect`. Wrong `:key` fields are type errors now, so none are left.
 
-**The checklist for step 11.** On each page:
+**The checklist for step 11.** Components are named as they were on 2026-11-22; pages are now kebab-case
+files in `pages/` (`masterGames` is `master-games.vue`). On each page:
 
 1. **Every request is caught.** A failure shows the server's message (`getApiErrorMessage`) in a
-   `b-alert`, at the top of a modal; a load that fails shows the alert in place of the spinner. Not caught
-   today: `leagueTable` (archive, unfollow), `siteCounts`, `about` (donors), `leagueHistory` (delete
-   message), `masterGames` (both loads), `mostDesiredReviews`, `recentMasterGameChanges`,
-   `masterGameRequest` and `masterGameChangeRequest` (their lists, delete and dismiss),
-   `interLeagueStore.refreshBasicData`.
-2. **Errors clear** at the start of each request, and when a modal opens or closes.
-3. **Errors use the shared alert** from step 7. Still raw `<div class="alert">`: `league`, `manageDrafts`
-   (four), `masterGameRequest`, `masterGameChangeRequest`, `proposeTradeForm`, `tradeSummary`,
-   `publisher`'s move error.
-4. **A button is disabled while its request runs**, so a double click can't send twice. Missing on:
-   `createLeague` and `createConference` (a double click creates two), `editLeague`, `manageDrafts`,
-   `league` (accept, decline, join, follow, start draft), `conference`, `leagueYearStandings` (rescind),
-   `tradeSummary`, `currentDropsForm`, `createRoyalePublisherForm`, the three `royaleChangePublisher*`
-   forms, `royalePublisher`, `royaleGroup`, `royaleGroupInviteLinksModal`, `leagueTable`,
-   `leagueHistory`, and the delete and dismiss buttons on the two request pages. The draft control modals
-   (pause, reset, undo, skip) close on OK, so they don't need it.
-5. **A response for an old selection is ignored** (the "Not scheduled" race in the first pass's log):
-   `mostDreamsDashedPanel`, `masterGames`, `masterGameYearStats`, `publicLeagues`, `topBidsAndDrops`. The
-   game search forms already do it (`latestSearchID`).
+   `b-alert`, at the top of a modal; a load that fails shows the alert in place of the spinner. Step 7's
+   `useRequest` covers most of them. Still not caught: `leagueTable` (archive, unfollow), `siteCounts`,
+   `about` (donors), `leagueHistory` (delete message), `interLeagueStore.refreshBasicData`.
+2. **Errors clear** at the start of each request (`useRequest` does this), and when a modal opens
+   (`reset()` on `@show`, step 7's conventions).
+3. **Errors follow step 7's alert convention:** a `b-alert` for a message that appears because something
+   happened, a plain alert div for fixed copy. Still raw `alert-danger` divs:
+   - `tradeSummary`'s `submit.errorInfo`;
+   - the result errors lists, under an "Error!" heading, in `bidCounterPickForm`, `currentBidsForm`,
+     `dropGameForm`, `superDropGameForm`, `gameQueueForm` and `playerDraftCounterPickForm`;
+   - the store load errors (`hasError`) on `league`, `conference` and `conferenceHistory`, and
+     `publisher`'s move error.
+
+   And the other way round: the `b-alert`s of fixed copy that should become divs.
+4. **A button is disabled while its request runs**, so a double click can't send twice. Step 7 gave
+   these a `useRequest` but didn't bind its `isBusy` to the buttons: `createLeague` and
+   `createConference` (a double click still creates two), `league` (accept, decline, join, follow,
+   unfollow, start draft, dismiss, enable royale), `conference` (join, dismiss, enable royale),
+   `leagueYearStandings` (rescind), `tradeSummary`, `currentDropsForm`, `bidCounterPickForm`,
+   `createRoyalePublisherForm`, the three `royaleChangePublisher*` forms, and `royalePublisher` (sell, set
+   budget). Not on `useRequest` yet: `leagueTable` and `leagueHistory`. The draft control modals (pause,
+   reset, undo, skip) close on OK, so they don't need it.
+5. **A response for an old selection is ignored** (the "Not scheduled" race in the first pass's log).
+   Done in step 7 for the five pages that had it, and the game search forms; check any other load
+   that follows a selection.
 6. **Changing a selection clears what belonged to the old one** and goes back to page 1, so the old
    data doesn't show under the new heading (`criticsRoyale`, `royaleGroupQuarter`). Check every year,
    quarter and league selector.
@@ -251,14 +264,17 @@ than by hand here.
     `<h1>`, so a named button there would join the heading's name ("UI League Copy League ID"), which the UI
     tests find pages by; the button has to move out of the heading.
 14. **Ids are unique on the page.** A hidden `b-modal` still renders its content, so the League page's
-    modals share `searchGameName` (ten times), `publisherName`, `newPublisherName` (three each),
-    `newPublisherSlogan`, `newPublisherIcon`, `newLeagueName`, `draftUnlistedGame` and `selectedYear`
-    (twice each). A label or `aria-describedby` points at the first one in the page, which may be in another
-    modal. Use `useId()` where a component can appear more than once, as `possibleMasterGamesTable` does.
+    modals share `publisherName` (create publisher, and for a user), `newPublisherName` (change name, and
+    the manager's edit) and `draftUnlistedGame` (player and manager draft). A label or `aria-describedby`
+    points at the first one in the page, which may be in another modal. Use `useId()` where a component
+    can appear more than once, as `possibleMasterGamesTable` and `gameSearchBox` do. (`searchGameName`,
+    ten times, went with `gameSearchBox` in step 7.)
 
 ### Phase B: foundations
 
 #### 4. Visual safety net
+
+**Done** 2026-11-28 (e29c7f9a3).
 
 The screenshot scripts from the first pass lived in session scratchpads and are gone. Commit a tool that
 captures every page at 1600, 800 and 375px and diffs two runs, so "no visual change" can be checked
@@ -345,6 +361,8 @@ page at once.
 
 #### 5. Routing
 
+**Done** 2026-11-28 (bc511a2e4).
+
 Spike file-based routing. vue-router 5 has it built in, and it generates typed route names and params,
 which covers the typed routes step 16 skipped.
 
@@ -382,9 +400,11 @@ Decided:
 
 #### 6. Page layout in App.vue
 
-The page column moves from each view to `App.vue`, with a default and an opt-out for the pages that
-need a different width (Welcome, Admin Console). Use route meta or a layout from step 5. Merging the
-`md-10` and `lg-10` versions changes the width between 768 and 991px; log it.
+**Done** 2026-11-28 (ba8db43f5, 32e636303).
+
+The page column moves from each view to `App.vue`. Merging the `md-10` and `lg-10` versions changes the
+width between 768 and 991px; log it. (The first draft gave Welcome and Admin Console an opt-out; Decided
+dropped it.)
 
 Decided:
 
@@ -420,6 +440,8 @@ As built (second commit):
   through the edge of a modal, and the page moved under it.
 
 #### 7. Shared components and composables
+
+**Done** 2026-11-29 (4051957df to a70508299).
 
 Survey the duplication first, then build what's worth it, with tests. Likely candidates:
 
@@ -492,8 +514,9 @@ Left as they are, for Steve:
   deliberately silent calls (`criticsRoyale`'s group lookups, the League and Conference pages' royale
   group fetch) are outside it.
 
-Step 3's checklist items 1, 2, 4 and 5 are done for every component converted, and item 3's raw error
-divs are `b-alert`s now. The page pass checks them per page rather than fixing them.
+Step 3's checklist items 1, 2 and 5 are done for every component converted, and most of item 3's
+`errorInfo` divs are `b-alert`s now. Item 4 isn't: several converted components have `isBusy` but don't
+disable their buttons with it. What's left of items 1, 3 and 4 is listed in the checklist.
 
 **Done: alerts, one convention, no component.**
 
@@ -536,8 +559,8 @@ divs are `b-alert`s now. The page pass checks them per page rather than fixing t
 - One component that is its own `<form role="search">`: `v-model` for the name, a `busy` prop, and a
   submit button that's disabled while busy or for a blank name. Submitting emits `search`, with nothing:
   the caller reads the name from its own `v-model` data. The name isn't trimmed before it's sent; the
-  server's fuzzy match barely notices spaces. Its id comes from `useId()`. It keeps the 15px margin below that nine callers give
-  `game-search-input`, and drops the `input-group-btn` wrapper, ahead of step 8.
+  server's fuzzy match barely notices spaces. Its id comes from `useId()`. It keeps the 15px margin below
+  that nine callers give `game-search-input`, and drops the `input-group-btn` wrapper, ahead of step 8.
 - Forms can't nest, so adopting it means each caller's wrapping form goes in the same change. Royale's
   name is `string | null` and its search takes an argument, so it changes a little more than the rest.
 - Adopted first in `playerDraftGameForm`, for review: its form wrapped the whole modal, the Draft Game
@@ -582,6 +605,10 @@ box, the typed name, searching on submit, disabled and not searching while busy 
   `form-group` around it. The axe totals match the baseline.
 - The player draft modal isn't among the captures, so it's covered by `DraftingTests` only.
 
+**Then: component folders** (2026-11-29, 08a738791 to 3937dd816). `components/` was split into
+`generic/`, `shared/` and a folder per page group, as in Decisions; the plan is
+`docs/client-components-folders-plan.md`. The screenshots didn't change.
+
 ### Phase C: global CSS
 
 #### 8. Remove the Bootstrap 4 overrides
@@ -591,6 +618,15 @@ screenshots don't move. For example `.form-group` → `mb-3`, `plain-check` → 
 `row g-2`, `input-group-btn` wrappers removed, columns put inside rows, flex `.row`s replaced with
 `d-flex`.
 
+Before starting:
+
+- **Take a fresh inventory.** The counts in [Where we start](#where-we-start-2026-11-22) are from before
+  steps 6 and 7.
+- **Decide what to do about the screenshots' blind spots.** These aren't captured, so an override that
+  changes them won't show: the player draft modal, modals opened only from code (the royale Sell
+  confirmation, `useConfirm()` dialogs), Home's alert for an unconfirmed email, and Publisher's load
+  error. Either capture them first or accept the gap.
+
 #### 9. Site CSS into SCSS
 
 `site.css`, `footer.css` and `modal.css` become SCSS, using Bootstrap's variables where one exists (for
@@ -599,6 +635,11 @@ example `$btn-border-radius: 0` instead of a rule). Hand-written utilities that 
 
 Set the stylesheet order explicitly in one place: Bootstrap, bootstrap-vue-next, our overrides, then the
 site's own CSS. Today `bootstrap-vue-next.css` loads last, because `main.ts` imports it after `App`.
+
+Also carried here:
+
+- `text-well` (one class, 59 uses) moves into SCSS (from step 7).
+- `vue-multiselect`'s styling, to sit with Bootstrap 5's form controls (from step 1).
 
 #### 10. Bootstrap 5 defaults
 
@@ -610,6 +651,9 @@ or reverted.
 The font stack group includes `index.html`'s Google Fonts link to Roboto. Roboto is fourth in the stack,
 so the download only shows where Apple's and Segoe UI aren't installed and Roboto isn't either (mostly
 Linux desktops).
+
+Also carried here: whether `loadingSpinner` becomes Bootstrap 5's `b-spinner` (from step 7; it's one
+file).
 
 ### Phase D: page by page
 
@@ -632,6 +676,22 @@ On each page:
 - Use the step 7 components.
 - Apply step 3's checklist.
 - UI tests for the family, and a clean accessibility scan.
+
+To decide before the first family: what "a clean accessibility scan" means for `color-contrast` (about
+1,000 elements) and `link-in-text-block`. Fixing them means new colours, which is out of scope, so either
+the assertion leaves them out or they become a decision of their own.
+
+Carried forward from earlier steps, for the family named:
+
+- **Master game pages:** at 375px Master Game Request's My Current Requests table makes the page 467px
+  wide (step 4). How to Play, the request pages and the master game creator and editor nest `lg-10`
+  blocks inside the page column (step 6).
+- **League page:** the rest of the game search that Bid, Watchlist, Manager Draft and Player Draft repeat
+  (step 7).
+- **Every family:** the fixed-copy `b-alert`s that should become divs, and `text-well` sections with a
+  heading becoming `<section class="text-well">` (step 7).
+- **For Steve, no step yet** (step 7's "Left as they are"): the draft control modals' errors as toasts,
+  `royaleGroup`'s "Group not found" for any failure, and the loads that go through Pinia stores.
 
 ## Found along the way
 
