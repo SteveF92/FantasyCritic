@@ -428,27 +428,66 @@ Survey the duplication first, then build what's worth it, with tests. Likely can
 
 Building them here doesn't adopt them everywhere; the page pass does that.
 
-Surveyed 2026-11-28. Proposed, awaiting approval:
+Surveyed 2026-11-28. `useRequest` and the alert convention are done (2026-11-29); the spinner and the
+search box are proposed, awaiting approval.
 
-**A request composable, `useRequest`** (`composables/useRequest.ts`). Most of the duplication is here.
+**Done: a request composable, `useRequest`** (`composables/useRequest.ts`, written by Steve, tested in
+`tests/composables/useRequest.test.ts`).
 
-- Today 68 components keep their own `isBusy` and 89 their own `errorInfo`, 94 wrap a client call in the
-  same try, catch and finally, and the four big game search forms each keep a `latestSearchID` to drop
-  stale responses. Step 3's checklist items 1, 2, 4 and 5 are all this.
-- It holds `isBusy`, `errorInfo` and `run(call, fallbackMessage)`. `run` clears the error, sets busy,
-  awaits the call, and on an API failure sets `errorInfo` with `getApiErrorMessage` (anything else is
-  rethrown, as now). Only the latest `run` counts: a response that arrives after a newer `run` or a
-  `reset()` changes nothing, its busy and error included. `reset()` drops what's in flight and clears
-  the error, for a modal's `@show` and `@hidden`.
-- `run` says what happened, since a form closes its modal only on success: `{ ok: true, value }` or
-  `{ ok: false }` (failed, or overtaken).
-- One per request a component makes. A form that searches and submits has two, so a search doesn't
-  disable the submit button. Called from `setup()`, which returns it (`submit: useRequest()`); the
-  component reads `this.submit.isBusy` and the template `submit.errorInfo`.
-- Proven on two components here: `changePublisherNameForm` (a submit) and one page with a selector
-  whose responses race (`publicLeagues`).
+- Before: 68 components kept their own `isBusy` and 89 their own `errorInfo`, 94 wrapped a client call in
+  the same try, catch and finally, and the four big game search forms each kept a `latestSearchID`.
+- It returns `reactive({ isBusy, errorInfo, makeRequest, reset })`, so `submit: useRequest()` from
+  `setup()` reads as `this.submit.isBusy` and `submit.errorInfo`. `makeRequest(request, fallback)` clears
+  the error, sets busy, and returns `{ ok: true, value }` or `{ ok: false }` (failed, or overtaken).
+  An API failure sets `errorInfo` from `getApiErrorMessage`; anything else is rethrown, even for an
+  overtaken request. Only the latest request counts: an older response changes nothing, its busy and
+  error included. `reset()` drops what's in flight and clears the error.
+- Adopted everywhere it fits, in the commits from 4051957df to 2fb1fa885 (the last updates
+  `RoyaleTests` for the purchase modal now staying open). The full UI suite passed 193 of 195 on
+  2026-11-29; both failures passed on a re-run, one being that royale test and the other a one-off SignalR
+  disconnect on `Capture(league-drafting-manager)`.
 
-**Alerts: one convention, no component.**
+Conventions settled while adopting it, for the page pass and anything new:
+
+- **Name a request for what it does**, short: `load`, `search`, `submit`, `cancel`. Never a method's name,
+  since setup's returns and methods share `this`.
+- **One request per independent concern.** Actions of the same kind share one (set and reset an
+  override; create, edit and delete; the admin console's jobs), so they share one alert and one busy
+  state. A load, a search and a submit are separate: one mustn't overtake another. Where two requests
+  guard the same buttons, an `anyIsBusy` computed earns its place once it's used in two or more places.
+- **Assign state only after `result.ok`**, so an overtaken response can't overwrite newer data. Use
+  `if (!result.ok) return;`, or `if (result.ok) { ... }` when success is the only path that does
+  anything. Steve rejected a `makeSimpleRequest` returning `T | null`: it assigns on every response and
+  can't tell failure from a null value.
+- **Reset only where the component starts afresh**: a modal's `@show` (clearing its form there too, not
+  on `@hidden`, so closing a modal mid-request still lets a late success refresh the page),
+  `initializePage` on a route change, or a successful action that sends the form back to its start. Never
+  at the start of a search or on a selection change, where it could drop a request still in flight. A
+  `reset()` just before the matching `makeRequest` is harmless but unneeded.
+- **A refresh after an action goes through the load request**, so a failed refresh shows the load's error
+  rather than going uncaught. `notifyAction` and store refreshes run after the ok check, outside the
+  request.
+- **A result with its own errors list** (bids, drafts, claims, drops): clear it before the request, set it
+  only when `success` is false. Keep it up instead while one of its override checkboxes is ticked, so
+  the box being ticked doesn't disappear during the retry.
+- **A page with one banner for "the last thing you did"** (the admin pages) sets its label after
+  `result.ok`, keeps a quiet initial load out of the "processing" banner, and gives an independent load
+  its own request and alert.
+
+Left as they are, for Steve:
+
+- **The draft control modals** (pause, reset, skip, undo) close on OK before their request finishes, so
+  their errors are toasts. Showing an alert would mean keeping them open until the request finishes.
+- **`royaleGroup`'s load** shows "Group not found" for any failure, a 500 included. With `useRequest`, an
+  overtaken response would show it too.
+- **Loads through a Pinia store** (`leagueStore.initializeLeaguePage`, the conference store) and the
+  deliberately silent calls (`criticsRoyale`'s group lookups, the League and Conference pages' royale
+  group fetch) are outside it.
+
+Step 3's checklist items 1, 2, 4 and 5 are done for every component converted, and item 3's raw error
+divs are `b-alert`s now. The page pass checks them per page rather than fixing them.
+
+**Done: alerts, one convention, no component.**
 
 - 82 `b-alert`s are the same line, `<b-alert v-if="errorInfo" variant="danger" :model-value="true">`.
   A component would save the variant and the `model-value`, and add a layer.
@@ -457,9 +496,11 @@ Surveyed 2026-11-28. Proposed, awaiting approval:
   `<div class="alert alert-info">` for copy that's always part of the page, which shouldn't be
   announced. Today there are 187 raw alert divs in 74 files (38 of them danger, mostly errors, which
   become `b-alert`s) and about 13 `b-alert`s of fixed copy (which become divs).
-- This replaces checklist item 3's "shared alert".
+- This replaces checklist item 3's "shared alert". Every converted component's errors follow it. One
+  deliberate exception: `masterGameYearStats` keeps its small warning-style div with `role="alert"`.
+- Still to do in the page pass: the fixed-copy `b-alert`s that should become divs, checked per page.
 
-**A loading spinner, `loadingSpinner.vue`.**
+**Proposed: a loading spinner, `loadingSpinner.vue`.**
 
 - 19 copies of the `circle-notch` icon, at 3x or 5x, in the accent colour or black, each with its own
   scoped `.spinner` rule (some centred with flex, some with a top margin). Nothing tells a screen reader
@@ -469,7 +510,7 @@ Surveyed 2026-11-28. Proposed, awaiting approval:
   when each page adopts it.
 - Whether it becomes Bootstrap 5's `b-spinner` is step 10's question, and then it's one file.
 
-**A game search box, `gameSearchBox.vue`.**
+**Proposed: a game search box, `gameSearchBox.vue`.**
 
 - Ten forms repeat the same label, input and Search Game button in a `<form>`. On the League page that's
   `id="searchGameName"` ten times (checklist item 14).
@@ -482,18 +523,22 @@ results heading and table, "No games were found", and an identical `fetchGames`.
 sources they offer (public bids, another publisher's watchlist, the publisher a manager drafts for), what
 choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms. Only those
 four use it, and its shape depends on their differences, so it's built when the League page family
-reworks them, on `useRequest`, where `fetchGames` shrinks to a few lines anyway.
+reworks them. `fetchGames` is already on `useRequest` in all four (a `search` request in place of
+`latestSearchID`).
 
-**No modal form shell.** With `useRequest`, what a shell would do is call `reset()` on `@show` and
-`@hidden` and put the error alert first. Wrapping `b-modal` would mean passing its id, title, size,
+**No modal form shell.** With `useRequest`, what a shell would do is call `reset()` on `@show` and put
+the error alert first. Wrapping `b-modal` would mean passing its id, title, size,
 footer and slots through a layer of ours for that. Checklist items 2 and 9 say what each modal does
 instead.
 
 **No `text-well` component.** It's one class of three properties, used 59 times. It moves to SCSS in step
 9, and where a well is a section with a heading, step 11 makes it a `<section class="text-well">`.
 
-Tests: Vitest for `useRequest` (busy, the error and its fallback, a non-API error rethrown, an overtaken
-response, `reset()`), and component tests for the spinner and the search box.
+Tests: Vitest for `useRequest` (done: busy, the error and its fallback, a non-API error rethrown, an
+overtaken response, `reset()`), and component tests for the spinner and the search box.
+
+**What's left in step 7:** Steve's approval of the spinner and the search box, then building them with
+their tests. Adopting them across the pages is the page pass's job.
 
 ### Phase C: global CSS
 
