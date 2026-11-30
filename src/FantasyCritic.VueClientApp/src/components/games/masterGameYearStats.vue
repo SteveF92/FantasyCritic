@@ -3,7 +3,7 @@
     <div v-if="selectedMasterGameYear" class="text-well">
       <h2 class="stats-title-row">
         <span class="stats-for-label">Stats for</span>
-        <b-dropdown v-if="selectedYear != null" id="master-game-stats-year" class="master-game-stats-year-dropdown" :text="selectedYear.toString()" aria-label="Year for stats">
+        <b-dropdown v-if="selectedYear != null" id="master-game-stats-year" class="btn-group master-game-stats-year-dropdown" :text="selectedYear.toString()" aria-label="Year for stats">
           <b-dropdown-item v-for="year in selectableYears" :key="year" :active="selectedYear === year" @click="selectYear(year)">
             {{ year }}
           </b-dropdown-item>

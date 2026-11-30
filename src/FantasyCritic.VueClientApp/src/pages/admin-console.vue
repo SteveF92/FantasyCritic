@@ -127,14 +127,14 @@
         <div>
           <b-button v-if="isAdmin" size="sm" class="me-1 mb-1" variant="info" @click="showRecentConfirmationEmail = true">Resend Confirmation Email</b-button>
 
-          <b-dropdown v-if="isDevelopment && isAdmin" text="Discord Test Pushes" size="sm" variant="danger" class="me-1 mb-1" :disabled="action.isBusy">
+          <b-dropdown v-if="isDevelopment && isAdmin" text="Discord Test Pushes" size="sm" variant="danger" class="btn-group me-1 mb-1" :disabled="action.isBusy">
             <b-dropdown-item-button @click="runAction('Send Spoof Score Update', () => adminClient.sendSpoofScoreUpdate())">Spoof Score Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof Edit Update', () => adminClient.sendSpoofEditUpdate())">Spoof Edit Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof NewGame Update', () => adminClient.sendSpoofNewUpdate())">Spoof NewGame Update</b-dropdown-item-button>
             <b-dropdown-item-button @click="runAction('Send Spoof Released Update', () => adminClient.sendSpoofReleasedUpdate())">Spoof Released Update</b-dropdown-item-button>
           </b-dropdown>
 
-          <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="me-1 mb-1" :disabled="action.isBusy">
+          <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="btn-group me-1 mb-1" :disabled="action.isBusy">
             <template v-if="isActionRunner">
               <b-dropdown-header>Bids and auctions</b-dropdown-header>
               <b-dropdown-item-button @click="confirmOtherJob('Process Special Auctions', () => actionRunnerClient.processSpecialAuctions())">Process Special Auctions</b-dropdown-item-button>

@@ -5,17 +5,17 @@
   <div v-if="processDateInternal && selectedYear && selectedMonth" class="header-area">
     <h2>For Week Ending {{ formatDateLong(processDateInternal) }}</h2>
     <div>
-      <b-dropdown id="year-dropdown" :text="selectedYear.toString()">
+      <b-dropdown class="btn-group" id="year-dropdown" :text="selectedYear.toString()">
         <b-dropdown-item v-for="year in years" :key="year" :active="selectedYear === year" @click="selectedYear = year">
           {{ year }}
         </b-dropdown-item>
       </b-dropdown>
-      <b-dropdown id="month-dropdown" :text="convertMonth(selectedMonth)">
+      <b-dropdown class="btn-group" id="month-dropdown" :text="convertMonth(selectedMonth)">
         <b-dropdown-item v-for="month in months" :key="month" :active="selectedMonth === month" @click="selectedMonth = month">
           {{ convertMonth(month) }}
         </b-dropdown-item>
       </b-dropdown>
-      <b-dropdown id="process-date-dropdown" :text="processDateInternal">
+      <b-dropdown class="btn-group" id="process-date-dropdown" :text="processDateInternal">
         <b-dropdown-item
           v-for="processDateOption in getProcessingDatesForYearMonth(selectedYear, selectedMonth)"
           :key="processDateOption"
@@ -32,7 +32,7 @@
     <br />
     <label class="form-label multiple-season-year-select-label">Select a year:</label>
 
-    <b-dropdown id="year-within-process-date-dropdown" :text="selectedYearWithinProcessDate.toString()">
+    <b-dropdown class="btn-group" id="year-within-process-date-dropdown" :text="selectedYearWithinProcessDate.toString()">
       <b-dropdown-item v-for="year in yearOptionsWithinProcessDate" :key="year" :active="selectedYearWithinProcessDate === year" @click="selectedYearWithinProcessDate = year">
         {{ year }}
       </b-dropdown-item>

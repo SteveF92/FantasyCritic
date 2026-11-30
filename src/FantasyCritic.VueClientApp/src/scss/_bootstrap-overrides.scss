@@ -13,24 +13,12 @@
   background-color: bs.$table-striped-bg;
 }
 
-.table tbody tr > td.success {
-  background-color: bs.$success;
-}
-
 tr.table-success td {
   background-color: bs.$success !important;
 }
 
-.table tbody tr > td.danger {
-  background-color: bs.$danger;
-}
-
 tr.table-danger td {
   background-color: bs.$danger !important;
-}
-
-.table tbody tr > td.warning {
-  background-color: bs.$warning;
 }
 
 tr.table-warning td {
@@ -96,12 +84,6 @@ tr.table-warning td {
   height: calc(1.5em + 0.75rem + 2px);
 }
 
-// Bootstrap 4's .custom-select was inline-block, so a select could sit beside its label.
-.form-select {
-  display: inline-block;
-  vertical-align: middle;
-}
-
 // The site's selects are 40px tall (site.css); in a small or large input group they match the inputs, as in Bootstrap 4.
 .input-group-sm > .form-select {
   height: calc(1.5em + 0.5rem + 2px);
@@ -109,6 +91,14 @@ tr.table-warning td {
 
 .input-group-lg > .form-select {
   height: calc(1.5em + 1rem + 2px);
+}
+
+// Bootstrap 4's .custom-select was inline-block. Several forms rely on it: a select beside its label (Master Games'
+// league), or a select followed by <br>s that would each add a line under a block (the manager transfer modals).
+// It can go once those <br>s are margins (step 11).
+.form-select {
+  display: inline-block;
+  vertical-align: middle;
 }
 
 // Bootstrap 4 left the browser's own look on a .form-control: the arrow on a select, the spinner on a number. Bootstrap 5
@@ -152,12 +142,6 @@ ul {
 // Bootstrap 5 rings the navbar toggler after a mouse click too. Keep the ring for keyboard focus only.
 .navbar-toggler:focus:not(:focus-visible) {
   box-shadow: none;
-}
-
-// Bootstrap-Vue 2 put every b-dropdown in a .btn-group, so dropdowns sat inline. bootstrap-vue-next's
-// wrapper is a plain block .dropdown. Navbar dropdowns are left alone.
-.dropdown:has(> .btn.dropdown-toggle:not(.nav-link)) {
-  @extend .btn-group;
 }
 
 // Bootstrap-Vue 2 rendered popover titles as an h3, so they had heading weight and line height, and

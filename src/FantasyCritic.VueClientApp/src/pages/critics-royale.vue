@@ -1,11 +1,11 @@
 <template>
   <div v-if="royaleYearQuarterOptions && selectedYear" class="quarter-selection">
-    <b-dropdown id="dropdown-1" :text="selectedYear.toString()">
+    <b-dropdown class="btn-group" id="dropdown-1" :text="selectedYear.toString()">
       <b-dropdown-item v-for="year in years" :key="year" :active="selectedYear === year" @click="selectYear(year)">
         {{ year }}
       </b-dropdown-item>
     </b-dropdown>
-    <b-dropdown :text="`Q${quarter}`">
+    <b-dropdown class="btn-group" :text="`Q${quarter}`">
       <b-dropdown-item
         v-for="royaleYearQuarterOption in quartersInSelectedYear"
         :key="royaleYearQuarterOption.year + '-' + royaleYearQuarterOption.quarter"

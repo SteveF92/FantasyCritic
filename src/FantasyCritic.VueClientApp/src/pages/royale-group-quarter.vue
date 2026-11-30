@@ -13,12 +13,12 @@
     </div>
 
     <div v-if="allQuarters && selectedYear" class="quarter-selection">
-      <b-dropdown :text="selectedYear.toString()">
+      <b-dropdown class="btn-group" :text="selectedYear.toString()">
         <b-dropdown-item v-for="y in years" :key="y" :active="selectedYear === y" @click="selectYear(y)">
           {{ y }}
         </b-dropdown-item>
       </b-dropdown>
-      <b-dropdown :text="`Q${quarter}`">
+      <b-dropdown class="btn-group" :text="`Q${quarter}`">
         <b-dropdown-item
           v-for="q in quartersInSelectedYear"
           :key="q.year + '-' + q.quarter"
