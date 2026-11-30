@@ -48,15 +48,15 @@
 
             <template v-if="requiredLeague.isManager">
               <p>The only option at this point is to reject the trade. Another trade can be proposed if the players wish.</p>
-              <b-button variant="success" @click="managerRejectTrade">Reject Trade</b-button>
+              <b-button variant="success" :disabled="submit.isBusy" @click="managerRejectTrade">Reject Trade</b-button>
             </template>
             <template v-if="isProposer">
               <p>The only option at this point is to rescind the trade. Another trade can be proposed if you wish.</p>
-              <b-button variant="success" @click="rescindTrade">Rescind Trade</b-button>
+              <b-button variant="success" :disabled="submit.isBusy" @click="rescindTrade">Rescind Trade</b-button>
             </template>
             <template v-if="isCounterParty">
               <p>The only option at this point is to reject the trade. Another trade can be proposed if you wish.</p>
-              <b-button variant="success" @click="rejectTrade">Reject Trade</b-button>
+              <b-button variant="success" :disabled="submit.isBusy" @click="rejectTrade">Reject Trade</b-button>
             </template>
           </div>
         </div>
@@ -64,23 +64,23 @@
           <div v-if="trade.status === 'Proposed' && !isCounterParty" class="alert alert-info">
             Trade is waiting for approval from '{{ trade.counterPartyPublisherName }}'.
             <div>Trade will expire on {{ formatDateTimeAt(trade.willExpireTimestamp) }}.</div>
-            <b-button v-if="isProposer" variant="danger" @click="rescindTrade">Rescind Trade</b-button>
+            <b-button v-if="isProposer" variant="danger" :disabled="submit.isBusy" @click="rescindTrade">Rescind Trade</b-button>
           </div>
           <div v-if="trade.status === 'Accepted' && isProposer" class="alert alert-info">
             Trade has been accepted by '{{ trade.counterPartyPublisherName }}', but you can still rescind it.
             <div>Trade will expire on {{ formatDateTimeAt(trade.willExpireTimestamp) }}.</div>
-            <b-button variant="danger" @click="rescindTrade">Rescind Trade</b-button>
+            <b-button variant="danger" :disabled="submit.isBusy" @click="rescindTrade">Rescind Trade</b-button>
           </div>
           <div v-if="trade.status === 'Proposed' && isCounterParty" class="alert alert-info">
             This trade is waiting for your approval.
             <div>Trade will expire on {{ formatDateTimeAt(trade.willExpireTimestamp) }}.</div>
-            <b-button variant="success" @click="acceptTrade">Accept</b-button>
-            <b-button variant="danger" @click="rejectTrade">Reject</b-button>
+            <b-button variant="success" :disabled="submit.isBusy" @click="acceptTrade">Accept</b-button>
+            <b-button variant="danger" :disabled="submit.isBusy" @click="rejectTrade">Reject</b-button>
           </div>
           <div v-if="trade.status === 'Accepted' && isCounterParty" class="alert alert-info">
             You accepted this trade, but you are free to change your mind.
             <div>Trade will expire on {{ formatDateTimeAt(trade.willExpireTimestamp) }}.</div>
-            <b-button variant="danger" @click="rejectTrade">Reject Trade</b-button>
+            <b-button variant="danger" :disabled="submit.isBusy" @click="rejectTrade">Reject Trade</b-button>
           </div>
 
           <div v-if="trade.status === 'Accepted'">
@@ -107,8 +107,8 @@
               <div class="form-group">
                 <input v-model="comment" type="text" class="form-control" aria-label="Comment" placeholder="Enter a comment (Optional)" />
               </div>
-              <b-button variant="success" @click="vote(true)">Vote Approve</b-button>
-              <b-button variant="danger" @click="vote(false)">Vote Reject</b-button>
+              <b-button variant="success" :disabled="submit.isBusy" @click="vote(true)">Vote Approve</b-button>
+              <b-button variant="danger" :disabled="submit.isBusy" @click="vote(false)">Vote Reject</b-button>
             </div>
 
             <div v-if="requiredLeague.isManager && !trade.error" class="alert alert-warning">
@@ -118,8 +118,8 @@
               </p>
               <p>You should, however, weigh your league's votes when making your decision.</p>
 
-              <b-button variant="success" @click="executeTrade">Execute Trade</b-button>
-              <b-button variant="danger" @click="managerRejectTrade">Reject Trade</b-button>
+              <b-button variant="success" :disabled="submit.isBusy" @click="executeTrade">Execute Trade</b-button>
+              <b-button variant="danger" :disabled="submit.isBusy" @click="managerRejectTrade">Reject Trade</b-button>
             </div>
           </div>
 
@@ -135,7 +135,7 @@
               <template #cell(comment)="data">
                 {{ data.item.comment }}
                 <template v-if="data.item.userID === userInfo?.userID && !trade.completedTimestamp">
-                  <b-button variant="danger" size="sm" @click="deleteVote">Delete Vote</b-button>
+                  <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deleteVote">Delete Vote</b-button>
                 </template>
               </template>
             </b-table-lite>

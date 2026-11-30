@@ -18,7 +18,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Icon" :disabled="!iconIsValid" @click="changePublisherIcon" />
+      <input type="submit" class="btn btn-primary" value="Change Icon" :disabled="!iconIsValid || submit.isBusy" @click="changePublisherIcon" />
     </template>
   </b-modal>
 </template>

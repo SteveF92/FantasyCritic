@@ -222,14 +222,12 @@ files in `pages/` (`masterGames` is `master-games.vue`). On each page:
      `publisher`'s move error.
 
    And the other way round: the `b-alert`s of fixed copy that should become divs.
-4. **A button is disabled while its request runs**, so a double click can't send twice. Step 7 gave
-   these a `useRequest` but didn't bind its `isBusy` to the buttons: `createLeague` and
-   `createConference` (a double click still creates two), `league` (accept, decline, join, follow,
-   unfollow, start draft, dismiss, enable royale), `conference` (join, dismiss, enable royale),
-   `leagueYearStandings` (rescind), `tradeSummary`, `currentDropsForm`, `bidCounterPickForm`,
-   `createRoyalePublisherForm`, the three `royaleChangePublisher*` forms, and `royalePublisher` (sell, set
-   budget). Not on `useRequest` yet: `leagueTable` and `leagueHistory`. The draft control modals (pause,
-   reset, undo, skip) close on OK, so they don't need it.
+4. **A button is disabled while its request runs**, so a double click can't send twice. Done for every
+   component on `useRequest` (the last of them on 2026-11-30, see the log). Still to do: `leagueTable` and
+   `leagueHistory`, which aren't on `useRequest` yet, and the Enable Royale links on `league` and
+   `conference`, which can't be disabled until item 13 makes them buttons. A modal that closes on OK
+   doesn't need it: the draft control modals (pause, reset, undo, skip), Start Draft, and Royale
+   Publisher's Sell and Set Budget. Nor does a dismissible `b-alert`, which goes on the first click.
 5. **A response for an old selection is ignored** (the "Not scheduled" race in the first pass's log).
    Done in step 7 for the five pages that had it, and the game search forms; check any other load
    that follows a selection.
@@ -515,8 +513,9 @@ Left as they are, for Steve:
   group fetch) are outside it.
 
 Step 3's checklist items 1, 2 and 5 are done for every component converted, and most of item 3's
-`errorInfo` divs are `b-alert`s now. Item 4 isn't: several converted components have `isBusy` but don't
-disable their buttons with it. What's left of items 1, 3 and 4 is listed in the checklist.
+`errorInfo` divs are `b-alert`s now. Item 4 wasn't at first: 11 converted components had `isBusy` but
+didn't disable their buttons with it, and were fixed on 2026-11-30. What's left of items 1, 3 and 4 is
+listed in the checklist.
 
 **Done: alerts, one convention, no component.**
 
@@ -737,3 +736,4 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 7 | The other nine game search modals | The same Enter behaviour (on Claim and Manager Draft, Enter stopped searching once the unlisted game box showed). Bid, Watchlist, Manager Draft and Royale kept Search Game enabled during a search. On the League page the ten search boxes all had `id="searchGameName"`, so a label could point at another modal's box | `gameSearchBox` in each, with its own id |
 | 7 | `royalePurchaseGameForm.vue` | Enter with the box empty listed the top games, as List Games does | Enter does nothing for a blank name; List Games still lists them |
 | 7 | Every game search box | The button sat in an `input-group-btn` span, so its border sat beside the input's | The button is a direct child of the `input-group`, as in Bootstrap 5: its border overlaps the input's by 1px |
+| 7 | `create-league.vue`, `create-conference.vue`, `league.vue`, `conference.vue`, `leagueYearStandings`, `tradeSummary`, `currentDropsForm`, the four royale publisher forms | Each had `useRequest` but its buttons stayed enabled while a request ran, so a double click sent twice: Create League and Create Conference created two | Create, Join, Accept, Decline, Follow, Unfollow, Rescind Invite, every trade and vote button, Cancel (drop) and the royale publisher forms' buttons are disabled while their request runs |

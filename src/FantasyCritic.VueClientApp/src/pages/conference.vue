@@ -39,7 +39,7 @@
 
     <div v-if="conferenceInviteCode && !requiredConference.userIsInConference" class="alert alert-secondary">
       You have been invited to join this conference.
-      <b-button v-if="isAuth" variant="primary" class="mx-2" @click="joinWithInviteLink()">Join Conference</b-button>
+      <b-button v-if="isAuth" variant="primary" class="mx-2" :disabled="submit.isBusy" @click="joinWithInviteLink()">Join Conference</b-button>
       <template v-else>
         <b-button variant="info" href="/Account/Login">
           <span>Log In</span>

@@ -31,8 +31,8 @@
 
           <div class="selector-area">
             <div v-if="!league.userIsInLeague && isAuth">
-              <b-button v-if="!league.userIsFollowingLeague" variant="primary" @click="followLeague">Follow</b-button>
-              <b-button v-if="league.userIsFollowingLeague" variant="secondary" @click="unfollowLeague">Unfollow</b-button>
+              <b-button v-if="!league.userIsFollowingLeague" variant="primary" :disabled="submit.isBusy" @click="followLeague">Follow</b-button>
+              <b-button v-if="league.userIsFollowingLeague" variant="secondary" :disabled="submit.isBusy" @click="unfollowLeague">Unfollow</b-button>
             </div>
             <b-form-select v-model="selectedYear" :options="league.years" class="year-selector" @update:model-value="changeLeagueYear" />
           </div>
@@ -67,7 +67,7 @@
 
     <div v-if="inviteCode && !league.userIsInLeague && !playStarted" class="alert alert-secondary">
       You have been invited to join this league.
-      <b-button v-if="isAuth" variant="primary" class="mx-2" @click="joinWithInviteLink()">Join League</b-button>
+      <b-button v-if="isAuth" variant="primary" class="mx-2" :disabled="submit.isBusy" @click="joinWithInviteLink()">Join League</b-button>
       <template v-else>
         <b-button variant="info" href="/Account/Login">
           <span>Log In</span>
@@ -84,8 +84,8 @@
       You have been invited to join this league. Do you wish to join?
       <div class="row">
         <div class="btn-toolbar">
-          <b-button variant="primary" class="mx-2" @click="acceptInvite">Join</b-button>
-          <b-button variant="secondary" class="mx-2" @click="declineInvite">Decline</b-button>
+          <b-button variant="primary" class="mx-2" :disabled="submit.isBusy" @click="acceptInvite">Join</b-button>
+          <b-button variant="secondary" class="mx-2" :disabled="submit.isBusy" @click="declineInvite">Decline</b-button>
         </div>
       </div>
     </div>

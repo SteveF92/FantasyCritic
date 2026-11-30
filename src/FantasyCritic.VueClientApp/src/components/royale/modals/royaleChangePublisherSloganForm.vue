@@ -9,7 +9,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Slogan" @click="changePublisherSlogan" />
+      <input type="submit" class="btn btn-primary" value="Change Slogan" :disabled="submit.isBusy" @click="changePublisherSlogan" />
     </template>
   </b-modal>
 </template>

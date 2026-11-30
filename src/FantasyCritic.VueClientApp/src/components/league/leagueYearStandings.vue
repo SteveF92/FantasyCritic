@@ -20,7 +20,7 @@
         <span v-if="data.item.inviteID && data.item.inviteName">
           &lt;Invite Sent&gt;
           <span v-if="requiredLeague.isManager">
-            <b-button variant="danger" size="sm" @click="rescindInvite(data.item.inviteID, data.item.inviteName)">Rescind Invite</b-button>
+            <b-button variant="danger" size="sm" :disabled="submitRescindInvite.isBusy" @click="rescindInvite(data.item.inviteID, data.item.inviteName)">Rescind Invite</b-button>
           </span>
         </span>
       </template>

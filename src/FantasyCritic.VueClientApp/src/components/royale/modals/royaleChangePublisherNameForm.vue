@@ -8,7 +8,7 @@
       </div>
     </div>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Name" :disabled="!newPublisherName.trim()" @click="changePublisherName" />
+      <input type="submit" class="btn btn-primary" value="Change Name" :disabled="!newPublisherName.trim() || submit.isBusy" @click="changePublisherName" />
     </template>
   </b-modal>
 </template>
