@@ -40,9 +40,7 @@
   </b-alert>
 
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-  <div v-else-if="!topBidsAndDrops" class="spinner">
-    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-  </div>
+  <loadingSpinner v-else-if="!topBidsAndDrops" />
   <div v-else>
     <b-tabs pills class="top-bids-and-drops-tabs">
       <b-tab title="Top Bids" title-item-class="tab-header">
@@ -84,6 +82,7 @@ import { DateTime } from 'luxon';
 import { gameClient, type TopBidsAndDropsGameViewModel } from '@/api/clients';
 import { orderBy, orderByDescending } from '@/globalFunctions';
 import { formatCurrency, formatDateLong } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -136,7 +135,8 @@ export default defineComponent({
     return { standardBidFields, counterPickFields, dropFields, months, load: useRequest() };
   },
   components: {
-    MasterGamePopover
+    MasterGamePopover,
+    LoadingSpinner
   },
   props: {
     processDate: { type: String, required: false }
@@ -247,11 +247,6 @@ export default defineComponent({
 .header-area {
   display: flex;
   justify-content: space-between;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 
 .multiple-season-year-select-label {

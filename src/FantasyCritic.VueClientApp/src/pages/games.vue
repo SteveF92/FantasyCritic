@@ -54,9 +54,7 @@
     <masterGamesTable :master-games="gamesToShow" :show-year-stats="selectedYearIsOpenForPlayOrFinished"></masterGamesTable>
   </div>
 
-  <div v-else-if="load.isBusy" class="spinner">
-    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-  </div>
+  <loadingSpinner v-else-if="load.isBusy" />
 </template>
 
 <script lang="ts">
@@ -68,6 +66,7 @@ import { gameClient, leagueClient, type LeagueWithStatusViewModel, type MasterGa
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import MasterGamesTable from '@/components/gameTables/masterGamesTable.vue';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -111,7 +110,8 @@ export default defineComponent({
     return { load: useRequest(), loadLeagues: useRequest() };
   },
   components: {
-    MasterGamesTable
+    MasterGamesTable,
+    LoadingSpinner
   },
   data(): GamesData {
     return {
@@ -274,11 +274,6 @@ export default defineComponent({
 
 .special-selectors div {
   margin-right: 10px;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 
 .clear-league-filter-button {

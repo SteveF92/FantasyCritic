@@ -69,9 +69,7 @@
     </b-collapse>
   </div>
 
-  <div v-else class="spinner">
-    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-  </div>
+  <loadingSpinner v-else />
 </template>
 
 <script lang="ts">
@@ -82,6 +80,7 @@ import { actionRunnerClient, type ActionedGameSetViewModel, type LeagueActionVie
 import { formatMasterGameReleaseDate } from '@/globalFunctions';
 import { formatDateTime, formatYesNo } from '@/utilities/formatters';
 import LeagueActionSet from '@/components/leagueActionSet.vue';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -120,7 +119,8 @@ export default defineComponent({
   components: {
     LeagueActionSet,
     MasterGamePopover,
-    MasterGameTagBadge
+    MasterGameTagBadge,
+    LoadingSpinner
   },
   data(): ActionProcessingDryRunResultsData {
     return {
@@ -151,10 +151,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style scoped>
-.spinner {
-  display: flex;
-  justify-content: space-around;
-}
-</style>

@@ -27,9 +27,7 @@
     </b-table>
   </div>
 
-  <div v-else-if="load.isBusy" class="spinner">
-    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-  </div>
+  <loadingSpinner v-else-if="load.isBusy" />
 </template>
 
 <script lang="ts">
@@ -38,6 +36,7 @@ import { type TableField } from 'bootstrap-vue-next';
 
 import { gameClient, RecentMasterGameChangeMode, type CompleteMasterGameChangeViewModel } from '@/api/clients';
 import { formatDateLong } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -59,7 +58,8 @@ export default defineComponent({
     return { RecentMasterGameChangeMode, load: useRequest() };
   },
   components: {
-    MasterGamePopover
+    MasterGamePopover,
+    LoadingSpinner
   },
   data(): RecentMasterGameChangesData {
     return {
@@ -103,10 +103,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style scoped>
-.spinner {
-  display: flex;
-  justify-content: space-around;
-}
-</style>

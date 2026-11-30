@@ -75,9 +75,7 @@
         <b-pagination v-model="currentPage" class="pagination-dark" :total-rows="rows" :per-page="perPage" aria-controls="royale-standings-table"></b-pagination>
       </div>
       <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-      <div v-else class="spinner">
-        <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-      </div>
+      <loadingSpinner v-else />
     </div>
 
     <div class="col-xl-4 col-lg-12">
@@ -133,6 +131,7 @@ import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency } from '@/utilities/formatters';
 import { makeToast } from '@/utilities/toast';
 import CriticsRoyaleInfo from '@/components/criticsRoyaleInfo.vue';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import CreateRoyalePublisherForm from '@/components/modals/createRoyalePublisherForm.vue';
 import RoyaleGroupsWidget from '@/components/royaleGroupsWidget.vue';
 import RoyalePodium from '@/components/royalePodium.vue';
@@ -199,7 +198,8 @@ export default defineComponent({
     RoyaleGroupsWidget,
     RoyalePodium,
     RoyalePublisherGraph,
-    CriticsRoyaleInfo
+    CriticsRoyaleInfo,
+    LoadingSpinner
   },
   props: {
     year: { type: Number as PropType<number | null>, default: null },
@@ -364,11 +364,6 @@ export default defineComponent({
   align-items: center;
   flex-wrap: wrap;
   margin-bottom: 5px;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 
 .critic-royale-header-area {

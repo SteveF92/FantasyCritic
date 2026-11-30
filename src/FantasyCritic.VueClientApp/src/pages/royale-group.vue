@@ -70,9 +70,7 @@
   <div v-else-if="notFound">
     <div class="alert alert-warning">Group not found.</div>
   </div>
-  <div v-else class="spinner">
-    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-  </div>
+  <loadingSpinner v-else />
 </template>
 
 <script lang="ts">
@@ -91,6 +89,7 @@ import {
 import { numericComparer } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import { useConfirm } from '@/utilities/confirm';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import RoyaleGroupInviteLinksModal from '@/components/modals/royaleGroupInviteLinksModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -161,7 +160,7 @@ export default defineComponent({
       actionField
     };
   },
-  components: { RoyaleGroupInviteLinksModal },
+  components: { RoyaleGroupInviteLinksModal, LoadingSpinner },
   props: {
     groupid: { type: String, required: true }
   },
@@ -299,11 +298,6 @@ export default defineComponent({
 
 .leave-area {
   margin-top: 20px;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 
 .remove-member-button {

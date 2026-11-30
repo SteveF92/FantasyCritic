@@ -35,9 +35,7 @@
     <div v-else class="alert alert-info history-table-area">This player has no Royale history yet.</div>
   </div>
   <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-  <div v-else class="spinner">
-    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-  </div>
+  <loadingSpinner v-else class="spinner" />
 </template>
 
 <script lang="ts">
@@ -47,6 +45,7 @@ import type { TableField } from 'bootstrap-vue-next';
 import { royaleClient, type RoyalePublisherHistoryViewModel, type UserRoyaleHistoryViewModel } from '@/api/clients';
 import { numericComparer } from '@/globalFunctions';
 import { formatScore } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -74,6 +73,7 @@ export default defineComponent({
 
     return { historyFields, load: useRequest() };
   },
+  components: { LoadingSpinner },
   props: {
     userid: { type: String, required: true }
   },
@@ -136,8 +136,6 @@ export default defineComponent({
 }
 
 .spinner {
-  display: flex;
-  justify-content: space-around;
   margin-top: 50px;
 }
 

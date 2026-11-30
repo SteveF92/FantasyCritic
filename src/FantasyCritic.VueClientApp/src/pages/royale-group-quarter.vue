@@ -78,9 +78,7 @@
   <div v-else-if="notFound">
     <div class="alert alert-warning">Group or quarter not found.</div>
   </div>
-  <div v-else class="spinner">
-    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-  </div>
+  <loadingSpinner v-else />
 </template>
 
 <script lang="ts">
@@ -92,6 +90,7 @@ import { royaleClient, royaleGroupClient, type RoyaleGroupMemberRankedViewModel,
 import { orderBy } from '@/globalFunctions';
 import type { RoyalePublisherGraphSeries } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import RoyalePublisherGraph from '@/components/royalePublisherGraph.vue';
 
 definePage({
@@ -131,7 +130,7 @@ export default defineComponent({
 
     return { standingsFields };
   },
-  components: { RoyalePublisherGraph },
+  components: { RoyalePublisherGraph, LoadingSpinner },
   props: {
     groupid: { type: String, required: true },
     year: { type: Number, required: true },
@@ -221,11 +220,6 @@ export default defineComponent({
 .quarter-selection {
   float: right;
   margin-bottom: 10px;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 
 .group-chart-heading {

@@ -27,9 +27,7 @@
     </b-table>
   </div>
 
-  <div v-else-if="load.isBusy" class="spinner">
-    <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-  </div>
+  <loadingSpinner v-else-if="load.isBusy" />
 </template>
 
 <script lang="ts">
@@ -40,6 +38,7 @@ import { DateTime } from 'luxon';
 import { gameClient, type MostDesiredReviewViewModel } from '@/api/clients';
 import { formatDateLong } from '@/utilities/formatters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -83,7 +82,8 @@ export default defineComponent({
     return { releaseDateFilterOptions, gameFields, load: useRequest() };
   },
   components: {
-    MasterGamePopover
+    MasterGamePopover,
+    LoadingSpinner
   },
   data(): MostDesiredReviewsData {
     return {
@@ -135,10 +135,5 @@ export default defineComponent({
 <style scoped>
 .release-date-filter {
   margin-bottom: 1rem;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 </style>

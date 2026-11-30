@@ -11,9 +11,7 @@
     </b-form-checkbox>
 
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-    <div v-else-if="load.isBusy" class="spinner">
-      <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-    </div>
+    <loadingSpinner v-else-if="load.isBusy" />
     <div v-else>
       <b-table small bordered striped responsive :items="filteredGames" :fields="gameFields" v-model:sort-by="sortBy">
         <template #cell(masterGame.gameName)="data">
@@ -40,6 +38,7 @@ import { type BTableSortBy, type TableField } from 'bootstrap-vue-next';
 import { gameClient, type LongestTenuredGameViewModel, type MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate } from '@/globalFunctions';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -69,7 +68,8 @@ export default defineComponent({
   },
   components: {
     MasterGamePopover,
-    MasterGameTagBadge
+    MasterGameTagBadge,
+    LoadingSpinner
   },
   data(): MostDreamsDashedPanelData {
     return {
@@ -123,10 +123,5 @@ export default defineComponent({
 
 .unannounced-toggle {
   margin-bottom: 1rem;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 </style>

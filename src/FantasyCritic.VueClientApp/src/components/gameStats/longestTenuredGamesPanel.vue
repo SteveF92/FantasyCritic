@@ -18,9 +18,7 @@
     </b-form-checkbox>
 
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-    <div v-else-if="load.isBusy" class="spinner">
-      <font-awesome-icon icon="circle-notch" size="5x" spin :style="{ color: '#D6993A' }" />
-    </div>
+    <loadingSpinner v-else-if="load.isBusy" />
     <div v-else>
       <b-table small bordered striped responsive :items="filteredGames" :fields="gameFields" v-model:sort-by="sortBy">
         <template #cell(masterGame.gameName)="data">
@@ -50,6 +48,7 @@ import { DateTime } from 'luxon';
 import { gameClient, type LongestTenuredGameViewModel, type MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate } from '@/globalFunctions';
 import { formatDateIso } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/loadingSpinner.vue';
 import MasterGamePopover from '@/components/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/masterGameTagBadge.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -66,7 +65,8 @@ export default defineComponent({
   },
   components: {
     MasterGamePopover,
-    MasterGameTagBadge
+    MasterGameTagBadge,
+    LoadingSpinner
   },
   props: {
     released: { type: Boolean, required: true }
@@ -151,10 +151,5 @@ export default defineComponent({
 <style scoped>
 .unannounced-toggle {
   margin-bottom: 1rem;
-}
-
-.spinner {
-  display: flex;
-  justify-content: space-around;
 }
 </style>
