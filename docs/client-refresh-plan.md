@@ -204,69 +204,8 @@ than by hand here.
 `model-value`; no `_rowVariant`; every `aria-controls` names a real id; no `encodeURI`'d queries; no
 `@input` on `vue-multiselect`. Wrong `:key` fields are type errors now, so none are left.
 
-**The checklist for step 11.** Components are named as they were on 2026-11-22; pages are now kebab-case
-files in `pages/` (`masterGames` is `master-games.vue`). On each page:
-
-1. **Every request is caught.** A failure shows the server's message (`getApiErrorMessage`) in a
-   `b-alert`, at the top of a modal; a load that fails shows the alert in place of the spinner. Step 7's
-   `useRequest` covers most of them. Still not caught: `leagueTable` (archive, unfollow), `siteCounts`,
-   `about` (donors), `leagueHistory` (delete message), `interLeagueStore.refreshBasicData`.
-2. **Errors clear** at the start of each request (`useRequest` does this), and when a modal opens
-   (`reset()` on `@show`, step 7's conventions).
-3. **Errors follow step 7's alert convention:** a `b-alert` for a message that appears because something
-   happened, a plain alert div for fixed copy. Still raw `alert-danger` divs:
-   - `tradeSummary`'s `submit.errorInfo`;
-   - the result errors lists, under an "Error!" heading, in `bidCounterPickForm`, `currentBidsForm`,
-     `dropGameForm`, `superDropGameForm`, `gameQueueForm` and `playerDraftCounterPickForm`;
-   - the store load errors (`hasError`) on `league`, `conference` and `conferenceHistory`, and
-     `publisher`'s move error.
-
-   And the other way round: the `b-alert`s of fixed copy that should become divs.
-4. **A button is disabled while its request runs**, so a double click can't send twice. Done for every
-   component on `useRequest` (the last of them on 2026-11-30, see the log). Still to do: `leagueTable` and
-   `leagueHistory`, which aren't on `useRequest` yet, and the Enable Royale links on `league` and
-   `conference`, which can't be disabled until item 13 makes them buttons. A modal that closes on OK
-   doesn't need it: the draft control modals (pause, reset, undo, skip), Start Draft, and Royale
-   Publisher's Sell and Set Budget. Nor does a dismissible `b-alert`, which goes on the first click.
-5. **A response for an old selection is ignored** (the "Not scheduled" race in the first pass's log).
-   Done in step 7 for the five pages that had it, and the game search forms; check any other load
-   that follows a selection.
-6. **Changing a selection clears what belonged to the old one** and goes back to page 1, so the old
-   data doesn't show under the new heading (`criticsRoyale`, `royaleGroupQuarter`). Check every year,
-   quarter and league selector.
-7. **"Nothing found" waits** for a load that succeeded, not an empty list during or after a failed one.
-8. **A button is disabled until its request can succeed:** required choices made (several used to
-   throw a `TypeError`), names and messages not only spaces, sent trimmed.
-9. **A modal reads its starting values when it opens** (`@show`), not when the page loads, and closing
-   clears its choices. Choosing another game or publisher clears what depended on the old one (results,
-   override boxes, the chosen game).
-10. **vee-validate:** one statement of the rules. Only 5 of the 13 files have a `ValidationForm`; the
-    other 8 show vee-validate's messages but decide whether to submit with their own checks
-    (`leagueYearIsValid`, `canPlaceBid`). Wrap them in a `ValidationForm` and disable submit on its
-    `meta.valid`, unless a rule can't be expressed there. Call `resetForm()` after a successful submit.
-11. **Every control has a label.** Still without one: the confirmation boxes in `removePublisherModal`,
-    `reassignPublisherModal`, `resetDraftModal`, `skipCurrentDraftPickModal` and `adminConsole` (their
-    instruction is an alert above them); the year selectors on `league`, `conference`, `masterGames` and
-    `publicLeagues`, and `masterGames`' league selector; the auto draft selects; `proposeTradeForm`'s game
-    selects; `bidCounterPickForm`'s select; `gameQueueForm`'s notes; `specialAuctionsModal`'s end time;
-    `royaleGroupInviteLinksModal`'s link boxes. A `toggleSwitch` is named by its state ("On", "Sort
-    Mode"), not by the label beside it ("Show Projections", "Cover Art Mode").
-12. **`<label>` only labels a control.** Used for prose or headings in `howToPlay`, `home`,
-    `editDraftOrderForm`, `invitePlayerForm`, `conference/invitePlayers`, `royaleGroupInviteLinksModal`,
-    `criticsRoyaleInfo`, `masterGameDetails`, `leagueGameSummary`, `publisher`, `topBidsAndDrops`,
-    `league` ("Followers:"), `manageDrafts` ("New Special Slots"), the "Selected Game" lines in the
-    override and associate modals, and the "Drag and drop" hints.
-13. **Anything clickable is a button or a link.** Still not: `leagueActions`' 50 `<li v-b-modal
-    class="fake-link">` items, `masterGameCreator`'s "(Settings)", the `href="#"` Enable Royale links
-    on `league` and `conference`, and the copy-ID icons on those two pages. The copy icons sit inside the
-    `<h1>`, so a named button there would join the heading's name ("UI League Copy League ID"), which the UI
-    tests find pages by; the button has to move out of the heading.
-14. **Ids are unique on the page.** A hidden `b-modal` still renders its content, so the League page's
-    modals share `publisherName` (create publisher, and for a user), `newPublisherName` (change name, and
-    the manager's edit) and `draftUnlistedGame` (player and manager draft). A label or `aria-describedby`
-    points at the first one in the page, which may be in another modal. Use `useId()` where a component
-    can appear more than once, as `possibleMasterGamesTable` and `gameSearchBox` do. (`searchGameName`,
-    ten times, went with `gameSearchBox` in step 7.)
+**The checklist for step 11** is in [client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md#the-checklist),
+with the places each item still applies split among the families. The item numbers are unchanged.
 
 ### Phase B: foundations
 
@@ -777,23 +716,9 @@ Checked after the last group:
 
 #### 11. Page families
 
-In the first pass's order: shared leaves, app shell and static pages, master game pages, request pages,
-Home, Critics Royale, league creation and settings, Publisher, league history and stats, the League page
-(split as before), Conference, admin pages.
-
-The component folders follow the same groups, so a family's pass takes in its folder and that folder's
-`modals/` as well as its pages. If a pass changes which groups use a component, move the component to
-match: into the group's folder once only that group uses it, or into `shared/` once a second group does.
-
-On each page:
-
-- Remove elements that do nothing.
-- Semantic markup: `<header>`, `<nav>`, `<main>` and `<footer>` in the app shell; a `<section>` with its
-  heading; heading levels in order; `<dl>` for label and value lists; `<ul>` for lists of links; buttons
-  for anything clickable; margins instead of `<br>`.
-- Use the step 7 components.
-- Apply step 3's checklist.
-- UI tests for the family, and a clean accessibility scan.
+The pass has its own plan, [client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md): how a family goes,
+the checklist, the patterns settled along the way, every family with the notes gathered for it, and its own log.
+What was done for the whole app before the first family is below.
 
 **Colour contrast, decided before the first family** (2026-11-30). Steve chose new text colours over leaving
 `color-contrast` out of the assertion, so each family's clean scan includes it. Almost every failure was white text
@@ -865,38 +790,14 @@ otherwise fix by hand. Three are done app-wide first, each its own commit:
     the UI suite passed 197 of 198: `BidTests.PlaceACounterPickBid` fails as it did after phase C, the server
     refusing the bid because the counter pick deadline has passed.
 
-Left to the families, as conventions:
-
-- **Modal submit buttons.** 30 modals put `<input type="submit" class="btn">` in the footer with no form around
-  it, so Enter does nothing. Some of these are better as real forms; each is decided with its family.
-- **`<hr>`** (113) stays only as a break between topics, never for spacing; decided with the page's sections.
-- **Heading levels in modals**: the title is an `h5`, but bodies start at `h1`, `h3` or `h4`.
-- **Table defaults** stay on each `b-table`: putting `bordered striped responsive` in App.vue's defaults would
-  need opt-outs on about 13 of the 53.
-- Welcome's step icons have `:style="{ color: 'd6993a' }"`, with no `#`, so they were never orange.
-
-Carried forward from earlier steps, for the family named:
-
-- **Master game pages:** How to Play, the request pages and the master game creator and editor nest `lg-10`
-  blocks inside the page column (step 6).
-- **League page:** the rest of the game search that Bid, Watchlist, Manager Draft and Player Draft repeat
-  (step 7).
-  Add Publisher Game's Counter Pick checkbox sits below and left of its label: the label comes first, and
-  both are in a `<span>` inside the `form-check` (phase C, dark modals).
-  The publisher cover view's `.game-text` and the game tables' `.move-button` still have the four 2px black blurs
-  the tag badges had; give them the badges' 1px outline (step 11, tag badge contrast).
-- **League history and stats:** the same for the Hall of Fame cards' `.game-text` (`hallOfFameGame.vue`).
-- **Every family:** the fixed-copy `b-alert`s that should become divs, and `text-well` sections with a
-  heading becoming `<section class="text-well">` (step 7).
-- **Every family** (phase C): floats beside a responsive table (Current Bids' checkbox, the royale group standings' quarter picker), which
-  keep `.table-responsive`'s width rule; `fake-link` items (60) and `.btn`'s global 5px right margin, which
-  go when those become real buttons and button groups.
-- **For Steve, no step yet** (step 7's "Left as they are"): the draft control modals' errors as toasts,
-  `royaleGroup`'s "Group not found" for any failure, and the loads that go through Pinia stores.
+What the sweeps left to the families (modal submit buttons, `<hr>`, heading levels in modals, table defaults, Welcome's
+step icons) and the notes carried forward from earlier steps are in the page pass plan, under its patterns and
+families.
 
 ## Found along the way
 
-Bugs found, and every deliberate change in behaviour or appearance.
+Bugs found, and every deliberate change in behaviour or appearance. The page families log theirs in
+[client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md#found-along-the-way).
 
 | Step | Where | What | Fix |
 |---|---|---|---|

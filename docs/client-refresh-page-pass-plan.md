@@ -1,0 +1,376 @@
+# Client refresh: the page pass
+
+Step 11 of [client-refresh-plan.md](client-refresh-plan.md), Phase D: every page, family by family. It has its
+own plan because it's the longest step, and because each family will settle things the later ones should
+follow. Those go in [Patterns](#patterns), and every visible change goes in
+[Found along the way](#found-along-the-way).
+
+Not started (2026-12-01). The phases before it are done: the page column is in `App.vue`, `useRequest`,
+`loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
+contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
+
+The notes under each family were gathered from the earlier steps and the scans before the pass started. Check
+each one still holds when the family starts; some will have been fixed in passing.
+
+## How a family goes
+
+A family is a step: built, tested, committed and reviewed before the next. The League page is four.
+
+1. **Scope.** The family's pages, its component folder and that folder's `modals/`, as listed below. If the pass
+   changes which groups use a component, move the component to match: into the group's folder once only that
+   group uses it, or into `shared/` once a second group does.
+2. **Read [Patterns](#patterns)** first, and settle any open pattern the family is the first to meet.
+3. **Invisible changes and visible ones are separate commits.** Removing an element that does nothing, or a
+   semantic element that looks the same, is invisible; the screenshot compare shows it.
+4. **Screenshot compare** against the commit before the family, filtered to its captures
+   (`scripts/Compare-Screenshots.ps1 -Filter "FullyQualifiedName~league"`). It needs the seeded database, so
+   check which database Web points at first.
+5. **Tests.** UI tests for the family's flows, and the family's accessibility scan clean, colour contrast
+   included. Vitest tests for any new component, composable or helper.
+6. **Log** every visible change and every bug in [Found along the way](#found-along-the-way), and add anything
+   settled to [Patterns](#patterns).
+
+## On each page
+
+- Remove elements that do nothing.
+- Semantic markup: `<header>`, `<nav>`, `<main>` and `<footer>` in the app shell; a `<section>` with its heading;
+  heading levels in order; `<dl>` for label and value lists; `<ul>` for lists of links; buttons for anything
+  clickable; margins instead of `<br>`.
+- Use the step 7 components: `useRequest`, `loadingSpinner`, `gameSearchBox`.
+- Apply [the checklist](#the-checklist).
+- UI tests for the family, and a clean accessibility scan.
+
+## The checklist
+
+From step 3's survey of the conventions the first pass settled late (2026-11-22, brought up to date 2026-11-29).
+The item numbers are the ones the main plan refers to. The places each item still applies are listed under
+their family.
+
+1. **Every request is caught.** A failure shows the server's message (`getApiErrorMessage`) in a `b-alert`, at
+   the top of a modal; a load that fails shows the alert in place of the spinner. `useRequest` covers most of
+   them.
+2. **Errors clear** at the start of each request (`useRequest` does this), and when a modal opens (`reset()` on
+   `@show`).
+3. **Errors follow step 7's alert convention:** a `b-alert` for a message that appears because something
+   happened, a plain alert div for fixed copy. And the other way round: a `b-alert` of fixed copy becomes a
+   div.
+4. **A button is disabled while its request runs**, so a double click can't send twice. A modal that closes on
+   OK doesn't need it (the draft control modals, Start Draft, and Royale Publisher's Sell and Set Budget), nor
+   does a dismissible `b-alert`, which goes on the first click. Done for every component on `useRequest`.
+5. **A response for an old selection is ignored** (the "Not scheduled" race in the first pass's log). Done in
+   step 7 for the five pages that had it and the game search forms; check any other load that follows a
+   selection.
+6. **Changing a selection clears what belonged to the old one** and goes back to page 1, so the old data doesn't
+   show under the new heading. Check every year, quarter and league selector.
+7. **"Nothing found" waits** for a load that succeeded, not an empty list during or after a failed one.
+8. **A button is disabled until its request can succeed:** required choices made, names and messages not only
+   spaces, sent trimmed. Several buttons used to throw a `TypeError` with a choice missing.
+9. **A modal reads its starting values when it opens** (`@show`), not when the page loads, and closing clears
+   its choices. Choosing another game or publisher clears what depended on the old one (results, override
+   boxes, the chosen game).
+10. **vee-validate: one statement of the rules.** Wrap the fields in a `ValidationForm` and disable submit on its
+    `meta.valid`, unless a rule can't be expressed there. Call `resetForm()` after a successful submit. Only 5
+    of the 13 files that use vee-validate have a `ValidationForm`; the other 8 decide whether to submit with
+    their own checks (`leagueYearIsValid`, `canPlaceBid`).
+11. **Every control has a label.**
+12. **`<label>` only labels a control**, never prose or a heading.
+13. **Anything clickable is a button or a link.**
+14. **Ids are unique on the page.** A hidden `b-modal` still renders its content, so a label or
+    `aria-describedby` can point into another modal. Use `useId()` where a component can appear more than once,
+    as `possibleMasterGamesTable` and `gameSearchBox` do.
+
+## Patterns
+
+### Settled
+
+- **Requests:** step 7's conventions in the main plan (name a request for what it does, one per independent
+  concern, assign only after `result.ok`, reset only where the component starts afresh, refresh through the
+  load request).
+- **Alerts:** `b-alert` for a message that appears because something happened, which renders `role="alert"`
+  and is announced; a plain `<div class="alert">` for fixed copy, which isn't, so it has no `role="alert"`
+  either. One deliberate exception: `masterGameYearStats`' small warning div keeps `role="alert"`.
+- **One request, one form** (Steve, step 7). A modal isn't one form by default: a search box is its own form
+  (`gameSearchBox`), and the action is another.
+- **`text-well`** stays a class. A well that is a section with a heading becomes `<section class="text-well">`.
+- **`<hr>`** only as a break between topics, never for spacing.
+- **Table defaults** (`bordered`, `striped`, `responsive`) stay on each `b-table`: putting them in App.vue's
+  defaults would need opt-outs on about 13 of the 53.
+- **Square buttons** stay. A button bigger than it needs to be can be smaller, case by case, as long as it stays
+  easy to hit and to read.
+
+### To settle with the first family that meets them
+
+- **Modal submit buttons.** 30 modals put `<input type="submit" class="btn">` in the footer with no form around
+  it, so Enter does nothing. Some are better as real forms. Listed under their families.
+- **Heading levels in modals.** The title is an `h5`, but bodies start at `h1`, `h3` or `h4`. 14 result error
+  boxes have an `<h3>Error!</h3>` heading.
+- **`fake-link` and `.btn`'s global 5px right margin.** 60 `fake-link` items, nearly all in `leagueActions`. Both
+  go when the items become real buttons and the buttons sit in button groups.
+- **Floats beside a responsive table** (Current Bids' checkbox, the royale group standings' quarter picker) keep
+  the global `.table-responsive { width: 100% }` rule. It goes when neither floats.
+- **How a family's scan becomes an assertion.** The scan runs in the `[Explicit]` `Screenshots` tests today, and
+  only reports.
+
+## Families
+
+In the first pass's order. Axe counts are from the last compare (2026-12-01): 957 elements outside colour
+contrast and 4 in it, over 328 scans.
+
+### 1. Shared leaves
+
+No pages of their own: `components/generic/` (`collapseCard`, `countdown`, `dateInput`, `loadingSpinner`,
+`multiselect`, `toggleSwitch`) and `components/shared/` (`masterGamePopover`, `masterGameSummary`,
+`masterGameTagBadge`, `masterGameTagSelector`, `gameSearchBox`, `statusBadge`, `gameNews`,
+`siteAnnouncementsWidget`). Checked on the pages that use them, so the screenshot compare runs unfiltered.
+
+- **`collapseCard`'s accordions** break `aria-allowed-attr` and `aria-required-parent` (160 elements each, on
+  FAQ, Discord Bot and Welcome): the toggle is a `div` styled as a button, so its `aria-expanded` isn't allowed
+  and it isn't a button (item 13), and the `header` has `role="tab"` with no `tablist` around it.
+- **`toggleSwitch`** is named by its state ("On", "Sort Mode"), not by the label beside it ("Show Projections",
+  "Cover Art Mode") (item 11).
+- **`siteAnnouncementsWidget`**: its announcements are `b-alert`s that are always shown. Fixed copy, so divs
+  (item 3)?
+
+### 2. App shell and static pages
+
+`App.vue`, `topNavBar`, `footerModule`, `toastHost`. Pages: `index` (Welcome, with `info/homeFAQ` and
+`info/siteCounts`), `about` (also `siteCounts`), `community`, `contact`, `discord-bot`, `faq`,
+`fantasy-critic-plus`, `how-to-play`, `not-found`, `site-updates`. Test signed in and signed out.
+
+- **The navbar and footer are most of the scan**: `image-alt` (the logo, Royale and Plus icons; 363 elements on
+  102 scans) and `link-name` (the navbar brand, and the icon-only Patreon and Discord links; 204), on every page.
+  `list` on the logged-out navbar's `ul.ms-auto`. Clearing them clears them everywhere.
+- **Semantic shell:** `<header>`, `<nav>` and `<footer>`. `main` is already the page column (step 6).
+- **Uncaught loads** (item 1): `siteCounts`, `about`'s donors, and `interLeagueStore.refreshBasicData`.
+- **How to Play** nests `lg-10` blocks inside the page column (step 6), and uses `<label>` for prose (item 12).
+- **Welcome:** the step icons have `:style="{ color: 'd6993a' }"`, with no `#`, so they were never orange. Its
+  OpenCritic link breaks `link-in-text-block`: a link in prose with no underline. The `<br>`s in the hero and
+  the three steps are real line breaks, and stay.
+- **Discord Bot:** three `<br>`s are left inside its parameter paragraphs, which are `<p>`s nested in `<p>`s. 25
+  `<hr>`s.
+- **`text-well`s** on About, Community, Contact, Discord Bot, Fantasy Critic Plus, How to Play and Site Updates:
+  sections with headings?
+
+### 3. Master game pages
+
+Pages: `games` (Master Games), `master-game`, `game-changes`, `most-desired-reviews`, `top-bids-and-drops`,
+`public-leagues`, `advanced-game-stats`. Components: `games/` (`masterGameDetails`, `masterGameYearStats`,
+`masterGamesTable`) and `gameStats/`. `masterGameDetails` is also on Master Game Change Request.
+
+- **Selects without a label** (item 11, axe `select-name`): the year selectors on Master Games and Public
+  Leagues, and Master Games' league selector.
+- **`<label>` for prose** (item 12): `masterGameDetails`, `top-bids-and-drops`.
+- On the snapshot database, Most Desired Reviews and all-time Most Dreams Dashed time out locally.
+- UI tests today: `MasterGamesTests`, `MasterGameDetailTests`, `GameStatsTests`, `PublicLeaguesTests`.
+
+### 4. Request pages
+
+`master-game-request`, `master-game-change-request`: create, delete and dismiss requests.
+
+- Both nest `lg-10` blocks inside the page column (step 6).
+- Both already have a `ValidationForm`.
+- UI tests today: `MasterGameRequestTests`.
+
+### 5. Home
+
+`home`, with `home/` (`conferenceTable`, `leagueInviteTable`, `leagueTable`, `topBidsAndDropsWidget`), and the
+shared `gameNews` and `siteAnnouncementsWidget`. Captured as `home` and `home-unconfirmed-email`.
+
+- **`leagueTable`'s archive and unfollow** aren't on `useRequest`: not caught (item 1), and not disabled while
+  they run (item 4). The archive icons already sit in buttons, but keep the `fake-link` class.
+- **`<label>` for prose** (item 12) on `home`.
+
+### 6. Critics Royale
+
+Pages: `critics-royale`, `royale-publisher`, `royale-history`, `royale-group`, `royale-group-quarter`.
+Components: `royale/` (`criticsRoyaleInfo`, `royaleGroupsWidget`, `royalePodium`, `royalePublisherGraph`,
+`possibleRoyaleMasterGamesTable`) and its seven modals.
+
+- **The quarter link** on Royale Group Quarter and Royale Publisher breaks `link-in-text-block`.
+- **The group standings' quarter picker** floats beside a responsive table ([Patterns](#patterns)).
+- **Unlabelled:** `royaleGroupInviteLinksModal`'s link boxes (item 11). `<label>` for prose in it and in
+  `criticsRoyaleInfo` (item 12).
+- **Modal submit buttons** with no form: `createRoyalePublisherForm`, and the change name, icon and slogan forms.
+- `criticsRoyaleInfo` has 12 `text-well`s.
+- **For Steve:** `royale-group`'s load shows "Group not found" for any failure, a 500 included, and with
+  `useRequest` an overtaken response would show it too. `critics-royale`'s group lookups are deliberately silent.
+- UI tests today: `RoyaleTests`.
+
+### 7. League creation and settings
+
+Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Components: `leagueSettings/`
+(`DraftCreationSettings`, `leagueCreationPresets`, `leagueTagSelector`, `leagueYearSettings`,
+`specialGameSlotSelector`) and `modals/leagueOptionsModal`, which the League page and Master Game Creator open.
+
+- **Edit League's drop limits** have no labels (axe `label`, 6 elements).
+- **vee-validate without a `ValidationForm`** (item 10): `DraftCreationSettings`, `leagueCreationPresets`,
+  `leagueYearSettings`, `create-league` and `create-conference`, which decide with `leagueYearIsValid`.
+- **`<label>` for prose** (item 12): Manage Drafts' "New Special Slots".
+- **Fixed-copy `b-alert`s** (item 3): the preset step copy on both create pages, Create League's alert at its
+  end, Manage Drafts' info alert.
+- Many `<hr>`s: Create League 7, Create Conference 6, `leagueYearSettings` 6.
+- UI tests today: `CreateLeagueTests`, `LeagueSettingsTests`, `ConferenceTests.CreateAConference`.
+
+### 8. Publisher
+
+`publisher`, with the game tables only it uses: `league/gameTables/` `playerGameTable`, `publisherCoverView`,
+`publisherCoverViewSlot`, and `gameNameColumn` and `slotTypeBadge`, which the League page's
+`minimalPlayerGameSlotRow` also uses. Test sort mode and move mode. Captured as `publisher` and
+`publisher-not-found`.
+
+- **The move error** is a raw `alert-danger` div of the publisher store's `moveGameError` (item 3).
+- **`<label>` for prose** (item 12).
+- **Text on cover art:** `publisherCoverViewSlot`'s `.game-text` and `gameNameColumn`'s `.move-button` still
+  have the four 2px black blurs the tag badges had. Give them the badges' 1px outline (step 11, tag badge
+  contrast).
+
+### 9. League history and stats
+
+Pages: `league-history`, `league-all-time-stats`. Components: `leagueAllTimeStats/` (`hallOfFameGame`,
+`hallOfFameSection`), and `league/tradeSummary` and `league/leagueActionSet`, which stay in `league/` (Active
+Trades uses `tradeSummary`, the admin dry run `leagueActionSet`).
+
+- **`league-history`'s delete message** isn't on `useRequest`: not caught, not disabled while it runs (items 1
+  and 4).
+- **`tradeSummary`'s errors** are raw divs: `submit.errorInfo`, and its "Error!" list (item 3).
+- **`hallOfFameGame`'s `.game-text`** has the same four black blurs as the Publisher's; the badges' 1px outline.
+- **Fixed copy:** All-Time Stats' "not available until you have completed at least two years" is a `b-alert`;
+  the "You do not have permission" divs on both pages have `role="alert"` (item 3).
+
+### 10. League page
+
+Four steps, as in the first pass. Each still tests on the League page, captured as `league-pre-draft-manager`,
+`league-drafting-manager`, `league-drafting-next-player`, `league-manager` and `league-player`.
+
+Not captured, so covered by UI tests only: the modals opened from inside another modal (cancel a bid or drop,
+edit a watchlist note) and the draft-complete modal.
+
+**For Steve, across the page:** the draft control modals (pause, reset, skip, undo) close on OK before their
+request finishes, so their errors are toasts. The page loads through the league store
+(`initializeLeaguePage`), outside `useRequest`.
+
+#### 10a. Display components
+
+`leagueYearStandings`, `bidCountdowns`, `draftReadinessBanner`, `draftStatusHeader`, `leagueGameSummary`,
+`specialAuctionInfo`, `activeBids`, `possibleMasterGamesTable`, `possibleCounterPicksTable`;
+`gameTables/searchSlotTypeBadge`, `gameTables/minimalPlayerGameSlotRow`, `gameTables/minimalPlayerGameTable`.
+
+- **`<label>` for prose** (item 12): `leagueGameSummary`.
+- **Fixed copy** (item 3): `specialAuctionInfo` is a `b-alert`; `activeBids`' "no games being bid upon" has
+  `role="alert"`. Is `draftReadinessBanner` (`role="alert"`) news or fixed copy?
+- `possibleMasterGamesTable` has a scoped `.fake-link` rule; check it's still used.
+
+#### 10b. Player modals
+
+- Bids and drops: `bidGameForm`, `bidCounterPickForm`, `currentBidsForm`, `dropGameForm`, `superDropGameForm`,
+  `currentDropsForm`, `gameQueueForm`.
+- Trades: `proposeTradeForm`, `activeTradesModal`.
+- Publisher: `createPublisherForm`, `changePublisherNameForm`, `changePublisherIconForm`,
+  `changePublisherSloganForm`.
+- Draft: `editAutoDraftForm`, `playerDraftGameForm`, `playerDraftCounterPickForm`.
+- Info: `specialAuctionsModal`, `eligibilityOverridesModal`, `tagOverridesModal`.
+
+Notes:
+
+- **The rest of the game search** (step 7). Bid, Watchlist (`gameQueueForm`), Manager Draft and Player Draft
+  repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
+  results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
+  they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
+  Built here from the three player modals; Manager Draft adopts it in 10c.
+- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `bidCounterPickForm`,
+  `currentBidsForm`, `dropGameForm`, `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
+- **vee-validate without a `ValidationForm`** (item 10): `bidGameForm`, `bidCounterPickForm` and
+  `currentBidsForm`, which decide with `canPlaceBid`.
+- **Unlabelled** (item 11): the auto draft select (axe `select-name`), `bidCounterPickForm`'s select (axe),
+  `proposeTradeForm`'s game selects, `gameQueueForm`'s notes, `specialAuctionsModal`'s end time.
+- **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10c's `createPublisherForUserForm`),
+  `newPublisherName` (`changePublisherNameForm`, and 10c's `managerEditPublishersForm`), `draftUnlistedGame`
+  (`playerDraftGameForm`, and 10c's `managerDraftGameForm`).
+- **Current Bids:** its table breaks `scrollable-region-focusable` at 375px, and its checkbox floats beside it
+  ([Patterns](#patterns)).
+- **Modal submit buttons** with no form: `createPublisherForm`, the change name, icon and slogan forms,
+  `editAutoDraftForm`, `gameQueueForm`.
+- **`BidTests.PlaceACounterPickBid`** fails since phase C because the calendar caught up with it: the server
+  refuses the first game in the list once the counter pick deadline has passed. Pick a game it accepts.
+
+#### 10c. Manager modals
+
+- Players and publishers: `invitePlayerForm`, `manageActivePlayersForm`, `createPublisherForUserForm`,
+  `managerEditPublishersForm`, `reassignPublisherModal`, `disconnectPlayerModal`, `removePublisherModal`,
+  `removePlayerModal`, `transferManagerModal`.
+- Games: `managerClaimGameForm`, `managerAssociateGameForm`, `removeGameForm`, `manuallyScoreGameForm`,
+  `manuallySetWillNotReleaseForm`, `manageEligibilityOverridesModal`, `manageTagOverridesModal`.
+- Draft: `managerSetAutoDraftForm`, `managerDraftGameForm`, `managerDraftCounterPickForm`, `editDraftOrderForm`,
+  `setPauseModal`, `resetDraftModal`, `undoLastDraftActionModal`, `skipCurrentDraftPickModal`,
+  `draftScheduleModal`, `startDraftModal`, `draftCompleteModal`.
+- League: `changeLeagueOptionsForm`, `addNewLeagueYearForm`, `managerMessageModal`, `underReviewModal`.
+
+Notes:
+
+- **Unlabelled** (item 11): the confirmation boxes in `removePublisherModal`, `reassignPublisherModal`,
+  `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`, whose instruction is an alert above them;
+  `managerSetAutoDraftForm`'s three selects (axe `select-name`).
+- **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint), `invitePlayerForm`, the
+  "Selected Game" lines in the override and associate modals.
+- **Add Publisher Game** (`managerClaimGameForm`): its Counter Pick checkbox sits below and left of its label;
+  the label comes first, and both are in a `<span>` inside the `form-check` (phase C, dark modals).
+- **Manager Draft** adopts 10b's game search, and its `draftUnlistedGame` id is the duplicate of Player Draft's.
+- **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
+- **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
+  `createPublisherForUserForm`, `disconnectPlayerModal`, `invitePlayerForm`, `manageActivePlayersForm`,
+  `managerEditPublishersForm`, `managerMessageModal`, `managerSetAutoDraftForm`, `reassignPublisherModal`,
+  `removePlayerModal`, `removePublisherModal`, `underReviewModal`.
+
+#### 10d. `leagueActions` and `league`
+
+Including the SignalR draft updates.
+
+- **`leagueActions`' 50 `<li v-b-modal class="fake-link">` items** become buttons (item 13), which settles
+  `fake-link` and `.btn`'s right margin ([Patterns](#patterns)).
+- **The Enable Royale link** is an `href="#"`, so it can't be disabled while its request runs (items 4 and 13).
+- **The copy-ID icon** sits inside the `<h1>`. A named button there would join the heading's name ("UI League
+  Copy League ID"), which the UI tests find pages by, so the button has to move out of the heading (item 13).
+- **The year selector** has no label (item 11, axe `select-name` on every League capture).
+- **`<label>` for prose** (item 12): "Followers:".
+- **The store's load error** (`hasError`) is a raw `alert-danger` div (item 3). "You do not have permission" and
+  "You are set to inactive" are fixed copy with `role="alert"`.
+
+### 11. Conference
+
+Pages: `conference`, `conference-history`. Components: `conference/` (`conferenceManagerActions`,
+`conferenceYearStandings`) and its ten modals. Captured as `conference-manager`.
+
+- **Assign Players' drag list** is the last colour-contrast failure in the app (4 elements).
+- **The Enable Royale link and the copy-ID icon**, as on the League page (items 4 and 13).
+- **The year selector** has no label (item 11, axe `select-name`).
+- **`<label>` for prose** (item 12): `invitePlayers`.
+- **The store's load error** (`hasError`) is a raw div on both pages (item 3). Conference History's "Conference
+  Manager Messages would show up here" is a `b-alert` of fixed copy.
+- **Modal submit buttons** with no form: `addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`,
+  `conferenceManagerMessageModal`, `editConferenceSettings`, `manageActivePlayers`, `renewLeagueForNewYear`.
+- **For Steve:** the pages load through the conference store, outside `useRequest`.
+- UI tests today: `ConferenceTests`.
+
+### 12. Admin pages
+
+Pages: `admin-console` (with `admin/recentJobsTable` and `admin/serviceMonitor`), `admin-support-tickets`,
+`admin-site-announcements`, `active-master-game-requests`, `active-master-game-change-requests`,
+`pending-master-game-updates`, `master-game-creator`, `master-game-editor`, `action-processing-dry-run-results`.
+
+- **Master Game Creator and Editor** nest `lg-10` blocks inside the page column (step 6).
+- **Master Game Creator's "(Settings)"** is a `span` with `v-b-modal` and `fake-link` (item 13).
+- **Unlabelled** (item 11): the Admin Console's confirmation box (Grant Super Drops, axe `label`), and an
+  autocomplete on Master Game Editor (axe `label`).
+- **The Admin Console's table** breaks `scrollable-region-focusable` at 375px.
+- **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
+  announces a menu with no name: the Admin Console's Other Jobs and the year menus. The library's; work around it
+  or leave it.
+- The admin pages' one banner for "the last thing you did" follows step 7's convention for it.
+
+## Found along the way
+
+Bugs found, and every deliberate change in behaviour or appearance. The rows logged before the pass started
+(colour contrast and the sweeps) are in the main plan's log, as step 11.
+
+| Family | Where | What | Fix |
+|---|---|---|---|
