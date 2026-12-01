@@ -95,44 +95,46 @@
       </div>
       <div v-if="myRequests.length !== 0">
         <h3>My Current Requests</h3>
-        <table class="table table-sm table-responsive-sm table-bordered table-striped">
-          <thead>
-            <tr class="bg-primary">
-              <th scope="col" class="game-column">Game Name</th>
-              <th scope="col" class="game-column">Note</th>
-              <th scope="col">Answered By</th>
-              <th scope="col">Response</th>
-              <th scope="col">Response Time</th>
-              <th scope="col"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="request in myRequests" :key="request.requestID">
-              <td>
-                <span><masterGamePopover :master-game="request.masterGame"></masterGamePopover></span>
-              </td>
-              <td>
-                <span>{{ request.requestNote }}</span>
-              </td>
-              <td>
-                <span v-if="request.responseUser">{{ request.responseUser.displayName }}</span>
-                <span v-else>&lt;Pending&gt;</span>
-              </td>
-              <td>
-                <span v-if="request.responseNote">{{ request.responseNote }}</span>
-                <span v-else>&lt;Pending&gt;</span>
-              </td>
-              <td>
-                <span v-if="request.responseTimestamp">{{ formatDateTime(request.responseTimestamp) }}</span>
-                <span v-else>&lt;Pending&gt;</span>
-              </td>
-              <td class="select-cell">
-                <span v-if="request.answered"><b-button variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button></span>
-                <span v-else><b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button></span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered table-striped">
+            <thead>
+              <tr class="bg-primary">
+                <th scope="col" class="game-column">Game Name</th>
+                <th scope="col" class="game-column">Note</th>
+                <th scope="col">Answered By</th>
+                <th scope="col">Response</th>
+                <th scope="col">Response Time</th>
+                <th scope="col"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="request in myRequests" :key="request.requestID">
+                <td>
+                  <span><masterGamePopover :master-game="request.masterGame"></masterGamePopover></span>
+                </td>
+                <td>
+                  <span>{{ request.requestNote }}</span>
+                </td>
+                <td>
+                  <span v-if="request.responseUser">{{ request.responseUser.displayName }}</span>
+                  <span v-else>&lt;Pending&gt;</span>
+                </td>
+                <td>
+                  <span v-if="request.responseNote">{{ request.responseNote }}</span>
+                  <span v-else>&lt;Pending&gt;</span>
+                </td>
+                <td>
+                  <span v-if="request.responseTimestamp">{{ formatDateTime(request.responseTimestamp) }}</span>
+                  <span v-else>&lt;Pending&gt;</span>
+                </td>
+                <td class="select-cell">
+                  <span v-if="request.answered"><b-button variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button></span>
+                  <span v-else><b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

@@ -11,71 +11,77 @@
   <div v-if="pendingUpdates">
     <h3>New Games</h3>
     <b-alert v-if="pendingUpdates.newGames.length === 0" variant="info" :model-value="true">No new games pending.</b-alert>
-    <table v-else class="table table-sm table-responsive-sm table-bordered table-striped">
-      <thead>
-        <tr class="bg-primary">
-          <th scope="col" class="game-column">Game</th>
-          <th scope="col"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="update in pendingUpdates.newGames" :key="update.masterGameUpdateID">
-          <td><masterGamePopover :master-game="update.masterGame"></masterGamePopover></td>
-          <td class="select-cell">
-            <b-button variant="danger" size="sm" :disabled="anyIsBusy" @click="deleteUpdate(update)">Delete</b-button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h3>Score Updates</h3>
-    <b-alert v-if="pendingUpdates.scoreUpdates.length === 0" variant="info" :model-value="true">No score updates pending.</b-alert>
-    <table v-else class="table table-sm table-responsive-sm table-bordered table-striped">
-      <thead>
-        <tr class="bg-primary">
-          <th scope="col" class="game-column">Game</th>
-          <th scope="col">Old Score</th>
-          <th scope="col">New Score</th>
-          <th scope="col"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="update in pendingUpdates.scoreUpdates" :key="update.masterGameUpdateID">
-          <td><masterGamePopover :master-game="update.masterGame"></masterGamePopover></td>
-          <td>{{ formatScore(update.oldCriticScore, 1) }}</td>
-          <td>{{ formatScore(update.newCriticScore, 1) }}</td>
-          <td class="select-cell">
-            <b-button variant="danger" size="sm" :disabled="anyIsBusy" @click="deleteUpdate(update)">Delete</b-button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h3>Edits</h3>
-    <b-alert v-if="pendingUpdates.edits.length === 0" variant="info" :model-value="true">No edits pending.</b-alert>
-    <div v-else>
-      <table class="table table-sm table-responsive-sm table-bordered table-striped">
+    <div v-else class="table-responsive">
+      <table class="table table-sm table-bordered table-striped">
         <thead>
           <tr class="bg-primary">
             <th scope="col" class="game-column">Game</th>
-            <th scope="col">Changes</th>
             <th scope="col"></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="update in pendingUpdates.edits" :key="update.masterGameUpdateID">
+          <tr v-for="update in pendingUpdates.newGames" :key="update.masterGameUpdateID">
             <td><masterGamePopover :master-game="update.masterGame"></masterGamePopover></td>
-            <td>
-              <ul class="mb-0">
-                <li v-for="(change, index) in update.changes" :key="index">{{ change }}</li>
-              </ul>
-            </td>
             <td class="select-cell">
               <b-button variant="danger" size="sm" :disabled="anyIsBusy" @click="deleteUpdate(update)">Delete</b-button>
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <h3>Score Updates</h3>
+    <b-alert v-if="pendingUpdates.scoreUpdates.length === 0" variant="info" :model-value="true">No score updates pending.</b-alert>
+    <div v-else class="table-responsive">
+      <table class="table table-sm table-bordered table-striped">
+        <thead>
+          <tr class="bg-primary">
+            <th scope="col" class="game-column">Game</th>
+            <th scope="col">Old Score</th>
+            <th scope="col">New Score</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="update in pendingUpdates.scoreUpdates" :key="update.masterGameUpdateID">
+            <td><masterGamePopover :master-game="update.masterGame"></masterGamePopover></td>
+            <td>{{ formatScore(update.oldCriticScore, 1) }}</td>
+            <td>{{ formatScore(update.newCriticScore, 1) }}</td>
+            <td class="select-cell">
+              <b-button variant="danger" size="sm" :disabled="anyIsBusy" @click="deleteUpdate(update)">Delete</b-button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Edits</h3>
+    <b-alert v-if="pendingUpdates.edits.length === 0" variant="info" :model-value="true">No edits pending.</b-alert>
+    <div v-else>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered table-striped">
+          <thead>
+            <tr class="bg-primary">
+              <th scope="col" class="game-column">Game</th>
+              <th scope="col">Changes</th>
+              <th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="update in pendingUpdates.edits" :key="update.masterGameUpdateID">
+              <td><masterGamePopover :master-game="update.masterGame"></masterGamePopover></td>
+              <td>
+                <ul class="mb-0">
+                  <li v-for="(change, index) in update.changes" :key="index">{{ change }}</li>
+                </ul>
+              </td>
+              <td class="select-cell">
+                <b-button variant="danger" size="sm" :disabled="anyIsBusy" @click="deleteUpdate(update)">Delete</b-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>

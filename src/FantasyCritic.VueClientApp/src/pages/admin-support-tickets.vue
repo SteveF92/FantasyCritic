@@ -51,26 +51,28 @@
         </div>
 
         <div v-if="match.leagues.length === 0" class="mt-2 text-body-secondary small">No league publishers on file for this user.</div>
-        <table class="table table-sm table-responsive-sm table-bordered table-striped">
-          <thead>
-            <tr class="bg-primary">
-              <th>League</th>
-              <th>Year</th>
-              <th>Publisher name</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in match.leagues" :key="row.leagueID + '-' + row.year">
-              <td>{{ row.leagueName }}</td>
-              <td>{{ row.year }}</td>
-              <td>{{ row.publisherName }}</td>
-              <td>
-                <router-link :to="{ name: 'league', params: { leagueid: row.leagueID, year: row.year } }">Open league</router-link>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered table-striped">
+            <thead>
+              <tr class="bg-primary">
+                <th>League</th>
+                <th>Year</th>
+                <th>Publisher name</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in match.leagues" :key="row.leagueID + '-' + row.year">
+                <td>{{ row.leagueName }}</td>
+                <td>{{ row.year }}</td>
+                <td>{{ row.publisherName }}</td>
+                <td>
+                  <router-link :to="{ name: 'league', params: { leagueid: row.leagueID, year: row.year } }">Open league</router-link>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

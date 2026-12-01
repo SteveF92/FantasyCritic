@@ -11,60 +11,62 @@
   <b-alert v-if="activeRequests && activeRequests.length === 0" variant="info" :model-value="true">No active requests.</b-alert>
 
   <div v-if="activeRequests && activeRequests.length !== 0">
-    <table class="table table-sm table-responsive-sm table-bordered table-striped">
-      <thead>
-        <tr class="bg-primary">
-          <th scope="col" class="game-column">Game Name</th>
-          <th scope="col">User Name</th>
-          <th scope="col">Note</th>
-          <th scope="col">OpenCritic ID</th>
-          <th scope="col">GG Token</th>
-          <th scope="col"></th>
-          <th scope="col"></th>
-          <th scope="col"></th>
-          <th scope="col"></th>
-          <th scope="col"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="request in activeRequests" :key="request.requestID">
-          <td><masterGamePopover :master-game="request.masterGame"></masterGamePopover></td>
-          <td>{{ request.requesterDisplayName }}</td>
-          <td>{{ request.requestNote }}</td>
-          <td>
-            <a v-if="request.openCriticID" :href="openCriticLink(request)" target="_blank">
-              <strong>
-                OpenCritic Link
-                <font-awesome-icon icon="external-link-alt" />
-              </strong>
-            </a>
-          </td>
-          <td>
-            <a v-if="request.ggToken" :href="getGGLinkForGame(request) ?? undefined" target="_blank">
-              <strong>
-                GG| Link
-                <font-awesome-icon icon="external-link-alt" />
-              </strong>
-            </a>
-          </td>
-          <td class="select-cell">
-            <b-button variant="info" size="sm" @click="createResponse(request)">Respond</b-button>
-          </td>
-          <td class="select-cell">
-            <b-button variant="info" :to="{ name: 'masterGameEditor', params: { mastergameid: request.masterGame.masterGameID }, query: { changeRequestID: request.requestID } }">Edit Game</b-button>
-          </td>
-          <td class="select-cell">
-            <b-button variant="info" size="sm" @click="generateSQL(request)">Generate SQL</b-button>
-          </td>
-          <td class="select-cell">
-            <b-button v-if="request.openCriticID" variant="danger" size="sm" :disabled="submit.isBusy" @click="linkToOpenCritic(request, request.openCriticID)">Link OpenCritic</b-button>
-          </td>
-          <td class="select-cell">
-            <b-button v-if="request.ggToken" variant="danger" size="sm" :disabled="submit.isBusy" @click="linkToGG(request, request.ggToken)">Link GG|</b-button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered table-striped">
+        <thead>
+          <tr class="bg-primary">
+            <th scope="col" class="game-column">Game Name</th>
+            <th scope="col">User Name</th>
+            <th scope="col">Note</th>
+            <th scope="col">OpenCritic ID</th>
+            <th scope="col">GG Token</th>
+            <th scope="col"></th>
+            <th scope="col"></th>
+            <th scope="col"></th>
+            <th scope="col"></th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="request in activeRequests" :key="request.requestID">
+            <td><masterGamePopover :master-game="request.masterGame"></masterGamePopover></td>
+            <td>{{ request.requesterDisplayName }}</td>
+            <td>{{ request.requestNote }}</td>
+            <td>
+              <a v-if="request.openCriticID" :href="openCriticLink(request)" target="_blank">
+                <strong>
+                  OpenCritic Link
+                  <font-awesome-icon icon="external-link-alt" />
+                </strong>
+              </a>
+            </td>
+            <td>
+              <a v-if="request.ggToken" :href="getGGLinkForGame(request) ?? undefined" target="_blank">
+                <strong>
+                  GG| Link
+                  <font-awesome-icon icon="external-link-alt" />
+                </strong>
+              </a>
+            </td>
+            <td class="select-cell">
+              <b-button variant="info" size="sm" @click="createResponse(request)">Respond</b-button>
+            </td>
+            <td class="select-cell">
+              <b-button variant="info" :to="{ name: 'masterGameEditor', params: { mastergameid: request.masterGame.masterGameID }, query: { changeRequestID: request.requestID } }">Edit Game</b-button>
+            </td>
+            <td class="select-cell">
+              <b-button variant="info" size="sm" @click="generateSQL(request)">Generate SQL</b-button>
+            </td>
+            <td class="select-cell">
+              <b-button v-if="request.openCriticID" variant="danger" size="sm" :disabled="submit.isBusy" @click="linkToOpenCritic(request, request.openCriticID)">Link OpenCritic</b-button>
+            </td>
+            <td class="select-cell">
+              <b-button v-if="request.ggToken" variant="danger" size="sm" :disabled="submit.isBusy" @click="linkToGG(request, request.ggToken)">Link GG|</b-button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <div v-if="generatedSQL">

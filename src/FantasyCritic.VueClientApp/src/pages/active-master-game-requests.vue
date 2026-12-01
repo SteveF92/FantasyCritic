@@ -32,28 +32,30 @@
 
   <b-alert v-if="activeRequests && activeRequests.length === 0" variant="info" :model-value="true">No active requests.</b-alert>
   <div v-if="activeRequests && activeRequests.length !== 0">
-    <table class="table table-sm table-responsive-sm table-bordered table-striped">
-      <thead>
-        <tr class="bg-primary">
-          <th scope="col" class="game-column">Game Name</th>
-          <th scope="col">User Name</th>
-          <th scope="col"></th>
-          <th scope="col"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="request in activeRequests" :key="request.requestID">
-          <td>{{ request.gameName }}</td>
-          <td>{{ request.requesterDisplayName }}</td>
-          <td class="select-cell">
-            <b-button variant="info" size="sm" @click="assignGame(request)">Assign Game</b-button>
-          </td>
-          <td class="select-cell">
-            <b-button variant="info" :to="{ name: 'masterGameCreator', query: { requestID: request.requestID } }">Create Game</b-button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered table-striped">
+        <thead>
+          <tr class="bg-primary">
+            <th scope="col" class="game-column">Game Name</th>
+            <th scope="col">User Name</th>
+            <th scope="col"></th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="request in activeRequests" :key="request.requestID">
+            <td>{{ request.gameName }}</td>
+            <td>{{ request.requesterDisplayName }}</td>
+            <td class="select-cell">
+              <b-button variant="info" size="sm" @click="assignGame(request)">Assign Game</b-button>
+            </td>
+            <td class="select-cell">
+              <b-button variant="info" :to="{ name: 'masterGameCreator', query: { requestID: request.requestID } }">Create Game</b-button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 

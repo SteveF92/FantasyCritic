@@ -618,77 +618,79 @@
   <collapseCard>
     <template #header>Can I see some scoring examples?</template>
     <template #body>
-      <table class="table table-striped table-bordered table-responsive-sm">
-        <thead>
-          <tr class="bg-primary">
-            <th>Game Name</th>
-            <th>OpenCritic Score</th>
-            <th>Fantasy Points</th>
-            <th>Counter Pick Points</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Dragon Ball FighterZ</td>
-            <td>86</td>
-            <td>16</td>
-            <td>-16</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td>Shadow of the Tomb Raider</td>
-            <td>80</td>
-            <td>10</td>
-            <td>-10</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td>Red Dead Redemption 2</td>
-            <td>97</td>
-            <td>34</td>
-            <td>-34</td>
-            <td>
-              1 point per point for 70->90
-              <br />
-              2 points per point for 90->97
-            </td>
-          </tr>
-          <tr>
-            <td>Fallout 76</td>
-            <td>52</td>
-            <td>-14</td>
-            <td>14</td>
-            <td>
-              -1 point per point for 60->70
-              <br />
-              -0.5 points per point for 52->60
-            </td>
-          </tr>
-          <tr>
-            <td>Left Alive</td>
-            <td>38</td>
-            <td>-17.75</td>
-            <td>17.75</td>
-            <td>
-              -1 point per point for 60->70
-              <br />
-              -0.5 points per point for 50->60
-              <br />
-              -0.25 per point for 40->50
-              <br />
-              -0.125 per point for 38->40
-            </td>
-          </tr>
-          <tr>
-            <td>Halo Infinite</td>
-            <td>Delayed to 2021</td>
-            <td>0</td>
-            <td>0</td>
-            <td>This assumes a 2020 league.</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+          <thead>
+            <tr class="bg-primary">
+              <th>Game Name</th>
+              <th>OpenCritic Score</th>
+              <th>Fantasy Points</th>
+              <th>Counter Pick Points</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Dragon Ball FighterZ</td>
+              <td>86</td>
+              <td>16</td>
+              <td>-16</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Shadow of the Tomb Raider</td>
+              <td>80</td>
+              <td>10</td>
+              <td>-10</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Red Dead Redemption 2</td>
+              <td>97</td>
+              <td>34</td>
+              <td>-34</td>
+              <td>
+                1 point per point for 70->90
+                <br />
+                2 points per point for 90->97
+              </td>
+            </tr>
+            <tr>
+              <td>Fallout 76</td>
+              <td>52</td>
+              <td>-14</td>
+              <td>14</td>
+              <td>
+                -1 point per point for 60->70
+                <br />
+                -0.5 points per point for 52->60
+              </td>
+            </tr>
+            <tr>
+              <td>Left Alive</td>
+              <td>38</td>
+              <td>-17.75</td>
+              <td>17.75</td>
+              <td>
+                -1 point per point for 60->70
+                <br />
+                -0.5 points per point for 50->60
+                <br />
+                -0.25 per point for 40->50
+                <br />
+                -0.125 per point for 38->40
+              </td>
+            </tr>
+            <tr>
+              <td>Halo Infinite</td>
+              <td>Delayed to 2021</td>
+              <td>0</td>
+              <td>0</td>
+              <td>This assumes a 2020 league.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </template>
   </collapseCard>
   <collapseCard>
@@ -901,96 +903,98 @@
 
       <p>Here are some examples for clarity:</p>
 
-      <table class="table table-striped table-bordered table-responsive-sm">
-        <thead>
-          <tr class="bg-primary">
-            <th>Game Name</th>
-            <th>Tags</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Rune Factory 5</td>
-            <td>
-              <masterGameTagBadge tag-name="NewGame"></masterGameTagBadge>
-              <masterGameTagBadge tag-name="ReleasedInternationally"></masterGameTagBadge>
-            </td>
-            <td>
-              This example is here as a baseline, as this is simply a game that was released in Japan before it was released in North America. The version of the game released in North America is
-              basically the same as the one released in Japan, save for the localization. It was also released on the same platform in both regions.
-            </td>
-          </tr>
-          <tr>
-            <td>The Legend of Heroes: Trails from Zero</td>
-            <td>
-              <masterGameTagBadge tag-name="Remaster"></masterGameTagBadge>
-              <masterGameTagBadge tag-name="ReleasedInternationally"></masterGameTagBadge>
-            </td>
-            <td>
-              This game has been released a number of times:
-              <ul>
-                <li>On PSP in Japan in 2010</li>
-                <li>On PC in China in 2011</li>
-                <li>On PS Vita in Japan in 2012</li>
-                <li>On PC in Japan in 2013</li>
-                <li>On PS4 in Japan in 2020</li>
-                <li>On Switch in Japan in 2021</li>
-              </ul>
+      <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+          <thead>
+            <tr class="bg-primary">
+              <th>Game Name</th>
+              <th>Tags</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rune Factory 5</td>
+              <td>
+                <masterGameTagBadge tag-name="NewGame"></masterGameTagBadge>
+                <masterGameTagBadge tag-name="ReleasedInternationally"></masterGameTagBadge>
+              </td>
+              <td>
+                This example is here as a baseline, as this is simply a game that was released in Japan before it was released in North America. The version of the game released in North America is
+                basically the same as the one released in Japan, save for the localization. It was also released on the same platform in both regions.
+              </td>
+            </tr>
+            <tr>
+              <td>The Legend of Heroes: Trails from Zero</td>
+              <td>
+                <masterGameTagBadge tag-name="Remaster"></masterGameTagBadge>
+                <masterGameTagBadge tag-name="ReleasedInternationally"></masterGameTagBadge>
+              </td>
+              <td>
+                This game has been released a number of times:
+                <ul>
+                  <li>On PSP in Japan in 2010</li>
+                  <li>On PC in China in 2011</li>
+                  <li>On PS Vita in Japan in 2012</li>
+                  <li>On PC in Japan in 2013</li>
+                  <li>On PS4 in Japan in 2020</li>
+                  <li>On Switch in Japan in 2021</li>
+                </ul>
 
-              It will release world wide, including in North America, in Fall of 2022 on PC, PS4, and Switch. This world wide release can be considered a remaster of the original PSP game. However,
-              this version is already released elsewhere, it is consider both a remaster and "released internationally".
-            </td>
-          </tr>
-          <tr>
-            <td>Earthbound Beginnings</td>
-            <td>
-              <masterGameTagBadge tag-name="Port"></masterGameTagBadge>
-            </td>
-            <td>This is a port of Mother 1 for the Famicom to the Wii U.</td>
-          </tr>
-          <tr>
-            <td>River City Girls Zero</td>
-            <td>
-              <masterGameTagBadge tag-name="Remaster"></masterGameTagBadge>
-            </td>
-            <td>This game was originally released on the Super Famicom in 1994, now remastered for modern platforms.</td>
-          </tr>
-          <tr>
-            <td>The Great Ace Attorney Chronicles</td>
-            <td>
-              <masterGameTagBadge tag-name="Remaster"></masterGameTagBadge>
-            </td>
-            <td>This game is a compilation of two Nintendo 3DS games that never came out in North America, remastered for Nintendo Switch.</td>
-          </tr>
-          <tr>
-            <td>Bravely Default</td>
-            <td>
-              <masterGameTagBadge tag-name="DirectorsCut"></masterGameTagBadge>
-              <masterGameTagBadge tag-name="ReleasedInternationally"></masterGameTagBadge>
-            </td>
-            <td>
-              Bravely Default was originally a Japan-only 3DS game called "Bravely Default: Flying Fairy", released in 2012. In 2013, an expanded version was released, again only in Japan, called
-              "Bravely Default: For The Sequel". Then, in 2014, "Bravely Default: For The Sequel" was released in North America as "Bravely Default". This version is best described as a "Director's
-              Cut" of the original.
-            </td>
-          </tr>
-          <tr>
-            <td>Famicom Detective Club</td>
-            <td>
-              <masterGameTagBadge tag-name="Remake"></masterGameTagBadge>
-            </td>
-            <td>This was originally released as two seperate Famicom games, never released in North America. It's a fairly substantial remake over the original.</td>
-          </tr>
-          <tr>
-            <td>Live A Live</td>
-            <td>
-              <masterGameTagBadge tag-name="Remake"></masterGameTagBadge>
-            </td>
-            <td>This was originally a Super Famicom game, never released in North America.</td>
-          </tr>
-        </tbody>
-      </table>
+                It will release world wide, including in North America, in Fall of 2022 on PC, PS4, and Switch. This world wide release can be considered a remaster of the original PSP game. However,
+                this version is already released elsewhere, it is consider both a remaster and "released internationally".
+              </td>
+            </tr>
+            <tr>
+              <td>Earthbound Beginnings</td>
+              <td>
+                <masterGameTagBadge tag-name="Port"></masterGameTagBadge>
+              </td>
+              <td>This is a port of Mother 1 for the Famicom to the Wii U.</td>
+            </tr>
+            <tr>
+              <td>River City Girls Zero</td>
+              <td>
+                <masterGameTagBadge tag-name="Remaster"></masterGameTagBadge>
+              </td>
+              <td>This game was originally released on the Super Famicom in 1994, now remastered for modern platforms.</td>
+            </tr>
+            <tr>
+              <td>The Great Ace Attorney Chronicles</td>
+              <td>
+                <masterGameTagBadge tag-name="Remaster"></masterGameTagBadge>
+              </td>
+              <td>This game is a compilation of two Nintendo 3DS games that never came out in North America, remastered for Nintendo Switch.</td>
+            </tr>
+            <tr>
+              <td>Bravely Default</td>
+              <td>
+                <masterGameTagBadge tag-name="DirectorsCut"></masterGameTagBadge>
+                <masterGameTagBadge tag-name="ReleasedInternationally"></masterGameTagBadge>
+              </td>
+              <td>
+                Bravely Default was originally a Japan-only 3DS game called "Bravely Default: Flying Fairy", released in 2012. In 2013, an expanded version was released, again only in Japan, called
+                "Bravely Default: For The Sequel". Then, in 2014, "Bravely Default: For The Sequel" was released in North America as "Bravely Default". This version is best described as a "Director's
+                Cut" of the original.
+              </td>
+            </tr>
+            <tr>
+              <td>Famicom Detective Club</td>
+              <td>
+                <masterGameTagBadge tag-name="Remake"></masterGameTagBadge>
+              </td>
+              <td>This was originally released as two seperate Famicom games, never released in North America. It's a fairly substantial remake over the original.</td>
+            </tr>
+            <tr>
+              <td>Live A Live</td>
+              <td>
+                <masterGameTagBadge tag-name="Remake"></masterGameTagBadge>
+              </td>
+              <td>This was originally a Super Famicom game, never released in North America.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </template>
   </collapseCard>
   <collapseCard>
