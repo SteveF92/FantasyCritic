@@ -833,6 +833,38 @@ otherwise fix by hand. Three are done app-wide first, each its own commit:
 - **`table-responsive-sm` on a `<table>`** (14 in 10 files). Bootstrap 4 made the table itself a scrolling block;
   Bootstrap 5's class only sets `overflow-x`, which a table ignores. They get a `table-responsive` wrapper.
 
+**Done** 2026-12-01 (be8b54d0e to ed07ff2e9), each compared against the commit before it.
+
+- **Classes that do nothing** (be8b54d0e): 21 `form-horizontal` divs gone, the class off 8 forms, `input` off 82
+  inputs, and a stray `no-footer` off `proposeTradeForm`'s form. No capture changed.
+- **Responsive tables** (8d78f0c46): 13 tables in a `table-responsive` div, which takes any `v-if`/`v-else`. Six
+  captures changed: Master Game Request, Master Game Change Request, both active request lists and Pending Master
+  Game Updates no longer widen the page at 375px (Active Change Requests was 700px wide), and Active Change
+  Requests' table at 800px scrolls inside the column instead of running past it.
+- **`<br>`** (b0273ce30, ed07ff2e9): 94 of the 105 are gone.
+  - Paragraph breaks are `<p>`s: the popovers on ineligible games, empty counter pick slots, failing bids, Projected
+    Points and royale ineligible games; the alerts in the conference modals, the icon forms, Super Drop, Conference's
+    next steps, Edit League's four, Top Bids and Drops' year choice; Discord Bot's five command notes.
+  - Sentences on their own lines flow as one paragraph: the bid, counter pick bid, drop, undo and royale purchase
+    intros, and Player Draft's override note.
+  - Lists: the creation presets (`list-unstyled`) and FAQ's scoring examples.
+  - Margins: FAQ's section headings (`mt-4`, the 24px the `<br>` made), Discord Bot's links, Welcome's second band,
+    the League page's news and summary, the invite link buttons; after a select, the transfer modals' buttons (`mt-3`).
+  - `.alert, .popover-body { > :last-child { margin-bottom: 0 } }` in `_site.scss`. An element is the last child
+    even when bare text follows it, so five alerts with text after a list lost the list's margin; that text is a
+    `<p>` now (Remove Player, Disconnect Player, the special auction warning, Publisher's ineligible slots, a
+    trade's error).
+  - `.form-select`'s inline-block override is gone. Master Games' league label and select are a wrapping flex row;
+    Reassign League Manager's two fields are a group each. `full-width-button` (22 uses, and a scoped copy) is
+    `w-100 mt-2`, or `mt-3` where it followed a select's `<br>`s.
+  - Kept (11): real line breaks in short text (Welcome's hero and its three steps, the Projected Points heading, the
+    two Pause Draft First notes, a removed game's note) and three inside Discord Bot's parameter paragraphs, which
+    are `<p>`s nested in `<p>`s: the Discord Bot family's.
+  - 185 captures changed against the commit before: every modal and page with a select moved by a few pixels, and
+    the ones above by more. The axe totals are unchanged (957 elements, 4 in colour contrast). Vitest passed, and
+    the UI suite passed 197 of 198: `BidTests.PlaceACounterPickBid` fails as it did after phase C, the server
+    refusing the bid because the counter pick deadline has passed.
+
 Left to the families, as conventions:
 
 - **Modal submit buttons.** 30 modals put `<input type="submit" class="btn">` in the footer with no form around
@@ -845,8 +877,7 @@ Left to the families, as conventions:
 
 Carried forward from earlier steps, for the family named:
 
-- **Master game pages:** at 375px Master Game Request's My Current Requests table makes the page 467px
-  wide (step 4). How to Play, the request pages and the master game creator and editor nest `lg-10`
+- **Master game pages:** How to Play, the request pages and the master game creator and editor nest `lg-10`
   blocks inside the page column (step 6).
 - **League page:** the rest of the game search that Bid, Watchlist, Manager Draft and Player Draft repeat
   (step 7).
@@ -857,8 +888,7 @@ Carried forward from earlier steps, for the family named:
 - **League history and stats:** the same for the Hall of Fame cards' `.game-text` (`hallOfFameGame.vue`).
 - **Every family:** the fixed-copy `b-alert`s that should become divs, and `text-well` sections with a
   heading becoming `<section class="text-well">` (step 7).
-- **Every family** (phase C): `<br>`s after a select, which keep `.form-select`'s inline-block rule alive;
-  floats beside a responsive table (Current Bids' checkbox, the royale group standings' quarter picker), which
+- **Every family** (phase C): floats beside a responsive table (Current Bids' checkbox, the royale group standings' quarter picker), which
   keep `.table-responsive`'s width rule; `fake-link` items (60) and `.btn`'s global 5px right margin, which
   go when those become real buttons and button groups.
 - **For Steve, no step yet** (step 7's "Left as they are"): the draft control modals' errors as toasts,
@@ -935,3 +965,10 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 11 | Links on alerts | The brand orange, or `text-secondary` grey, on the alert's colour: 1.05:1 on info, invisible on primary | The alert's text colour, underlined |
 | 11 | Cards, secondary buttons and alerts | #414141: the brand orange links on it were 4.12:1 | #3a3a3a, a shade darker |
 | 11 | Every modal | The same grey as the page's dark sections behind it, with no edge | #343a40, a shade lighter, with a 1px translucent border |
+| 11 | The request pages, Pending Master Game Updates | Their raw tables' `table-responsive-sm` does nothing in Bootstrap 5, so at 375px the tables widened the page (to 700px on Active Change Requests) and at 800px ran past the column | They scroll inside the column at every width |
+| 11 | Alerts, popovers and modal text | A blank line (`<br><br>`, 24px) between paragraphs; a paragraph or list ending an alert added 1rem to its bottom padding | `<p>`s, 1rem apart; nothing added at the end |
+| 11 | Bid, counter pick bid, drop, undo and royale purchase intros; Player Draft's override note | One sentence per line | One paragraph |
+| 11 | Edit League's alerts, Discord Bot's command notes, the Projected Points popover | A single `<br>` before a second point | A new paragraph, 1rem below |
+| 11 | Every select | Inline-block, a few pixels taller in its line | A block, as in Bootstrap 5: what's below moves up a little |
+| 11 | FAQ, Discord Bot, Welcome, League page, invite link buttons, the transfer modals | Spacing from `<br>`s | The same 24px as a margin, which collapses with a neighbour's margin, so some gaps are smaller; the transfer modals' button is 16px below the select |
+| 11 | Buttons with `full-width-button` | 10px above | 8px (`mt-2`) |
