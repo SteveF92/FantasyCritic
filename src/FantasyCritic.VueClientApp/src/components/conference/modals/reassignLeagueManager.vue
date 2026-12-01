@@ -12,6 +12,8 @@
           {{ league.leagueName }}
         </option>
       </b-form-select>
+    </div>
+    <div class="mb-3">
       <label for="reassignLeagueNewManager" class="form-label">New Manager</label>
       <b-form-select id="reassignLeagueNewManager" v-model="newManager">
         <option v-for="user in requiredConference.players" :key="user.userID" :value="user">

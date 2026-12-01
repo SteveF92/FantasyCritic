@@ -37,8 +37,7 @@
           <li>Is it playable right now?</li>
           <li>Are there already reviews?</li>
         </ul>
-
-        It is ultimately up to you though.
+        <p>It is ultimately up to you though.</p>
       </div>
       <hr />
       <label class="form-label">Auction End Time (In your local time zone)</label>

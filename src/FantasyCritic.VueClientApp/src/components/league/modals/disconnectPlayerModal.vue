@@ -11,7 +11,7 @@
         <li>If the player had any games on their publisher's watch list, they will be cleared.</li>
         <li>If this is a multi draft league, the publisher will be skipped in any future drafts.</li>
       </ul>
-      If you chose to, you can transfer the publisher to a new player using the "Reassign a Publisher" option.
+      <p>If you chose to, you can transfer the publisher to a new player using the "Reassign a Publisher" option.</p>
     </div>
 
     <div class="mb-3">

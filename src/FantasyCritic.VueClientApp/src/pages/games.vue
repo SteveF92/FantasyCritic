@@ -20,8 +20,8 @@
 
   <div class="special-selectors text-well">
     <div v-if="isPlusUser">
-      <div class="d-flex align-items-center">
-        <label class="form-label league-label mb-0">View Games for League</label>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <label class="form-label mb-0">View Games for League</label>
         <b-form-select v-model="selectedLeague" class="league-selector" @update:model-value="fetchGamesForYear">
           <template #first>
             <option :value="null">-- none --</option>
@@ -250,10 +250,6 @@ export default defineComponent({
 .master-games-nav-sep {
   color: #6c757d;
   user-select: none;
-}
-
-.league-label {
-  margin-right: 10px;
 }
 
 .league-selector {

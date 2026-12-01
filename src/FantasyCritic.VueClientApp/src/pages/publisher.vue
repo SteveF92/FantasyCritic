@@ -60,10 +60,10 @@
           <li>{{ referToPlayer('You', 'They') }} could trade the game to another player.</li>
         </ul>
 
-        <template v-if="leagueYear.settings.hasSpecialSlots">
+        <p v-if="leagueYear.settings.hasSpecialSlots">
           Generally speaking, players should always be putting their games into slots they are eligible for. Intentionally keeping games in ineligible slots in order to free up 'more valuable' slots
           is outside of the spirit of Fantasy Critic.
-        </template>
+        </p>
       </div>
 
       <div v-show="!coverArtMode" class="table-options">

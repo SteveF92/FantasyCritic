@@ -145,7 +145,7 @@
 
       <div v-show="submit.errorInfo" class="alert alert-danger">
         <h3>Error!</h3>
-        {{ submit.errorInfo }}
+        <p>{{ submit.errorInfo }}</p>
       </div>
     </template>
   </collapseCard>

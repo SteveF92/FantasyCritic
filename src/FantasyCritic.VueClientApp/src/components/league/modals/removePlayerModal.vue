@@ -8,8 +8,7 @@
         <li>If you are starting a new year, and there is a player who doesn't wish to return, use "Manage Active Players".</li>
         <li>If you are in the middle of a year and need to remove a player, use "Disconnect a Player".</li>
       </ul>
-
-      This particular feature is most useful for situations such as a player not showing up to the draft. If they never played at all, they can be removed here.
+      <p>This particular feature is most useful for situations such as a player not showing up to the draft. If they never played at all, they can be removed here.</p>
     </div>
 
     <div class="mb-3">
