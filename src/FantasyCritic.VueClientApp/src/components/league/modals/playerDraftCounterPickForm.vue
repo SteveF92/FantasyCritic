@@ -2,7 +2,7 @@
   <b-modal id="player-draft-counter-pick-form" ref="playerDraftCounterPickFormRef" size="lg" title="Select Counter Pick" no-footer @show="initialize">
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <form class="form-horizontal" @submit.prevent="selectCounterPick">
+    <form @submit.prevent="selectCounterPick">
       <loadingSpinner v-if="!selectedCounterPick && load.isBusy" class="spinner" />
 
       <div v-if="possibleCounterPicks.length > 0">

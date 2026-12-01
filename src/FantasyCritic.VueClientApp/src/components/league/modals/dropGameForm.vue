@@ -24,7 +24,7 @@
         <li v-if="requiredUserPublisher.superDropsAvailable > 0">Super Drops: {{ requiredUserPublisher.superDropsAvailable }}</li>
       </ul>
     </div>
-    <form class="form-horizontal" @submit.prevent="dropGame">
+    <form @submit.prevent="dropGame">
       <div class="mb-3">
         <label for="game-to-drop" class="form-label">Game</label>
         <b-form-select id="game-to-drop" v-model="gameToDrop">

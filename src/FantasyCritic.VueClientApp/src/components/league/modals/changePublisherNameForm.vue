@@ -1,11 +1,9 @@
 <template>
   <b-modal id="change-publisher-name-form" ref="changePublisherNameRef" title="Change Publisher Name" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="form-horizontal">
-      <div class="mb-3">
-        <label for="newPublisherName" class="form-label">Publisher Name</label>
-        <input id="newPublisherName" v-model="newPublisherName" name="newPublisherName" type="text" class="form-control input" />
-      </div>
+    <div class="mb-3">
+      <label for="newPublisherName" class="form-label">Publisher Name</label>
+      <input id="newPublisherName" v-model="newPublisherName" name="newPublisherName" type="text" class="form-control" />
     </div>
     <template #footer>
       <input type="submit" class="btn btn-primary" value="Change Name" :disabled="!newPublisherName.trim() || submit.isBusy" @click="changePublisherName" />

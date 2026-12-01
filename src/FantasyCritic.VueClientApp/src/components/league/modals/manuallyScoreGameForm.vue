@@ -30,7 +30,7 @@
         </div>
         <div v-if="!removeManualScore">
           <label for="manualScore" class="form-label">Score</label>
-          <input id="manualScore" v-model="manualScore" name="manualScore" type="number" step="any" class="form-control input" />
+          <input id="manualScore" v-model="manualScore" name="manualScore" type="number" step="any" class="form-control" />
         </div>
       </div>
     </div>

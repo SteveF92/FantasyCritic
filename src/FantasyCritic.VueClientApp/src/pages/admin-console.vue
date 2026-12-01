@@ -25,11 +25,11 @@
         <div v-show="showMergeMasterGame" class="mt-2">
           <div class="mb-3">
             <label for="removeMasterGameID" class="form-label">Master Game ID (To Remove)</label>
-            <input id="removeMasterGameID" v-model="removeMasterGameID" type="text" class="form-control form-control-sm input" />
+            <input id="removeMasterGameID" v-model="removeMasterGameID" type="text" class="form-control form-control-sm" />
           </div>
           <div class="mb-3">
             <label for="mergeIntoMasterGameID" class="form-label">Master Game ID (To Merge Into)</label>
-            <input id="mergeIntoMasterGameID" v-model="mergeIntoMasterGameID" type="text" class="form-control form-control-sm input" />
+            <input id="mergeIntoMasterGameID" v-model="mergeIntoMasterGameID" type="text" class="form-control form-control-sm" />
           </div>
           <b-button variant="danger" size="sm" :disabled="action.isBusy || !removeMasterGameID.trim() || !mergeIntoMasterGameID.trim()" @click="mergeMasterGame">Merge Games</b-button>
         </div>
@@ -177,7 +177,7 @@
         <div v-show="showRecentConfirmationEmail" class="mt-2">
           <div class="mb-3">
             <label for="resendConfirmationUserID" class="form-label">User ID</label>
-            <input id="resendConfirmationUserID" v-model="resendConfirmationUserID" type="text" class="form-control form-control-sm input" />
+            <input id="resendConfirmationUserID" v-model="resendConfirmationUserID" type="text" class="form-control form-control-sm" />
           </div>
           <b-button variant="info" size="sm" :disabled="action.isBusy || !resendConfirmationUserID.trim()" @click="resendConfirmationEmail">Send Confirmation</b-button>
         </div>
@@ -259,7 +259,7 @@
       <strong>I want to grant super drops</strong>
       into the box below and click the button.
     </p>
-    <input v-model="superDropConfirmation" type="text" class="form-control input" />
+    <input v-model="superDropConfirmation" type="text" class="form-control" />
   </b-modal>
 </template>
 

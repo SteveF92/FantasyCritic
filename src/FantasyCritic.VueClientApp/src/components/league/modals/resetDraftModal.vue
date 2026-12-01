@@ -8,7 +8,7 @@
       into the box below and click the OK button.
     </p>
 
-    <input v-model="resetConfirmation" type="text" class="form-control input" />
+    <input v-model="resetConfirmation" type="text" class="form-control" />
   </b-modal>
 </template>
 

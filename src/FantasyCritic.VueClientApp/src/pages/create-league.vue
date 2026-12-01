@@ -13,7 +13,7 @@
       <div class="mb-3">
         <label for="leagueName" class="form-label">League Name</label>
         <ValidationField v-slot="{ errors }" :model-value="leagueName" name="League Name" rules="required">
-          <input id="leagueName" v-model="leagueName" name="leagueName" type="text" class="form-control input" aria-describedby="leagueName-error" />
+          <input id="leagueName" v-model="leagueName" name="leagueName" type="text" class="form-control" aria-describedby="leagueName-error" />
           <span id="leagueName-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>

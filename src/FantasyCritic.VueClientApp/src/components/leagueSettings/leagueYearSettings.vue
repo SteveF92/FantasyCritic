@@ -6,7 +6,7 @@
         <p>This is the total number of games that each player will have on their roster.</p>
 
         <ValidationField v-slot="{ errors }" :model-value="standardGames" name="Total Number of Games" rules="required|min_value:1|max_value:50|integer">
-          <input id="standardGames" v-model="standardGames" name="Total Number of Games" type="number" class="form-control input" aria-describedby="standardGames-error" />
+          <input id="standardGames" v-model="standardGames" name="Total Number of Games" type="number" class="form-control" aria-describedby="standardGames-error" />
           <span id="standardGames-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>
@@ -19,7 +19,7 @@
         </p>
 
         <ValidationField v-slot="{ errors }" :model-value="counterPicks" name="Number of Counter picks" rules="required|max_value:50|integer">
-          <input id="counterPicks" v-model="counterPicks" name="Number of Counter picks" type="number" class="form-control input" aria-describedby="counterPicks-error" />
+          <input id="counterPicks" v-model="counterPicks" name="Number of Counter picks" type="number" class="form-control" aria-describedby="counterPicks-error" />
           <span id="counterPicks-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>
@@ -78,14 +78,7 @@
         <div class="mb-3">
           <label for="minimumBidAmount" class="form-label">Minimum Bid Amount</label>
           <ValidationField v-slot="{ errors }" :model-value="minimumBidAmount" name="Minimum Bid Amount" rules="required|min_value:0|max_value:100|integer">
-            <input
-              id="minimumBidAmount"
-              v-model="minimumBidAmount"
-              name="Minimum Bid Amount"
-              type="number"
-              class="form-control input"
-              :disabled="!enableBids"
-              aria-describedby="minimumBidAmount-error" />
+            <input id="minimumBidAmount" v-model="minimumBidAmount" name="Minimum Bid Amount" type="number" class="form-control" :disabled="!enableBids" aria-describedby="minimumBidAmount-error" />
             <span id="minimumBidAmount-error" class="text-danger">{{ errors[0] }}</span>
           </ValidationField>
           <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10</p>
@@ -144,7 +137,7 @@
                     v-model="willReleaseDroppableGames"
                     name="Will Release Droppable Games"
                     type="number"
-                    class="form-control input drop-number"
+                    class="form-control drop-number"
                     aria-describedby="willReleaseDroppableGames-error" />
                   <span id="willReleaseDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
                 </ValidationField>
@@ -167,7 +160,7 @@
                     v-model="willNotReleaseDroppableGames"
                     name="Will Not Release Droppable Games"
                     type="number"
-                    class="form-control input drop-number"
+                    class="form-control drop-number"
                     aria-describedby="willNotReleaseDroppableGames-error" />
                   <span id="willNotReleaseDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
                 </ValidationField>
@@ -190,7 +183,7 @@
                     v-model="unrestrictedReleaseStatusDroppableGames"
                     name="Unrestricted Droppable Games"
                     type="number"
-                    class="form-control input drop-number"
+                    class="form-control drop-number"
                     aria-describedby="unrestrictedReleaseStatusDroppableGames-error" />
                   <span id="unrestrictedReleaseStatusDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
                 </ValidationField>

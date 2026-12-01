@@ -9,7 +9,7 @@
           <strong>{{ nextPublisherUp.publisherName }} (Display Name: {{ nextPublisherUp.playerName }})</strong>
         </label>
       </div>
-      <form class="form-horizontal" @submit.prevent="selectCounterPick">
+      <form @submit.prevent="selectCounterPick">
         <div class="mb-3">
           <label for="selectedCounterPick" class="form-label">Game</label>
           <b-form-select id="selectedCounterPick" v-model="selectedCounterPick" @update:model-value="newGameSelected">

@@ -59,7 +59,7 @@
         <label for="editBidAmount" class="form-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>
 
         <ValidationField v-slot="{ errors }" :model-value="bidAmount" name="bidAmount" label="Bid Amount" rules="required|integer">
-          <input id="editBidAmount" v-model="bidAmount" name="bidAmount" type="number" class="form-control input" aria-describedby="editBidAmount-error" />
+          <input id="editBidAmount" v-model="bidAmount" name="bidAmount" type="number" class="form-control" aria-describedby="editBidAmount-error" />
           <span id="editBidAmount-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>

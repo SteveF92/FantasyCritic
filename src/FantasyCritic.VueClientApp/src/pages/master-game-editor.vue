@@ -16,7 +16,7 @@
       <div class="col-xl-8 col-lg-10 col-md-12 text-well">
         <div class="mb-3">
           <label for="generatedSQL" class="form-label">GeneratedSQL</label>
-          <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control input" />
+          <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control" />
         </div>
       </div>
     </div>
@@ -37,7 +37,7 @@
             <div class="mb-3">
               <label for="gameName" class="form-label">Game Name</label>
               <ValidationField v-slot="{ errors }" :model-value="form.gameName" name="Game Name" rules="required">
-                <input id="gameName" v-model="form.gameName" name="Game Name" type="text" class="form-control input" aria-describedby="gameName-error" />
+                <input id="gameName" v-model="form.gameName" name="Game Name" type="text" class="form-control" aria-describedby="gameName-error" />
                 <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
               </ValidationField>
             </div>
@@ -53,7 +53,7 @@
 
             <div class="mb-3">
               <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
-              <input id="estimatedReleaseDate" v-model="form.estimatedReleaseDate" name="estimatedReleaseDate" class="form-control input" />
+              <input id="estimatedReleaseDate" v-model="form.estimatedReleaseDate" name="estimatedReleaseDate" class="form-control" />
             </div>
             <div class="mb-3">
               <label for="minimumReleaseDate" class="form-label">Minimum Release Date</label>
@@ -81,12 +81,12 @@
 
             <div class="mb-3">
               <label for="openCriticID" class="form-label">OpenCritic ID</label>
-              <input id="openCriticID" v-model="form.openCriticID" name="openCriticID" type="number" class="form-control input" />
+              <input id="openCriticID" v-model="form.openCriticID" name="openCriticID" type="number" class="form-control" />
             </div>
 
             <div v-if="masterGame.criticScore" class="mb-3">
               <label for="criticScore" class="form-label">Critic Score</label>
-              <input id="criticScore" :value="masterGame.criticScore" name="criticScore" class="form-control input" disabled />
+              <input id="criticScore" :value="masterGame.criticScore" name="criticScore" class="form-control" disabled />
               <b-form-checkbox v-model="clearCriticScore">
                 <span class="checkbox-label">Clear Critic Score?</span>
               </b-form-checkbox>
@@ -94,7 +94,7 @@
 
             <div class="mb-3">
               <label for="ggToken" class="form-label">GG Token</label>
-              <input id="ggToken" v-model="form.ggToken" name="ggToken" class="form-control input" />
+              <input id="ggToken" v-model="form.ggToken" name="ggToken" class="form-control" />
             </div>
 
             <h3>Tags</h3>
@@ -102,7 +102,7 @@
 
             <div class="mb-3">
               <label for="notes" class="form-label">Other Notes</label>
-              <input id="notes" v-model="form.notes" name="notes" class="form-control input" />
+              <input id="notes" v-model="form.notes" name="notes" class="form-control" />
             </div>
 
             <h3>Other</h3>
@@ -128,7 +128,7 @@
             </div>
             <div class="mb-3">
               <label for="boxartFileName" class="form-label">Box Art File Name</label>
-              <input id="boxartFileName" :value="masterGame.boxartFileName" name="boxartFileName" class="form-control input" disabled />
+              <input id="boxartFileName" :value="masterGame.boxartFileName" name="boxartFileName" class="form-control" disabled />
             </div>
 
             <b-alert v-if="clearCriticScore && form.syncWithExternalAPIs" variant="warning" :model-value="true">

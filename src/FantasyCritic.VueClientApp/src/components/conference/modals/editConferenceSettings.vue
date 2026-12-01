@@ -2,21 +2,19 @@
   <b-modal id="editConferenceSettings" ref="editConferenceSettingsRef" title="Change Conference Options" @show="initialize">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">If you want to edit the actual game settings, like how many games per player, or what games are allowed, you'll need to do that inside each of the leagues.</div>
-    <div class="form-horizontal">
-      <div class="mb-3">
-        <label for="newConferenceName" class="form-label">Conference Name</label>
-        <input id="newConferenceName" v-model="newConferenceName" name="newConferenceName" type="text" class="form-control input" />
-      </div>
-      <div class="mb-3">
-        <b-form-checkbox v-model="customRulesConference">
-          <span class="checkbox-label">Custom Rules Conference</span>
-          <p>
-            If checked, the leagues in this conference won't affect the site's overall stats. Please use this if you are running a "highly custom" custom, such as a league where you are picking the
-            <em>worst</em>
-            games of the year. If you want to change a custom rules conference into a regular conference, you'll need to contact us.
-          </p>
-        </b-form-checkbox>
-      </div>
+    <div class="mb-3">
+      <label for="newConferenceName" class="form-label">Conference Name</label>
+      <input id="newConferenceName" v-model="newConferenceName" name="newConferenceName" type="text" class="form-control" />
+    </div>
+    <div class="mb-3">
+      <b-form-checkbox v-model="customRulesConference">
+        <span class="checkbox-label">Custom Rules Conference</span>
+        <p>
+          If checked, the leagues in this conference won't affect the site's overall stats. Please use this if you are running a "highly custom" custom, such as a league where you are picking the
+          <em>worst</em>
+          games of the year. If you want to change a custom rules conference into a regular conference, you'll need to contact us.
+        </p>
+      </b-form-checkbox>
     </div>
     <template #footer>
       <input type="submit" class="btn btn-primary" value="Change Settings" :disabled="!newConferenceName.trim() || submit.isBusy" @click="changeConferenceSettings" />

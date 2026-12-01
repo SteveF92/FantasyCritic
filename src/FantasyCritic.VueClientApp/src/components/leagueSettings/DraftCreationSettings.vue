@@ -7,7 +7,7 @@
     <div v-for="(draft, index) in modelValue" :key="index" class="draft-section">
       <div v-if="modelValue.length > 1" class="mb-3">
         <label :for="`draftName-${index}`" class="form-label">Draft Name</label>
-        <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" class="form-control input" />
+        <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" class="form-control" />
       </div>
 
       <div class="mb-3">
@@ -15,7 +15,7 @@
           Scheduled Date
           <span v-show="isScheduledDateOptional(index)">(Optional)</span>
         </label>
-        <input :id="`scheduledDate-${index}`" type="date" :value="draft.scheduledDate" @input="updateDraftScheduledDate(index, $event)" class="form-control input" />
+        <input :id="`scheduledDate-${index}`" type="date" :value="draft.scheduledDate" @input="updateDraftScheduledDate(index, $event)" class="form-control" />
       </div>
 
       <div class="mb-3">
@@ -26,7 +26,7 @@
             type="number"
             :value="numberOrEmpty(draft.gamesToDraft)"
             @input="updateDraftGamesToDraft(index, $event)"
-            class="form-control input"
+            class="form-control"
             :aria-describedby="`gamesToDraft-${index}-error`" />
           <span :id="`gamesToDraft-${index}-error`" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
@@ -45,7 +45,7 @@
             type="number"
             :value="numberOrEmpty(draft.counterPicksToDraft)"
             @input="updateDraftCounterPicksToDraft(index, $event)"
-            class="form-control input"
+            class="form-control"
             :aria-describedby="`counterPicksToDraft-${index}-error`" />
           <span :id="`counterPicksToDraft-${index}-error`" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>

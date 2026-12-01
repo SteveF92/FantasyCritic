@@ -11,7 +11,7 @@
       <strong>SKIP TURN</strong>
       into the box below and click the OK button.
     </p>
-    <input v-model="skipConfirmation" type="text" class="form-control input" />
+    <input v-model="skipConfirmation" type="text" class="form-control" />
   </b-modal>
 </template>
 

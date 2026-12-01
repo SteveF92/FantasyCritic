@@ -11,11 +11,9 @@
         <font-awesome-icon icon="external-link-alt" size="sm" />
       </a>
     </div>
-    <div class="form-horizontal">
-      <div class="mb-3">
-        <label for="newPublisherIcon" class="form-label">Publisher Icon</label>
-        <input id="newPublisherIcon" v-model="newPublisherIcon" name="newPublisherIcon" type="text" class="form-control input" />
-      </div>
+    <div class="mb-3">
+      <label for="newPublisherIcon" class="form-label">Publisher Icon</label>
+      <input id="newPublisherIcon" v-model="newPublisherIcon" name="newPublisherIcon" type="text" class="form-control" />
     </div>
     <template #footer>
       <input type="submit" class="btn btn-primary" value="Change Icon" :disabled="!iconIsValid || submit.isBusy" @click="changePublisherIcon" />

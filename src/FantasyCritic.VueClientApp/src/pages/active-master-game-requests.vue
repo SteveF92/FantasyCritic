@@ -15,11 +15,11 @@
         <form @submit.prevent="respondToRequest">
           <div class="mb-3">
             <label for="masterGameID" class="form-label">Master Game ID</label>
-            <input id="masterGameID" v-model="masterGameID" name="masterGameID" class="form-control input" />
+            <input id="masterGameID" v-model="masterGameID" name="masterGameID" class="form-control" />
           </div>
           <div class="mb-3">
             <label for="responseNote" class="form-label">Response Note</label>
-            <input id="responseNote" v-model="responseNote" name="responseNote" class="form-control input" />
+            <input id="responseNote" v-model="responseNote" name="responseNote" class="form-control" />
           </div>
           <div class="mb-3">
             <input type="submit" class="btn btn-primary" value="Submit" :disabled="submit.isBusy || !responseNote.trim()" />

@@ -12,11 +12,9 @@
       </b-form-select>
     </div>
 
-    <div class="form-horizontal">
-      <div class="mb-3">
-        <label for="publisherName" class="form-label">Publisher Name</label>
-        <input id="publisherName" v-model="publisherName" name="publisherName" type="text" class="form-control input" />
-      </div>
+    <div class="mb-3">
+      <label for="publisherName" class="form-label">Publisher Name</label>
+      <input id="publisherName" v-model="publisherName" name="publisherName" type="text" class="form-control" />
     </div>
     <template #footer>
       <input type="submit" class="btn btn-primary" value="Create Publisher" :disabled="!playerToCreatePublisherFor || !publisherName.trim() || submit.isBusy" @click="createPublisher" />

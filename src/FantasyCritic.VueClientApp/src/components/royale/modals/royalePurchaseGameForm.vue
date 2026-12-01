@@ -37,25 +37,23 @@
       <label v-if="purchaseRoyaleGame" for="purchaseRoyaleGame" class="form-label">Selected Game: {{ purchaseRoyaleGame.masterGame.gameName }}</label>
     </div>
 
-    <div class="form-horizontal">
-      <div>
-        <b-button v-if="purchaseRoyaleGame && formIsValid" variant="primary" class="full-width-button" :disabled="anyIsBusy" @click="addGame">
-          Purchase Game for {{ formatCurrency(purchaseRoyaleGame.cost) }}
-        </b-button>
-        <b-alert v-else-if="purchaseRoyaleGame" variant="warning" :model-value="true">
-          <strong>{{ purchaseRoyaleGame.masterGame.gameName }}</strong>
-          can't be bought: {{ purchaseRoyaleGame.status }}
-        </b-alert>
-      </div>
-      <div v-if="purchaseResult && !purchaseResult.success" class="alert purchase-error" :class="{ 'alert-danger': !purchaseResult.overridable, 'alert-warning': purchaseResult.overridable }">
-        <h3 v-if="purchaseResult.overridable" class="alert-heading">Warning!</h3>
-        <h3 v-if="!purchaseResult.overridable" class="alert-heading">Error!</h3>
-        <ul>
-          <li v-for="error in purchaseResult.errors" :key="error">{{ error }}</li>
-        </ul>
-      </div>
-      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ submit.errorInfo }}</b-alert>
+    <div>
+      <b-button v-if="purchaseRoyaleGame && formIsValid" variant="primary" class="full-width-button" :disabled="anyIsBusy" @click="addGame">
+        Purchase Game for {{ formatCurrency(purchaseRoyaleGame.cost) }}
+      </b-button>
+      <b-alert v-else-if="purchaseRoyaleGame" variant="warning" :model-value="true">
+        <strong>{{ purchaseRoyaleGame.masterGame.gameName }}</strong>
+        can't be bought: {{ purchaseRoyaleGame.status }}
+      </b-alert>
     </div>
+    <div v-if="purchaseResult && !purchaseResult.success" class="alert purchase-error" :class="{ 'alert-danger': !purchaseResult.overridable, 'alert-warning': purchaseResult.overridable }">
+      <h3 v-if="purchaseResult.overridable" class="alert-heading">Warning!</h3>
+      <h3 v-if="!purchaseResult.overridable" class="alert-heading">Error!</h3>
+      <ul>
+        <li v-for="error in purchaseResult.errors" :key="error">{{ error }}</li>
+      </ul>
+    </div>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ submit.errorInfo }}</b-alert>
   </b-modal>
 </template>
 

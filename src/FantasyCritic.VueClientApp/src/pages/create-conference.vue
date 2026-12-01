@@ -12,7 +12,7 @@
       <div class="mb-3">
         <label for="conferenceName" class="form-label">Conference Name</label>
         <ValidationField v-slot="{ errors }" :model-value="conferenceName" name="Conference Name" rules="required">
-          <input id="conferenceName" v-model="conferenceName" name="conferenceName" type="text" class="form-control input" aria-describedby="conferenceName-error" />
+          <input id="conferenceName" v-model="conferenceName" name="conferenceName" type="text" class="form-control" aria-describedby="conferenceName-error" />
           <span id="conferenceName-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>
@@ -25,7 +25,7 @@
       <div class="mb-3">
         <label for="primaryLeagueName" class="form-label">Primary League Name</label>
         <ValidationField v-slot="{ errors }" :model-value="primaryLeagueName" name="Primary League Name" rules="required">
-          <input id="primaryLeagueName" v-model="primaryLeagueName" name="primaryLeagueName" type="text" class="form-control input" aria-describedby="primaryLeagueName-error" />
+          <input id="primaryLeagueName" v-model="primaryLeagueName" name="primaryLeagueName" type="text" class="form-control" aria-describedby="primaryLeagueName-error" />
           <span id="primaryLeagueName-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>

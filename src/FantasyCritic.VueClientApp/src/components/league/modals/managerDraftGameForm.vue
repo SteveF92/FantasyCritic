@@ -52,7 +52,7 @@
         <div v-if="showingUnlistedField">
           <h4>Custom Game Name</h4>
           <div class="input-group game-search-input">
-            <input id="draftUnlistedGame" v-model="draftUnlistedGameName" name="draftUnlistedGame" type="text" class="form-control input" />
+            <input id="draftUnlistedGame" v-model="draftUnlistedGameName" name="draftUnlistedGame" type="text" class="form-control" />
           </div>
           <div>Enter the full name of the game you want.</div>
           <div>You as league manager can link this custom game with a "master game" later.</div>

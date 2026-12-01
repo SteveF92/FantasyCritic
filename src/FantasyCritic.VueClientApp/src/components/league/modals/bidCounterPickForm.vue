@@ -14,7 +14,7 @@
 
     <div v-if="publisherSlotsAreFilled" class="alert alert-danger">You have already filled all of your counter pick slots!</div>
 
-    <form method="post" class="form-horizontal" role="form" @submit.prevent>
+    <form method="post" role="form" @submit.prevent>
       <div class="search-results">
         <h3>Available Counter Picks</h3>
         <b-form-select v-model="bidCounterPick">
@@ -26,7 +26,7 @@
         <label for="counterPickBidAmount" class="form-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>
 
         <ValidationField v-slot="{ errors }" :model-value="bidAmount" name="bidAmount" label="Bid Amount" rules="required|integer">
-          <input id="counterPickBidAmount" v-model="bidAmount" name="bidAmount" type="number" class="form-control input" aria-describedby="counterPickBidAmount-error" />
+          <input id="counterPickBidAmount" v-model="bidAmount" name="bidAmount" type="number" class="form-control" aria-describedby="counterPickBidAmount-error" />
           <span id="counterPickBidAmount-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
 

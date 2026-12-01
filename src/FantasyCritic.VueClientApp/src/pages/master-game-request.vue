@@ -20,7 +20,7 @@
           <div class="mb-3">
             <label for="gameName" class="form-label">Game Name</label>
             <ValidationField v-slot="{ errors }" :model-value="gameName" name="Game Name" rules="required">
-              <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control input" aria-describedby="gameName-error" />
+              <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control" aria-describedby="gameName-error" />
               <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
             </ValidationField>
           </div>
@@ -38,20 +38,20 @@
                 Please note that when we ask for "Estimated Release Date", we are looking for something with a source we can cite, not just your own personal estimate of when the game will release.
               </div>
               <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
-              <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control input" />
+              <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control" />
             </div>
           </div>
           <div class="mb-3">
             <label for="steamLink" class="form-label">Link to Steam Page (Optional)</label>
-            <input id="steamLink" v-model="steamLink" name="steamLink" class="form-control input" />
+            <input id="steamLink" v-model="steamLink" name="steamLink" class="form-control" />
           </div>
           <div class="mb-3">
             <label for="openCriticLink" class="form-label">Link to OpenCritic Page (Optional)</label>
-            <input id="openCriticLink" v-model="openCriticLink" name="openCriticLink" class="form-control input" />
+            <input id="openCriticLink" v-model="openCriticLink" name="openCriticLink" class="form-control" />
           </div>
           <div class="mb-3">
             <label for="ggLink" class="form-label">Link to GG| Page (Optional)</label>
-            <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control input" />
+            <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control" />
           </div>
 
           <div class="mb-3">
@@ -70,7 +70,7 @@
               "just for the sake of having it on the site".
             </div>
             <ValidationField v-slot="{ errors }" :model-value="requestNote" name="Request Note" rules="required|min:30">
-              <input id="requestNote" v-model="requestNote" name="Request Note" class="form-control input" aria-describedby="requestNote-error" />
+              <input id="requestNote" v-model="requestNote" name="Request Note" class="form-control" aria-describedby="requestNote-error" />
               <span id="requestNote-error" class="text-danger">{{ errors[0] }}</span>
             </ValidationField>
           </div>

@@ -10,7 +10,7 @@
         <h3>Invite Links</h3>
         <label class="form-label">This is the easiest way to invite players. Just send one link to anyone you want to invite.</label>
         <div v-for="inviteLink in inviteLinks" :key="inviteLink.inviteID" class="invite-link">
-          <input type="text" class="form-control input" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
+          <input type="text" class="form-control" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
           <b-button variant="info" size="sm" @click="copyInviteLink(inviteLink)">Copy</b-button>
           <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deleteInviteLink(inviteLink)">Delete</b-button>
         </div>
@@ -20,29 +20,25 @@
       <hr />
       <div>
         <h3>Invite Single Player</h3>
-        <div class="form-horizontal">
-          <div class="email-form">
-            <label for="inviteEmail" class="form-label">Email Address</label>
-            <ValidationField v-slot="{ errors }" :model-value="inviteEmail" name="Email Address" rules="email">
-              <input id="inviteEmail" v-model="inviteEmail" name="inviteEmail" type="text" class="form-control input" aria-describedby="inviteEmail-error" />
-              <span id="inviteEmail-error" class="text-danger">{{ errors[0] }}</span>
-            </ValidationField>
-          </div>
+        <div class="email-form">
+          <label for="inviteEmail" class="form-label">Email Address</label>
+          <ValidationField v-slot="{ errors }" :model-value="inviteEmail" name="Email Address" rules="email">
+            <input id="inviteEmail" v-model="inviteEmail" name="inviteEmail" type="text" class="form-control" aria-describedby="inviteEmail-error" />
+            <span id="inviteEmail-error" class="text-danger">{{ errors[0] }}</span>
+          </ValidationField>
         </div>
 
         <h3>OR</h3>
-        <div class="form-horizontal">
-          <div class="mb-3">
-            <label for="inviteDisplayName" class="form-label">Display Name</label>
-            <input id="inviteDisplayName" v-model="inviteDisplayName" name="inviteDisplayName" type="text" class="form-control input" />
-          </div>
-          <div class="mb-3">
-            <label for="inviteDisplayNumber" class="form-label">Display Number (Found in the username dropdown)</label>
-            <ValidationField v-slot="{ errors }" :model-value="inviteDisplayNumber" name="Display Number" rules="min_value:1000|max_value:9999">
-              <input id="inviteDisplayNumber" v-model="inviteDisplayNumber" name="inviteDisplayNumber" type="number" class="form-control input" aria-describedby="inviteDisplayNumber-error" />
-              <span id="inviteDisplayNumber-error" class="text-danger">{{ errors[0] }}</span>
-            </ValidationField>
-          </div>
+        <div class="mb-3">
+          <label for="inviteDisplayName" class="form-label">Display Name</label>
+          <input id="inviteDisplayName" v-model="inviteDisplayName" name="inviteDisplayName" type="text" class="form-control" />
+        </div>
+        <div class="mb-3">
+          <label for="inviteDisplayNumber" class="form-label">Display Number (Found in the username dropdown)</label>
+          <ValidationField v-slot="{ errors }" :model-value="inviteDisplayNumber" name="Display Number" rules="min_value:1000|max_value:9999">
+            <input id="inviteDisplayNumber" v-model="inviteDisplayNumber" name="inviteDisplayNumber" type="number" class="form-control" aria-describedby="inviteDisplayNumber-error" />
+            <span id="inviteDisplayNumber-error" class="text-danger">{{ errors[0] }}</span>
+          </ValidationField>
         </div>
       </div>
       <template #footer>

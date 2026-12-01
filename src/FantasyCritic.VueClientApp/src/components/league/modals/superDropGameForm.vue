@@ -10,7 +10,7 @@
       <template v-if="requiredUserPublisher.superDropsAvailable === 1">You currently have 1 super drop.</template>
       <template v-if="!requiredUserPublisher.superDropsAvailable">You do not currently have any super drops.</template>
     </div>
-    <form class="form-horizontal" @submit.prevent="dropGame">
+    <form @submit.prevent="dropGame">
       <div class="mb-3">
         <label for="game-to-super-drop" class="form-label">Game</label>
         <b-form-select id="game-to-super-drop" v-model="gameToDrop">

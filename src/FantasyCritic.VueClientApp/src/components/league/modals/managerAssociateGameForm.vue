@@ -31,7 +31,7 @@
       <label v-if="associateMasterGame" class="form-label">Selected Game: {{ associateMasterGame.gameName }}</label>
     </div>
 
-    <form v-if="associateMasterGame" method="post" class="form-horizontal" role="form" @submit.prevent="associateGame">
+    <form v-if="associateMasterGame" method="post" role="form" @submit.prevent="associateGame">
       <div>
         <input type="submit" class="btn btn-primary full-width-button" value="Associate game" :disabled="!associatePublisherGame || anyIsBusy" />
       </div>

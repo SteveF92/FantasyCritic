@@ -73,7 +73,7 @@
       <div class="col-xl-8 col-lg-10 col-md-12 text-well">
         <div class="mb-3">
           <label for="generatedSQL" class="form-label">GeneratedSQL</label>
-          <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control input" />
+          <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control" />
         </div>
       </div>
     </div>
@@ -86,7 +86,7 @@
         <form @submit.prevent="respondToRequest">
           <div class="mb-3">
             <label for="responseNote" class="form-label">Response Note</label>
-            <input id="responseNote" v-model="responseNote" name="responseNote" class="form-control input" />
+            <input id="responseNote" v-model="responseNote" name="responseNote" class="form-control" />
           </div>
           <div class="mb-3">
             <input type="submit" class="btn btn-primary" value="Submit" :disabled="submit.isBusy || !responseNote.trim()" />

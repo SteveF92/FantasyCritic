@@ -18,7 +18,7 @@
 
     <div v-if="publisherToRemove">
       <div class="alert alert-warning">If you are sure you want do this, please type "I acknowledge the implications for my league." below.</div>
-      <input v-model="removeConfirmation" type="text" class="form-control input" />
+      <input v-model="removeConfirmation" type="text" class="form-control" />
     </div>
 
     <template #footer>

@@ -1,11 +1,9 @@
 <template>
   <b-modal id="createRoyalePublisher" ref="createRoyalePublisherRef" title="Create Publisher" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="form-horizontal">
-      <div class="mb-3">
-        <label for="publisherName" class="form-label">Publisher Name</label>
-        <input id="publisherName" v-model="publisherName" name="publisherName" type="text" class="form-control input" />
-      </div>
+    <div class="mb-3">
+      <label for="publisherName" class="form-label">Publisher Name</label>
+      <input id="publisherName" v-model="publisherName" name="publisherName" type="text" class="form-control" />
     </div>
     <template #footer>
       <input type="submit" class="btn btn-primary" value="Create Publisher" :disabled="!publisherName.trim() || submit.isBusy" @click="createRoyalePublisher" />

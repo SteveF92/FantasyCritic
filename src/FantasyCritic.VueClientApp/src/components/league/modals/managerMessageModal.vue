@@ -1,14 +1,12 @@
 <template>
   <b-modal id="manager-message-modal" ref="managerMessageModalRef" size="lg" title="Post New Message to League" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="form-horizontal">
-      <div class="mb-3">
-        <label for="messageText" class="form-label">Message</label>
-        <textarea id="messageText" v-model="messageText" class="form-control" rows="3"></textarea>
-        <div class="form-check">
-          <input id="isPublic" v-model="isPublic" type="checkbox" class="form-check-input" />
-          <label class="form-check-label" for="isPublic">Show message to users not in league? (only applies in public leagues)</label>
-        </div>
+    <div class="mb-3">
+      <label for="messageText" class="form-label">Message</label>
+      <textarea id="messageText" v-model="messageText" class="form-control" rows="3"></textarea>
+      <div class="form-check">
+        <input id="isPublic" v-model="isPublic" type="checkbox" class="form-check-input" />
+        <label class="form-check-label" for="isPublic">Show message to users not in league? (only applies in public leagues)</label>
       </div>
     </div>
     <template #footer>

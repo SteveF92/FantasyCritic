@@ -8,7 +8,7 @@
     <div class="text-well league-options">
       <div class="mb-3">
         <label for="leagueYearName" class="form-label">League Year Name (Optional)</label>
-        <input id="leagueYearName" v-model="leagueYearName" name="League Year Name" type="text" class="form-control input" placeholder="Leave blank to use the league name" />
+        <input id="leagueYearName" v-model="leagueYearName" name="League Year Name" type="text" class="form-control" placeholder="Leave blank to use the league name" />
         <p>If set, this name will be displayed instead of the league name for this specific year only.</p>
       </div>
       <leagueYearSettings v-model="leagueYearSettings" :year="year" edit-mode :fresh-settings="freshSettings" :is-multi-draft="isMultiDraft" :game-mode="gameMode" :league-id="leagueid">

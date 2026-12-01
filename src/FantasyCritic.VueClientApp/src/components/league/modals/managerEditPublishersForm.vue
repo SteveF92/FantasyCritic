@@ -2,49 +2,42 @@
   <b-modal id="manager-edit-publishers-form" ref="managerEditPublishersFormRef" size="lg" title="Edit Publishers" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be editing Publisher details.</div>
-    <div class="form-horizontal">
+    <div class="mb-3">
+      <label for="editPublisher" class="form-label">Publisher to Edit</label>
+      <b-form-select id="editPublisher" v-model="editPublisher" @update:model-value="selectPublisher()">
+        <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
+          {{ publisher.publisherName }}
+        </option>
+      </b-form-select>
+    </div>
+    <div v-if="editPublisher">
       <div class="mb-3">
-        <label for="editPublisher" class="form-label">Publisher to Edit</label>
-        <b-form-select id="editPublisher" v-model="editPublisher" @update:model-value="selectPublisher()">
-          <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
-            {{ publisher.publisherName }}
-          </option>
-        </b-form-select>
+        <label for="newPublisherName" class="form-label">Publisher Name</label>
+        <input id="newPublisherName" v-model="newPublisherName" name="newPublisherName" type="text" class="form-control" />
       </div>
-      <div v-if="editPublisher">
-        <div class="mb-3">
-          <label for="newPublisherName" class="form-label">Publisher Name</label>
-          <input id="newPublisherName" v-model="newPublisherName" name="newPublisherName" type="text" class="form-control input" />
-        </div>
-        <div class="mb-3">
-          <label for="newBudget" class="form-label">Budget</label>
-          <input id="newBudget" v-model="newBudget" name="newBudget" type="number" class="form-control input" />
-        </div>
-        <div class="mb-3">
-          <label for="newUnrestrictedReleaseStatusGamesDropped" class="form-label">"Any Unreleased" Games Dropped</label>
-          <input
-            id="newUnrestrictedReleaseStatusGamesDropped"
-            v-model="newUnrestrictedReleaseStatusGamesDropped"
-            name="newUnrestrictedReleaseStatusGamesDropped"
-            type="number"
-            class="form-control input" />
-        </div>
-        <div class="mb-3">
-          <label for="newWillNotReleaseGamesDropped" class="form-label">Will not Release Games Dropped</label>
-          <input id="newWillNotReleaseGamesDropped" v-model="newWillNotReleaseGamesDropped" name="newWillNotReleaseGamesDropped" type="number" class="form-control input" />
-        </div>
-        <div class="mb-3">
-          <label for="newWillReleaseGamesDropped" class="form-label">Will Release Games Dropped</label>
-          <input id="newWillReleaseGamesDropped" v-model="newWillReleaseGamesDropped" name="newWillReleaseGamesDropped" type="number" class="form-control input" />
-        </div>
-        <div class="mb-3">
-          <label for="newSuperDropsAvailable" class="form-label">Super Drops Available</label>
-          <input id="newSuperDropsAvailable" v-model="newSuperDropsAvailable" name="newSuperDropsAvailable" type="number" class="form-control input" />
-        </div>
+      <div class="mb-3">
+        <label for="newBudget" class="form-label">Budget</label>
+        <input id="newBudget" v-model="newBudget" name="newBudget" type="number" class="form-control" />
+      </div>
+      <div class="mb-3">
+        <label for="newUnrestrictedReleaseStatusGamesDropped" class="form-label">"Any Unreleased" Games Dropped</label>
+        <input id="newUnrestrictedReleaseStatusGamesDropped" v-model="newUnrestrictedReleaseStatusGamesDropped" name="newUnrestrictedReleaseStatusGamesDropped" type="number" class="form-control" />
+      </div>
+      <div class="mb-3">
+        <label for="newWillNotReleaseGamesDropped" class="form-label">Will not Release Games Dropped</label>
+        <input id="newWillNotReleaseGamesDropped" v-model="newWillNotReleaseGamesDropped" name="newWillNotReleaseGamesDropped" type="number" class="form-control" />
+      </div>
+      <div class="mb-3">
+        <label for="newWillReleaseGamesDropped" class="form-label">Will Release Games Dropped</label>
+        <input id="newWillReleaseGamesDropped" v-model="newWillReleaseGamesDropped" name="newWillReleaseGamesDropped" type="number" class="form-control" />
+      </div>
+      <div class="mb-3">
+        <label for="newSuperDropsAvailable" class="form-label">Super Drops Available</label>
+        <input id="newSuperDropsAvailable" v-model="newSuperDropsAvailable" name="newSuperDropsAvailable" type="number" class="form-control" />
+      </div>
 
-        <div>
-          <input type="submit" class="btn btn-primary w-100" value="Edit Publisher" :disabled="!newPublisherName.trim() || submit.isBusy" @click="makeEditRequest" />
-        </div>
+      <div>
+        <input type="submit" class="btn btn-primary w-100" value="Edit Publisher" :disabled="!newPublisherName.trim() || submit.isBusy" @click="makeEditRequest" />
       </div>
     </div>
   </b-modal>

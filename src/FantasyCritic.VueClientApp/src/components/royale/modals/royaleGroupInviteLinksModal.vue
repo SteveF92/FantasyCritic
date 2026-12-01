@@ -4,7 +4,7 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <label class="form-label">Send one of these links to anyone you want to invite to the group.</label>
     <div v-for="link in activeLinks" :key="link.inviteID" class="invite-link">
-      <input type="text" class="form-control input" :value="inviteLinkUrl(link.inviteCode)" readonly />
+      <input type="text" class="form-control" :value="inviteLinkUrl(link.inviteCode)" readonly />
       <b-button variant="info" size="sm" @click="copyInviteLink(link)">Copy</b-button>
       <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deactivateLink(link.inviteID)">Deactivate</b-button>
     </div>

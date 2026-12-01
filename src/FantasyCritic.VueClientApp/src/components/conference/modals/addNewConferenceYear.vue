@@ -8,16 +8,14 @@
       <br />
       Starting the new year will renew your Primary League, and you will be able to choose your settings which will then be applied to any other leagues you renew.
     </div>
-    <div class="form-horizontal">
-      <div class="mb-3">
-        <label for="selectedYear" class="form-label">New Year to Play</label>
-        <b-form-select id="selectedYear" v-model="selectedYear">
-          <template #first>
-            <option :value="null">Select a Year</option>
-          </template>
-          <option v-for="possibleYear in availableYears" :key="possibleYear" :value="possibleYear">{{ possibleYear }}</option>
-        </b-form-select>
-      </div>
+    <div class="mb-3">
+      <label for="selectedYear" class="form-label">New Year to Play</label>
+      <b-form-select id="selectedYear" v-model="selectedYear">
+        <template #first>
+          <option :value="null">Select a Year</option>
+        </template>
+        <option v-for="possibleYear in availableYears" :key="possibleYear" :value="possibleYear">{{ possibleYear }}</option>
+      </b-form-select>
     </div>
     <template #footer>
       <input type="submit" class="btn btn-primary" value="Add New Conference Year" :disabled="!selectedYear || submit.isBusy" @click="addNewYear" />

@@ -68,7 +68,7 @@
           <div class="mb-3">
             <label for="gameName" class="form-label">Game Name</label>
             <ValidationField v-slot="{ errors }" :model-value="gameName" name="Game Name" rules="required">
-              <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control input" aria-describedby="gameName-error" />
+              <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control" aria-describedby="gameName-error" />
               <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
             </ValidationField>
           </div>
@@ -84,7 +84,7 @@
 
           <div class="mb-3">
             <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
-            <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control input" />
+            <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control" />
           </div>
           <div class="mb-3">
             <label for="minimumReleaseDate" class="form-label">Minimum Release Date</label>
@@ -105,12 +105,12 @@
 
           <div class="mb-3">
             <label for="openCriticID" class="form-label">OpenCritic ID</label>
-            <input id="openCriticID" v-model="openCriticID" name="openCriticID" type="number" class="form-control input" />
+            <input id="openCriticID" v-model="openCriticID" name="openCriticID" type="number" class="form-control" />
           </div>
 
           <div class="mb-3">
             <label for="ggToken" class="form-label">GG| Token</label>
-            <input id="ggToken" v-model="ggToken" name="ggToken" class="form-control input" />
+            <input id="ggToken" v-model="ggToken" name="ggToken" class="form-control" />
           </div>
 
           <h3>Tags</h3>
@@ -118,7 +118,7 @@
 
           <div class="mb-3">
             <label for="notes" class="form-label">Other Notes</label>
-            <input id="notes" v-model="notes" name="notes" class="form-control input" />
+            <input id="notes" v-model="notes" name="notes" class="form-control" />
           </div>
 
           <div class="mb-3">

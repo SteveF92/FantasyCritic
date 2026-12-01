@@ -1,14 +1,12 @@
 <template>
   <b-modal id="conferenceManagerMessageForm" ref="conferenceManagerMessageFormRef" size="lg" title="Post New Message to Conference" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="form-horizontal">
-      <div class="mb-3">
-        <label for="conferenceMessageText" class="form-label">Message</label>
-        <textarea id="conferenceMessageText" v-model="messageText" class="form-control" rows="3"></textarea>
-        <div class="form-check">
-          <input id="conferenceMessageIsPublic" v-model="isPublic" type="checkbox" class="form-check-input" />
-          <label class="form-check-label" for="conferenceMessageIsPublic">Show message to users not in conference?</label>
-        </div>
+    <div class="mb-3">
+      <label for="conferenceMessageText" class="form-label">Message</label>
+      <textarea id="conferenceMessageText" v-model="messageText" class="form-control" rows="3"></textarea>
+      <div class="form-check">
+        <input id="conferenceMessageIsPublic" v-model="isPublic" type="checkbox" class="form-check-input" />
+        <label class="form-check-label" for="conferenceMessageIsPublic">Show message to users not in conference?</label>
       </div>
     </div>
     <template #footer>

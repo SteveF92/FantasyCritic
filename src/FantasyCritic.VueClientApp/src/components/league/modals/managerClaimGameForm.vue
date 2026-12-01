@@ -17,7 +17,7 @@
         <div v-if="showingUnlistedField">
           <label for="claimUnlistedGame" class="form-label">Custom Game Name</label>
           <div class="input-group game-search-input">
-            <input id="claimUnlistedGame" v-model="claimUnlistedGame" name="claimUnlistedGame" type="text" class="form-control input" />
+            <input id="claimUnlistedGame" v-model="claimUnlistedGame" name="claimUnlistedGame" type="text" class="form-control" />
           </div>
           <div>Enter the full name of the game you want.</div>
           <div>You as league manager can link this custom game with a "master game" later.</div>
@@ -29,7 +29,7 @@
         <masterGameSummary :master-game="claimMasterGame"></masterGameSummary>
       </div>
     </div>
-    <form method="post" class="form-horizontal" role="form" @submit.prevent="addGame">
+    <form method="post" role="form" @submit.prevent="addGame">
       <div class="mb-3">
         <label for="claimPublisher" class="form-label">Publisher</label>
         <b-form-select id="claimPublisher" v-model="claimPublisher">

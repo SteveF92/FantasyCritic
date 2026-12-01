@@ -1,5 +1,5 @@
 <template>
-  <form class="form-horizontal" no-footer>
+  <form>
     <b-modal id="propose-trade-form" ref="proposeTradeFormRef" size="lg" title="Propose Trade" @show="clearData">
       <div class="mb-3">
         <label for="counterParty" class="form-label">Publisher to trade with</label>
@@ -58,11 +58,11 @@
         <div class="row">
           <div class="col-6">
             <label class="form-label">Budget (Current Budget: ${{ requiredUserPublisher.budget }})</label>
-            <input id="proposerBudgetSendAmount" v-model="proposerBudgetSendAmount" name="proposerBudgetSendAmount" type="number" class="form-control input" />
+            <input id="proposerBudgetSendAmount" v-model="proposerBudgetSendAmount" name="proposerBudgetSendAmount" type="number" class="form-control" />
           </div>
           <div class="col-6">
             <label class="form-label">Budget (Current Budget: ${{ counterParty.budget }})</label>
-            <input id="counterPartyBudgetSendAmount" v-model="counterPartyBudgetSendAmount" name="counterPartyBudgetSendAmount" type="number" class="form-control input" />
+            <input id="counterPartyBudgetSendAmount" v-model="counterPartyBudgetSendAmount" name="counterPartyBudgetSendAmount" type="number" class="form-control" />
           </div>
         </div>
 

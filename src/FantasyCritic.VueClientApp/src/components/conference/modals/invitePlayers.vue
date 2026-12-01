@@ -6,7 +6,7 @@
       <h3>Invite Links</h3>
       <label class="form-label">To invite players to your conference, create a link, and send it to anyone you want to invite.</label>
       <div v-for="inviteLink in inviteLinks" :key="inviteLink.inviteID" class="invite-link">
-        <input type="text" class="form-control input" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
+        <input type="text" class="form-control" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
         <b-button variant="info" size="sm" @click="copyInviteLink(inviteLink)">Copy</b-button>
         <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deleteInviteLink(inviteLink)">Delete</b-button>
       </div>
