@@ -5,13 +5,12 @@
     <h2>Official Fantasy Critic Bot</h2>
     <div class="text-well">
       <div>
-        <div>
+        <div class="mb-4">
           <a href="https://discord.com/oauth2/authorize?client_id=908453581110280232&scope=bot&permissions=2147502080" target="_blank">
             <font-awesome-icon :icon="['fab', 'discord']" size="lg" class="discord-icon" fixed-width />
             Add To Your Discord Server
           </a>
         </div>
-        <br />
         <p>
           The official Fantasy Critic bot was co-developed by
           <a href="https://github.com/rarDevelopment" target="_blank">Robert (rardk64)</a>
@@ -295,13 +294,14 @@
                   </p>
                 </span>
               </p>
-              <span>
+              <p>
                 Displays upcoming or recent releases for players in the league, grouped by release date. You can also use this command in a Direct Message to the bot and it will display all of your
                 upcoming or recent releases across all of your leagues.
-                <br />
+              </p>
+              <p>
                 <strong>NOTE:</strong>
                 DMing the bot will require that your Discord account be linked to your Fantasy Critic account.
-              </span>
+              </p>
             </div>
             <hr />
             <div class="discord-command-explanation">
@@ -378,13 +378,11 @@
                 <span class="command-label">Command:</span>
                 <code>/top-available-games</code>
               </p>
-              <span>
-                Shows the top available games for your publisher in the league. This displays games that are eligible for the league but haven't been picked yet.
-                <br />
-                <br />
+              <p>Shows the top available games for your publisher in the league. This displays games that are eligible for the league but haven't been picked yet.</p>
+              <p>
                 <strong>Note:</strong>
                 You must have your Discord account linked to your Fantasy Critic account to use this command.
-              </span>
+              </p>
             </div>
             <hr />
             <div class="discord-command-explanation">
@@ -407,12 +405,11 @@
                   </p>
                 </span>
               </p>
-              <span>
-                Allows you to connect your league to a Discord channel.
-                <br />
+              <p>Allows you to connect your league to a Discord channel.</p>
+              <p>
                 <strong>Note:</strong>
                 If your league is private, the user setting up the league will need to have their Discord account connected to their Fantasy Critic account on the website.
-              </span>
+              </p>
             </div>
             <hr />
             <div class="discord-command-explanation">
@@ -470,16 +467,16 @@
                   </p>
                 </span>
               </p>
-              <span>
+              <p>
                 Allows you to toggle league news updates for the conference channel. When enabled, this channel will receive league-specific updates (such as bid results, drop results, publisher score
                 updates, and league actions) for all leagues within the conference. This is useful if you want a central channel to monitor all league activity across your entire conference.
-                <br />
-                <br />
+              </p>
+              <p>
                 <strong>Note:</strong>
                 The channel must already be configured for a conference using
                 <code>/set-conference</code>
                 before you can use this command.
-              </span>
+              </p>
             </div>
             <hr />
             <div class="discord-command-explanation">
@@ -652,16 +649,16 @@
                   </p>
                 </span>
               </p>
-              <span>
+              <p>
                 Enable or disable an automatic weekly message to notify your channel about games releasing in the upcoming week. When enabled, the bot will post a summary of upcoming game releases
                 every Sunday at 8:00 PM Eastern time.
-                <br />
-                <br />
+              </p>
+              <p>
                 <strong>Note:</strong>
                 The channel must already be configured for a league using
                 <code>/set-league</code>
                 before you can use this command.
-              </span>
+              </p>
             </div>
             <hr />
             <div>
@@ -678,13 +675,12 @@
       <div class="text-well">
         <h3><em>Note! These bots are here for historical purposes. Please use the official bot above!</em></h3>
         <h3>fantasy-critic-bot</h3>
-        <div>
+        <div class="mb-4">
           <a href="https://github.com/rarDevelopment/fantasy-critic-bot" target="_blank">
             <font-awesome-icon :icon="['fab', 'github']" size="lg" class="github-icon" fixed-width />
             GitHub
           </a>
         </div>
-        <br />
         <p>
           Bot created by
           <a href="https://github.com/rarDevelopment" target="_blank">Robert (rardk64)</a>
@@ -700,13 +696,12 @@
         <p>This was also the first Fantasy Critic bot to use Discord's slash commands feature, and working on this together is what led us to decide to take on the task of making the official bot.</p>
         <hr />
         <h3>fcbot</h3>
-        <div>
+        <div class="mb-4">
           <a href="https://github.com/drcatdoctor/fcbot" target="_blank">
             <font-awesome-icon :icon="['fab', 'github']" size="lg" class="github-icon" fixed-width />
             GitHub
           </a>
         </div>
-        <br />
         <p>
           The original Fantasy Critic Bot, created by
           <a href="https://github.com/drcatdoctor" target="_blank">drcat.</a>

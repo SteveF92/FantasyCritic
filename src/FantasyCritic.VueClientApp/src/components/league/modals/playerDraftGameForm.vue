@@ -53,7 +53,7 @@
     <div v-if="draftMasterGame || draftUnlistedGameName">
       <h3 v-show="draftMasterGame" class="selected-game">Selected Game:</h3>
       <masterGameSummary v-if="draftMasterGame" :master-game="draftMasterGame"></masterGameSummary>
-      <b-button v-if="formIsValid" variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="addGame">Draft Game</b-button>
+      <b-button v-if="formIsValid" variant="primary" class="w-100 mt-2" :disabled="submit.isBusy" @click="addGame">Draft Game</b-button>
       <div v-if="draftResult && !draftResult.success" class="alert draft-error" :class="{ 'alert-danger': !draftResult.showAsWarning, 'alert-warning': draftResult.showAsWarning }">
         <hr />
         <h3 v-if="draftResult.showAsWarning" class="alert-heading">Warning!</h3>
@@ -67,7 +67,6 @@
             <label v-show="!isManager" class="form-check-label">Your league manager can override these warnings.</label>
             <label v-show="isManager" class="form-check-label">
               <span>You as league manager can override these warnings.</span>
-              <br />
               <span>Use the "Select Next Game" button under "Manager Actions".</span>
             </label>
           </span>

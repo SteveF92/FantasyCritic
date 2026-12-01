@@ -3,12 +3,12 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <div class="alert alert-info">
-      Super drops work differently from normal drops. You can drop any game you wish, and drops happen immediately, rather than having to wait until Saturday.
-      <br />
-      <br />
-      <template v-if="requiredUserPublisher.superDropsAvailable > 1">You currently have {{ requiredUserPublisher.superDropsAvailable }} super drops.</template>
-      <template v-if="requiredUserPublisher.superDropsAvailable === 1">You currently have 1 super drop.</template>
-      <template v-if="!requiredUserPublisher.superDropsAvailable">You do not currently have any super drops.</template>
+      <p>Super drops work differently from normal drops. You can drop any game you wish, and drops happen immediately, rather than having to wait until Saturday.</p>
+      <p>
+        <template v-if="requiredUserPublisher.superDropsAvailable > 1">You currently have {{ requiredUserPublisher.superDropsAvailable }} super drops.</template>
+        <template v-if="requiredUserPublisher.superDropsAvailable === 1">You currently have 1 super drop.</template>
+        <template v-if="!requiredUserPublisher.superDropsAvailable">You do not currently have any super drops.</template>
+      </p>
     </div>
     <form @submit.prevent="dropGame">
       <div class="mb-3">
@@ -21,7 +21,7 @@
       </div>
 
       <div v-if="gameToDrop">
-        <input type="submit" class="btn btn-danger full-width-button" value="Super Drop Game" :disabled="submit.isBusy" />
+        <input type="submit" class="btn btn-danger w-100 mt-2" value="Super Drop Game" :disabled="submit.isBusy" />
       </div>
 
       <div v-if="dropResult && !dropResult.success" class="alert alert-danger bid-error">

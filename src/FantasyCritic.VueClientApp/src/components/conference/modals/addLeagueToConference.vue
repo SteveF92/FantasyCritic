@@ -2,15 +2,15 @@
   <b-modal id="addLeagueToConference" ref="addLeagueToConferenceRef" title="Add League to Conference" size="lg" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
-      All leagues added to your conference will start with the same options as the primary league in the conference. You only need to chose the league name, and the league manager. Both can be changed
-      later.
-      <br />
-      <br />
-      The league manager can be any user in the conference, including you (the conference manager).
-      <br />
-      <br />
-      Note! You should make sure you are happy with the settings in the primary league (how many games per player, what games are allowed, etc.) before creating additional leagues. While you can
-      change league settings after they are created, it's easier to get it all right from the start.
+      <p>
+        All leagues added to your conference will start with the same options as the primary league in the conference. You only need to chose the league name, and the league manager. Both can be
+        changed later.
+      </p>
+      <p>The league manager can be any user in the conference, including you (the conference manager).</p>
+      <p>
+        Note! You should make sure you are happy with the settings in the primary league (how many games per player, what games are allowed, etc.) before creating additional leagues. While you can
+        change league settings after they are created, it's easier to get it all right from the start.
+      </p>
     </div>
 
     <div class="mb-3">

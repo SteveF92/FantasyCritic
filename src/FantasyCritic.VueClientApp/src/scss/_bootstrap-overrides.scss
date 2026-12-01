@@ -55,14 +55,6 @@ tr.table-warning td {
   }
 }
 
-// Bootstrap 4's .custom-select was inline-block. Several forms rely on it: a select beside its label (Master Games'
-// league), or a select followed by <br>s that would each add a line under a block (the manager transfer modals).
-// It can go once those <br>s are margins (step 11).
-.form-select {
-  display: inline-block;
-  vertical-align: middle;
-}
-
 // Bootstrap 5's reboot takes away the spacing browsers give the fields of a date input.
 ::-webkit-datetime-edit-year-field,
 ::-webkit-datetime-edit-month-field,

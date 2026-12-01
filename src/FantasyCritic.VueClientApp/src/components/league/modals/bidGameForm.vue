@@ -2,11 +2,7 @@
   <b-modal :id="modalId" size="lg" title="Make a Bid" no-footer @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div v-if="!specialAuction" class="alert alert-info">
-      You can use this form to place a bid on a game.
-      <br />
-      Bids are processed on Saturday Nights. See the FAQ for more info.
-    </div>
+    <div v-if="!specialAuction" class="alert alert-info">You can use this form to place a bid on a game. Bids are processed on Saturday Nights. See the FAQ for more info.</div>
     <div v-else class="alert alert-info">You are bidding on a game in a Special Auction.</div>
 
     <div v-if="publisherSlotsAreFilled" class="alert alert-warning">
@@ -96,7 +92,7 @@
         </label>
       </div>
 
-      <b-button variant="primary" class="full-width-button" :disabled="!canPlaceBid" @click="bidGame">Place Bid</b-button>
+      <b-button variant="primary" class="w-100 mt-2" :disabled="!canPlaceBid" @click="bidGame">Place Bid</b-button>
       <div v-if="bidResult && !bidResult.success" class="alert bid-error" :class="{ 'alert-danger': !bidResult.showAsWarning, 'alert-warning': bidResult.showAsWarning }">
         <h3 v-if="bidResult.showAsWarning" class="alert-heading">Warning!</h3>
         <h3 v-else class="alert-heading">Error!</h3>

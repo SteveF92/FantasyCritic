@@ -54,18 +54,18 @@
 
     <template v-if="isConferenceManager && numberOfLeaguesFinishedDrafting === 0">
       <div class="alert alert-info">
-        Now that your conference is created, here are the next steps:
+        <p>Now that your conference is created, here are the next steps:</p>
         <ol>
           <li>Invite more players to your conference.</li>
           <li>Create additional leagues based off of the primary league. You will need to choose a league manager for each league.</li>
           <li>Assign all players to leagues.</li>
           <li>Once a given league has all of the players that you want, you can "lock" the league, which allows those players to start their draft.</li>
         </ol>
-        All of these actions can be accessed in the "Manager Actions" dropdown below.
-        <br />
-        <br />
-        Alternatively, you can also invite players using the standard league-level invite links. That will allow players to join that specific league inside the conference. You will still need to
-        "lock" the league via the "Assign Players to League" Conference Manager action in order to enable drafting for that league.
+        <p>All of these actions can be accessed in the "Manager Actions" dropdown below.</p>
+        <p>
+          Alternatively, you can also invite players using the standard league-level invite links. That will allow players to join that specific league inside the conference. You will still need to
+          "lock" the league via the "Assign Players to League" Conference Manager action in order to enable drafting for that league.
+        </p>
       </div>
 
       <div class="alert alert-info">

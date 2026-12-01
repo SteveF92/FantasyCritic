@@ -2,13 +2,7 @@
   <b-modal id="drop-game-form" ref="dropGameFormRef" size="lg" title="Drop a Game" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
-    <p>
-      You can use this form to request to drop a game.
-      <br />
-      Your league's settings determine how often you can do this.
-      <br />
-      Drop requests are processed on Saturday Nights. See the FAQ for more info.
-    </p>
+    <p>You can use this form to request to drop a game. Your league's settings determine how often you can do this. Drop requests are processed on Saturday Nights. See the FAQ for more info.</p>
     <div class="drop-counts">
       <strong>Drops Remaining:</strong>
       <ul>
@@ -35,7 +29,7 @@
       </div>
 
       <div v-if="gameToDrop">
-        <input type="submit" class="btn btn-danger full-width-button" value="Make Drop Game Request" :disabled="submit.isBusy" />
+        <input type="submit" class="btn btn-danger w-100 mt-2" value="Make Drop Game Request" :disabled="submit.isBusy" />
       </div>
       <div v-if="dropResult && !dropResult.success" class="alert alert-danger bid-error">
         <h3 class="alert-heading">Error!</h3>

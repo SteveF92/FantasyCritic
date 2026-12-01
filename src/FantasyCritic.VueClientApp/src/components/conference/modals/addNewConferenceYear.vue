@@ -3,10 +3,8 @@
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
-      Starting a new year will not impact your current year. You will always be able to access all years of your conference, and starting a new year does not end your current year.
-      <br />
-      <br />
-      Starting the new year will renew your Primary League, and you will be able to choose your settings which will then be applied to any other leagues you renew.
+      <p>Starting a new year will not impact your current year. You will always be able to access all years of your conference, and starting a new year does not end your current year.</p>
+      <p>Starting the new year will renew your Primary League, and you will be able to choose your settings which will then be applied to any other leagues you renew.</p>
     </div>
     <div class="mb-3">
       <label for="selectedYear" class="form-label">New Year to Play</label>

@@ -10,9 +10,7 @@
               <template #target>
                 <font-awesome-icon class="bid-will-fail" color="white" icon="exclamation-triangle" />
               </template>
-              This bid will fail for the below reasons:
-              <br />
-              <br />
+              <p>This bid will fail for the below reasons:</p>
               <h5>Errors</h5>
               <ul>
                 <li v-for="error in data.item.eligibilityErrors" :key="error">{{ error }}</li>

@@ -30,43 +30,29 @@
           <font-awesome-icon color="white" size="lg" icon="exclamation-triangle" />
         </template>
         <template v-if="gameSlot.gameEligibleInAnyLeagueSlot">
-          This game is not eligible for this slot. {{ ineligiblePointsText }}
-          <br />
-          <br />
-          You can either move this game to a different slot, or, if your league disagrees with the tags this game has, you can override the tags for this game.
+          <p>This game is not eligible for this slot. {{ ineligiblePointsText }}</p>
+          <p>You can either move this game to a different slot, or, if your league disagrees with the tags this game has, you can override the tags for this game.</p>
         </template>
         <template v-else-if="gameSlot.ineligibleGameSystemValue === 'DroppableAsWillNotRelease'">
-          This game is ineligible in this league. {{ ineligiblePointsText }}
-          <br />
-          <br />
+          <p>This game is ineligible in this league. {{ ineligiblePointsText }}</p>
           <!-- prettier-ignore -->
-          <span>Per your league settings, this game can be dropped using a <strong>Will Not Release</strong> drop.</span>
+          <p>Per your league settings, this game can be dropped using a <strong>Will Not Release</strong> drop.</p>
         </template>
         <template v-else-if="gameSlot.ineligibleGameSystemValue === 'FreelyDroppable'">
-          This game is ineligible in this league. {{ ineligiblePointsText }}
-          <br />
-          <br />
+          <p>This game is ineligible in this league. {{ ineligiblePointsText }}</p>
           <!-- prettier-ignore -->
-          <span>Per your league settings, this game can be dropped <strong>for free</strong>, without using any of your drops.</span>
+          <p>Per your league settings, this game can be dropped <strong>for free</strong>, without using any of your drops.</p>
         </template>
         <template v-else-if="gameSlot.ineligibleGameSystemValue === 'NotDroppable'">
-          This game is ineligible in this league. {{ ineligiblePointsText }}
-          <br />
-          <br />
+          <p>This game is ineligible in this league. {{ ineligiblePointsText }}</p>
           <!-- prettier-ignore -->
-          <span>Per your league settings, this game <strong>cannot be dropped</strong>.</span>
+          <p>Per your league settings, this game <strong>cannot be dropped</strong>.</p>
         </template>
         <template v-else>
-          This game is currently ineligible based on your league rules. {{ ineligiblePointsText }}
-          <br />
-          <br />
-          The intention is for the league to discuss what should happen. If you manually mark the game as eligible or change your league rules, this will disappear.
-          <br />
-          <br />
-          You could also choose to remove the game. The manager can use "Remove Publisher Game" to do that.
+          <p>This game is currently ineligible based on your league rules. {{ ineligiblePointsText }}</p>
+          <p>The intention is for the league to discuss what should happen. If you manually mark the game as eligible or change your league rules, this will disappear.</p>
+          <p>You could also choose to remove the game. The manager can use "Remove Publisher Game" to do that.</p>
         </template>
-        <br />
-        <br />
         <h5>Errors</h5>
         <ul>
           <li v-for="error in gameSlot.eligibilityErrors" :key="error">{{ error }}</li>
@@ -82,15 +68,9 @@
           <template #target>
             <font-awesome-icon color="white" size="lg" icon="exclamation-triangle" />
           </template>
-          If you do not fill this slot by the end of the year, it will count as -15 points.
-          <br />
-          <br />
-          <template v-if="hasEarlyCounterPickDeadline">
-            Additionally, after {{ formatLongDate(counterPickDeadline) }} you will only be able to counter pick a game with a confirmed release date.
-            <br />
-            <br />
-          </template>
-          See the FAQ for a full explanation.
+          <p>If you do not fill this slot by the end of the year, it will count as -15 points.</p>
+          <p v-if="hasEarlyCounterPickDeadline">Additionally, after {{ formatLongDate(counterPickDeadline) }} you will only be able to counter pick a game with a confirmed release date.</p>
+          <p>See the FAQ for a full explanation.</p>
         </b-popover>
       </template>
       <template v-else>

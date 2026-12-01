@@ -2,14 +2,14 @@
   <b-modal id="royaleChangePublisherIconForm" ref="changeRoyalePublisherIconRef" title="Change Publisher Icon" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-show="!newPublisherIcon || !iconIsValid" class="alert alert-info">
-      Your icon must be a single character, ideally an emoji.
-      <br />
-      <br />
-      On mobile your keyboard probably has emoji built in, on desktop you can go to:
-      <a href="https://emojipedia.org/" target="_blank">
-        Emojipedia
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
+      <p>Your icon must be a single character, ideally an emoji.</p>
+      <p>
+        On mobile your keyboard probably has emoji built in, on desktop you can go to:
+        <a href="https://emojipedia.org/" target="_blank">
+          Emojipedia
+          <font-awesome-icon icon="external-link-alt" size="sm" />
+        </a>
+      </p>
     </div>
     <div class="mb-3">
       <label for="newPublisherIcon" class="form-label">Publisher Icon</label>

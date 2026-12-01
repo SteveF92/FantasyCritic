@@ -22,7 +22,7 @@
     </div>
 
     <div v-if="removeGame">
-      <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="removePublisherGame">Remove Game</b-button>
+      <b-button variant="primary" class="w-100 mt-2" :disabled="submit.isBusy" @click="removePublisherGame">Remove Game</b-button>
     </div>
   </b-modal>
 </template>

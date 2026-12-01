@@ -19,7 +19,7 @@
           <h4>{{ selectedCounterPick.gameName }}</h4>
           <div v-if="selectedCounterPick.publisherName">Currently owned by {{ selectedCounterPick.publisherName }}</div>
         </div>
-        <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="selectCounterPick">Select Game as Counter Pick</b-button>
+        <b-button variant="primary" class="w-100 mt-2" :disabled="submit.isBusy" @click="selectCounterPick">Select Game as Counter Pick</b-button>
       </div>
 
       <div v-if="draftResult && !draftResult.success" class="alert alert-danger bid-error">
@@ -127,11 +127,6 @@ export default defineComponent({
 
 .selected-game {
   margin-top: 15px;
-}
-
-.full-width-button {
-  width: 100%;
-  margin-top: 10px;
 }
 
 .bid-error {

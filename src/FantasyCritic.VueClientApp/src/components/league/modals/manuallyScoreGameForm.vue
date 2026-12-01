@@ -36,7 +36,7 @@
     </div>
 
     <div v-if="manuallyScoreGame && (manualScore !== '' || removeManualScore)">
-      <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="manuallyScorePublisherGame">{{ buttonText }}</b-button>
+      <b-button variant="primary" class="w-100 mt-2" :disabled="submit.isBusy" @click="manuallyScorePublisherGame">{{ buttonText }}</b-button>
     </div>
   </b-modal>
 </template>

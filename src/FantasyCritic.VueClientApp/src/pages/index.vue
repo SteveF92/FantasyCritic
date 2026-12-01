@@ -41,9 +41,7 @@
     </div>
   </div>
 
-  <br />
-
-  <div class="row welcome-area bg-secondary">
+  <div class="row welcome-area bg-secondary mt-4">
     <div class="col-md-5 offset-md-1 col-sm-12 critic-royale-logo-area">
       <img class="critic-royale-logo" src="@/assets/critic-royale-logo.svg" />
     </div>

@@ -3,11 +3,8 @@
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <p>
-      You can use this form to place a bid on a game.
-      <br />
-      Bids are processed on Saturday Nights. See the FAQ for more info.
-      <br />
-      Games that have already released, or are confirmed not to release this year are not available to be counter picked.
+      You can use this form to place a bid on a game. Bids are processed on Saturday Nights. See the FAQ for more info. Games that have already released, or are confirmed not to release this year are
+      not available to be counter picked.
     </p>
 
     <div v-if="!counterPickBiddingAllowed" class="alert alert-warning">No counter pick bids were placed before bids were revealed, so counter pick bidding is closed for this week.</div>
@@ -32,7 +29,7 @@
 
         <div v-show="counterPickInvalid" class="alert alert-warning" role="alert">Unfortunately, you cannot make a counter pick bid for a game that is not linked to a master game.</div>
 
-        <b-button variant="primary" class="full-width-button" :disabled="!canPlaceCounterPickBid" @click="bidGame">Place Counter Pick Bid</b-button>
+        <b-button variant="primary" class="w-100 mt-2" :disabled="!canPlaceCounterPickBid" @click="bidGame">Place Counter Pick Bid</b-button>
         <div v-if="bidResult && !bidResult.success" class="alert alert-danger bid-error">
           <h3 class="alert-heading">Error!</h3>
           <ul>

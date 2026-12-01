@@ -45,11 +45,12 @@
         </div>
 
         <div class="alert alert-info">
-          Choosing the "public bidding" option can help balance leagues where some players are more engaged/invested than others. You can read more about it on the
-          <a href="/faq#bidding-system" target="_blank">FAQ page</a>
-          .
-          <br />
-          If you want to keep playing the standard way, with fully secret bidding, you can chose the "secret bidding" option.
+          <p>
+            Choosing the "public bidding" option can help balance leagues where some players are more engaged/invested than others. You can read more about it on the
+            <a href="/faq#bidding-system" target="_blank">FAQ page</a>
+            .
+          </p>
+          <p>If you want to keep playing the standard way, with fully secret bidding, you can chose the "secret bidding" option.</p>
         </div>
 
         <div class="mb-3">
@@ -106,13 +107,15 @@
         <hr />
         <h3>Game Dropping Settings</h3>
         <div class="alert alert-info">
-          If you like, you can allow players to drop a game before it releases. These settings allow you to choose how many such games can be dropped, if any. You can customize how many games are
-          droppable after the game is confirmed to be delayed, as well as how many are droppable that are still scheduled to release.
-          <br />
-          You can also use the "Any Unreleased" setting, which applies to all unreleased games, delayed or not.
-          <br />
-          For more details, check out the
-          <a href="/faq#dropping-games" target="_blank">FAQ.</a>
+          <p>
+            If you like, you can allow players to drop a game before it releases. These settings allow you to choose how many such games can be dropped, if any. You can customize how many games are
+            droppable after the game is confirmed to be delayed, as well as how many are droppable that are still scheduled to release.
+          </p>
+          <p>You can also use the "Any Unreleased" setting, which applies to all unreleased games, delayed or not.</p>
+          <p>
+            For more details, check out the
+            <a href="/faq#dropping-games" target="_blank">FAQ.</a>
+          </p>
         </div>
         <table class="table table-sm table-bordered">
           <thead>
@@ -222,24 +225,25 @@
       <hr />
       <h3>Eligibility Settings</h3>
       <div class="alert alert-info">
-        These options let you choose what games are available in your league. These settings can be overriden on a game by game basis, and I recommend you lean towards being more restrictive, and
-        allow specific exemptions if your entire league decides on one. The default options are the recommended settings.
-        <br />
-        <br />
-        All games have a number of tags associated with them. If you place a tag in the "Banned" column, any game with that tag will not be selectable.
+        <p>
+          These options let you choose what games are available in your league. These settings can be overriden on a game by game basis, and I recommend you lean towards being more restrictive, and
+          allow specific exemptions if your entire league decides on one. The default options are the recommended settings.
+        </p>
+        <p>All games have a number of tags associated with them. If you place a tag in the "Banned" column, any game with that tag will not be selectable.</p>
       </div>
       <leagueTagSelector v-model="tags"></leagueTagSelector>
 
       <hr />
       <h3>Special Game Slots</h3>
       <div class="alert alert-info">
-        You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.
-        <br />
-        You can read more in the
-        <a href="/faq#drafting" target="_blank">FAQ.</a>
-        , but for example, you can choose to ban 'Yearly Installments' above, but here, specify that one slot
-        <em>must</em>
-        be a yearly installment. Then, every player must have exactly one 'Yearly Installment'.
+        <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
+        <p>
+          You can read more in the
+          <a href="/faq#drafting" target="_blank">FAQ.</a>
+          , but for example, you can choose to ban 'Yearly Installments' above, but here, specify that one slot
+          <em>must</em>
+          be a yearly installment. Then, every player must have exactly one 'Yearly Installment'.
+        </p>
       </div>
       <specialGameSlotSelector v-model="specialGameSlots"></specialGameSlotSelector>
 

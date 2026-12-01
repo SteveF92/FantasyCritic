@@ -134,8 +134,7 @@
       <div class="col-xl-9 col-lg-8 col-md-12">
         <leagueYearStandings></leagueYearStandings>
         <div v-if="postDraftPlayable">
-          <gameNews v-if="gameNews" :game-news="gameNews" mode="league" />
-          <br />
+          <gameNews v-if="gameNews" class="mb-4" :game-news="gameNews" mode="league" />
           <template v-if="biddingAllowed">
             <bidCountdowns v-if="showPublicRevealCountdown" mode="NextPublic" @publicBidRevealTimeElapsed="refreshLeagueYear"></bidCountdowns>
             <bidCountdowns v-else mode="NextBid"></bidCountdowns>
@@ -145,8 +144,7 @@
             </div>
           </template>
         </div>
-        <br />
-        <leagueGameSummary></leagueGameSummary>
+        <leagueGameSummary class="mt-4"></leagueGameSummary>
       </div>
     </div>
   </div>

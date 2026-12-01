@@ -11,16 +11,20 @@
 
     <div class="mb-3">
       <label for="gameMode" class="form-label">Game Mode</label>
-      <p>
-        <strong>Standard</strong>
-        — the full Fantasy Critic experience with one draft, then you bid for games throughout the rest of the year.
-        <br />
-        <strong>Multi Draft</strong>
-        — run two or more drafts at different points in the year. You can choose whether or not to enable bids in between drafts.
-        <br />
-        <strong>One Shot</strong>
-        — one draft, which is final. No drops, bids, or trades. Great for a low-commitment league.
-      </p>
+      <ul class="list-unstyled">
+        <li>
+          <strong>Standard</strong>
+          — the full Fantasy Critic experience with one draft, then you bid for games throughout the rest of the year.
+        </li>
+        <li>
+          <strong>Multi Draft</strong>
+          — run two or more drafts at different points in the year. You can choose whether or not to enable bids in between drafts.
+        </li>
+        <li>
+          <strong>One Shot</strong>
+          — one draft, which is final. No drops, bids, or trades. Great for a low-commitment league.
+        </li>
+      </ul>
       <b-form-select id="gameMode" v-model="gameMode" :options="gameModeOptions"></b-form-select>
     </div>
 

@@ -2,9 +2,7 @@
   <b-modal id="royalePurchaseGameForm" size="lg" title="Purchase Game" no-footer @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
     <p>
-      You can purchase up to 15 games, provided you have the money.
-      <br />
-      You currently have
+      You can purchase up to 15 games, provided you have the money. You currently have
       <strong>{{ ownedGamesCount }}</strong>
       game(s).
     </p>
@@ -38,7 +36,7 @@
     </div>
 
     <div>
-      <b-button v-if="purchaseRoyaleGame && formIsValid" variant="primary" class="full-width-button" :disabled="anyIsBusy" @click="addGame">
+      <b-button v-if="purchaseRoyaleGame && formIsValid" variant="primary" class="w-100 mt-2" :disabled="anyIsBusy" @click="addGame">
         Purchase Game for {{ formatCurrency(purchaseRoyaleGame.cost) }}
       </b-button>
       <b-alert v-else-if="purchaseRoyaleGame" variant="warning" :model-value="true">

@@ -45,7 +45,7 @@
         </span>
       </div>
       <div>
-        <input v-if="formIsValid" type="submit" class="btn btn-primary full-width-button" value="Add game to publisher" :disabled="anyIsBusy" />
+        <input v-if="formIsValid" type="submit" class="btn btn-primary w-100 mt-2" value="Add game to publisher" :disabled="anyIsBusy" />
       </div>
       <div v-if="claimResult && !claimResult.success" class="alert claim-error" :class="{ 'alert-danger': !claimResult.showAsWarning, 'alert-warning': claimResult.showAsWarning }">
         <h3 v-if="claimResult.showAsWarning" class="alert-heading">Warning!</h3>

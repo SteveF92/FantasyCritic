@@ -33,7 +33,7 @@
 
     <form v-if="associateMasterGame" method="post" role="form" @submit.prevent="associateGame">
       <div>
-        <input type="submit" class="btn btn-primary full-width-button" value="Associate game" :disabled="!associatePublisherGame || anyIsBusy" />
+        <input type="submit" class="btn btn-primary w-100 mt-2" value="Associate game" :disabled="!associatePublisherGame || anyIsBusy" />
       </div>
 
       <div v-if="associateResult && !associateResult.success" class="alert associate-error" :class="{ 'alert-danger': !associateResult.overridable, 'alert-warning': associateResult.overridable }">

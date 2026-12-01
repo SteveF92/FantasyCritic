@@ -30,7 +30,7 @@
                   </button>
                 </div>
               </div>
-              <b-button variant="secondary" class="full-width-button" @click="addGame(proposerPublisherGames)">Add Game</b-button>
+              <b-button variant="secondary" class="w-100 mt-2" @click="addGame(proposerPublisherGames)">Add Game</b-button>
             </div>
           </div>
           <div class="col-6">
@@ -51,7 +51,7 @@
                   </button>
                 </div>
               </div>
-              <b-button variant="secondary" class="full-width-button" @click="addGame(counterPartyPublisherGames)">Add Game</b-button>
+              <b-button variant="secondary" class="w-100 mt-2" @click="addGame(counterPartyPublisherGames)">Add Game</b-button>
             </div>
           </div>
         </div>

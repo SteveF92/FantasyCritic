@@ -20,16 +20,17 @@
 
   <div class="special-selectors text-well">
     <div v-if="isPlusUser">
-      <label class="form-label league-label">View Games for League</label>
-      <b-form-select v-model="selectedLeague" class="league-selector" @update:model-value="fetchGamesForYear">
-        <template #first>
-          <option :value="null">-- none --</option>
-        </template>
-        <option v-for="league in myLeaguesForYear" :key="league.leagueID" :value="league">
-          {{ league.leagueName }}
-        </option>
-      </b-form-select>
-      <br />
+      <div class="d-flex align-items-center">
+        <label class="form-label league-label mb-0">View Games for League</label>
+        <b-form-select v-model="selectedLeague" class="league-selector" @update:model-value="fetchGamesForYear">
+          <template #first>
+            <option :value="null">-- none --</option>
+          </template>
+          <option v-for="league in myLeaguesForYear" :key="league.leagueID" :value="league">
+            {{ league.leagueName }}
+          </option>
+        </b-form-select>
+      </div>
       <b-button v-show="selectedLeague && (eligibilityFilter || takenStatusFilter)" variant="info" class="clear-league-filter-button" @click="clearLeagueFilter">Clear League Filter</b-button>
       <b-form-group v-show="selectedLeague" class="mb-3">
         <b-form-radio v-model="eligibilityFilter" value="eligibleOnly">Show only eligible games</b-form-radio>

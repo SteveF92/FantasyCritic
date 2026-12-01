@@ -3,10 +3,8 @@
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
-      Renewing a league for {{ requiredConference.activeYear }} will use the settings you have chosen for the Primary League.
-      <br />
-      <br />
-      By default, the league will keep the same players as were in it last year. You can adjust this before you start the draft.
+      <p>Renewing a league for {{ requiredConference.activeYear }} will use the settings you have chosen for the Primary League.</p>
+      <p>By default, the league will keep the same players as were in it last year. You can adjust this before you start the draft.</p>
     </div>
 
     <div class="mb-3">

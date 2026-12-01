@@ -10,8 +10,7 @@
         <b-button variant="info" size="sm" @click="copyInviteLink(inviteLink)">Copy</b-button>
         <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deleteInviteLink(inviteLink)">Delete</b-button>
       </div>
-      <br />
-      <b-button variant="primary" size="sm" :disabled="submit.isBusy" @click="createInviteLink()">Create Invite Link</b-button>
+      <b-button variant="primary" size="sm" class="mt-4" :disabled="submit.isBusy" @click="createInviteLink()">Create Invite Link</b-button>
     </div>
     <hr />
     <h3>Remove Players</h3>

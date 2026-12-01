@@ -51,7 +51,7 @@
         </b-tr>
       </b-tbody>
     </b-table-simple>
-    <b-button v-if="settingPriority" variant="primary" class="full-width-button" @click="setBidPriorityOrder()" :disabled="submit.isBusy">Set Priority Order</b-button>
+    <b-button v-if="settingPriority" variant="primary" class="w-100 mt-2" @click="setBidPriorityOrder()" :disabled="submit.isBusy">Set Priority Order</b-button>
     <div v-if="bidBeingEdited">
       <h3 class="selected-game">Edit Bid:</h3>
       <masterGameSummary :master-game="bidBeingEdited.masterGame"></masterGameSummary>
@@ -84,7 +84,7 @@
           <font-awesome-icon v-b-popover.hover.focus="allowIneligibleText" icon="info-circle" />
         </label>
       </div>
-      <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy || !editHasBidSlotAcquisitionPath || typeof bidAmount !== 'number'" @click="editBid">Edit Bid</b-button>
+      <b-button variant="primary" class="w-100 mt-2" :disabled="submit.isBusy || !editHasBidSlotAcquisitionPath || typeof bidAmount !== 'number'" @click="editBid">Edit Bid</b-button>
       <div v-if="editBidResult && !editBidResult.success" class="alert alert-danger bid-error">
         <h3 class="alert-heading">Error!</h3>
         <ul>

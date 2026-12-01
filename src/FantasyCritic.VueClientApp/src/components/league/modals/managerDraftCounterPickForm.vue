@@ -27,7 +27,7 @@
         </div>
 
         <div v-if="selectedCounterPick">
-          <input type="submit" class="btn btn-primary full-width-button" value="Select Game as Counter Pick" :disabled="submit.isBusy" />
+          <input type="submit" class="btn btn-primary w-100 mt-2" value="Select Game as Counter Pick" :disabled="submit.isBusy" />
         </div>
 
         <div v-if="draftResult && draftResult.overridable" class="form-check">

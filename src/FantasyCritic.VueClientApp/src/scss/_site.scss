@@ -49,6 +49,14 @@ button.btn:not(.nav-link) {
   font-weight: bold;
 }
 
+// Paragraphs and lists in an alert or popover: the box's padding is the space below the last one.
+.alert,
+.popover-body {
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
 .text-danger {
   font-weight: bold;
 }
@@ -139,11 +147,6 @@ svg {
 .collapsed > .collapse-opened,
 :not(.collapsed) > .collapse-closed {
   display: none;
-}
-
-.full-width-button {
-  width: 100%;
-  margin-top: 10px;
 }
 
 .bid-error {

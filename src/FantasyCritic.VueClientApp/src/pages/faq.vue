@@ -153,9 +153,8 @@
       As of now, you'll need to contact us. Renaming your league to something like "delete me!" and sending me your league ID (it's what appears afer 'league/' and before '/{year}' in the URL) helps.
     </template>
   </collapseCard>
-  <br />
 
-  <h2><a id="conferences">Conferences</a></h2>
+  <h2 class="mt-4"><a id="conferences">Conferences</a></h2>
   <collapseCard>
     <template #header>What are conferences?</template>
     <template #body>
@@ -262,9 +261,8 @@
       available. Counter picks are chosen in order of highest counter pick % across the entire site. Both of these stats are viewable on the Master Games List.
     </template>
   </collapseCard>
-  <br />
 
-  <h2><a id="bidding-system">Bidding System</a></h2>
+  <h2 class="mt-4"><a id="bidding-system">Bidding System</a></h2>
   <collapseCard>
     <template #header>What is a “draft game” vs a “pickup game”?</template>
     <template #body>Draft games are chosen during the draft - turn by turn at the start of the year. Pickup games are chosen over the course of year (after the draft) by bidding on them.</template>
@@ -434,9 +432,8 @@
       </ul>
     </template>
   </collapseCard>
-  <br />
 
-  <h2><a id="dropping-games">Dropping Games</a></h2>
+  <h2 class="mt-4"><a id="dropping-games">Dropping Games</a></h2>
   <collapseCard>
     <template #header>How does the "dropping games" system work?</template>
     <template #body>
@@ -503,9 +500,8 @@
       </p>
     </template>
   </collapseCard>
-  <br />
 
-  <h2><a id="trades">Trades</a></h2>
+  <h2 class="mt-4"><a id="trades">Trades</a></h2>
   <collapseCard>
     <template #header>How do trades work?</template>
     <template #body>
@@ -650,9 +646,10 @@
               <td>34</td>
               <td>-34</td>
               <td>
-                1 point per point for 70->90
-                <br />
-                2 points per point for 90->97
+                <ul class="list-unstyled mb-0">
+                  <li>1 point per point for 70->90</li>
+                  <li>2 points per point for 90->97</li>
+                </ul>
               </td>
             </tr>
             <tr>
@@ -661,9 +658,10 @@
               <td>-14</td>
               <td>14</td>
               <td>
-                -1 point per point for 60->70
-                <br />
-                -0.5 points per point for 52->60
+                <ul class="list-unstyled mb-0">
+                  <li>-1 point per point for 60->70</li>
+                  <li>-0.5 points per point for 52->60</li>
+                </ul>
               </td>
             </tr>
             <tr>
@@ -672,13 +670,12 @@
               <td>-17.75</td>
               <td>17.75</td>
               <td>
-                -1 point per point for 60->70
-                <br />
-                -0.5 points per point for 50->60
-                <br />
-                -0.25 per point for 40->50
-                <br />
-                -0.125 per point for 38->40
+                <ul class="list-unstyled mb-0">
+                  <li>-1 point per point for 60->70</li>
+                  <li>-0.5 points per point for 50->60</li>
+                  <li>-0.25 per point for 40->50</li>
+                  <li>-0.125 per point for 38->40</li>
+                </ul>
               </td>
             </tr>
             <tr>
@@ -753,9 +750,8 @@
     <template #header>What's the "Pre-Release projected points"?</template>
     <template #body>This is the last "projected points" values before a game was reviewed. The idea is to compare what a game was projected to get vs. what it actually got.</template>
   </collapseCard>
-  <br />
 
-  <h2><a id="eligibility">Eligibility</a></h2>
+  <h2 class="mt-4"><a id="eligibility">Eligibility</a></h2>
   <collapseCard>
     <template #header>How does the "tags" system work?</template>
     <template #body>
@@ -1145,9 +1141,8 @@
       </ul>
     </template>
   </collapseCard>
-  <br />
 
-  <h2><a id="winning">Winning</a></h2>
+  <h2 class="mt-4"><a id="winning">Winning</a></h2>
   <collapseCard>
     <template #header>What do I get if I win?</template>
     <template #body>

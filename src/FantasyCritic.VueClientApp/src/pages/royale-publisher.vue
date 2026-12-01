@@ -65,13 +65,9 @@
               <template #target>
                 <font-awesome-icon color="white" size="lg" icon="info-circle" />
               </template>
-              This game's status has changed since it was purchased, and it is currently ineligible based on the royale rules. Any points the game receives will NOT count.
-              <br />
-              <br />
-              Alternatively, this can happen if the game was purchased the same day as it released, but before the site was updated with the correct release date.
-              <br />
-              <br />
-              The game can be dropped for a full refund.
+              <p>This game's status has changed since it was purchased, and it is currently ineligible based on the royale rules. Any points the game receives will NOT count.</p>
+              <p>Alternatively, this can happen if the game was purchased the same day as it released, but before the site was updated with the correct release date.</p>
+              <p>The game can be dropped for a full refund.</p>
             </b-popover>
           </span>
 

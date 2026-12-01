@@ -18,9 +18,7 @@
           {{ user.displayName }}
         </option>
       </b-form-select>
-      <br />
-      <br />
-      <b-button variant="danger" class="full-width-button" :disabled="!selectedLeague || !newManager || submit.isBusy" @click="promoteNewManager">Transfer League Manager</b-button>
+      <b-button variant="danger" class="w-100 mt-3" :disabled="!selectedLeague || !newManager || submit.isBusy" @click="promoteNewManager">Transfer League Manager</b-button>
     </div>
   </b-modal>
 </template>

@@ -1,11 +1,8 @@
 <template>
   <b-modal id="undo-last-draft-action-modal" title="Warning!" @ok="undoLastDraftAction">
     <p>
-      Do you wish to undo the last draft action?
-      <br />
-      This will remove the game that was added most recently from its publisher. If the last publisher's turn was skipped, this will revert the draft to their turn.
-      <br />
-      Only do this if there was a mistake.
+      Do you wish to undo the last draft action? This will remove the game that was added most recently from its publisher. If the last publisher's turn was skipped, this will revert the draft to
+      their turn. Only do this if there was a mistake.
     </p>
   </b-modal>
 </template>

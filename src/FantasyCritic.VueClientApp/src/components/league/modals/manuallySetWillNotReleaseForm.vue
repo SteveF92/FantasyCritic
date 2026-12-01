@@ -17,13 +17,12 @@
           </option>
         </b-form-select>
       </div>
-      <br />
       <div v-if="manuallySetWillNotReleaseGame">
         <div v-if="manuallySetWillNotReleaseGame.manualWillNotRelease">
-          <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="manuallySetWillNotRelease(false)">Clear manual 'Will not Release'</b-button>
+          <b-button variant="primary" class="w-100 mt-3" :disabled="submit.isBusy" @click="manuallySetWillNotRelease(false)">Clear manual 'Will not Release'</b-button>
         </div>
         <div v-if="!manuallySetWillNotReleaseGame.manualWillNotRelease">
-          <b-button variant="primary" class="full-width-button" :disabled="submit.isBusy" @click="manuallySetWillNotRelease(true)">Set game as 'Will not Release'</b-button>
+          <b-button variant="primary" class="w-100 mt-3" :disabled="submit.isBusy" @click="manuallySetWillNotRelease(true)">Set game as 'Will not Release'</b-button>
         </div>
       </div>
     </div>
