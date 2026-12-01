@@ -84,8 +84,7 @@ export default defineComponent({
 
       return {
         backgroundImage: backGroundString,
-        color: 'white',
-        'text-shadow': '0 0 2px black, 0 0 2px black, 0 0 2px black, 0 0 2px black'
+        color: 'white'
       };
     }
   }

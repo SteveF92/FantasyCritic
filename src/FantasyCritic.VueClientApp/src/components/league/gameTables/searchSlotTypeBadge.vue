@@ -40,12 +40,6 @@ export default defineComponent({
 
 <style scoped>
 .regular-slot-badge {
-  color: #ffffff;
-  text-shadow:
-    0 0 2px black,
-    0 0 2px black,
-    0 0 2px black,
-    0 0 2px black;
   background-color: #cccccc;
 }
 
