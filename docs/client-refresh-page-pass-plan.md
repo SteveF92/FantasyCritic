@@ -160,6 +160,9 @@ Pages: `games` (Master Games), `master-game`, `game-changes`, `most-desired-revi
 - **Selects without a label** (item 11, axe `select-name`): the year selectors on Master Games and Public
   Leagues, and Master Games' league selector.
 - **`<label>` for prose** (item 12): `masterGameDetails`, `top-bids-and-drops`.
+- **`masterGamesTable`'s sticky headings** (Steve, 2026-12-01): a pixel of the scrolling rows still shows above
+  the headings, and the headings move by a pixel between scrolled to the top and not. Phase C's fix sticks them
+  1px higher (`top: -1px` in `_bootstrap-overrides.scss`), which may be the cause of the move.
 - On the snapshot database, Most Desired Reviews and all-time Most Dreams Dashed time out locally.
 - UI tests today: `MasterGamesTests`, `MasterGameDetailTests`, `GameStatsTests`, `PublicLeaguesTests`.
 
