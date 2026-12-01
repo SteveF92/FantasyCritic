@@ -21,20 +21,24 @@ namespace FantasyCritic.UiTests.Tests.PostDraft;
 public abstract class PostDraftTestBase : DraftTestBase
 {
     /// <summary>
-    /// The app's time when the fixture started: noon Eastern on this week's Monday. From Thursday evening until bids
-    /// process on Saturday, the public bidding window allows bids only on games already bid on, so the real time would
-    /// fail bidding tests two days a week. The app's clock runs on from here.
+    /// The time the app and the browser start from: noon Eastern on Monday, January 6, 2025, as in the integration
+    /// tests. A Monday, because from Thursday evening until bids process on Saturday the public bidding window allows
+    /// bids only on games already bid on. Early in the year, because after the counter pick deadline (December 1st in
+    /// test leagues) a counter pick needs a confirmed release date. Both clocks run on from here.
     /// </summary>
-    protected Instant PinnedStart { get; private set; }
+    protected static readonly Instant PinnedStart = new LocalDateTime(2025, 1, 6, 12, 0).InZoneStrictly(TimeExtensions.EasternTimeZone).ToInstant();
 
     [OneTimeSetUp]
-    public void PinTheClockBeforeThePublicBiddingWindow()
+    public void PinTheAppClock()
     {
-        var today = SystemClock.Instance.GetCurrentInstant().ToEasternDate();
-        var monday = today.With(DateAdjusters.PreviousOrSame(IsoDayOfWeek.Monday));
-        PinnedStart = (monday + new LocalTime(12, 0)).InZoneStrictly(TimeExtensions.EasternTimeZone).ToInstant();
         ((AdjustableClock)Factory.Services.GetRequiredService<NodaTime.IClock>()).SetInitialTime(PinnedStart);
     }
+
+    /// <summary>
+    /// The bid countdowns run on the browser's clock, and one that has already ended shows bids as processing.
+    /// </summary>
+    protected override Task PrepareContextAsync(IBrowserContext context) =>
+        context.Clock.InstallAsync(new ClockInstallOptions { TimeDate = PinnedStart.ToDateTimeUtc() });
 
     protected static LeagueScenario PostDraftScenario(int players) => new()
     {

@@ -44,9 +44,11 @@ public static class Ui
 
     /// <summary>
     /// Selects the first option whose text contains the given text, for selects whose option labels decorate a name.
+    /// Waits for that option first, as SelectOptionAsync would, since a modal's select may not have its options yet.
     /// </summary>
     public static async Task SelectOptionContainingAsync(ILocator select, string text)
     {
+        await Assertions.Expect(select.Locator("option", new() { HasText = text }).First).ToBeAttachedAsync();
         var labels = await select.Locator("option").AllTextContentsAsync();
         var index = labels.ToList().FindIndex(label => label.Contains(text, StringComparison.Ordinal));
         if (index < 0)
