@@ -818,6 +818,31 @@ The scan after: colour contrast went from 1,658 elements to 4, all in Assign Pla
 family's), which already failed. The other rules are unchanged at 957. `link-in-text-block` (6: the royale
 quarter link, Welcome's OpenCritic link) is links in prose with no underline, left to their families.
 
+**Sweeps, decided before the first family** (2026-11-30). A scan of the templates for what every family would
+otherwise fix by hand. Three are done app-wide first, each its own commit:
+
+- **`<br>`** (105 in 32 files). A pair of them as a paragraph break (about 23 pairs, in alerts, popovers and modal
+  text) becomes a `<p>` per paragraph; one per sentence in a block of prose becomes `<p>`s or flowing text; one
+  for space between blocks (after a select, between FAQ cards) becomes a margin on the block above. A real line
+  break in short text stays (the Welcome hero, a two-line table heading); lines that are a list become one.
+  Alerts and popovers get a rule dropping their last child's bottom margin, and `.form-select`'s inline-block
+  override goes with the `<br>`s after selects. `full-width-button` (100% width and a 10px top margin, mostly
+  after those `<br>`s) becomes `w-100` and a margin class. Visible: a paragraph gap is 1rem, not a blank line.
+- **Classes that do nothing**: `form-horizontal` (Bootstrap 3) on 29 wrapper divs, which go, and `input` on 99
+  inputs. No visible change.
+- **`table-responsive-sm` on a `<table>`** (14 in 10 files). Bootstrap 4 made the table itself a scrolling block;
+  Bootstrap 5's class only sets `overflow-x`, which a table ignores. They get a `table-responsive` wrapper.
+
+Left to the families, as conventions:
+
+- **Modal submit buttons.** 30 modals put `<input type="submit" class="btn">` in the footer with no form around
+  it, so Enter does nothing. Some of these are better as real forms; each is decided with its family.
+- **`<hr>`** (113) stays only as a break between topics, never for spacing; decided with the page's sections.
+- **Heading levels in modals**: the title is an `h5`, but bodies start at `h1`, `h3` or `h4`.
+- **Table defaults** stay on each `b-table`: putting `bordered striped responsive` in App.vue's defaults would
+  need opt-outs on about 13 of the 53.
+- Welcome's step icons have `:style="{ color: 'd6993a' }"`, with no `#`, so they were never orange.
+
 Carried forward from earlier steps, for the family named:
 
 - **Master game pages:** at 375px Master Game Request's My Current Requests table makes the page 467px
@@ -827,6 +852,9 @@ Carried forward from earlier steps, for the family named:
   (step 7).
   Add Publisher Game's Counter Pick checkbox sits below and left of its label: the label comes first, and
   both are in a `<span>` inside the `form-check` (phase C, dark modals).
+  The publisher cover view's `.game-text` and the game tables' `.move-button` still have the four 2px black blurs
+  the tag badges had; give them the badges' 1px outline (step 11, tag badge contrast).
+- **League history and stats:** the same for the Hall of Fame cards' `.game-text` (`hallOfFameGame.vue`).
 - **Every family:** the fixed-copy `b-alert`s that should become divs, and `text-well` sections with a
   heading becoming `<section class="text-well">` (step 7).
 - **Every family** (phase C): `<br>`s after a select, which keep `.form-select`'s inline-block rule alive;
