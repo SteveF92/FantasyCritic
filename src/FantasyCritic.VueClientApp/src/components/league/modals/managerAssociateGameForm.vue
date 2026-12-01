@@ -45,7 +45,7 @@
 
         <div v-if="associateResult.overridable" class="form-check">
           <span>
-            <label for="associateOverride" class="form-label text-white">Do you want to override these warnings?</label>
+            <label for="associateOverride" class="form-label">Do you want to override these warnings?</label>
             <input id="associateOverride" v-model="associateOverride" class="form-check-input override-checkbox" type="checkbox" />
           </span>
         </div>

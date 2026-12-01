@@ -795,12 +795,28 @@ On each page:
 - Apply step 3's checklist.
 - UI tests for the family, and a clean accessibility scan.
 
-To decide before the first family: what "a clean accessibility scan" means for `color-contrast` (about
-1,000 elements) and `link-in-text-block`. Fixing them means new colours, which is out of scope, so either
-the assertion leaves them out or they become a decision of their own. Two examples, both older than
-phase C: Change Publisher Icon's Emojipedia link (league and royale) is the brand orange on the blue info
-alert, and Manually Score Publisher Game's FAQ link is `text-secondary` (#414141) on the orange warning.
-Links on an alert could take one style, such as Bootstrap 5's `.alert-link`.
+**Colour contrast, decided before the first family** (2026-11-30). Steve chose new text colours over leaving
+`color-contrast` out of the assertion, so each family's clean scan includes it. Almost every failure was white text
+on the brand orange (2.48:1), the info blue (2.61:1) and the warning orange (3.44:1); WCAG asks for 4.5:1.
+
+- **Black text on primary, info and warning**: buttons, alerts, badges and warning table rows. It's what Bootstrap 5
+  picks by contrast; the site had forced white back. The brand colours themselves are unchanged.
+- **Active controls**: `$component-active-color` is black, for the selected pill tab, the checkbox tick, the active
+  dropdown item and page number. The five copies of a scoped rule that made every pill tab white (Home, Top Bids
+  and Drops, Critics Royale) are one global rule: white until selected.
+- **Links on alerts** take the alert's text colour, underlined, as `.alert-link` does. The brand orange was 1.05:1 on
+  the info alert and invisible on the primary one. The `text-white` and `text-secondary` classes inside alerts that
+  overrode this are gone (nine modals, five FAQ links).
+- **The secondary grey** (`$secondary`, `$card-bg`) is #3a3a3a, not #414141, so the brand orange on it is 4.59:1, not
+  4.12:1: the League page's actions panel, the announcement links. `#a27022`, the link hover colour, is still 2.6:1 on
+  it; axe doesn't test hover.
+- **Modals** were added along the way: the dark modal was the same grey as the page's `text-well`s behind the backdrop,
+  with no edge. They're on dark mode's `secondary-bg` (#343a40), a shade lighter, with Bootstrap's 1px translucent
+  border back.
+
+The scan after: colour contrast went from 1,658 elements to 4, all in Assign Players' drag list (the Conference
+family's), which already failed. The other rules are unchanged at 957. `link-in-text-block` (6: the royale
+quarter link, Welcome's OpenCritic link) is links in prose with no underline, left to their families.
 
 Carried forward from earlier steps, for the family named:
 
@@ -887,3 +903,7 @@ Bugs found, and every deliberate change in behaviour or appearance.
 | 10 | `masterGamesTable.vue` | Critic Score Link and Tags scrolled away with the rows: their `position-relative` beat bootstrap-vue-next's sticky positioning, which, unlike Bootstrap-Vue 2's, isn't `!important`. The other headings let the rows show through their top pixel | The two headings lose `position-relative`; sticky headings stick 1px higher |
 | 10 | `minimalPlayerGameTable.vue` | The league page's publisher boxes and their game cells had white borders | Dark mode's border colour, as on every other table; the next-to-draft green border is unchanged |
 | 10 | Every modal and popover | Light: a #d4d4d4 modal body with black text, white inputs, light pagination and near-white borders on the site's dark tables; game popovers light, others dark | Dark mode, like the pages: modals on dark mode's #212529 with light text, popovers all dark. The header and white × are unchanged |
+| 11 | Every primary, info and warning button, alert, badge and warning table row | White text on them, at 2.5 to 3.4:1 | Black text. The selected pill tab, checkbox ticks and the active dropdown item and page number too |
+| 11 | Links on alerts | The brand orange, or `text-secondary` grey, on the alert's colour: 1.05:1 on info, invisible on primary | The alert's text colour, underlined |
+| 11 | Cards, secondary buttons and alerts | #414141: the brand orange links on it were 4.12:1 | #3a3a3a, a shade darker |
+| 11 | Every modal | The same grey as the page's dark sections behind it, with no edge | #343a40, a shade lighter, with a 1px translucent border |

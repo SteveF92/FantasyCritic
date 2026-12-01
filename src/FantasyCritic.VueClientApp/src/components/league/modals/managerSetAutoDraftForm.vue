@@ -2,12 +2,12 @@
   <b-modal id="manager-set-auto-draft-form" ref="managerSetAutoDraftFormRef" size="lg" title="Edit Auto Draft" @show="onShow">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
-      <p class="text-white">You can use this form to turn on or turn off autodraft for one of your players.</p>
-      <p class="text-white">
+      <p>You can use this form to turn on or turn off autodraft for one of your players.</p>
+      <p>
         If you turn on the 'Standard Games Only' mode, then the site will not autodraft counter picks for that player. They will need to make their selections themselves, or you can draft for them as
         league manager.
       </p>
-      <p class="text-white">
+      <p>
         If you check 'Only from Watchlist', auto draft will only consider games on that player's watchlist. If no watchlist games are available, the auto draft will stop and the player will need to
         make the pick manually.
       </p>

@@ -105,8 +105,8 @@
         </ul>
 
         <div v-if="bidResult.noEligibleSpaceError">
-          <div class="text-white">If you do not move, drop, or trade a game, this game will end up in an ineligible slot.</div>
-          <div class="text-white">Check the box above if you are sure you want to make this bid.</div>
+          <div>If you do not move, drop, or trade a game, this game will end up in an ineligible slot.</div>
+          <div>Check the box above if you are sure you want to make this bid.</div>
         </div>
       </div>
     </div>

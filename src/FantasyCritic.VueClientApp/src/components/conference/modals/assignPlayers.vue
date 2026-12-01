@@ -2,13 +2,11 @@
   <b-modal id="assignPlayers" ref="assignPlayersRef" title="Assign Players" size="lg" @show="initialize">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-info">
-      <p class="text-white">
+      <p>
         This form allows you assign each of your conference's players to a league. If you want a player to be in more than one league, you'll need to do that manually by inviting them to the league
         directly, using the normal (non-conference) invite system.
       </p>
-      <p class="text-white">
-        If you are getting errors with this form, try using the direct league invite system, as that should handle more complex cases. We're still working out the bugs in the conference system.
-      </p>
+      <p>If you are getting errors with this form, try using the direct league invite system, as that should handle more complex cases. We're still working out the bugs in the conference system.</p>
     </div>
 
     <div class="player-drag-list bg-secondary">

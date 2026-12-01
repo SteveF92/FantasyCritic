@@ -404,12 +404,6 @@ div :deep(.tab-header) {
   margin-bottom: 5px;
 }
 
-div :deep(.tab-header .nav-link) {
-  border-radius: 0px;
-  font-weight: bolder;
-  color: white;
-}
-
 .login-button {
   margin-left: 15px;
 }

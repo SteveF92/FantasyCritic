@@ -73,15 +73,15 @@
 
           <div v-if="draftResult.overridable" class="form-check">
             <span>
-              <label for="managerDraftOverride" class="form-label text-white">Do you want to override these warnings?</label>
+              <label for="managerDraftOverride" class="form-label">Do you want to override these warnings?</label>
               <input id="managerDraftOverride" v-model="draftOverride" class="form-check-input override-checkbox" type="checkbox" />
             </span>
           </div>
 
           <div v-if="draftResult.noEligibleSpaceError" class="form-check">
-            <div class="text-white">This game is going to end up in an ineligible slot.</div>
+            <div>This game is going to end up in an ineligible slot.</div>
             <span>
-              <label for="managerDraftAllowIneligibleSlot" class="form-label text-white">Do you want to draft this game anyway?</label>
+              <label for="managerDraftAllowIneligibleSlot" class="form-label">Do you want to draft this game anyway?</label>
               <input id="managerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="form-check-input override-checkbox" type="checkbox" />
             </span>
           </div>

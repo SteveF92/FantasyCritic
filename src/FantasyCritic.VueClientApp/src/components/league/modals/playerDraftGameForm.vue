@@ -66,17 +66,17 @@
           <span>
             <label v-show="!isManager" class="form-check-label">Your league manager can override these warnings.</label>
             <label v-show="isManager" class="form-check-label">
-              <span class="text-white">You as league manager can override these warnings.</span>
+              <span>You as league manager can override these warnings.</span>
               <br />
-              <span class="text-white">Use the "Select Next Game" button under "Manager Actions".</span>
+              <span>Use the "Select Next Game" button under "Manager Actions".</span>
             </label>
           </span>
         </div>
 
         <div v-if="draftResult.noEligibleSpaceError" class="form-check">
-          <div class="text-white">This game is going to end up in an ineligible slot.</div>
+          <div>This game is going to end up in an ineligible slot.</div>
           <span>
-            <label for="playerDraftAllowIneligibleSlot" class="form-label text-white">Do you want to draft this game anyway?</label>
+            <label for="playerDraftAllowIneligibleSlot" class="form-label">Do you want to draft this game anyway?</label>
             <input id="playerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="form-check-input override-checkbox" type="checkbox" />
           </span>
         </div>

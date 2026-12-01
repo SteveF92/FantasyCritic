@@ -40,7 +40,6 @@ button.btn:not(.nav-link) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: white;
   border: none;
   font-weight: bold;
   text-transform: uppercase;
@@ -98,7 +97,10 @@ svg {
 }
 
 .bg-primary,
-.table > :not(caption) > * > .bg-primary {
+.bg-info,
+.bg-warning,
+.table > :not(caption) > * > .bg-primary,
+.table > :not(caption) > * > .bg-info {
   color: black;
 }
 

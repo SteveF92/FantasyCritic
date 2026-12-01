@@ -2,11 +2,11 @@
   <b-modal id="under-review-modal" ref="underReviewModalRef" :title="actionText" @show="onShow">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div v-if="!requiredLeagueYear.underReview" class="alert alert-warning">
-      <p class="text-white">
+      <p>
         <strong>Marking this league as Under Review</strong>
         will enable manager editing actions after the year has finished. Use this when you need to apply corrections (e.g., fixes to results, scoring, or roster issues) after the season is over.
       </p>
-      <p class="mb-0 text-white">
+      <p class="mb-0">
         <strong>Time limit:</strong>
         This can only be enabled through
         <strong>January 31, {{ requiredLeagueYear.year + 1 }}</strong>

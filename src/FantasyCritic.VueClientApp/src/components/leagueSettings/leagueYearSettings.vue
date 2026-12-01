@@ -46,7 +46,7 @@
 
         <div class="alert alert-info">
           Choosing the "public bidding" option can help balance leagues where some players are more engaged/invested than others. You can read more about it on the
-          <a href="/faq#bidding-system" target="_blank" class="text-secondary">FAQ page</a>
+          <a href="/faq#bidding-system" target="_blank">FAQ page</a>
           .
           <br />
           If you want to keep playing the standard way, with fully secret bidding, you can chose the "secret bidding" option.
@@ -119,7 +119,7 @@
           You can also use the "Any Unreleased" setting, which applies to all unreleased games, delayed or not.
           <br />
           For more details, check out the
-          <a href="/faq#dropping-games" target="_blank" class="text-secondary">FAQ.</a>
+          <a href="/faq#dropping-games" target="_blank">FAQ.</a>
         </div>
         <table class="table table-sm table-bordered">
           <thead>
@@ -243,7 +243,7 @@
         You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.
         <br />
         You can read more in the
-        <a href="/faq#drafting" target="_blank" class="text-secondary">FAQ.</a>
+        <a href="/faq#drafting" target="_blank">FAQ.</a>
         , but for example, you can choose to ban 'Yearly Installments' above, but here, specify that one slot
         <em>must</em>
         be a yearly installment. Then, every player must have exactly one 'Yearly Installment'.

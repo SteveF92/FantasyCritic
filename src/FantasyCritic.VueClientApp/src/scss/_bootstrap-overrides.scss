@@ -41,15 +41,15 @@ tr.table-warning td {
   --#{bs.$prefix}table-color: black;
 }
 
-// The site draws table row variants in the theme color itself, with white text. Bootstrap 5's are pale tints with
-// dark text, and their stripes are the shadow above. The border is Bootstrap 4's $table-border-level.
+// The site draws table row variants in the theme color itself. Bootstrap 5's are pale tints with dark text, and their
+// stripes are the shadow above. The border is Bootstrap 4's $table-border-level.
 @each $color in (success, danger, warning) {
   $value: map.get(bs.$theme-colors, $color);
 
   .table-#{$color} {
-    --#{bs.$prefix}table-color: #{bs.$white};
+    --#{bs.$prefix}table-color: #{bs.color-contrast($value)};
     --#{bs.$prefix}table-bg: #{$value};
-    --#{bs.$prefix}table-striped-color: #{bs.$white};
+    --#{bs.$prefix}table-striped-color: #{bs.color-contrast($value)};
     --#{bs.$prefix}table-striped-bg: #{$value};
     --#{bs.$prefix}table-border-color: #{color.mix(bs.$white, $value, 48%)};
   }
@@ -95,32 +95,35 @@ tr.table-warning td {
   top: -1px;
 }
 
-// Bootstrap 4 chose button text with YIQ, which gives white on warning and info. Bootstrap 5 picks whichever of
-// white and $color-contrast-dark has the higher contrast ratio, which is dark on both.
-@each $color in (warning, info) {
-  .text-bg-#{$color} {
-    color: bs.$white !important;
-  }
+// The site's pill tabs (Home, Top Bids and Drops, Critics Royale) are bold, and white until selected.
+.nav-pills {
+  --#{bs.$prefix}nav-link-color: #{bs.$white};
+  --#{bs.$prefix}nav-link-hover-color: #{bs.$white};
+  --#{bs.$prefix}nav-link-font-weight: bolder;
+}
 
-  .btn-#{$color} {
-    --#{bs.$prefix}btn-color: #{bs.$white};
-    --#{bs.$prefix}btn-hover-color: #{bs.$white};
-    --#{bs.$prefix}btn-active-color: #{bs.$white};
-    --#{bs.$prefix}btn-disabled-color: #{bs.$white};
-  }
-
+// Outline buttons keep white text until hovered. Bootstrap's take the theme color, which is too dark to read on the
+// black page for danger and secondary.
+@each $color, $value in bs.$theme-colors {
   .btn-outline-#{$color} {
-    --#{bs.$prefix}btn-hover-color: #{bs.$white};
-    --#{bs.$prefix}btn-active-color: #{bs.$white};
+    --#{bs.$prefix}btn-color: #{bs.$white};
   }
 }
 
 // Bootstrap 5 alerts use a pale tint of the theme color. Bootstrap 4 with $alert-bg-level: 0 used the color itself.
+// The text is black or white, whichever is readable on it, as Bootstrap 5 picks for buttons.
 @each $color, $value in bs.$theme-colors {
   .alert-#{$color} {
     --#{bs.$prefix}alert-bg: #{$value};
     --#{bs.$prefix}alert-border-color: #{$value};
-    --#{bs.$prefix}alert-color: #{bs.$white};
-    --#{bs.$prefix}alert-link-color: #{bs.$white};
+    --#{bs.$prefix}alert-color: #{bs.color-contrast($value)};
+    --#{bs.$prefix}alert-link-color: #{bs.color-contrast($value)};
   }
+}
+
+// A link on an alert is the alert's text color, underlined: the brand orange is unreadable on the info and primary
+// alerts. It's Bootstrap's .alert-link, without having to remember the class.
+.alert a:not(.btn) {
+  color: var(--#{bs.$prefix}alert-link-color);
+  text-decoration: underline;
 }

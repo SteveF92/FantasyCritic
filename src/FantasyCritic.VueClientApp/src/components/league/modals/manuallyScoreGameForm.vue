@@ -3,7 +3,7 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <div class="alert alert-warning">
       Warning! This feature is intended to deal with exceptional circumstances. See the
-      <a href="/faq#scoring" class="text-secondary" target="_blank">FAQ</a>
+      <a href="/faq#scoring" target="_blank">FAQ</a>
       page for more info.
     </div>
     <div class="mb-3">
