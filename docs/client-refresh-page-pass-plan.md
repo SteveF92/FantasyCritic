@@ -23,6 +23,10 @@ another first moves up the list, so the list stays the order we go in. The scree
 with visible changes, filtered to the pages that use it; the full compare, the UI tests and the log close the
 family.
 
+Two pairs of dev servers run through the pass. Steve's are on the usual ports (Web on 4554, Vite on 44477),
+against whichever database his user secrets name. Claude's are `.claude/launch.json`'s `web-seeded` and
+`client-seeded`, on 4564 and 44487 against the seeded database (`scripts/Start-SeededWeb.ps1`).
+
 1. **Scope.** The family's pages, its component folder and that folder's `modals/`, as listed below. If the pass
    changes which groups use a component, move the component to match: into the group's folder once only that
    group uses it, or into `shared/` once a second group does.
@@ -30,8 +34,8 @@ family.
 3. **Invisible changes and visible ones are separate commits.** Removing an element that does nothing, or a
    semantic element that looks the same, is invisible; the screenshot compare shows it.
 4. **Screenshot compare** against the commit before the family, filtered to its captures
-   (`scripts/Compare-Screenshots.ps1 -Filter "FullyQualifiedName~league"`). It needs the seeded database, so
-   check which database Web points at first.
+   (`scripts/Compare-Screenshots.ps1 -Filter "FullyQualifiedName~league"`). It always uses the seeded database,
+   whatever Web's user secrets say.
 5. **Tests.** UI tests for the family's flows, and the family's accessibility scan clean, colour contrast
    included. Vitest tests for any new component, composable or helper.
 6. **Log** every visible change and every bug in [Found along the way](#found-along-the-way), and add anything
