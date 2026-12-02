@@ -381,7 +381,9 @@ Pages: `admin-console` (with `admin/recentJobsTable` and `admin/serviceMonitor`)
 - **Master Game Creator and Editor** nest `lg-10` blocks inside the page column (step 6).
 - **Master Game Creator's "(Settings)"** is a `span` with `v-b-modal` and `fake-link` (item 13).
 - **Unlabelled** (item 11): the Admin Console's confirmation box (Grant Super Drops, axe `label`), and an
-  autocomplete on Master Game Editor (axe `label`).
+  autocomplete on Master Game Editor (axe `label`), which is `masterGameTagSelector`'s `multiselect`. The
+  Recent Jobs filters' two `multiselect`s have only their placeholders, which go once a choice is made.
+  `multiselect` takes an `id` for a `<label for>` to point at.
 - **The Admin Console's table** breaks `scrollable-region-focusable` at 375px.
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
   announces a menu with no name: the Admin Console's Other Jobs and the year menus. The library's; work around it

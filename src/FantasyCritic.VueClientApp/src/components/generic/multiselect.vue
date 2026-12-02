@@ -10,6 +10,7 @@ const { options, keyField, labelField, placeholder } = defineProps<{
   labelField: TPropertyName;
   placeholder?: string;
   size?: Size;
+  id?: string;
 }>();
 
 const model = defineModel<T[]>({ required: true });
@@ -66,7 +67,17 @@ onUnmounted(() => {
 
 <template>
   <div class="multiselect">
-    <BAutocomplete v-model="selectedKeys" v-model:open="autocompleteIsOpen" :options="normalizedOptions" :placeholder="placeholderOnlyWhenEmpty" multiple tags open-on-focus open-on-click :size="size">
+    <BAutocomplete
+      :id="id"
+      v-model="selectedKeys"
+      v-model:open="autocompleteIsOpen"
+      :options="normalizedOptions"
+      :placeholder="placeholderOnlyWhenEmpty"
+      multiple
+      tags
+      open-on-focus
+      open-on-click
+      :size="size">
       <template v-if="$slots.tag" #tags>
         <template v-for="singleModel in model" :key="keyOf(singleModel)">
           <slot name="tag" :option="singleModel" :remove="() => remove(singleModel)" />
