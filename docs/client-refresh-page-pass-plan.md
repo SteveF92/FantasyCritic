@@ -16,6 +16,13 @@ each one still holds when the family starts; some will have been fixed in passin
 
 A family is a step: built, tested, committed and reviewed before the next. The League page is four.
 
+Within a family, one file at a time, in the order listed below: Claude changes the file, commits it at the end of
+the turn, and stops for Steve to review and discuss it before the next. Steve's own changes during review are
+commits of their own, so his and Claude's stay apart; small follow-ups can be amended in. A file that needs
+another first moves up the list, so the list stays the order we go in. The screenshot compare runs for each file
+with visible changes, filtered to the pages that use it; the full compare, the UI tests and the log close the
+family.
+
 1. **Scope.** The family's pages, its component folder and that folder's `modals/`, as listed below. If the pass
    changes which groups use a component, move the component to match: into the group's folder once only that
    group uses it, or into `shared/` once a second group does.
@@ -97,6 +104,10 @@ their family.
   defaults would need opt-outs on about 13 of the 53.
 - **Square buttons** stay. A button bigger than it needs to be can be smaller, case by case, as long as it stays
   easy to hit and to read.
+- **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
+  navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
+  compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so
+  each family's flows check its pages, and the families before it get checked again.
 
 ### To settle with the first family that meets them
 
@@ -108,8 +119,6 @@ their family.
   go when the items become real buttons and the buttons sit in button groups.
 - **Floats beside a responsive table** (Current Bids' checkbox, the royale group standings' quarter picker) keep
   the global `.table-responsive { width: 100% }` rule. It goes when neither floats.
-- **How a family's scan becomes an assertion.** The scan runs in the `[Explicit]` `Screenshots` tests today, and
-  only reports.
 
 ## Families
 
