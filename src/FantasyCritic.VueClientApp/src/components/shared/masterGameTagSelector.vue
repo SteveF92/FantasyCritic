@@ -1,5 +1,5 @@
 <template>
-  <multiselect v-model="computedModelValue" :options="tagOptions" key-field="name" label-field="readableName" placeholder="Add Tags">
+  <multiselect :id="id" v-model="computedModelValue" :options="tagOptions" key-field="name" label-field="readableName" placeholder="Add Tags">
     <template #tag="{ option, remove }">
       <masterGameTagBadge :tag-name="option.name" :remove="remove"></masterGameTagBadge>
     </template>
@@ -21,6 +21,7 @@ export default defineComponent({
   },
   props: {
     modelValue: { type: Array as PropType<MasterGameTagViewModel[]>, required: true },
+    id: { type: String, default: undefined },
     includeSystem: { type: Boolean }
   },
   emits: {

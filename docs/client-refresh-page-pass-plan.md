@@ -229,6 +229,8 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
 `specialGameSlotSelector`) and `modals/leagueOptionsModal`, which the League page and Master Game Creator open.
 
 - **Edit League's drop limits** have no labels (axe `label`, 6 elements).
+- **`specialGameSlotSelector`'s tag selectors** have no label; `masterGameTagSelector` takes an `id` for one
+  (item 11).
 - **vee-validate without a `ValidationForm`** (item 10): `DraftCreationSettings`, `leagueCreationPresets`,
   `leagueYearSettings`, `create-league` and `create-conference`, which decide with `leagueYearIsValid`.
 - **`<label>` for prose** (item 12): Manage Drafts' "New Special Slots".
@@ -337,7 +339,8 @@ Notes:
 
 Notes:
 
-- **Unlabelled** (item 11): the confirmation boxes in `removePublisherModal`, `reassignPublisherModal`,
+- **Unlabelled** (item 11): `manageTagOverridesModal`'s tag selector (`masterGameTagSelector` takes an `id`); the
+  confirmation boxes in `removePublisherModal`, `reassignPublisherModal`,
   `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`, whose instruction is an alert above them;
   `managerSetAutoDraftForm`'s three selects (axe `select-name`).
 - **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint), `invitePlayerForm`, the
@@ -390,9 +393,10 @@ Pages: `admin-console` (with `admin/recentJobsTable` and `admin/serviceMonitor`)
 - **Master Game Creator and Editor** nest `lg-10` blocks inside the page column (step 6).
 - **Master Game Creator's "(Settings)"** is a `span` with `v-b-modal` and `fake-link` (item 13).
 - **Unlabelled** (item 11): the Admin Console's confirmation box (Grant Super Drops, axe `label`), and an
-  autocomplete on Master Game Editor (axe `label`), which is `masterGameTagSelector`'s `multiselect`. The
-  Recent Jobs filters' two `multiselect`s have only their placeholders, which go once a choice is made.
-  `multiselect` takes an `id` for a `<label for>` to point at.
+  autocomplete on Master Game Editor (axe `label`), which is `masterGameTagSelector`'s `multiselect`; Master
+  Game Creator's is the same, under the same `<h3>Tags</h3>`. The Recent Jobs filters' two `multiselect`s have
+  only their placeholders, which go once a choice is made. `multiselect` and `masterGameTagSelector` take an
+  `id` for a `<label for>` to point at.
 - **The Admin Console's table** breaks `scrollable-region-focusable` at 375px.
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
   announces a menu with no name: the Admin Console's Other Jobs and the year menus. The library's; work around it
