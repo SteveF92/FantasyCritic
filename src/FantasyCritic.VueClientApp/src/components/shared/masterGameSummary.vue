@@ -2,12 +2,11 @@
   <div class="summary">
     <div v-if="!hideImage" class="game-image-area">
       <div v-if="ggLink && ggCoverArtLink" class="gg-image-area">
-        <img v-if="ggCoverArtLink" :src="ggCoverArtLink" alt="Cover Image" class="game-image" />
-        <a :href="ggLink" target="_blank">
-          <strong>
-            Image Provided by GG|
-            <font-awesome-icon icon="external-link-alt" />
-          </strong>
+        <img :src="ggCoverArtLink" :alt="`${masterGame.gameName} cover art`" class="game-image" />
+        <a :href="ggLink" target="_blank" class="fw-bold">
+          Image Provided by GG|
+          <font-awesome-icon icon="external-link-alt" />
+          <span class="visually-hidden">(opens in a new tab)</span>
         </a>
       </div>
       <font-awesome-layers v-if="!masterGame.ggCoverArtFileName" class="fa-8x no-game-image">
@@ -19,68 +18,70 @@
     <div class="game-description">
       <h4 class="game-name">{{ masterGame.gameName }}</h4>
 
-      <div v-if="masterGame.tags && masterGame.tags.length > 0" class="long-tag-list">
-        <span class="detail-label">Tags:</span>
-        <span v-for="tag in masterGame.tags" :key="tag">
-          <masterGameTagBadge :tag-name="tag"></masterGameTagBadge>
-        </span>
-      </div>
+      <dl class="details">
+        <div v-if="masterGame.tags && masterGame.tags.length > 0" class="long-tag-list">
+          <dt>Tags:</dt>
+          <dd>
+            <masterGameTagBadge v-for="tag in masterGame.tags" :key="tag" :tag-name="tag"></masterGameTagBadge>
+          </dd>
+        </div>
+        <div>
+          <dt>Release Date:</dt>
+          <dd v-if="masterGame.releaseDate">{{ releaseDate }}</dd>
+          <dd v-else>{{ masterGame.estimatedReleaseDate }} (Estimated)</dd>
+        </div>
+        <template v-if="masterGameYear">
+          <div>
+            <dt>Percent Published:</dt>
+            <dd>{{ formatPercent(masterGameYear.eligiblePercentStandardGame, 1) }}</dd>
+          </div>
+          <div>
+            <dt>Percent Counter Picked:</dt>
+            <dd>{{ formatPercent(masterGameYear.adjustedPercentCounterPick, 1) }}</dd>
+          </div>
+          <div>
+            <dt>Average Draft Position:</dt>
+            <dd v-if="masterGameYear.averageDraftPosition">{{ formatScore(masterGameYear.averageDraftPosition, 1) }}</dd>
+            <dd v-else>Undrafted</dd>
+          </div>
+          <div>
+            <dt>Hype Factor:</dt>
+            <dd v-if="masterGameYear.dateAdjustedHypeFactor">{{ formatScore(masterGameYear.dateAdjustedHypeFactor, 1) }}</dd>
+            <dd v-else>Unhyped...</dd>
+          </div>
+          <div v-if="masterGameYear.projectedFantasyPoints">
+            <dt v-if="!masterGameYear.criticScore">Projected Points:</dt>
+            <dt v-else>Pre-Release Projected Points:</dt>
+            <dd>~{{ formatScore(masterGameYear.projectedFantasyPoints, 1) }}</dd>
+          </div>
+        </template>
+      </dl>
 
-      <div>
-        <span class="detail-label">Release Date:</span>
-        <span v-if="masterGame.releaseDate">{{ releaseDate }}</span>
-        <span v-else>{{ masterGame.estimatedReleaseDate }} (Estimated)</span>
-      </div>
-      <template v-if="masterGameYear">
-        <div>
-          <span class="detail-label">Percent Published:</span>
-          {{ formatPercent(masterGameYear.eligiblePercentStandardGame, 1) }}
-        </div>
-        <div>
-          <span class="detail-label">Percent Counter Picked:</span>
-          {{ formatPercent(masterGameYear.adjustedPercentCounterPick, 1) }}
-        </div>
-        <div>
-          <span class="detail-label">Average Draft Position:</span>
-          <span v-if="masterGameYear.averageDraftPosition">{{ formatScore(masterGameYear.averageDraftPosition, 1) }}</span>
-          <span v-else>Undrafted</span>
-        </div>
-        <div>
-          <span class="detail-label">Hype Factor:</span>
-          <span v-if="masterGameYear.dateAdjustedHypeFactor">{{ formatScore(masterGameYear.dateAdjustedHypeFactor, 1) }}</span>
-          <span v-else>Unhyped...</span>
-        </div>
-        <div v-if="masterGameYear.projectedFantasyPoints">
-          <span v-if="!masterGameYear.criticScore" class="detail-label">Projected Points:</span>
-          <span v-else class="detail-label">Pre-Release Projected Points:</span>
-          <span>~{{ formatScore(masterGameYear.projectedFantasyPoints, 1) }}</span>
-        </div>
-      </template>
-      <div v-if="masterGame.openCriticID">
-        <a :href="openCriticLink(masterGame)" target="_blank">
-          <strong>
+      <ul class="links">
+        <li v-if="masterGame.openCriticID">
+          <a :href="openCriticLink(masterGame)" target="_blank" class="fw-bold">
             OpenCritic Link
             <font-awesome-icon icon="external-link-alt" />
-          </strong>
-        </a>
-      </div>
-      <div v-if="ggLink && (!masterGame.ggCoverArtFileName || hideImage)">
-        <a :href="ggLink" target="_blank">
-          <strong>
+            <span class="visually-hidden">(opens in a new tab)</span>
+          </a>
+        </li>
+        <li v-if="ggLink && (!masterGame.ggCoverArtFileName || hideImage)">
+          <a :href="ggLink" target="_blank" class="fw-bold">
             GG| Link
             <font-awesome-icon icon="external-link-alt" />
-          </strong>
-        </a>
-      </div>
-      <div>
-        <router-link class="text-primary" :to="{ name: 'mastergame', params: { mastergameid: masterGame.masterGameID } }"><strong>View full details</strong></router-link>
-      </div>
-      <div>
-        <router-link class="text-primary" :to="{ name: 'masterGameChangeRequest', query: { mastergameid: masterGame.masterGameID } }"><strong>Suggest a correction</strong></router-link>
-      </div>
-      <div v-if="isFactChecker">
-        <router-link class="text-primary" :to="{ name: 'masterGameEditor', params: { mastergameid: masterGame.masterGameID } }"><strong>Edit Master Game</strong></router-link>
-      </div>
+            <span class="visually-hidden">(opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <router-link class="text-primary fw-bold" :to="{ name: 'mastergame', params: { mastergameid: masterGame.masterGameID } }">View full details</router-link>
+        </li>
+        <li>
+          <router-link class="text-primary fw-bold" :to="{ name: 'masterGameChangeRequest', query: { mastergameid: masterGame.masterGameID } }">Suggest a correction</router-link>
+        </li>
+        <li v-if="isFactChecker">
+          <router-link class="text-primary fw-bold" :to="{ name: 'masterGameEditor', params: { mastergameid: masterGame.masterGameID } }">Edit Master Game</router-link>
+        </li>
+      </ul>
     </div>
   </div>
 </template>
@@ -131,11 +132,6 @@ export default defineComponent({
 });
 </script>
 <style scoped>
-.detail-label {
-  font-weight: bold;
-  margin-right: 4px;
-}
-
 .summary {
   display: flex;
   flex-direction: row;
@@ -167,15 +163,24 @@ export default defineComponent({
   text-align: center;
 }
 
-@media only screen and (min-width: 500px) {
-  .minimal-game-image {
-    display: none;
-  }
+/* Each label and its value on one line, as running text. */
+.details,
+.links {
+  margin: 0;
 }
 
-@media only screen and (max-width: 501px) {
-  .full-game-image {
-    display: none;
-  }
+.details dt,
+.details dd {
+  display: inline;
+  margin: 0;
+}
+
+.details dt {
+  margin-right: 4px;
+}
+
+.links {
+  padding: 0;
+  list-style: none;
 }
 </style>
