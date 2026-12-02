@@ -149,6 +149,8 @@ No pages of their own: `components/generic/` (`collapseCard`, `countdown`, `date
 `masterGameTagBadge`, `masterGameTagSelector`, `gameSearchBox`, `statusBadge`, `gameNews`,
 `siteAnnouncement`). Checked on the pages that use them, so the screenshot compare runs unfiltered.
 
+Done (2026-12-02). The three notes below are fixed; what changed is in [Found along the way](#found-along-the-way).
+
 - **`collapseCard`'s accordions** break `aria-allowed-attr` and `aria-required-parent` (160 elements each, on
   FAQ, Discord Bot and Welcome): the toggle is a `div` styled as a button, so its `aria-expanded` isn't allowed
   and it isn't a button (item 13), and the `header` has `role="tab"` with no `tablist` around it.
@@ -414,3 +416,16 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 
 | Family | Where | What | Fix |
 |---|---|---|---|
+| 1 | FAQ, Discord Bot, Welcome, League History, trade summaries | `collapseCard`'s toggle was a `div`: no keyboard, and tab roles with no tablist (axe, 160 elements each) | A button, so it takes focus and opens with Enter or Space; looks the same |
+| 1 | `countdown` | Stopped for good once finished, so a new end time would have shown frozen. Nothing changes a mounted countdown's end time yet | Starts over when its end time changes |
+| 1 | Bid, watchlist and draft modals | Bug of mine: 77022a319 centred `loadingSpinner` with `d-flex`, whose `!important` beat `v-show`, so those spinners never hid. Never released; the compare caught it | Fixed in fc28a9123; no display utilities on a component's root ([Patterns](#patterns)) |
+| 1 | Master Game Editor and Creator, Recent Jobs filters, Manage Tag Overrides, special slots | `multiselect`'s input couldn't be labelled: its root is a `div` and BAutocomplete doesn't inherit attributes | `multiselect` and `masterGameTagSelector` take an `id`; the callers get their labels in their families |
+| 1 | League (View Mode, Show Projections), Publisher (Cover Art Mode, Sort Mode), Home and League (Recent), Admin Console (two) | `toggleSwitch` was named by its state ("On", "Draft Order"), and its focus didn't show | A switch named by its label, with its state as the description, and Bootstrap's focus ring; the Admin Console's text became labels; hidden labels for Sort Mode and Recent |
+| 1 | Every game name | `masterGamePopover`'s trigger was a link to nowhere. The popover is at the end of the body, so its links could only be reached by tabbing through the rest of the page, and Escape didn't close it | A button with `aria-expanded`. Opening moves focus into the popover (a focus ring around it when opened by keyboard); Escape, or tabbing out of either end, closes it back to the game name |
+| 1 | The master game popover and the game modals' summary | Percent Published and Percent Counter Picked had a double gap before their values | One gap, like the other lines |
+| 1 | The master game popover and the game modals' summary | "Image Provided by GG\|" as loud as the links | Smaller, normal weight |
+| 1 | Every tag badge | Each badge carried its hidden popover inline (about 60 on Master Games); the description opened only on hover; a short badge read "NGF" | Popover lazy and teleported; the badge text takes focus, which opens the description; a short badge reads its full name. Each badge is a Tab stop now |
+| 1 | Every full-name tag badge | A trailing space left more room on the right | Centred, so a few pixels narrower |
+| 1 | Home, League | Switching between upcoming and recent releases kept the page, so it could open on an empty page (item 6) | Back to page 1 |
+| 1 | Home | The announcement was a `b-alert` that always shows: a screen reader read it out, interrupting, as Home loaded, and it was a Tab stop | A plain alert in its own `siteAnnouncement`; Home shows the latest under its heading, Site Updates lists them all |
+| 1 | Every master game popover | BPopover gives it `role="tooltip"`, set after the attributes we pass, though it holds links | Left: the library's |
