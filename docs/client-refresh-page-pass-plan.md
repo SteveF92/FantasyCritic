@@ -156,7 +156,8 @@ No pages of their own: `components/generic/` (`collapseCard`, `countdown`, `date
   OpenCritic link breaks `link-in-text-block`: a link in prose with no underline. The `<br>`s in the hero and
   the three steps are real line breaks, and stay.
 - **Discord Bot:** three `<br>`s are left inside its parameter paragraphs, which are `<p>`s nested in `<p>`s. 25
-  `<hr>`s.
+  `<hr>`s. Its `collapseCard` header is a `<div id="how-to-use">`, now inside a `<button>`, which only takes
+  phrasing content: a `<span>`.
 - **`text-well`s** on About, Community, Contact, Discord Bot, Fantasy Critic Plus, How to Play and Site Updates:
   sections with headings?
 

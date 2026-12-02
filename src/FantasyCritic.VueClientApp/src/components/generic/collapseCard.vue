@@ -1,17 +1,14 @@
 <template>
   <b-card no-body class="mb-1">
-    <b-card-header tag="header" class="p-1" role="tab">
-      <div v-b-toggle="accordionID" class="btn btn-secondary faq-button">
-        <font-awesome-icon icon="plus-circle" size="lg" transform="down-2" class="when-closed faq-icon" />
-        <font-awesome-icon icon="minus-circle" size="lg" transform="down-2" class="when-opened faq-icon" />
+    <b-card-header tag="header" class="p-1">
+      <button v-b-toggle="accordionID" type="button" class="btn btn-secondary faq-button">
+        <font-awesome-icon :icon="visible ? 'minus-circle' : 'plus-circle'" size="lg" transform="down-2" class="faq-icon" />
         <slot name="header"></slot>
-      </div>
+      </button>
     </b-card-header>
-    <b-collapse :id="accordionID" v-model="visible" role="tabpanel">
+    <b-collapse :id="accordionID" v-model="visible">
       <b-card-body>
-        <p class="card-text">
-          <slot name="body"></slot>
-        </p>
+        <slot name="body"></slot>
       </b-card-body>
     </b-collapse>
   </b-card>
@@ -45,14 +42,12 @@ export default defineComponent({
   float: left;
 }
 
-.collapsed > .when-opened,
-:not(.collapsed) > .when-closed {
-  display: none;
-}
-
-.faq-button {
+/* A bar across the card, not one of the site's buttons: block, so the icon floats to the left edge, in the
+   question's own case, with Bootstrap's border back. Two classes to outrank _site.scss's button.btn. */
+.btn.faq-button {
+  display: block;
   width: 100%;
-  cursor: pointer;
-  font-weight: bold;
+  border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
+  text-transform: none;
 }
 </style>
