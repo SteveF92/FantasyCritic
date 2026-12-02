@@ -112,6 +112,8 @@ their family.
   `text-primary` or `bg-primary` in markup and `var(--bs-primary)` in CSS, so the colour lives in one place. The
   same for any other colour the theme already has. `loadingSpinner` was first; 18 `.vue` files and one rule in
   `_site.scss` still hard-code the orange.
+- **No `d-*` display utilities on a component's root** (2026-12-01). They're `!important`, so they beat the
+  inline `display: none` of a caller's `v-show`. Set the root's display in its scoped style.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so
