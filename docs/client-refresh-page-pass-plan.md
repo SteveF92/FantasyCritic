@@ -114,6 +114,9 @@ their family.
   `_site.scss` still hard-code the orange.
 - **No `d-*` display utilities on a component's root** (2026-12-01). They're `!important`, so they beat the
   inline `display: none` of a caller's `v-show`. Set the root's display in its scoped style.
+- **`visually-hidden` text needs a positioned parent inside a scrolling container** (2026-12-01). It's
+  `position: absolute`, so without one it escapes the container's clipping and lengthens the page (the Master
+  Games table, through `masterGameTagBadge`).
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so
