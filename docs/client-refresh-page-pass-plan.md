@@ -108,6 +108,10 @@ their family.
   defaults would need opt-outs on about 13 of the 53.
 - **Square buttons** stay. A button bigger than it needs to be can be smaller, case by case, as long as it stays
   easy to hit and to read.
+- **Theme colours, not hard-coded ones** (2026-12-01). The brand orange `#d6993a` is the theme's `$primary`: use
+  `text-primary` or `bg-primary` in markup and `var(--bs-primary)` in CSS, so the colour lives in one place. The
+  same for any other colour the theme already has. `loadingSpinner` was first; 18 `.vue` files and one rule in
+  `_site.scss` still hard-code the orange.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so
