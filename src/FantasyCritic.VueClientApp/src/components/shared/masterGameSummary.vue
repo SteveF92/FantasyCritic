@@ -57,7 +57,7 @@
         </template>
       </dl>
 
-      <ul class="links">
+      <ul class="links" role="list">
         <li v-if="masterGame.openCriticID">
           <a :href="openCriticLink(masterGame)" target="_blank" class="fw-bold">
             OpenCritic Link

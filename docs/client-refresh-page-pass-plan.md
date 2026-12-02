@@ -117,6 +117,10 @@ their family.
 - **`visually-hidden` text needs a positioned parent inside a scrolling container** (2026-12-01). It's
   `position: absolute`, so without one it escapes the container's clipping and lengthens the page (the Master
   Games table, through `masterGameTagBadge`).
+- **An unstyled list that is a real list gets `role="list"`** (2026-12-02). Safari with VoiceOver drops the list
+  semantics of any list with `list-style: none` (`list-unstyled`), so it isn't announced as a list there; the
+  role puts them back. axe doesn't flag it, so check each `list-unstyled` and `list-style: none` the family has.
+  Site Updates' announcements and `masterGameSummary`'s links were first.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so

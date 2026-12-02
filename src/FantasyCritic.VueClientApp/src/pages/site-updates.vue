@@ -3,7 +3,7 @@
   <hr />
   <div class="text-well">
     <p v-if="!siteAnnouncements.length" class="mb-0">No site updates have been posted yet.</p>
-    <ul v-else class="list-unstyled site-announcements">
+    <ul v-else class="list-unstyled site-announcements" role="list">
       <li v-for="announcement in siteAnnouncements" :key="announcement.id">
         <siteAnnouncement :announcement="announcement" class="mb-2" />
       </li>
