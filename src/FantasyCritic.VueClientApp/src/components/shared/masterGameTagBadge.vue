@@ -1,11 +1,17 @@
 <template>
   <span>
-    <span :id="popoverID" class="badge tag-badge mg-badge-text" :style="badgeColor">
-      {{ short ? tag.shortName : tag.readableName }}
+    <span class="badge tag-badge mg-badge-text" :style="badgeColor">
+      <span :id="targetID" class="tag-label" :tabindex="noPopover ? undefined : 0" :aria-describedby="popoverIsOpen ? popoverID : undefined">
+        <template v-if="short">
+          <span aria-hidden="true">{{ tag.shortName }}</span>
+          <span class="visually-hidden">{{ tag.readableName }}</span>
+        </template>
+        <template v-else>{{ tag.readableName }}</template>
+      </span>
       <button v-if="remove" type="button" class="tag-remove" :aria-label="`Remove ${tag.readableName}`" @click="remove">&times;</button>
     </span>
     <template v-if="!noPopover">
-      <b-popover :target="popoverID" placement="right" class="master-game-tag-popover">
+      <b-popover :id="popoverID" v-model="popoverIsOpen" :target="targetID" placement="right" lazy teleport-to="body" class="master-game-tag-popover">
         <template #title>
           {{ tag.readableName }}
         </template>
@@ -29,7 +35,13 @@ import { useInterLeagueStore } from '@/store/interLeagueStore';
 
 export default defineComponent({
   setup() {
-    return { popoverID: `mg-popover-${useId()}` };
+    const id = useId();
+    return { targetID: `tag-badge-${id}`, popoverID: `tag-popover-${id}` };
+  },
+  data() {
+    return {
+      popoverIsOpen: false
+    };
   },
   props: {
     tagName: { type: String, required: true },
@@ -61,8 +73,13 @@ export default defineComponent({
   z-index: 300000;
 }
 
+/* Holds the hidden full name in, which would otherwise escape a scrolling table and lengthen the page. */
+.tag-label {
+  position: relative;
+}
+
 .tag-remove {
-  margin-left: 0.25em;
+  margin-left: 0.5em;
   padding: 0;
   border: none;
   background: none;

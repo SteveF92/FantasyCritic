@@ -178,4 +178,20 @@ public sealed class MasterGamesTests : UiTestBase
         await Ui.Heading(page, "Master Games List").HoverAsync();
         await Expect(popover).ToBeHiddenAsync();
     }
+
+    [Test]
+    public async Task TagPopoverOpensOnFocus()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+
+        // Charlie Game's only tag badge is the next stop after its name.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Charlie Game" }).FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        var popover = Ui.Popover(page);
+        await Expect(popover).ToBeVisibleAsync();
+        await Expect(popover).ToContainTextAsync("New Gaming Franchise");
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(popover).ToBeHiddenAsync();
+    }
 }
