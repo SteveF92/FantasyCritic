@@ -18,17 +18,17 @@ public sealed class LeagueViewTests : PostDraftTestBase
     {
         var (league, managerUserID) = await NewDraftedLeagueAsync();
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
-        var toggle = page.GetByText("Show Projections", new() { Exact = true }).Locator("xpath=following-sibling::label[1]");
+        var toggle = page.GetByRole(AriaRole.Switch, new() { Name = "Show Projections" });
 
         await Expect(page.GetByText("Total Fantasy Points").First).ToBeVisibleAsync();
-        await Expect(toggle).ToContainTextAsync("Off");
+        await Expect(toggle).Not.ToBeCheckedAsync();
 
         await toggle.ClickAsync();
-        await Expect(toggle).ToContainTextAsync("On");
+        await Expect(toggle).ToBeCheckedAsync();
         await Expect(page.GetByText("Projected Fantasy Points")).ToHaveCountAsync(league.Publishers.Count);
 
         await toggle.ClickAsync();
-        await Expect(toggle).ToContainTextAsync("Off");
+        await Expect(toggle).Not.ToBeCheckedAsync();
         await Expect(page.GetByText("Projected Fantasy Points")).ToHaveCountAsync(0);
     }
 

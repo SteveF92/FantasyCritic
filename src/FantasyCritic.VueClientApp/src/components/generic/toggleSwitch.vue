@@ -1,17 +1,17 @@
 <template>
-  <label class="form-label toggle-switch" :class="{ disabled }">
-    <input type="checkbox" class="toggle-switch-input" :checked="modelValue" :disabled="disabled" @change.stop="toggle" />
+  <span class="toggle-switch" :class="{ disabled }">
+    <input :id="id" type="checkbox" role="switch" class="toggle-switch-input" :checked="modelValue" :disabled="disabled" :aria-describedby="stateID" @change.stop="toggle" />
     <span class="toggle-switch-core" :style="coreStyle">
       <span class="toggle-switch-button" :style="buttonStyle"></span>
     </span>
-    <span class="toggle-switch-label" :class="modelValue ? 'checked' : 'unchecked'" :style="labelStyle">
+    <span :id="stateID" class="toggle-switch-label" :class="modelValue ? 'checked' : 'unchecked'" :style="labelStyle" aria-hidden="true">
       {{ modelValue ? labels.checked : labels.unchecked }}
     </span>
-  </label>
+  </span>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue';
+import { defineComponent, useId, type PropType } from 'vue';
 
 const buttonMargin = 3;
 
@@ -24,6 +24,7 @@ export default defineComponent({
   props: {
     modelValue: { type: Boolean, required: true },
     labels: { type: Object as PropType<ToggleLabels>, required: true },
+    id: { type: String, default: undefined },
     width: { type: Number, default: 60 },
     height: { type: Number, default: 28 },
     disabled: { type: Boolean, default: false }
@@ -31,6 +32,9 @@ export default defineComponent({
   emits: {
     'update:modelValue': (_value: boolean) => true,
     change: (_value: boolean) => true
+  },
+  setup() {
+    return { stateID: `toggle-state-${useId()}` };
   },
   computed: {
     coreStyle() {
@@ -71,19 +75,35 @@ export default defineComponent({
   position: relative;
   vertical-align: middle;
   user-select: none;
-  cursor: pointer;
+}
+
+/* The margin it had as a form-label, low enough that a caller's own margin still wins. */
+:where(.toggle-switch) {
+  margin-bottom: 0.5rem;
 }
 
 .toggle-switch.disabled {
-  pointer-events: none;
   opacity: 0.6;
 }
 
+/* Over the whole switch, so a click anywhere on it reaches the checkbox. */
 .toggle-switch-input {
-  opacity: 0;
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.toggle-switch-input:disabled {
+  cursor: default;
+}
+
+.toggle-switch-input:focus-visible + .toggle-switch-core {
+  box-shadow: var(--bs-focus-ring-x, 0) var(--bs-focus-ring-y, 0) var(--bs-focus-ring-blur, 0) var(--bs-focus-ring-width) var(--bs-focus-ring-color);
 }
 
 .toggle-switch-core {

@@ -6,8 +6,8 @@
         <font-awesome-icon icon="share-alt" size="lg" />
         <span>Share</span>
       </b-button>
-      <label class="form-label">Cover Art Mode</label>
-      <toggleSwitch v-model="editableCoverArtMode" class="toggle" :labels="{ checked: 'On', unchecked: 'Off' }" />
+      <label for="coverArtModeToggle" class="form-label">Cover Art Mode</label>
+      <toggleSwitch id="coverArtModeToggle" v-model="editableCoverArtMode" class="toggle" :labels="{ checked: 'On', unchecked: 'Off' }" />
     </div>
     <div v-show="!coverArtMode">
       <div class="publisher-header">
@@ -74,7 +74,8 @@
           <b-form-checkbox v-show="sortOrderMode && hasFormerGames" v-model="editableIncludeRemovedInSorted">
             <span class="checkbox-label">Include Dropped Games</span>
           </b-form-checkbox>
-          <toggleSwitch v-model="editableSortOrderMode" class="toggle" :labels="{ checked: 'Sort Mode', unchecked: 'Slot Mode' }" :width="107" />
+          <label for="sortModeToggle" class="visually-hidden">Sort Mode</label>
+          <toggleSwitch id="sortModeToggle" v-model="editableSortOrderMode" class="toggle" :labels="{ checked: 'Sort Mode', unchecked: 'Slot Mode' }" :width="107" />
         </template>
       </div>
 

@@ -9,7 +9,10 @@
         <h3 v-show="!recentReleasesMode">My Upcoming Releases</h3>
         <h3 v-show="recentReleasesMode">My Recent Releases</h3>
       </template>
-      <toggleSwitch v-if="isPlusUser" v-model="recentReleasesMode" class="toggle" :labels="{ checked: 'Recent', unchecked: 'Upcoming' }" :width="100" />
+      <template v-if="isPlusUser">
+        <label for="recentReleasesToggle" class="visually-hidden">Recent Releases</label>
+        <toggleSwitch id="recentReleasesToggle" v-model="recentReleasesMode" class="toggle" :labels="{ checked: 'Recent', unchecked: 'Upcoming' }" :width="100" />
+      </template>
     </span>
     <div v-if="gameNewsItems.length > 0">
       <b-table

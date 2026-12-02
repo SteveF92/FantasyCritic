@@ -65,25 +65,27 @@
         <h4>Action Processing</h4>
         <div v-if="bidTimes" class="mb-2">
           <toggleSwitch
+            id="actionProcessingModeToggle"
             v-model="actionProcessingModeSwitch"
             class="toggle align-middle"
             :disabled="action.isBusy"
             :labels="{ checked: 'On', unchecked: 'Off' }"
             :height="24"
             @change="changeActionProcessingMode" />
-          <span class="ms-2 align-middle">Action processing mode</span>
+          <label for="actionProcessingModeToggle" class="d-inline ms-2 align-middle fw-normal">Action processing mode</label>
         </div>
 
         <b-alert v-if="loadAutomatedActionProcessing.errorInfo" variant="danger" :model-value="true">{{ loadAutomatedActionProcessing.errorInfo }}</b-alert>
         <div v-if="automatedActionProcessingLoaded" class="mb-2">
           <toggleSwitch
+            id="automatedActionProcessingToggle"
             v-model="automatedActionProcessingSwitch"
             class="toggle align-middle"
             :disabled="action.isBusy"
             :labels="{ checked: 'On', unchecked: 'Off' }"
             :height="24"
             @change="changeAutomatedActionProcessing" />
-          <span class="ms-2 align-middle">Automated action processing</span>
+          <label for="automatedActionProcessingToggle" class="d-inline ms-2 align-middle fw-normal">Automated action processing</label>
         </div>
         <div>
           <b-button size="sm" class="me-1 mb-1" variant="info" :to="{ name: 'actionProcessingDryRunResults' }">Dry Run</b-button>
