@@ -3,7 +3,7 @@
     <div v-if="!hideImage" class="game-image-area">
       <div v-if="ggLink && ggCoverArtLink" class="gg-image-area">
         <img :src="ggCoverArtLink" :alt="`${masterGame.gameName} cover art`" class="game-image" />
-        <a :href="ggLink" target="_blank" class="fw-bold">
+        <a :href="ggLink" target="_blank" class="image-credit">
           Image Provided by GG|
           <font-awesome-icon icon="external-link-alt" />
           <span class="visually-hidden">(opens in a new tab)</span>
@@ -153,6 +153,12 @@ export default defineComponent({
   display: block;
   margin: auto;
   border-radius: 5%;
+}
+
+/* An attribution, so quieter than the links beside the art. */
+.image-credit {
+  margin-top: 4px;
+  font-size: 0.8rem;
 }
 
 .game-description {
