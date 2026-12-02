@@ -243,6 +243,9 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
 
 - **The move error** is a raw `alert-danger` div of the publisher store's `moveGameError` (item 3).
 - **`<label>` for prose** (item 12).
+- **`publisherCoverViewSlot`** copies `masterGamePopover`'s markup around its cover art, without the keyboard
+  handling `masterGamePopover` got in family 1 (focus into the popover, Escape, Tab out). A trigger slot on
+  `masterGamePopover` would let it, and `hallOfFameGame`, use the real one.
 - **Text on cover art:** `publisherCoverViewSlot`'s `.game-text` and `gameNameColumn`'s `.move-button` still
   have the four 2px black blurs the tag badges had. Give them the badges' 1px outline (step 11, tag badge
   contrast).
@@ -256,6 +259,7 @@ Trades uses `tradeSummary`, the admin dry run `leagueActionSet`).
 - **`league-history`'s delete message** isn't on `useRequest`: not caught, not disabled while it runs (items 1
   and 4).
 - **`tradeSummary`'s errors** are raw divs: `submit.errorInfo`, and its "Error!" list (item 3).
+- **`hallOfFameGame`** copies `masterGamePopover`'s markup too, as `publisherCoverViewSlot` does (family 8).
 - **`hallOfFameGame`'s `.game-text`** has the same four black blurs as the Publisher's; the badges' 1px outline.
 - **Fixed copy:** All-Time Stats' "not available until you have completed at least two years" is a `b-alert`;
   the "You do not have permission" divs on both pages have `role="alert"` (item 3).

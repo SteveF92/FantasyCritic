@@ -135,13 +135,34 @@ public sealed class MasterGamesTests : UiTestBase
     {
         var page = await OpenWithPlantedGamesAsync();
 
-        await page.GetByRole(AriaRole.Link, new() { Name = "Charlie Game" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Charlie Game" }).ClickAsync();
         var popover = Ui.Popover(page);
         await Expect(popover).ToBeVisibleAsync();
         await Expect(popover.GetByRole(AriaRole.Heading, new() { Name = "Charlie Game" })).ToBeVisibleAsync();
 
         await Ui.Heading(page, "Master Games List").ClickAsync();
         await Expect(popover).ToBeHiddenAsync();
+    }
+
+    [Test]
+    public async Task GamePopoverWorksFromTheKeyboard()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var trigger = page.GetByRole(AriaRole.Button, new() { Name = "Charlie Game" });
+
+        await trigger.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        var popover = Ui.Popover(page);
+        await Expect(popover).ToBeFocusedAsync();
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(popover.GetByRole(AriaRole.Link).First).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(popover).ToBeHiddenAsync();
+        await Expect(trigger).ToBeFocusedAsync();
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
     }
 
     [Test]
