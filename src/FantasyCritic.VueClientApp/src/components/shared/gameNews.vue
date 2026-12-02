@@ -1,19 +1,13 @@
 <template>
-  <div>
-    <span class="upcoming-header">
-      <template v-if="mode === 'league'">
-        <h2 v-show="!recentReleasesMode">Upcoming Releases</h2>
-        <h2 v-show="recentReleasesMode">Recent Releases</h2>
-      </template>
-      <template v-if="mode === 'user'">
-        <h3 v-show="!recentReleasesMode">My Upcoming Releases</h3>
-        <h3 v-show="recentReleasesMode">My Recent Releases</h3>
-      </template>
+  <section :aria-labelledby="headingID">
+    <div class="upcoming-header">
+      <h2 v-if="mode === 'league'" :id="headingID">{{ recentReleasesMode ? 'Recent Releases' : 'Upcoming Releases' }}</h2>
+      <h3 v-else :id="headingID">{{ recentReleasesMode ? 'My Recent Releases' : 'My Upcoming Releases' }}</h3>
       <template v-if="isPlusUser">
         <label for="recentReleasesToggle" class="visually-hidden">Recent Releases</label>
         <toggleSwitch id="recentReleasesToggle" v-model="recentReleasesMode" class="toggle" :labels="{ checked: 'Recent', unchecked: 'Upcoming' }" :width="100" />
       </template>
-    </span>
+    </div>
     <div v-if="gameNewsItems.length > 0">
       <b-table
         id="game-news-table"
@@ -46,26 +40,26 @@
           </div>
         </template>
         <template #cell(publisher)="data">
-          <span v-if="data.item.leaguePublisherSets[0].counterPickPublisherID">
+          <span v-if="getPrimaryPublisherSet(data.item).counterPickPublisherID">
             <router-link :to="{ name: 'publisher', params: { publisherid: getPrimaryPublisherSet(data.item).publisherID } }">{{ getPrimaryPublisherSet(data.item).publisherName }}</router-link>
             - Counter Picked by:
-            <router-link :to="{ name: 'publisher', params: { publisherid: data.item.leaguePublisherSets[0].counterPickPublisherID } }">
+            <router-link :to="{ name: 'publisher', params: { publisherid: getPrimaryPublisherSet(data.item).counterPickPublisherID! } }">
               {{ getPrimaryPublisherSet(data.item).counterPickPublisherName }}
             </router-link>
           </span>
           <span v-else>
-            <router-link :to="{ name: 'publisher', params: { publisherid: data.item.leaguePublisherSets[0].publisherID } }">{{ data.item.leaguePublisherSets[0].publisherName }}</router-link>
+            <router-link :to="{ name: 'publisher', params: { publisherid: getPrimaryPublisherSet(data.item).publisherID } }">{{ getPrimaryPublisherSet(data.item).publisherName }}</router-link>
           </span>
         </template>
       </b-table>
       <b-pagination v-model="currentPage" :total-rows="gameNewsItems.length" :per-page="perPage" aria-controls="game-news-table" align="end" size="sm" class="my-0"></b-pagination>
     </div>
-    <div v-else><h4>No Games Found</h4></div>
-  </div>
+    <p v-else class="h4 fw-bold">No Games Found</p>
+  </section>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue';
+import { defineComponent, useId, type PropType } from 'vue';
 import { mapState } from 'pinia';
 import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 import { DateTime } from 'luxon';
@@ -91,7 +85,7 @@ export default defineComponent({
     const userGameNewsFields: TableField<SingleGameNewsViewModel>[] = [{ key: 'league', label: 'League', sortable: true, thClass: ['bg-primary'] }];
     const leagueGameNewsFields: TableField<SingleGameNewsViewModel>[] = [{ key: 'publisher', label: 'Publisher', sortable: true, thClass: ['bg-primary'] }];
 
-    return { baseGameNewsFields, userGameNewsFields, leagueGameNewsFields };
+    return { baseGameNewsFields, userGameNewsFields, leagueGameNewsFields, headingID: `game-news-${useId()}` };
   },
   components: {
     MasterGamePopover,
@@ -131,6 +125,7 @@ export default defineComponent({
   watch: {
     recentReleasesMode: function () {
       this.sortBy = [{ key: 'maximumReleaseDate', order: this.recentReleasesMode ? 'desc' : 'asc' }];
+      this.currentPage = 1;
     }
   },
   methods: {
@@ -174,8 +169,8 @@ export default defineComponent({
   gap: 0.35rem;
   padding: 0.2rem 0.45rem;
   border-radius: 999px;
-  border: 1px solid rgba(214, 153, 58, 0.45);
-  background: rgba(214, 153, 58, 0.12);
+  border: 1px solid rgba(var(--bs-primary-rgb), 0.45);
+  background: rgba(var(--bs-primary-rgb), 0.12);
   color: #f0f0f0;
   text-decoration: none;
   line-height: 1;
@@ -217,9 +212,9 @@ export default defineComponent({
     gap: 0.2rem;
     margin-bottom: 0;
     padding: 0.28rem 0.45rem;
-    border: 1px solid rgba(214, 153, 58, 0.35);
+    border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
     border-radius: 8px;
-    background: rgba(214, 153, 58, 0.08);
+    background: rgba(var(--bs-primary-rgb), 0.08);
     color: #f0f0f0;
     text-decoration: none;
     line-height: 1.25;
