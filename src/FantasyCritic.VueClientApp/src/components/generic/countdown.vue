@@ -1,7 +1,5 @@
 <template>
-  <span v-if="timeRemaining">
-    <slot v-bind="{ timeRemaining }"></slot>
-  </span>
+  <slot v-if="timeRemaining" :time-remaining="timeRemaining"></slot>
 </template>
 
 <script lang="ts">
@@ -31,6 +29,12 @@ export default defineComponent({
     timeRemaining(): string {
       const remaining = this.end.diff(DateTime.fromMillis(this.now));
       return remaining.toMillis() > 0 ? remaining.toFormat("d 'Days', hh 'Hours', mm 'Minutes', ss 'Seconds'") : '';
+    }
+  },
+  watch: {
+    endTime(): void {
+      clearTimeout(this.timer);
+      this.tick();
     }
   },
   created() {
