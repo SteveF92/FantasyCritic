@@ -2,8 +2,8 @@
   <span>
     <span v-if="isAvailable" class="badge bg-success">Available</span>
     <span v-if="alreadyOwned" class="badge bg-info">Already Owned</span>
-    <span v-if="locked" class="badge bg-warning text-wrap text-start royale-status-badge">Locked</span>
-    <span v-if="!isAvailable && !alreadyOwned && !locked" class="badge bg-warning text-wrap text-start royale-status-badge">{{ status }}</span>
+    <span v-if="locked" class="badge bg-warning text-wrap text-start">Locked</span>
+    <span v-if="!isAvailable && !alreadyOwned && !locked" class="badge bg-warning text-wrap text-start">{{ status }}</span>
   </span>
 </template>
 
@@ -22,7 +22,6 @@ export default defineComponent({
       const status = this.possibleMasterGame.status;
 
       if (this.stripThat) {
-        // If string starts with "That game", change to just "Game"
         return status.replace(/^That game/, 'Game');
       }
 
