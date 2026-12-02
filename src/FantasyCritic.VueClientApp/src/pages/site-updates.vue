@@ -3,7 +3,11 @@
   <hr />
   <div class="text-well">
     <p v-if="!siteAnnouncements.length" class="mb-0">No site updates have been posted yet.</p>
-    <SiteAnnouncementsWidget v-else :announcements="siteAnnouncements" :show-heading="false" />
+    <ul v-else class="list-unstyled site-announcements">
+      <li v-for="announcement in siteAnnouncements" :key="announcement.id">
+        <siteAnnouncement :announcement="announcement" class="mb-2" />
+      </li>
+    </ul>
   </div>
 </template>
 
@@ -11,7 +15,7 @@
 import { defineComponent } from 'vue';
 
 import { generalClient, SiteAnnouncementViewModel } from '@/api/clients';
-import SiteAnnouncementsWidget from '@/components/shared/siteAnnouncementsWidget.vue';
+import SiteAnnouncement from '@/components/shared/siteAnnouncement.vue';
 
 definePage({
   name: 'siteUpdates',
@@ -23,7 +27,7 @@ definePage({
 
 export default defineComponent({
   components: {
-    SiteAnnouncementsWidget
+    SiteAnnouncement
   },
   data() {
     return {
@@ -39,3 +43,10 @@ export default defineComponent({
   }
 });
 </script>
+
+<style scoped>
+.site-announcements {
+  margin-top: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+</style>

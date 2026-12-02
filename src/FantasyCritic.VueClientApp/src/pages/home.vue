@@ -25,7 +25,14 @@
         </div>
       </div>
       <div class="col-lg-8 col-12 welcome-announcements-col">
-        <SiteAnnouncementsWidget :announcements="homeAnnouncementPreview" />
+        <section v-if="latestAnnouncement" class="site-announcements" aria-label="Site announcements">
+          <h2 class="site-announcements-heading">
+            Announcements
+            <router-link :to="{ name: 'siteUpdates' }">(See All)</router-link>
+            <b-link href="/api/general/siteannouncementsrss" class="site-announcements-rss-link" target="_blank" rel="noopener">(RSS)</b-link>
+          </h2>
+          <siteAnnouncement :announcement="latestAnnouncement" class="mb-2" />
+        </section>
       </div>
     </div>
   </div>
@@ -129,7 +136,7 @@ import LeagueInviteTable from '@/components/home/leagueInviteTable.vue';
 import LeagueTable from '@/components/home/leagueTable.vue';
 import TopBidsAndDrops from '@/components/home/topBidsAndDropsWidget.vue';
 import GameNews from '@/components/shared/gameNews.vue';
-import SiteAnnouncementsWidget from '@/components/shared/siteAnnouncementsWidget.vue';
+import SiteAnnouncement from '@/components/shared/siteAnnouncement.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -168,7 +175,7 @@ export default defineComponent({
     LeagueInviteTable,
     ConferenceTable,
     GameNews,
-    SiteAnnouncementsWidget,
+    SiteAnnouncement,
     TopBidsAndDrops
   },
   data(): HomeData {
@@ -201,8 +208,8 @@ export default defineComponent({
     myTestLeagues() {
       return this.myLeagues.filter((x) => x.testLeague);
     },
-    homeAnnouncementPreview() {
-      return this.siteAnnouncements.slice(0, 1);
+    latestAnnouncement(): SiteAnnouncementViewModel | undefined {
+      return this.siteAnnouncements[0];
     }
   },
   async created() {
@@ -310,6 +317,28 @@ export default defineComponent({
   .welcome-actions {
     margin-top: 0;
     max-width: none;
+  }
+}
+
+.site-announcements {
+  margin-top: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.site-announcements-heading {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.site-announcements-rss-link {
+  margin-left: 0.35rem;
+}
+
+@media (min-width: 992px) {
+  .site-announcements-heading {
+    text-align: left;
   }
 }
 

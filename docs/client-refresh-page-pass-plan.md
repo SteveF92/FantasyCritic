@@ -143,7 +143,7 @@ contrast and 4 in it, over 328 scans.
 No pages of their own: `components/generic/` (`collapseCard`, `countdown`, `dateInput`, `loadingSpinner`,
 `multiselect`, `toggleSwitch`) and `components/shared/` (`masterGamePopover`, `masterGameSummary`,
 `masterGameTagBadge`, `masterGameTagSelector`, `gameSearchBox`, `statusBadge`, `gameNews`,
-`siteAnnouncementsWidget`). Checked on the pages that use them, so the screenshot compare runs unfiltered.
+`siteAnnouncement`). Checked on the pages that use them, so the screenshot compare runs unfiltered.
 
 - **`collapseCard`'s accordions** break `aria-allowed-attr` and `aria-required-parent` (160 elements each, on
   FAQ, Discord Bot and Welcome): the toggle is a `div` styled as a button, so its `aria-expanded` isn't allowed
@@ -200,7 +200,7 @@ Pages: `games` (Master Games), `master-game`, `game-changes`, `most-desired-revi
 ### 5. Home
 
 `home`, with `home/` (`conferenceTable`, `leagueInviteTable`, `leagueTable`, `topBidsAndDropsWidget`), and the
-shared `gameNews` and `siteAnnouncementsWidget`. Captured as `home` and `home-unconfirmed-email`.
+shared `gameNews` and `siteAnnouncement`. Captured as `home` and `home-unconfirmed-email`.
 
 - **`leagueTable`'s archive and unfollow** aren't on `useRequest`: not caught (item 1), and not disabled while
   they run (item 4). The archive icons already sit in buttons, but keep the `fake-link` class.
