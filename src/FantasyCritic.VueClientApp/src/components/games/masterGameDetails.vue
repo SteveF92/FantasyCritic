@@ -10,7 +10,7 @@
         <span class="detail-label">Minimum Release Date:</span>
         <span>{{ formatDate(masterGame.minimumReleaseDate) }}</span>
         <font-awesome-icon
-          v-b-popover.hover.focus.right="'Minimum Release Date is our attempt at defining the \'earlist possible release date\' based on the above estimate from the makers of the game.'"
+          v-b-popover.hover.focus.right="'Minimum Release Date is our attempt at defining the \'earliest possible release date\' based on the above estimate from the makers of the game.'"
           color="white"
           icon="info-circle"
           class="date-info" />
@@ -42,7 +42,7 @@
         counter picked, just like a "will not release" game cannot be counter picked.
       </li>
       <li>
-        <p v-if="masterGame.averagedScore">This is an episodic game. We have caluclated an average score.</p>
+        <p v-if="masterGame.averagedScore">This is an episodic game. We have calculated an average score.</p>
         <div>
           <span class="detail-label">Critic Score:</span>
           {{ formatScore(masterGame.criticScore, 2) }}
