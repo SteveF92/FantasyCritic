@@ -1,28 +1,29 @@
 <template>
   <div class="header-flex">
-    <div class="page-name">
-      <h1 class="header">Master Games List</h1>
-    </div>
+    <h1>Master Games List</h1>
 
     <div class="selector-area">
-      <b-form-select v-model="selectedYear" :options="selectableYears" class="year-selector" @update:model-value="changeYear" />
+      <label for="master-games-year" class="visually-hidden">Year</label>
+      <b-form-select id="master-games-year" v-model="selectedYear" :options="selectableYears" class="year-selector" @update:model-value="changeYear" />
     </div>
   </div>
   <hr />
   <b-alert v-if="loadLeagues.errorInfo" variant="danger" :model-value="true">{{ loadLeagues.errorInfo }}</b-alert>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-  <div class="master-games-nav">
-    <template v-for="(item, index) in navItems" :key="item.label">
-      <router-link :to="item.to" class="master-games-nav-link text-primary">{{ item.label }}</router-link>
-      <span v-if="index < navItems.length - 1" :key="item.label + '-sep'" class="master-games-nav-sep">|</span>
-    </template>
-  </div>
+  <nav aria-label="Master games">
+    <ul class="master-games-nav" role="list">
+      <li v-for="(item, index) in navItems" :key="item.label">
+        <router-link :to="item.to" class="text-primary">{{ item.label }}</router-link
+        ><span v-if="index < navItems.length - 1" class="master-games-nav-sep" aria-hidden="true">|</span>
+      </li>
+    </ul>
+  </nav>
 
   <div class="special-selectors text-well">
     <div v-if="isPlusUser">
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <label class="form-label mb-0">View Games for League</label>
-        <b-form-select v-model="selectedLeague" class="league-selector" @update:model-value="fetchGamesForYear">
+        <label for="master-games-league" class="form-label mb-0">View Games for League</label>
+        <b-form-select id="master-games-league" v-model="selectedLeague" class="league-selector" @update:model-value="fetchGamesForYear">
           <template #first>
             <option :value="null">-- none --</option>
           </template>
@@ -42,15 +43,10 @@
         <b-form-radio v-model="takenStatusFilter" value="notTaken">Show only games not currently taken</b-form-radio>
       </b-form-group>
     </div>
-    <b-form-checkbox v-model="unreleasedOnlyFilter">
-      <span class="checkbox-label">Show only unreleased games</span>
-    </b-form-checkbox>
+    <b-form-checkbox v-model="unreleasedOnlyFilter">Show only unreleased games</b-form-checkbox>
   </div>
 
-  <div v-if="!load.isBusy && !load.errorInfo">
-    <masterGamesTable :master-games="gamesToShow" :show-year-stats="selectedYearIsOpenForPlayOrFinished"></masterGamesTable>
-  </div>
-
+  <masterGamesTable v-if="!load.isBusy && !load.errorInfo" :master-games="gamesToShow" :show-year-stats="selectedYearIsOpenForPlayOrFinished"></masterGamesTable>
   <loadingSpinner v-else-if="load.isBusy" />
 </template>
 
@@ -244,11 +240,14 @@ export default defineComponent({
   justify-content: center;
   gap: 0.35rem;
   margin-bottom: 1rem;
+  padding-left: 0;
+  list-style: none;
   font-size: 1.05rem;
 }
 
 .master-games-nav-sep {
-  color: #6c757d;
+  margin-left: 0.35rem;
+  color: var(--bs-gray-600);
   user-select: none;
 }
 
