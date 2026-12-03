@@ -2,14 +2,7 @@
   <header>
     <b-navbar toggleable="md" variant="dark" class="main-nav">
       <b-navbar-brand :to="{ name: 'welcome' }">
-        <template v-if="!isPlusUser">
-          <img class="full-logo" src="/images/horizontal-logo.svg" alt="Fantasy Critic" />
-          <img class="minimal-logo" src="/images/minimal-logo.svg" alt="Fantasy Critic" />
-        </template>
-        <template v-else>
-          <img class="full-logo" src="/images/horizontal-logo-plus.svg" alt="Fantasy Critic" />
-          <img class="minimal-logo" src="/images/minimal-logo-plus.svg" alt="Fantasy Critic" />
-        </template>
+        <img class="logo" :src="isPlusUser ? '/images/horizontal-logo-plus.svg' : '/images/horizontal-logo.svg'" alt="Fantasy Critic" />
       </b-navbar-brand>
 
       <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
@@ -132,8 +125,7 @@ export default defineComponent({
   margin-right: 3px;
 }
 
-.full-logo,
-.minimal-logo {
+.logo {
   height: 47px;
 }
 
@@ -161,23 +153,18 @@ export default defineComponent({
   padding-right: 6px !important;
 }
 
-.minimal-logo {
-  display: none;
-}
-
 @media only screen and (max-width: 767.98px) {
   .user-dropdown {
     padding-bottom: 10px;
   }
 }
 
+/* Only the emblem, the logo's first 46px. */
 @media only screen and (min-width: 768px) and (max-width: 1200px) {
-  .full-logo {
-    display: none;
-  }
-
-  .minimal-logo {
-    display: block;
+  .logo {
+    width: 46px;
+    object-fit: cover;
+    object-position: left;
   }
 }
 
