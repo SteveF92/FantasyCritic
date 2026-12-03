@@ -1,14 +1,14 @@
 <template>
   <header>
-    <b-navbar toggleable="md" variant="dark" class="main-nav navbar-dark">
+    <b-navbar toggleable="md" variant="dark" class="main-nav">
       <b-navbar-brand :to="{ name: 'welcome' }">
         <template v-if="!isPlusUser">
-          <img class="full-logo" src="/images/horizontal-logo.svg" />
-          <img class="minimal-logo" src="/images/minimal-logo.svg" />
+          <img class="full-logo" src="/images/horizontal-logo.svg" alt="Fantasy Critic" />
+          <img class="minimal-logo" src="/images/minimal-logo.svg" alt="Fantasy Critic" />
         </template>
         <template v-else>
-          <img class="full-logo" src="/images/horizontal-logo-plus.svg" />
-          <img class="minimal-logo" src="/images/minimal-logo-plus.svg" />
+          <img class="full-logo" src="/images/horizontal-logo-plus.svg" alt="Fantasy Critic" />
+          <img class="minimal-logo" src="/images/minimal-logo-plus.svg" alt="Fantasy Critic" />
         </template>
       </b-navbar-brand>
 
@@ -22,7 +22,7 @@
           </b-nav-item>
 
           <b-nav-item :to="{ name: 'criticsRoyale' }">
-            <img class="royale-icon topnav-icon" src="@/assets/critics-royale-top-nav.svg" />
+            <img class="royale-icon topnav-icon" src="@/assets/critics-royale-top-nav.svg" alt="" />
             <span class="full-nav">Royale</span>
           </b-nav-item>
 
@@ -62,12 +62,11 @@
           </b-nav-item>
 
           <b-nav-item :to="{ name: 'fantasyCriticPlus' }">
-            <img class="fc-plus-icon topnav-icon" src="@/assets/plus.svg" />
+            <img class="fc-plus-icon topnav-icon" src="@/assets/plus.svg" alt="" />
             <span class="full-nav">Plus</span>
           </b-nav-item>
         </b-navbar-nav>
 
-        <!-- Right aligned nav items -->
         <b-navbar-nav v-if="userInfoLoaded" class="ms-auto user-dropdown">
           <b-nav-item href="https://patreon.com/fantasycritic" target="_blank">
             <font-awesome-icon :icon="['fab', 'patreon']" size="lg" class="patreon-icon" fixed-width />
@@ -79,7 +78,6 @@
           </b-nav-item>
 
           <b-nav-item-dropdown v-if="isAuth && userInfo" placement="bottom-end">
-            <!-- Using 'button-content' slot -->
             <template #button-content>
               <span class="user-text">{{ userInfo.displayName }}</span>
             </template>
@@ -87,14 +85,18 @@
             <b-dropdown-item href="/Account/Logout">Log Off</b-dropdown-item>
           </b-nav-item-dropdown>
           <template v-else>
-            <b-button variant="info" href="/Account/Login">
-              <span>Log In</span>
-              <font-awesome-icon class="topnav-button-icon ms-1" icon="sign-in-alt" />
-            </b-button>
-            <b-button variant="primary" href="/Account/Register">
-              <span>Sign Up</span>
-              <font-awesome-icon class="topnav-button-icon ms-1" icon="user-plus" />
-            </b-button>
+            <li class="d-flex">
+              <b-button variant="info" href="/Account/Login" class="flex-grow-1">
+                <span>Log In</span>
+                <font-awesome-icon class="topnav-button-icon ms-1" icon="sign-in-alt" />
+              </b-button>
+            </li>
+            <li class="d-flex">
+              <b-button variant="primary" href="/Account/Register" class="flex-grow-1">
+                <span>Sign Up</span>
+                <font-awesome-icon class="topnav-button-icon ms-1" icon="user-plus" />
+              </b-button>
+            </li>
           </template>
         </b-navbar-nav>
       </b-collapse>
@@ -139,7 +141,7 @@ export default defineComponent({
 .full-nav,
 .brand-text,
 .user-text {
-  color: #d6993a;
+  color: var(--bs-primary);
 }
 
 .royale-icon {
@@ -163,7 +165,7 @@ export default defineComponent({
   display: none;
 }
 
-@media only screen and (max-width: 768px) {
+@media only screen and (max-width: 767.98px) {
   .user-dropdown {
     padding-bottom: 10px;
   }
@@ -191,15 +193,32 @@ export default defineComponent({
   }
 }
 
+/* Bootstrap's visually-hidden, so a link that shows only its icon is still named by its text. */
 @media only screen and (min-width: 768px) and (max-width: 1000px) {
   .full-nav {
-    display: none;
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
   }
 }
 
 @media only screen and (min-width: 768px) {
   .brand-text {
-    display: none;
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
   }
 }
 </style>
