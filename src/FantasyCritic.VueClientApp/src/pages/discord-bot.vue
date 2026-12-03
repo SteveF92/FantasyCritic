@@ -16,7 +16,7 @@
         and myself (Steve Fallon), and is integrated into the site itself.
       </p>
 
-      <h4>Setup Instructions</h4>
+      <h3>Setup Instructions</h3>
       <p>To set up the bot, do the following:</p>
       <ol>
         <li>
@@ -51,7 +51,7 @@
         </li>
       </ol>
 
-      <h4 id="link-discord-account">Linking Your Discord Account to Fantasy Critic</h4>
+      <h3 id="link-discord-account">Linking Your Discord Account to Fantasy Critic</h3>
       <p>
         <strong>How?</strong>
         To link your Discord account,
@@ -63,7 +63,7 @@
         will allow us to give you more information directly in Discord in certain functions.
       </p>
 
-      <h4>League Updates</h4>
+      <h3>League Updates</h3>
       <p>The following information will be posted real-time as it happens on the website:</p>
       <ul>
         <li>League Actions</li>
@@ -79,7 +79,7 @@
         <li>Final Standings When The Year Ends</li>
       </ul>
 
-      <h4>Game News</h4>
+      <h3>Game News</h3>
       <p>The following information will be posted real-time as it happens on the website:</p>
       <ul>
         <li>New Games</li>
@@ -122,7 +122,7 @@
           </ul>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="league">See League Information</h5>
+            <h4 id="league">See League Information</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/league</code>
@@ -141,7 +141,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="league-options">See League Options</h5>
+            <h4 id="league-options">See League Options</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/league-options</code>
@@ -157,7 +157,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="link-to-league">Get a Link to the League</h5>
+            <h4 id="link-to-league">Get a Link to the League</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/link-to-league</code>
@@ -173,7 +173,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="conference">See Conference Information</h5>
+            <h4 id="conference">See Conference Information</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/conference</code>
@@ -192,7 +192,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="link-to-conference">Get a Link to the Conference</h5>
+            <h4 id="link-to-conference">Get a Link to the Conference</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/link-to-conference</code>
@@ -208,7 +208,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="publisher">See Publisher Information</h5>
+            <h4 id="publisher">See Publisher Information</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/publisher</code>
@@ -235,7 +235,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="game">Search for a Game</h5>
+            <h4 id="game">Search for a Game</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/game</code>
@@ -259,7 +259,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="game-news">View Upcoming or Recent League Releases</h5>
+            <h4 id="game-news">View Upcoming or Recent League Releases</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/game-news</code>
@@ -287,7 +287,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="public-bids">View Public Bids for the Current Week</h5>
+            <h4 id="public-bids">View Public Bids for the Current Week</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/public-bids</code>
@@ -303,7 +303,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="special-auctions">View Current Special Auctions</h5>
+            <h4 id="special-auctions">View Current Special Auctions</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/special-auctions</code>
@@ -319,7 +319,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="trending">View Trending Bids and Drops</h5>
+            <h4 id="trending">View Trending Bids and Drops</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/trending</code>
@@ -349,7 +349,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="top-available-games">View Top Available Games for Your Publisher</h5>
+            <h4 id="top-available-games">View Top Available Games for Your Publisher</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/top-available-games</code>
@@ -362,7 +362,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="set-league">Set Up a League in your Channel</h5>
+            <h4 id="set-league">Set Up a League in your Channel</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/set-league</code>
@@ -387,7 +387,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="remove-league">Remove the League in your Channel</h5>
+            <h4 id="remove-league">Remove the League in your Channel</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/remove-league</code>
@@ -396,7 +396,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="set-conference">Set Up a Conference in your Channel</h5>
+            <h4 id="set-conference">Set Up a Conference in your Channel</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/set-conference</code>
@@ -421,7 +421,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="set-conference-news">Enable/Disable Conference League News</h5>
+            <h4 id="set-conference-news">Enable/Disable Conference League News</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/set-conference-news</code>
@@ -450,7 +450,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="remove-conference">Remove the Conference in your Channel</h5>
+            <h4 id="remove-conference">Remove the Conference in your Channel</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/remove-conference</code>
@@ -459,7 +459,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="set-bid-alert-role">Set a Role to Alert for Bid Information</h5>
+            <h4 id="set-bid-alert-role">Set a Role to Alert for Bid Information</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/set-bid-alert-role</code>
@@ -478,7 +478,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="set-bot-admin-role">Set a Bot Admin Role</h5>
+            <h4 id="set-bot-admin-role">Set a Bot Admin Role</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/set-bot-admin-role</code>
@@ -498,7 +498,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="game-news-settings">Configure Game News Announcements</h5>
+            <h4 id="game-news-settings">Configure Game News Announcements</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/game-news-settings</code>
@@ -597,7 +597,7 @@
           </section>
           <hr />
           <section class="discord-command-explanation">
-            <h5 id="set-weekly-releases-message">Set Up Weekly Releases Message</h5>
+            <h4 id="set-weekly-releases-message">Set Up Weekly Releases Message</h4>
             <p>
               <span class="command-label">Command:</span>
               <code>/set-weekly-releases-message</code>
@@ -626,7 +626,7 @@
           </section>
           <hr />
           <section>
-            <h5>And more to come!</h5>
+            <h4>And more to come!</h4>
             <p>This bot will see continued development moving forward. Got an idea for a feature? Give us a shout in the official Fantasy Critic Discord.</p>
           </section>
         </template>
@@ -637,7 +637,7 @@
   <section>
     <h2>Unofficial Discord Bots</h2>
     <div class="text-well">
-      <h3><em>Note! These bots are here for historical purposes. Please use the official bot above!</em></h3>
+      <p><em>Note! These bots are here for historical purposes. Please use the official bot above!</em></p>
       <h3>fantasy-critic-bot</h3>
       <div class="mb-4">
         <a href="https://github.com/rarDevelopment/fantasy-critic-bot" target="_blank">

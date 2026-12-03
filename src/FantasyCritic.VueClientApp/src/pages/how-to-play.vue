@@ -8,7 +8,7 @@
   <ol class="row list-unstyled mb-0" role="list">
     <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
-        <h1>1</h1>
+        <span class="fs-1 fw-bold" aria-hidden="true">1</span>
         <font-awesome-icon class="step-icon" icon="users" size="8x" />
       </div>
       <h2>Create or join a league</h2>
@@ -16,7 +16,7 @@
     </li>
     <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
-        <h1>2</h1>
+        <span class="fs-1 fw-bold" aria-hidden="true">2</span>
         <font-awesome-icon class="step-icon" icon="calendar-day" size="8x" />
       </div>
       <h2>Plan your draft</h2>
@@ -24,7 +24,7 @@
     </li>
     <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
-        <h1>3</h1>
+        <span class="fs-1 fw-bold" aria-hidden="true">3</span>
         <font-awesome-icon class="step-icon" icon="list-ol" size="8x" />
       </div>
       <h2>Draft your games</h2>
@@ -32,7 +32,7 @@
     </li>
     <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
-        <h1>4</h1>
+        <span class="fs-1 fw-bold" aria-hidden="true">4</span>
         <font-awesome-icon class="step-icon" icon="calendar-alt" size="8x" />
       </div>
       <h2>Watch the releases</h2>
@@ -133,13 +133,13 @@
 
   <section class="row">
     <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0">
-      <h3>
+      <p>
         If you have any more questions, check out our
         <router-link :to="{ name: 'faq' }" title="FAQ">FAQ</router-link>
         page, or
         <router-link :to="{ name: 'contact' }" title="Contact">contact</router-link>
         me directly!
-      </h3>
+      </p>
     </div>
   </section>
 </template>

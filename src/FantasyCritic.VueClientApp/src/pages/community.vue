@@ -3,12 +3,12 @@
   <hr />
   <div class="text-well">
     <section>
-      <h3>
+      <h2>
         <a href="https://discord.gg/dNa7DD3" target="_blank">
           <font-awesome-icon :icon="['fab', 'discord']" size="lg" class="discord-icon" />
           Join our Discord Server!
         </a>
-      </h3>
+      </h2>
       <p>The Discord is the primary home for the Fantasy Critic community. We have channels for:</p>
       <ul>
         <li>Finding a league</li>

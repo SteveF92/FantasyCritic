@@ -1015,11 +1015,11 @@
       <template #body>
         <p>I admit this is tricky, so here's a list of criteria that we consider:</p>
 
-        <h6>
+        <p>
           Signs a game
           <em>is</em>
           a 'New Gaming Franchise':
-        </h6>
+        </p>
         <ul>
           <li>Is this game an obvious, clear as day new IP?</li>
           <li class="nested-list">
@@ -1074,11 +1074,11 @@
           </li>
         </ul>
 
-        <h6>
+        <p>
           Signs a game
           <em>is not</em>
           a 'New Gaming Franchise'
-        </h6>
+        </p>
         <ul>
           <li>Is this game better defined as a sequel, spinoff, or reboot?</li>
           <li class="nested-list">

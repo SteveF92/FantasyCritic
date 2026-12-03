@@ -43,7 +43,7 @@
   <section>
     <h2>A little history</h2>
     <div class="text-well">
-      <h4>The beginnings</h4>
+      <h3>The beginnings</h3>
       <p>
         I had the idea for Fantasy Critic in late 2017. I was already a big fantasy football fan, and I had a group of friends that I wanted to form a league with. Problem: most of them don't really
         like football. So I got to thinking about how to apply the idea of fantasy football to something we do all like. I'm not totally sure when the moment was, but that's about when I had the idea
@@ -65,7 +65,7 @@
         Podcast - airs in about a week. I couldn't be more excited for people to start playing. I hope you find it as entertaining as my friends and I already have.
       </p>
 
-      <h4>2021 Update</h4>
+      <h3>2021 Update</h3>
       <p>
         Fantasy Critic has now been live for 2 full years. The site has grown from just my closest friends to nearly ten thousand users. There are now a handful of extremely engaged users that
         frequently assist with answering user questions, fixing errors with the games list, and even contributing code. It's so incredible to me to see this community spring up around this thing I
@@ -77,7 +77,7 @@
         let's you choose what games you can select in your leagues. I have more planned for later in the year as well, including a way to handle "shadow drops".
       </p>
 
-      <h4>2024 Update</h4>
+      <h3>2024 Update</h3>
       <p>
         At the time I'm writing this, Fantasy Critic has now been live for 5 years. The site is close to thirty thousand users and is great shape overall. A few years ago I had the opportunity to
         spend a few months working on the site full time, which was a great experience. Many new features were added during that time, and I started a Patreon which really helps to cover the server
@@ -99,18 +99,18 @@
         Your privacy is important to us. As much as possible, we try to limit the amount of data we collect from you. That said, there are certain things which are necessary for the site to function.
         By using this site, you agree to these terms.
       </p>
-      <h4>Data we gather</h4>
+      <h3>Data we gather</h3>
       <p>
         Making an account on the site requires an email address. We don't ask for your real name or any other personally identifiable information. All passwords are stored using industry standard
         hashing + salting. The site is open source, so if you are interested, you can check that part out for yourself.
       </p>
-      <h4>Public Information</h4>
+      <h3>Public Information</h3>
       <p>Users can choose to partipate in leagues that are accessible to the public, or to keep their leagues private. User email addresses are not exposed to other users in either case.</p>
-      <h4>Cookies</h4>
+      <h3>Cookies</h3>
       <p>Fantasy Critic uses cookies to manage user authentication, but we don't track you for advertising purposes or anything like that.</p>
-      <h4>Advertising</h4>
+      <h3>Advertising</h3>
       <p>At this time, Fantasy Critic does not run any ads. If this ever changes, this policy will be updated.</p>
-      <h4>Children's Privacy</h4>
+      <h3>Children's Privacy</h3>
       <p>Fantasy Critic is not intended to be used by anyone under the age of 13, in compliance with the Children's Online Privacy Protection Act.</p>
     </div>
   </section>

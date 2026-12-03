@@ -1,6 +1,6 @@
 <template>
   <h1>Woops!</h1>
-  <h2>There isn't a page here.</h2>
+  <p>There isn't a page here.</p>
   <b-button variant="primary" :to="{ name: 'welcome' }">Go back home</b-button>
 </template>
 <script lang="ts">
