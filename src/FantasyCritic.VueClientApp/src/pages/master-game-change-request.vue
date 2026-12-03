@@ -6,134 +6,128 @@
   <b-alert v-if="loadGame.errorInfo" variant="danger" :model-value="true">{{ loadGame.errorInfo }}</b-alert>
   <b-alert v-if="loadRequests.errorInfo" variant="danger" :model-value="true">{{ loadRequests.errorInfo }}</b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-  <div class="row">
-    <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0">
-      <div class="text-well">
-        <p>If you see an issue with a game on the site, for example an incorrect release date, you can send me a note and I'll get it fixed.</p>
-        <p>
-          However, if this is a "debateable" correction, like whether or not a game is "Remake" or a "Partial Remake", please come to the "eligibility-debates" channel in our
-          <a href="https://discord.gg/dNa7DD3">
-            Discord
-            <font-awesome-icon icon="external-link-alt" size="sm" />
+  <div class="text-well">
+    <p>If you see an issue with a game on the site, for example an incorrect release date, you can send me a note and I'll get it fixed.</p>
+    <p>
+      However, if this is a "debateable" correction, like whether or not a game is "Remake" or a "Partial Remake", please come to the "eligibility-debates" channel in our
+      <a href="https://discord.gg/dNa7DD3">
+        Discord
+        <font-awesome-icon icon="external-link-alt" size="sm" />
+      </a>
+      so the community can discuss it.
+    </p>
+    <p v-show="masterGame">You can also use this form to let me know about a missing link to OpenCritic, so scores can populate, or GG|, so the game will have an image to represent it.</p>
+  </div>
+  <hr />
+  <div v-if="masterGame && masterGame.numberOutstandingCorrections" class="alert alert-warning">
+    There are {{ masterGame.numberOutstandingCorrections }} correction(s) currently submitted that we have not reviewed. You may not need to submit anything.
+  </div>
+  <p v-if="!masterGame">
+    <strong>You can suggest a correction by clicking a link on a master game's page.</strong>
+  </p>
+  <section v-if="masterGame" class="text-well">
+    <div class="game-header">
+      <img v-if="coverArtLink" :src="coverArtLink" alt="Cover Art" class="cover-art" />
+      <div class="game-info-section">
+        <h2>{{ masterGame.gameName }}</h2>
+        <div class="game-external-links">
+          <a v-if="masterGame.openCriticID" :href="gameOpenCriticLink" target="_blank" class="game-link btn btn-sm btn-outline-info">
+            <font-awesome-icon icon="external-link-alt" size="xs" />
+            OpenCritic
           </a>
-          so the community can discuss it.
-        </p>
-        <p v-show="masterGame">You can also use this form to let me know about a missing link to OpenCritic, so scores can populate, or GG|, so the game will have an image to represent it.</p>
-      </div>
-      <hr />
-      <div v-if="masterGame && masterGame.numberOutstandingCorrections" class="alert alert-warning">
-        There are {{ masterGame.numberOutstandingCorrections }} correction(s) currently submitted that we have not reviewed. You may not need to submit anything.
-      </div>
-      <p v-if="!masterGame">
-        <strong>You can suggest a correction by clicking a link on a master game's page.</strong>
-      </p>
-      <div v-if="masterGame" class="row">
-        <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0 text-well">
-          <div class="game-header">
-            <img v-if="coverArtLink" :src="coverArtLink" alt="Cover Art" class="cover-art" />
-            <div class="game-info-section">
-              <h2>{{ masterGame.gameName }}</h2>
-              <div class="game-external-links">
-                <a v-if="masterGame.openCriticID" :href="gameOpenCriticLink" target="_blank" class="game-link btn btn-sm btn-outline-info">
-                  <font-awesome-icon icon="external-link-alt" size="xs" />
-                  OpenCritic
-                </a>
-                <span v-else class="badge text-bg-secondary link-missing-badge">No OpenCritic link</span>
-                <a v-if="gameGGLink" :href="gameGGLink" target="_blank" class="game-link btn btn-sm btn-outline-info">
-                  <font-awesome-icon icon="external-link-alt" size="xs" />
-                  GG|
-                </a>
-                <span v-else class="badge text-bg-secondary link-missing-badge">No GG| link</span>
-              </div>
-              <masterGameDetails :master-game="masterGame" :hide-notes="true"></masterGameDetails>
-            </div>
-          </div>
-
-          <div v-if="masterGame.notes" class="alert alert-info mt-3">
-            <strong>
-              <font-awesome-icon icon="info-circle" />
-              Special Notes:
-            </strong>
-            {{ masterGame.notes }}
-          </div>
-
-          <hr />
-
-          <ValidationForm ref="form" v-slot="{ meta }" as="">
-            <form @submit.prevent="sendMasterGameChangeRequestRequest">
-              <div class="mb-3">
-                <label for="requestNote" class="form-label">What seems to be the issue?</label>
-                <ValidationField v-slot="{ errors }" :model-value="requestNote" name="Request Note" rules="required">
-                  <input id="requestNote" v-model="requestNote" name="Request Note" type="text" class="form-control" aria-describedby="requestNote-error" />
-                  <span id="requestNote-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </div>
-
-              <div class="mb-3">
-                <label for="openCriticLink" class="form-label">Link to OpenCritic Page (Optional)</label>
-                <input id="openCriticLink" v-model="openCriticLink" name="openCriticLink" class="form-control" />
-              </div>
-
-              <div class="mb-3">
-                <label for="ggLink" class="form-label">Link to GG| Page (Optional)</label>
-                <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control" />
-              </div>
-
-              <b-alert variant="warning" :model-value="invalidOpenCriticRequest">
-                If you are requesting an OpenCritic link, please include the link here. It is possible that OpenCritic may not have created a page yet if this game was recently released or is a lesser
-                known title.
-              </b-alert>
-
-              <div class="mb-3">
-                <div class="right-button">
-                  <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy || invalidOpenCriticRequest" />
-                </div>
-              </div>
-            </form>
-          </ValidationForm>
+          <span v-else class="badge text-bg-secondary link-missing-badge">No OpenCritic link</span>
+          <a v-if="gameGGLink" :href="gameGGLink" target="_blank" class="game-link btn btn-sm btn-outline-info">
+            <font-awesome-icon icon="external-link-alt" size="xs" />
+            GG|
+          </a>
+          <span v-else class="badge text-bg-secondary link-missing-badge">No GG| link</span>
         </div>
+        <masterGameDetails :master-game="masterGame" :hide-notes="true"></masterGameDetails>
       </div>
-      <div v-if="myRequests.length !== 0">
-        <h3>My Current Requests</h3>
-        <div class="table-responsive">
-          <table class="table table-sm table-bordered table-striped">
-            <thead>
-              <tr class="bg-primary">
-                <th scope="col">Game Name</th>
-                <th scope="col">Note</th>
-                <th scope="col">Answered By</th>
-                <th scope="col">Response</th>
-                <th scope="col">Response Time</th>
-                <th scope="col"></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="request in myRequests" :key="request.requestID">
-                <td>
-                  <masterGamePopover :master-game="request.masterGame"></masterGamePopover>
-                </td>
-                <td>{{ request.requestNote }}</td>
-                <td>
-                  <template v-if="request.responseUser">{{ request.responseUser.displayName }}</template>
-                  <template v-else>&lt;Pending&gt;</template>
-                </td>
-                <td>
-                  <template v-if="request.responseNote">{{ request.responseNote }}</template>
-                  <template v-else>&lt;Pending&gt;</template>
-                </td>
-                <td>
-                  <template v-if="request.responseTimestamp">{{ formatDateTime(request.responseTimestamp) }}</template>
-                  <template v-else>&lt;Pending&gt;</template>
-                </td>
-                <td class="select-cell">
-                  <b-button v-if="request.answered" variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button>
-                  <b-button v-else variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+    </div>
+
+    <div v-if="masterGame.notes" class="alert alert-info mt-3">
+      <strong>
+        <font-awesome-icon icon="info-circle" />
+        Special Notes:
+      </strong>
+      {{ masterGame.notes }}
+    </div>
+
+    <hr />
+
+    <ValidationForm ref="form" v-slot="{ meta }" as="">
+      <form @submit.prevent="sendMasterGameChangeRequestRequest">
+        <div class="mb-3">
+          <label for="requestNote" class="form-label">What seems to be the issue?</label>
+          <ValidationField v-slot="{ errors }" :model-value="requestNote" name="Request Note" rules="required">
+            <input id="requestNote" v-model="requestNote" name="Request Note" type="text" class="form-control" aria-describedby="requestNote-error" />
+            <span id="requestNote-error" class="text-danger">{{ errors[0] }}</span>
+          </ValidationField>
         </div>
-      </div>
+
+        <div class="mb-3">
+          <label for="openCriticLink" class="form-label">Link to OpenCritic Page (Optional)</label>
+          <input id="openCriticLink" v-model="openCriticLink" name="openCriticLink" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+          <label for="ggLink" class="form-label">Link to GG| Page (Optional)</label>
+          <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control" />
+        </div>
+
+        <b-alert variant="warning" :model-value="invalidOpenCriticRequest">
+          If you are requesting an OpenCritic link, please include the link here. It is possible that OpenCritic may not have created a page yet if this game was recently released or is a lesser known
+          title.
+        </b-alert>
+
+        <div class="mb-3">
+          <div class="right-button">
+            <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy || invalidOpenCriticRequest" />
+          </div>
+        </div>
+      </form>
+    </ValidationForm>
+  </section>
+  <div v-if="myRequests.length !== 0">
+    <h3>My Current Requests</h3>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered table-striped">
+        <thead>
+          <tr class="bg-primary">
+            <th scope="col">Game Name</th>
+            <th scope="col">Note</th>
+            <th scope="col">Answered By</th>
+            <th scope="col">Response</th>
+            <th scope="col">Response Time</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="request in myRequests" :key="request.requestID">
+            <td>
+              <masterGamePopover :master-game="request.masterGame"></masterGamePopover>
+            </td>
+            <td>{{ request.requestNote }}</td>
+            <td>
+              <template v-if="request.responseUser">{{ request.responseUser.displayName }}</template>
+              <template v-else>&lt;Pending&gt;</template>
+            </td>
+            <td>
+              <template v-if="request.responseNote">{{ request.responseNote }}</template>
+              <template v-else>&lt;Pending&gt;</template>
+            </td>
+            <td>
+              <template v-if="request.responseTimestamp">{{ formatDateTime(request.responseTimestamp) }}</template>
+              <template v-else>&lt;Pending&gt;</template>
+            </td>
+            <td class="select-cell">
+              <b-button v-if="request.answered" variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button>
+              <b-button v-else variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>
