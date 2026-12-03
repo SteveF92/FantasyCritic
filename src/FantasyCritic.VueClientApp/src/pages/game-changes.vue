@@ -3,30 +3,42 @@
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
   <div class="mb-3">
-    <b-button class="me-2" :variant="mode === RecentMasterGameChangeMode.All ? 'primary' : 'secondary'" :disabled="load.isBusy" @click="mode = RecentMasterGameChangeMode.All">All</b-button>
-    <b-button class="me-2" :variant="mode === RecentMasterGameChangeMode.NewGames ? 'primary' : 'secondary'" :disabled="load.isBusy" @click="mode = RecentMasterGameChangeMode.NewGames">
+    <b-button
+      class="me-2"
+      :variant="mode === RecentMasterGameChangeMode.All ? 'primary' : 'secondary'"
+      :aria-pressed="mode === RecentMasterGameChangeMode.All"
+      :disabled="load.isBusy"
+      @click="mode = RecentMasterGameChangeMode.All">
+      All
+    </b-button>
+    <b-button
+      class="me-2"
+      :variant="mode === RecentMasterGameChangeMode.NewGames ? 'primary' : 'secondary'"
+      :aria-pressed="mode === RecentMasterGameChangeMode.NewGames"
+      :disabled="load.isBusy"
+      @click="mode = RecentMasterGameChangeMode.NewGames">
       New games
     </b-button>
-    <b-button :variant="mode === RecentMasterGameChangeMode.Changes ? 'primary' : 'secondary'" :disabled="load.isBusy" @click="mode = RecentMasterGameChangeMode.Changes">Changes</b-button>
+    <b-button
+      :variant="mode === RecentMasterGameChangeMode.Changes ? 'primary' : 'secondary'"
+      :aria-pressed="mode === RecentMasterGameChangeMode.Changes"
+      :disabled="load.isBusy"
+      @click="mode = RecentMasterGameChangeMode.Changes">
+      Changes
+    </b-button>
   </div>
 
-  <div v-if="recentChanges && !load.isBusy && !load.errorInfo">
-    <b-table small bordered striped responsive :items="recentChanges" :fields="gameFields">
-      <template #cell(masterGame.gameName)="data">
-        <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
-      </template>
-      <template #cell(timestamp)="data">
-        {{ formatDateLong(data.item.change.timestamp) }}
-      </template>
-      <template #cell(description)="data">
-        {{ data.item.change.description }}
-      </template>
-      <template #cell(changedByUser)="data">
-        {{ data.item.change.changedByUser.displayName }}
-      </template>
-    </b-table>
-  </div>
-
+  <b-table v-if="recentChanges && !load.isBusy && !load.errorInfo" small bordered striped responsive :items="recentChanges" :fields="gameFields">
+    <template #cell(masterGame.gameName)="data">
+      <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+    </template>
+    <template #cell(timestamp)="data">
+      {{ formatDateLong(data.item.change.timestamp) }}
+    </template>
+    <template #cell(description)="data">
+      {{ data.item.change.description }}
+    </template>
+  </b-table>
   <loadingSpinner v-else-if="load.isBusy" />
 </template>
 
