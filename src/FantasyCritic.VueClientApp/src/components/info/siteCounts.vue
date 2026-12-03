@@ -1,22 +1,24 @@
 <template>
-  <div v-if="siteCounts" class="row counts-area bg-secondary">
-    <div class="col-6 col-sm-3">
-      <h3>{{ formatThousands(siteCounts.userCount) }}</h3>
-      <h4>Users Joined</h4>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <loadingSpinner v-else-if="!siteCounts" />
+  <dl v-else class="row counts-area bg-secondary mb-0">
+    <div class="col-6 col-sm-3 site-count">
+      <dt class="fs-4">Users Joined</dt>
+      <dd class="fs-3 fw-bold">{{ formatThousands(siteCounts.userCount) }}</dd>
     </div>
-    <div class="col-6 col-sm-3">
-      <h3>{{ formatThousands(siteCounts.leagueCount) }}</h3>
-      <h4>Leagues Created</h4>
+    <div class="col-6 col-sm-3 site-count">
+      <dt class="fs-4">Leagues Created</dt>
+      <dd class="fs-3 fw-bold">{{ formatThousands(siteCounts.leagueCount) }}</dd>
     </div>
-    <div class="col-6 col-sm-3">
-      <h3>{{ formatThousands(siteCounts.masterGameCount) }}</h3>
-      <h4>Unique Games</h4>
+    <div class="col-6 col-sm-3 site-count">
+      <dt class="fs-4">Unique Games</dt>
+      <dd class="fs-3 fw-bold">{{ formatThousands(siteCounts.masterGameCount) }}</dd>
     </div>
-    <div class="col-6 col-sm-3">
-      <h3>{{ formatThousands(siteCounts.publisherGameCount) }}</h3>
-      <h4>Games Drafted</h4>
+    <div class="col-6 col-sm-3 site-count">
+      <dt class="fs-4">Games Drafted</dt>
+      <dd class="fs-3 fw-bold">{{ formatThousands(siteCounts.publisherGameCount) }}</dd>
     </div>
-  </div>
+  </dl>
 </template>
 
 <script lang="ts">
@@ -24,12 +26,20 @@ import { defineComponent } from 'vue';
 
 import { generalClient, SiteCountsViewModel } from '@/api/clients';
 import { formatThousands } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface SiteCountsState {
   siteCounts: SiteCountsViewModel | null;
 }
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest() };
+  },
+  components: {
+    LoadingSpinner
+  },
   data(): SiteCountsState {
     return {
       siteCounts: null
@@ -41,7 +51,10 @@ export default defineComponent({
   methods: {
     formatThousands,
     async fetchSiteCounts() {
-      this.siteCounts = await generalClient.siteCounts();
+      const result = await this.load.makeRequest(() => generalClient.siteCounts(), 'Failed to load the site counts.');
+      if (result.ok) {
+        this.siteCounts = result.value;
+      }
     }
   }
 });
@@ -50,5 +63,12 @@ export default defineComponent({
 <style scoped>
 .counts-area {
   text-align: center;
+}
+
+/* The count above its label, read label first. Reversed, flex-end is the top. */
+.site-count {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
 }
 </style>
