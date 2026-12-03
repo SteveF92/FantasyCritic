@@ -2,13 +2,14 @@
   <div class="league-header">
     <h1 class="header">Public Leagues</h1>
     <div class="year-selector">
-      <b-form-select v-model="selectedYear" :options="supportedYears" value-field="year" text-field="year" @update:model-value="fetchPublicLeaguesForYear" />
+      <label for="public-leagues-year" class="visually-hidden">Year</label>
+      <b-form-select id="public-leagues-year" v-model="selectedYear" :options="supportedYears" value-field="year" text-field="year" @update:model-value="fetchPublicLeaguesForYear" />
     </div>
   </div>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-if="publicLeagues.length > 0">
     <b-form-group class="mb-3">
-      <label class="form-label">Search by League Name</label>
+      <label for="filter-input" class="form-label">Search by League Name</label>
       <b-input-group size="sm">
         <b-form-input id="filter-input" v-model="filter" type="search" placeholder="Type to Search"></b-form-input>
       </b-input-group>
