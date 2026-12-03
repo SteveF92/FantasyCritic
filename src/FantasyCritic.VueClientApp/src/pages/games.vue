@@ -196,6 +196,7 @@ export default defineComponent({
       }
     },
     async fetchMyLeaguesForYear(): Promise<void> {
+      this.myLeaguesForYear = [];
       if (!this.isAuth) {
         return;
       }
@@ -206,6 +207,9 @@ export default defineComponent({
       }
     },
     async changeYear() {
+      this.selectedLeague = null;
+      this.eligibilityFilter = null;
+      this.takenStatusFilter = null;
       await Promise.all([this.fetchGamesForYear(), this.fetchMyLeaguesForYear()]);
     },
     clearLeagueFilter() {

@@ -103,6 +103,7 @@ export default defineComponent({
       //Cleared first, so a failure never leaves another year's leagues next to the error.
       this.publicLeagues = [];
       this.totalRows = 0;
+      this.currentPage = 1;
 
       const result = await this.load.makeRequest(() => leagueClient.publicLeagues(this.selectedYear, null), 'Failed to load public leagues.');
       if (!result.ok) {

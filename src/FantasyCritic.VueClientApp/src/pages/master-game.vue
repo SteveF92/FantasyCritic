@@ -175,7 +175,7 @@ export default defineComponent({
     }
   },
   watch: {
-    async $route() {
+    async mastergameid() {
       await this.loadAll();
     }
   },
@@ -186,6 +186,11 @@ export default defineComponent({
     formatDateLong,
     openCriticLink,
     async loadAll() {
+      //Cleared first, so another game's details, stats and leagues never show under this one's name.
+      this.masterGame = null;
+      this.masterGameYears = [];
+      this.leaguesWithGameByYear = {};
+      this.changeLog = [];
       await this.fetchMasterGame();
       const tasks = [this.fetchMasterGameChangeLog(), this.fetchMasterGameYears(), this.fetchLeaguesWithMasterGame()];
       await Promise.all(tasks);
