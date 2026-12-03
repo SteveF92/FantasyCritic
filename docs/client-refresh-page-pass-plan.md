@@ -123,6 +123,9 @@ their family.
   Site Updates' announcements and `masterGameSummary`'s links were first.
 - **A shell component's root is its landmark** (Steve, 2026-12-02): `topNavBar` is a `<header>` and
   `footerModule` a `<footer>`, so App.vue only lays them out and needs no wrapper around either.
+- **A heading that looks like another level** takes the class and `fw-bold`: `<h2 class="h1 fw-bold">`
+  (2026-12-02). The site's bold rule is on the `h1`-`h5` elements, and Bootstrap's `.h1` class sets weight 500.
+  Welcome has one `h1`; its other big headings are `h2`s. `gameNews` was first.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so

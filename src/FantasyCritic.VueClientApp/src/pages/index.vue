@@ -1,33 +1,31 @@
 <template>
-  <div class="row hero-area">
-    <div class="col-md-5 offset-md-1 col-sm-12 hero-message-area">
-      <div class="hero-message">
-        <h1 class="hero-message-header shadowed">
+  <section class="row">
+    <div class="col-md-5 offset-md-1 d-flex flex-column justify-content-center align-items-center">
+      <div>
+        <h1 class="shadowed">
           Fantasy Football...
           <br />
           for video games!
         </h1>
-        <p class="shadowed hero-message-details">
-          Fantasy Critic is a game where you get to play as your own "fantasy" video game publisher. It's your job to choose the best reviewing games to publish!
-        </p>
+        <p class="shadowed">Fantasy Critic is a game where you get to play as your own "fantasy" video game publisher. It's your job to choose the best reviewing games to publish!</p>
       </div>
     </div>
-    <div class="col-md-6 col-sm-12 registration-area">
+    <div class="col-md-6 registration-area">
       <div class="registration-box shadowed">
         <h2>Registration is free!</h2>
         <b-button variant="primary" href="/Account/Register" class="px-3 py-2">
           <span>Sign up</span>
-          <font-awesome-icon class="full-nav ms-1" icon="user-plus" />
+          <font-awesome-icon class="ms-1" icon="user-plus" />
         </b-button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="row welcome-area bg-secondary">
-    <div class="col-md-5 offset-md-1 col-sm-12 welcome-heading">
-      <h1>Play free forever!</h1>
+  <section class="row bg-secondary">
+    <div class="col-md-5 offset-md-1 text-center">
+      <h2 class="h1 fw-bold">Play free forever!</h2>
     </div>
-    <div class="col-md-6 col-sm-12">
+    <div class="col-md-6">
       <p class="welcome-message">
         Fantasy Critic is like fantasy football...but for video games! You and several friends will create your own virtual video game “Publishers”, and then you will assemble a roster of the games
         you believe will review the best. Similar to fantasy football, the players will alternate picking games in a snake draft style to start the year. At the end of the year, the winner is the team
@@ -39,33 +37,31 @@
         .
       </p>
     </div>
-  </div>
+  </section>
 
-  <div class="row welcome-area bg-secondary mt-4">
-    <div class="col-md-5 offset-md-1 col-sm-12 critic-royale-logo-area">
-      <img class="critic-royale-logo" src="@/assets/critic-royale-logo.svg" />
+  <section class="row bg-secondary mt-4">
+    <div class="col-md-5 offset-md-1 d-flex justify-content-center">
+      <img class="critic-royale-logo" src="@/assets/critic-royale-logo.svg" alt="" />
     </div>
-    <div class="col-md-6 col-sm-12 welcome-message">
-      <h1 class="welcome-heading">Critics Royale!</h1>
+    <div class="col-md-6 welcome-message">
+      <h2 class="h1 fw-bold text-center">Critics Royale!</h2>
       <p>
         Don't have a league to join? Want to start playing in the middle of the year? Our "Critics Royale" mode is structured similar to Daily Fantasy Sports, allowing you to compete on your own
         against the entire site for a leaderboard position. Instead of drafting, you're given a 'budget' which you use to select your games. Your goal is to spend that money wisely and put together
         the best lineup of games that you can.
       </p>
     </div>
-  </div>
+  </section>
 
-  <div class="row justify-content-center">
-    <div class="col-xl-4 offset-xl-1 col-lg-5 offset-lg-1 col-md-0 offset-md-0 computer-image-area">
-      <img src="@/assets/monitor-mock.png" class="computer-image" />
+  <section class="row justify-content-center">
+    <div class="col-xl-4 offset-xl-1 col-lg-5 offset-lg-1 computer-image-area">
+      <img src="@/assets/monitor-mock.png" class="computer-image" alt="" />
     </div>
-    <div class="col-lg-5 col-md-12 get-started-area">
-      <div class="get-started-message">
-        <h2>How to get Started</h2>
-      </div>
+    <div class="col-lg-5 get-started-area">
+      <h2>How to get Started</h2>
 
-      <div class="starting-steps">
-        <div class="starting-step">
+      <ol class="list-unstyled mb-0" role="list">
+        <li class="starting-step">
           <font-awesome-layers class="fa-4x">
             <font-awesome-icon :icon="['far', 'circle']" />
             <font-awesome-icon icon="trophy" transform="shrink-8" :style="{ color: 'd6993a' }" />
@@ -75,8 +71,8 @@
             <br />
             <span>Create a League</span>
           </div>
-        </div>
-        <div class="starting-step">
+        </li>
+        <li class="starting-step">
           <font-awesome-layers class="fa-4x">
             <font-awesome-icon :icon="['far', 'circle']" />
             <font-awesome-icon icon="user-friends" transform="shrink-9" :style="{ color: 'd6993a' }" />
@@ -86,8 +82,8 @@
             <br />
             <span>Invite your friends</span>
           </div>
-        </div>
-        <div class="starting-step">
+        </li>
+        <li class="starting-step">
           <font-awesome-layers class="fa-4x">
             <font-awesome-icon :icon="['far', 'circle']" />
             <font-awesome-icon icon="list-ol" transform="shrink-8" :style="{ color: 'd6993a' }" />
@@ -97,76 +93,78 @@
             <br />
             <span>Draft your roster</span>
           </div>
-        </div>
-      </div>
+        </li>
+      </ol>
     </div>
-  </div>
+  </section>
 
-  <div class="row features-area bg-secondary">
+  <section class="row features-area bg-secondary">
     <div class="col-12">
-      <h2 class="features-heading">Features and Highlights</h2>
-      <div class="feature-highlights-area">
-        <div class="row">
-          <div class="col-sm-12 col-md-6">
-            <div class="feature-highlight shadowed">
-              <font-awesome-layers class="fa-4x">
-                <font-awesome-icon :icon="['far', 'circle']" />
-                <font-awesome-icon icon="user-friends" transform="shrink-9" :style="{ color: 'd6993a' }" />
-              </font-awesome-layers>
-              <span class="feature-description">Compete with your friends</span>
-            </div>
+      <h2 class="text-center">Features and Highlights</h2>
+      <ul class="row list-unstyled mb-0" role="list">
+        <li class="col-md-6">
+          <div class="feature-highlight shadowed">
+            <font-awesome-layers class="fa-4x">
+              <font-awesome-icon :icon="['far', 'circle']" />
+              <font-awesome-icon icon="user-friends" transform="shrink-9" :style="{ color: 'd6993a' }" />
+            </font-awesome-layers>
+            <span class="feature-description">Compete with your friends</span>
           </div>
-          <div class="col-sm-12 col-md-6">
-            <div class="feature-highlight shadowed">
-              <font-awesome-layers class="fa-4x">
-                <font-awesome-icon :icon="['far', 'circle']" />
-                <font-awesome-icon icon="list-ol" transform="shrink-8" :style="{ color: 'd6993a' }" />
-              </font-awesome-layers>
-              <span class="feature-description">Assemble your dream team</span>
-            </div>
+        </li>
+        <li class="col-md-6">
+          <div class="feature-highlight shadowed">
+            <font-awesome-layers class="fa-4x">
+              <font-awesome-icon :icon="['far', 'circle']" />
+              <font-awesome-icon icon="list-ol" transform="shrink-8" :style="{ color: 'd6993a' }" />
+            </font-awesome-layers>
+            <span class="feature-description">Assemble your dream team</span>
           </div>
-          <div class="col-sm-12 col-md-6">
-            <div class="feature-highlight shadowed">
-              <font-awesome-layers class="fa-4x">
-                <font-awesome-icon :icon="['far', 'circle']" />
-                <font-awesome-icon icon="crown" transform="shrink-8" :style="{ color: 'd6993a' }" />
-              </font-awesome-layers>
-              <span class="feature-description">Claim the crown</span>
-            </div>
+        </li>
+        <li class="col-md-6">
+          <div class="feature-highlight shadowed">
+            <font-awesome-layers class="fa-4x">
+              <font-awesome-icon :icon="['far', 'circle']" />
+              <font-awesome-icon icon="crown" transform="shrink-8" :style="{ color: 'd6993a' }" />
+            </font-awesome-layers>
+            <span class="feature-description">Claim the crown</span>
           </div>
-          <div class="col-sm-12 col-md-6">
-            <div class="feature-highlight shadowed">
-              <font-awesome-layers class="fa-4x">
-                <font-awesome-icon :icon="['far', 'circle']" />
-                <font-awesome-icon icon="money-bill-alt" transform="shrink-8" :style="{ color: 'd6993a' }" />
-                <font-awesome-icon icon="slash" transform="shrink-6" />
-              </font-awesome-layers>
-              <span class="feature-description">Totally free</span>
-            </div>
+        </li>
+        <li class="col-md-6">
+          <div class="feature-highlight shadowed">
+            <font-awesome-layers class="fa-4x">
+              <font-awesome-icon :icon="['far', 'circle']" />
+              <font-awesome-icon icon="money-bill-alt" transform="shrink-8" :style="{ color: 'd6993a' }" />
+              <font-awesome-icon icon="slash" transform="shrink-6" />
+            </font-awesome-layers>
+            <span class="feature-description">Totally free</span>
           </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Frequently Asked Questions</h2>
+    <div class="full-welcome">
+      <homeFaq />
+      <div class="alert alert-secondary">
+        <div class="d-flex">
+          <div class="me-auto p-2">More Questions?</div>
+          <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
         </div>
       </div>
     </div>
-  </div>
-
-  <h2>Frequently Asked Questions</h2>
-  <div class="full-welcome">
-    <homeFaq></homeFaq>
-    <div class="alert alert-secondary">
-      <div class="d-flex">
-        <div class="me-auto p-2">More Questions?</div>
+    <div class="minimal-welcome">
+      <div class="alert alert-secondary">
         <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
       </div>
     </div>
-  </div>
-  <div class="minimal-welcome">
-    <div class="alert alert-secondary">
-      <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
-    </div>
-  </div>
+  </section>
 
-  <h2>So far we have...</h2>
-  <siteCounts></siteCounts>
+  <section>
+    <h2>So far we have...</h2>
+    <siteCounts />
+  </section>
 </template>
 
 <script lang="ts">
@@ -191,6 +189,7 @@ export default defineComponent({
   }
 });
 </script>
+
 <style scoped>
 @media only screen and (max-width: 679px) {
   .full-welcome {
@@ -210,28 +209,17 @@ export default defineComponent({
   }
 }
 
-.hero-message-area {
-  display: flex; /* establish flex container */
-  flex-direction: column; /* make main axis vertical */
-  justify-content: center; /* center items vertically, in this case */
-  align-items: center; /* center items horizontally, in this case */
-}
-
 .registration-area {
   padding-top: 35px;
   padding-bottom: 35px;
-  display: flex; /* establish flex container */
-  flex-direction: column; /* make main axis vertical */
-  align-items: center; /* center items horizontally, in this case */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .registration-box {
   width: 100%;
   max-width: 500px;
-}
-
-.welcome-heading {
-  text-align: center;
 }
 
 .welcome-message {
@@ -255,14 +243,15 @@ export default defineComponent({
 }
 
 .starting-step {
-  display: flex; /* establish flex container */
-  flex-direction: row; /* make main axis vertical */
+  display: flex;
+  flex-direction: row;
   margin-bottom: 25px;
 }
 
 .starting-step-text {
   margin-left: 10px;
 }
+
 .step-number-text {
   font-weight: bold;
   text-transform: uppercase;
@@ -274,29 +263,15 @@ export default defineComponent({
   padding-bottom: 15px;
 }
 
-.features-heading {
-  text-align: center;
-}
-
 .feature-highlight {
   margin: 2px;
-  display: flex; /* establish flex container */
-  align-items: center; /* center items horizontally, in this case */
+  display: flex;
+  align-items: center;
 }
 
 .feature-description {
   font-weight: bold;
   padding-left: 7px;
-  vertical-align: middle;
-}
-
-.faq-button {
-  text-align: center;
-}
-
-.critic-royale-logo-area {
-  display: flex;
-  justify-content: center;
 }
 
 .critic-royale-logo {
