@@ -181,11 +181,17 @@ Done (2026-12-02). The three notes below are fixed; what changed is in [Found al
 `info/siteCounts`), `about` (also `siteCounts`), `community`, `contact`, `discord-bot`, `faq`,
 `fantasy-critic-plus`, `how-to-play`, `not-found`, `site-updates`. Test signed in and signed out.
 
+Done (2026-12-03). Every note below is fixed except `refreshBasicData`, which moved to the admin pages; what
+changed is in [Found along the way](#found-along-the-way). Each page's invisible changes are a commit of its own
+(20b656c58 and the six before it), and the visible ones follow, one concern each. `RouteSmokeTests` asserts a
+clean axe scan on all ten pages.
+
 - **The navbar and footer are most of the scan**: `image-alt` (the logo, Royale and Plus icons; 363 elements on
   102 scans) and `link-name` (the navbar brand, and the icon-only Patreon and Discord links; 204), on every page.
   `list` on the logged-out navbar's `ul.ms-auto`. Clearing them clears them everywhere.
 - **Semantic shell:** `<header>`, `<nav>` and `<footer>`. `main` is already the page column (step 6).
-- **Uncaught loads** (item 1): `siteCounts`, `about`'s donors, and `interLeagueStore.refreshBasicData`.
+- **Uncaught loads** (item 1): `siteCounts`, `about`'s donors. (`interLeagueStore.refreshBasicData` is only
+  called from the Admin Console: family 12.)
 - **How to Play** nests `lg-10` blocks inside the page column (step 6), and uses `<label>` for prose (item 12).
 - **Welcome:** the step icons have `:style="{ color: 'd6993a' }"`, with no `#`, so they were never orange. Its
   OpenCritic link breaks `link-in-text-block`: a link in prose with no underline. The `<br>`s in the hero and
@@ -427,6 +433,7 @@ Pages: `admin-console` (with `admin/recentJobsTable` and `admin/serviceMonitor`)
   announces a menu with no name: the Admin Console's Other Jobs and the year menus. The library's; work around it
   or leave it.
 - The admin pages' one banner for "the last thing you did" follows step 7's convention for it.
+- **Uncaught load** (item 1): `interLeagueStore.refreshBasicData`, which the Admin Console calls.
 
 ## Found along the way
 
@@ -458,4 +465,11 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 2 | Welcome | Three `h1`s; "Play free forever!" and "Critics Royale!" head sections of the page | `h2`s with an `h2`'s look, a step smaller (Steve: no heading classes) |
 | 2 | Welcome, About: site counts | Each count was an `h3` and its label an `h4`, so "8,256" was a heading; a failed load left the section empty | A description list, label then count, with the count still shown above it; a little looser, at body text's line height. Loads through `useRequest`: a spinner, and an alert if it fails |
 | 2 | Links, bold text and their punctuation: About, Community, Contact, Discord Bot, Edit League, FAQ, Fantasy Critic Plus, Welcome, Critics Royale's info, Royale Publisher's modals, and the League and Manage Drafts pages | Prettier broke the line between a tag and the punctuation after it, which Vue renders as a space: "opencritic.com ." (43 places). An external-link icon's margin left a gap before the punctuation too | Joined, and Prettier keeps them joined (`htmlWhitespaceSensitivity: css`); the 12 external-link icons followed by punctuation have no right margin |
+| 2 | About, Discord Bot, Community | Headings skipped levels: About's h4s under h2s, Discord Bot's h4s and its commands' h5s; Community's first section was an h3 beside h2s | One level up each, so a little larger |
+| 2 | Discord Bot, FAQ, How to Play, Not Found | Text styled as a heading: the unofficial bots' note, two list lead-ins, How to Play's closing line, "There isn't a page here." | Text with its default look. How to Play's step numbers were h1s: spans at `fs-1`, hidden from screen readers, since the ordered list numbers the steps |
+| 2 | FAQ, Discord Bot, How to Play, Contact | Answers, command descriptions, step blurbs and wells were bare text, spans or labels (item 12) | Paragraphs: their links are underlined, text before a list gets a paragraph's space, and the step blurbs lose the label's bold |
+| 2 | How to Play | Its sections sat in a col-lg-10 inside the page column, so from lg up they were narrower than the page, and than on main | The page column's width |
+| 2 | About, Site Updates | About's donors load wasn't caught; Site Updates showed "No site updates have been posted yet." when its load failed (items 1 and 7) | `useRequest`: an alert on failure; Site Updates shows the spinner while loading and the empty message only after a load that succeeded |
+| 2 | FAQ, How to Play | Links whose `title` repeated their text | Gone |
+| 2 | About, Community, Contact, Discord Bot, FAQ, Fantasy Critic Plus, How to Play | Obvious typos: recieve (8), seperate (3), reccommend (2), partipate, thier, "let's you", "it's accuracy", "is great shape", "can chose an icon", "made of up of", "the player that choose last", "account(can't" | Fixed; nothing else in the copy changed |
 | 2 | Welcome | Every page sits in `<main>`'s `col-md-10`, so the grey sections that ran edge to edge on main became boxes (Steve) | A `fullWidth` route flag gives Welcome all of `<main>`, as every page had on main, and each section takes main's width again: Play Free, Critics Royale and the counts edge to edge, the rest in the middle ten columns |

@@ -21,7 +21,10 @@ public sealed class RouteSmokeTests : UiTestBase
     /// <summary>
     /// The paths the page pass has finished. A family adds its pages here when it closes.
     /// </summary>
-    private static readonly HashSet<string> Accessible = ["/"];
+    private static readonly HashSet<string> Accessible =
+    [
+        "/", "/about", "/community", "/contact", "/discord-bot", "/faq", "/fantasy-critic-plus", "/how-to-play", "/site-updates", "/no-such-page",
+    ];
 
     private LeagueFixture _league = null!;
     private Guid _managerUserID;
@@ -54,9 +57,18 @@ public sealed class RouteSmokeTests : UiTestBase
 
     public static IEnumerable<TestCaseData> LoggedOutPages()
     {
-        foreach (var phone in new[] { false, true })
+        var pages = new (string Path, string Heading)[]
         {
-            yield return new TestCaseData("/", "Registration is free!", phone).SetArgDisplayNames("/", phone ? "phone" : "desktop");
+            ("/", "Registration is free!"),
+            ("/no-such-page", "Woops!"),
+        };
+
+        foreach (var (path, heading) in pages)
+        {
+            foreach (var phone in new[] { false, true })
+            {
+                yield return new TestCaseData(path, heading, phone).SetArgDisplayNames(path, phone ? "phone" : "desktop");
+            }
         }
     }
 
