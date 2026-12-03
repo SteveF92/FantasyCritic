@@ -7,5 +7,6 @@ declare module 'vue-router' {
     publicOnly?: boolean;
     adminOnly?: boolean;
     delayScroll?: boolean;
+    fullWidth?: boolean;
   }
 }

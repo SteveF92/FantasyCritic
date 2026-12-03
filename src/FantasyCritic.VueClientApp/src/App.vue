@@ -5,7 +5,7 @@
       <topNavbar />
       <div class="container-fluid flex-grow-1">
         <div class="row">
-          <main id="main-content" ref="main" class="col-md-10 offset-md-1 main-content" tabindex="-1">
+          <main id="main-content" ref="main" class="main-content" :class="$route.meta.fullWidth ? 'col-12' : 'col-md-10 offset-md-1'" tabindex="-1">
             <router-view></router-view>
           </main>
         </div>

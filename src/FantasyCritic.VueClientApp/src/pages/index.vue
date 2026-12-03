@@ -1,22 +1,26 @@
 <template>
   <section class="row">
-    <div class="col-md-5 offset-md-1 d-flex flex-column justify-content-center align-items-center">
-      <div>
-        <h1 class="shadowed">
-          Fantasy Football...
-          <br />
-          for video games!
-        </h1>
-        <p class="shadowed">Fantasy Critic is a game where you get to play as your own "fantasy" video game publisher. It's your job to choose the best reviewing games to publish!</p>
-      </div>
-    </div>
-    <div class="col-md-6 registration-area">
-      <div class="registration-box shadowed">
-        <h2>Registration is free!</h2>
-        <b-button variant="primary" href="/Account/Register" class="px-3 py-2">
-          <span>Sign up</span>
-          <font-awesome-icon class="ms-1" icon="user-plus" />
-        </b-button>
+    <div class="col-lg-10 offset-lg-1">
+      <div class="row">
+        <div class="col-md-5 offset-md-1 d-flex flex-column justify-content-center align-items-center">
+          <div>
+            <h1 class="shadowed">
+              Fantasy Football...
+              <br />
+              for video games!
+            </h1>
+            <p class="shadowed">Fantasy Critic is a game where you get to play as your own "fantasy" video game publisher. It's your job to choose the best reviewing games to publish!</p>
+          </div>
+        </div>
+        <div class="col-md-6 registration-area">
+          <div class="registration-box shadowed">
+            <h2>Registration is free!</h2>
+            <b-button variant="primary" href="/Account/Register" class="px-3 py-2">
+              <span>Sign up</span>
+              <font-awesome-icon class="ms-1" icon="user-plus" />
+            </b-button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -98,8 +102,8 @@
     </div>
   </section>
 
-  <section class="row features-area bg-secondary">
-    <div class="col-12">
+  <section class="row">
+    <div class="col-lg-10 offset-lg-1 features-area bg-secondary">
       <h2 class="text-center">Features and Highlights</h2>
       <ul class="row list-unstyled mb-0" role="list">
         <li class="col-md-6">
@@ -143,27 +147,37 @@
     </div>
   </section>
 
-  <section>
-    <h2>Frequently Asked Questions</h2>
-    <div class="full-welcome">
-      <homeFaq />
-      <div class="alert alert-secondary">
-        <div class="d-flex">
-          <div class="me-auto p-2">More Questions?</div>
-          <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
+  <section class="row">
+    <div class="col-10 offset-1">
+      <h2>Frequently Asked Questions</h2>
+      <div class="full-welcome">
+        <homeFaq />
+        <div class="alert alert-secondary">
+          <div class="d-flex">
+            <div class="me-auto p-2">More Questions?</div>
+            <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="minimal-welcome">
-      <div class="alert alert-secondary">
-        <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
+      <div class="minimal-welcome">
+        <div class="alert alert-secondary">
+          <b-button class="px-3 py-2" variant="primary" :to="{ name: 'faq' }">View our FAQ Page</b-button>
+        </div>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>So far we have...</h2>
-    <siteCounts />
+    <div class="row">
+      <div class="col-lg-10 offset-lg-1">
+        <h2>So far we have...</h2>
+      </div>
+    </div>
+    <div class="row bg-secondary">
+      <div class="col-lg-10 offset-lg-1">
+        <siteCounts />
+      </div>
+    </div>
   </section>
 </template>
 
@@ -178,7 +192,8 @@ definePage({
   meta: {
     title: 'Welcome',
     isPublic: true,
-    publicOnly: true
+    publicOnly: true,
+    fullWidth: true
   }
 });
 
