@@ -1,8 +1,17 @@
 <template>
   <div class="toast-container position-fixed top-0 end-0 p-3">
-    <b-toast v-for="toast in toasts" :key="toast.id" :model-value="5000" no-progress solid no-close-button :variant="toast.variant" @hidden="removeToast(toast.id)">
+    <b-toast
+      v-for="toast in toasts"
+      :key="toast.id"
+      :model-value="5000"
+      no-progress
+      solid
+      no-close-button
+      :variant="toast.variant"
+      :is-status="toast.variant !== 'danger'"
+      @hidden="removeToast(toast.id)">
       <template #default="{ hide }">
-        <div class="toast-flex">
+        <div class="d-flex justify-content-between align-items-center">
           <span>{{ toast.message }}</span>
           <button type="button" class="font-awesome-button" aria-label="Close" @click="hide()">
             <font-awesome-icon class="toast-close" icon="xmark" size="xl" />
@@ -28,3 +37,9 @@ export default defineComponent({
   }
 });
 </script>
+
+<style scoped>
+.toast-close:hover {
+  color: black;
+}
+</style>
