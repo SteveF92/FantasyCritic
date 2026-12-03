@@ -222,6 +222,11 @@ export default defineComponent({
   methods: {
     formatDateTime,
     async fetchRequestedGame() {
+      this.masterGame = null;
+      this.requestNote = '';
+      this.openCriticLink = '';
+      this.ggLink = '';
+      this.loadGame.reset();
       const masterGameID = this.$route.query.mastergameid;
       if (typeof masterGameID === 'string') {
         await this.fetchMasterGame(masterGameID);
@@ -242,9 +247,9 @@ export default defineComponent({
       }
       const request: MasterGameChangeRequestRequest = {
         masterGameID: this.masterGame.masterGameID,
-        requestNote: this.requestNote,
-        openCriticLink: this.openCriticLink,
-        ggLink: this.ggLink
+        requestNote: this.requestNote.trim(),
+        openCriticLink: this.openCriticLink.trim(),
+        ggLink: this.ggLink.trim()
       };
 
       this.successMessage = null;
