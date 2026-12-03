@@ -15,7 +15,7 @@
         <div class="col-xl-6">
           <h3>Publisher Icons and Slogans</h3>
           <p>
-            Plus users can chose an icon and slogan to represent their Publishers, both in normal leagues and in Critics Royale. Right now, the icon is limited to "one emoji", but we may add support
+            Plus users can choose an icon and slogan to represent their Publishers, both in normal leagues and in Critics Royale. Right now, the icon is limited to "one emoji", but we may add support
             for custom images in the future.
           </p>
           <h3>Share Publisher Option</h3>
@@ -30,8 +30,8 @@
         <div class="col-xl-6">
           <h3>Conferences</h3>
           <p>
-            Plus users have the ability to form "conferences", which are made of up of more than one league. This feature is intended to be used by large groups of 20 or more users who want to all
-            play Fantasy Critic together.
+            Plus users have the ability to form "conferences", which are made up of more than one league. This feature is intended to be used by large groups of 20 or more users who want to all play
+            Fantasy Critic together.
           </p>
           <p>
             Any user can be in a conference, but only Plus Users can form and manage a conference. For more details, check out the

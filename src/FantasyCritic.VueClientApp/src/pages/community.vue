@@ -69,7 +69,7 @@
         <p>
           Created by HikarW from the Fantasy Critic Discord, this is an
           <em>extremely</em>
-          in depth drafting guide for the 2026 season. Again, I, Steve Fallon, cannot guarantee it's accuracy, but I wanted to feature it here as it is very clearly well researched. Click
+          in depth drafting guide for the 2026 season. Again, I, Steve Fallon, cannot guarantee its accuracy, but I wanted to feature it here as it is very clearly well researched. Click
           <a href="/documents/HikarW's 2026 FantasyCritic Draft Guide.pdf" target="_blank" rel="noopener">here</a>
           for the full guide.
         </p>

@@ -537,12 +537,12 @@
                   <ul>
                     <li>
                       <strong>Show New Game Announcements</strong>
-                      - If Enabled, the channel will recieve a one time announcement about games Fantasy Critic just learned about and added to the site, will only show games not affected by other
+                      - If Enabled, the channel will receive a one time announcement about games Fantasy Critic just learned about and added to the site, will only show games not affected by other
                       filters.
                     </li>
                     <li>
                       <strong>Show Just Released Announcements</strong>
-                      - If Enabled, the channel will recieve a one time announcement about a game that just hit its release date! Will only show games not affected by other filters.
+                      - If Enabled, the channel will receive a one time announcement about a game that just hit its release date! Will only show games not affected by other filters.
                     </li>
                   </ul>
                 </li>
@@ -581,7 +581,7 @@
                     </li>
                     <li>
                       <strong>Show Edited Game News</strong>
-                      - If Enabled, will show news about edits to a game, like thier release date, name change, or notes etc.. Will only show edits for games not affected by other filters.
+                      - If Enabled, will show news about edits to a game, like their release date, name change, or notes etc.. Will only show edits for games not affected by other filters.
                     </li>
                   </ul>
                 </li>

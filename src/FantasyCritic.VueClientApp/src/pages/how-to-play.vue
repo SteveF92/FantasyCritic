@@ -79,7 +79,7 @@
       <p>
         However many people you have, we
         <em>strongly</em>
-        reccommend setting aside at least an hour to dedicate to your draft. While being together in person is not required, we do think that is the most fun way to do it. Unless there's a pandemic.
+        recommend setting aside at least an hour to dedicate to your draft. While being together in person is not required, we do think that is the most fun way to do it. Unless there's a pandemic.
         Then take appropriate precautions.
       </p>
       <p>
@@ -96,7 +96,7 @@
     <div class="text-well">
       <p>
         Okay, so it's draft time! The league manager starts the draft, and the first player up will choose their first game. After that, each player will follow suit. After every player has a game,
-        the player that choose last in the first round will choose first in the second round. This is called a "snake draft".
+        the player that chose last in the first round will choose first in the second round. This is called a "snake draft".
       </p>
       <p>
         Once every player has drafted all of their games, each player will choose their counter picks. For more info,

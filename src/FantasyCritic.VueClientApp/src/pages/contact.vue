@@ -47,7 +47,7 @@
         <a href="/account/manage/supportticket">Support Ticket</a>. Support tickets are not ideal for back and forth communication, so after creating one, feel free to message me on Discord/email me.
       </p>
       <p>
-        If you have an issue with your account(can't login, can't verify email, etc), please reach out to me directly via DM on Discord. Additionally, if one of your league members is having issues
+        If you have an issue with your account (can't login, can't verify email, etc), please reach out to me directly via DM on Discord. Additionally, if one of your league members is having issues
         with their account, you should have them reach out to me directly, rather than contacting me on their behalf.
       </p>
       <h3>Other Issues</h3>

@@ -73,13 +73,13 @@
       </p>
       <p>
         The site continues to grow in features as well. In late 2019 I added "Critic's Royale", with the goal of making the site easier to jump into. 2020 saw the addition of "game dropping", which
-        was intended to keep people engaged throughout the year, even if some of their games get delayed. For 2021, the big new feature so far is a streamlining of the "eligibility" system, which
-        let's you choose what games you can select in your leagues. I have more planned for later in the year as well, including a way to handle "shadow drops".
+        was intended to keep people engaged throughout the year, even if some of their games get delayed. For 2021, the big new feature so far is a streamlining of the "eligibility" system, which lets
+        you choose what games you can select in your leagues. I have more planned for later in the year as well, including a way to handle "shadow drops".
       </p>
 
       <h3>2024 Update</h3>
       <p>
-        At the time I'm writing this, Fantasy Critic has now been live for 5 years. The site is close to thirty thousand users and is great shape overall. A few years ago I had the opportunity to
+        At the time I'm writing this, Fantasy Critic has now been live for 5 years. The site is close to thirty thousand users and is in great shape overall. A few years ago I had the opportunity to
         spend a few months working on the site full time, which was a great experience. Many new features were added during that time, and I started a Patreon which really helps to cover the server
         costs to run the site. While the pace of updates has slowed since then, Fantasy Critic is still a very important project to me and I will continue to manage and update it for years to come.
       </p>
@@ -105,7 +105,7 @@
         hashing + salting. The site is open source, so if you are interested, you can check that part out for yourself.
       </p>
       <h3>Public Information</h3>
-      <p>Users can choose to partipate in leagues that are accessible to the public, or to keep their leagues private. User email addresses are not exposed to other users in either case.</p>
+      <p>Users can choose to participate in leagues that are accessible to the public, or to keep their leagues private. User email addresses are not exposed to other users in either case.</p>
       <h3>Cookies</h3>
       <p>Fantasy Critic uses cookies to manage user authentication, but we don't track you for advertising purposes or anything like that.</p>
       <h3>Advertising</h3>

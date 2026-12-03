@@ -165,7 +165,7 @@
       <template #body>
         <p>
           League Managers can set a league as test league whenever they want, but cannot change a test league into a regular league. You will need to contact me if you want me to change your league.
-          If I suspect that a league doesn't represent an honest effort by at least two seperate people, I reserve the right to set it as a test league.
+          If I suspect that a league doesn't represent an honest effort by at least two separate people, I reserve the right to set it as a test league.
         </p>
       </template>
     </collapseCard>
@@ -187,7 +187,7 @@
       <template #body>
         <p>
           Conferences are intended for large groups that do not fit into one league. If you have a group of, say, 50 people, there has not been a good way for you to play Fantasy Critic until now.
-          With conferences, you can split your group into seperate leagues, but keep those leagues linked together. This allows you to see cross-league standings, makes management easier, and more.
+          With conferences, you can split your group into separate leagues, but keep those leagues linked together. This allows you to see cross-league standings, makes management easier, and more.
         </p>
       </template>
     </collapseCard>
@@ -277,7 +277,7 @@
         <p>
           Both, actually. I try to maintain a fairly inclusive list of upcoming games, which I call my "master game" list. If your game is in this list, it will show up when you search for it when
           drafting. If it doesn't, you can draft a "unlisted" game. I will frequently update the list of "master games", and the league manager can link a "unlisted" game to a "master game" at any
-          point after the draft is completed, at no penalty to the player. However, if a game never recieves a score from OpenCritic, you will never get any points from it. They are fairly inclusive,
+          point after the draft is completed, at no penalty to the player. However, if a game never receives a score from OpenCritic, you will never get any points from it. They are fairly inclusive,
           but pick an extremely obscure game at your own risk.
         </p>
       </template>
@@ -326,7 +326,7 @@
         <p>
           If you’re familiar with Free Agency Acquisition Budget (FAAB) rules in fantasy football, it works like that. Essentially, any player that is interested in a game will place a secret "bid"
           for the game, using some of their available budget. Every player starts the year with $100 of budget. Then, on Saturday evenings at 8PM Eastern, the system will process those bids. The top
-          bidder for any given game will recieve the game and spend the money that they bid. The other players keep their money but do not get the game.
+          bidder for any given game will receive the game and spend the money that they bid. The other players keep their money but do not get the game.
         </p>
       </template>
     </collapseCard>
@@ -357,7 +357,7 @@
         <p>
           The intention of this system to help prevent one "highly tuned in" player from dominating a league by always being the first to know about new games. If half of your players frequently find
           themselves saying something like: "Hey I didn't even know that game got announced and you already picked it up for $1. I have no shot at winning!", then you should consider this setting. If
-          your leagues are already very competitive, we reccommend sticking with the 'secret' bidding system.
+          your leagues are already very competitive, we recommend sticking with the 'secret' bidding system.
         </p>
 
         <p>Since this feature was first added, some players have found ways to "game the system" a bit. Examples include:</p>
@@ -940,7 +940,7 @@
       <template #body>
         <p>
           There are two tags related to early access games. You can use them to chooses to ban games from being drafted/picked up if they are already playable in early access, or, alternatively, if
-          they are even PLANNED for early access. It's important to note that games will not recieve points until they are "fully released", meaning games do not get points while still in early
+          they are even PLANNED for early access. It's important to note that games will not receive points until they are "fully released", meaning games do not get points while still in early
           access. This is true even if they get reviews while in early access, which is rare.
         </p>
         <p>
@@ -1087,7 +1087,7 @@
                 <td>
                   <masterGameTagBadge tag-name="Remake"></masterGameTagBadge>
                 </td>
-                <td>This was originally released as two seperate Famicom games, never released in North America. It's a fairly substantial remake over the original.</td>
+                <td>This was originally released as two separate Famicom games, never released in North America. It's a fairly substantial remake over the original.</td>
               </tr>
               <tr>
                 <td>Live A Live</td>
@@ -1207,7 +1207,7 @@
         </p>
 
         <p>
-          A good way to think of this is like "positions" in Fantasy Football. You don't just draft 11 "players", you have quarterbacks, running backs, wide recievers, etc, each of which have
+          A good way to think of this is like "positions" in Fantasy Football. You don't just draft 11 "players", you have quarterbacks, running backs, wide receivers, etc, each of which have
           designated slots. In Fantasy Critic, these "positions" are the tags, so you can have "Remake" slot, a "Currently in Early Access" slot, and a "Virtual Reality" slot, if you so desire.
         </p>
       </template>
@@ -1232,7 +1232,7 @@
         </ul>
 
         <p>
-          A game in a slot it isn't eligible recieves no points, unless the game recieved negative points, then the points still count. A game's projected points also always count towards tiebreakers
+          A game in a slot it isn't eligible receives no points, unless the game received negative points, then the points still count. A game's projected points also always count towards tiebreakers
           on bids, to prevent players from trying to game the tiebreaker system.
         </p>
 
