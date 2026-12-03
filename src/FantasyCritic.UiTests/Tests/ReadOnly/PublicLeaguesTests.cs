@@ -72,6 +72,10 @@ public sealed class PublicLeaguesTests : UiTestBase
         var (page, year, _) = await OpenAsync();
         var table = page.GetByRole(AriaRole.Table);
 
+        // The new year's list starts on page 1, so the page the old list was on doesn't hide it.
+        await Ui.PageButton(page, 2).ClickAsync();
+        await Expect(Ui.BodyRows(table)).ToHaveCountAsync(2);
+
         await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/League/PublicLeagues/2025$"));
         await Expect(Ui.BodyRows(table)).ToHaveCountAsync(3);
         Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EqualTo(new[] { "Older League 03", "Older League 02", "Older League 01" }));

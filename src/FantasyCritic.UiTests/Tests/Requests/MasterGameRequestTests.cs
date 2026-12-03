@@ -53,7 +53,30 @@ public sealed class MasterGameRequestTests : UiTestBase
         await Expect(row).ToBeVisibleAsync();
         await row.GetByRole(AriaRole.Button, new() { Name = "Cancel Request" }).ClickAsync();
         await Expect(page.GetByText("Master Game request was deleted.")).ToBeVisibleAsync();
+        await Expect(page.GetByText("Master Game request made.")).ToHaveCountAsync(0);
         await Expect(row).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    public async Task SubmitWantsTheDateTheCheckboxAsksFor()
+    {
+        var user = await NewUserAsync();
+        var page = await NewSignedInPageAsync(user, "/master-game-request");
+        var submit = page.GetByRole(AriaRole.Button, new() { Name = "Submit" });
+        await Expect(Ui.Heading(page, "Master Game Request")).ToBeVisibleAsync();
+
+        await page.Locator("#gameName").FillAsync("UI Dated Game");
+        await page.Locator("#requestNote").FillAsync("Announced at a showcase this week, with a trailer and a date.");
+        await page.Locator("#estimatedReleaseDate").FillAsync("   ");
+        await Expect(submit).ToBeDisabledAsync();
+        await page.Locator("#estimatedReleaseDate").FillAsync("Spring 2027");
+        await Expect(submit).ToBeEnabledAsync();
+
+        // A confirmed release date replaces the estimate, so the estimate alone no longer does.
+        await page.GetByText("Does this game have a confirmed release date?").ClickAsync();
+        await Expect(submit).ToBeDisabledAsync();
+        await page.Locator("#releaseDate").FillAsync("2027-03-15");
+        await Expect(submit).ToBeEnabledAsync();
     }
 
     [Test]

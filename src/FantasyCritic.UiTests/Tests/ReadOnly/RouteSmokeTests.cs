@@ -19,12 +19,19 @@ public sealed class RouteSmokeTests : UiTestBase
     private static readonly ViewportSize Phone = new() { Width = 375, Height = 812 };
 
     /// <summary>
-    /// The paths the page pass has finished. A family adds its pages here when it closes.
+    /// The paths the page pass has finished, without their query. A family adds its pages here when it closes.
     /// </summary>
     private static readonly HashSet<string> Accessible =
     [
         "/", "/about", "/community", "/contact", "/discord-bot", "/faq", "/fantasy-critic-plus", "/how-to-play", "/site-updates", "/no-such-page",
+        "/games", "/game-changes", "/most-desired-reviews", "/top-bids-and-drops", "/public-leagues", "/advanced-game-stats",
+        "/master-game-request", "/master-game-change-request",
     ];
+
+    /// <summary>
+    /// The finished pages whose path ends in an ID.
+    /// </summary>
+    private static readonly string[] AccessiblePrefixes = ["/master-game/"];
 
     private LeagueFixture _league = null!;
     private Guid _managerUserID;
@@ -132,7 +139,11 @@ public sealed class RouteSmokeTests : UiTestBase
 
     public static IEnumerable<TestCaseData> LeaguePages()
     {
-        var pages = new[] { "home", "topBidsAndDrops", "league", "leagueHistory", "leagueAllTimeStats", "publisher", "mastergame" };
+        var pages = new[]
+        {
+            "home", "topBidsAndDrops", "league", "leagueHistory", "leagueAllTimeStats", "publisher", "mastergame", "masterGameRequest",
+            "masterGameChangeRequest",
+        };
         foreach (var name in pages)
         {
             foreach (var phone in new[] { false, true })
@@ -154,6 +165,8 @@ public sealed class RouteSmokeTests : UiTestBase
             "leagueAllTimeStats" => ($"/league-all-time-stats/{_league.LeagueID}", $"{_leagueName} All Time Stats"),
             "publisher" => ($"/publisher/{_league.Publishers[0].PublisherID}", _publisherName),
             "mastergame" => ($"/master-game/{_masterGameID}", _masterGameName),
+            "masterGameRequest" => ("/master-game-request", "Master Game Request"),
+            "masterGameChangeRequest" => ($"/master-game-change-request?mastergameid={_masterGameID}", _masterGameName),
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
         };
 
@@ -166,7 +179,8 @@ public sealed class RouteSmokeTests : UiTestBase
 
     private static async Task ExpectAccessibleIfFinishedAsync(IPage page, string path)
     {
-        if (Accessible.Contains(path))
+        var pathWithoutQuery = path.Split('?')[0];
+        if (Accessible.Contains(pathWithoutQuery) || AccessiblePrefixes.Any(prefix => pathWithoutQuery.StartsWith(prefix, StringComparison.Ordinal)))
         {
             await Accessibility.ExpectNoViolationsAsync(page);
         }

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -68,9 +69,9 @@ public sealed class MasterGamesTests : UiTestBase
     {
         var page = await OpenWithPlantedGamesAsync();
         var table = page.GetByRole(AriaRole.Table);
-        var direction = page.GetByRole(AriaRole.Combobox).Filter(new() { Has = page.GetByRole(AriaRole.Option, new() { Name = "Desc" }) });
+        var direction = page.GetByRole(AriaRole.Combobox, new() { Name = "Sort direction" });
 
-        await page.GetByRole(AriaRole.Combobox, new() { Name = "Sort" }).SelectOptionAsync(new SelectOptionValue { Label = "Name" });
+        await page.GetByRole(AriaRole.Combobox, new() { Name = "Sort", Exact = true }).SelectOptionAsync(new SelectOptionValue { Label = "Name" });
         await direction.SelectOptionAsync(new SelectOptionValue { Label = "Asc" });
 
         await Expect(table.Locator("tbody tr").First).ToContainTextAsync("Alpha Game");
@@ -128,6 +129,38 @@ public sealed class MasterGamesTests : UiTestBase
 
         await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync(currentYear), new Regex($"/api/Game/MasterGameYear/{currentYear}$"));
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(50);
+    }
+
+    [Test]
+    public async Task AnotherYearClearsTheChosenLeague()
+    {
+        var user = await NewPlusUserAsync();
+        var page = await NewPageAsync();
+        await Ui.PlantJsonAsync(page, new Regex(@"/api/League/MyLeagues\?"), _ => Task.FromResult<JsonNode>(new JsonArray(new JsonObject
+        {
+            ["leagueID"] = Guid.NewGuid().ToString(),
+            ["leagueName"] = "Planted League",
+            ["testLeague"] = false,
+            ["userIsFollowingLeague"] = false,
+            ["userIsActiveInMostRecentYearForLeague"] = true,
+            ["leagueIsActiveInActiveYear"] = true,
+        })));
+        await Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYearInLeagueContext/**", _ => Task.FromResult<JsonNode>(new JsonArray()));
+        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString("/games")}");
+
+        var league = page.GetByRole(AriaRole.Combobox, new() { Name = "View Games for League" });
+        await league.SelectOptionAsync(new SelectOptionValue { Label = "Planted League" });
+        var eligibleOnly = page.GetByRole(AriaRole.Radio, new() { Name = "Show only eligible games" });
+        await eligibleOnly.CheckAsync();
+
+        // The league belongs to the year it was chosen in, so another year starts without it or its filters.
+        var year = page.GetByRole(AriaRole.Combobox, new() { Name = "Year" });
+        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/Game/MasterGameYear/2025$"));
+        await Expect(league.Locator("option:checked")).ToHaveTextAsync("-- none --");
+        await Expect(eligibleOnly).ToBeHiddenAsync();
+
+        await league.SelectOptionAsync(new SelectOptionValue { Label = "Planted League" });
+        await Expect(eligibleOnly).Not.ToBeCheckedAsync();
     }
 
     [Test]

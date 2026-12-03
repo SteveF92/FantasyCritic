@@ -136,6 +136,15 @@ their family.
   space; where it must break, it writes `</a
 >.`. An external-link icon followed by punctuation takes `me-0`,
   since the site's `svg { margin-right: 4px }` is for icons before text.
+- **A row of links under a heading is a named `<nav>` list** (2026-12-03): a `<ul role="list">` in
+  `<nav aria-label>`, and the `|` separators `aria-hidden`, so they aren't read out between the links. Master Games
+  and Advanced Game Stats were first. Links that switch the page's own panels by hash set `aria-current` themselves:
+  vue-router ignores the hash, so it marks every one of them the current page.
+- **A select whose meaning the page already shows gets a hidden label** (2026-12-03): the year selects beside a
+  page's heading get `<label class="visually-hidden">Year</label>`, as `gameNews`' toggle has.
+- **Vue keeps the whitespace around text** (2026-12-03). It drops whitespace-only text between two elements, but
+  not the spaces around a bare `{{ }}`: unwrapping `<span>Label:</span>` + `<span>{{ value }}</span>` onto two lines
+  adds a space. Keep the inner span, or join them on one line.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert it: `RouteSmokeTests` runs
@@ -150,6 +159,10 @@ their family.
   boxes have an `<h3>Error!</h3>` heading.
 - **`fake-link` and `.btn`'s global 5px right margin.** 60 `fake-link` items, nearly all in `leagueActions`. Both
   go when the items become real buttons and the buttons sit in button groups.
+- **Info icons with popovers** (2026-12-03). The `info-circle` icons with `v-b-popover.hover` (about 10 files:
+  `masterGameDetails`' release dates, `masterGameYearStats`' Peak Hype Factor, Public Leagues' not-started hourglass,
+  ...) open only on hover, so a keyboard can't reach them and a touch screen barely can. A button around the icon,
+  as the tag badges' text takes focus, would fix it; left until it's settled for all of them.
 - **Floats beside a responsive table** (Current Bids' checkbox, the royale group standings' quarter picker) keep
   the global `.table-responsive { width: 100% }` rule. It goes when neither floats.
 
@@ -208,6 +221,12 @@ Pages: `games` (Master Games), `master-game`, `game-changes`, `most-desired-revi
 `public-leagues`, `advanced-game-stats`. Components: `games/` (`masterGameDetails`, `masterGameYearStats`,
 `masterGamesTable`) and `gameStats/`. `masterGameDetails` is also on Master Game Change Request.
 
+Done (2026-12-03). Every note below is fixed; the snapshot timeouts aren't the client's. What changed is in
+[Found along the way](#found-along-the-way): each page's invisible changes are a commit of their own (a7ae1b04a to
+310773157, the last the sticky headings), and the visible ones follow, one concern each. `masterGameDetails` stays a
+`<ul>`: most items are label and value, but the episodic note, the OpenCritic link and "Added by" aren't, so a `<dl>`
+didn't fit. `RouteSmokeTests` asserts a clean axe scan on all seven pages (Master Game by its path's start).
+
 - **Selects without a label** (item 11, axe `select-name`): the year selectors on Master Games and Public
   Leagues, and Master Games' league selector.
 - **`<label>` for prose** (item 12): `masterGameDetails`, `top-bids-and-drops`.
@@ -220,6 +239,9 @@ Pages: `games` (Master Games), `master-game`, `game-changes`, `most-desired-revi
 ### 4. Request pages
 
 `master-game-request`, `master-game-change-request`: create, delete and dismiss requests.
+
+Done (2026-12-03), b152d7a9b to f8cce4a04; both pages are in `RouteSmokeTests`' axe assertion, signed in, the
+correction page with a game.
 
 - Both nest `lg-10` blocks inside the page column (step 6).
 - Both already have a `ValidationForm`.
@@ -474,3 +496,21 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 2 | About, Community, Contact, Discord Bot, FAQ, Fantasy Critic Plus, How to Play | Obvious typos: recieve (8), seperate (3), reccommend (2), partipate, thier, "let's you", "it's accuracy", "is great shape", "can chose an icon", "made of up of", "the player that choose last", "account(can't" | Fixed; nothing else in the copy changed |
 | 2 | Welcome | Every page sits in `<main>`'s `col-md-10`, so the grey sections that ran edge to edge on main became boxes (Steve) | A `fullWidth` route flag gives Welcome all of `<main>`, as every page had on main, and each section takes main's width again: Play Free, Critics Royale and the counts edge to edge, the rest in the middle ten columns |
 | 2 | About | Its site counts lost their edge-to-edge grey section the same way (Steve) | `fullWidth` too: the text in the middle ten columns as on main, the counts edge to edge |
+| 3 | Master Games, Public Leagues | The year selects, Master Games' league select and the table's sort direction had no name (axe `select-name`, 8 elements) | Hidden "Year" labels, the league's label pointed at its select, "Sort direction" |
+| 3 | Master Games, Advanced Game Stats | The links under the heading were loose links with a bare "\|" read out between each | A named nav list; the separators are hidden from screen readers |
+| 3 | Advanced Game Stats | vue-router ignores the hash, so all three section links said they were the current page | Only the open section's link says so |
+| 3 | Master Game | The leagues under Your Leagues with this Game were plain links, so opening one reloaded the whole app | Router links |
+| 3 | Game Changes | Which of All, New games and Changes was chosen showed only by colour | The chosen button says it's pressed |
+| 3 | Top Bids and Drops, Master Game Change Request | The two-seasons note and a game's special notes were announced alerts of fixed copy; "Select a year:" was a label for nothing (items 3 and 12) | Plain alerts and a span; they look the same |
+| 3 | Master Games table | Stuck 1px higher (phase C), the headings moved up a pixel once scrolled, and stayed there after scrolling back up (Steve) | The scroll box draws the table's top line, so the headings stick where they rest and no rows show above them |
+| 3 | Master Games | A new year kept the chosen league, from the old year, and asked for its games in the new year (item 6) | Back to no league, and the league filters cleared |
+| 3 | Public Leagues | A new year kept the page, which the new list might not have (item 6) | Back to page 1 |
+| 3 | Master Game | Going back or forward to another game showed the old game's details and leagues until the new one loaded, and kept the old game's year stats and chart | Cleared first; the year stats start over with the new game, and it reloads only when the ID changes |
+| 3 | Master Game, Master Game Change Request | The Tags and Special Notes headings were h4s under h2s | h3s, a little larger |
+| 3 | Master Game | An episodic game's averaged score note was a label for nothing (item 12) | A paragraph, without the label's bold |
+| 3 | Master Game | Typos: "caluclated", and "earlist" in the Minimum Release Date popover | Fixed |
+| 4 | Master Game Request, Master Game Change Request | Their wells sat in a col-lg-10 inside the page column, the correction page's game in a second one, so from lg up they were narrower than the page | The page column's width; the game is a section under its name |
+| 4 | Master Game Request, Master Game Change Request | My Current Requests was an h3 under the h1 | An h2 in a section, a little larger |
+| 4 | Master Game Request, Master Game Change Request | "Master Game request made." and "was deleted." were plain alerts that never cleared, so after sending and cancelling both showed | Announced alerts; each action's message replaces the last |
+| 4 | Master Game Request | With the release date box ticked and no date chosen, a leftover estimate enabled Submit and was sent (item 8). The boxes stayed ticked after sending | Submit wants the date the box asks for, and an estimate that isn't only spaces; values are sent trimmed, and sending clears the boxes too |
+| 4 | Master Game Change Request | Another game in the URL kept the old game and what was typed for it until the new one loaded, or for good if it failed (items 6 and 9) | Cleared first; values sent trimmed |
