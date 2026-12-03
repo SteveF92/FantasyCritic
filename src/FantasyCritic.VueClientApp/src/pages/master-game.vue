@@ -35,28 +35,28 @@
         </div>
         <hr />
 
-        <div class="text-well">
+        <section class="text-well">
           <h2>Details</h2>
           <masterGameDetails :master-game="masterGame"></masterGameDetails>
-        </div>
+        </section>
 
         <MasterGameYearStats v-if="masterGameYears.length > 0" :master-game-id="mastergameid" :master-game-years="masterGameYears"></MasterGameYearStats>
 
-        <div v-if="sortedYears.length > 0" class="text-well league-game-section">
+        <section v-if="sortedYears.length > 0" class="text-well league-game-section">
           <h2>Your Leagues with this Game</h2>
 
-          <div v-for="year in sortedYears" :key="year">
+          <section v-for="year in sortedYears" :key="year">
             <h3>{{ year }}</h3>
             <ul>
               <li v-for="league in leaguesWithGameByYear[year]" :key="league.leagueID">
-                <a :href="leagueLink(league.leagueID, league.year)">{{ league.leagueName }}</a>
+                <router-link :to="{ name: 'league', params: { leagueid: league.leagueID, year: league.year } }">{{ league.leagueName }}</router-link>
                 <span v-if="league.isCounterPick" class="counter-pick-label">(Counter Picked)</span>
               </li>
             </ul>
-          </div>
-        </div>
+          </section>
+        </section>
 
-        <div v-if="changeLog && changeLog.length > 0" class="text-well master-game-section">
+        <section v-if="changeLog && changeLog.length > 0" class="text-well master-game-section">
           <h2>Change Log</h2>
           <b-table :items="changeLog" :fields="changeLogFields" bordered striped responsive small>
             <template #cell(timestamp)="data">
@@ -66,13 +66,13 @@
               {{ data.item.changedByUser.displayName }}
             </template>
           </b-table>
-        </div>
+        </section>
       </div>
     </div>
 
-    <div v-if="masterGame.subGames && masterGame.subGames.length > 0">
+    <section v-if="masterGame.subGames && masterGame.subGames.length > 0">
       <h2>Sub Games (Episodes)</h2>
-      <div v-for="subGame in masterGame.subGames" :key="subGame.masterGameID">
+      <section v-for="subGame in masterGame.subGames" :key="subGame.masterGameID">
         <h3>{{ subGame.gameName }}</h3>
         <p>
           <span class="detail-label">Release Date:</span>
@@ -85,8 +85,8 @@
             <font-awesome-icon icon="external-link-alt" size="xs" />
           </a>
         </p>
-      </div>
-    </div>
+      </section>
+    </section>
   </template>
 </template>
 
@@ -220,9 +220,6 @@ export default defineComponent({
         (leaguesByYear[league.year] ??= []).push(league);
       }
       this.leaguesWithGameByYear = leaguesByYear;
-    },
-    leagueLink(leagueId: string, year: number): string {
-      return `/league/${leagueId}/${year}`;
     }
   }
 });

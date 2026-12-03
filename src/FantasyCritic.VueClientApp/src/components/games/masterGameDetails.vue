@@ -8,7 +8,7 @@
       </li>
       <li v-if="masterGame.minimumReleaseDate && !masterGame.releaseDate">
         <span class="detail-label">Minimum Release Date:</span>
-        <span v-if="masterGame.minimumReleaseDate">{{ formatDate(masterGame.minimumReleaseDate) }}</span>
+        <span>{{ formatDate(masterGame.minimumReleaseDate) }}</span>
         <font-awesome-icon
           v-b-popover.hover.focus.right="'Minimum Release Date is our attempt at defining the \'earlist possible release date\' based on the above estimate from the makers of the game.'"
           color="white"
@@ -17,7 +17,7 @@
       </li>
       <li v-if="masterGame.maximumReleaseDate && !masterGame.releaseDate">
         <span class="detail-label">Maximum Release Date:</span>
-        <span v-if="masterGame.maximumReleaseDate">{{ formatDate(masterGame.maximumReleaseDate) }}</span>
+        <span>{{ formatDate(masterGame.maximumReleaseDate) }}</span>
         <font-awesome-icon
           v-b-popover.hover.focus.right="'Maximum Release Date is our attempt at defining the \'latest possible release date\' based on the above estimate from the makers of the game.'"
           color="white"
@@ -26,15 +26,15 @@
       </li>
       <li v-if="masterGame.earlyAccessReleaseDate">
         <span class="detail-label">Early Access Release Date:</span>
-        <span v-if="masterGame.earlyAccessReleaseDate">{{ formatDate(masterGame.earlyAccessReleaseDate) }}</span>
+        <span>{{ formatDate(masterGame.earlyAccessReleaseDate) }}</span>
       </li>
       <li v-if="masterGame.internationalReleaseDate">
         <span class="detail-label">International Release Date:</span>
-        <span v-if="masterGame.internationalReleaseDate">{{ formatDate(masterGame.internationalReleaseDate) }}</span>
+        <span>{{ formatDate(masterGame.internationalReleaseDate) }}</span>
       </li>
       <li v-if="masterGame.announcementDate">
         <span class="detail-label">Announcement Date:</span>
-        <span v-if="masterGame.announcementDate">{{ formatDate(masterGame.announcementDate) }}</span>
+        <span>{{ formatDate(masterGame.announcementDate) }}</span>
       </li>
       <li v-if="masterGame.delayContention">
         <span class="detail-label">Delay In Contention:</span>

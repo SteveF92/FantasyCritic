@@ -1,50 +1,48 @@
 <template>
-  <div v-if="masterGameYears.length" class="master-game-year-stats">
-    <div v-if="selectedMasterGameYear" class="text-well">
-      <h2 class="stats-title-row">
-        <span class="stats-for-label">Stats for</span>
-        <b-dropdown v-if="selectedYear != null" id="master-game-stats-year" class="btn-group master-game-stats-year-dropdown" :text="selectedYear.toString()" aria-label="Year for stats">
-          <b-dropdown-item v-for="year in selectableYears" :key="year" :active="selectedYear === year" @click="selectYear(year)">
-            {{ year }}
-          </b-dropdown-item>
-        </b-dropdown>
-      </h2>
-      <ul>
-        <li>Drafted or picked up in {{ formatPercent(selectedMasterGameYear.eligiblePercentStandardGame, 1) }} of leagues where it is eligible.</li>
+  <section v-if="selectedMasterGameYear" class="text-well master-game-year-stats">
+    <h2 class="stats-title-row">
+      <span class="stats-for-label">Stats for</span>
+      <b-dropdown v-if="selectedYear != null" id="master-game-stats-year" class="btn-group master-game-stats-year-dropdown" :text="selectedYear.toString()" aria-label="Year for stats">
+        <b-dropdown-item v-for="year in selectableYears" :key="year" :active="selectedYear === year" @click="selectYear(year)">
+          {{ year }}
+        </b-dropdown-item>
+      </b-dropdown>
+    </h2>
+    <ul>
+      <li>Drafted or picked up in {{ formatPercent(selectedMasterGameYear.eligiblePercentStandardGame, 1) }} of leagues where it is eligible.</li>
 
-        <li v-if="selectedMasterGameYear.averageDraftPosition">Average Draft Position: {{ formatScore(selectedMasterGameYear.averageDraftPosition, 1) }}</li>
-        <li v-else>Average Draft Position: Undrafted</li>
+      <li v-if="selectedMasterGameYear.averageDraftPosition">Average Draft Position: {{ formatScore(selectedMasterGameYear.averageDraftPosition, 1) }}</li>
+      <li v-else>Average Draft Position: Undrafted</li>
 
-        <li v-if="selectedMasterGameYear.dateAdjustedHypeFactor">Hype Factor: {{ formatScore(selectedMasterGameYear.dateAdjustedHypeFactor, 1) }}</li>
-        <li v-else>Hype Factor: Unhyped...</li>
+      <li v-if="selectedMasterGameYear.dateAdjustedHypeFactor">Hype Factor: {{ formatScore(selectedMasterGameYear.dateAdjustedHypeFactor, 1) }}</li>
+      <li v-else>Hype Factor: Unhyped...</li>
 
-        <template v-if="selectedMasterGameYear.year >= 2022 && selectedMasterGameYear.peakHypeFactor > selectedMasterGameYear.dateAdjustedHypeFactor">
-          <li v-if="selectedMasterGameYear.peakHypeFactor">
-            Peak Hype Factor: {{ formatScore(selectedMasterGameYear.peakHypeFactor, 1) }}
-            <font-awesome-icon v-b-popover.hover.top="peakHypeFactorText" color="white" size="lg" icon="info-circle" />
-          </li>
-          <li v-else>
-            Peak Hype Factor: Unhyped...
-            <font-awesome-icon v-b-popover.hover.top="peakHypeFactorText" color="white" size="lg" icon="info-circle" />
-          </li>
-        </template>
+      <template v-if="selectedMasterGameYear.year >= 2022 && selectedMasterGameYear.peakHypeFactor > selectedMasterGameYear.dateAdjustedHypeFactor">
+        <li v-if="selectedMasterGameYear.peakHypeFactor">
+          Peak Hype Factor: {{ formatScore(selectedMasterGameYear.peakHypeFactor, 1) }}
+          <font-awesome-icon v-b-popover.hover.top="peakHypeFactorText" color="white" size="lg" icon="info-circle" />
+        </li>
+        <li v-else>
+          Peak Hype Factor: Unhyped...
+          <font-awesome-icon v-b-popover.hover.top="peakHypeFactorText" color="white" size="lg" icon="info-circle" />
+        </li>
+      </template>
 
-        <li v-if="selectedMasterGameYear.projectedFantasyPoints">Projected Points: ~{{ formatScore(selectedMasterGameYear.projectedFantasyPoints, 1) }}</li>
+      <li v-if="selectedMasterGameYear.projectedFantasyPoints">Projected Points: ~{{ formatScore(selectedMasterGameYear.projectedFantasyPoints, 1) }}</li>
 
-        <li>Counter Picked in {{ formatPercent(selectedMasterGameYear.adjustedPercentCounterPick, 1) }} of leagues where it is published.</li>
-        <li>Counter Picked in {{ formatPercent(selectedMasterGameYear.percentCounterPick, 1) }} of leagues total.</li>
-      </ul>
+      <li>Counter Picked in {{ formatPercent(selectedMasterGameYear.adjustedPercentCounterPick, 1) }} of leagues where it is published.</li>
+      <li>Counter Picked in {{ formatPercent(selectedMasterGameYear.percentCounterPick, 1) }} of leagues total.</li>
+    </ul>
 
-      <div v-if="loadStatistics.errorInfo" class="alert alert-warning small mt-3" role="alert">{{ loadStatistics.errorInfo }}</div>
+    <div v-if="loadStatistics.errorInfo" class="alert alert-warning small mt-3" role="alert">{{ loadStatistics.errorInfo }}</div>
 
-      <div v-if="chartHasData" class="master-game-year-stats-chart">
-        <h3 class="chart-heading">Statistics over time</h3>
-        <div class="master-game-year-stats-chart-container">
-          <LineChartGenerator :key="statisticsChartKey" dataset-id-key="label" :options="chartOptions" :data="chartData" />
-        </div>
+    <section v-if="chartHasData">
+      <h3 class="chart-heading">Statistics over time</h3>
+      <div class="master-game-year-stats-chart-container">
+        <LineChartGenerator :key="statisticsChartKey" dataset-id-key="label" :options="chartOptions" :data="chartData" />
       </div>
-    </div>
-  </div>
+    </section>
+  </section>
 </template>
 
 <script lang="ts">
