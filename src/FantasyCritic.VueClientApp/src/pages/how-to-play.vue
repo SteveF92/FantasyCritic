@@ -126,9 +126,9 @@
   <section>
     <p>
       If you have any more questions, check out our
-      <router-link :to="{ name: 'faq' }" title="FAQ">FAQ</router-link>
+      <router-link :to="{ name: 'faq' }">FAQ</router-link>
       page, or
-      <router-link :to="{ name: 'contact' }" title="Contact">contact</router-link>
+      <router-link :to="{ name: 'contact' }">contact</router-link>
       me directly!
     </p>
   </section>

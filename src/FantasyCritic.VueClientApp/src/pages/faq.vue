@@ -84,7 +84,7 @@
       <template #body>
         <p>
           Fantasy Critic is free to use. However, if you are able to, we would love it if you would support us on Patreon. Doing so will get you access to special rewards, including
-          <router-link :to="{ name: 'fantasyCriticPlus' }" title="Fantasy Critic Plus">Fantasy Critic Plus.</router-link>
+          <router-link :to="{ name: 'fantasyCriticPlus' }">Fantasy Critic Plus.</router-link>
         </p>
       </template>
     </collapseCard>
@@ -196,7 +196,7 @@
       <template #body>
         <p>
           The conference manager must be a
-          <router-link :to="{ name: 'fantasyCriticPlus' }" title="Fantasy Critic Plus">Fantasy Critic Plus</router-link>
+          <router-link :to="{ name: 'fantasyCriticPlus' }">Fantasy Critic Plus</router-link>
           user, which is a Patreon tier. Everyone else in the conference can be a regular user.
         </p>
       </template>
