@@ -5,50 +5,50 @@
     <p>Here's a more detailed breakdown:</p>
   </div>
   <hr />
-  <div class="row">
-    <div class="col-xl-3 col-lg-6 col-md-12 how-step">
+  <ol class="row list-unstyled mb-0" role="list">
+    <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
         <h1>1</h1>
         <font-awesome-icon class="step-icon" icon="users" size="8x" />
       </div>
       <h2>Create or join a league</h2>
       <label class="form-label">Grab your friends and choose how you’d like your league configured.</label>
-    </div>
-    <div class="col-xl-3 col-lg-6 col-md-12 how-step">
+    </li>
+    <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
         <h1>2</h1>
         <font-awesome-icon class="step-icon" icon="calendar-day" size="8x" />
       </div>
       <h2>Plan your draft</h2>
       <label class="form-label">While there is no time limit, the earlier in the year the better.</label>
-    </div>
-    <div class="col-xl-3 col-lg-6 col-md-12 how-step">
+    </li>
+    <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
         <h1>3</h1>
         <font-awesome-icon class="step-icon" icon="list-ol" size="8x" />
       </div>
       <h2>Draft your games</h2>
       <label class="form-label">Take turns adding next year’s hottest titles to your rosters.</label>
-    </div>
-    <div class="col-xl-3 col-lg-6 col-md-12 how-step">
+    </li>
+    <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
         <h1>4</h1>
         <font-awesome-icon class="step-icon" icon="calendar-alt" size="8x" />
       </div>
       <h2>Watch the releases</h2>
       <label class="form-label">Find out what critics are thinking of your games and how your rankings change.</label>
-    </div>
-  </div>
+    </li>
+  </ol>
   <hr />
-  <div class="row">
+  <section class="row">
     <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0">
       <h2>Create a League</h2>
       <div class="text-well">
         Rally your friends and start a fantasy critic league of your own.
         <ul>
           <li>Designate one member from your group as the league manager.</li>
-          <li>Have them create an account and then create a league. Here, they’ll be able to decide:</li>
-          <li class="sub-list">
+          <li>
+            Have them create an account and then create a league. Here, they’ll be able to decide:
             <ul>
               <li>How many games your group will draft.</li>
               <li>How many games your group will counter pick.</li>
@@ -59,10 +59,10 @@
         </ul>
       </div>
     </div>
-  </div>
+  </section>
   <hr />
 
-  <div class="row">
+  <section class="row">
     <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0">
       <h2>Plan your draft</h2>
       <div class="text-well">
@@ -92,10 +92,10 @@
         </p>
       </div>
     </div>
-  </div>
+  </section>
   <hr />
 
-  <div class="row">
+  <section class="row">
     <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0">
       <h2>Draft your games</h2>
       <div class="text-well">
@@ -109,10 +109,10 @@
         </p>
       </div>
     </div>
-  </div>
+  </section>
   <hr />
 
-  <div class="row">
+  <section class="row">
     <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0">
       <h2>Watch the releases</h2>
       <div class="text-well">
@@ -128,10 +128,10 @@
         What do you win? Well, that's up to you and your league. Creative prizes are encouraged!
       </div>
     </div>
-  </div>
+  </section>
   <hr />
 
-  <div class="row">
+  <section class="row">
     <div class="col-lg-10 col-md-12 offset-lg-1 offset-md-0">
       <h3>
         If you have any more questions, check out our
@@ -141,7 +141,7 @@
         me directly!
       </h3>
     </div>
-  </div>
+  </section>
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
@@ -165,9 +165,5 @@ export default defineComponent({});
 
 .how-step .step-icon {
   margin-left: 80px;
-}
-
-.sub-list {
-  list-style: none;
 }
 </style>
