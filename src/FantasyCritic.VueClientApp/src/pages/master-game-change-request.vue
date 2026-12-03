@@ -89,8 +89,8 @@
       </form>
     </ValidationForm>
   </section>
-  <div v-if="myRequests.length !== 0">
-    <h3>My Current Requests</h3>
+  <section v-if="myRequests.length !== 0">
+    <h2>My Current Requests</h2>
     <div class="table-responsive">
       <table class="table table-sm table-bordered table-striped">
         <thead>
@@ -129,7 +129,7 @@
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 </template>
 
 <script lang="ts">
