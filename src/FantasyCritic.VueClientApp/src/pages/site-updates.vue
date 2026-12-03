@@ -1,7 +1,9 @@
 <template>
   <h1>Site updates</h1>
   <hr />
-  <div class="text-well">
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <loadingSpinner v-else-if="load.isBusy" />
+  <div v-else class="text-well">
     <p v-if="!siteAnnouncements.length" class="mb-0">No site updates have been posted yet.</p>
     <ul v-else class="list-unstyled site-announcements" role="list">
       <li v-for="announcement in siteAnnouncements" :key="announcement.id">
@@ -15,7 +17,9 @@
 import { defineComponent } from 'vue';
 
 import { generalClient, SiteAnnouncementViewModel } from '@/api/clients';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import SiteAnnouncement from '@/components/shared/siteAnnouncement.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'siteUpdates',
@@ -26,7 +30,11 @@ definePage({
 });
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest() };
+  },
   components: {
+    LoadingSpinner,
     SiteAnnouncement
   },
   data() {
@@ -35,10 +43,9 @@ export default defineComponent({
     };
   },
   async created() {
-    try {
-      this.siteAnnouncements = await generalClient.siteAnnouncements();
-    } catch {
-      this.siteAnnouncements = [];
+    const result = await this.load.makeRequest(() => generalClient.siteAnnouncements(), 'Failed to load the site updates.');
+    if (result.ok) {
+      this.siteAnnouncements = result.value;
     }
   }
 });

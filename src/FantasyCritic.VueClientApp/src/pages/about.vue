@@ -164,7 +164,8 @@
     </div>
   </section>
 
-  <section v-if="donors.length > 0">
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <section v-else-if="donors.length > 0">
     <h2>Patreon Donors</h2>
     <div class="text-well">
       <p>The following people are supporting us at the "Fantasy Critic Donor" tier on Patreon, and we thank them greatly for that:</p>
@@ -185,6 +186,7 @@ import { defineComponent } from 'vue';
 
 import { generalClient } from '@/api/clients';
 import SiteCounts from '@/components/info/siteCounts.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'about',
@@ -195,6 +197,9 @@ definePage({
 });
 
 export default defineComponent({
+  setup() {
+    return { load: useRequest() };
+  },
   components: {
     SiteCounts
   },
@@ -208,7 +213,10 @@ export default defineComponent({
   },
   methods: {
     async fetchDonors() {
-      this.donors = await generalClient.donors();
+      const result = await this.load.makeRequest(() => generalClient.donors(), 'Failed to load the Patreon donors.');
+      if (result.ok) {
+        this.donors = result.value;
+      }
     }
   }
 });
