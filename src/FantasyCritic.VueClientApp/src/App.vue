@@ -1,10 +1,11 @@
 <template>
   <BApp :defaults="bootstrapDefaults">
     <div id="vue-app">
+      <a href="#main-content" class="skip-link btn btn-primary visually-hidden-focusable" @click.prevent="skipToContent">Skip to content</a>
       <topNavbar />
       <div class="container-fluid flex-grow-1">
         <div class="row">
-          <main class="col-md-10 offset-md-1 main-content">
+          <main id="main-content" ref="main" class="col-md-10 offset-md-1 main-content" tabindex="-1">
             <router-view></router-view>
           </main>
         </div>
@@ -36,6 +37,11 @@ export default defineComponent({
     };
     return { bootstrapDefaults };
   },
+  methods: {
+    skipToContent() {
+      (this.$refs.main as HTMLElement).focus();
+    }
+  },
   components: {
     TopNavbar,
     FooterModule,
@@ -50,5 +56,16 @@ export default defineComponent({
   flex-direction: column;
   /* The small viewport, so a short page's footer is on screen with a phone's address bar showing. */
   min-height: 100svh;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1100;
+}
+
+main:focus {
+  outline: none;
 }
 </style>

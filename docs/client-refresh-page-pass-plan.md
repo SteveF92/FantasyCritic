@@ -431,3 +431,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 1 | Home, League | Switching between upcoming and recent releases kept the page, so it could open on an empty page (item 6) | Back to page 1 |
 | 1 | Home | The announcement was a `b-alert` that always shows: a screen reader read it out, interrupting, as Home loaded, and it was a Tab stop | A plain alert in its own `siteAnnouncement`; Home shows the latest under its heading, Site Updates lists them all |
 | 1 | Every master game popover | BPopover gives it `role="tooltip"`, set after the attributes we pass, though it holds links | Left: the library's |
+| 2 | Every page | A keyboard user tabbed through the navbar's 14 or so links before reaching the page | A "Skip to content" button, shown over the logo on the first Tab, moves focus to `<main>` |
