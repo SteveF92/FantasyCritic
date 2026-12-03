@@ -105,7 +105,7 @@
       <table class="table table-sm table-bordered table-striped">
         <thead>
           <tr class="bg-primary">
-            <th scope="col" class="game-column">Game Name</th>
+            <th scope="col">Game Name</th>
             <th scope="col">Answered By</th>
             <th scope="col">Response</th>
             <th scope="col">Response Time</th>
@@ -115,24 +115,24 @@
         <tbody>
           <tr v-for="request in myRequests" :key="request.requestID">
             <td>
-              <span v-if="request.masterGame"><masterGamePopover :master-game="request.masterGame"></masterGamePopover></span>
-              <span v-else>{{ request.gameName }}</span>
+              <masterGamePopover v-if="request.masterGame" :master-game="request.masterGame"></masterGamePopover>
+              <template v-else>{{ request.gameName }}</template>
             </td>
             <td>
-              <span v-if="request.responseUser">{{ request.responseUser.displayName }}</span>
-              <span v-else>&lt;Pending&gt;</span>
+              <template v-if="request.responseUser">{{ request.responseUser.displayName }}</template>
+              <template v-else>&lt;Pending&gt;</template>
             </td>
             <td>
-              <span v-if="request.responseNote">{{ request.responseNote }}</span>
-              <span v-else>&lt;Pending&gt;</span>
+              <template v-if="request.responseNote">{{ request.responseNote }}</template>
+              <template v-else>&lt;Pending&gt;</template>
             </td>
             <td>
-              <span v-if="request.responseTimestamp">{{ formatDateTime(request.responseTimestamp) }}</span>
-              <span v-else>&lt;Pending&gt;</span>
+              <template v-if="request.responseTimestamp">{{ formatDateTime(request.responseTimestamp) }}</template>
+              <template v-else>&lt;Pending&gt;</template>
             </td>
             <td class="select-cell">
-              <span v-if="request.answered"><b-button variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button></span>
-              <span v-else><b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button></span>
+              <b-button v-if="request.answered" variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button>
+              <b-button v-else variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button>
             </td>
           </tr>
         </tbody>
@@ -170,8 +170,6 @@ interface MasterGameRequestData {
   releaseDate: string | null;
   estimatedReleaseDate: string;
   hasReleaseDate: boolean;
-  wantToPickup: boolean;
-  nearCertainInterested: boolean;
   unannouncedCheckbox: boolean;
 }
 
@@ -196,8 +194,6 @@ export default defineComponent({
       releaseDate: null,
       estimatedReleaseDate: '',
       hasReleaseDate: false,
-      wantToPickup: false,
-      nearCertainInterested: false,
       unannouncedCheckbox: false
     };
   },
@@ -305,19 +301,6 @@ export default defineComponent({
 .select-cell {
   text-align: center;
 }
-.eligibility-explanation {
-  margin-bottom: 50px;
-  max-width: 1300px;
-}
-
-.eligibility-section {
-  margin-bottom: 10px;
-}
-
-.eligibility-description {
-  margin-top: 25px;
-}
-
 .checkbox-label {
   padding-left: 25px;
 }
