@@ -3,88 +3,100 @@
     <div class="container">
       <div class="row justify-content-between">
         <div class="col-auto px-0 footer-logo">
-          <img src="@/assets/logo-white.png" />
+          <img src="@/assets/logo-white.png" alt="" />
         </div>
-        <div class="col-auto px-0">
-          <div>
+        <ul class="col-auto px-0 list-unstyled mb-0" role="list">
+          <li>
             <router-link :to="{ name: 'howtoplay' }" title="How To Play">
               <font-awesome-icon icon="book-open" size="lg" fixed-width />
-              <span class="full-nav">How to Play</span>
+              <span>How to Play</span>
             </router-link>
-          </div>
-          <div>
+          </li>
+          <li>
             <router-link :to="{ name: 'games' }" title="Games">
               <font-awesome-icon icon="gamepad" size="lg" fixed-width />
-              <span class="full-nav">Games</span>
+              <span>Games</span>
             </router-link>
-          </div>
-          <div>
+          </li>
+          <li>
             <router-link :to="{ name: 'faq' }" title="FAQ">
               <font-awesome-icon icon="question-circle" size="lg" fixed-width />
-              <span class="full-nav">FAQ</span>
+              <span>FAQ</span>
             </router-link>
-          </div>
-          <div>
+          </li>
+          <li>
             <router-link :to="{ name: 'about' }" title="About">
               <font-awesome-icon icon="info-circle" size="lg" fixed-width />
-              <span class="full-nav">About</span>
+              <span>About</span>
             </router-link>
-          </div>
-          <div>
+          </li>
+          <li>
             <router-link :to="{ name: 'discordBot' }" title="Discord Bot">
-              <font-awesome-icon :icon="['fab', 'discord']" size="lg" class="topnav-icon" fixed-width />
-              <span class="full-nav">Discord Bot</span>
+              <font-awesome-icon :icon="['fab', 'discord']" size="lg" fixed-width />
+              <span>Discord Bot</span>
             </router-link>
-          </div>
-          <div>
+          </li>
+          <li>
             <a href="https://store.fantasycritic.games" target="_blank">
               <font-awesome-icon icon="cart-shopping" size="lg" fixed-width />
-              <span class="full-nav">Store</span>
+              <span>Store</span>
             </a>
-          </div>
-          <div>
+          </li>
+          <li>
             <router-link :to="{ name: 'fantasyCriticPlus' }" title="Fantasy Critic Plus">
-              <img class="fc-plus-nav" src="@/assets/plus.svg" />
-              <span class="full-nav">Fantasy Critic Plus</span>
+              <img class="fc-plus-nav" src="@/assets/plus.svg" alt="" />
+              <span>Fantasy Critic Plus</span>
             </router-link>
-          </div>
-        </div>
-        <div class="col-auto px-0">
-          <div>
+          </li>
+        </ul>
+        <ul class="col-auto px-0 list-unstyled mb-0" role="list">
+          <li>
             <a href="https://patreon.com/fantasycritic" target="_blank">
               <font-awesome-icon :icon="['fab', 'patreon']" size="lg" class="patreon-icon" fixed-width />
-              <span class="full-contact">Patreon</span>
+              <span>Patreon</span>
             </a>
-          </div>
-          <div>
+          </li>
+          <li>
             <a href="https://www.reddit.com/r/fantasycritic/" target="_blank">
               <font-awesome-icon :icon="['fab', 'reddit']" size="lg" class="reddit-icon" fixed-width />
-              <span class="full-contact">r/fantasycritic</span>
+              <span>r/fantasycritic</span>
             </a>
-          </div>
-          <div>
+          </li>
+          <li>
             <a href="https://discord.gg/dNa7DD3" target="_blank">
               <font-awesome-icon :icon="['fab', 'discord']" size="lg" class="discord-icon" fixed-width />
-              <span class="full-contact">Discord</span>
+              <span>Discord</span>
             </a>
-          </div>
-          <div>
+          </li>
+          <li>
             <a href="https://github.com/SteveF92/FantasyCritic" target="_blank">
               <font-awesome-icon :icon="['fab', 'github']" size="lg" class="github-icon" fixed-width />
-              <span class="full-contact">GitHub</span>
+              <span>GitHub</span>
             </a>
-          </div>
-        </div>
+          </li>
+        </ul>
       </div>
     </div>
   </footer>
 </template>
 
 <style scoped>
+.footer {
+  line-height: 30px;
+  padding-top: 10px;
+  height: 240px;
+}
+
 .fc-plus-nav {
   height: 24px;
   padding-bottom: 3px;
   padding-left: 2px;
   margin-right: 5px;
+}
+
+@media only screen and (max-width: 575.98px) {
+  .footer-logo {
+    display: none;
+  }
 }
 </style>
