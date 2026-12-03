@@ -27,50 +27,48 @@
     </div>
   </div>
 
-  <b-alert v-if="selectedYearWithinProcessDate && yearOptionsWithinProcessDate.length > 1" :model-value="true" variant="info">
+  <div v-if="selectedYearWithinProcessDate && yearOptionsWithinProcessDate.length > 1" class="alert alert-info">
     <p>Since this date was at the end of the year, there was more than one season open when bids and drops were processed. You can choose to see the data for either year.</p>
-    <label class="form-label multiple-season-year-select-label">Select a year:</label>
+    <span class="multiple-season-year-select-label">Select a year:</span>
 
     <b-dropdown class="btn-group" id="year-within-process-date-dropdown" :text="selectedYearWithinProcessDate.toString()">
       <b-dropdown-item v-for="year in yearOptionsWithinProcessDate" :key="year" :active="selectedYearWithinProcessDate === year" @click="selectedYearWithinProcessDate = year">
         {{ year }}
       </b-dropdown-item>
     </b-dropdown>
-  </b-alert>
+  </div>
 
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <loadingSpinner v-else-if="!topBidsAndDrops" />
-  <div v-else>
-    <b-tabs pills class="top-bids-and-drops-tabs">
-      <b-tab title="Top Bids" title-item-class="tab-header">
-        <b-table :items="topBids" :fields="standardBidFields" v-model:sort-by="standardSortBy" bordered striped responsive class="top-bids-drops-table">
-          <template #cell(masterGameYear)="data">
-            <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
-          </template>
-          <template #cell(totalStandardBidAmount)="data">
-            {{ formatCurrency(data.item.totalStandardBidAmount, 0) }}
-          </template>
-        </b-table>
-      </b-tab>
-      <b-tab title="Top Counter Picks" title-item-class="tab-header">
-        <b-table :items="topCounterPicks" :fields="counterPickFields" v-model:sort-by="counterPickSortBy" bordered striped responsive>
-          <template #cell(masterGameYear)="data">
-            <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
-          </template>
-          <template #cell(totalCounterPickBidAmount)="data">
-            {{ formatCurrency(data.item.totalCounterPickBidAmount, 0) }}
-          </template>
-        </b-table>
-      </b-tab>
-      <b-tab title="Top Drops" title-item-class="tab-header">
-        <b-table :items="topDrops" :fields="dropFields" v-model:sort-by="dropSortBy" bordered striped responsive>
-          <template #cell(masterGameYear)="data">
-            <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
-          </template>
-        </b-table>
-      </b-tab>
-    </b-tabs>
-  </div>
+  <b-tabs v-else pills class="top-bids-and-drops-tabs">
+    <b-tab title="Top Bids" title-item-class="tab-header">
+      <b-table :items="topBids" :fields="standardBidFields" v-model:sort-by="standardSortBy" bordered striped responsive>
+        <template #cell(masterGameYear)="data">
+          <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
+        </template>
+        <template #cell(totalStandardBidAmount)="data">
+          {{ formatCurrency(data.item.totalStandardBidAmount, 0) }}
+        </template>
+      </b-table>
+    </b-tab>
+    <b-tab title="Top Counter Picks" title-item-class="tab-header">
+      <b-table :items="topCounterPicks" :fields="counterPickFields" v-model:sort-by="counterPickSortBy" bordered striped responsive>
+        <template #cell(masterGameYear)="data">
+          <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
+        </template>
+        <template #cell(totalCounterPickBidAmount)="data">
+          {{ formatCurrency(data.item.totalCounterPickBidAmount, 0) }}
+        </template>
+      </b-table>
+    </b-tab>
+    <b-tab title="Top Drops" title-item-class="tab-header">
+      <b-table :items="topDrops" :fields="dropFields" v-model:sort-by="dropSortBy" bordered striped responsive>
+        <template #cell(masterGameYear)="data">
+          <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
+        </template>
+      </b-table>
+    </b-tab>
+  </b-tabs>
 </template>
 
 <script lang="ts">
