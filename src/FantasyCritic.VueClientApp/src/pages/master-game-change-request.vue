@@ -49,13 +49,13 @@
             </div>
           </div>
 
-          <b-alert v-if="masterGame.notes" :model-value="true" variant="info" class="mt-3">
+          <div v-if="masterGame.notes" class="alert alert-info mt-3">
             <strong>
               <font-awesome-icon icon="info-circle" />
               Special Notes:
             </strong>
             {{ masterGame.notes }}
-          </b-alert>
+          </div>
 
           <hr />
 
@@ -99,8 +99,8 @@
           <table class="table table-sm table-bordered table-striped">
             <thead>
               <tr class="bg-primary">
-                <th scope="col" class="game-column">Game Name</th>
-                <th scope="col" class="game-column">Note</th>
+                <th scope="col">Game Name</th>
+                <th scope="col">Note</th>
                 <th scope="col">Answered By</th>
                 <th scope="col">Response</th>
                 <th scope="col">Response Time</th>
@@ -110,26 +110,24 @@
             <tbody>
               <tr v-for="request in myRequests" :key="request.requestID">
                 <td>
-                  <span><masterGamePopover :master-game="request.masterGame"></masterGamePopover></span>
+                  <masterGamePopover :master-game="request.masterGame"></masterGamePopover>
+                </td>
+                <td>{{ request.requestNote }}</td>
+                <td>
+                  <template v-if="request.responseUser">{{ request.responseUser.displayName }}</template>
+                  <template v-else>&lt;Pending&gt;</template>
                 </td>
                 <td>
-                  <span>{{ request.requestNote }}</span>
+                  <template v-if="request.responseNote">{{ request.responseNote }}</template>
+                  <template v-else>&lt;Pending&gt;</template>
                 </td>
                 <td>
-                  <span v-if="request.responseUser">{{ request.responseUser.displayName }}</span>
-                  <span v-else>&lt;Pending&gt;</span>
-                </td>
-                <td>
-                  <span v-if="request.responseNote">{{ request.responseNote }}</span>
-                  <span v-else>&lt;Pending&gt;</span>
-                </td>
-                <td>
-                  <span v-if="request.responseTimestamp">{{ formatDateTime(request.responseTimestamp) }}</span>
-                  <span v-else>&lt;Pending&gt;</span>
+                  <template v-if="request.responseTimestamp">{{ formatDateTime(request.responseTimestamp) }}</template>
+                  <template v-else>&lt;Pending&gt;</template>
                 </td>
                 <td class="select-cell">
-                  <span v-if="request.answered"><b-button variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button></span>
-                  <span v-else><b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button></span>
+                  <b-button v-if="request.answered" variant="info" size="sm" :disabled="submit.isBusy" @click="dismissRequest(request)">Dismiss Request</b-button>
+                  <b-button v-else variant="danger" size="sm" :disabled="submit.isBusy" @click="cancelRequest(request)">Cancel Request</b-button>
                 </td>
               </tr>
             </tbody>
@@ -196,8 +194,7 @@ export default defineComponent({
     };
   },
   async created() {
-    await this.fetchRequestedGame();
-    await this.fetchMyRequests();
+    await Promise.all([this.fetchRequestedGame(), this.fetchMyRequests()]);
   },
   computed: {
     coverArtLink(): string | null {
