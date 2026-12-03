@@ -123,9 +123,10 @@ their family.
   Site Updates' announcements and `masterGameSummary`'s links were first.
 - **A shell component's root is its landmark** (Steve, 2026-12-02): `topNavBar` is a `<header>` and
   `footerModule` a `<footer>`, so App.vue only lays them out and needs no wrapper around either.
-- **A heading that looks like another level** takes the class and `fw-bold`: `<h2 class="h1 fw-bold">`
-  (2026-12-02). The site's bold rule is on the `h1`-`h5` elements, and Bootstrap's `.h1` class sets weight 500.
-  Welcome has one `h1`; its other big headings are `h2`s. `gameNews` was first.
+- **No heading classes** (Steve, 2026-12-02). The right element in the right place, with its default look; a
+  slight tweak case by case, but never `.h1` to `.h6`, which say the level and the look disagree. A heading at
+  the wrong size is a heading at the wrong level, or a design that needs another look, and text styled as a
+  heading is either a heading or text. Welcome's section headings were first: `h2`s that look like `h2`s.
 - **A link in a paragraph is underlined** (Steve, 2026-12-02): one global rule, `p a:not(.btn)`, beside the
   alert links' in `_bootstrap-overrides.scss`. The orange is less than 3:1 against white text, so colour alone
   doesn't set a link apart (axe's `link-in-text-block`). So prose goes in a `<p>`, and a link in prose that isn't
@@ -220,6 +221,8 @@ shared `gameNews` and `siteAnnouncement`. Captured as `home` and `home-unconfirm
 - **`leagueTable`'s archive and unfollow** aren't on `useRequest`: not caught (item 1), and not disabled while
   they run (item 4). The archive icons already sit in buttons, but keep the `fake-link` class.
 - **`<label>` for prose** (item 12) on `home`.
+- **`gameNews`' "No Games Found"** is a `<p class="h4 fw-bold">`, from family 1: text styled as a heading. Plain
+  text, per [Patterns](#patterns).
 
 ### 6. Critics Royale
 
@@ -252,6 +255,7 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
 - **Fixed-copy `b-alert`s** (item 3): the preset step copy on both create pages, Create League's alert at its
   end, Manage Drafts' info alert.
 - Many `<hr>`s: Create League 7, Create Conference 6, `leagueYearSettings` 6.
+- **Manage Drafts' card titles** are `<span class="h5">`: a heading that isn't one ([Patterns](#patterns)).
 - UI tests today: `CreateLeagueTests`, `LeagueSettingsTests`, `ConferenceTests.CreateAConference`.
 
 ### 8. Publisher
@@ -445,3 +449,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 2 | Every toast | BToast is an assertive alert by default, so a screen reader broke off for "League ID copied to clipboard." | Toasts other than danger ones are polite status messages; errors stay alerts |
 | 2 | Welcome's step and feature icons | Their colour was `d6993a` with no `#`. Chrome accepts that in an SVG's inline style, so they were orange there; other browsers may have drawn them white | `text-primary`: the same in Chrome, orange everywhere |
 | 2 | Links in paragraphs: About, Community, Contact, Discord Bot, Edit League, Fantasy Critic Plus, How to Play, Master Game Change Request, Welcome | Told apart from the text around them only by colour, below 3:1 (axe) | Underlined (one global rule) |
+| 2 | Welcome | Three `h1`s; "Play free forever!" and "Critics Royale!" head sections of the page | `h2`s with an `h2`'s look, a step smaller (Steve: no heading classes) |

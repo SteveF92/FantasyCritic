@@ -23,7 +23,7 @@
 
   <section class="row bg-secondary">
     <div class="col-md-5 offset-md-1 text-center">
-      <h2 class="h1 fw-bold">Play free forever!</h2>
+      <h2>Play free forever!</h2>
     </div>
     <div class="col-md-6">
       <p class="welcome-message">
@@ -44,7 +44,7 @@
       <img class="critic-royale-logo" src="@/assets/critic-royale-logo.svg" alt="" />
     </div>
     <div class="col-md-6 welcome-message">
-      <h2 class="h1 fw-bold text-center">Critics Royale!</h2>
+      <h2 class="text-center">Critics Royale!</h2>
       <p>
         Don't have a league to join? Want to start playing in the middle of the year? Our "Critics Royale" mode is structured similar to Daily Fantasy Sports, allowing you to compete on your own
         against the entire site for a leaderboard position. Instead of drafting, you're given a 'budget' which you use to select your games. Your goal is to spend that money wisely and put together
