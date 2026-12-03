@@ -1,43 +1,35 @@
 <template>
-  <div>
-    <p v-if="!released">
-      This is a list of unreleased games, which have not been cancelled, that have been in the system for the longest. "Dreams Dashed" is the total number of people who have had this game in a year
-      that it did not release. "Peak Hype Year" is the year in which the most people had the game.
-    </p>
-    <p v-else>
-      The counterpoint to the previous list, these games were in the system for a long time, but
-      <em>did</em>
-      eventually release. "Dreams Dashed" is the total number of people who have had this game in a year that it did not release, whereas "Dreams Realized" is the total number of players who had this
-      game in the year it
-      <em>did</em>
-      release.
-    </p>
+  <p v-if="!released">
+    This is a list of unreleased games, which have not been cancelled, that have been in the system for the longest. "Dreams Dashed" is the total number of people who have had this game in a year that
+    it did not release. "Peak Hype Year" is the year in which the most people had the game.
+  </p>
+  <p v-else>
+    The counterpoint to the previous list, these games were in the system for a long time, but
+    <em>did</em>
+    eventually release. "Dreams Dashed" is the total number of people who have had this game in a year that it did not release, whereas "Dreams Realized" is the total number of players who had this
+    game in the year it
+    <em>did</em>
+    release.
+  </p>
 
-    <b-form-checkbox v-if="!released" v-model="includeUnannouncedGames" class="unannounced-toggle">
-      <span class="checkbox-label">Include unannounced games</span>
-    </b-form-checkbox>
+  <b-form-checkbox v-if="!released" v-model="includeUnannouncedGames" class="unannounced-toggle">Include unannounced games</b-form-checkbox>
 
-    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-    <loadingSpinner v-else-if="load.isBusy" />
-    <div v-else>
-      <b-table small bordered striped responsive :items="filteredGames" :fields="gameFields" v-model:sort-by="sortBy">
-        <template #cell(masterGame.gameName)="data">
-          <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
-        </template>
-        <template #cell(masterGame.maximumReleaseDate)="data">
-          {{ getReleaseDate(data.item.masterGame) }}
-        </template>
-        <template #cell(masterGame.tags)="data">
-          <span v-for="tag in data.item.masterGame.tags" :key="tag">
-            <masterGameTagBadge :tag-name="tag" short></masterGameTagBadge>
-          </span>
-        </template>
-        <template #cell(masterGame.addedTimestamp)="data">
-          {{ formatDateIso(data.item.masterGame.addedTimestamp) }}
-        </template>
-      </b-table>
-    </div>
-  </div>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <loadingSpinner v-else-if="load.isBusy" />
+  <b-table v-else small bordered striped responsive :items="filteredGames" :fields="gameFields" v-model:sort-by="sortBy">
+    <template #cell(masterGame.gameName)="data">
+      <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+    </template>
+    <template #cell(masterGame.maximumReleaseDate)="data">
+      {{ getReleaseDate(data.item.masterGame) }}
+    </template>
+    <template #cell(masterGame.tags)="data">
+      <masterGameTagBadge v-for="tag in data.item.masterGame.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
+    </template>
+    <template #cell(masterGame.addedTimestamp)="data">
+      {{ formatDateIso(data.item.masterGame.addedTimestamp) }}
+    </template>
+  </b-table>
 </template>
 
 <script lang="ts">

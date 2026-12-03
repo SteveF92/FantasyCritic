@@ -1,14 +1,19 @@
 <template>
   <h1>Advanced Game Stats</h1>
 
-  <div class="advanced-stats-nav">
-    <template v-for="(section, index) in sections" :key="section.hash">
-      <router-link :to="{ hash: '#' + section.hash }" class="advanced-stats-nav-link text-primary" :class="{ 'active-section': activeSection === section.hash }">
-        {{ section.label }}
-      </router-link>
-      <span v-if="index < sections.length - 1" :key="section.hash + '-sep'" class="advanced-stats-nav-sep">|</span>
-    </template>
-  </div>
+  <nav aria-label="Advanced game stats">
+    <ul class="advanced-stats-nav" role="list">
+      <li v-for="(section, index) in sections" :key="section.hash">
+        <router-link
+          :to="{ hash: '#' + section.hash }"
+          class="advanced-stats-nav-link text-primary"
+          :class="{ 'active-section': activeSection === section.hash }"
+          :aria-current="activeSection === section.hash ? 'true' : undefined"
+          >{{ section.label }}</router-link
+        ><span v-if="index < sections.length - 1" class="advanced-stats-nav-sep" aria-hidden="true">|</span>
+      </li>
+    </ul>
+  </nav>
 
   <div class="section-content">
     <longestTenuredGamesPanel v-if="activeSection === 'longestTenuredUnreleased'" :released="false"></longestTenuredGamesPanel>
@@ -70,11 +75,14 @@ export default defineComponent({
   justify-content: center;
   gap: 0.35rem;
   margin-bottom: 1.5rem;
+  padding-left: 0;
+  list-style: none;
   font-size: 1.05rem;
 }
 
 .advanced-stats-nav-sep {
-  color: #6c757d;
+  margin-left: 0.35rem;
+  color: var(--bs-gray-600);
   user-select: none;
 }
 

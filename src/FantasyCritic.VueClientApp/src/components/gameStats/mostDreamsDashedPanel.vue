@@ -1,33 +1,25 @@
 <template>
-  <div>
-    <p>Games that have dashed the most dreams — the total number of distinct players who had the game on a roster in a year it did not release.</p>
+  <p>Games that have dashed the most dreams — the total number of distinct players who had the game on a roster in a year it did not release.</p>
 
-    <b-form-group label="Year" label-for="dreams-dashed-year" label-size="sm" class="dreams-dashed-year-selector mb-3">
-      <b-form-select id="dreams-dashed-year" v-model="dreamsDashedYear" :options="dreamsDashedYearOptions" size="sm" />
-    </b-form-group>
+  <b-form-group label="Year" label-for="dreams-dashed-year" label-size="sm" class="dreams-dashed-year-selector mb-3">
+    <b-form-select id="dreams-dashed-year" v-model="dreamsDashedYear" :options="dreamsDashedYearOptions" size="sm" />
+  </b-form-group>
 
-    <b-form-checkbox v-model="includeUnannouncedGames" class="unannounced-toggle">
-      <span class="checkbox-label">Include unannounced games</span>
-    </b-form-checkbox>
+  <b-form-checkbox v-model="includeUnannouncedGames" class="unannounced-toggle">Include unannounced games</b-form-checkbox>
 
-    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-    <loadingSpinner v-else-if="load.isBusy" />
-    <div v-else>
-      <b-table small bordered striped responsive :items="filteredGames" :fields="gameFields" v-model:sort-by="sortBy">
-        <template #cell(masterGame.gameName)="data">
-          <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
-        </template>
-        <template #cell(masterGame.maximumReleaseDate)="data">
-          {{ getReleaseDate(data.item.masterGame) }}
-        </template>
-        <template #cell(masterGame.tags)="data">
-          <span v-for="tag in data.item.masterGame.tags" :key="tag">
-            <masterGameTagBadge :tag-name="tag" short></masterGameTagBadge>
-          </span>
-        </template>
-      </b-table>
-    </div>
-  </div>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <loadingSpinner v-else-if="load.isBusy" />
+  <b-table v-else small bordered striped responsive :items="filteredGames" :fields="gameFields" v-model:sort-by="sortBy">
+    <template #cell(masterGame.gameName)="data">
+      <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+    </template>
+    <template #cell(masterGame.maximumReleaseDate)="data">
+      {{ getReleaseDate(data.item.masterGame) }}
+    </template>
+    <template #cell(masterGame.tags)="data">
+      <masterGameTagBadge v-for="tag in data.item.masterGame.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
+    </template>
+  </b-table>
 </template>
 
 <script lang="ts">
