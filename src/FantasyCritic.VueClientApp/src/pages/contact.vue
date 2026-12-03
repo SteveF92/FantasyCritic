@@ -25,8 +25,11 @@
   <section>
     <h2>General Questions</h2>
     <div class="text-well">
-      If you have a question that is not answered by the
-      <router-link :to="{ name: 'faq' }">FAQ page</router-link>, you can probably get a good answer from our <router-link :to="{ name: 'community' }">community</router-link>, particularly on Discord.
+      <p>
+        If you have a question that is not answered by the
+        <router-link :to="{ name: 'faq' }">FAQ page</router-link>, you can probably get a good answer from our <router-link :to="{ name: 'community' }">community</router-link>, particularly on
+        Discord.
+      </p>
     </div>
   </section>
 

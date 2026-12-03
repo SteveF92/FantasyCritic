@@ -25,17 +25,19 @@
     <collapseCard>
       <template #header>Something about the site is broken!</template>
       <template #body>
-        The best option is to open an issue on
-        <a href="https://github.com/SteveF92/FantasyCritic" target="_blank">
-          GitHub
-          <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
-        >, or post on our Discord in the #tech-support channel. If it's an issue with your account, I recommend emailing me or sending a Discord DM.
+        <p>
+          The best option is to open an issue on
+          <a href="https://github.com/SteveF92/FantasyCritic" target="_blank">
+            GitHub
+            <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+          >, or post on our Discord in the #tech-support channel. If it's an issue with your account, I recommend emailing me or sending a Discord DM.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>Something goes wrong when I try to confirm my email address.</template>
       <template #body>
-        This is a lot rarer than it used to be, but it does happen. Here are a few things to try:
+        <p>This is a lot rarer than it used to be, but it does happen. Here are a few things to try:</p>
         <ol>
           <li>
             First, make sure that your email isn't already confirmed. Sometimes it works without showing the right message. Check your account page by clicking on your user name in the top right
@@ -64,22 +66,26 @@
     <collapseCard>
       <template #header>How can I follow updates for the site?</template>
       <template #body>
-        The site has an announcements feature now! You'll see all the critical updates there. You can even follow us with RSS! If you want even more detailed news, the best place to go is our
-        <a href="https://discord.gg/dNa7DD3" target="_blank">
-          Discord Server
-          <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
-        >.
+        <p>
+          The site has an announcements feature now! You'll see all the critical updates there. You can even follow us with RSS! If you want even more detailed news, the best place to go is our
+          <a href="https://discord.gg/dNa7DD3" target="_blank">
+            Discord Server
+            <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+          >.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>Why should I play FantasyCritic?</template>
-      <template #body>It’s a great catalyst for discussing video games with your friends, and gets everyone invested in checking out the year’s best video games.</template>
+      <template #body><p>It’s a great catalyst for discussing video games with your friends, and gets everyone invested in checking out the year’s best video games.</p></template>
     </collapseCard>
     <collapseCard>
       <template #header>Does this cost money?</template>
       <template #body>
-        Fantasy Critic is free to use. However, if you are able to, we would love it if you would support us on Patreon. Doing so will get you access to special rewards, including
-        <router-link :to="{ name: 'fantasyCriticPlus' }" title="Fantasy Critic Plus">Fantasy Critic Plus.</router-link>
+        <p>
+          Fantasy Critic is free to use. However, if you are able to, we would love it if you would support us on Patreon. Doing so will get you access to special rewards, including
+          <router-link :to="{ name: 'fantasyCriticPlus' }" title="Fantasy Critic Plus">Fantasy Critic Plus.</router-link>
+        </p>
       </template>
     </collapseCard>
   </section>
@@ -88,19 +94,21 @@
     <h2 id="league-creation">League Creation</h2>
     <collapseCard>
       <template #header>How many players can be in a league?</template>
-      <template #body>Anywhere from 2 to 20. Somewhere between 4 and 10 is probably optimal, and I'd be apprehensive about going over 14, but you can do it.</template>
+      <template #body><p>Anywhere from 2 to 20. Somewhere between 4 and 10 is probably optimal, and I'd be apprehensive about going over 14, but you can do it.</p></template>
     </collapseCard>
     <collapseCard>
       <template #header>How long does a league last?</template>
       <template #body>
-        Each calendar year is one “game” of Fantasy Critic. Everyone starts fresh with a new roster at the start of each new year, but you are free to keep playing in the same league with the same
-        people year after year.
+        <p>
+          Each calendar year is one “game” of Fantasy Critic. Everyone starts fresh with a new roster at the start of each new year, but you are free to keep playing in the same league with the same
+          people year after year.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What does the league manager do?</template>
       <template #body>
-        Similar to fantasy football, the league manager is in charge of inviting players, deciding on the settings for the league, and making administrative decisions throughout the year.
+        <p>Similar to fantasy football, the league manager is in charge of inviting players, deciding on the settings for the league, and making administrative decisions throughout the year.</p>
       </template>
     </collapseCard>
     <collapseCard>
@@ -119,42 +127,55 @@
     <collapseCard>
       <template #header>How many games should I allow per team?</template>
       <template #body>
-        The league creation page will guide you through this. The answer will vary depending on how many people will be in your league and your players' familiarity with the site and games as a whole.
+        <p>
+          The league creation page will guide you through this. The answer will vary depending on how many people will be in your league and your players' familiarity with the site and games as a
+          whole.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>The site says I need to create a "Publisher", what does that mean?</template>
       <template #body>
-        So the "backstory" of Fantasy Critic is that you are the CEO of a video game publisher, and you need to decide which games currently in development are worth publishing. Your "Publisher" is
-        just your "team" name. It's just a flavor thing. You can make it something serious or a big joke. Doesn't matter at all.
+        <p>
+          So the "backstory" of Fantasy Critic is that you are the CEO of a video game publisher, and you need to decide which games currently in development are worth publishing. Your "Publisher" is
+          just your "team" name. It's just a flavor thing. You can make it something serious or a big joke. Doesn't matter at all.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What is a 'public league'?</template>
       <template #body>
-        If you set your league to public, you allow people who are not in the league to view it. It's also added to a list of all public leagues for ease of finding popular public leagues. However,
-        you still need an invite to join a public league. This setting only affects who can view a league, not who can join it.
+        <p>
+          If you set your league to public, you allow people who are not in the league to view it. It's also added to a list of all public leagues for ease of finding popular public leagues. However,
+          you still need an invite to join a public league. This setting only affects who can view a league, not who can join it.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What is a 'test league'?</template>
       <template #body>
-        Test leagues function exactly the same as normal leagues, except they don't affect the overall stats for games in the system, such as hype factor. This is to prevent people from manipulating
-        the stats.
+        <p>
+          Test leagues function exactly the same as normal leagues, except they don't affect the overall stats for games in the system, such as hype factor. This is to prevent people from manipulating
+          the stats.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>My league was set to a test league and it won't let me change it back!</template>
       <template #body>
-        League Managers can set a league as test league whenever they want, but cannot change a test league into a regular league. You will need to contact me if you want me to change your league. If
-        I suspect that a league doesn't represent an honest effort by at least two seperate people, I reserve the right to set it as a test league.
+        <p>
+          League Managers can set a league as test league whenever they want, but cannot change a test league into a regular league. You will need to contact me if you want me to change your league.
+          If I suspect that a league doesn't represent an honest effort by at least two seperate people, I reserve the right to set it as a test league.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How do I delete a league?</template>
       <template #body>
-        As of now, you'll need to contact us. Renaming your league to something like "delete me!" and sending me your league ID (it's what appears afer 'league/' and before '/{year}' in the URL)
-        helps.
+        <p>
+          As of now, you'll need to contact us. Renaming your league to something like "delete me!" and sending me your league ID (it's what appears afer 'league/' and before '/{year}' in the URL)
+          helps.
+        </p>
       </template>
     </collapseCard>
   </section>
@@ -164,23 +185,29 @@
     <collapseCard>
       <template #header>What are conferences?</template>
       <template #body>
-        Conferences are intended for large groups that do not fit into one league. If you have a group of, say, 50 people, there has not been a good way for you to play Fantasy Critic until now. With
-        conferences, you can split your group into seperate leagues, but keep those leagues linked together. This allows you to see cross-league standings, makes management easier, and more.
+        <p>
+          Conferences are intended for large groups that do not fit into one league. If you have a group of, say, 50 people, there has not been a good way for you to play Fantasy Critic until now.
+          With conferences, you can split your group into seperate leagues, but keep those leagues linked together. This allows you to see cross-league standings, makes management easier, and more.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>Are there requirements to use conferences?</template>
       <template #body>
-        The conference manager must be a
-        <router-link :to="{ name: 'fantasyCriticPlus' }" title="Fantasy Critic Plus">Fantasy Critic Plus</router-link>
-        user, which is a Patreon tier. Everyone else in the conference can be a regular user.
+        <p>
+          The conference manager must be a
+          <router-link :to="{ name: 'fantasyCriticPlus' }" title="Fantasy Critic Plus">Fantasy Critic Plus</router-link>
+          user, which is a Patreon tier. Everyone else in the conference can be a regular user.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How do I get started with conferences?</template>
       <template #body>
-        After creating a conference, you will create the Primary League, with all the settings that entails. By default, you will be the manager of this league. From there, there are a few steps to
-        take:
+        <p>
+          After creating a conference, you will create the Primary League, with all the settings that entails. By default, you will be the manager of this league. From there, there are a few steps to
+          take:
+        </p>
         <ol>
           <li>Invite more players to your conference.</li>
           <li>Create more leagues with settings copied from the Primary League.</li>
@@ -191,7 +218,7 @@
     <collapseCard>
       <template #header>Who manages the leagues in the conference?</template>
       <template #body>
-        Any user in the conference can manage any league in the conference, even if they are not in that specific league. So there are a few reasonable options:
+        <p>Any user in the conference can manage any league in the conference, even if they are not in that specific league. So there are a few reasonable options:</p>
         <ul>
           <li>The conference manager manages and plays in the Primary League, and assigns chosen conference members to manage the other leagues.</li>
           <li>The conference manager manages all leagues and plays in all of them.</li>
@@ -203,9 +230,11 @@
     <collapseCard>
       <template #header>What happens if a league manager decides to break agreed upon conference rules?</template>
       <template #body>
-        At the technical level, the league managers still have full control over the leagues, such as changing rules, adding/removing games and players, etc. However, when a league is a part of a
-        conference, the conference manager always has the ability to take league manager powers away from a player and make a different player from the conference the new league manager. Hopefully
-        this feature is very rarely used, but it is there in case it is needed.
+        <p>
+          At the technical level, the league managers still have full control over the leagues, such as changing rules, adding/removing games and players, etc. However, when a league is a part of a
+          conference, the conference manager always has the ability to take league manager powers away from a player and make a different player from the conference the new league manager. Hopefully
+          this feature is very rarely used, but it is there in case it is needed.
+        </p>
       </template>
     </collapseCard>
   </section>
@@ -215,58 +244,70 @@
     <collapseCard>
       <template #header>How does the draft work?</template>
       <template #body>
-        Your league will decide on the order that the teams will draft in. Then the league manager will decide when to begin the draft. Once it has started, the teams will choose games in the order
-        that was chosen, snake style, until all teams have filled all of their draft game slots.
+        <p>
+          Your league will decide on the order that the teams will draft in. Then the league manager will decide when to begin the draft. Once it has started, the teams will choose games in the order
+          that was chosen, snake style, until all teams have filled all of their draft game slots.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What's a snake draft?</template>
       <template #body>
-        A snake draft means that the person who goes last in a round of drafting, goes first in the next round. So with 4 teams the first 9 games would go Team A, B, C, D, D, C, B, A, A.
+        <p>A snake draft means that the person who goes last in a round of drafting, goes first in the next round. So with 4 teams the first 9 games would go Team A, B, C, D, D, C, B, A, A.</p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How do I can change the draft order?</template>
       <template #body>
-        Once all players have created their publishers, the option to "Edit Draft Order" will appear for the league manager. You can manually set an order or click the "randomize" button.
+        <p>Once all players have created their publishers, the option to "Edit Draft Order" will appear for the league manager. You can manually set an order or click the "randomize" button.</p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>During the draft, is there a time limit to picking games for each player?</template>
       <template #body>
-        No, but leagues are encouraged to set a time to do their draft and have all players committed to completing it in one sitting. Even better, have all players in the same room or on a group
-        video chat, to facilitate discussion of the games being selected.
+        <p>
+          No, but leagues are encouraged to set a time to do their draft and have all players committed to completing it in one sitting. Even better, have all players in the same room or on a group
+          video chat, to facilitate discussion of the games being selected.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>Am I picking games from a list or can I pick anything?</template>
       <template #body>
-        Both, actually. I try to maintain a fairly inclusive list of upcoming games, which I call my "master game" list. If your game is in this list, it will show up when you search for it when
-        drafting. If it doesn't, you can draft a "unlisted" game. I will frequently update the list of "master games", and the league manager can link a "unlisted" game to a "master game" at any point
-        after the draft is completed, at no penalty to the player. However, if a game never recieves a score from OpenCritic, you will never get any points from it. They are fairly inclusive, but pick
-        an extremely obscure game at your own risk.
+        <p>
+          Both, actually. I try to maintain a fairly inclusive list of upcoming games, which I call my "master game" list. If your game is in this list, it will show up when you search for it when
+          drafting. If it doesn't, you can draft a "unlisted" game. I will frequently update the list of "master games", and the league manager can link a "unlisted" game to a "master game" at any
+          point after the draft is completed, at no penalty to the player. However, if a game never recieves a score from OpenCritic, you will never get any points from it. They are fairly inclusive,
+          but pick an extremely obscure game at your own risk.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How do the rosters work?</template>
       <template #body>
-        Each roster is made up of a number of “draft games”, “pickup games”, and “counter picks”. Draft games and pickup games are the games that you get points for. Any one game can only be on one
-        roster within a single league. Counter picks work a bit different and are described below.
+        <p>
+          Each roster is made up of a number of “draft games”, “pickup games”, and “counter picks”. Draft games and pickup games are the games that you get points for. Any one game can only be on one
+          roster within a single league. Counter picks work a bit different and are described below.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What's this "Hype Factor" thing I see when I click on a game?</template>
       <template #body>
-        "Hype Factor" is a measure of how highly anticipated a game is. It's a 0-100 value, with 100 being the best, derived from the percentage of leagues that draft a game, and what its average
-        draft position is in those leagues. Only leagues that could have drafted a game, based on it's settings and the date when the league draft are counted in the percentage.
+        <p>
+          "Hype Factor" is a measure of how highly anticipated a game is. It's a 0-100 value, with 100 being the best, derived from the percentage of leagues that draft a game, and what its average
+          draft position is in those leagues. Only leagues that could have drafted a game, based on it's settings and the date when the league draft are counted in the percentage.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How does the Auto Draft feature work?</template>
       <template #body>
-        If a player is not available at the scheduled draft time, they can set themselves on "Auto Draft". When this setting is on, the site will choose their games for them. Players can use the
-        "Watch List" feature to rank the games they want to draft, and if their list is empty or if every game on it is taken, the site will choose the game with the highest hype factor that is still
-        available. Counter picks are chosen in order of highest counter pick % across the entire site. Both of these stats are viewable on the Master Games List.
+        <p>
+          If a player is not available at the scheduled draft time, they can set themselves on "Auto Draft". When this setting is on, the site will choose their games for them. Players can use the
+          "Watch List" feature to rank the games they want to draft, and if their list is empty or if every game on it is taken, the site will choose the game with the highest hype factor that is
+          still available. Counter picks are chosen in order of highest counter pick % across the entire site. Both of these stats are viewable on the Master Games List.
+        </p>
       </template>
     </collapseCard>
   </section>
@@ -275,14 +316,18 @@
     <h2 id="bidding-system" class="mt-4">Bidding System</h2>
     <collapseCard>
       <template #header>What is a “draft game” vs a “pickup game”?</template>
-      <template #body>Draft games are chosen during the draft - turn by turn at the start of the year. Pickup games are chosen over the course of year (after the draft) by bidding on them.</template>
+      <template #body
+        ><p>Draft games are chosen during the draft - turn by turn at the start of the year. Pickup games are chosen over the course of year (after the draft) by bidding on them.</p></template
+      >
     </collapseCard>
     <collapseCard>
       <template #header>How does the 'secret' bidding system work?</template>
       <template #body>
-        If you’re familiar with Free Agency Acquisition Budget (FAAB) rules in fantasy football, it works like that. Essentially, any player that is interested in a game will place a secret "bid" for
-        the game, using some of their available budget. Every player starts the year with $100 of budget. Then, on Saturday evenings at 8PM Eastern, the system will process those bids. The top bidder
-        for any given game will recieve the game and spend the money that they bid. The other players keep their money but do not get the game.
+        <p>
+          If you’re familiar with Free Agency Acquisition Budget (FAAB) rules in fantasy football, it works like that. Essentially, any player that is interested in a game will place a secret "bid"
+          for the game, using some of their available budget. Every player starts the year with $100 of budget. Then, on Saturday evenings at 8PM Eastern, the system will process those bids. The top
+          bidder for any given game will recieve the game and spend the money that they bid. The other players keep their money but do not get the game.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
@@ -354,29 +399,33 @@
     <collapseCard>
       <template #header>What games are eligible?</template>
       <template #body>
-        Same rules as during the draft. The system will warn you if you try to bid on a game that has already been released or already has reviews, but be aware that the game also must be eligible at
-        the times the bid process, not just when you make the bid. For example, if you bid on a game on Tuesday, and reviews come out on Friday, then the bid will fail come Saturday.
+        <p>
+          Same rules as during the draft. The system will warn you if you try to bid on a game that has already been released or already has reviews, but be aware that the game also must be eligible
+          at the times the bid process, not just when you make the bid. For example, if you bid on a game on Tuesday, and reviews come out on Friday, then the bid will fail come Saturday.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>Will I still lose my money even if no one else is bidding on a game?</template>
-      <template #body>Yes.</template>
+      <template #body><p>Yes.</p></template>
     </collapseCard>
     <collapseCard>
       <template #header>Can I bid zero dollars on a game?</template>
-      <template #body>Yes, unless your league sets a minimum bid amount.</template>
+      <template #body><p>Yes, unless your league sets a minimum bid amount.</p></template>
     </collapseCard>
     <collapseCard>
       <template #header>Can I bid on a game that doesn't come up when I search for games?</template>
       <template #body>
-        Unfortunately no. To bid on a game, it must be in the master database. I try to stay on top of upcoming releases, but if a game that you want is missing, you can use the
-        <router-link :to="{ name: 'masterGameRequest' }">master game request form</router-link>.
+        <p>
+          Unfortunately no. To bid on a game, it must be in the master database. I try to stay on top of upcoming releases, but if a game that you want is missing, you can use the
+          <router-link :to="{ name: 'masterGameRequest' }">master game request form</router-link>.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>When are bids processed?</template>
       <template #body>
-        Bids (and drops, described below) are processed on Saturday evenings at 8PM Eastern (New York City time). While bids are processing, you will not be able to:
+        <p>Bids (and drops, described below) are processed on Saturday evenings at 8PM Eastern (New York City time). While bids are processing, you will not be able to:</p>
         <ul>
           <li>Make bids</li>
           <li>Cancel bids</li>
@@ -385,14 +434,16 @@
           <li>Add/Remove Publisher Games post draft (as a manager)</li>
           <li>Associate Publisher Games</li>
         </ul>
-        The processing doesn't take long (no longer than 20 minutes, and probably much less). I only need to block these actions because if they happen during bid processing, it would cause conflicts
-        with my algorithms.
+        <p>
+          The processing doesn't take long (no longer than 20 minutes, and probably much less). I only need to block these actions because if they happen during bid processing, it would cause
+          conflicts with my algorithms.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How are ties handled on bids?</template>
       <template #body>
-        The default tiebreaker order is:
+        <p>The default tiebreaker order is:</p>
         <ol>
           <li>Highest bid wins.</li>
           <li>Lowest projected points wins.</li>
@@ -409,17 +460,19 @@
     <collapseCard>
       <template #header>Drops and bids are processed at the same time? How does that work?</template>
       <template #body>
-        Drops run first, then bids. The system WILL allow you to bid on a game even if you have no slots left, but it will fail if there are no available when the bids actually run. This allows you to
-        place a drop and a bid, have the drop process first, then you will have a spot for the bid to succeed. You can also use the 'conditional drop' option on your bid, which will drop the specified
-        game
-        <em>only if</em>
-        you win the bid in question.
+        <p>
+          Drops run first, then bids. The system WILL allow you to bid on a game even if you have no slots left, but it will fail if there are no available when the bids actually run. This allows you
+          to place a drop and a bid, have the drop process first, then you will have a spot for the bid to succeed. You can also use the 'conditional drop' option on your bid, which will drop the
+          specified game
+          <em>only if</em>
+          you win the bid in question.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How do "Pickup Counter Picks" work?</template>
       <template #body>
-        Pickup counter picks are like normal counter picks, but instead of taking them in the draft, you take them at any point in the year using the bidding system. A few notes on these:
+        <p>Pickup counter picks are like normal counter picks, but instead of taking them in the draft, you take them at any point in the year using the bidding system. A few notes on these:</p>
         <ul>
           <li>If you do not fill a pickup counter pick slot by the end of the year, you will lose 15 points.</li>
           <li>Your league can also set a "counter pick deadline", after which, you can only chose to counter pick a game with a confirmed release date.</li>
@@ -449,8 +502,10 @@
     <collapseCard>
       <template #header>How does the "dropping games" system work?</template>
       <template #body>
-        Leagues can choose to make players able to "drop" a game that they either drafted or picked up through bidding, freeing the spot for them to pickup a new game. There's a number of ways to
-        customize this feature. Three different options can be set to a number OR unlimited:
+        <p>
+          Leagues can choose to make players able to "drop" a game that they either drafted or picked up through bidding, freeing the spot for them to pickup a new game. There's a number of ways to
+          customize this feature. Three different options can be set to a number OR unlimited:
+        </p>
         <ul>
           <li>
             <strong>Will Not Release Droppable Games:</strong>
@@ -477,23 +532,29 @@
     <collapseCard>
       <template #header>How do I drop a game?</template>
       <template #body>
-        Games are dropped in similar way to the way games are bid on. Drops are requested, and then those drops are processed on Saturday night at 8PM Eastern Time. The reason for this is to make sure
-        that someone can't drop a game that releases and gets a bad score before my database recognizes that the game has been reviewed. Doing it this way allows us to confirm that all games being
-        dropped have up to date information.
+        <p>
+          Games are dropped in similar way to the way games are bid on. Drops are requested, and then those drops are processed on Saturday night at 8PM Eastern Time. The reason for this is to make
+          sure that someone can't drop a game that releases and gets a bad score before my database recognizes that the game has been reviewed. Doing it this way allows us to confirm that all games
+          being dropped have up to date information.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What happens if I drop a game that someone counter picked?</template>
       <template #body>
-        Your game is dropped, but the counter pick the other player has stays and is not affected. However, if your league has the "counter picks block drops" option on, then you will not be able to
-        drop a game if it has been counter picked by another player.
+        <p>
+          Your game is dropped, but the counter pick the other player has stays and is not affected. However, if your league has the "counter picks block drops" option on, then you will not be able to
+          drop a game if it has been counter picked by another player.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How do I drop a game that is not linked to a master game?</template>
       <template #body>
-        The dropping system won't let you. This is because it's impossible for me to decide how to handle a game that is not linked to a master game. Each league has to decide how to handle these
-        cases themselves. League managers can use "Remove Publisher Game" to remove the game and "Edit Publishers" to manually adjust the amount of games the publisher has dropped.
+        <p>
+          The dropping system won't let you. This is because it's impossible for me to decide how to handle a game that is not linked to a master game. Each league has to decide how to handle these
+          cases themselves. League managers can use "Remove Publisher Game" to remove the game and "Edit Publishers" to manually adjust the amount of games the publisher has dropped.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
@@ -519,7 +580,7 @@
     <collapseCard>
       <template #header>How do trades work?</template>
       <template #body>
-        Your league can choose whether or not to allow trades. If allowed, trades become available after the draft is over. The following rules apply:
+        <p>Your league can choose whether or not to allow trades. If allowed, trades become available after the draft is over. The following rules apply:</p>
         <ul>
           <li>Trades are always between 2 players.</li>
           <li>Each side can include any number of games as well as any budget ($) they have available.</li>
@@ -528,15 +589,17 @@
           <li>Any game is tradeable, including counter picks and games that have already released.</li>
           <li>You can't trade anything outside of the current year (no trading for next year's draft picks, for example).</li>
         </ul>
-        This is how the process of a trade works:
+        <p>This is how the process of a trade works:</p>
         <ul>
           <li>One player in your league proposes a trade with another player.</li>
           <li>That player can chose to accept or decline.</li>
           <li>If the trade is accepted, other players in the league get a chance to "vote" on whether or not they want the trade to be accepted.</li>
           <li>If the league agrees that the trade is a fair trade, then the league manager can "execute" the trade, and the games and money will change hands.</li>
         </ul>
-        Note that the "votes" by the league members are not "votes" in the democracy sense. League managers should weigh them when deciding what to do with the trade, but ultimately, they have full
-        control.
+        <p>
+          Note that the "votes" by the league members are not "votes" in the democracy sense. League managers should weigh them when deciding what to do with the trade, but ultimately, they have full
+          control.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
@@ -564,24 +627,30 @@
     <collapseCard>
       <template #header>What is a "fair trade"?</template>
       <template #body>
-        When a trade in your league is under consideration, you should ask "is this trade reasonable?" A reasonable trade is beneficial to both parties. The following situations are cases where trades
-        should not be approved:
+        <p>
+          When a trade in your league is under consideration, you should ask "is this trade reasonable?" A reasonable trade is beneficial to both parties. The following situations are cases where
+          trades should not be approved:
+        </p>
         <ul>
           <li>A player is already losing and has agreed to a bad trade to help the other player beat a third player not involved in the trade.</li>
           <li>A player is taking a bad trade this year with the understanding that they will be 'paid back' next year.</li>
           <li>You suspect that there is some other "shady deal" going on, such as real money being exchanged behind the scenes.</li>
         </ul>
-        However, you should
-        <em>not</em>
-        be considering whether or not this trade is good for
-        <em>you.</em>
+        <p>
+          However, you should
+          <em>not</em>
+          be considering whether or not this trade is good for
+          <em>you.</em>
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>Can you trade for a game that you have already counter picked?</template>
       <template #body>
-        The system will let you do it. This would mean you would have a game as both a standard game and a counter pick, which is guaranteed to get you exactly 0 points no matter what. Your league
-        might want to decide that this isn't allowed in your league though.
+        <p>
+          The system will let you do it. This would mean you would have a game as both a standard game and a counter pick, which is guaranteed to get you exactly 0 points no matter what. Your league
+          might want to decide that this isn't allowed in your league though.
+        </p>
       </template>
     </collapseCard>
   </section>
@@ -606,25 +675,31 @@
           other than 1 is a bit of a "legacy feature", and I'd recommend you stick with 1.
         </p>
 
-        Another special rule is that there are diminishing returns on how much a very bad game hurts you. Each point from 60 through 70 loses you one point, but every 10 point range below that, each
-        point is worth half of the range above it. I realize that sounds complicated, but I will provide examples below. The effect is that you can never lose more than 20 points, no matter how bad a
-        game is.
+        <p>
+          Another special rule is that there are diminishing returns on how much a very bad game hurts you. Each point from 60 through 70 loses you one point, but every 10 point range below that, each
+          point is worth half of the range above it. I realize that sounds complicated, but I will provide examples below. The effect is that you can never lose more than 20 points, no matter how bad
+          a game is.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What is a “counter pick”?</template>
       <template #body>
-        After everyone has drafted their roster of games, the players will draft their counter picks. A counter pick is a game from someone else’s roster, but instead of getting points for it, you
-        LOSE points for it. The goal is to choose a game from someone else’s team that you think will be bad, or one that you think won't even release.
+        <p>
+          After everyone has drafted their roster of games, the players will draft their counter picks. A counter pick is a game from someone else’s roster, but instead of getting points for it, you
+          LOSE points for it. The goal is to choose a game from someone else’s team that you think will be bad, or one that you think won't even release.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>If I counter pick a game that scores below a 70, will I gain points?</template>
-      <template #body>Yes.</template>
+      <template #body><p>Yes.</p></template>
     </collapseCard>
     <collapseCard>
       <template #header>If I counter pick a game that doesn't come out, what do I get?</template>
-      <template #body>Both players get 0 points in this case. This should be considered a good result for the counter picker and a bad result for the person who actually chose the game.</template>
+      <template #body
+        ><p>Both players get 0 points in this case. This should be considered a good result for the counter picker and a bad result for the person who actually chose the game.</p></template
+      >
     </collapseCard>
     <collapseCard>
       <template #header>Can I see some scoring examples?</template>
@@ -708,62 +783,74 @@
     <collapseCard>
       <template #header>What order are counter picks chosen in?</template>
       <template #body>
-        Counter picks are chosen in a snake draft - just like the regular games. However, the player who went LAST in the regular draft always goes first when it comes time to draft counter picks.
+        <p>
+          Counter picks are chosen in a snake draft - just like the regular games. However, the player who went LAST in the regular draft always goes first when it comes time to draft counter picks.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What's a manual score?</template>
       <template #body>
-        If for some reason you don't agree with my methodologies, you can choose to manually assign a score. For example, if a game is released but never appears on OpenCritic, you could choose to add
-        manual score from another site - hopefully one you decided on ahead of time. Or, if you think you should be able to draft specific episodes of an episodic series, you'll have to manually score
-        those as well. See the
-        <a href="#eligibility">eligibility</a>
-        section for more on episodic games.
+        <p>
+          If for some reason you don't agree with my methodologies, you can choose to manually assign a score. For example, if a game is released but never appears on OpenCritic, you could choose to
+          add manual score from another site - hopefully one you decided on ahead of time. Or, if you think you should be able to draft specific episodes of an episodic series, you'll have to manually
+          score those as well. See the
+          <a href="#eligibility">eligibility</a>
+          section for more on episodic games.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>My game has a critic score but no points. What gives?</template>
       <template #body>
-        The game needs to release before you get the points. So if reviews come out 3 days before the game, you will see a critic score but no points for a few days. The only time this will actually
-        make a difference is if a game comes out in early January but has reviews come out in late December. In that case, you won't get the points for the year, because the game didn't come out.
+        <p>
+          The game needs to release before you get the points. So if reviews come out 3 days before the game, you will see a critic score but no points for a few days. The only time this will actually
+          make a difference is if a game comes out in early January but has reviews come out in late December. In that case, you won't get the points for the year, because the game didn't come out.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>I see a score on OpenCritic but not in my league. Why?</template>
       <template #body>
-        My database probably hasn't refreshed yet. That happens every two hours. I don't want to hit OpenCritic's API more frequently than I have to, as doing so involves a bunch of rapid requests.
-        Additionally, I have to manually enter the "OpenCritic ID" for every game in the master games list. OpenCritic doesn't usually add a game until it is close to release, so I need to check
-        frequently to see if they have added new games. If you notice a particular game that is missing a score, feel free to let me know. If a score is just out of sync, it'll be fixed soon.
+        <p>
+          My database probably hasn't refreshed yet. That happens every two hours. I don't want to hit OpenCritic's API more frequently than I have to, as doing so involves a bunch of rapid requests.
+          Additionally, I have to manually enter the "OpenCritic ID" for every game in the master games list. OpenCritic doesn't usually add a game until it is close to release, so I need to check
+          frequently to see if they have added new games. If you notice a particular game that is missing a score, feel free to let me know. If a score is just out of sync, it'll be fixed soon.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>A game is linked to an OpenCritic page but there is no score. Why?</template>
-      <template #body>OpenCritic only generates and displays an average score once there are at least three "Top Critic" reviews. This is the score that Fantasy Critic uses.</template>
+      <template #body><p>OpenCritic only generates and displays an average score once there are at least three "Top Critic" reviews. This is the score that Fantasy Critic uses.</p></template>
     </collapseCard>
     <collapseCard>
       <template #header>One of my games was released but never got enough reviews to have a score on OpenCritic. Can I drop it?</template>
       <template #body>
-        By default, no. There are some games that come with an inherent risk of not getting enough reviews. For example, obscure indie games, games that have been in early access for a long time, free
-        to play games, and free DLC for already released games. Judging this risk is part of selecting your games. You league is free to make a "house rule" and allow games in this situation to be
-        dropped, if you so choose.
+        <p>
+          By default, no. There are some games that come with an inherent risk of not getting enough reviews. For example, obscure indie games, games that have been in early access for a long time,
+          free to play games, and free DLC for already released games. Judging this risk is part of selecting your games. You league is free to make a "house rule" and allow games in this situation to
+          be dropped, if you so choose.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>When are critic scores locked in?</template>
       <template #body>
-        At the very end of the year. Usually scores don't change after the first few weeks a game has been out, but there's no reason to "lock" scores until it's time to determine the winner.
+        <p>At the very end of the year. Usually scores don't change after the first few weeks a game has been out, but there's no reason to "lock" scores until it's time to determine the winner.</p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How do projected points work?</template>
       <template #body>
-        The projected points system uses an algorithm to predict what score an individual game will get using a linear regression algorithm based on popularity of games on the site versus the score
-        the game ultimately gets. Additionally, any empty slots will be given an estimated point value as well, as it is assumed that you will eventually fill those slots.
+        <p>
+          The projected points system uses an algorithm to predict what score an individual game will get using a linear regression algorithm based on popularity of games on the site versus the score
+          the game ultimately gets. Additionally, any empty slots will be given an estimated point value as well, as it is assumed that you will eventually fill those slots.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What's the "Pre-Release projected points"?</template>
-      <template #body>This is the last "projected points" values before a game was reviewed. The idea is to compare what a game was projected to get vs. what it actually got.</template>
+      <template #body><p>This is the last "projected points" values before a game was reviewed. The idea is to compare what a game was projected to get vs. what it actually got.</p></template>
     </collapseCard>
   </section>
 
@@ -831,17 +918,21 @@
     <collapseCard>
       <template #header>I don't agree with your tags! My league allows "remakes" but "Tony Hawk 1 + 2" is really just a remaster. It shouldn't be allowed!</template>
       <template #body>
-        It's up to your league and ultimately up to your league manager. League managers can override the eligibility rules and assign the game you want to your team during the draft. Additionally,
-        outside of the draft, the league manager can manually 'allow' or 'ban' a specific game, which either allows or blocks players from bidding on the game. Whether you are making these exemptions
-        at the draft or during the year, your league should agree on whether or not they want to allow the exception.
+        <p>
+          It's up to your league and ultimately up to your league manager. League managers can override the eligibility rules and assign the game you want to your team during the draft. Additionally,
+          outside of the draft, the league manager can manually 'allow' or 'ban' a specific game, which either allows or blocks players from bidding on the game. Whether you are making these
+          exemptions at the draft or during the year, your league should agree on whether or not they want to allow the exception.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>How do episodic games work?</template>
       <template #body>
-        If no game from an episodic series has come out, you can select the game as a whole. If episodes have already come out, then the game will not be eligible. If you do have an episodic game on
-        your roster, and only some of the episodes come out, then we use the average critic score of the released episodes. If the entire game has been released, the game usually receives reviews for
-        the game as whole, and we use that score.
+        <p>
+          If no game from an episodic series has come out, you can select the game as a whole. If episodes have already come out, then the game will not be eligible. If you do have an episodic game on
+          your roster, and only some of the episodes come out, then we use the average critic score of the released episodes. If the entire game has been released, the game usually receives reviews
+          for the game as whole, and we use that score.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
@@ -862,7 +953,7 @@
     <collapseCard>
       <template #header>Why can't I ban 'Planned for Early Access' without also banning 'Currently in Early Access'?</template>
       <template #body>
-        This used to be allowed, but truthfully never should have been. Consider this scenerio:
+        <p>This used to be allowed, but truthfully never should have been. Consider this scenerio:</p>
         <ul>
           <li>A game is announced on Feburary 5th, 2022. It will go into early access on March 3rd, 2022, and have a full release on October 10th, 2022.</li>
           <li>Let's say you want to allow both 'Planned for Early Access' and 'Currently in Early Access'.</li>
@@ -902,7 +993,7 @@
     </collapseCard>
     <collapseCard>
       <template #header>Why can't I ban 'Will Release Internationally First' without also banning 'Released Internationally'?</template>
-      <template #body>See the above answer about 'Planned for Early Access' and 'Currently in Early Access', because the same logic applies.</template>
+      <template #body><p>See the above answer about 'Planned for Early Access' and 'Currently in Early Access', because the same logic applies.</p></template>
     </collapseCard>
     <collapseCard>
       <template #header>How are "re-releases" of games that were never released in North America handled?</template>
@@ -1124,14 +1215,16 @@
     <collapseCard>
       <template #header>How do I move games into a special slot?</template>
       <template #body>
-        They system should assign a game to the best slot when drafted or picked up. However, if you do need to move a game in your roster, this can be done at the My Publisher Details page, found
-        under the Player Actions tab.
+        <p>
+          They system should assign a game to the best slot when drafted or picked up. However, if you do need to move a game in your roster, this can be done at the My Publisher Details page, found
+          under the Player Actions tab.
+        </p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>What happens if a game is in a slot it is not eligible for?</template>
       <template #body>
-        This can happen in any league, whether or not the league uses special slots, for a few different reasons:
+        <p>This can happen in any league, whether or not the league uses special slots, for a few different reasons:</p>
         <ul>
           <li>A game's tags changed after a correction was made.</li>
           <li>The player picked up a game and there were no eligible slots it could fit in.</li>
@@ -1148,7 +1241,7 @@
           is outside of the spirit of Fantasy Critic.
         </p>
 
-        Some reasonable options are:
+        <p>Some reasonable options are:</p>
         <ul>
           <li>The player can reorganize their games so everything is eligible.</li>
           <li>The league manager can override a game's tags if the league disagrees with the tags the site decided.</li>
@@ -1165,8 +1258,10 @@
     <collapseCard>
       <template #header>What do I get if I win?</template>
       <template #body>
-        That’s totally up to your league. This site doesn’t provide any prizes. Look to fantasy sports for advice on how to structure any winnings you want to play for. My personal favorite is to end
-        the year with a group dinner where the winner doesn't pay, and then do the draft for the next year right after that.
+        <p>
+          That’s totally up to your league. This site doesn’t provide any prizes. Look to fantasy sports for advice on how to structure any winnings you want to play for. My personal favorite is to
+          end the year with a group dinner where the winner doesn't pay, and then do the draft for the next year right after that.
+        </p>
       </template>
     </collapseCard>
   </section>

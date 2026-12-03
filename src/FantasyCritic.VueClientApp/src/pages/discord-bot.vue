@@ -134,10 +134,10 @@
                 [optional] The year for the league. Defaults to earliest active year.
               </p>
             </div>
-            <span>
+            <p>
               Displays the list of publishers in the league, ordered by their current rankings from first to last place. It will also display the publishers' current scores, their projected scores,
               and the number of games they have.
-            </span>
+            </p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -153,7 +153,7 @@
                 [optional] The year for the league. Defaults to earliest active year.
               </p>
             </div>
-            <span>Displays the options chosen for that league year, including the number of picks and counter picks, settings related to bids and drops, banned tags, and more.</span>
+            <p>Displays the options chosen for that league year, including the number of picks and counter picks, settings related to bids and drops, banned tags, and more.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -169,7 +169,7 @@
                 [optional] The year for the league. Defaults to earliest active year.
               </p>
             </div>
-            <span>Provides a link to the league's page on the Fantasy Critic site.</span>
+            <p>Provides a link to the league's page on the Fantasy Critic site.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -185,10 +185,10 @@
                 [optional] The year for the league. Defaults to earliest active year.
               </p>
             </div>
-            <span>
+            <p>
               Displays the list of all publishers in every league in the conference, ordered by their current rankings from first to last place conference-wide. It will also display the publishers'
               current scores and their projected scores.
-            </span>
+            </p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -204,7 +204,7 @@
                 [optional] The year for the conference. Defaults to earliest active year.
               </p>
             </div>
-            <span>Provides a link to the conference's page on the Fantasy Critic site.</span>
+            <p>Provides a link to the conference's page on the Fantasy Critic site.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -229,9 +229,7 @@
                 [optional] The year for the league. Defaults to earliest active year.
               </p>
             </div>
-            <span>
-              Shows details on the publisher given their publisher name or player name. This will include their picks, counter picks, current score, remaining budget, and remaining drop details.
-            </span>
+            <p>Shows details on the publisher given their publisher name or player name. This will include their picks, counter picks, current score, remaining budget, and remaining drop details.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -251,11 +249,11 @@
                 [optional] The year for the league. Defaults to earliest active year.
               </p>
             </div>
-            <span>
+            <p>
               Allows you to search for a game by its name. It will prioritize a game if it's in the league on someone's roster, but if it's not, it'll still return that game's details as it exists on
               the Fantasy Critic site. If the channel is configured with either a conference or a league that is within a conference, there will also be a button that allows you to search within the
               leagues in your conference for the returned games as well.
-            </span>
+            </p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -299,7 +297,7 @@
                 [optional] The year for the league. Defaults to earliest active year.
               </p>
             </div>
-            <span>Displays the current public bids for that week. This only applies to leagues that aren't using Secret Bidding, and only during the Public Bidding window.</span>
+            <p>Displays the current public bids for that week. This only applies to leagues that aren't using Secret Bidding, and only during the Public Bidding window.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -315,7 +313,7 @@
                 [optional] The year for the league. Defaults to earliest active year.
               </p>
             </div>
-            <span>Displays the currently running special auctions, if there are any.</span>
+            <p>Displays the currently running special auctions, if there are any.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -345,7 +343,7 @@
                 </li>
               </ul>
             </div>
-            <span>Displays trending bids, drops, and counter picks for the most recent bid/drop processing day.</span>
+            <p>Displays trending bids, drops, and counter picks for the most recent bid/drop processing day.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -392,7 +390,7 @@
               <span class="command-label">Command:</span>
               <code>/remove-league</code>
             </p>
-            <span>Allows you to remove your league from a Discord channel.</span>
+            <p>Allows you to remove your league from a Discord channel.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -417,7 +415,7 @@
                 [optional] Whether or not to send league news updates for all conference leagues in this channel. Defaults to false.
               </p>
             </div>
-            <span>Allows you to connect your conference to a Discord channel.</span>
+            <p>Allows you to connect your conference to a Discord channel.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -455,7 +453,7 @@
               <span class="command-label">Command:</span>
               <code>/remove-conference</code>
             </p>
-            <span>Allows you to remove your conference from a Discord channel.</span>
+            <p>Allows you to remove your conference from a Discord channel.</p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -471,10 +469,10 @@
                 The role to mention when bid information is posted.
               </p>
             </div>
-            <span>
+            <p>
               Allows you to set a role to tag when bid updates are posted. This includes the Saturday night bid results, as well as the Thursday night public bid updates (if your league using Public
               Bidding). You'll need to create a role in your Discord with the relevant channel members assigned to it.
-            </span>
+            </p>
           </section>
           <hr />
           <section class="discord-command-explanation">
@@ -490,11 +488,11 @@
                 The role to assign bot admin permissions to.
               </p>
             </div>
-            <span>
+            <p>
               Allows you to set a role that has permission to manage bot settings in the channel. Users with this role will be able to configure the bot, including managing game news settings for a
               league channel. By default, any user can manage the bot, since we are not able to determine who should or should not be able to do so within Discord. Note: this currently has no impact
               on managing conferences in Discord channels as there are no administrative functions besides setting and removing the conference from the channel.
-            </span>
+            </p>
           </section>
           <hr />
           <section class="discord-command-explanation">
