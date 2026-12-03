@@ -1,7 +1,9 @@
 <template>
   <BApp :defaults="bootstrapDefaults">
     <div id="vue-app">
-      <top-navbar></top-navbar>
+      <header>
+        <topNavbar />
+      </header>
       <div class="container-fluid">
         <div class="row">
           <main class="col-md-10 offset-md-1 main-content">
@@ -9,8 +11,8 @@
           </main>
         </div>
       </div>
-      <footerModule></footerModule>
-      <toastHost></toastHost>
+      <footerModule />
+      <toastHost />
     </div>
   </BApp>
 </template>
