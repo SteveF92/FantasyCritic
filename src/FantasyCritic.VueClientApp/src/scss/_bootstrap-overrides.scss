@@ -80,11 +80,19 @@ tr.table-warning td {
 }
 
 // Bootstrap-Vue 2 gave sticky-header table headings its default cell colour, so they weren't black.
-// Chrome snaps a stuck heading to a whole pixel, which can leave its top pixel row showing the rows scrolling beneath;
-// sticking it 1px higher puts that row outside the scroll box.
 .b-table-sticky-header > .table.b-table > thead > tr > th {
   color: #212529;
-  top: -1px;
+}
+
+// A collapsed table's top border is half outside its first row, so a heading stuck to the top of the scroll box sat
+// half a pixel higher than at rest, and Chrome's snapping showed a pixel of the rows above it, or moved it by one, once
+// scrolled. The scroll box draws the line instead (the table's border colour), outside where the rows scroll.
+.b-table-sticky-header {
+  border-top: var(--#{bs.$prefix}border-width) solid var(--#{bs.$prefix}border-color);
+
+  > .table.b-table > thead > tr:first-child {
+    border-top-width: 0;
+  }
 }
 
 // The site's pill tabs (Home, Top Bids and Drops, Critics Royale) are bold, and white until selected.
