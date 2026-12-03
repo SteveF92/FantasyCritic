@@ -59,13 +59,13 @@
       <li v-if="isFactChecker">Added by {{ masterGame.addedByUser.displayName }}</li>
     </ul>
     <div v-if="masterGame.tags && masterGame.tags.length > 0" class="long-tag-list">
-      <h4>Tags</h4>
+      <h3>Tags</h3>
       <span v-for="tag in masterGame.tags" :key="tag">
         <masterGameTagBadge :tag-name="tag"></masterGameTagBadge>
       </span>
     </div>
     <div v-if="masterGame.notes && !hideNotes" class="notes-section">
-      <h4>Special Notes</h4>
+      <h3>Special Notes</h3>
       <p>{{ masterGame.notes }}</p>
     </div>
   </div>
