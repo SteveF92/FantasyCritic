@@ -110,8 +110,7 @@
           You can choose to assign some of your budget (the same one you use to buy games) to boost the score you get for a game. Every
           <strong>$1</strong>
           assigned to a game will increase its points received by
-          <strong>5%</strong>
-          .
+          <strong>5%</strong>.
         </p>
         <p>
           For example, a game that receives a critic score of
@@ -119,10 +118,7 @@
           usually gets you
           <strong>10</strong>
           points. But, with an advertising budget of
-          <strong>$5</strong>
-          , it will be boosted by
-          <strong>25%</strong>
-          , giving you
+          <strong>$5</strong>, it will be boosted by <strong>25%</strong>, giving you
           <strong>12.5</strong>
           points. You don't need to spend even dollars to get a bonus, every cent counts.
         </p>
@@ -140,8 +136,7 @@
           You can choose to assign some of your budget (the same one you use to buy games) to boost the score you get for a game. Every
           <strong>$1</strong>
           assigned to a game will increase its points received by
-          <strong>10%</strong>
-          .
+          <strong>10%</strong>.
         </p>
         <p>
           For example, a game that receives a critic score of
@@ -149,10 +144,7 @@
           usually gets you
           <strong>10</strong>
           points. But, with an advertising budget of
-          <strong>$5</strong>
-          , it will be boosted by
-          <strong>50%</strong>
-          , giving you
+          <strong>$5</strong>, it will be boosted by <strong>50%</strong>, giving you
           <strong>15</strong>
           points. You don't need to spend even dollars to get a bonus, every cent counts.
         </p>

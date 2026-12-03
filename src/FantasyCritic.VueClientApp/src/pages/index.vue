@@ -36,9 +36,8 @@
         with the best lineup of video games based on scores from
         <a href="https://opencritic.com/" target="_blank">
           opencritic.com
-          <font-awesome-icon icon="external-link-alt" size="sm" />
-        </a>
-        .
+          <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+        >.
       </p>
     </div>
   </section>

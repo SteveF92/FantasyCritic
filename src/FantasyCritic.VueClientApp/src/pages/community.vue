@@ -41,8 +41,8 @@
           Hype Factor is a monthly Fantasy Critic podcast hosted by
           <a href="https://bsky.app/profile/jon32.bsky.social">Jon32</a>
           and
-          <a href="https://bsky.app/profile/marcusoneill79.bsky.social">Marcus O'Neill</a>
-          . In each episode, they breakdown the year's releases, discuss the news and predict review scores - all through a Fantasy Critic lens.
+          <a href="https://bsky.app/profile/marcusoneill79.bsky.social">Marcus O'Neill</a>. In each episode, they breakdown the year's releases, discuss the news and predict review scores - all
+          through a Fantasy Critic lens.
         </p>
         <p>
           While Hype Factor is not an "official" Fantasy Critic podcast and I, Steve Fallon, have no editorial control over it, I can confidently say that these two have a great grasp on the gaming
@@ -53,8 +53,7 @@
           Hype Factor can be found on most podcast platforms, including
           <a href="https://open.spotify.com/show/1hMMij30x9CNbToeHm2q06">Spotify</a>
           and
-          <a href="https://podcasts.apple.com/us/podcast/hype-factor-a-fantasy-critic-podcast/id1784246680">Apple Podcasts</a>
-          .
+          <a href="https://podcasts.apple.com/us/podcast/hype-factor-a-fantasy-critic-podcast/id1784246680">Apple Podcasts</a>.
         </p>
       </div>
       <div class="col-lg-12 col-xl-6 d-flex justify-content-center">

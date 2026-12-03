@@ -6,9 +6,8 @@
       Fantasy Critic Plus is a set of premium features available to those who support us on
       <a href="https://patreon.com/fantasycritic" target="_blank">
         Patreon
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      . Here are the features currently included:
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >. Here are the features currently included:
     </p>
 
     <div class="row">

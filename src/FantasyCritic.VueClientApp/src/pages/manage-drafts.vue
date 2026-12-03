@@ -56,8 +56,8 @@
                 <b-alert v-if="remove.errorInfo" variant="danger" :model-value="true">{{ remove.errorInfo }}</b-alert>
                 <p>
                   Are you sure you want to delete
-                  <strong>{{ draft.name }}</strong>
-                  ? This cannot be undone.
+                  <strong>{{ draft.name }}</strong
+                  >? This cannot be undone.
                 </p>
                 <b-button size="sm" variant="danger" :disabled="remove.isBusy" @click="submitDelete(draft)">Confirm Delete</b-button>
                 <b-button size="sm" variant="secondary" class="ms-2" :disabled="remove.isBusy" @click="cancelDelete()">Cancel</b-button>

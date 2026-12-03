@@ -131,10 +131,16 @@ their family.
   alert links' in `_bootstrap-overrides.scss`. The orange is less than 3:1 against white text, so colour alone
   doesn't set a link apart (axe's `link-in-text-block`). So prose goes in a `<p>`, and a link in prose that isn't
   underlined is prose outside a `<p>`.
+- **Punctuation stays against the tag before it** (2026-12-02). Prettier's `htmlWhitespaceSensitivity` is
+  `css`, its default, so it no longer breaks a line between `</a>` and a following `.`, which Vue rendered as a
+  space; where it must break, it writes `</a
+>.`. An external-link icon followed by punctuation takes `me-0`,
+  since the site's `svg { margin-right: 4px }` is for icons before text.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
-  compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so
-  each family's flows check its pages, and the families before it get checked again.
+  compare's `axe.md`. From family 2 on, the UI tests assert it: `RouteSmokeTests` runs
+  `Accessibility.ExpectNoViolationsAsync` (the compare's WCAG A and AA rules) on the paths in its `Accessible`
+  list, at desktop and phone sizes, and a family adds its pages there when it closes. Welcome was first.
 
 ### To settle with the first family that meets them
 
@@ -451,4 +457,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 2 | Links in paragraphs: About, Community, Contact, Discord Bot, Edit League, Fantasy Critic Plus, How to Play, Master Game Change Request, Welcome | Told apart from the text around them only by colour, below 3:1 (axe) | Underlined (one global rule) |
 | 2 | Welcome | Three `h1`s; "Play free forever!" and "Critics Royale!" head sections of the page | `h2`s with an `h2`'s look, a step smaller (Steve: no heading classes) |
 | 2 | Welcome, About: site counts | Each count was an `h3` and its label an `h4`, so "8,256" was a heading; a failed load left the section empty | A description list, label then count, with the count still shown above it; a little looser, at body text's line height. Loads through `useRequest`: a spinner, and an alert if it fails |
+| 2 | Links, bold text and their punctuation: About, Community, Contact, Discord Bot, Edit League, FAQ, Fantasy Critic Plus, Welcome, Critics Royale's info, Royale Publisher's modals, and the League and Manage Drafts pages | Prettier broke the line between a tag and the punctuation after it, which Vue renders as a space: "opencritic.com ." (43 places). An external-link icon's margin left a gap before the punctuation too | Joined, and Prettier keeps them joined (`htmlWhitespaceSensitivity: css`); the 12 external-link icons followed by punctuation have no right margin |
 | 2 | Welcome | Every page sits in `<main>`'s `col-md-10`, so the grey sections that ran edge to edge on main became boxes (Steve) | A `fullWidth` route flag gives Welcome all of `<main>`, as every page had on main, and each section takes main's width again: Play Free, Critics Royale and the counts edge to edge, the rest in the middle ten columns |

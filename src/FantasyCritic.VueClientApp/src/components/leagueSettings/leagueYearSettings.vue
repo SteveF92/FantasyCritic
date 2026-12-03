@@ -47,8 +47,7 @@
         <div class="alert alert-info">
           <p>
             Choosing the "public bidding" option can help balance leagues where some players are more engaged/invested than others. You can read more about it on the
-            <a href="/faq#bidding-system" target="_blank">FAQ page</a>
-            .
+            <a href="/faq#bidding-system" target="_blank">FAQ page</a>.
           </p>
           <p>If you want to keep playing the standard way, with fully secret bidding, you can chose the "secret bidding" option.</p>
         </div>
@@ -239,8 +238,7 @@
         <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
         <p>
           You can read more in the
-          <a href="/faq#drafting" target="_blank">FAQ.</a>
-          , but for example, you can choose to ban 'Yearly Installments' above, but here, specify that one slot
+          <a href="/faq#drafting" target="_blank">FAQ.</a>, but for example, you can choose to ban 'Yearly Installments' above, but here, specify that one slot
           <em>must</em>
           be a yearly installment. Then, every player must have exactly one 'Yearly Installment'.
         </p>
@@ -276,8 +274,7 @@
             situations such as
             <em>Overwatch 2</em>
             and
-            <em>Multiversus</em>
-            . This option will allow a player to get points as soon as a game has an OpenCritic score, regardless of it's release status. This also means that Early Access games
+            <em>Multiversus</em>. This option will allow a player to get points as soon as a game has an OpenCritic score, regardless of it's release status. This also means that Early Access games
             <em>will</em>
             count for points while they are in early access.
           </p>

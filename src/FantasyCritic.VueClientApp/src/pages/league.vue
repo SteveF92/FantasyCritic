@@ -103,8 +103,8 @@
 
       <div v-if="topPublisher" class="alert alert-success" role="alert">
         This year is finished! The winner is
-        <strong>{{ topPublisher.publisherName }}</strong>
-        !
+        <strong>{{ topPublisher.publisherName }}</strong
+        >!
       </div>
     </div>
     <div v-if="!leagueYear.userIsActive && league.userIsInLeague && !isManager">

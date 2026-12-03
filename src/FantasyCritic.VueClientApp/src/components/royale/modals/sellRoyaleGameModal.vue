@@ -4,8 +4,8 @@
       <div v-if="!publisherGame.currentlyIneligible">
         <p>
           Are you sure you want to sell
-          <strong>{{ publisherGame.masterGame.gameName }}</strong>
-          ?
+          <strong>{{ publisherGame.masterGame.gameName }}</strong
+          >?
         </p>
         <template v-if="publisherGame.inRegretWindow">
           <p>Since you are still within the 10 minute "regret window", you can sell this game back for a full refund.</p>

@@ -25,9 +25,8 @@
       The best option is to open an issue on
       <a href="https://github.com/SteveF92/FantasyCritic" target="_blank">
         GitHub
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      , or post on our Discord in the #tech-support channel. If it's an issue with your account, I recommend emailing me or sending a Discord DM.
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >, or post on our Discord in the #tech-support channel. If it's an issue with your account, I recommend emailing me or sending a Discord DM.
     </template>
   </collapseCard>
   <collapseCard>
@@ -65,9 +64,8 @@
       The site has an announcements feature now! You'll see all the critical updates there. You can even follow us with RSS! If you want even more detailed news, the best place to go is our
       <a href="https://discord.gg/dNa7DD3" target="_blank">
         Discord Server
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      .
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >.
     </template>
   </collapseCard>
   <collapseCard>
@@ -359,8 +357,7 @@
     <template #header>Can I bid on a game that doesn't come up when I search for games?</template>
     <template #body>
       Unfortunately no. To bid on a game, it must be in the master database. I try to stay on top of upcoming releases, but if a game that you want is missing, you can use the
-      <router-link :to="{ name: 'masterGameRequest' }">master game request form</router-link>
-      .
+      <router-link :to="{ name: 'masterGameRequest' }">master game request form</router-link>.
     </template>
   </collapseCard>
   <collapseCard>
@@ -579,9 +576,8 @@
         A game's score is based on it’s score from
         <a href="https://opencritic.com/" target="_blank">
           opencritic.com
-          <font-awesome-icon icon="external-link-alt" size="sm" />
-        </a>
-        . Your team will gain or lose points based upon how well your game reviews. Only critic reviews are taken into account. For every point above a 70 on OpenCritic, your game gets you one point.
+          <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+        >. Your team will gain or lose points based upon how well your game reviews. Only critic reviews are taken into account. For every point above a 70 on OpenCritic, your game gets you one point.
         For every point below 70, you lose one point. If a game doesn’t release in the year you are playing, it is treated as getting a 70, and therefore 0 points.
       </p>
 

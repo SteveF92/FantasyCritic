@@ -56,8 +56,7 @@
         <p>
           <strong>How?</strong>
           To link your Discord account,
-          <a href="/Account/Manage/ExternalLogins">click here</a>
-          , click Link Discord Account, and click Authorize.
+          <a href="/Account/Manage/ExternalLogins">click here</a>, click Link Discord Account, and click Authorize.
         </p>
         <p>
           <strong>Why?</strong>

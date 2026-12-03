@@ -9,8 +9,8 @@
       <p class="mb-0">
         <strong>Time limit:</strong>
         This can only be enabled through
-        <strong>January 31, {{ requiredLeagueYear.year + 1 }}</strong>
-        . After that date, the league can no longer be placed Under Review.
+        <strong>January 31, {{ requiredLeagueYear.year + 1 }}</strong
+        >. After that date, the league can no longer be placed Under Review.
       </p>
     </div>
 

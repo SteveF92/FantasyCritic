@@ -6,9 +6,8 @@
       Fantasy Critic was created by me, Steve Fallon. The visual design for the site was created by
       <a href="http://dalemahabir.rocks/" target="_blank">
         Dale Mahabir
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      . I work on the site solely in my spare time, and there are bound to be bugs, oversights, and design issues. However, I am committed to improving the site for the foreseeable future. I created
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >. I work on the site solely in my spare time, and there are bound to be bugs, oversights, and design issues. However, I am committed to improving the site for the foreseeable future. I created
       this site because I wanted to merge my love of video games with my love of fantasy football. I think anyone that likes both of those things will have a great time playing Fantasy Critic.
     </p>
 
@@ -16,32 +15,28 @@
       This site could not exist without
       <a href="https://opencritic.com/" target="_blank">
         opencritic.com
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      . Review aggregation is time consuming work and I'm very grateful they are allowing me to use their API. Consider supporting them on
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >. Review aggregation is time consuming work and I'm very grateful they are allowing me to use their API. Consider supporting them on
       <a href="https://www.patreon.com/OpenCritic/" target="_blank">
         Patreon
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      .
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >.
     </p>
 
     <p>
       If you want to follow updates about the site, the best place to go is our
       <a href="https://discord.gg/dNa7DD3" target="_blank">
         Discord Server
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      .
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >.
     </p>
 
     <p>
       This site is open source. If you want to help work on features or fix bugs, contact me on
       <a href="https://github.com/SteveF92/FantasyCritic" target="_blank">
         GitHub
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      .
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >.
     </p>
   </div>
   <hr />
@@ -91,8 +86,7 @@
     <p>
       2024 brings a few new features, most notably Conferences, which are intended to be used for groups that are too big to fit in one league. Another feature that deserves special mention is the
       official Discord bot, which actually debuted late in the 2022 season but has now become an essential part of the site. For that, I need to give big thanks to
-      <a href="https://rardk.com" target="_blank">rardk64</a>
-      , who has been a great partner in development these past few years.
+      <a href="https://rardk.com" target="_blank">rardk64</a>, who has been a great partner in development these past few years.
     </p>
   </div>
   <hr />
@@ -124,9 +118,8 @@
       This site uses the following software packages heavily, and I wouldn't be able to create this site without them. For full credits, check out the source code on
       <a href="https://github.com/SteveF92/FantasyCritic" target="_blank">
         GitHub
-        <font-awesome-icon icon="external-link-alt" size="sm" />
-      </a>
-      .
+        <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
+      >.
     </p>
 
     <ul>
@@ -154,35 +147,14 @@
 
     <h3>Other Credits</h3>
     <ul>
-      <li>
-        <a href="https://rardk.com/" target="_blank">rardk64</a>
-        , for co-developing the official Discord Bot with me.
-      </li>
+      <li><a href="https://rardk.com/" target="_blank">rardk64</a>, for co-developing the official Discord Bot with me.</li>
       <li>krahazed (Todd Coward), who works hard to keep the Master Games list accurate and up to date.</li>
-      <li>
-        <a href="https://github.com/Katerlad" target="_blank">Katerlad</a>
-        , for additional work on the Discord Bot.
-      </li>
-      <li>
-        <a href="https://github.com/AndrewKralovec" target="_blank">Andrew Kralovec</a>
-        , for additional front end development.
-      </li>
-      <li>
-        <a href="https://github.com/uioreanu" target="_blank">Calin Uioreanu</a>
-        , for helping develop the "Projected Points" algorithm.
-      </li>
-      <li>
-        <a href="https://mattgoode.carrd.com/" target="_blank">Matt Goode</a>
-        , for the draft notification sound.
-      </li>
-      <li>
-        <a href="https://wildermuth.com/" target="_blank">Shawn Wildermuth</a>
-        , whose ASP.NET Core + Vue.JS tutorial gave me a great introduction to Vue.JS.
-      </li>
-      <li>
-        <a href="https://github.com/TrilonIO/aspnetcore-Vue-starter" target="_blank">Mark Piesak</a>
-        , for his excellent ASP.NET Core + Vue.JS template, which I used for a number of years.
-      </li>
+      <li><a href="https://github.com/Katerlad" target="_blank">Katerlad</a>, for additional work on the Discord Bot.</li>
+      <li><a href="https://github.com/AndrewKralovec" target="_blank">Andrew Kralovec</a>, for additional front end development.</li>
+      <li><a href="https://github.com/uioreanu" target="_blank">Calin Uioreanu</a>, for helping develop the "Projected Points" algorithm.</li>
+      <li><a href="https://mattgoode.carrd.com/" target="_blank">Matt Goode</a>, for the draft notification sound.</li>
+      <li><a href="https://wildermuth.com/" target="_blank">Shawn Wildermuth</a>, whose ASP.NET Core + Vue.JS tutorial gave me a great introduction to Vue.JS.</li>
+      <li><a href="https://github.com/TrilonIO/aspnetcore-Vue-starter" target="_blank">Mark Piesak</a>, for his excellent ASP.NET Core + Vue.JS template, which I used for a number of years.</li>
     </ul>
   </div>
 

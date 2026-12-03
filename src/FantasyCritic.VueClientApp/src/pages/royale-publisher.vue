@@ -121,8 +121,8 @@
     <div v-if="gameToModify">
       <p>
         How much money do you want to allocate to
-        <strong>{{ gameToModify.masterGame.gameName }}</strong>
-        ?
+        <strong>{{ gameToModify.masterGame.gameName }}</strong
+        >?
       </p>
       <p>Each dollar allocated will increase your fantasy points received by 5%</p>
       <p>You can spend up to $10 for a bonus of 50%.</p>
