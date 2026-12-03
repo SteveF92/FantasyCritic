@@ -126,6 +126,10 @@ their family.
 - **A heading that looks like another level** takes the class and `fw-bold`: `<h2 class="h1 fw-bold">`
   (2026-12-02). The site's bold rule is on the `h1`-`h5` elements, and Bootstrap's `.h1` class sets weight 500.
   Welcome has one `h1`; its other big headings are `h2`s. `gameNews` was first.
+- **A link in a paragraph is underlined** (Steve, 2026-12-02): one global rule, `p a:not(.btn)`, beside the
+  alert links' in `_bootstrap-overrides.scss`. The orange is less than 3:1 against white text, so colour alone
+  doesn't set a link apart (axe's `link-in-text-block`). So prose goes in a `<p>`, and a link in prose that isn't
+  underlined is prose outside a `<p>`.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so
@@ -440,3 +444,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 2 | Footer | Most links had a `title` repeating their text, so hovering showed it again as a tooltip | Gone |
 | 2 | Every toast | BToast is an assertive alert by default, so a screen reader broke off for "League ID copied to clipboard." | Toasts other than danger ones are polite status messages; errors stay alerts |
 | 2 | Welcome's step and feature icons | Their colour was `d6993a` with no `#`. Chrome accepts that in an SVG's inline style, so they were orange there; other browsers may have drawn them white | `text-primary`: the same in Chrome, orange everywhere |
+| 2 | Links in paragraphs: About, Community, Contact, Discord Bot, Edit League, Fantasy Critic Plus, How to Play, Master Game Change Request, Welcome | Told apart from the text around them only by colour, below 3:1 (axe) | Underlined (one global rule) |

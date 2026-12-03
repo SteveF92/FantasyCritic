@@ -119,3 +119,9 @@ tr.table-warning td {
   color: var(--#{bs.$prefix}alert-link-color);
   text-decoration: underline;
 }
+
+// A link in a paragraph is underlined too: the brand orange is less than 3:1 against the text around it, so colour
+// alone doesn't tell them apart (axe's link-in-text-block).
+p a:not(.btn) {
+  text-decoration: underline;
+}
