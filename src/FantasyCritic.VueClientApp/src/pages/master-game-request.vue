@@ -1,8 +1,7 @@
 <template>
   <h1>Master Game Request</h1>
   <hr />
-  <div v-if="showSent" class="alert alert-success">Master Game request made.</div>
-  <div v-if="showDeleted" class="alert alert-success">Master Game request was deleted.</div>
+  <b-alert v-if="successMessage" variant="success" :model-value="true">{{ successMessage }}</b-alert>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div class="text-well">
@@ -158,8 +157,7 @@ definePage({
 
 interface MasterGameRequestData {
   myRequests: MasterGameRequestViewModel[];
-  showSent: boolean;
-  showDeleted: boolean;
+  successMessage: string | null;
   gameName: string;
   requestNote: string;
   steamLink: string;
@@ -182,8 +180,7 @@ export default defineComponent({
   data(): MasterGameRequestData {
     return {
       myRequests: [],
-      showSent: false,
-      showDeleted: false,
+      successMessage: null,
       gameName: '',
       requestNote: '',
       steamLink: '',
@@ -250,9 +247,10 @@ export default defineComponent({
         request.estimatedReleaseDate = this.releaseDate;
       }
 
+      this.successMessage = null;
       const result = await this.submit.makeRequest(() => gameClient.createMasterGameRequest(request), 'Something went wrong with your request.');
       if (result.ok) {
-        this.showSent = true;
+        this.successMessage = 'Master Game request made.';
         window.scroll({
           top: 0,
           left: 0,
@@ -276,9 +274,10 @@ export default defineComponent({
       const model = {
         requestID: request.requestID
       };
+      this.successMessage = null;
       const result = await this.submit.makeRequest(() => gameClient.deleteMasterGameRequest(model), 'Something went wrong when cancelling the request.');
       if (result.ok) {
-        this.showDeleted = true;
+        this.successMessage = 'Master Game request was deleted.';
         await this.fetchMyRequests();
       }
     },
@@ -286,6 +285,7 @@ export default defineComponent({
       const model = {
         requestID: request.requestID
       };
+      this.successMessage = null;
       const result = await this.submit.makeRequest(() => gameClient.dismissMasterGameRequest(model), 'Something went wrong when dismissing the request.');
       if (result.ok) {
         await this.fetchMyRequests();

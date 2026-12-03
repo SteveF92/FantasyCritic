@@ -1,8 +1,7 @@
 <template>
   <h1>Master Game Correction Request</h1>
   <hr />
-  <div v-if="showSent" class="alert alert-success">Master Game request made.</div>
-  <div v-if="showDeleted" class="alert alert-success">Master Game request was deleted.</div>
+  <b-alert v-if="successMessage" variant="success" :model-value="true">{{ successMessage }}</b-alert>
   <b-alert v-if="loadGame.errorInfo" variant="danger" :model-value="true">{{ loadGame.errorInfo }}</b-alert>
   <b-alert v-if="loadRequests.errorInfo" variant="danger" :model-value="true">{{ loadRequests.errorInfo }}</b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
@@ -160,8 +159,7 @@ definePage({
 
 interface MasterGameChangeRequestData {
   myRequests: MasterGameChangeRequestViewModel[];
-  showSent: boolean;
-  showDeleted: boolean;
+  successMessage: string | null;
   masterGame: MasterGameViewModel | null;
   requestNote: string;
   openCriticLink: string;
@@ -179,8 +177,7 @@ export default defineComponent({
   data(): MasterGameChangeRequestData {
     return {
       myRequests: [],
-      showSent: false,
-      showDeleted: false,
+      successMessage: null,
       masterGame: null,
       requestNote: '',
       openCriticLink: '',
@@ -250,9 +247,10 @@ export default defineComponent({
         ggLink: this.ggLink
       };
 
+      this.successMessage = null;
       const result = await this.submit.makeRequest(() => gameClient.createMasterGameChangeRequest(request), 'Something went wrong with your request.');
       if (result.ok) {
-        this.showSent = true;
+        this.successMessage = 'Master Game request made.';
         window.scroll({
           top: 0,
           left: 0,
@@ -272,9 +270,10 @@ export default defineComponent({
       const model: MasterGameChangeRequestDeletionRequest = {
         requestID: request.requestID
       };
+      this.successMessage = null;
       const result = await this.submit.makeRequest(() => gameClient.deleteMasterGameChangeRequest(model), 'Something went wrong when cancelling the request.');
       if (result.ok) {
-        this.showDeleted = true;
+        this.successMessage = 'Master Game request was deleted.';
         await this.fetchMyRequests();
       }
     },
@@ -282,6 +281,7 @@ export default defineComponent({
       const model: MasterGameChangeRequestDismissRequest = {
         requestID: request.requestID
       };
+      this.successMessage = null;
       const result = await this.submit.makeRequest(() => gameClient.dismissMasterGameChangeRequest(model), 'Something went wrong when dismissing the request.');
       if (result.ok) {
         await this.fetchMyRequests();
