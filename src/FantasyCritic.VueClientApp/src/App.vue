@@ -4,7 +4,7 @@
       <header>
         <topNavbar />
       </header>
-      <div class="container-fluid">
+      <div class="container-fluid flex-grow-1">
         <div class="row">
           <main class="col-md-10 offset-md-1 main-content">
             <router-view></router-view>
@@ -45,3 +45,12 @@ export default defineComponent({
   }
 });
 </script>
+
+<style scoped>
+#vue-app {
+  display: flex;
+  flex-direction: column;
+  /* The small viewport, so a short page's footer is on screen with a phone's address bar showing. */
+  min-height: 100svh;
+}
+</style>
