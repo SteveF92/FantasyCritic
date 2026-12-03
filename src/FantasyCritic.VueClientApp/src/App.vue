@@ -1,9 +1,7 @@
 <template>
   <BApp :defaults="bootstrapDefaults">
     <div id="vue-app">
-      <header>
-        <topNavbar />
-      </header>
+      <topNavbar />
       <div class="container-fluid flex-grow-1">
         <div class="row">
           <main class="col-md-10 offset-md-1 main-content">

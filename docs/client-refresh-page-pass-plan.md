@@ -121,6 +121,8 @@ their family.
   semantics of any list with `list-style: none` (`list-unstyled`), so it isn't announced as a list there; the
   role puts them back. axe doesn't flag it, so check each `list-unstyled` and `list-style: none` the family has.
   Site Updates' announcements and `masterGameSummary`'s links were first.
+- **A shell component's root is its landmark** (Steve, 2026-12-02): `topNavBar` is a `<header>` and
+  `footerModule` a `<footer>`, so App.vue only lays them out and needs no wrapper around either.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert that the pages they visit have no violations, so
