@@ -7,26 +7,23 @@
     <b-form-radio-group id="release-date-filter" v-model="releaseDateFilter" :options="releaseDateFilterOptions" buttons button-variant="outline-primary" size="sm" />
   </b-form-group>
 
-  <div v-if="!load.isBusy && !load.errorInfo">
-    <b-table small bordered striped responsive :items="filteredMostDesiredReviews" :fields="gameFields" v-model:sort-by="sortBy">
-      <template #cell(masterGame.gameName)="data">
-        <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
-      </template>
-      <template #cell(masterGame.maximumReleaseDate)="data">
-        {{ formatDateLong(data.item.masterGame.maximumReleaseDate) }}
-      </template>
-      <template #cell(openCriticLink)="data">
-        <a v-if="data.item.masterGame.openCriticID" :href="openCriticLink(data.item.masterGame)" target="_blank">
-          <strong>
-            OpenCritic
-            <font-awesome-icon icon="external-link-alt" />
-          </strong>
-        </a>
-        <span v-else>--</span>
-      </template>
-    </b-table>
-  </div>
-
+  <b-table v-if="!load.isBusy && !load.errorInfo" small bordered striped responsive :items="filteredMostDesiredReviews" :fields="gameFields" v-model:sort-by="sortBy">
+    <template #cell(masterGame.gameName)="data">
+      <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+    </template>
+    <template #cell(masterGame.maximumReleaseDate)="data">
+      {{ formatDateLong(data.item.masterGame.maximumReleaseDate) }}
+    </template>
+    <template #cell(openCriticLink)="data">
+      <a v-if="data.item.masterGame.openCriticID" :href="openCriticLink(data.item.masterGame)" target="_blank">
+        <strong>
+          OpenCritic
+          <font-awesome-icon icon="external-link-alt" />
+        </strong>
+      </a>
+      <span v-else>--</span>
+    </template>
+  </b-table>
   <loadingSpinner v-else-if="load.isBusy" />
 </template>
 
