@@ -11,11 +11,17 @@ namespace FantasyCritic.UiTests.Tests.ReadOnly;
 
 /// <summary>
 /// Every page that only reads renders its heading without a browser problem, logged out and in, wide and phone-sized.
+/// The pages the client refresh's page pass has finished also pass axe's scan.
 /// </summary>
 public sealed class RouteSmokeTests : UiTestBase
 {
     private static readonly ViewportSize Desktop = new() { Width = 1280, Height = 900 };
     private static readonly ViewportSize Phone = new() { Width = 375, Height = 812 };
+
+    /// <summary>
+    /// The paths the page pass has finished. A family adds its pages here when it closes.
+    /// </summary>
+    private static readonly HashSet<string> Accessible = ["/"];
 
     private LeagueFixture _league = null!;
     private Guid _managerUserID;
@@ -44,6 +50,25 @@ public sealed class RouteSmokeTests : UiTestBase
     public async Task DisposeLeague()
     {
         await _league.DisposeAsync();
+    }
+
+    public static IEnumerable<TestCaseData> LoggedOutPages()
+    {
+        foreach (var phone in new[] { false, true })
+        {
+            yield return new TestCaseData("/", "Registration is free!", phone).SetArgDisplayNames("/", phone ? "phone" : "desktop");
+        }
+    }
+
+    [TestCaseSource(nameof(LoggedOutPages))]
+    public async Task LoggedOutPageRenders(string path, string heading, bool phone)
+    {
+        var page = await NewPageAsync(phone ? Phone : Desktop);
+        await page.GotoAsync(path);
+
+        await Expect(Ui.Heading(page, heading)).ToBeVisibleAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await ExpectAccessibleIfFinishedAsync(page, path);
     }
 
     public static IEnumerable<TestCaseData> PublicPages()
@@ -90,6 +115,7 @@ public sealed class RouteSmokeTests : UiTestBase
 
         await Expect(Ui.Heading(page, heading)).ToBeVisibleAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await ExpectAccessibleIfFinishedAsync(page, path);
     }
 
     public static IEnumerable<TestCaseData> LeaguePages()
@@ -123,5 +149,14 @@ public sealed class RouteSmokeTests : UiTestBase
 
         await Expect(Ui.Heading(page, heading)).ToBeVisibleAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await ExpectAccessibleIfFinishedAsync(page, path);
+    }
+
+    private static async Task ExpectAccessibleIfFinishedAsync(IPage page, string path)
+    {
+        if (Accessible.Contains(path))
+        {
+            await Accessibility.ExpectNoViolationsAsync(page);
+        }
     }
 }

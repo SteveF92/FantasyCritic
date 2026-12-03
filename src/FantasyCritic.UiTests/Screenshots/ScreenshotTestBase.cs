@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
 using FantasyCritic.Lib.Extensions;
 using FantasyCritic.Lib.Utilities;
@@ -34,12 +33,6 @@ public abstract partial class ScreenshotTestBase : UiTestBase
     ];
 
     private static readonly int[] AxeWidths = [1600, 375];
-
-    private static readonly AxeRunOptions AxeOptions = new()
-    {
-        RunOnly = new RunOnlyOptions { Type = "tag", Values = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
-        ResultTypes = [ResultType.Violations],
-    };
 
     private const string Toggles = "[aria-haspopup='menu']:visible, [aria-haspopup='true']:visible";
 
@@ -399,7 +392,7 @@ public abstract partial class ScreenshotTestBase : UiTestBase
 
     private static async Task ScanAsync(string group, string name, int width, ILocator scope)
     {
-        var result = await scope.RunAxe(AxeOptions);
+        var result = await scope.RunAxe(Accessibility.WcagAA);
         var findings = result.Violations.Select(violation => new AxeFinding(
             group,
             name,
