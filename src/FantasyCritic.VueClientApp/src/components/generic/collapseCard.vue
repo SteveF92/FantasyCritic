@@ -50,4 +50,9 @@ export default defineComponent({
   border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
   text-transform: none;
 }
+
+/* As in an alert: the body's padding is the space below its last paragraph or list. */
+.card-body > :deep(:last-child) {
+  margin-bottom: 0;
+}
 </style>
