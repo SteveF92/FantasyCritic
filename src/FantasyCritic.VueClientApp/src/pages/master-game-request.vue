@@ -194,7 +194,8 @@ export default defineComponent({
   },
   computed: {
     validRequest(): boolean {
-      if (!this.estimatedReleaseDate && !this.releaseDate) {
+      const hasDate = this.hasReleaseDate ? !!this.releaseDate : !!this.estimatedReleaseDate.trim();
+      if (!hasDate) {
         return false;
       }
 
@@ -230,22 +231,16 @@ export default defineComponent({
       }
     },
     async sendMasterGameRequestRequest() {
+      const releaseDate = this.hasReleaseDate && this.releaseDate ? this.releaseDate : undefined;
       const request: MasterGameRequestRequest = {
-        gameName: this.gameName,
-        requestNote: this.requestNote,
-        steamLink: this.steamLink,
-        openCriticLink: this.openCriticLink,
-        ggLink: this.ggLink,
-        estimatedReleaseDate: this.estimatedReleaseDate
+        gameName: this.gameName.trim(),
+        requestNote: this.requestNote.trim(),
+        steamLink: this.steamLink.trim(),
+        openCriticLink: this.openCriticLink.trim(),
+        ggLink: this.ggLink.trim(),
+        releaseDate,
+        estimatedReleaseDate: releaseDate ?? this.estimatedReleaseDate.trim()
       };
-
-      if (!this.hasReleaseDate && this.estimatedReleaseDate) {
-        request.estimatedReleaseDate = this.estimatedReleaseDate;
-      }
-      if (this.hasReleaseDate && this.releaseDate) {
-        request.releaseDate = this.releaseDate;
-        request.estimatedReleaseDate = this.releaseDate;
-      }
 
       this.successMessage = null;
       const result = await this.submit.makeRequest(() => gameClient.createMasterGameRequest(request), 'Something went wrong with your request.');
@@ -268,6 +263,8 @@ export default defineComponent({
       this.ggLink = '';
       this.releaseDate = null;
       this.estimatedReleaseDate = '';
+      this.hasReleaseDate = false;
+      this.unannouncedCheckbox = false;
       (this.$refs.form as InstanceType<typeof ValidationForm>).resetForm();
     },
     async cancelRequest(request: MasterGameRequestViewModel): Promise<void> {
