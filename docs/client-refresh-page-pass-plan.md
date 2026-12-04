@@ -132,6 +132,10 @@ their family.
 - **A card's heading is its title** (Steve, 2026-12-03): `b-card-title`, not the header slot, whose border draws a
   line under it that the site's other cards don't have. Home's Trending and Critics Royale's groups card were
   first. `collapseCard` keeps its header: the line there marks where an opened answer starts.
+- **Label and value lines are a description list** (2026-12-04): `<dl class="label-value-list">`, each `dt` and `dd`
+  in a `<div>`, the label bold beside its value, from `_site.scss`; size it with a font-size utility where it
+  needs to stand out (`fs-5` in the Royale headers). Never a heading for a line that holds a value. The Royale
+  headers were first.
 - **No heading classes** (Steve, 2026-12-02). The right element in the right place, with its default look; a
   slight tweak case by case, but never `.h1` to `.h6`, which say the level and the look disagree. A heading at
   the wrong size is a heading at the wrong level, or a design that needs another look, and text styled as a
@@ -291,11 +295,10 @@ Royale Publisher is done without its modals (2026-12-03), b3941e6e9 to 77478aaf6
 is in the page but waits for the modals, with the sell and budget requests, whose errors show on the page under a
 prefix ("You can't sell that game.").
 
-- **The header's label and value lines** (Player Name, Year/Quarter, Rank, and the stats under it) were `h4`s and
-  `h2`s; on Royale Publisher they're description lists at 1.25rem. Royale History, Royale Group and Royale Group
-  Quarter have the same `publisher-header` with `h4` lines, and follow it once Steve has seen it.
+Royale History's, Royale Group's and Royale Group Quarter's headers followed (2026-12-04, 4eba1f488 and 02c5a7d52):
+their `h4` lines are description lists too ([Patterns](#patterns)), which also fixed the quarter link's
+`link-in-text-block`. The rest of those pages waits for the end of the family.
 
-- **The quarter link** on Royale Group Quarter and Royale Publisher breaks `link-in-text-block`.
 - **The group standings' quarter picker** floats beside a responsive table ([Patterns](#patterns)).
 - **Unlabelled:** `royaleGroupInviteLinksModal`'s link boxes (item 11). `<label>` for prose in it and in
   `criticsRoyaleInfo` (item 12).
@@ -568,4 +571,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 6 | Critics Royale | The podium read second, first, third, its order on the stand, to a screen reader and to Tab | An ordered list in ranking order; CSS `order` stands second on the left, so it looks the same |
 | 6 | Royale Publisher | Player Name, Year/Quarter and Rank were h4s, Total Points an h2 and Remaining Budget an h4, the slogan an h2: text styled as headings. The Year/Quarter link was told apart from its line only by colour (axe `link-in-text-block`) | Two description lists, bold labels beside their values at 1.25rem, so smaller; the slogan a paragraph. The link is its whole value |
 | 6 | Royale Publisher | Blank while loading; another publisher showed the old one until it loaded, or for good if it failed (item 6) | A spinner while it loads; a new publisher clears the old one first |
+| 6 | Royale History, Royale Group, Royale Group Quarter | Their headers' Player, Managed by, member count and Year/Quarter lines were h4s; the Year/Quarter link was told apart only by colour (axe `link-in-text-block`); a group of one read "1 members" | Description lists as on Royale Publisher, and the member count a paragraph, all at 1.25rem; "1 member" |
 | 6 | Create Royale Group | A failure was a toast behind the modal; OK could be sent twice or with a blank name; Enter did nothing; a cancelled name was there next time (items 1, 2, 4, 8 and 9) | The error in an alert at the top of the modal; OK disabled until there's a name and while it runs; Enter creates the group; it starts afresh each time it opens |
