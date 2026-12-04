@@ -4,40 +4,28 @@
       <div v-if="publisher.publisherIcon && iconIsValid" class="publisher-icon">
         {{ publisher.publisherIcon }}
       </div>
-      <h1 class="publisher-name">{{ publisher.publisherName }}</h1>
-      <p v-if="publisher.publisherSlogan">~"{{ publisher.publisherSlogan }}"</p>
-      <dl class="label-value-list fs-5">
-        <div>
-          <dt>Player Name:</dt>
-          <dd>
-            <router-link :to="{ name: 'royaleHistory', params: { userid: publisher.userID } }">{{ publisher.playerName }}</router-link>
-          </dd>
-        </div>
-        <div>
-          <dt>Year/Quarter:</dt>
-          <dd>
-            <router-link :to="{ name: 'criticsRoyale', params: { year: publisher.yearQuarter.year, quarter: publisher.yearQuarter.quarter } }">
-              {{ publisher.yearQuarter.year }}-Q{{ publisher.yearQuarter.quarter }}
-            </router-link>
-          </dd>
-        </div>
-        <div>
-          <dt>Rank:</dt>
-          <dd>{{ publisher.ranking ?? '--' }}</dd>
-        </div>
-      </dl>
-    </div>
-
-    <ul v-if="publisher.quartersWon.length > 0" class="won-quarters" role="list">
-      <li v-for="quarter in publisher.quartersWon" :key="`${quarter.year}-${quarter.quarter}`" class="badge text-bg-success">
-        <font-awesome-icon icon="crown" class="text-primary" />
-        {{ quarter.year }}-Q{{ quarter.quarter }} Winner
-      </li>
-    </ul>
-
-    <div class="row">
-      <div class="col-md-12 col-lg-8">
+      <div class="publisher-summary">
+        <h1 class="publisher-name">{{ publisher.publisherName }}</h1>
+        <p v-if="publisher.publisherSlogan">~"{{ publisher.publisherSlogan }}"</p>
         <dl class="label-value-list fs-5">
+          <div>
+            <dt>Player Name:</dt>
+            <dd>
+              <router-link :to="{ name: 'royaleHistory', params: { userid: publisher.userID } }">{{ publisher.playerName }}</router-link>
+            </dd>
+          </div>
+          <div>
+            <dt>Year/Quarter:</dt>
+            <dd>
+              <router-link :to="{ name: 'criticsRoyale', params: { year: publisher.yearQuarter.year, quarter: publisher.yearQuarter.quarter } }">
+                {{ publisher.yearQuarter.year }}-Q{{ publisher.yearQuarter.quarter }}
+              </router-link>
+            </dd>
+          </div>
+          <div>
+            <dt>Rank:</dt>
+            <dd>{{ publisher.ranking ?? '--' }}</dd>
+          </div>
           <div>
             <dt>Total Points:</dt>
             <dd>{{ publisher.totalFantasyPoints }}</dd>
@@ -47,20 +35,24 @@
             <dd>{{ formatCurrency(publisher.budget) }}</dd>
           </div>
         </dl>
+        <ul v-if="publisher.quartersWon.length > 0" class="won-quarters" role="list">
+          <li v-for="quarter in publisher.quartersWon" :key="`${quarter.year}-${quarter.quarter}`" class="badge text-bg-success">
+            <font-awesome-icon icon="crown" class="text-primary" />
+            {{ quarter.year }}-Q{{ quarter.quarter }} Winner
+          </li>
+        </ul>
       </div>
 
-      <div class="col-md-12 col-lg-4">
-        <div v-if="userIsPublisher && !quarterIsFinished" class="user-actions">
-          <b-button v-b-modal="'royalePurchaseGameForm'" variant="primary" class="action-button">Purchase a Game</b-button>
-          <b-button v-b-modal="'royaleChangePublisherNameForm'" variant="secondary" class="action-button">Change Publisher Name</b-button>
-          <b-button v-if="isPlusUser" v-b-modal="'royaleChangePublisherIconForm'" variant="secondary" class="action-button">Change Publisher Icon</b-button>
-          <b-button v-if="isPlusUser" v-b-modal="'royaleChangePublisherSloganForm'" variant="secondary" class="action-button">Change Publisher Slogan</b-button>
+      <div v-if="userIsPublisher && !quarterIsFinished" class="user-actions">
+        <b-button v-b-modal="'royalePurchaseGameForm'" variant="primary">Purchase a Game</b-button>
+        <b-button v-b-modal="'royaleChangePublisherNameForm'" variant="dark">Change Publisher Name</b-button>
+        <b-button v-if="isPlusUser" v-b-modal="'royaleChangePublisherIconForm'" variant="dark">Change Publisher Icon</b-button>
+        <b-button v-if="isPlusUser" v-b-modal="'royaleChangePublisherSloganForm'" variant="dark">Change Publisher Slogan</b-button>
 
-          <royalePurchaseGameForm :user-royale-publisher="publisher" @gamePurchased="gamePurchased"></royalePurchaseGameForm>
-          <royaleChangePublisherNameForm :user-royale-publisher="publisher" @publisherNameChanged="publisherNameChanged"></royaleChangePublisherNameForm>
-          <royaleChangePublisherIconForm :user-royale-publisher="publisher" @publisherIconChanged="publisherIconChanged"></royaleChangePublisherIconForm>
-          <royaleChangePublisherSloganForm :user-royale-publisher="publisher" @publisherSloganChanged="publisherSloganChanged"></royaleChangePublisherSloganForm>
-        </div>
+        <royalePurchaseGameForm :user-royale-publisher="publisher" @gamePurchased="gamePurchased"></royalePurchaseGameForm>
+        <royaleChangePublisherNameForm :user-royale-publisher="publisher" @publisherNameChanged="publisherNameChanged"></royaleChangePublisherNameForm>
+        <royaleChangePublisherIconForm :user-royale-publisher="publisher" @publisherIconChanged="publisherIconChanged"></royaleChangePublisherIconForm>
+        <royaleChangePublisherSloganForm :user-royale-publisher="publisher" @publisherSloganChanged="publisherSloganChanged"></royaleChangePublisherSloganForm>
       </div>
     </div>
 
@@ -442,41 +434,51 @@ export default defineComponent({
 <style scoped>
 .publisher-header {
   margin-top: 10px;
-  border: 2px;
-  border-color: var(--bs-primary);
-  border-style: solid;
-  padding-left: 5px;
-}
-
-.publisher-name {
-  display: block;
-  max-width: 100%;
-  word-wrap: break-word;
+  border: 2px solid var(--bs-primary);
+  padding: 5px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
 }
 
 .publisher-icon {
   font-size: 75px;
-  padding: 5px;
-  float: left;
+  line-height: 1;
+  align-self: center;
 }
 
-.action-button {
-  width: 100%;
+.publisher-summary {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-.action-button + .action-button {
-  margin-top: 8px;
+.publisher-name {
+  overflow-wrap: break-word;
+}
+
+.user-actions {
+  flex: 0 0 300px;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 5px 0 10px;
+}
+
+@media (max-width: 991.98px) {
+  .user-actions {
+    flex-basis: 100%;
+  }
 }
 
 .won-quarters {
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin: -0.5rem 0 1rem;
   padding: 0;
   list-style: none;
 }
 
 .won-quarters li {
-  margin: 5px;
+  margin-right: 5px;
 }
 
 .game-ineligible {
