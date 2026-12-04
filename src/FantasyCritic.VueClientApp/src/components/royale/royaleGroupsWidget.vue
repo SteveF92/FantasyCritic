@@ -4,32 +4,23 @@
 
     <b-tabs pills class="royale-groups-tabs">
       <b-tab v-if="isAuth" title="My Groups" title-item-class="tab-header">
-        <b-table v-if="myGroups && myGroups.length > 0" :items="myGroups" :fields="groupFields" thead-class="hidden_header" bordered striped responsive small class="royale-groups-table">
-          <template #cell(groupName)="data">
-            <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-white">{{ memberCountText(data.item.memberCount) }}</div>
-          </template>
-        </b-table>
+        <b-list-group v-if="myGroups && myGroups.length > 0" tag="ul" role="list" class="group-list mb-3">
+          <b-list-group-item v-for="group in myGroups" :key="group.groupID" tag="li">
+            <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
+            <div class="group-detail text-white">{{ memberCountText(group.memberCount) }}</div>
+          </b-list-group-item>
+        </b-list-group>
         <div v-else-if="myGroups" class="text-body-secondary small">No groups yet.</div>
         <b-button v-b-modal="'createRoyaleGroupModal'" variant="primary" size="sm" class="mb-2">Create Group</b-button>
       </b-tab>
 
       <b-tab title="Featured" title-item-class="tab-header">
-        <b-table
-          v-if="rulesBasedGroups && rulesBasedGroups.length > 0"
-          :items="rulesBasedGroups"
-          :fields="groupFields"
-          thead-class="hidden_header"
-          bordered
-          striped
-          responsive
-          small
-          class="royale-groups-table">
-          <template #cell(groupName)="data">
-            <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-white">{{ memberCountText(data.item.memberCount) }}</div>
-          </template>
-        </b-table>
+        <b-list-group v-if="rulesBasedGroups && rulesBasedGroups.length > 0" tag="ul" role="list" class="group-list mb-3">
+          <b-list-group-item v-for="group in rulesBasedGroups" :key="group.groupID" tag="li">
+            <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
+            <div class="group-detail text-white">{{ memberCountText(group.memberCount) }}</div>
+          </b-list-group-item>
+        </b-list-group>
         <div v-else-if="rulesBasedGroups" class="text-body-secondary small">No featured groups.</div>
       </b-tab>
 
@@ -41,21 +32,12 @@
           </b-input-group>
         </form>
 
-        <b-table
-          v-if="groupSearchResults && groupSearchResults.length > 0"
-          :items="groupSearchResults"
-          :fields="groupFields"
-          thead-class="hidden_header"
-          bordered
-          striped
-          responsive
-          small
-          class="royale-groups-table">
-          <template #cell(groupName)="data">
-            <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-white">{{ memberCountText(data.item.memberCount) }} &middot; {{ data.item.groupType }}</div>
-          </template>
-        </b-table>
+        <b-list-group v-if="groupSearchResults && groupSearchResults.length > 0" tag="ul" role="list" class="group-list mb-3">
+          <b-list-group-item v-for="group in groupSearchResults" :key="group.groupID" tag="li">
+            <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
+            <div class="group-detail text-white">{{ memberCountText(group.memberCount) }} &middot; {{ group.groupType }}</div>
+          </b-list-group-item>
+        </b-list-group>
         <div v-if="groupSearchQuery && groupSearchQuery.trim().length >= 2 && groupSearchResults && groupSearchResults.length === 0" class="text-body-secondary small">No groups found.</div>
       </b-tab>
     </b-tabs>
@@ -66,17 +48,11 @@
 import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
 import type { RouteLocationRaw } from 'vue-router';
-import type { TableField } from 'bootstrap-vue-next';
 
 import type { RoyaleGroupViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 
 export default defineComponent({
-  setup() {
-    const groupFields: TableField<RoyaleGroupViewModel>[] = [{ key: 'groupName', label: '' }];
-
-    return { groupFields };
-  },
   props: {
     myGroups: { type: Array as PropType<RoyaleGroupViewModel[] | null>, default: null },
     rulesBasedGroups: { type: Array as PropType<RoyaleGroupViewModel[] | null>, default: null },
@@ -130,12 +106,11 @@ export default defineComponent({
   margin-top: 2px;
 }
 
-.royale-groups-table {
+.group-list {
+  --bs-list-group-item-padding-x: 0.5rem;
+  --bs-list-group-item-padding-y: 0.25rem;
   max-height: 420px;
-}
-
-div :deep(.hidden_header) {
-  display: none;
+  overflow-y: auto;
 }
 
 div :deep(.tab-header) {
