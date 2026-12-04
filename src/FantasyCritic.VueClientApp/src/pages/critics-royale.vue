@@ -96,11 +96,12 @@
     </section>
   </div>
 
-  <b-modal id="createRoyaleGroupModal" ref="createRoyaleGroupModalRef" title="Create Royale Group" @ok="createGroup">
-    <div class="mb-3">
+  <b-modal id="createRoyaleGroupModal" ref="createRoyaleGroupModalRef" title="Create Royale Group" :ok-disabled="!canCreateGroup" @show="resetCreateGroup" @ok="onCreateGroupOk">
+    <b-alert v-if="createGroupRequest.errorInfo" variant="danger" :model-value="true">{{ createGroupRequest.errorInfo }}</b-alert>
+    <form class="mb-3" @submit.prevent="createGroup">
       <label class="form-label" for="newGroupName">Group Name</label>
       <b-form-input id="newGroupName" v-model="newGroupName" placeholder="Enter a group name"></b-form-input>
-    </div>
+    </form>
   </b-modal>
 
   <CriticsRoyaleInfo class="critics-royale-info" :year="year" :quarter="quarter" />
@@ -124,9 +125,7 @@ import {
 } from '@/api/clients';
 import { orderBy } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
 import { formatCurrency } from '@/utilities/formatters';
-import { makeToast } from '@/utilities/toast';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import CriticsRoyaleInfo from '@/components/royale/criticsRoyaleInfo.vue';
 import CreateRoyalePublisherForm from '@/components/royale/modals/createRoyalePublisherForm.vue';
@@ -188,7 +187,7 @@ export default defineComponent({
       { key: 'gamesReleased', label: 'Games Released', thClass: 'bg-primary' }
     ];
 
-    return { perPage, standingsFields, load: useRequest() };
+    return { perPage, standingsFields, load: useRequest(), createGroupRequest: useRequest() };
   },
   components: {
     CreateRoyalePublisherForm,
@@ -250,6 +249,9 @@ export default defineComponent({
     },
     showTopRankedChart(): boolean {
       return this.topPublishers.length > 0;
+    },
+    canCreateGroup(): boolean {
+      return this.newGroupName.trim().length > 0 && !this.createGroupRequest.isBusy;
     }
   },
   watch: {
@@ -334,19 +336,27 @@ export default defineComponent({
         this.groupSearchResults = [];
       }
     },
-    async createGroup(bvModalEvent: BvTriggerableEvent): Promise<void> {
+    resetCreateGroup(): void {
+      this.newGroupName = '';
+      this.createGroupRequest.reset();
+    },
+    async onCreateGroupOk(bvModalEvent: BvTriggerableEvent): Promise<void> {
       bvModalEvent.preventDefault();
-      if (!this.newGroupName || !this.newGroupName.trim()) return;
-      const request: CreateManualRoyaleGroupRequest = { groupName: this.newGroupName.trim() };
-      try {
-        const createdGroup = await royaleGroupClient.createManualRoyaleGroup(request);
-        (this.$refs.createRoyaleGroupModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-        this.newGroupName = '';
-        this.$router.push({ name: 'royaleGroup', params: { groupid: createdGroup.groupID } });
-      } catch (error) {
-        const message = getApiErrorMessage(error, 'Failed to create group.');
-        makeToast(message, 'danger');
+      await this.createGroup();
+    },
+    async createGroup(): Promise<void> {
+      if (!this.canCreateGroup) {
+        return;
       }
+
+      const request: CreateManualRoyaleGroupRequest = { groupName: this.newGroupName.trim() };
+      const result = await this.createGroupRequest.makeRequest(() => royaleGroupClient.createManualRoyaleGroup(request), 'Failed to create group.');
+      if (!result.ok) {
+        return;
+      }
+
+      (this.$refs.createRoyaleGroupModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      this.$router.push({ name: 'royaleGroup', params: { groupid: result.value.groupID } });
     },
     onGroupSearchQueryChange(value: string): void {
       this.groupSearchQuery = value;
