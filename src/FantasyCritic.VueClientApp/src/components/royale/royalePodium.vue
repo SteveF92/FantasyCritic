@@ -10,8 +10,8 @@
       <h2 v-else>{{ podium.year }}-Q{{ podium.quarter }} Champions</h2>
     </div>
 
-    <div class="podium-stand">
-      <div v-for="place in places" :key="place.ranking" class="podium-place" :class="`place-${place.ranking}`">
+    <ol class="podium-stand" role="list">
+      <li v-for="place in places" :key="place.ranking" class="podium-place" :class="`place-${place.ranking}`">
         <div class="podium-medal">{{ medals[place.ranking] }}</div>
         <div v-for="entry in place.entries" :key="entry.publisherID" class="podium-entry">
           <div class="podium-publisher">
@@ -24,8 +24,8 @@
           <div class="podium-points">{{ formatScore(entry.totalFantasyPoints, 2) }} points</div>
         </div>
         <div class="podium-step" aria-hidden="true">{{ place.ranking }}</div>
-      </div>
-    </div>
+      </li>
+    </ol>
   </section>
 </template>
 
@@ -41,8 +41,6 @@ interface PodiumPlace {
   entries: RoyalePodiumEntryViewModel[];
 }
 
-const standOrder: number[] = [2, 1, 3];
-
 export default defineComponent({
   setup() {
     const medals: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
@@ -54,7 +52,7 @@ export default defineComponent({
   },
   computed: {
     places(): PodiumPlace[] {
-      return standOrder
+      return [1, 2, 3]
         .map((ranking) => ({
           ranking,
           entries: this.podium.entries.filter((x) => x.ranking === ranking)
@@ -94,7 +92,11 @@ export default defineComponent({
   font-size: 13px;
 }
 
+/* In ranking order, so a screen reader reads first place first; second stands on the left. */
 .podium-stand {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -113,6 +115,10 @@ export default defineComponent({
 .podium-medal {
   font-size: 26px;
   line-height: 1.1;
+}
+
+.place-2 {
+  order: -1;
 }
 
 .place-1 .podium-medal {
