@@ -11,8 +11,8 @@
 
   <div v-if="userInfo" class="text-well welcome-area">
     <h1 class="welcome-header">Welcome {{ userInfo.displayName }}!</h1>
-    <div class="row welcome-main">
-      <nav class="col-12 col-lg-4 mb-3 mb-lg-0 welcome-actions-col" aria-label="Quick actions">
+    <div class="row">
+      <nav class="col-12 col-lg-4 welcome-actions-col" aria-label="Quick actions">
         <ul role="list" class="welcome-actions list-unstyled">
           <li><router-link :to="{ name: 'createLeague' }" class="btn btn-sm btn-primary">Create a League</router-link></li>
           <li v-if="isPlusUser"><router-link :to="{ name: 'createConference' }" class="btn btn-sm btn-primary">Create a Conference</router-link></li>
@@ -25,15 +25,8 @@
           </li>
         </ul>
       </nav>
-      <div class="col-lg-8 col-12 welcome-announcements-col">
-        <section v-if="latestAnnouncement" class="site-announcements" aria-label="Site announcements">
-          <h2 class="site-announcements-heading">
-            Announcements
-            <router-link :to="{ name: 'siteUpdates' }">(See All)</router-link>
-            <b-link href="/api/general/siteannouncementsrss" class="site-announcements-rss-link" target="_blank" rel="noopener">(RSS)</b-link>
-          </h2>
-          <siteAnnouncement :announcement="latestAnnouncement" class="mb-2" />
-        </section>
+      <div v-if="isLargeScreen && latestAnnouncement" class="col-lg-8 welcome-announcement">
+        <latestAnnouncement :announcement="latestAnnouncement" />
       </div>
     </div>
   </div>
@@ -70,6 +63,10 @@
           </b-tab>
         </b-tabs>
       </b-card>
+    </div>
+
+    <div v-if="!isLargeScreen && latestAnnouncement" class="col-12">
+      <latestAnnouncement :announcement="latestAnnouncement" class="text-well" />
     </div>
 
     <div class="col-lg-4 col-md-12">
@@ -117,11 +114,12 @@ import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import ConferenceTable from '@/components/home/conferenceTable.vue';
+import LatestAnnouncement from '@/components/home/latestAnnouncement.vue';
 import LeagueInviteTable from '@/components/home/leagueInviteTable.vue';
 import LeagueTable from '@/components/home/leagueTable.vue';
 import TopBidsAndDrops from '@/components/home/topBidsAndDropsWidget.vue';
 import GameNews from '@/components/shared/gameNews.vue';
-import SiteAnnouncement from '@/components/shared/siteAnnouncement.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -154,14 +152,15 @@ export default defineComponent({
     ];
 
     //loadAnnouncements has no alert: the announcements are extra, so a failure just leaves them out.
-    return { publicLeagueFields, load: useRequest(), loadAnnouncements: useRequest() };
+    //Below lg the announcement goes under the leagues, so a phone opens on the leagues, not the announcement.
+    return { publicLeagueFields, load: useRequest(), loadAnnouncements: useRequest(), isLargeScreen: useMediaQuery('(min-width: 992px)') };
   },
   components: {
     LeagueTable,
     LeagueInviteTable,
     ConferenceTable,
     GameNews,
-    SiteAnnouncement,
+    LatestAnnouncement,
     LoadingSpinner,
     TopBidsAndDrops
   },
@@ -297,26 +296,9 @@ export default defineComponent({
   }
 }
 
-.site-announcements {
+.welcome-announcement {
   margin-top: 0.75rem;
-  margin-bottom: 0.35rem;
-}
-
-.site-announcements-heading {
-  font-size: 1.1rem;
-  font-weight: bold;
-  margin-bottom: 0.5rem;
-  text-align: center;
-}
-
-.site-announcements-rss-link {
-  margin-left: 0.35rem;
-}
-
-@media (min-width: 992px) {
-  .site-announcements-heading {
-    text-align: left;
-  }
+  margin-bottom: 0.85rem;
 }
 
 div :deep(div.card) {
