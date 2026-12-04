@@ -159,10 +159,8 @@ their family.
   boxes have an `<h3>Error!</h3>` heading.
 - **`fake-link` and `.btn`'s global 5px right margin.** 60 `fake-link` items, nearly all in `leagueActions`. Both
   go when the items become real buttons and the buttons sit in button groups.
-- **Info icons with popovers** (2026-12-03). The `info-circle` icons with `v-b-popover.hover` (about 10 files:
-  `masterGameDetails`' release dates, `masterGameYearStats`' Peak Hype Factor, Public Leagues' not-started hourglass,
-  ...) open only on hover, so a keyboard can't reach them and a touch screen barely can. A button around the icon,
-  as the tag badges' text takes focus, would fix it; left until it's settled for all of them.
+- **Popovers that only open on hover** (2026-12-03): about 50 icons and badges whose popovers a keyboard can't
+  reach. Left for later, outside the page pass: [known-issues/hover-only-popovers.md](known-issues/hover-only-popovers.md).
 - **Floats beside a responsive table** (Current Bids' checkbox, the royale group standings' quarter picker) keep
   the global `.table-responsive { width: 100% }` rule. It goes when neither floats.
 
