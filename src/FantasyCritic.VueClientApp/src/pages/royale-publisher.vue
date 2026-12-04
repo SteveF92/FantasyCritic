@@ -28,7 +28,7 @@
           </div>
           <div>
             <dt>Total Points:</dt>
-            <dd>{{ publisher.totalFantasyPoints }}</dd>
+            <dd>{{ formatScore(publisher.totalFantasyPoints, 2) }}</dd>
           </div>
           <div>
             <dt>Remaining Budget:</dt>
