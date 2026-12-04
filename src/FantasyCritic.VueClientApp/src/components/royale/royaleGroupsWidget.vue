@@ -7,7 +7,7 @@
         <b-table v-if="myGroups && myGroups.length > 0" :items="myGroups" :fields="groupFields" thead-class="hidden_header" bordered striped responsive small class="royale-groups-table">
           <template #cell(groupName)="data">
             <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-white">{{ data.item.memberCount }} members</div>
+            <div class="group-detail text-white">{{ memberCountText(data.item.memberCount) }}</div>
           </template>
         </b-table>
         <div v-else-if="myGroups" class="text-body-secondary small">No groups yet.</div>
@@ -27,7 +27,7 @@
           class="royale-groups-table">
           <template #cell(groupName)="data">
             <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-body-secondary">{{ data.item.memberCount }} members</div>
+            <div class="group-detail text-body-secondary">{{ memberCountText(data.item.memberCount) }}</div>
           </template>
         </b-table>
         <div v-else-if="rulesBasedGroups" class="text-body-secondary small">No featured groups.</div>
@@ -53,7 +53,7 @@
           class="royale-groups-table">
           <template #cell(groupName)="data">
             <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-body-secondary">{{ data.item.memberCount }} members &middot; {{ data.item.groupType }}</div>
+            <div class="group-detail text-body-secondary">{{ memberCountText(data.item.memberCount) }} &middot; {{ data.item.groupType }}</div>
           </template>
         </b-table>
         <div v-if="groupSearchQuery && groupSearchQuery.trim().length >= 2 && groupSearchResults && groupSearchResults.length === 0" class="text-body-secondary small">No groups found.</div>
@@ -96,6 +96,9 @@ export default defineComponent({
     }
   },
   methods: {
+    memberCountText(memberCount: number): string {
+      return memberCount === 1 ? '1 member' : `${memberCount} members`;
+    },
     groupQuarterLink(groupID: string): RouteLocationRaw {
       return { name: 'royaleGroupQuarter', params: { groupid: groupID, year: this.year, quarter: this.quarter } };
     },
