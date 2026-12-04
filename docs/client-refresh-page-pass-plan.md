@@ -139,6 +139,14 @@ their family.
 - **A button that looks like a link is a `.link-button`** (Steve, 2026-12-04): a `<button type="button">` with the
   class from `_site.scss`, no box and the link colours. Not `fake-link`, which on a button keeps the browser's box,
   nor `btn-link`, which the site's `.btn` rules make bold and uppercase. `masterGamePopover`'s trigger was first.
+- **Choosing a game from a list** (Steve, 2026-12-04): the list's last column is headed Action, and each row's
+  button reads Select with the game's name as hidden text ("Select Convallaria"); the game name keeps its popover,
+  as everywhere. Choosing hides the search and the list and shows the game's `masterGameSummary`, the action's
+  button and "Back to games", which returns to the same page of the list. Focus moves to the chosen game, and back
+  to its Select button. Royale's Purchase Game was first; the league's game modals follow it.
+- **Secondary buttons are lighter than the surfaces they sit on** (Steve, 2026-12-04): `.btn-secondary` is `#5c5c5c`,
+  since `$secondary` is the grey of cards, modals and `bg-secondary` headers. Use `secondary` for a secondary
+  action wherever it sits; `$secondary` and `bg-secondary` stay for surfaces.
 - **A modal's fields are a form** (2026-12-04): a `<form id>` in the body with `@submit.prevent`, and the footer's
   action a `<b-button type="submit" form="...">`, which the `form` attribute ties to it from outside. Enter
   submits; disabling the button stops Enter too, and the handler checks the same condition. 30 modals had an
@@ -185,8 +193,9 @@ their family.
 - **Outline buttons without borders** (2026-12-03): the site's buttons have no border, so an outline button is white
   text until hovered. Home's quick actions are filled now. Fixed outside the page pass: `_site.scss` no longer
   takes the border off buttons, so every button has Bootstrap's border.
-- **Floats beside a responsive table** (Current Bids' checkbox, the royale group standings' quarter picker) keep
-  the global `.table-responsive { width: 100% }` rule. It goes when neither floats.
+- **Floats beside a responsive table** (Current Bids' checkbox) keep the global `.table-responsive { width: 100% }`
+  rule. It goes when that doesn't float. The royale group standings' quarter picker sits in a row with its heading
+  now.
 
 ## Families
 
@@ -294,29 +303,28 @@ Components: `royale/` (`criticsRoyaleInfo`, `royaleGroupsWidget`, `royalePodium`
 In this order, with a review between each (Steve, 2026-12-03): Critics Royale; Royale Publisher without its modals;
 one modal, to settle the modal patterns; the rest of the modals; the rest of the family.
 
-In progress. Critics Royale is done (2026-12-03), d4843e785 to its Create Royale Group modal, with
-`criticsRoyaleInfo`, `royaleGroupsWidget` and `royalePodium`, which only it uses. `royalePublisherGraph` is also on
-Royale Publisher and Royale Group Quarter, so it waits for them. The page's own modal, Create Royale Group, was
-simple enough to do with it (Steve); the `royale/modals/` ones wait for their step.
+Done (2026-12-04), d4843e785 to the commit that closes it, in that order. Every note below is fixed; what changed is
+in [Found along the way](#found-along-the-way).
 
-Royale Publisher is done without its modals (2026-12-03), b3941e6e9 to 77478aaf6. Its modals but Purchase Game
-followed (2026-12-04): Change Publisher Name set the form pattern (75ae04ca6), and Icon, Slogan, Sell and Set
-Budget followed it (409ec3c92 to 27ef783f3). Set Budget left the page for `royaleSetAdvertisingBudgetForm`, and
-Sell and Set Budget make their own requests now, so the page has none of its own but the load. Purchase Game is
-last.
+- **Critics Royale** (2026-12-03), with `criticsRoyaleInfo`, `royaleGroupsWidget`, `royalePodium` and the page's own
+  Create Royale Group modal (Steve: simple enough to do with it).
+- **Royale Publisher** without its modals (2026-12-03), b3941e6e9 to 77478aaf6; then its header (70425cbc2) and
+  Steve's games table (8384b9cf6 to 76d558f46). The other Royale headers followed (5999c682a and 35a4826d4).
+- **The modals** (2026-12-04): Change Publisher Name set the form pattern (75ae04ca6); Icon, Slogan, Sell and Set
+  Budget followed (409ec3c92 to 27ef783f3), Set Budget out of the page into `royaleSetAdvertisingBudgetForm`, and
+  Purchase Game settled choosing a game from a list (b7df04caf and 572f9f5c8), with the lighter secondary buttons
+  (51ebacf6c). [Patterns](#patterns) has all three.
+- **The rest:** Royale History, Royale Group and its Invite Links modal, Royale Group Quarter, and Create Publisher.
+  `royalePublisherGraph` needed nothing: a canvas, its colours set in script.
+- `RouteSmokeTests` asserts a clean axe scan on all five pages, and `RoyaleTests` a missing group's message.
 
-Royale History's, Royale Group's and Royale Group Quarter's headers followed (2026-12-04, 4eba1f488 and 02c5a7d52):
-their `h4` lines are description lists too ([Patterns](#patterns)), which also fixed the quarter link's
-`link-in-text-block`. The rest of those pages waits for the end of the family.
-
-- **The group standings' quarter picker** floats beside a responsive table ([Patterns](#patterns)).
+- **The group standings' quarter picker** floated beside a responsive table ([Patterns](#patterns)).
 - **Unlabelled:** `royaleGroupInviteLinksModal`'s link boxes (item 11). `<label>` for prose in it and in
   `criticsRoyaleInfo` (item 12).
 - **Modal submit buttons** with no form: `createRoyalePublisherForm`, and the change name, icon and slogan forms.
-- `criticsRoyaleInfo` has 12 `text-well`s.
-- **For Steve:** `royale-group`'s load shows "Group not found" for any failure, a 500 included, and with
-  `useRequest` an overtaken response would show it too. `critics-royale`'s group lookups are deliberately silent.
-- UI tests today: `RoyaleTests`.
+- `criticsRoyaleInfo` has 12 `text-well`s. Its blocks are sections with headings; the wells stay inside them.
+- **For Steve:** `royale-group`'s load showed "Group not found" for any failure, a 500 included. The server now says
+  so with its 404. `critics-royale`'s group lookups stay deliberately silent.
 
 ### 7. League creation and settings
 
@@ -590,4 +598,13 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | Global | Every modal's close button | The white × turned black on hover, against the black header (Steve) | White on hover, dimmed slightly |
 | 6 | Royale's Change Publisher Icon and Slogan | Enter did nothing (no form), and the slogan was sent untrimmed (item 8) | Forms, so Enter submits; the slogan is trimmed. They look the same |
 | 6 | Royale's Sell and Set Budget | They closed on OK and left the request to the page, so a failure showed on the page under "You can't sell that game." with the modal gone; Set Budget sent anything typed, empty or over $10, and Enter did nothing | Each makes its own request: OK disabled while it runs, the server's message in the modal, closing only once it works. Set Budget's OK is disabled until the budget is from 0 to 10, cents allowed, and Enter sets it |
+| 6 | Royale's Purchase Game | Choosing a game added "Selected Game: X" under the search and table, which stayed | The search and table hide; the game's full summary shows with its Purchase button and "Back to games", which returns to the same page. Focus follows |
+| 6 | Royale's Purchase Game | The Select buttons' column had no heading, and every button was named "Select" | Headed Action; each button is named with its game, "Select Convallaria" |
+| Global | Every secondary button | `$secondary` is the grey of cards, modals and bg-secondary headers, so secondary buttons on them disappeared: Purchase Game's List Games, Royale Publisher's Change buttons (Steve) | `.btn-secondary` is a lighter grey, `#5c5c5c`, everywhere: FAQ-style accordion headers and Home's Admin Console button too |
+| 6 | Royale's Create Publisher | Enter did nothing: the box sat in a div and the button was an input type=submit in the footer | A form, so Enter creates the publisher. Looks the same |
+| 6 | Royale Group | Any failed load said "Group not found.", a 500 included; joining loaded the group twice | The server's message for a 404, "Failed to load the group." otherwise, in a red alert where the yellow one was; one load per group |
+| 6 | Royale Group | "You have joined the group!" was a plain alert | An announced one: it appears because something happened |
+| 6 | Royale Group | Manager Actions and Members were h3s under the h1; every Remove button was named "Remove" | h2s in sections, a little larger; "Remove <player>" |
+| 6 | Royale's Invite Links | The instruction was a label for nothing, the link boxes had no labels, the Copy and Deactivate buttons didn't say which link (items 11 and 12). The links pointed at /royaleGroup/, which only worked through a redirect | A paragraph, "Invite link 1" and "2", buttons naming their link; links to /royale-group/ |
+| 6 | Royale Group Quarter | Any failed load said "Group or quarter not found."; the quarter picker floated above the table, right; Total Points showed every decimal | The server's message for a 404, a fallback otherwise; the picker in a row with the Standings heading, a nav named Quarter; two decimals |
 | 6 | Create Royale Group | A failure was a toast behind the modal; OK could be sent twice or with a blank name; Enter did nothing; a cancelled name was there next time (items 1, 2, 4, 8 and 9) | The error in an alert at the top of the modal; OK disabled until there's a name and while it runs; Enter creates the group; it starts afresh each time it opens |
