@@ -36,10 +36,4 @@ h2 {
 .rss-link {
   margin-left: 0.35rem;
 }
-
-@media (min-width: 992px) {
-  h2 {
-    text-align: left;
-  }
-}
 </style>

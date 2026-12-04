@@ -11,24 +11,20 @@
 
   <div v-if="userInfo" class="text-well welcome-area">
     <h1 class="welcome-header">Welcome {{ userInfo.displayName }}!</h1>
-    <div class="row">
-      <nav class="col-12 col-lg-4 welcome-actions-col" aria-label="Quick actions">
-        <ul role="list" class="welcome-actions list-unstyled">
-          <li><router-link :to="{ name: 'createLeague' }" class="btn btn-sm btn-primary">Create a League</router-link></li>
-          <li v-if="isPlusUser"><router-link :to="{ name: 'createConference' }" class="btn btn-sm btn-primary">Create a Conference</router-link></li>
-          <li><router-link :to="{ name: 'criticsRoyale' }" class="btn btn-sm btn-primary">Play Critics Royale</router-link></li>
-          <li v-if="isFactChecker || isAdmin">
-            <router-link :to="{ name: 'adminConsole' }" class="btn btn-sm btn-secondary">
-              Admin Console
-              <b-badge v-if="adminTaskTotalCount" variant="danger" class="ms-1">{{ adminTaskTotalCount }}</b-badge>
-            </router-link>
-          </li>
-        </ul>
-      </nav>
-      <div v-if="isLargeScreen && latestAnnouncement" class="col-lg-8 welcome-announcement">
-        <latestAnnouncement :announcement="latestAnnouncement" />
-      </div>
-    </div>
+    <nav aria-label="Quick actions">
+      <ul role="list" class="welcome-actions list-unstyled">
+        <li><router-link :to="{ name: 'createLeague' }" class="btn btn-sm btn-primary">Create a League</router-link></li>
+        <li v-if="isPlusUser"><router-link :to="{ name: 'createConference' }" class="btn btn-sm btn-primary">Create a Conference</router-link></li>
+        <li><router-link :to="{ name: 'criticsRoyale' }" class="btn btn-sm btn-primary">Play Critics Royale</router-link></li>
+        <li v-if="isFactChecker || isAdmin">
+          <router-link :to="{ name: 'adminConsole' }" class="btn btn-sm btn-secondary">
+            Admin Console
+            <b-badge v-if="adminTaskTotalCount" variant="danger" class="ms-1">{{ adminTaskTotalCount }}</b-badge>
+          </router-link>
+        </li>
+      </ul>
+    </nav>
+    <latestAnnouncement v-if="isLargeScreen && latestAnnouncement" :announcement="latestAnnouncement" class="welcome-announcement" />
   </div>
 
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
@@ -266,29 +262,36 @@ export default defineComponent({
   margin-bottom: 20px;
 }
 
-.welcome-actions-col {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
 .welcome-actions {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
   margin-bottom: 0;
 }
 
 .welcome-actions .btn {
-  width: 100%;
-  height: 100%;
   margin-right: 0;
 }
 
-/* Below lg the actions take two columns, the last of an odd number both */
+@media (min-width: 992px) {
+  .welcome-actions .btn {
+    padding-inline: 1rem;
+  }
+}
+
+/* Below lg the actions take two columns of equal buttons, the last of an odd number both */
 @media (max-width: 991.98px) {
   .welcome-actions {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 32rem;
+    margin: 0 auto;
+  }
+
+  .welcome-actions .btn {
+    width: 100%;
+    height: 100%;
   }
 
   .welcome-actions li:last-child:nth-child(odd) {
@@ -297,8 +300,7 @@ export default defineComponent({
 }
 
 .welcome-announcement {
-  margin-top: 0.75rem;
-  margin-bottom: 0.85rem;
+  margin-top: 1.25rem;
 }
 
 div :deep(div.card) {
