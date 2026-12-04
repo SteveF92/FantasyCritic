@@ -56,7 +56,6 @@
       </div>
     </div>
 
-    <hr />
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submitErrorPrefix }} {{ submit.errorInfo }}</b-alert>
 
@@ -433,7 +432,7 @@ export default defineComponent({
 
 <style scoped>
 .publisher-header {
-  margin-top: 10px;
+  margin: 10px 0 1rem;
   border: 2px solid var(--bs-primary);
   padding: 5px 10px;
   display: flex;
