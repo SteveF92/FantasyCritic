@@ -97,7 +97,7 @@
       <template #cell(advertisingMoney)="data">
         <button v-if="userIsPublisher && !data.item.locked && !quarterIsFinished" type="button" class="link-button position-relative" @click="setGameToSetBudget(data.item)">
           <span class="visually-hidden">Set advertising budget: </span>
-        {{ formatCurrency(data.item.advertisingMoney) }}
+          {{ formatCurrency(data.item.advertisingMoney) }}
           <font-awesome-icon icon="pen"></font-awesome-icon>
         </button>
         <template v-else>{{ formatCurrency(data.item.advertisingMoney) }}</template>
@@ -113,11 +113,12 @@
       <template #cell(timestamp)="data">
         {{ formatDateIso(data.item.timestamp) }}
       </template>
-      <template #cell(lockDateTime)="data">
-        {{ getLockCountdown(data.item.lockDateTime) }}
-      </template>
-      <template #cell(sellGame)="data">
-        <b-button v-if="!data.item.locked && !quarterIsFinished" v-b-modal="'sellRoyaleGameModal'" variant="danger" class="w-100" @click="setGameToSell(data.item)">Sell</b-button>
+      <template #cell(actions)="data">
+        <b-button v-if="!data.item.locked && !quarterIsFinished" v-b-modal="'sellRoyaleGameModal'" variant="danger" class="w-100" @click="setGameToSell(data.item)"
+          >Sell
+          <template v-if="getLockCountdown(data.item.lockDateTime) !== 'Locked'"> ({{ getLockCountdown(data.item.lockDateTime) }})</template>
+        </b-button>
+        <template v-if="getLockCountdown(data.item.lockDateTime) === 'Locked'">Locked</template>
       </template>
     </b-table>
     <div v-else class="alert alert-info">
@@ -246,10 +247,9 @@ export default defineComponent({
       { key: 'masterGame.gameName', label: 'Game', thClass: 'bg-primary', sortable: true },
       { key: 'description', label: 'Description', thClass: 'bg-primary' }
     ];
-    const lockDateTimeField: TableField<RoyalePublisherGameViewModel> = { key: 'lockDateTime', label: 'Locks In', thClass: 'bg-primary', sortable: true };
-    const sellGameField: TableField<RoyalePublisherGameViewModel> = { key: 'sellGame', thClass: 'bg-primary', label: 'Sell' };
+    const actionsField: TableField<RoyalePublisherGameViewModel> = { key: 'actions', thClass: 'bg-primary', label: 'Actions' };
 
-    return { gameFields, actionFields, lockDateTimeField, sellGameField, load: useRequest(), submit: useRequest() };
+    return { gameFields, actionFields, actionsField, load: useRequest(), submit: useRequest() };
   },
   components: {
     RoyaleChangePublisherNameForm,
@@ -281,8 +281,7 @@ export default defineComponent({
     allGameFields(): TableField<RoyalePublisherGameViewModel>[] {
       let allFields = this.gameFields.slice();
       if (this.userIsPublisher && this.publisher !== null && this.publisher.publisherGames.some((x) => !x.locked) && !this.quarterIsFinished) {
-        allFields.push(this.lockDateTimeField);
-        allFields.push(this.sellGameField);
+        allFields.push(this.actionsField);
       }
       return allFields;
     },
@@ -418,11 +417,11 @@ export default defineComponent({
       const hours = Math.floor(diff.hours);
       if (days < 5) {
         if (days === 0) {
-          return `${hours}h`;
+          return `Locks in ${hours}h`;
         }
-        return `${days}d ${hours}h`;
+        return `Locks in ${days}d ${hours}h`;
       }
-      return `${days} days`;
+      return `Locks in ${days} days`;
     },
     getHiddenText(gameOrAction: string): PopoverContent {
       return {
