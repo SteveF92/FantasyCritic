@@ -2,7 +2,7 @@
   <b-table :items="conferences" :fields="conferenceFields" thead-class="hidden_header" bordered striped>
     <template #cell(conferenceName)="data">
       <div class="row-flex">
-        <router-link :to="{ name: 'conference', params: { conferenceid: data.item.conferenceID, year: data.item.activeYear } }" class="conference-icon">
+        <router-link :to="{ name: 'conference', params: { conferenceid: data.item.conferenceID, year: data.item.activeYear } }" class="conference-icon" tabindex="-1" aria-hidden="true">
           <font-awesome-icon icon="globe" size="2x" />
         </router-link>
         <div>

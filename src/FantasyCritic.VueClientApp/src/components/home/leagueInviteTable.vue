@@ -3,7 +3,7 @@
     <template #cell(leagueName)="data">
       <div class="row-flex">
         <div class="league-icon-area">
-          <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: data.item.activeYear } }" class="league-icon">
+          <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: data.item.activeYear } }" class="league-icon" tabindex="-1" aria-hidden="true">
             <font-awesome-icon icon="envelope" size="2x" />
           </router-link>
         </div>
