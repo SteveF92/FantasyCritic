@@ -2,10 +2,14 @@
   <div v-if="groupQuarter">
     <div class="publisher-header bg-secondary">
       <h1 class="publisher-name">{{ groupQuarter.groupName }}</h1>
-      <h4>
-        Year/Quarter:
-        <router-link :to="{ name: 'criticsRoyale', params: { year: groupQuarter.year, quarter: groupQuarter.quarter } }">{{ groupQuarter.year }}-Q{{ groupQuarter.quarter }}</router-link>
-      </h4>
+      <dl class="label-value-list fs-5">
+        <div>
+          <dt>Year/Quarter:</dt>
+          <dd>
+            <router-link :to="{ name: 'criticsRoyale', params: { year: groupQuarter.year, quarter: groupQuarter.quarter } }">{{ groupQuarter.year }}-Q{{ groupQuarter.quarter }}</router-link>
+          </dd>
+        </div>
+      </dl>
     </div>
 
     <div class="nav-area">
@@ -202,7 +206,7 @@ export default defineComponent({
 .publisher-header {
   margin-top: 10px;
   border: 2px;
-  border-color: #d6993a;
+  border-color: var(--bs-primary);
   border-style: solid;
   padding-left: 5px;
 }

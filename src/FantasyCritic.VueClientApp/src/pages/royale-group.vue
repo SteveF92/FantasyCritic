@@ -11,8 +11,13 @@
 
     <div class="publisher-header bg-secondary">
       <h1 class="publisher-name">{{ group.groupName }}</h1>
-      <h4 v-if="group.managerDisplayName">Managed by: {{ group.managerDisplayName }}</h4>
-      <h4>{{ group.memberCount }} members</h4>
+      <dl v-if="group.managerDisplayName" class="label-value-list fs-5 mb-0">
+        <div>
+          <dt>Managed by:</dt>
+          <dd>{{ group.managerDisplayName }}</dd>
+        </div>
+      </dl>
+      <p class="fs-5">{{ formatMemberCount(group.memberCount) }}</p>
     </div>
 
     <div v-if="group.leagueID" class="league-link-area">
@@ -89,6 +94,7 @@ import {
 import { numericComparer } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import { useConfirm } from '@/utilities/confirm';
+import { formatMemberCount } from '@/utilities/formatters';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import RoyaleGroupInviteLinksModal from '@/components/royale/modals/royaleGroupInviteLinksModal.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -221,6 +227,7 @@ export default defineComponent({
     await this.fetchData();
   },
   methods: {
+    formatMemberCount,
     formatAverageRank(value: number): string {
       return value.toFixed(2);
     },
@@ -273,7 +280,7 @@ export default defineComponent({
 .publisher-header {
   margin-top: 10px;
   border: 2px;
-  border-color: #d6993a;
+  border-color: var(--bs-primary);
   border-style: solid;
   padding-left: 5px;
 }

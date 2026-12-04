@@ -2,7 +2,12 @@
   <div v-if="historyData">
     <div class="publisher-header bg-secondary">
       <h1>Royale History</h1>
-      <h4>Player: {{ historyData.playerName }}</h4>
+      <dl class="label-value-list fs-5">
+        <div>
+          <dt>Player:</dt>
+          <dd>{{ historyData.playerName }}</dd>
+        </div>
+      </dl>
     </div>
 
     <div v-if="historyData.quartersWon && historyData.quartersWon.length > 0" class="won-quarters">
@@ -109,7 +114,7 @@ export default defineComponent({
 .publisher-header {
   margin-top: 10px;
   border: 2px;
-  border-color: #d6993a;
+  border-color: var(--bs-primary);
   border-style: solid;
   padding-left: 5px;
 }
