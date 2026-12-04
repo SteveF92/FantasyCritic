@@ -95,8 +95,12 @@
         <template v-else>--</template>
       </template>
       <template #cell(advertisingMoney)="data">
+        <button v-if="userIsPublisher && !data.item.locked && !quarterIsFinished" type="button" class="link-button position-relative" @click="setGameToSetBudget(data.item)">
+          <span class="visually-hidden">Set advertising budget: </span>
         {{ formatCurrency(data.item.advertisingMoney) }}
-        <b-button v-if="userIsPublisher && !data.item.locked && !quarterIsFinished" variant="info" size="sm" @click="setGameToSetBudget(data.item)">Set Budget</b-button>
+          <font-awesome-icon icon="pen"></font-awesome-icon>
+        </button>
+        <template v-else>{{ formatCurrency(data.item.advertisingMoney) }}</template>
       </template>
       <template #cell(masterGame.criticScore)="data">
         <template v-if="data.item.masterGame">
