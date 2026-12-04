@@ -136,6 +136,9 @@ their family.
   in a `<div>`, the label bold beside its value, from `_site.scss`; size it with a font-size utility where it
   needs to stand out (`fs-5` in the Royale headers). Never a heading for a line that holds a value. The Royale
   headers were first.
+- **A button that looks like a link is a `.link-button`** (Steve, 2026-12-04): a `<button type="button">` with the
+  class from `_site.scss`, no box and the link colours. Not `fake-link`, which on a button keeps the browser's box,
+  nor `btn-link`, which the site's `.btn` rules make bold and uppercase. `masterGamePopover`'s trigger was first.
 - **A modal's fields are a form** (2026-12-04): a `<form id>` in the body with `@submit.prevent`, and the footer's
   action a `<b-button type="submit" form="...">`, which the `form` attribute ties to it from outside. Enter
   submits; disabling the button stops Enter too, and the handler checks the same condition. 30 modals had an
@@ -175,7 +178,8 @@ their family.
 - **Heading levels in modals.** The title is an `h5`, but bodies start at `h1`, `h3` or `h4`. 14 result error
   boxes have an `<h3>Error!</h3>` heading.
 - **`fake-link` and `.btn`'s global 5px right margin.** 60 `fake-link` items, nearly all in `leagueActions`. Both
-  go when the items become real buttons and the buttons sit in button groups.
+  go when the items become real buttons (`.link-button` where they should still look like links) and the buttons
+  sit in button groups.
 - **Popovers that only open on hover** (2026-12-03): about 50 icons and badges whose popovers a keyboard can't
   reach. Left for later, outside the page pass: [known-issues/hover-only-popovers.md](known-issues/hover-only-popovers.md).
 - **Outline buttons without borders** (2026-12-03): the site's buttons have no border, so an outline button is white
