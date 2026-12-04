@@ -137,6 +137,17 @@ public sealed class RoyaleTests : UiTestBase
     }
 
     [Test]
+    public async Task MissingGroupSaysSo()
+    {
+        var page = await NewPageAsync();
+        await page.GotoAsync($"/royale-group/{Guid.NewGuid()}");
+        await Expect(page.GetByRole(AriaRole.Alert).Filter(new() { HasText = "Group not found." })).ToBeVisibleAsync();
+
+        await page.GotoAsync($"/royale-group/{Guid.NewGuid()}/2026/1");
+        await Expect(page.GetByRole(AriaRole.Alert).Filter(new() { HasText = "Group or quarter not found." })).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task GroupInviteJoinLeaveAndRemove()
     {
         var manager = await NewUserAsync();

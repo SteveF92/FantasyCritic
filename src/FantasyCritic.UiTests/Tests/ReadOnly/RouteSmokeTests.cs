@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using FantasyCritic.ApiClient;
 using FantasyCritic.IntegrationTests.Helpers;
 using Microsoft.Playwright;
 using NUnit.Framework;
@@ -27,12 +28,13 @@ public sealed class RouteSmokeTests : UiTestBase
         "/games", "/game-changes", "/most-desired-reviews", "/top-bids-and-drops", "/public-leagues", "/advanced-game-stats",
         "/master-game-request", "/master-game-change-request",
         "/home",
+        "/critics-royale",
     ];
 
     /// <summary>
     /// The finished pages whose path ends in an ID.
     /// </summary>
-    private static readonly string[] AccessiblePrefixes = ["/master-game/"];
+    private static readonly string[] AccessiblePrefixes = ["/master-game/", "/royale-publisher/", "/royale-history/", "/royale-group/"];
 
     private LeagueFixture _league = null!;
     private Guid _managerUserID;
@@ -40,6 +42,12 @@ public sealed class RouteSmokeTests : UiTestBase
     private string _masterGameName = null!;
     private string _publisherName = null!;
     private string _leagueName = null!;
+    private Guid _royalePublisherID;
+    private string _royalePublisherName = null!;
+    private Guid _royaleGroupID;
+    private string _royaleGroupName = null!;
+    private int _royaleYear;
+    private int _royaleQuarter;
 
     [OneTimeSetUp]
     public async Task CreateLeague()
@@ -55,6 +63,28 @@ public sealed class RouteSmokeTests : UiTestBase
         _masterGameID = masterGame.MasterGameID;
         _masterGameName = masterGame.GameName;
         _managerUserID = (await _league.Manager.Account.CurrentUserAsync()).UserID;
+
+        // Critics Royale: the manager's publisher with one game, and a group.
+        var quarter = await _league.Manager.Royale.ActiveRoyaleQuarterAsync();
+        _royaleYear = quarter.Year;
+        _royaleQuarter = quarter.Quarter;
+        _royalePublisherName = "UI Smoke Royale";
+        _royalePublisherID = await _league.Manager.Royale.CreateRoyalePublisherAsync(new CreateRoyalePublisherRequest
+        {
+            Year = quarter.Year,
+            Quarter = quarter.Quarter,
+            PublisherName = _royalePublisherName,
+        });
+        var royaleGame = (await _league.Manager.Royale.PossibleMasterGamesAsync(null, _royalePublisherID, RoyalePossibleMasterGamesReleaseFilter.All)).First(game => game.IsAvailable);
+        await _league.Manager.Royale.PurchaseGameAsync(new PurchaseRoyaleGameRequest
+        {
+            PublisherID = _royalePublisherID,
+            MasterGameID = royaleGame.MasterGame.MasterGameID,
+            ExpectedCost = royaleGame.Cost,
+        });
+        _royaleGroupName = "UI Smoke Group";
+        var group = await _league.Manager.RoyaleGroup.CreateManualRoyaleGroupAsync(new CreateManualRoyaleGroupRequest { GroupName = _royaleGroupName });
+        _royaleGroupID = group.GroupID;
     }
 
     [OneTimeTearDown]
@@ -108,6 +138,7 @@ public sealed class RouteSmokeTests : UiTestBase
             ("/most-desired-reviews", "Most Desired Reviews"),
             ("/advanced-game-stats", "Advanced Game Stats"),
             ("/public-leagues", "Public Leagues"),
+            ("/critics-royale", "Critics Royale"),
         };
 
         foreach (var (path, heading) in pages)
@@ -143,7 +174,7 @@ public sealed class RouteSmokeTests : UiTestBase
         var pages = new[]
         {
             "home", "topBidsAndDrops", "league", "leagueHistory", "leagueAllTimeStats", "publisher", "mastergame", "masterGameRequest",
-            "masterGameChangeRequest",
+            "masterGameChangeRequest", "royalePublisher", "royaleHistory", "royaleGroup", "royaleGroupQuarter",
         };
         foreach (var name in pages)
         {
@@ -168,6 +199,10 @@ public sealed class RouteSmokeTests : UiTestBase
             "mastergame" => ($"/master-game/{_masterGameID}", _masterGameName),
             "masterGameRequest" => ("/master-game-request", "Master Game Request"),
             "masterGameChangeRequest" => ($"/master-game-change-request?mastergameid={_masterGameID}", _masterGameName),
+            "royalePublisher" => ($"/royale-publisher/{_royalePublisherID}", _royalePublisherName),
+            "royaleHistory" => ($"/royale-history/{_managerUserID}", "Royale History"),
+            "royaleGroup" => ($"/royale-group/{_royaleGroupID}", _royaleGroupName),
+            "royaleGroupQuarter" => ($"/royale-group/{_royaleGroupID}/{_royaleYear}/{_royaleQuarter}", _royaleGroupName),
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
         };
 
