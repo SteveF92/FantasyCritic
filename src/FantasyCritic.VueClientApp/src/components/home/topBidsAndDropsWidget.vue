@@ -89,7 +89,7 @@ export default defineComponent({
     return {
       standardSortBy: [{ key: 'totalStandardBidCount', order: 'desc' }],
       counterPickSortBy: [{ key: 'totalCounterPickBidCount', order: 'desc' }],
-      dropSortBy: [{ key: 'totalDropCount', order: 'desc' }]
+      dropSortBy: [{ key: 'successfulDrops', order: 'desc' }]
     };
   },
   computed: {
