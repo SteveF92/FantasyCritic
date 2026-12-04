@@ -129,6 +129,9 @@ their family.
   Site Updates' announcements and `masterGameSummary`'s links were first.
 - **A shell component's root is its landmark** (Steve, 2026-12-02): `topNavBar` is a `<header>` and
   `footerModule` a `<footer>`, so App.vue only lays them out and needs no wrapper around either.
+- **A card's heading is its title** (Steve, 2026-12-03): `b-card-title`, not the header slot, whose border draws a
+  line under it that the site's other cards don't have. Home's Trending and Critics Royale's groups card were
+  first. `collapseCard` keeps its header: the line there marks where an opened answer starts.
 - **No heading classes** (Steve, 2026-12-02). The right element in the right place, with its default look; a
   slight tweak case by case, but never `.h1` to `.h6`, which say the level and the look disagree. A heading at
   the wrong size is a heading at the wrong level, or a design that needs another look, and text styled as a
@@ -275,6 +278,17 @@ Trending's line, the quick actions that didn't look clickable, and the phone lay
 Pages: `critics-royale`, `royale-publisher`, `royale-history`, `royale-group`, `royale-group-quarter`.
 Components: `royale/` (`criticsRoyaleInfo`, `royaleGroupsWidget`, `royalePodium`, `royalePublisherGraph`,
 `possibleRoyaleMasterGamesTable`) and its seven modals.
+
+In this order, with a review between each (Steve, 2026-12-03): Critics Royale; Royale Publisher without its modals;
+one modal, to settle the modal patterns; the rest of the modals; the rest of the family.
+
+In progress. Critics Royale is done (2026-12-03), d4843e785 to e73427d4d, with `criticsRoyaleInfo`,
+`royaleGroupsWidget` and `royalePodium`, which only it uses. `royalePublisherGraph` is also on Royale Publisher and
+Royale Group Quarter, so it waits for them.
+
+- **Create Royale Group** is a `b-modal` in `critics-royale` itself, so it waits for the modals: a failure is a
+  toast, OK isn't disabled while it runs or with a blank name, Enter does nothing, and the name stays after a
+  cancel (items 1, 2, 4, 8 and 9).
 
 - **The quarter link** on Royale Group Quarter and Royale Publisher breaks `link-in-text-block`.
 - **The group standings' quarter picker** floats beside a responsive table ([Patterns](#patterns)).
@@ -538,3 +552,9 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 5 | Home | Archiving moved the league before its request and stayed moved if it failed; archive and unfollow weren't caught and could be sent twice (items 1 and 4) | `useRequest`: an alert if one fails, the buttons disabled while it runs, the league moved once the server agrees |
 | 5 | Home, League | gameNews's "No Games Found" was text styled as an h4 | Plain text |
 | 5 | Screenshot compare | `home-unconfirmed-email`'s user had confirmed their email, as every test user does, so the capture never showed Home's alert | It registers without confirming |
+| 6 | Critics Royale | The logo had no alt text (axe `image-alt`), and from 1000px up, where the logo shows in place of the heading, the page had no h1 | The logo is the h1, named "Critics Royale"; below 1000px the text h1 as before |
+| 6 | Critics Royale | Top 10 Publisher Statistics and the info blocks' headings were h3s after the Royale Groups card's h2, so they read as part of it | h2s, a little larger |
+| 6 | Critics Royale | "The following tags are banned:" was a label for nothing (item 12) | A paragraph, without the label's bold |
+| 6 | Critics Royale | Royale Groups' heading was in a card header, with a line under it (Steve) | A card title, like Home's cards |
+| 6 | Critics Royale | Searching groups with one character only cleared the results (item 8) | Search is disabled until two characters besides spaces |
+| 6 | Critics Royale | A group of one read "1 members" | "1 member" |
