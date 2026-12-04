@@ -58,6 +58,20 @@ button.btn:not(.nav-link) {
   font-weight: bold;
 }
 
+/* A button for what it does, a link for how it looks. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--bs-link-color);
+  text-align: inherit;
+}
+
+.link-button:hover {
+  color: var(--bs-link-hover-color);
+}
+
 .fake-link {
   cursor: pointer !important;
 }

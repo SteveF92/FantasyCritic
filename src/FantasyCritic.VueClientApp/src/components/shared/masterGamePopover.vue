@@ -1,5 +1,5 @@
 <template>
-  <button :id="triggerID" ref="trigger" type="button" class="master-game-trigger" :class="{ 'text-white': showAsWarning }" :aria-expanded="isOpen">
+  <button :id="triggerID" ref="trigger" type="button" class="link-button" :class="{ 'text-white': showAsWarning }" :aria-expanded="isOpen">
     {{ masterGame.gameName }}
   </button>
   <b-popover
@@ -72,20 +72,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-/* A button for what it does, a link for how it looks. */
-.master-game-trigger {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--bs-link-color);
-  text-align: inherit;
-}
-
-.master-game-trigger:hover {
-  color: var(--bs-link-hover-color);
-}
-
 @media only screen and (max-width: 600px) {
   :global(.master-game-popover) {
     max-width: 300px;
