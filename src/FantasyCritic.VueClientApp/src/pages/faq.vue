@@ -173,7 +173,7 @@
       <template #header>How do I delete a league?</template>
       <template #body>
         <p>
-          As of now, you'll need to contact us. Renaming your league to something like "delete me!" and sending me your league ID (it's what appears afer 'league/' and before '/{year}' in the URL)
+          As of now, you'll need to contact us. Renaming your league to something like "delete me!" and sending me your league ID (it's what appears after 'league/' and before '/{year}' in the URL)
           helps.
         </p>
       </template>
@@ -257,7 +257,7 @@
       </template>
     </collapseCard>
     <collapseCard>
-      <template #header>How do I can change the draft order?</template>
+      <template #header>How do I change the draft order?</template>
       <template #body>
         <p>Once all players have created their publishers, the option to "Edit Draft Order" will appear for the league manager. You can manually set an order or click the "randomize" button.</p>
       </template>
@@ -296,7 +296,7 @@
       <template #body>
         <p>
           "Hype Factor" is a measure of how highly anticipated a game is. It's a 0-100 value, with 100 being the best, derived from the percentage of leagues that draft a game, and what its average
-          draft position is in those leagues. Only leagues that could have drafted a game, based on it's settings and the date when the league draft are counted in the percentage.
+          draft position is in those leagues. Only leagues that could have drafted a game, based on its settings and the date when the league draft are counted in the percentage.
         </p>
       </template>
     </collapseCard>
@@ -475,7 +475,7 @@
         <p>Pickup counter picks are like normal counter picks, but instead of taking them in the draft, you take them at any point in the year using the bidding system. A few notes on these:</p>
         <ul>
           <li>If you do not fill a pickup counter pick slot by the end of the year, you will lose 15 points.</li>
-          <li>Your league can also set a "counter pick deadline", after which, you can only chose to counter pick a game with a confirmed release date.</li>
+          <li>Your league can also set a "counter pick deadline", after which, you can only choose to counter pick a game with a confirmed release date.</li>
           <li class="nested-list">
             <ul>
               <li>A 'confirmed release date' means a single date, like "December 12th, 2022". A release date of "2022" does not count.</li>
@@ -592,7 +592,7 @@
         <p>This is how the process of a trade works:</p>
         <ul>
           <li>One player in your league proposes a trade with another player.</li>
-          <li>That player can chose to accept or decline.</li>
+          <li>That player can choose to accept or decline.</li>
           <li>If the trade is accepted, other players in the league get a chance to "vote" on whether or not they want the trade to be accepted.</li>
           <li>If the league agrees that the trade is a fair trade, then the league manager can "execute" the trade, and the games and money will change hands.</li>
         </ul>
@@ -661,7 +661,7 @@
       <template #header>How does scoring work?</template>
       <template #body>
         <p>
-          A game's score is based on it’s score from
+          A game's score is based on its score from
           <a href="https://opencritic.com/" target="_blank">
             opencritic.com
             <font-awesome-icon icon="external-link-alt" size="sm" class="me-0" /> </a
@@ -828,8 +828,8 @@
       <template #body>
         <p>
           By default, no. There are some games that come with an inherent risk of not getting enough reviews. For example, obscure indie games, games that have been in early access for a long time,
-          free to play games, and free DLC for already released games. Judging this risk is part of selecting your games. You league is free to make a "house rule" and allow games in this situation to
-          be dropped, if you so choose.
+          free to play games, and free DLC for already released games. Judging this risk is part of selecting your games. Your league is free to make a "house rule" and allow games in this situation
+          to be dropped, if you so choose.
         </p>
       </template>
     </collapseCard>
@@ -939,7 +939,7 @@
       <template #header>How do early access games work?</template>
       <template #body>
         <p>
-          There are two tags related to early access games. You can use them to chooses to ban games from being drafted/picked up if they are already playable in early access, or, alternatively, if
+          There are two tags related to early access games. You can use them to choose to ban games from being drafted/picked up if they are already playable in early access, or, alternatively, if
           they are even PLANNED for early access. It's important to note that games will not receive points until they are "fully released", meaning games do not get points while still in early
           access. This is true even if they get reviews while in early access, which is rare.
         </p>
@@ -953,39 +953,39 @@
     <collapseCard>
       <template #header>Why can't I ban 'Planned for Early Access' without also banning 'Currently in Early Access'?</template>
       <template #body>
-        <p>This used to be allowed, but truthfully never should have been. Consider this scenerio:</p>
+        <p>This used to be allowed, but truthfully never should have been. Consider this scenario:</p>
         <ul>
-          <li>A game is announced on Feburary 5th, 2022. It will go into early access on March 3rd, 2022, and have a full release on October 10th, 2022.</li>
+          <li>A game is announced on February 5th, 2022. It will go into early access on March 3rd, 2022, and have a full release on October 10th, 2022.</li>
           <li>Let's say you want to allow both 'Planned for Early Access' and 'Currently in Early Access'.</li>
           <li class="nested-list">
             <ul>
               <li>
-                On Feburary 5th, 2022, the game becomes draftable/biddable. It remains draftable/biddable up until either it's full release on October 10th, 2022, or when it gets reviews, whichever
+                On February 5th, 2022, the game becomes draftable/biddable. It remains draftable/biddable up until either its full release on October 10th, 2022, or when it gets reviews, whichever
                 comes first.
               </li>
-              <li>Most of the time, a game will not get critic reviews while in early access. Howeever, it does happen sometimes, and that does mean you can't draft or bid on the game.</li>
+              <li>Most of the time, a game will not get critic reviews while in early access. However, it does happen sometimes, and that does mean you can't draft or bid on the game.</li>
             </ul>
           </li>
           <li>Now consider what happens if you BAN both 'Planned for Early Access' and 'Currently in Early Access'.</li>
           <li class="nested-list">
             <ul>
-              <li>On Feburary 5th, 2022, the game is immediately 'Planned for Early Access', so you cannot ever bid on it or draft it.</li>
+              <li>On February 5th, 2022, the game is immediately 'Planned for Early Access', so you cannot ever bid on it or draft it.</li>
             </ul>
           </li>
           <li>Now consider what happens if you allow 'Planned for Early Access', but not 'Currently in Early Access'.</li>
           <li class="nested-list">
             <ul>
-              <li>On Feburary 5th, 2022, the game becomes draftable/biddable. It remains draftable/biddable up until either it enters early access on March 3rd, 2022.</li>
+              <li>On February 5th, 2022, the game becomes draftable/biddable. It remains draftable/biddable up until either it enters early access on March 3rd, 2022.</li>
             </ul>
           </li>
           <li>Finally, consider what happens if you allow 'Currently in Early Access', but not 'Planned for Early Access'.</li>
           <li class="nested-list">
             <ul>
               <li>
-                On Feburary 5th, 2022, the game is immediately 'Planned for Early Access', so you cannot bid on it or draft it. However, when the game enters early access on March 3rd, 2022, now it is
-                'Currently in Early access', which IS allowed, so now you CAN bid on it/draft it up until it's full release on October 10th, 2022, or when it gets reviews, whichever comes first.
+                On February 5th, 2022, the game is immediately 'Planned for Early Access', so you cannot bid on it or draft it. However, when the game enters early access on March 3rd, 2022, now it is
+                'Currently in Early access', which IS allowed, so now you CAN bid on it/draft it up until its full release on October 10th, 2022, or when it gets reviews, whichever comes first.
               </li>
-              <li>We believe that this setup should not be allowed, due to it's confusing nature. It's also a nightmare to code for.</li>
+              <li>We believe that this setup should not be allowed, due to its confusing nature. It's also a nightmare to code for.</li>
             </ul>
           </li>
         </ul>
@@ -1191,7 +1191,7 @@
           <li class="nested-list">
             <ul>
               <li>The WWE games switched publishers in 2014 and switched developers in 2020, but in neither case are they a New Gaming Franchise.</li>
-              <li>Blitz: The League (2005) is a follow up to NFL BLitz Pro (2003), but without the NFL license.</li>
+              <li>Blitz: The League (2005) is a follow up to NFL Blitz Pro (2003), but without the NFL license.</li>
             </ul>
           </li>
         </ul>
@@ -1216,7 +1216,7 @@
       <template #header>How do I move games into a special slot?</template>
       <template #body>
         <p>
-          They system should assign a game to the best slot when drafted or picked up. However, if you do need to move a game in your roster, this can be done at the My Publisher Details page, found
+          The system should assign a game to the best slot when drafted or picked up. However, if you do need to move a game in your roster, this can be done at the My Publisher Details page, found
           under the Player Actions tab.
         </p>
       </template>
@@ -1228,7 +1228,7 @@
         <ul>
           <li>A game's tags changed after a correction was made.</li>
           <li>The player picked up a game and there were no eligible slots it could fit in.</li>
-          <li>The player intentionally moved a game into a slot it's not eligble for. This used to be possible but no longer is.</li>
+          <li>The player intentionally moved a game into a slot it's not eligible for. This used to be possible but no longer is.</li>
         </ul>
 
         <p>

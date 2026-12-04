@@ -504,7 +504,7 @@
             <span>
               Allows you to choose exactly what types of game news you want to be notified about. While the other commands use parameters, this one actually provides an interface with clickable
               buttons. If you're not sure what to choose, you can click the selection menu and choose from a few presets, you will start with recommended settings, but if you ever get into a weird
-              state, this is where you can reset to recmmended. If you want to fine tune the options you can click "Set Custom Filters [Advanced]"
+              state, this is where you can reset to recommended. If you want to fine tune the options you can click "Set Custom Filters [Advanced]"
               <ul>
                 <li>
                   <strong>League News Settings</strong>
@@ -526,7 +526,7 @@
                     </li>
                     <li>
                       <strong>Notable Miss Setting</strong>
-                      - Lets you see score updates on eligible games that have scored well that your league didnt pick! This will show even if you have eligible game news or score game news is turned
+                      - Lets you see score updates on eligible games that have scored well that your league didn't pick! This will show even if you have eligible game news or score game news is turned
                       off. You can set it to show all score updates, just the initial score, or no notable miss news at all.
                     </li>
                   </ul>
@@ -548,7 +548,7 @@
                 </li>
                 <li>
                   <strong>Game Release Status Filters</strong>
-                  - Tells the bot whether or not to notify you about games based on whether or not they are confirmed to release in the current year and other similiar filters. This one requires some
+                  - Tells the bot whether or not to notify you about games based on whether or not they are confirmed to release in the current year and other similar filters. This one requires some
                   definitions.
                   <ul>
                     <li>
@@ -573,7 +573,7 @@
                 </li>
                 <li>
                   <strong>Game News Update Filters</strong>
-                  - Filters for continious update type news.
+                  - Filters for continuous update type news.
                   <ul>
                     <li>
                       <strong>Show Score Game News</strong>
