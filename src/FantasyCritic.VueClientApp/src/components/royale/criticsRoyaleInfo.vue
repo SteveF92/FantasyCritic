@@ -1,7 +1,7 @@
 <template>
   <div>
     <section>
-      <h3>What is Critics Royale?</h3>
+      <h2>What is Critics Royale?</h2>
       <div class="text-well">
         <p>
           Critics Royale is an alternate way to play Fantasy Critic - no league required. Every quarter, you can create a publisher that will compete against the entire site. Instead of drafting,
@@ -12,7 +12,7 @@
     </section>
 
     <section v-if="is2026Q3Plus">
-      <h3>Changes for Quarter 3 of 2026!</h3>
+      <h2>Changes for Quarter 3 of 2026!</h2>
       <div class="text-well">
         <p>We are continuing to refine the rule set for Critic's Royale. Here's a list of this quarter's changes.</p>
         <ul>
@@ -36,7 +36,7 @@
     </section>
 
     <section v-if="is2026Q1Q2">
-      <h3>Changes for 2026!</h3>
+      <h2>Changes for 2026!</h2>
       <div class="text-well">
         <p>There have been several changes for the 2026 seasons. All of the information here is also elsewhere on this page, but here's a short summary of what's changed this year:</p>
         <ul>
@@ -52,7 +52,7 @@
     </section>
 
     <section v-if="isPre2026">
-      <h3>How's it work?</h3>
+      <h2>How's it work?</h2>
       <div class="text-well">
         <p>
           You'll be given a $100 "budget" with which to "buy" games to add them to your roster. Each game's price is set based upon how popular it is on the site. When the game releases, you get
@@ -62,7 +62,7 @@
       </div>
     </section>
     <section v-if="is2026Q1Q2">
-      <h3>How's it work?</h3>
+      <h2>How's it work?</h2>
       <div class="text-well">
         <p>
           You'll be given a $100 "budget" with which to "buy" games to add them to your roster. There is a roster limit of 15 games per quarter. Each game's price is set based upon how popular it is
@@ -76,7 +76,7 @@
       </div>
     </section>
     <section v-if="is2026Q3Plus">
-      <h3>How's it work?</h3>
+      <h2>How's it work?</h2>
       <div class="text-well">
         <p>
           You'll be given a $100 "budget" with which to "buy" games to add them to your roster. There is a roster limit of 15 games per quarter. Each game's price is set based upon how popular it is
@@ -92,7 +92,7 @@
     </section>
 
     <section v-if="hasSecretRoster">
-      <h3>Secret Roster Rule</h3>
+      <h2>Secret Roster Rule</h2>
       <div class="text-well">
         <p>Your games are hidden from other players until one of the following happens:</p>
         <ul>
@@ -106,7 +106,7 @@
     </section>
 
     <section v-if="!is2026Q1Q2">
-      <h3>What's an "advertising budget"?</h3>
+      <h2>What's an "advertising budget"?</h2>
       <div class="text-well">
         <p>
           You can choose to assign some of your budget (the same one you use to buy games) to boost the score you get for a game. Every
@@ -132,7 +132,7 @@
       </div>
     </section>
     <section v-else>
-      <h3>What's an "advertising budget"?</h3>
+      <h2>What's an "advertising budget"?</h2>
       <div class="text-well">
         <p>
           You can choose to assign some of your budget (the same one you use to buy games) to boost the score you get for a game. Every
@@ -159,7 +159,7 @@
     </section>
 
     <section v-if="is2026Q3Plus">
-      <h3>What games are eligible?</h3>
+      <h2>What games are eligible?</h2>
       <div class="text-well">
         <label class="form-label">The following tags are banned:</label>
         <p>
@@ -182,7 +182,7 @@
       </div>
     </section>
     <section v-if="is2026Q1Q2">
-      <h3>What games are eligible?</h3>
+      <h2>What games are eligible?</h2>
       <div class="text-well">
         <label class="form-label">The following tags are banned:</label>
         <p>
@@ -204,7 +204,7 @@
       </div>
     </section>
     <section v-if="isPre2026">
-      <h3>What games are eligible?</h3>
+      <h2>What games are eligible?</h2>
       <div class="text-well">
         <label class="form-label">The following tags are banned:</label>
         <p>

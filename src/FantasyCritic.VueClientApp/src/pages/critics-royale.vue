@@ -89,7 +89,7 @@
     </div>
 
     <section v-if="showTopRankedChart" class="col-lg-12 top-publishers-section">
-      <h3>Top 10 Publisher Statistics</h3>
+      <h2>Top 10 Publisher Statistics</h2>
       <div class="royale-chart-container">
         <RoyalePublisherGraph :royale-publishers="topPublishers" />
       </div>
