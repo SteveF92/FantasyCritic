@@ -148,12 +148,27 @@ public abstract class UiTestBase
         return (league, (await league.Manager.Account.CurrentUserAsync()).UserID);
     }
 
-    protected async Task<TestUser> NewUserAsync()
+    protected Task<TestUser> NewUserAsync() => NewUserAsync(confirmEmail: true);
+
+    /// <summary>
+    /// A user who hasn't confirmed their email, which Home warns about.
+    /// </summary>
+    protected Task<TestUser> NewUnconfirmedUserAsync() => NewUserAsync(confirmEmail: false);
+
+    private async Task<TestUser> NewUserAsync(bool confirmEmail)
     {
         var (email, password, displayName) = NewCredentials();
         var session = new ApiSession(Factory);
         _sessions.Add(session);
-        await session.RegisterAsync(email, password, displayName);
+        if (confirmEmail)
+        {
+            await session.RegisterAsync(email, password, displayName);
+        }
+        else
+        {
+            await session.RegisterWithoutConfirmingAsync(email, password, displayName);
+        }
+
         if (!await session.LoginAsync(email, password))
         {
             throw new InvalidOperationException($"{email} registered but could not log in.");

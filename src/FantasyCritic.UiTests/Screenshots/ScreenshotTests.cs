@@ -197,7 +197,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         var nextToDraftSession = drafting.Publishers.Single(publisher => publisher.PublisherID == nextToDraft.PublisherID).Session;
 
         // A user who hasn't confirmed their email, for Home's alert.
-        var unconfirmed = await NewUserAsync();
+        var unconfirmed = await NewUnconfirmedUserAsync();
 
         // A conference with one player besides its manager.
         var conferenceManager = await NewPlusUserAsync();
