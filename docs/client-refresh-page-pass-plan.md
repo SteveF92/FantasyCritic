@@ -555,4 +555,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 6 | Critics Royale | Royale Groups' heading was in a card header, with a line under it (Steve) | A card title, like Home's cards |
 | 6 | Critics Royale | Searching groups with one character only cleared the results (item 8) | Search is disabled until two characters besides spaces |
 | 6 | Critics Royale | A group of one read "1 members" | "1 member" |
+| 6 | Critics Royale | Featured's and Search's member counts were grey, My Groups' white | White in all three (Steve) |
+| 6 | Critics Royale | The group lists were one-column tables with their headers hidden | List groups, as lists (Steve): rounded, on the theme's list background in place of the striped grey |
+| 6 | Critics Royale | The podium read second, first, third, its order on the stand, to a screen reader and to Tab | An ordered list in ranking order; CSS `order` stands second on the left, so it looks the same |
 | 6 | Create Royale Group | A failure was a toast behind the modal; OK could be sent twice or with a blank name; Enter did nothing; a cancelled name was there next time (items 1, 2, 4, 8 and 9) | The error in an alert at the top of the modal; OK disabled until there's a name and while it runs; Enter creates the group; it starts afresh each time it opens |
