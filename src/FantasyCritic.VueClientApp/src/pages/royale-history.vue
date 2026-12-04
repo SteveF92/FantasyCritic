@@ -10,12 +10,12 @@
       </dl>
     </div>
 
-    <div v-if="historyData.quartersWon && historyData.quartersWon.length > 0" class="won-quarters">
-      <span v-for="quarter in historyData.quartersWon" :key="`${quarter.year}-${quarter.quarter}`" class="badge text-bg-success">
-        <font-awesome-icon icon="crown" class="quarter-winner-crown" />
+    <ul v-if="historyData.quartersWon && historyData.quartersWon.length > 0" class="won-quarters" role="list">
+      <li v-for="quarter in historyData.quartersWon" :key="`${quarter.year}-${quarter.quarter}`" class="badge text-bg-success">
+        <font-awesome-icon icon="crown" class="text-primary" />
         {{ quarter.year }}-Q{{ quarter.quarter }} Winner
-      </span>
-    </div>
+      </li>
+    </ul>
 
     <div v-if="historyData.publishers.length > 0" class="history-table-area">
       <b-table striped bordered responsive small :items="historyData.publishers" :fields="historyFields">
@@ -88,7 +88,7 @@ export default defineComponent({
     };
   },
   watch: {
-    async $route() {
+    async userid() {
       await this.fetchHistory();
     }
   },
@@ -113,23 +113,19 @@ export default defineComponent({
 <style scoped>
 .publisher-header {
   margin-top: 10px;
-  border: 2px;
-  border-color: var(--bs-primary);
-  border-style: solid;
+  border: 2px solid var(--bs-primary);
   padding-left: 5px;
 }
 
 .won-quarters {
   margin-top: 10px;
   margin-bottom: 10px;
+  padding: 0;
+  list-style: none;
 }
 
-.won-quarters span {
+.won-quarters li {
   margin: 5px;
-}
-
-.quarter-winner-crown {
-  color: #d6993a;
 }
 
 .history-table-area {
