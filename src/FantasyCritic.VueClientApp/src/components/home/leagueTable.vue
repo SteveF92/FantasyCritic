@@ -44,17 +44,17 @@
             </router-link>
           </div>
         </div>
-        <div v-show="showArchive" class="archive-button-section">
+        <div v-if="showArchive" class="archive-button-section">
           <button type="button" class="font-awesome-button" aria-label="Archive league" @click="setArchive(data.item, true)">
-            <font-awesome-icon v-b-popover.hover.focus.right="'Archive this league (only affects you)'" class="archive-button fake-link" icon="archive" />
+            <font-awesome-icon v-b-popover.hover.focus.right="'Archive this league (only affects you)'" class="archive-button" icon="archive" />
           </button>
         </div>
-        <div v-show="showUnArchive" class="archive-button-section">
+        <div v-if="showUnArchive" class="archive-button-section">
           <button type="button" class="font-awesome-button" aria-label="Un-archive league" @click="setArchive(data.item, false)">
-            <font-awesome-icon v-b-popover.hover.focus.right="'Un-Archive this league (only affects you)'" class="archive-button fake-link" icon="thumbtack" />
+            <font-awesome-icon v-b-popover.hover.focus.right="'Un-Archive this league (only affects you)'" class="archive-button" icon="thumbtack" />
           </button>
         </div>
-        <div v-show="showUnfollow" class="unfollow-button-section">
+        <div v-if="showUnfollow" class="unfollow-button-section">
           <b-button size="sm" variant="secondary" @click="confirmUnfollow(data.item)">Unfollow</b-button>
         </div>
       </div>
