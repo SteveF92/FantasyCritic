@@ -4,8 +4,7 @@
       <router-link v-if="processDate" :to="{ name: 'topBidsAndDrops', params: { processDate: processDate } }">Trending (Week ending {{ processDate }})</router-link>
       <router-link v-else :to="{ name: 'topBidsAndDrops' }">Trending</router-link>
     </b-card-title>
-    <loadingSpinner v-if="!topBidsAndDrops" />
-    <div v-else-if="topBidsAndDrops.length === 0">No Bids and Drops Found.</div>
+    <div v-if="topBidsAndDrops.length === 0">No Bids and Drops Found.</div>
     <b-tabs v-else pills class="top-bids-and-drops-tabs">
       <b-tab title="Top Bids" title-item-class="tab-header">
         <b-table :items="topBids" :fields="standardBidFields" v-model:sort-by="standardSortBy" bordered striped responsive class="top-bids-drops-widget-table">
@@ -45,7 +44,6 @@ import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 import type { TopBidsAndDropsGameViewModel } from '@/api/clients';
 import { orderByDescending } from '@/globalFunctions';
 import { formatCurrency } from '@/utilities/formatters';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 interface TopBidsAndDropsWidgetData {
@@ -74,11 +72,10 @@ export default defineComponent({
     return { standardBidFields, counterPickFields, dropFields };
   },
   components: {
-    MasterGamePopover,
-    LoadingSpinner
+    MasterGamePopover
   },
   props: {
-    topBidsAndDrops: { type: Array as PropType<TopBidsAndDropsGameViewModel[] | null>, default: null },
+    topBidsAndDrops: { type: Array as PropType<TopBidsAndDropsGameViewModel[]>, required: true },
     processDate: { type: String as PropType<string | null>, default: null }
   },
   data(): TopBidsAndDropsWidgetData {
@@ -90,23 +87,14 @@ export default defineComponent({
   },
   computed: {
     topBids(): TopBidsAndDropsGameViewModel[] {
-      if (!this.topBidsAndDrops) {
-        return [];
-      }
       const relevant = this.topBidsAndDrops.filter((x) => x.totalStandardBidCount > 0);
       return orderByDescending(relevant, (x) => x.successfulStandardBids).slice(0, 25);
     },
     topCounterPicks(): TopBidsAndDropsGameViewModel[] {
-      if (!this.topBidsAndDrops) {
-        return [];
-      }
       const relevant = this.topBidsAndDrops.filter((x) => x.totalCounterPickBidCount > 0);
       return orderByDescending(relevant, (x) => x.successfulCounterPickBids).slice(0, 25);
     },
     topDrops(): TopBidsAndDropsGameViewModel[] {
-      if (!this.topBidsAndDrops) {
-        return [];
-      }
       const relevant = this.topBidsAndDrops.filter((x) => x.totalDropCount > 0);
       return orderByDescending(relevant, (x) => x.successfulDrops).slice(0, 25);
     }

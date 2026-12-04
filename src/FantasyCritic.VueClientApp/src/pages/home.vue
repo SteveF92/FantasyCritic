@@ -140,7 +140,7 @@ interface HomeData {
   sortBy: BTableSortBy[];
   gameNews: GameNewsViewModel | null;
   topBidsAndDropsProcessDate: string | null;
-  topBidsAndDrops: TopBidsAndDropsGameViewModel[] | null;
+  topBidsAndDrops: TopBidsAndDropsGameViewModel[];
   siteAnnouncements: SiteAnnouncementViewModel[];
 }
 
@@ -176,7 +176,7 @@ export default defineComponent({
       sortBy: [{ key: 'numberOfFollowers', order: 'desc' }],
       gameNews: null,
       topBidsAndDropsProcessDate: null,
-      topBidsAndDrops: null,
+      topBidsAndDrops: [],
       siteAnnouncements: []
     };
   },
