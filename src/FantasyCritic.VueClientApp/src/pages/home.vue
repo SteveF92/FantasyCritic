@@ -12,17 +12,19 @@
   <div v-if="userInfo" class="text-well welcome-area">
     <h1 class="welcome-header">Welcome {{ userInfo.displayName }}!</h1>
     <div class="row welcome-main">
-      <div class="col-12 col-lg-4 mb-3 mb-lg-0 welcome-actions-col">
-        <div class="welcome-actions" role="toolbar" aria-label="Quick actions">
-          <b-button size="sm" variant="outline-primary" :to="{ name: 'createLeague' }" class="welcome-action-btn">Create a League</b-button>
-          <b-button v-if="isPlusUser" size="sm" variant="outline-primary" :to="{ name: 'createConference' }" class="welcome-action-btn">Create a Conference</b-button>
-          <b-button size="sm" variant="outline-primary" :to="{ name: 'criticsRoyale' }" class="welcome-action-btn">Play Critics Royale</b-button>
-          <b-button v-show="isFactChecker || isAdmin" size="sm" variant="outline-warning" :to="{ name: 'adminConsole' }" class="welcome-action-btn">
-            Admin Console
-            <b-badge v-if="adminTaskTotalCount" variant="danger" class="ms-1">{{ adminTaskTotalCount }}</b-badge>
-          </b-button>
-        </div>
-      </div>
+      <nav class="col-12 col-lg-4 mb-3 mb-lg-0 welcome-actions-col" aria-label="Quick actions">
+        <ul role="list" class="welcome-actions list-unstyled">
+          <li><router-link :to="{ name: 'createLeague' }" class="btn btn-sm btn-primary">Create a League</router-link></li>
+          <li v-if="isPlusUser"><router-link :to="{ name: 'createConference' }" class="btn btn-sm btn-primary">Create a Conference</router-link></li>
+          <li><router-link :to="{ name: 'criticsRoyale' }" class="btn btn-sm btn-primary">Play Critics Royale</router-link></li>
+          <li v-if="isFactChecker || isAdmin">
+            <router-link :to="{ name: 'adminConsole' }" class="btn btn-sm btn-secondary">
+              Admin Console
+              <b-badge v-if="adminTaskTotalCount" variant="danger" class="ms-1">{{ adminTaskTotalCount }}</b-badge>
+            </router-link>
+          </li>
+        </ul>
+      </nav>
       <div class="col-lg-8 col-12 welcome-announcements-col">
         <section v-if="latestAnnouncement" class="site-announcements" aria-label="Site announcements">
           <h2 class="site-announcements-heading">
@@ -267,44 +269,31 @@ export default defineComponent({
 
 .welcome-actions-col {
   display: flex;
+  flex-direction: column;
   justify-content: center;
-  /* Size the button toolbar by column width so we can switch grid columns without tying it to full-page breakpoints */
-  container-type: inline-size;
-  container-name: welcome-actions;
 }
 
 .welcome-actions {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.5rem;
+  margin-bottom: 0;
 }
 
-/* Wide enough actions column: two compact columns */
-@container welcome-actions (min-width: 26rem) {
+.welcome-actions .btn {
+  width: 100%;
+  height: 100%;
+  margin-right: 0;
+}
+
+/* Below lg the actions take two columns, the last of an odd number both */
+@media (max-width: 991.98px) {
   .welcome-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
 
-/* Odd count in 2-col mode: last button spans full width */
-@container welcome-actions (min-width: 26rem) {
-  .welcome-actions .welcome-action-btn:last-child:nth-child(odd) {
+  .welcome-actions li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 992px) {
-  /* Equal-height columns (row default stretch); center the button grid vertically vs. announcements */
-  .welcome-actions-col {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: stretch;
-  }
-
-  .welcome-actions {
-    margin-top: 0;
-    max-width: none;
   }
 }
 
@@ -340,9 +329,5 @@ div :deep(.card-title) {
 
 div :deep(.tab-header) {
   margin-bottom: 5px;
-}
-
-div :deep(.welcome-action-btn) {
-  padding-top: 10px;
 }
 </style>
