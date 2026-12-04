@@ -19,12 +19,12 @@
       <h4>Rank: {{ publisher.ranking ?? '--' }}</h4>
     </div>
 
-    <div v-if="publisher.quartersWon.length > 0" class="won-quarters">
-      <span v-for="quarter in publisher.quartersWon" :key="`${quarter.year}-${quarter.quarter}`" class="badge text-bg-success">
-        <font-awesome-icon icon="crown" class="quarter-winner-crown" />
+    <ul v-if="publisher.quartersWon.length > 0" class="won-quarters" role="list">
+      <li v-for="quarter in publisher.quartersWon" :key="`${quarter.year}-${quarter.quarter}`" class="badge text-bg-success">
+        <font-awesome-icon icon="crown" class="text-primary" />
         {{ quarter.year }}-Q{{ quarter.quarter }} Winner
-      </span>
-    </div>
+      </li>
+    </ul>
 
     <div class="row">
       <div class="col-md-12 col-lg-8">
@@ -140,7 +140,7 @@
     <RoyalePublisherGraph :royale-publishers="[publisher]"></RoyalePublisherGraph>
   </div>
 
-  <div v-if="publisher && publisher.publisherActions.length > 0">
+  <section v-if="publisher && publisher.publisherActions.length > 0">
     <h2>Action History</h2>
     <b-table striped bordered small responsive :items="publisher.publisherActions" :fields="actionFields">
       <template #cell(timestamp)="data">
@@ -165,7 +165,7 @@
         <span v-else class="hidden-text">Hidden Until Release</span>
       </template>
     </b-table>
-  </div>
+  </section>
 </template>
 
 <script lang="ts">
@@ -421,7 +421,7 @@ export default defineComponent({
 .publisher-header {
   margin-top: 10px;
   border: 2px;
-  border-color: #d6993a;
+  border-color: var(--bs-primary);
   border-style: solid;
   padding-left: 5px;
 }
@@ -438,22 +438,6 @@ export default defineComponent({
   float: left;
 }
 
-.top-area {
-  margin-top: 10px;
-  margin-bottom: 20px;
-}
-
-.main-buttons {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-around;
-}
-
-.main-button {
-  margin-top: 5px;
-  min-width: 200px;
-}
-
 .action-button {
   width: 100%;
 }
@@ -465,9 +449,11 @@ export default defineComponent({
 .won-quarters {
   margin-top: 10px;
   margin-bottom: 10px;
+  padding: 0;
+  list-style: none;
 }
 
-.won-quarters span {
+.won-quarters li {
   margin: 5px;
 }
 
@@ -482,10 +468,6 @@ export default defineComponent({
   float: left;
 }
 
-.quarter-winner-crown {
-  color: #d6993a;
-}
-
 .hidden-text {
   font-style: italic;
 }
@@ -493,13 +475,13 @@ export default defineComponent({
 .history-link {
   display: inline-block;
   margin-bottom: 8px;
-  color: #d6993a;
+  color: var(--bs-primary);
 }
 
 .royale-chart-container {
   height: 380px;
   background: #252525;
-  border: 1px solid rgba(214, 153, 58, 0.35);
+  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
   border-radius: 8px;
 }
 </style>
