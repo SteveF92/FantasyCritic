@@ -3,7 +3,7 @@
     <template #cell(leagueName)="data">
       <div class="row-flex">
         <div class="league-icon-area">
-          <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: data.item.activeYear } }" class="league-icon">
+          <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: data.item.activeYear } }" class="league-icon" tabindex="-1" aria-hidden="true">
             <font-awesome-icon v-if="leagueIcon !== 'user'" :icon="leagueIcon" size="2x" />
             <template v-else>
               <font-awesome-icon v-if="data.item.conferenceID" icon="globe" size="2x" />
