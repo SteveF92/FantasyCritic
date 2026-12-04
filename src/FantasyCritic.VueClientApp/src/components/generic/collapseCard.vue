@@ -43,8 +43,16 @@ export default defineComponent({
 }
 
 /* A bar across the card, not one of the site's buttons: block, so the icon floats to the left edge, in the
-   question's own case, with Bootstrap's border back. Two classes to outrank _site.scss's button.btn. */
+   question's own case, with Bootstrap's border back, and in the card's grey, which secondary buttons are lighter
+   than. Two classes to outrank _site.scss's button.btn. */
 .btn.faq-button {
+  --bs-btn-bg: var(--bs-secondary);
+  --bs-btn-border-color: var(--bs-secondary);
+  --bs-btn-hover-bg: #313131;
+  --bs-btn-hover-border-color: #2e2e2e;
+  --bs-btn-active-bg: #2e2e2e;
+  --bs-btn-active-border-color: #2c2c2c;
+  --bs-btn-focus-shadow-rgb: 88, 88, 88;
   display: block;
   width: 100%;
   border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
