@@ -9,18 +9,7 @@
       </template>
     </div>
     <div v-if="gameNewsItems.length > 0">
-      <b-table
-        id="game-news-table"
-        v-model:sort-by="sortBy"
-        :items="gameNewsItems"
-        :fields="gameNewsFields"
-        bordered
-        striped
-        responsive
-        small
-        :per-page="perPage"
-        :current-page="currentPage"
-        class="mb-0">
+      <b-table :id="tableID" v-model:sort-by="sortBy" :items="gameNewsItems" :fields="gameNewsFields" bordered striped responsive small :per-page="perPage" :current-page="currentPage" class="mb-0">
         <template #cell(gameName)="data">
           <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
         </template>
@@ -52,7 +41,7 @@
           </span>
         </template>
       </b-table>
-      <b-pagination v-model="currentPage" :total-rows="gameNewsItems.length" :per-page="perPage" aria-controls="game-news-table" align="end" size="sm" class="my-0"></b-pagination>
+      <b-pagination v-model="currentPage" :total-rows="gameNewsItems.length" :per-page="perPage" :aria-controls="tableID" align="end" size="sm" class="my-0"></b-pagination>
     </div>
     <p v-else class="h4 fw-bold">No Games Found</p>
   </section>
@@ -85,7 +74,8 @@ export default defineComponent({
     const userGameNewsFields: TableField<SingleGameNewsViewModel>[] = [{ key: 'league', label: 'League', sortable: true, thClass: ['bg-primary'] }];
     const leagueGameNewsFields: TableField<SingleGameNewsViewModel>[] = [{ key: 'publisher', label: 'Publisher', sortable: true, thClass: ['bg-primary'] }];
 
-    return { baseGameNewsFields, userGameNewsFields, leagueGameNewsFields, headingID: `game-news-${useId()}` };
+    const id = useId();
+    return { baseGameNewsFields, userGameNewsFields, leagueGameNewsFields, headingID: `game-news-${id}`, tableID: `game-news-table-${id}` };
   },
   components: {
     MasterGamePopover,
