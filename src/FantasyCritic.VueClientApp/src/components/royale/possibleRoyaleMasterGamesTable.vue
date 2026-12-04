@@ -19,9 +19,12 @@
         <statusBadge :possible-master-game="data.item" strip-that></statusBadge>
       </template>
       <template #cell(cost)="data">
+        {{ formatCurrency(data.item.cost) }}
+      </template>
+      <template #cell(action)="data">
         <b-button :id="selectButtonID(data.item.masterGame.masterGameID)" size="sm" variant="info" class="position-relative" @click="selectGame(data.item)">
-          <span class="visually-hidden">Select {{ data.item.masterGame.gameName }} for </span>
-          {{ formatCurrency(data.item.cost) }}
+          Select
+          <span class="visually-hidden">{{ data.item.masterGame.gameName }}</span>
         </b-button>
       </template>
     </b-table>
@@ -55,8 +58,9 @@ export default defineComponent({
         tdClass: ['d-none', 'd-lg-table-cell'],
         sortCompare: numericComparer
       },
+      { key: 'cost', label: 'Cost', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer },
       { key: 'status', label: 'Status', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
-      { key: 'cost', label: 'Cost', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer }
+      { key: 'action', label: 'Action', thClass: 'bg-primary' }
     ];
 
     return { perPage, gameFields };
