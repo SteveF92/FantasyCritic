@@ -1,8 +1,6 @@
 <template>
-  <b-card tag="section" header-class="header">
-    <template #header>
-      <h2>Royale Groups</h2>
-    </template>
+  <b-card tag="section">
+    <b-card-title tag="h2">Royale Groups</b-card-title>
 
     <b-tabs pills class="royale-groups-tabs">
       <b-tab v-if="isAuth" title="My Groups" title-item-class="tab-header">
@@ -113,15 +111,8 @@ export default defineComponent({
   background: rgba(50, 50, 50, 0.8);
 }
 
-:deep(.header) {
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
-.header h2 {
+.card-title {
   font-size: 25px;
-  margin-bottom: 0;
-  padding-bottom: 0;
 }
 
 .group-link {
