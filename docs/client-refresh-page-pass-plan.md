@@ -287,6 +287,14 @@ In progress. Critics Royale is done (2026-12-03), d4843e785 to its Create Royale
 Royale Publisher and Royale Group Quarter, so it waits for them. The page's own modal, Create Royale Group, was
 simple enough to do with it (Steve); the `royale/modals/` ones wait for their step.
 
+Royale Publisher is done without its modals (2026-12-03), b3941e6e9 to 77478aaf6. Its Set Advertising Budget modal
+is in the page but waits for the modals, with the sell and budget requests, whose errors show on the page under a
+prefix ("You can't sell that game.").
+
+- **The header's label and value lines** (Player Name, Year/Quarter, Rank, and the stats under it) were `h4`s and
+  `h2`s; on Royale Publisher they're description lists at 1.25rem. Royale History, Royale Group and Royale Group
+  Quarter have the same `publisher-header` with `h4` lines, and follow it once Steve has seen it.
+
 - **The quarter link** on Royale Group Quarter and Royale Publisher breaks `link-in-text-block`.
 - **The group standings' quarter picker** floats beside a responsive table ([Patterns](#patterns)).
 - **Unlabelled:** `royaleGroupInviteLinksModal`'s link boxes (item 11). `<label>` for prose in it and in
@@ -558,4 +566,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 6 | Critics Royale | Featured's and Search's member counts were grey, My Groups' white | White in all three (Steve) |
 | 6 | Critics Royale | The group lists were one-column tables with their headers hidden | List groups, as lists (Steve): rounded, on the theme's list background in place of the striped grey |
 | 6 | Critics Royale | The podium read second, first, third, its order on the stand, to a screen reader and to Tab | An ordered list in ranking order; CSS `order` stands second on the left, so it looks the same |
+| 6 | Royale Publisher | Player Name, Year/Quarter and Rank were h4s, Total Points an h2 and Remaining Budget an h4, the slogan an h2: text styled as headings. The Year/Quarter link was told apart from its line only by colour (axe `link-in-text-block`) | Two description lists, bold labels beside their values at 1.25rem, so smaller; the slogan a paragraph. The link is its whole value |
+| 6 | Royale Publisher | Blank while loading; another publisher showed the old one until it loaded, or for good if it failed (item 6) | A spinner while it loads; a new publisher clears the old one first |
 | 6 | Create Royale Group | A failure was a toast behind the modal; OK could be sent twice or with a blank name; Enter did nothing; a cancelled name was there next time (items 1, 2, 4, 8 and 9) | The error in an alert at the top of the modal; OK disabled until there's a name and while it runs; Enter creates the group; it starts afresh each time it opens |
