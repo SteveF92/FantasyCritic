@@ -161,6 +161,9 @@ their family.
   go when the items become real buttons and the buttons sit in button groups.
 - **Popovers that only open on hover** (2026-12-03): about 50 icons and badges whose popovers a keyboard can't
   reach. Left for later, outside the page pass: [known-issues/hover-only-popovers.md](known-issues/hover-only-popovers.md).
+- **Outline buttons without borders** (2026-12-03): the site's buttons have no border, so an outline button is white
+  text until hovered. Home's quick actions are filled now; the other six are left for later, outside the page pass:
+  [known-issues/outline-buttons-without-borders.md](known-issues/outline-buttons-without-borders.md).
 - **Floats beside a responsive table** (Current Bids' checkbox, the royale group standings' quarter picker) keep
   the global `.table-responsive { width: 100% }` rule. It goes when neither floats.
 
