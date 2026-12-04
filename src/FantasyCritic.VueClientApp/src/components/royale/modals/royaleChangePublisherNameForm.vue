@@ -1,12 +1,12 @@
 <template>
   <b-modal id="royaleChangePublisherNameForm" ref="changeRoyalePublisherNameRef" title="Change Publisher Name" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="mb-3">
+    <form id="changeRoyalePublisherNameFields" class="mb-3" @submit.prevent="changePublisherName">
       <label for="newPublisherName" class="form-label">Publisher Name</label>
-      <input id="newPublisherName" v-model="newPublisherName" name="newPublisherName" type="text" class="form-control" />
-    </div>
+      <input id="newPublisherName" v-model="newPublisherName" type="text" class="form-control" />
+    </form>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Name" :disabled="!newPublisherName.trim() || submit.isBusy" @click="changePublisherName" />
+      <b-button type="submit" form="changeRoyalePublisherNameFields" variant="primary" :disabled="!canChangeName">Change Name</b-button>
     </template>
   </b-modal>
 </template>
@@ -37,11 +37,17 @@ export default defineComponent({
       newPublisherName: ''
     };
   },
-  created() {
-    this.clearData();
+  computed: {
+    canChangeName(): boolean {
+      return this.newPublisherName.trim().length > 0 && !this.submit.isBusy;
+    }
   },
   methods: {
     async changePublisherName(): Promise<void> {
+      if (!this.canChangeName) {
+        return;
+      }
+
       const request: ChangeRoyalePublisherNameRequest = {
         publisherID: this.userRoyalePublisher.publisherID,
         publisherName: this.newPublisherName.trim()
