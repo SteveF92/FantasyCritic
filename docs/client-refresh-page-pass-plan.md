@@ -114,6 +114,12 @@ their family.
   `_site.scss` still hard-code the orange.
 - **No `d-*` display utilities on a component's root** (2026-12-01). They're `!important`, so they beat the
   inline `display: none` of a caller's `v-show`. Set the root's display in its scoped style.
+- **An order that differs by screen size moves in the page** (2026-12-03): render the part in one place or the other
+  with `useMediaQuery`, not CSS `order`, which leaves the reading and tab order as they were. Home's announcement was
+  first.
+- **A row's second link to the same place is hidden** (2026-12-03): an icon link beside the name link gets
+  `tabindex="-1"` and `aria-hidden="true"`, so it isn't a nameless link and a second Tab stop; a click still works.
+  Home's league, invite and conference rows were first.
 - **`visually-hidden` text needs a positioned parent inside a scrolling container** (2026-12-01). It's
   `position: absolute`, so without one it escapes the container's clipping and lengthens the page (the Master
   Games table, through `masterGameTagBadge`).
@@ -252,6 +258,11 @@ correction page with a game.
 
 `home`, with `home/` (`conferenceTable`, `leagueInviteTable`, `leagueTable`, `topBidsAndDropsWidget`), and the
 shared `gameNews` and `siteAnnouncement`. Captured as `home` and `home-unconfirmed-email`.
+
+Done (2026-12-03), 1e3e56423 to the commit that closes it. Every note below is fixed; Steve's suggestions came with it:
+Trending's line, the quick actions that didn't look clickable, and the phone layout. The announcement moved into a new
+`home/latestAnnouncement`, and `useMediaQuery` is new. `RouteSmokeTests` asserts a clean axe scan on Home, and
+`HomeTests` archives and un-archives a league.
 
 - **`leagueTable`'s archive and unfollow** aren't on `useRequest`: not caught (item 1), and not disabled while
   they run (item 4). The archive icons already sit in buttons, but keep the `fake-link` class.
@@ -515,3 +526,15 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 4 | Master Game Request, Master Game Change Request | "Master Game request made." and "was deleted." were plain alerts that never cleared, so after sending and cancelling both showed | Announced alerts; each action's message replaces the last |
 | 4 | Master Game Request | With the release date box ticked and no date chosen, a leftover estimate enabled Submit and was sent (item 8). The boxes stayed ticked after sending | Submit wants the date the box asks for, and an estimate that isn't only spaces; values are sent trimmed, and sending clears the boxes too |
 | 4 | Master Game Change Request | Another game in the URL kept the old game and what was typed for it until the new one loaded, or for good if it failed (items 6 and 9) | Cleared first; values sent trimmed |
+| 5 | Home | Trending's heading was in a card header, with a line under it the other cards don't have (Steve) | A card title like theirs. Its links lose a `title` repeating "Trending" |
+| 5 | Home | Top Drops sorted by attempted drops, but its one column is successful drops, so the numbers could be out of order and the column showed no sort arrow | Sorted by the drops it shows |
+| 5 | Home | No h1: the welcome was an h2, Leagues and Popular Public Leagues h4s, My Upcoming Releases an h3, "View All" an h5 | The welcome is the h1, at an h1's size; the four card titles are h2s at 25px; "View All" is a plain link |
+| 5 | Home | "You are not in any leagues!" and "You are not following any public leagues!" were labels for nothing (item 12) | Paragraphs, without the label's bold |
+| 5 | Home | While loading, the cards showed what an empty load would ("You are not in any leagues!"); after a failed load they stayed so under the alert, Trending's spinner turning for good (items 1 and 7) | A spinner in place of the cards while they load, the alert if the load fails, the cards only after a load that worked. Trending's own spinner is gone |
+| 5 | Home | `<hr>`s spaced the cards, and the public leagues table ran past its card's padding | Bootstrap's gutters; the table lines up with its heading, so long league names wrap their hourglass sooner |
+| 5 | Home | The quick actions were links announced as buttons, in a toolbar promising arrow keys it didn't have. Outline buttons, which the site draws without a border, so they looked like plain text (Steve) | A "Quick actions" nav list of filled buttons, Admin Console grey; two columns below lg; Admin Console left out, not hidden, for a user who can't open it. The other outline buttons: [known-issues/outline-buttons-without-borders.md](known-issues/outline-buttons-without-borders.md) |
+| 5 | Home, below lg | The welcome, its actions and the whole announcement filled a phone's first screen, so the leagues started below it (Steve) | The announcement follows the Leagues card, moved in the page, not reordered with CSS |
+| 5 | Home | Each league, invite and conference row's icon was a second, nameless link to it: a bare "link" to a screen reader, and a Tab stop | Hidden from both; a click still opens it |
+| 5 | Home | Archiving moved the league before its request and stayed moved if it failed; archive and unfollow weren't caught and could be sent twice (items 1 and 4) | `useRequest`: an alert if one fails, the buttons disabled while it runs, the league moved once the server agrees |
+| 5 | Home, League | gameNews's "No Games Found" was text styled as an h4 | Plain text |
+| 5 | Screenshot compare | `home-unconfirmed-email`'s user had confirmed their email, as every test user does, so the capture never showed Home's alert | It registers without confirming |

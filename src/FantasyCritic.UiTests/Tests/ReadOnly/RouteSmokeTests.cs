@@ -26,6 +26,7 @@ public sealed class RouteSmokeTests : UiTestBase
         "/", "/about", "/community", "/contact", "/discord-bot", "/faq", "/fantasy-critic-plus", "/how-to-play", "/site-updates", "/no-such-page",
         "/games", "/game-changes", "/most-desired-reviews", "/top-bids-and-drops", "/public-leagues", "/advanced-game-stats",
         "/master-game-request", "/master-game-change-request",
+        "/home",
     ];
 
     /// <summary>
