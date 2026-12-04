@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FantasyCritic.ApiClient;
 using FantasyCritic.IntegrationTests.Helpers;
@@ -121,7 +122,8 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         new("critics-royale", _ => "/critics-royale", d => d.ManagerUserID),
         new("royale-publisher", d => $"/royale-publisher/{d.RoyalePublisherID}", d => d.ManagerUserID, Dialogs:
         [
-            new("modal-setAdvertisingMoneyModal", page => page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Set Budget" }).First.ClickAsync()),
+            // The base build may predate the budget button's rename.
+            new("modal-setAdvertisingMoneyModal", page => page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { NameRegex = new Regex("^(Set Budget|Set advertising budget: )") }).First.ClickAsync()),
         ]),
         new("royale-history", d => $"/royale-history/{d.ManagerUserID}", d => d.ManagerUserID),
         new("royale-group", d => $"/royale-group/{d.RoyaleGroupID}", d => d.ManagerUserID),

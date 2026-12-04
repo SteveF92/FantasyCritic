@@ -73,7 +73,7 @@ public sealed class RoyaleTests : UiTestBase
         var row = page.GetByRole(AriaRole.Row).Filter(new() { HasText = gameName }).Filter(new() { Has = page.GetByRole(AriaRole.Button, new() { Name = "Sell" }) });
         await Expect(row).ToBeVisibleAsync();
 
-        await row.GetByRole(AriaRole.Button, new() { Name = "Set Budget" }).ClickAsync();
+        await row.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Set advertising budget: ") }).ClickAsync();
         var budget = Ui.Dialog(page, "Set Advertising Budget");
         await budget.GetByRole(AriaRole.Spinbutton, new() { Name = "Budget" }).FillAsync("2");
         await budget.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
@@ -82,7 +82,7 @@ public sealed class RoyaleTests : UiTestBase
         await page.GetByRole(AriaRole.Button, new() { Name = "Change Publisher Name" }).ClickAsync();
         var rename = Ui.Dialog(page, "Change Publisher Name");
         await rename.Locator("#newPublisherName").FillAsync("UI Renamed Royale");
-        await rename.GetByRole(AriaRole.Button, new() { Name = "Change Name" }).ClickAsync();
+        await rename.Locator("#newPublisherName").PressAsync("Enter");
         await Expect(page.GetByText("Publisher name changed.")).ToBeVisibleAsync();
         await Expect(Ui.Heading(page, "UI Renamed Royale", 1)).ToBeVisibleAsync();
 
