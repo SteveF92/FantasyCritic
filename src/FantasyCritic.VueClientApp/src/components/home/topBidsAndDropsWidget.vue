@@ -1,13 +1,9 @@
 <template>
-  <b-card header-class="header">
-    <template #header>
-      <h2 v-if="processDate">
-        <router-link :to="{ name: 'topBidsAndDrops', params: { processDate: processDate } }" title="Trending">Trending (Week ending {{ processDate }})</router-link>
-      </h2>
-      <h2 v-else>
-        <router-link :to="{ name: 'topBidsAndDrops' }" title="Trending">Trending</router-link>
-      </h2>
-    </template>
+  <b-card>
+    <b-card-title tag="h2">
+      <router-link v-if="processDate" :to="{ name: 'topBidsAndDrops', params: { processDate: processDate } }">Trending (Week ending {{ processDate }})</router-link>
+      <router-link v-else :to="{ name: 'topBidsAndDrops' }">Trending</router-link>
+    </b-card-title>
     <loadingSpinner v-if="!topBidsAndDrops" />
     <div v-else-if="topBidsAndDrops.length === 0">No Bids and Drops Found.</div>
     <b-tabs v-else pills class="top-bids-and-drops-tabs">
@@ -122,15 +118,8 @@ export default defineComponent({
 </script>
 
 <style scoped>
-:deep(.header) {
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
-.header h2 {
+.card-title {
   font-size: 25px;
-  margin-bottom: 0;
-  padding-bottom: 0;
 }
 
 .top-bids-drops-widget-table {
