@@ -1,5 +1,6 @@
 <template>
-  <b-modal id="sellRoyaleGameModal" ref="sellRoyaleGameModalRef" title="Sell Game" @ok="sellGame">
+  <b-modal id="sellRoyaleGameModal" ref="sellRoyaleGameModalRef" title="Sell Game" :ok-disabled="submit.isBusy" @show="submit.reset()" @ok="onOk">
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <template v-if="publisherGame">
       <div v-if="!publisherGame.currentlyIneligible">
         <p>
@@ -37,27 +38,49 @@
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
-import type { BModal } from 'bootstrap-vue-next';
+import type { BModal, BvTriggerableEvent } from 'bootstrap-vue-next';
 
+import { royaleClient, type SellRoyaleGameRequest } from '@/api/clients';
+import { formatMoney } from '@/globalFunctions';
 import { formatCurrency } from '@/utilities/formatters';
 import type { OwnRoyalePublisherGame } from '@/utilities/royaleGames';
+import { useRequest } from '@/composables/useRequest';
 
 export default defineComponent({
+  setup() {
+    return { submit: useRequest() };
+  },
   props: {
     publisherGame: { type: Object as PropType<OwnRoyalePublisherGame | null>, default: null }
   },
   emits: {
-    sellGame: (_publisherGame: OwnRoyalePublisherGame) => true
+    gameSold: (_soldMessage: string) => true
   },
   methods: {
     formatCurrency,
-    sellGame(): void {
-      if (!this.publisherGame) {
+    async onOk(bvModalEvent: BvTriggerableEvent): Promise<void> {
+      bvModalEvent.preventDefault();
+      await this.sellGame();
+    },
+    async sellGame(): Promise<void> {
+      const publisherGame = this.publisherGame;
+      if (!publisherGame || this.submit.isBusy) {
+        return;
+      }
+
+      const request: SellRoyaleGameRequest = {
+        publisherID: publisherGame.publisherID,
+        masterGameID: publisherGame.masterGame.masterGameID,
+        expectedRefundAmount: publisherGame.refundAmount,
+        expectedAdvertisingMoney: publisherGame.advertisingMoney
+      };
+      const result = await this.submit.makeRequest(() => royaleClient.sellGame(request), 'Something went wrong when selling the game.');
+      if (!result.ok) {
         return;
       }
 
       (this.$refs.sellRoyaleGameModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-      this.$emit('sellGame', this.publisherGame);
+      this.$emit('gameSold', `${publisherGame.masterGame.gameName} was sold for ${formatMoney(publisherGame.refundAmount, 2)}`);
     }
   }
 });

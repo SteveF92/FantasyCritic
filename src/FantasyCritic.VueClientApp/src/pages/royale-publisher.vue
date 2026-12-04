@@ -57,7 +57,6 @@
     </div>
 
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submitErrorPrefix }} {{ submit.errorInfo }}</b-alert>
 
     <h2>Games</h2>
     <b-table v-if="publisher.publisherGames.length !== 0" striped bordered small responsive :items="publisher.publisherGames" :fields="allGameFields" :tbody-tr-class="publisherGameRowClass">
@@ -95,7 +94,12 @@
         <template v-else>--</template>
       </template>
       <template #cell(advertisingMoney)="data">
-        <button v-if="userIsPublisher && !data.item.locked && !quarterIsFinished" type="button" class="link-button position-relative" @click="setGameToSetBudget(data.item)">
+        <button
+          v-if="userIsPublisher && !data.item.locked && !quarterIsFinished"
+          v-b-modal="'setAdvertisingMoneyModal'"
+          type="button"
+          class="link-button position-relative"
+          @click="selectGame(data.item)">
           <span class="visually-hidden">Set advertising budget: </span>
           {{ formatCurrency(data.item.advertisingMoney) }}
           <font-awesome-icon icon="pen"></font-awesome-icon>
@@ -116,7 +120,7 @@
       <template #cell(actions)="data">
         <template v-if="data.item.locked">Locked</template>
         <template v-else>
-          <b-button v-b-modal="'sellRoyaleGameModal'" variant="danger" class="w-100" @click="setGameToSell(data.item)">Sell</b-button>
+          <b-button v-b-modal="'sellRoyaleGameModal'" variant="danger" class="w-100" @click="selectGame(data.item)">Sell</b-button>
           <div v-if="getLockCountdown(data.item.lockDateTime)" class="small text-center text-nowrap">{{ getLockCountdown(data.item.lockDateTime) }}</div>
         </template>
       </template>
@@ -126,29 +130,11 @@
       <template v-else>This publisher has not bought any games yet.</template>
     </div>
 
-    <sellRoyaleGameModal :publisher-game="gameToModify" @sellGame="sellGame"></sellRoyaleGameModal>
+    <sellRoyaleGameModal :publisher-game="gameToModify" @gameSold="gameSold"></sellRoyaleGameModal>
+    <royaleSetAdvertisingBudgetForm :publisher-game="gameToModify" @budgetSet="fetchPublisher"></royaleSetAdvertisingBudgetForm>
   </div>
   <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <loadingSpinner v-else />
-
-  <b-modal id="setAdvertisingMoneyModal" ref="setAdvertisingMoneyModalRef" title="Set Advertising Budget" @ok="setBudget">
-    <div v-if="gameToModify">
-      <p>
-        How much money do you want to allocate to
-        <strong>{{ gameToModify.masterGame.gameName }}</strong
-        >?
-      </p>
-      <p>Each dollar allocated will increase your fantasy points received by 5%</p>
-      <p>You can spend up to $10 for a bonus of 50%.</p>
-      <p>You can adjust this up until the game is locked, which happens when the game is 7 days away from release, or when it gets its first review on OpenCritic.</p>
-      <div class="mb-3 row">
-        <label for="advertisingBudgetToSet" class="col-sm-2 col-form-label">Budget</label>
-        <div class="col-sm-10">
-          <input id="advertisingBudgetToSet" v-model.number="advertisingBudgetToSet" type="number" min="0" max="10" class="form-control" />
-        </div>
-      </div>
-    </div>
-  </b-modal>
 
   <div v-if="publisher && publisher.statistics.length > 0" class="royale-chart-container">
     <RoyalePublisherGraph :royale-publishers="[publisher]"></RoyalePublisherGraph>
@@ -185,18 +171,10 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
-import type { BModal, TableField, TableRowType, TableStrictClassValue } from 'bootstrap-vue-next';
+import type { TableField, TableRowType, TableStrictClassValue } from 'bootstrap-vue-next';
 import { DateTime } from 'luxon';
 
-import {
-  royaleClient,
-  type MasterGameYearViewModel,
-  type RoyaleActionViewModel,
-  type RoyalePublisherGameViewModel,
-  type RoyalePublisherViewModel,
-  type SellRoyaleGameRequest,
-  type SetAdvertisingMoneyRequest
-} from '@/api/clients';
+import { royaleClient, type MasterGameYearViewModel, type RoyaleActionViewModel, type RoyalePublisherGameViewModel, type RoyalePublisherViewModel } from '@/api/clients';
 import { formatMoney, numericComparer, publisherIconIsValid } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import type { PopoverContent, RoyaleGamePurchase } from '@/types/vueTypes';
@@ -208,6 +186,7 @@ import RoyaleChangePublisherIconForm from '@/components/royale/modals/royaleChan
 import RoyaleChangePublisherNameForm from '@/components/royale/modals/royaleChangePublisherNameForm.vue';
 import RoyaleChangePublisherSloganForm from '@/components/royale/modals/royaleChangePublisherSloganForm.vue';
 import RoyalePurchaseGameForm from '@/components/royale/modals/royalePurchaseGameForm.vue';
+import RoyaleSetAdvertisingBudgetForm from '@/components/royale/modals/royaleSetAdvertisingBudgetForm.vue';
 import SellRoyaleGameModal from '@/components/royale/modals/sellRoyaleGameModal.vue';
 import RoyalePublisherGraph from '@/components/royale/royalePublisherGraph.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
@@ -224,10 +203,8 @@ definePage({
 });
 
 interface RoyalePublisherData {
-  submitErrorPrefix: string;
   publisher: RoyalePublisherViewModel | null;
   gameToModify: OwnRoyalePublisherGame | null;
-  advertisingBudgetToSet: number;
 }
 
 export default defineComponent({
@@ -249,7 +226,7 @@ export default defineComponent({
     ];
     const actionsField: TableField<RoyalePublisherGameViewModel> = { key: 'actions', thClass: 'bg-primary', label: 'Actions' };
 
-    return { gameFields, actionFields, actionsField, load: useRequest(), submit: useRequest() };
+    return { gameFields, actionFields, actionsField, load: useRequest() };
   },
   components: {
     RoyaleChangePublisherNameForm,
@@ -257,6 +234,7 @@ export default defineComponent({
     RoyalePurchaseGameForm,
     MasterGamePopover,
     SellRoyaleGameModal,
+    RoyaleSetAdvertisingBudgetForm,
     RoyaleChangePublisherSloganForm,
     RoyalePublisherGraph,
     LoadingSpinner
@@ -266,10 +244,8 @@ export default defineComponent({
   },
   data(): RoyalePublisherData {
     return {
-      submitErrorPrefix: '',
       publisher: null,
-      gameToModify: null,
-      advertisingBudgetToSet: 0
+      gameToModify: null
     };
   },
   computed: {
@@ -339,52 +315,12 @@ export default defineComponent({
       let message = 'Publisher slogan changed.';
       makeToast(message);
     },
-    setGameToSell(publisherGame: RoyalePublisherGameViewModel): void {
+    selectGame(publisherGame: RoyalePublisherGameViewModel): void {
       this.gameToModify = asOwnRoyalePublisherGame(publisherGame);
     },
-    async sellGame(): Promise<void> {
-      if (!this.publisher || !this.gameToModify) {
-        return;
-      }
-
-      const request: SellRoyaleGameRequest = {
-        publisherID: this.publisher.publisherID,
-        masterGameID: this.gameToModify.masterGame.masterGameID,
-        expectedRefundAmount: this.gameToModify.refundAmount,
-        expectedAdvertisingMoney: this.gameToModify.advertisingMoney
-      };
-
-      const soldMessage = `${this.gameToModify.masterGame.gameName} was sold for ${formatMoney(this.gameToModify.refundAmount, 2)}`;
-
-      this.submitErrorPrefix = "You can't sell that game.";
-      const result = await this.submit.makeRequest(() => royaleClient.sellGame(request), 'Something went wrong.');
+    async gameSold(soldMessage: string): Promise<void> {
       await this.fetchPublisher();
-      if (result.ok) {
-        makeToast(soldMessage);
-      }
-    },
-    setGameToSetBudget(publisherGame: RoyalePublisherGameViewModel): void {
-      this.gameToModify = asOwnRoyalePublisherGame(publisherGame);
-      this.advertisingBudgetToSet = publisherGame.advertisingMoney;
-      (this.$refs.setAdvertisingMoneyModalRef as InstanceType<typeof BModal> | undefined)?.show();
-    },
-    async setBudget(): Promise<void> {
-      if (!this.publisher || !this.gameToModify) {
-        return;
-      }
-
-      const request: SetAdvertisingMoneyRequest = {
-        publisherID: this.publisher.publisherID,
-        masterGameID: this.gameToModify.masterGame.masterGameID,
-        advertisingMoney: this.advertisingBudgetToSet
-      };
-
-      this.submitErrorPrefix = "You can't set that budget.";
-      const result = await this.submit.makeRequest(() => royaleClient.setAdvertisingMoney(request), 'Something went wrong.');
-      this.advertisingBudgetToSet = 0;
-      if (result.ok) {
-        await this.fetchPublisher();
-      }
+      makeToast(soldMessage);
     },
     getReleaseDate(game: MasterGameYearViewModel): string {
       if (game.releaseDate) {
