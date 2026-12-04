@@ -11,7 +11,7 @@
 
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-if="userInfo" class="text-well welcome-area">
-    <h2 class="welcome-header">Welcome {{ userInfo.displayName }}!</h2>
+    <h1 class="welcome-header">Welcome {{ userInfo.displayName }}!</h1>
     <div class="row welcome-main">
       <div class="col-12 col-lg-4 mb-3 mb-lg-0 welcome-actions-col">
         <div class="welcome-actions" role="toolbar" aria-label="Quick actions">
@@ -39,7 +39,7 @@
 
   <div class="row">
     <div class="col-lg-8 col-md-12">
-      <b-card v-if="userInfo" title="Leagues">
+      <b-card v-if="userInfo" title="Leagues" title-tag="h2">
         <b-tabs pills class="league-tabs">
           <b-tab title="My Leagues" title-item-class="tab-header">
             <div v-if="myStandardLeagues.length > 0">
@@ -94,8 +94,8 @@
 
     <div class="col-lg-4 col-md-12">
       <hr class="d-md-block d-lg-none" />
-      <b-card title="Popular Public Leagues">
-        <h5><router-link :to="{ name: 'publicLeagues' }">View All</router-link></h5>
+      <b-card title="Popular Public Leagues" title-tag="h2">
+        <div class="mb-2"><router-link :to="{ name: 'publicLeagues' }">View All</router-link></div>
 
         <div v-if="publicLeagues.length > 0" class="row">
           <div class="col-12 px-0">
@@ -344,6 +344,10 @@ export default defineComponent({
 
 div :deep(div.card) {
   background: rgba(50, 50, 50, 0.8);
+}
+
+div :deep(.card-title) {
+  font-size: 25px;
 }
 
 div :deep(.tab-header) {
