@@ -77,6 +77,10 @@ export function formatPercent(value: number | null | undefined, decimals?: numbe
   return Math.round(value * Math.pow(10, decimals)) / Math.pow(10, decimals) + '%';
 }
 
+export function formatMemberCount(memberCount: number): string {
+  return memberCount === 1 ? '1 member' : `${memberCount} members`;
+}
+
 export function formatThousands(value: number): string {
   return new Intl.NumberFormat().format(value);
 }

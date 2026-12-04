@@ -6,7 +6,7 @@
       </div>
       <h1 class="publisher-name">{{ publisher.publisherName }}</h1>
       <p v-if="publisher.publisherSlogan">~"{{ publisher.publisherSlogan }}"</p>
-      <dl class="label-value-list">
+      <dl class="label-value-list fs-5">
         <div>
           <dt>Player Name:</dt>
           <dd>
@@ -37,7 +37,7 @@
 
     <div class="row">
       <div class="col-md-12 col-lg-8">
-        <dl class="label-value-list">
+        <dl class="label-value-list fs-5">
           <div>
             <dt>Total Points:</dt>
             <dd>{{ publisher.totalFantasyPoints }}</dd>
@@ -492,19 +492,6 @@ export default defineComponent({
 
 .hidden-text {
   font-style: italic;
-}
-
-.label-value-list {
-  font-size: 1.25rem;
-}
-
-.label-value-list div {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.label-value-list dd {
-  margin-bottom: 0;
 }
 
 .royale-chart-container {

@@ -88,6 +88,17 @@ button.btn:not(.nav-link) {
   border-radius: 5px;
 }
 
+.label-value-list {
+  div {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  dd {
+    margin-bottom: 0;
+  }
+}
+
 .right-button {
   text-align: right;
   margin-right: 10px;

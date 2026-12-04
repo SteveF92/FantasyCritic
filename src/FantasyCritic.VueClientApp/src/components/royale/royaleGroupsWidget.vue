@@ -7,7 +7,7 @@
         <b-list-group v-if="myGroups && myGroups.length > 0" tag="ul" role="list" class="group-list mb-3">
           <b-list-group-item v-for="group in myGroups" :key="group.groupID" tag="li">
             <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
-            <div class="group-detail text-white">{{ memberCountText(group.memberCount) }}</div>
+            <div class="group-detail text-white">{{ formatMemberCount(group.memberCount) }}</div>
           </b-list-group-item>
         </b-list-group>
         <div v-else-if="myGroups" class="text-body-secondary small">No groups yet.</div>
@@ -18,7 +18,7 @@
         <b-list-group v-if="rulesBasedGroups && rulesBasedGroups.length > 0" tag="ul" role="list" class="group-list mb-3">
           <b-list-group-item v-for="group in rulesBasedGroups" :key="group.groupID" tag="li">
             <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
-            <div class="group-detail text-white">{{ memberCountText(group.memberCount) }}</div>
+            <div class="group-detail text-white">{{ formatMemberCount(group.memberCount) }}</div>
           </b-list-group-item>
         </b-list-group>
         <div v-else-if="rulesBasedGroups" class="text-body-secondary small">No featured groups.</div>
@@ -35,7 +35,7 @@
         <b-list-group v-if="groupSearchResults && groupSearchResults.length > 0" tag="ul" role="list" class="group-list mb-3">
           <b-list-group-item v-for="group in groupSearchResults" :key="group.groupID" tag="li">
             <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
-            <div class="group-detail text-white">{{ memberCountText(group.memberCount) }} &middot; {{ group.groupType }}</div>
+            <div class="group-detail text-white">{{ formatMemberCount(group.memberCount) }} &middot; {{ group.groupType }}</div>
           </b-list-group-item>
         </b-list-group>
         <div v-if="groupSearchQuery && groupSearchQuery.trim().length >= 2 && groupSearchResults && groupSearchResults.length === 0" class="text-body-secondary small">No groups found.</div>
@@ -51,6 +51,7 @@ import type { RouteLocationRaw } from 'vue-router';
 
 import type { RoyaleGroupViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
+import { formatMemberCount } from '@/utilities/formatters';
 
 export default defineComponent({
   props: {
@@ -72,9 +73,8 @@ export default defineComponent({
     }
   },
   methods: {
-    memberCountText(memberCount: number): string {
-      return memberCount === 1 ? '1 member' : `${memberCount} members`;
-    },
+    formatPascalCaseToTitleKebabCase,
+    formatMemberCount,
     groupQuarterLink(groupID: string): RouteLocationRaw {
       return { name: 'royaleGroupQuarter', params: { groupid: groupID, year: this.year, quarter: this.quarter } };
     },
