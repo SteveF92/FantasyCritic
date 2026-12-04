@@ -1,4 +1,6 @@
 <template>
+  <b-alert v-if="setArchiveStatus.errorInfo" variant="danger" :model-value="true">{{ setArchiveStatus.errorInfo }}</b-alert>
+  <b-alert v-if="unfollow.errorInfo" variant="danger" :model-value="true">{{ unfollow.errorInfo }}</b-alert>
   <b-table :items="leagues" :fields="leagueFields" thead-class="hidden_header" bordered striped>
     <template #cell(leagueName)="data">
       <div class="row-flex">
@@ -45,17 +47,17 @@
           </div>
         </div>
         <div v-if="showArchive" class="archive-button-section">
-          <button type="button" class="font-awesome-button" aria-label="Archive league" @click="setArchive(data.item, true)">
+          <button type="button" class="font-awesome-button" aria-label="Archive league" :disabled="setArchiveStatus.isBusy" @click="setArchive(data.item, true)">
             <font-awesome-icon v-b-popover.hover.focus.right="'Archive this league (only affects you)'" class="archive-button" icon="archive" />
           </button>
         </div>
         <div v-if="showUnArchive" class="archive-button-section">
-          <button type="button" class="font-awesome-button" aria-label="Un-archive league" @click="setArchive(data.item, false)">
+          <button type="button" class="font-awesome-button" aria-label="Un-archive league" :disabled="setArchiveStatus.isBusy" @click="setArchive(data.item, false)">
             <font-awesome-icon v-b-popover.hover.focus.right="'Un-Archive this league (only affects you)'" class="archive-button" icon="thumbtack" />
           </button>
         </div>
         <div v-if="showUnfollow" class="unfollow-button-section">
-          <b-button size="sm" variant="secondary" @click="confirmUnfollow(data.item)">Unfollow</b-button>
+          <b-button size="sm" variant="secondary" :disabled="unfollow.isBusy" @click="confirmUnfollow(data.item)">Unfollow</b-button>
         </div>
       </div>
     </template>
@@ -71,11 +73,12 @@ import { leagueClient, type FollowLeagueRequest, type LeagueWithStatusViewModel,
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useConfirm } from '@/utilities/confirm';
+import { useRequest } from '@/composables/useRequest';
 
 export default defineComponent({
   setup() {
     const leagueFields: TableField<LeagueWithStatusViewModel>[] = [{ key: 'leagueName' }];
-    return { confirm: useConfirm(), leagueFields };
+    return { confirm: useConfirm(), leagueFields, setArchiveStatus: useRequest(), unfollow: useRequest() };
   },
   props: {
     leagues: { type: Array as PropType<LeagueWithStatusViewModel[]>, required: true },
@@ -93,13 +96,15 @@ export default defineComponent({
   },
   methods: {
     async setArchive(league: LeagueWithStatusViewModel, shouldArchive: boolean) {
-      league.archived = shouldArchive;
       const model: SetArchiveStatusRequest = {
         leagueID: league.leagueID,
         archive: shouldArchive
       };
-
-      await leagueClient.setArchiveStatus(model);
+      const failureMessage = shouldArchive ? 'Failed to archive the league.' : 'Failed to un-archive the league.';
+      const result = await this.setArchiveStatus.makeRequest(() => leagueClient.setArchiveStatus(model), failureMessage);
+      if (result.ok) {
+        league.archived = shouldArchive;
+      }
     },
     async confirmUnfollow(league: LeagueWithStatusViewModel) {
       const leagueName = league.activeYearLeagueYearName || league.leagueName;
@@ -116,8 +121,10 @@ export default defineComponent({
       const model: FollowLeagueRequest = {
         leagueID: league.leagueID
       };
-      await leagueClient.unfollowLeague(model);
-      this.$emit('league-unfollowed', league.leagueID);
+      const result = await this.unfollow.makeRequest(() => leagueClient.unfollowLeague(model), 'Failed to unfollow the league.');
+      if (result.ok) {
+        this.$emit('league-unfollowed', league.leagueID);
+      }
     }
   }
 });
