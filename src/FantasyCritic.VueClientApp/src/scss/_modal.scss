@@ -10,6 +10,8 @@
 
 /* Bootstrap-Vue 2's close button was a text ×. Bootstrap 5's is a dark icon, which color doesn't reach. */
 .modal-header .btn-close {
+  // Its :hover takes its colour from this, black by default.
+  --bs-btn-close-color: white;
   width: auto;
   height: auto;
   padding: 1rem;
