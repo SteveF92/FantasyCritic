@@ -42,12 +42,8 @@
       <b-card v-if="userInfo" title="Leagues" title-tag="h2">
         <b-tabs pills class="league-tabs">
           <b-tab title="My Leagues" title-item-class="tab-header">
-            <div v-if="myStandardLeagues.length > 0">
-              <leagueTable :leagues="myStandardLeagues" :league-icon="'user'" :show-archive="true"></leagueTable>
-            </div>
-            <div v-else>
-              <label class="form-label">You are not in any leagues! Why not create one?</label>
-            </div>
+            <leagueTable v-if="myStandardLeagues.length > 0" :leagues="myStandardLeagues" :league-icon="'user'" :show-archive="true"></leagueTable>
+            <p v-else class="mb-0">You are not in any leagues! Why not create one?</p>
           </b-tab>
           <b-tab v-if="invitedLeagues.length > 0" title-item-class="tab-header">
             <template #title>
@@ -60,12 +56,8 @@
             <conferenceTable :conferences="myConferences"></conferenceTable>
           </b-tab>
           <b-tab title="Followed Leagues" title-item-class="tab-header">
-            <div v-if="myFollowedLeagues.length > 0">
-              <leagueTable :leagues="myFollowedLeagues" :league-icon="'users'" :show-unfollow="true" @league-unfollowed="onLeagueUnfollowed"></leagueTable>
-            </div>
-            <div v-else>
-              <label class="form-label">You are not following any public leagues!</label>
-            </div>
+            <leagueTable v-if="myFollowedLeagues.length > 0" :leagues="myFollowedLeagues" :league-icon="'users'" :show-unfollow="true" @league-unfollowed="onLeagueUnfollowed"></leagueTable>
+            <p v-else class="mb-0">You are not following any public leagues!</p>
           </b-tab>
           <b-tab v-if="myArchivedLeagues.length > 0" title="Archived Leagues" title-item-class="tab-header">
             <leagueTable :leagues="myArchivedLeagues" :league-icon="'archive'" :show-un-archive="true"></leagueTable>
