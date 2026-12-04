@@ -16,24 +16,25 @@
       <router-link :to="{ name: 'royaleGroup', params: { groupid: groupid } }">Group Overview</router-link>
     </div>
 
-    <div v-if="allQuarters && selectedYear" class="quarter-selection">
-      <b-dropdown class="btn-group" :text="selectedYear.toString()">
-        <b-dropdown-item v-for="y in years" :key="y" :active="selectedYear === y" @click="selectYear(y)">
-          {{ y }}
-        </b-dropdown-item>
-      </b-dropdown>
-      <b-dropdown class="btn-group" :text="`Q${quarter}`">
-        <b-dropdown-item
-          v-for="q in quartersInSelectedYear"
-          :key="q.year + '-' + q.quarter"
-          :active="q.year === year && q.quarter === quarter"
-          :to="{ name: 'royaleGroupQuarter', params: { groupid, year: q.year, quarter: q.quarter } }">
-          {{ q.year }}-Q{{ q.quarter }}
-        </b-dropdown-item>
-      </b-dropdown>
+    <div class="standings-header">
+      <h2>Standings</h2>
+      <nav v-if="allQuarters && selectedYear" class="quarter-selection" aria-label="Quarter">
+        <b-dropdown class="btn-group" :text="selectedYear.toString()">
+          <b-dropdown-item v-for="y in years" :key="y" :active="selectedYear === y" @click="selectYear(y)">
+            {{ y }}
+          </b-dropdown-item>
+        </b-dropdown>
+        <b-dropdown class="btn-group" :text="`Q${quarter}`">
+          <b-dropdown-item
+            v-for="q in quartersInSelectedYear"
+            :key="q.year + '-' + q.quarter"
+            :active="q.year === year && q.quarter === quarter"
+            :to="{ name: 'royaleGroupQuarter', params: { groupid, year: q.year, quarter: q.quarter } }">
+            {{ q.year }}-Q{{ q.quarter }}
+          </b-dropdown-item>
+        </b-dropdown>
+      </nav>
     </div>
-
-    <h2>Standings</h2>
     <b-table v-if="groupQuarter.members.length > 0" striped bordered small responsive :items="groupQuarter.members" :fields="standingsFields">
       <template #cell(ranking)="data">
         <template v-if="data.item.ranking">{{ data.item.ranking }}</template>
@@ -53,7 +54,7 @@
         </template>
       </template>
       <template #cell(totalFantasyPoints)="data">
-        <template v-if="data.item.hasPublisher">{{ data.item.totalFantasyPoints }}</template>
+        <template v-if="data.item.hasPublisher">{{ formatScore(data.item.totalFantasyPoints, 2) }}</template>
         <template v-else>--</template>
       </template>
       <template #cell(budget)="data">
@@ -69,9 +70,7 @@
         <template v-else>--</template>
       </template>
     </b-table>
-    <div v-else>
-      <p>No members in this group.</p>
-    </div>
+    <p v-else>No members in this group.</p>
 
     <template v-if="showGroupPointsChart">
       <div class="royale-chart-container">
@@ -79,9 +78,7 @@
       </div>
     </template>
   </div>
-  <div v-else-if="notFound">
-    <div class="alert alert-warning">Group or quarter not found.</div>
-  </div>
+  <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <loadingSpinner v-else />
 </template>
 
@@ -93,9 +90,10 @@ import type { TableField } from 'bootstrap-vue-next';
 import { royaleClient, royaleGroupClient, type RoyaleGroupMemberRankedViewModel, type RoyaleGroupQuarterViewModel, type RoyaleYearQuarterViewModel } from '@/api/clients';
 import { orderBy } from '@/globalFunctions';
 import type { RoyalePublisherGraphSeries } from '@/types/vueTypes';
-import { formatCurrency } from '@/utilities/formatters';
+import { formatCurrency, formatScore } from '@/utilities/formatters';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import RoyalePublisherGraph from '@/components/royale/royalePublisherGraph.vue';
+import { useRequest } from '@/composables/useRequest';
 
 definePage({
   name: 'royaleGroupQuarter',
@@ -117,7 +115,6 @@ interface RoyaleGroupQuarterData {
   groupQuarter: RoyaleGroupQuarterViewModel | null;
   allQuarters: RoyaleYearQuarterViewModel[] | null;
   selectedYear: number | null;
-  notFound: boolean;
 }
 
 export default defineComponent({
@@ -132,7 +129,7 @@ export default defineComponent({
       { key: 'gamesReleased', label: 'Games Released', thClass: 'bg-primary' }
     ];
 
-    return { standingsFields };
+    return { standingsFields, load: useRequest() };
   },
   components: { RoyalePublisherGraph, LoadingSpinner },
   props: {
@@ -144,8 +141,7 @@ export default defineComponent({
     return {
       groupQuarter: null,
       allQuarters: null,
-      selectedYear: null,
-      notFound: false
+      selectedYear: null
     };
   },
   computed: {
@@ -183,17 +179,21 @@ export default defineComponent({
   },
   methods: {
     formatCurrency,
+    formatScore,
     async fetchData(): Promise<void> {
-      this.notFound = false;
       this.groupQuarter = null;
-      try {
-        const [groupQuarter, allQuarters] = await Promise.all([royaleGroupClient.getRoyaleGroupQuarter(this.groupid, this.year, this.quarter), royaleClient.royaleQuarters()]);
-        this.groupQuarter = groupQuarter;
-        this.allQuarters = allQuarters;
-        this.selectedYear = this.year;
-      } catch {
-        this.notFound = true;
+      const result = await this.load.makeRequest(
+        () => Promise.all([royaleGroupClient.getRoyaleGroupQuarter(this.groupid, this.year, this.quarter), royaleClient.royaleQuarters()]),
+        'Failed to load the group quarter.'
+      );
+      if (!result.ok) {
+        return;
       }
+
+      const [groupQuarter, allQuarters] = result.value;
+      this.groupQuarter = groupQuarter;
+      this.allQuarters = allQuarters;
+      this.selectedYear = this.year;
     },
     selectYear(year: number): void {
       this.selectedYear = year;
@@ -205,9 +205,7 @@ export default defineComponent({
 <style scoped>
 .publisher-header {
   margin-top: 10px;
-  border: 2px;
-  border-color: var(--bs-primary);
-  border-style: solid;
+  border: 2px solid var(--bs-primary);
   padding-left: 5px;
 }
 
@@ -221,19 +219,18 @@ export default defineComponent({
   margin-bottom: 10px;
 }
 
-.quarter-selection {
-  float: right;
-  margin-bottom: 10px;
-}
-
-.group-chart-heading {
-  margin-top: 1.5rem;
+.standings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
 }
 
 .royale-chart-container {
   height: 625px;
   background: #252525;
-  border: 1px solid rgba(214, 153, 58, 0.35);
+  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
   border-radius: 8px;
 }
 
