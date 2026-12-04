@@ -282,13 +282,10 @@ Components: `royale/` (`criticsRoyaleInfo`, `royaleGroupsWidget`, `royalePodium`
 In this order, with a review between each (Steve, 2026-12-03): Critics Royale; Royale Publisher without its modals;
 one modal, to settle the modal patterns; the rest of the modals; the rest of the family.
 
-In progress. Critics Royale is done (2026-12-03), d4843e785 to e73427d4d, with `criticsRoyaleInfo`,
-`royaleGroupsWidget` and `royalePodium`, which only it uses. `royalePublisherGraph` is also on Royale Publisher and
-Royale Group Quarter, so it waits for them.
-
-- **Create Royale Group** is a `b-modal` in `critics-royale` itself, so it waits for the modals: a failure is a
-  toast, OK isn't disabled while it runs or with a blank name, Enter does nothing, and the name stays after a
-  cancel (items 1, 2, 4, 8 and 9).
+In progress. Critics Royale is done (2026-12-03), d4843e785 to its Create Royale Group modal, with
+`criticsRoyaleInfo`, `royaleGroupsWidget` and `royalePodium`, which only it uses. `royalePublisherGraph` is also on
+Royale Publisher and Royale Group Quarter, so it waits for them. The page's own modal, Create Royale Group, was
+simple enough to do with it (Steve); the `royale/modals/` ones wait for their step.
 
 - **The quarter link** on Royale Group Quarter and Royale Publisher breaks `link-in-text-block`.
 - **The group standings' quarter picker** floats beside a responsive table ([Patterns](#patterns)).
@@ -558,3 +555,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 6 | Critics Royale | Royale Groups' heading was in a card header, with a line under it (Steve) | A card title, like Home's cards |
 | 6 | Critics Royale | Searching groups with one character only cleared the results (item 8) | Search is disabled until two characters besides spaces |
 | 6 | Critics Royale | A group of one read "1 members" | "1 member" |
+| 6 | Create Royale Group | A failure was a toast behind the modal; OK could be sent twice or with a blank name; Enter did nothing; a cancelled name was there next time (items 1, 2, 4, 8 and 9) | The error in an alert at the top of the modal; OK disabled until there's a name and while it runs; Enter creates the group; it starts afresh each time it opens |
