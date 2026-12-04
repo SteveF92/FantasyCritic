@@ -168,8 +168,8 @@ their family.
 - **Popovers that only open on hover** (2026-12-03): about 50 icons and badges whose popovers a keyboard can't
   reach. Left for later, outside the page pass: [known-issues/hover-only-popovers.md](known-issues/hover-only-popovers.md).
 - **Outline buttons without borders** (2026-12-03): the site's buttons have no border, so an outline button is white
-  text until hovered. Home's quick actions are filled now; the other six are left for later, outside the page pass:
-  [known-issues/outline-buttons-without-borders.md](known-issues/outline-buttons-without-borders.md).
+  text until hovered. Home's quick actions are filled now. Fixed outside the page pass: `_site.scss` no longer
+  takes the border off buttons, so every button has Bootstrap's border.
 - **Floats beside a responsive table** (Current Bids' checkbox, the royale group standings' quarter picker) keep
   the global `.table-responsive { width: 100% }` rule. It goes when neither floats.
 
@@ -532,7 +532,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 5 | Home | "You are not in any leagues!" and "You are not following any public leagues!" were labels for nothing (item 12) | Paragraphs, without the label's bold |
 | 5 | Home | While loading, the cards showed what an empty load would ("You are not in any leagues!"); after a failed load they stayed so under the alert, Trending's spinner turning for good (items 1 and 7) | A spinner in place of the cards while they load, the alert if the load fails, the cards only after a load that worked. Trending's own spinner is gone |
 | 5 | Home | `<hr>`s spaced the cards, and the public leagues table ran past its card's padding | Bootstrap's gutters; the table lines up with its heading, so long league names wrap their hourglass sooner |
-| 5 | Home | The quick actions were links announced as buttons, in a toolbar promising arrow keys it didn't have. Outline buttons, which the site draws without a border, so they looked like plain text (Steve) | A "Quick actions" nav list of filled buttons, Admin Console grey. From lg, one row under the welcome heading, each button as wide as its label, and the announcement full width below them, not in a column beside them (Steve); below lg, two columns; Admin Console left out, not hidden, for a user who can't open it. The other outline buttons: [known-issues/outline-buttons-without-borders.md](known-issues/outline-buttons-without-borders.md) |
+| 5 | Home | The quick actions were links announced as buttons, in a toolbar promising arrow keys it didn't have. Outline buttons, which the site draws without a border, so they looked like plain text (Steve) | A "Quick actions" nav list of filled buttons, Admin Console grey. From lg, one row under the welcome heading, each button as wide as its label, and the announcement full width below them, not in a column beside them (Steve); below lg, two columns; Admin Console left out, not hidden, for a user who can't open it. The other outline buttons got their borders back outside the page pass |
 | 5 | Home, below lg | The welcome, its actions and the whole announcement filled a phone's first screen, so the leagues started below it (Steve) | The announcement follows the Leagues card, moved in the page, not reordered with CSS |
 | 5 | Home | Each league, invite and conference row's icon was a second, nameless link to it: a bare "link" to a screen reader, and a Tab stop | Hidden from both; a click still opens it |
 | 5 | Home | Archiving moved the league before its request and stayed moved if it failed; archive and unfollow weren't caught and could be sent twice (items 1 and 4) | `useRequest`: an alert if one fails, the buttons disabled while it runs, the league moved once the server agrees |
