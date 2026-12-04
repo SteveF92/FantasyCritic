@@ -23,6 +23,10 @@ another first moves up the list, so the list stays the order we go in. The scree
 with visible changes, filtered to the pages that use it; the full compare, the UI tests and the log close the
 family.
 
+Within a page, its modals come last (Steve, 2026-12-04). The components that make up the page's own layout go with
+the page, whenever they fit; the modals it opens wait until the page is done. Family 6 found this the better
+order: the page settles first, and the modals then follow the patterns the first of them settles.
+
 Two pairs of dev servers run through the pass. Steve's are on the usual ports (Web on 4554, Vite on 44477),
 against whichever database his user secrets name. Claude's are `.claude/launch.json`'s `web-seeded` and
 `client-seeded`, on 4564 and 44487 against the seeded database (`scripts/Start-SeededWeb.ps1`).
@@ -600,7 +604,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 6 | Royale's Sell and Set Budget | They closed on OK and left the request to the page, so a failure showed on the page under "You can't sell that game." with the modal gone; Set Budget sent anything typed, empty or over $10, and Enter did nothing | Each makes its own request: OK disabled while it runs, the server's message in the modal, closing only once it works. Set Budget's OK is disabled until the budget is from 0 to 10, cents allowed, and Enter sets it |
 | 6 | Royale's Purchase Game | Choosing a game added "Selected Game: X" under the search and table, which stayed | The search and table hide; the game's full summary shows with its Purchase button and "Back to games", which returns to the same page. Focus follows |
 | 6 | Royale's Purchase Game | The Select buttons' column had no heading, and every button was named "Select" | Headed Action; each button is named with its game, "Select Convallaria" |
-| Global | Every secondary button | `$secondary` is the grey of cards, modals and bg-secondary headers, so secondary buttons on them disappeared: Purchase Game's List Games, Royale Publisher's Change buttons (Steve) | `.btn-secondary` is a lighter grey, `#5c5c5c`, everywhere: FAQ-style accordion headers and Home's Admin Console button too |
+| Global | Every secondary button | `$secondary` is the grey of cards, modals and bg-secondary headers, so secondary buttons on them disappeared: Purchase Game's List Games, Royale Publisher's Change buttons (Steve) | `.btn-secondary` is a lighter grey, `#5c5c5c`, everywhere, Home's Admin Console button and every modal's Cancel included. `collapseCard`'s headers keep the card's grey (Steve), so the accordions look as they did |
 | 6 | Royale's Create Publisher | Enter did nothing: the box sat in a div and the button was an input type=submit in the footer | A form, so Enter creates the publisher. Looks the same |
 | 6 | Royale Group | Any failed load said "Group not found.", a 500 included; joining loaded the group twice | The server's message for a 404, "Failed to load the group." otherwise, in a red alert where the yellow one was; one load per group |
 | 6 | Royale Group | "You have joined the group!" was a plain alert | An announced one: it appears because something happened |
