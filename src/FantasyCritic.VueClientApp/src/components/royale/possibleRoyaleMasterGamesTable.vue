@@ -19,10 +19,10 @@
         <statusBadge :possible-master-game="data.item" strip-that></statusBadge>
       </template>
       <template #cell(cost)="data">
-        {{ formatCurrency(data.item.cost) }}
-      </template>
-      <template #cell(select)="data">
-        <b-button size="sm" variant="info" @click="selectGame(data.item)">Select</b-button>
+        <b-button :id="selectButtonID(data.item.masterGame.masterGameID)" size="sm" variant="info" class="position-relative" @click="selectGame(data.item)">
+          <span class="visually-hidden">Select {{ data.item.masterGame.gameName }} for </span>
+          {{ formatCurrency(data.item.cost) }}
+        </b-button>
       </template>
     </b-table>
   </div>
@@ -55,9 +55,8 @@ export default defineComponent({
         tdClass: ['d-none', 'd-lg-table-cell'],
         sortCompare: numericComparer
       },
-      { key: 'cost', label: 'Cost', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer },
       { key: 'status', label: 'Status', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
-      { key: 'select', label: '', thClass: 'bg-primary' }
+      { key: 'cost', label: 'Cost', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer }
     ];
 
     return { perPage, gameFields };
@@ -86,8 +85,14 @@ export default defineComponent({
   methods: {
     formatCurrency,
     formatScore,
+    selectButtonID(masterGameID: string): string {
+      return `possible-royale-game-${masterGameID}`;
+    },
     selectGame(possibleRoyaleGame: PossibleRoyaleMasterGameViewModel): void {
       this.$emit('update:modelValue', possibleRoyaleGame);
+    },
+    focusGame(masterGameID: string): void {
+      document.getElementById(this.selectButtonID(masterGameID))?.focus();
     }
   }
 });

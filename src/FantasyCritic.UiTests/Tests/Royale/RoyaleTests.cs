@@ -61,12 +61,12 @@ public sealed class RoyaleTests : UiTestBase
         var purchase = Ui.Dialog(page, "Purchase Game");
         await purchase.GetByLabel("Game Name", new() { Exact = true }).FillAsync(gameName);
         await purchase.GetByRole(AriaRole.Button, new() { Name = "Search Game" }).ClickAsync();
-        await purchase.GetByRole(AriaRole.Row).Filter(new() { Has = page.GetByRole(AriaRole.Cell, new() { Name = gameName, Exact = true }) })
-            .First.GetByRole(AriaRole.Button, new() { Name = "Select" }).ClickAsync();
-        await Expect(purchase.GetByText($"Selected Game: {gameName}")).ToBeVisibleAsync();
-        await purchase.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Purchase Game for ") }).ClickAsync();
+        await purchase.GetByRole(AriaRole.Button, new() { NameRegex = new Regex($"^Select {Regex.Escape(gameName)} for ") }).First.ClickAsync();
+        var selectedGame = purchase.GetByRole(AriaRole.Region, new() { Name = "Selected game" });
+        await Expect(selectedGame.GetByRole(AriaRole.Heading, new() { Name = gameName, Exact = true })).ToBeVisibleAsync();
+        await selectedGame.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Purchase Game for ") }).ClickAsync();
         await Expect(page.GetByText($"{gameName} was purchased for $")).ToBeVisibleAsync();
-        await Expect(purchase.GetByText($"Selected Game: {gameName}")).ToBeHiddenAsync();
+        await Expect(selectedGame).ToBeHiddenAsync();
         await purchase.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(purchase).ToBeHiddenAsync();
         // The Action History table names the game too, so the games row is the one with a Sell button.

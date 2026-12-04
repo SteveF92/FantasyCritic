@@ -7,7 +7,7 @@
       game(s).
     </p>
 
-    <div class="mb-3">
+    <div v-show="!purchaseRoyaleGame" class="mb-3">
       <label for="royale-release-filter" class="form-label">Games shown</label>
       <div class="d-flex mb-3 royale-games-shown-row">
         <b-form-select id="royale-release-filter" v-model="releaseFilter" :options="releaseFilterOptions" class="flex-fill me-2"></b-form-select>
@@ -19,6 +19,7 @@
       <h3 v-if="searchedTop">Top games</h3>
       <possibleRoyaleMasterGamesTable
         v-if="possibleMasterGames.length > 0"
+        ref="gamesTable"
         v-model="purchaseRoyaleGame"
         :possible-games="possibleMasterGames"
         @update:model-value="newGameSelected"></possibleRoyaleMasterGamesTable>
@@ -31,19 +32,17 @@
           <span class="col-12 col-md-7">No games were found.</span>
         </div>
       </div>
-
-      <label v-if="purchaseRoyaleGame" for="purchaseRoyaleGame" class="form-label">Selected Game: {{ purchaseRoyaleGame.masterGame.gameName }}</label>
     </div>
 
-    <div>
-      <b-button v-if="purchaseRoyaleGame && formIsValid" variant="primary" class="w-100 mt-2" :disabled="anyIsBusy" @click="addGame">
-        Purchase Game for {{ formatCurrency(purchaseRoyaleGame.cost) }}
-      </b-button>
-      <b-alert v-else-if="purchaseRoyaleGame" variant="warning" :model-value="true">
+    <section v-if="purchaseRoyaleGame" ref="selectedGame" tabindex="-1" aria-label="Selected game" class="selected-game">
+      <b-button variant="secondary" class="mb-3" @click="backToGames">Back to games</b-button>
+      <masterGameSummary :master-game="purchaseRoyaleGame.masterGame"></masterGameSummary>
+      <b-button v-if="formIsValid" variant="primary" class="w-100 mt-2" :disabled="anyIsBusy" @click="addGame"> Purchase Game for {{ formatCurrency(purchaseRoyaleGame.cost) }} </b-button>
+      <b-alert v-else variant="warning" :model-value="true">
         <strong>{{ purchaseRoyaleGame.masterGame.gameName }}</strong>
         can't be bought: {{ purchaseRoyaleGame.status }}
       </b-alert>
-    </div>
+    </section>
     <div v-if="purchaseResult && !purchaseResult.success" class="alert purchase-error" :class="{ 'alert-danger': !purchaseResult.overridable, 'alert-warning': purchaseResult.overridable }">
       <h3 v-if="purchaseResult.overridable" class="alert-heading">Warning!</h3>
       <h3 v-if="!purchaseResult.overridable" class="alert-heading">Error!</h3>
@@ -70,6 +69,7 @@ import type { RoyaleGamePurchase } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
 import PossibleRoyaleMasterGamesTable from '@/components/royale/possibleRoyaleMasterGamesTable.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface RoyalePurchaseGameFormData {
@@ -92,7 +92,7 @@ export default defineComponent({
 
     return { releaseFilterOptions, search: useRequest(), submit: useRequest() };
   },
-  components: { PossibleRoyaleMasterGamesTable, GameSearchBox },
+  components: { PossibleRoyaleMasterGamesTable, GameSearchBox, MasterGameSummary },
   props: {
     userRoyalePublisher: { type: Object as PropType<RoyalePublisherViewModel>, required: true }
   },
@@ -180,15 +180,29 @@ export default defineComponent({
         const purchaseInfo: RoyaleGamePurchase = { gameName: purchaseRoyaleGame.masterGame.gameName, purchaseCost: purchaseRoyaleGame.cost };
         this.$emit('gamePurchased', purchaseInfo);
         //Don't close the modal, the user may want to buy more games.
-        this.purchaseRoyaleGame = null;
         await this.searchGame(true);
+        this.focusGameInTable(purchaseRoyaleGame);
         return;
       }
 
       this.purchaseResult = result.value;
     },
-    newGameSelected(): void {
+    async newGameSelected(): Promise<void> {
       this.purchaseResult = null;
+      await this.$nextTick();
+      (this.$refs.selectedGame as HTMLElement | undefined)?.focus();
+    },
+    backToGames(): void {
+      const selected = this.purchaseRoyaleGame;
+      this.purchaseRoyaleGame = null;
+      this.purchaseResult = null;
+      if (selected) {
+        this.focusGameInTable(selected);
+      }
+    },
+    async focusGameInTable(game: PossibleRoyaleMasterGameViewModel): Promise<void> {
+      await this.$nextTick();
+      (this.$refs.gamesTable as InstanceType<typeof PossibleRoyaleMasterGamesTable> | undefined)?.focusGame(game.masterGame.masterGameID);
     }
   }
 });
@@ -196,6 +210,9 @@ export default defineComponent({
 <style scoped>
 .purchase-error {
   margin-top: 10px;
+}
+.selected-game:focus {
+  outline: none;
 }
 .royale-games-shown-row .btn {
   flex-shrink: 0;
