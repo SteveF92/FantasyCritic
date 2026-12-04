@@ -5,18 +5,27 @@
         {{ publisher.publisherIcon }}
       </div>
       <h1 class="publisher-name">{{ publisher.publisherName }}</h1>
-      <h2 v-if="publisher.publisherSlogan" class="publisher-slogan">~"{{ publisher.publisherSlogan }}"</h2>
-      <h4>
-        Player Name:
-        <router-link :to="{ name: 'royaleHistory', params: { userid: publisher.userID } }" class="history-link">{{ publisher.playerName }}</router-link>
-      </h4>
-      <h4>
-        Year/Quarter:
-        <router-link :to="{ name: 'criticsRoyale', params: { year: publisher.yearQuarter.year, quarter: publisher.yearQuarter.quarter } }">
-          {{ publisher.yearQuarter.year }}-Q{{ publisher.yearQuarter.quarter }}
-        </router-link>
-      </h4>
-      <h4>Rank: {{ publisher.ranking ?? '--' }}</h4>
+      <p v-if="publisher.publisherSlogan">~"{{ publisher.publisherSlogan }}"</p>
+      <dl class="label-value-list">
+        <div>
+          <dt>Player Name:</dt>
+          <dd>
+            <router-link :to="{ name: 'royaleHistory', params: { userid: publisher.userID } }">{{ publisher.playerName }}</router-link>
+          </dd>
+        </div>
+        <div>
+          <dt>Year/Quarter:</dt>
+          <dd>
+            <router-link :to="{ name: 'criticsRoyale', params: { year: publisher.yearQuarter.year, quarter: publisher.yearQuarter.quarter } }">
+              {{ publisher.yearQuarter.year }}-Q{{ publisher.yearQuarter.quarter }}
+            </router-link>
+          </dd>
+        </div>
+        <div>
+          <dt>Rank:</dt>
+          <dd>{{ publisher.ranking ?? '--' }}</dd>
+        </div>
+      </dl>
     </div>
 
     <ul v-if="publisher.quartersWon.length > 0" class="won-quarters" role="list">
@@ -28,8 +37,16 @@
 
     <div class="row">
       <div class="col-md-12 col-lg-8">
-        <h2>Total Points: {{ publisher.totalFantasyPoints }}</h2>
-        <h4>Remaining Budget: {{ formatCurrency(publisher.budget) }}</h4>
+        <dl class="label-value-list">
+          <div>
+            <dt>Total Points:</dt>
+            <dd>{{ publisher.totalFantasyPoints }}</dd>
+          </div>
+          <div>
+            <dt>Remaining Budget:</dt>
+            <dd>{{ formatCurrency(publisher.budget) }}</dd>
+          </div>
+        </dl>
       </div>
 
       <div class="col-md-12 col-lg-4">
@@ -472,10 +489,17 @@ export default defineComponent({
   font-style: italic;
 }
 
-.history-link {
-  display: inline-block;
-  margin-bottom: 8px;
-  color: var(--bs-primary);
+.label-value-list {
+  font-size: 1.25rem;
+}
+
+.label-value-list div {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.label-value-list dd {
+  margin-bottom: 0;
 }
 
 .royale-chart-container {
