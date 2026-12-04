@@ -110,6 +110,12 @@ tr.table-warning td {
   }
 }
 
+// The theme's secondary is the grey of cards, modals and bg-secondary headers, so a secondary button on one of them
+// disappeared. Its buttons are a lighter grey, which stands out on those and on the black page.
+.btn-secondary {
+  @include bs.button-variant(#5c5c5c, #5c5c5c);
+}
+
 // Bootstrap 5 alerts use a pale tint of the theme color. Bootstrap 4 with $alert-bg-level: 0 used the color itself.
 // The text is black or white, whichever is readable on it, as Bootstrap 5 picks for buttons.
 @each $color, $value in bs.$theme-colors {

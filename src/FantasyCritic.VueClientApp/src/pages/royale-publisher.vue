@@ -45,9 +45,9 @@
 
       <div v-if="userIsPublisher && !quarterIsFinished" class="user-actions">
         <b-button v-b-modal="'royalePurchaseGameForm'" variant="primary">Purchase a Game</b-button>
-        <b-button v-b-modal="'royaleChangePublisherNameForm'" variant="dark">Change Publisher Name</b-button>
-        <b-button v-if="isPlusUser" v-b-modal="'royaleChangePublisherIconForm'" variant="dark">Change Publisher Icon</b-button>
-        <b-button v-if="isPlusUser" v-b-modal="'royaleChangePublisherSloganForm'" variant="dark">Change Publisher Slogan</b-button>
+        <b-button v-b-modal="'royaleChangePublisherNameForm'" variant="secondary">Change Publisher Name</b-button>
+        <b-button v-if="isPlusUser" v-b-modal="'royaleChangePublisherIconForm'" variant="secondary">Change Publisher Icon</b-button>
+        <b-button v-if="isPlusUser" v-b-modal="'royaleChangePublisherSloganForm'" variant="secondary">Change Publisher Slogan</b-button>
 
         <royalePurchaseGameForm :user-royale-publisher="publisher" @gamePurchased="gamePurchased"></royalePurchaseGameForm>
         <royaleChangePublisherNameForm :user-royale-publisher="publisher" @publisherNameChanged="publisherNameChanged"></royaleChangePublisherNameForm>
