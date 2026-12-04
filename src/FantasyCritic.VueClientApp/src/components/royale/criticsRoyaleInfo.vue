@@ -161,7 +161,7 @@
     <section v-if="is2026Q3Plus">
       <h2>What games are eligible?</h2>
       <div class="text-well">
-        <label class="form-label">The following tags are banned:</label>
+        <p>The following tags are banned:</p>
         <p>
           <masterGameTagBadge tag-name="Remake"></masterGameTagBadge>
           <masterGameTagBadge tag-name="PartialRemake"></masterGameTagBadge>
@@ -184,7 +184,7 @@
     <section v-if="is2026Q1Q2">
       <h2>What games are eligible?</h2>
       <div class="text-well">
-        <label class="form-label">The following tags are banned:</label>
+        <p>The following tags are banned:</p>
         <p>
           <masterGameTagBadge tag-name="Remake"></masterGameTagBadge>
           <masterGameTagBadge tag-name="PartialRemake"></masterGameTagBadge>
@@ -206,7 +206,7 @@
     <section v-if="isPre2026">
       <h2>What games are eligible?</h2>
       <div class="text-well">
-        <label class="form-label">The following tags are banned:</label>
+        <p>The following tags are banned:</p>
         <p>
           <masterGameTagBadge tag-name="DirectorsCut"></masterGameTagBadge>
           <masterGameTagBadge tag-name="Remaster"></masterGameTagBadge>
