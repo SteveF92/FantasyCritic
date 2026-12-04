@@ -136,6 +136,12 @@ their family.
   in a `<div>`, the label bold beside its value, from `_site.scss`; size it with a font-size utility where it
   needs to stand out (`fs-5` in the Royale headers). Never a heading for a line that holds a value. The Royale
   headers were first.
+- **A modal's fields are a form** (2026-12-04): a `<form id>` in the body with `@submit.prevent`, and the footer's
+  action a `<b-button type="submit" form="...">`, which the `form` attribute ties to it from outside. Enter
+  submits; disabling the button stops Enter too, and the handler checks the same condition. 30 modals had an
+  `<input type="submit">` footer with no form, so Enter did nothing; they're listed under their families. A modal
+  on b-modal's own OK keeps it and wraps its fields in a form for Enter (Create Royale Group). Royale's Change
+  Publisher Name was first.
 - **No heading classes** (Steve, 2026-12-02). The right element in the right place, with its default look; a
   slight tweak case by case, but never `.h1` to `.h6`, which say the level and the look disagree. A heading at
   the wrong size is a heading at the wrong level, or a design that needs another look, and text styled as a
@@ -166,8 +172,6 @@ their family.
 
 ### To settle with the first family that meets them
 
-- **Modal submit buttons.** 30 modals put `<input type="submit" class="btn">` in the footer with no form around
-  it, so Enter does nothing. Some are better as real forms. Listed under their families.
 - **Heading levels in modals.** The title is an `h5`, but bodies start at `h1`, `h3` or `h4`. 14 result error
   boxes have an `<h3>Error!</h3>` heading.
 - **`fake-link` and `.btn`'s global 5px right margin.** 60 `fake-link` items, nearly all in `leagueActions`. Both
@@ -574,4 +578,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 6 | Royale Publisher | Total Points and Remaining Budget sat under the header, the win badges between, the buttons in a column beside them, and a line under it all (Steve) | The header holds it all: icon, name, slogan, one list of the five details, badges, and the buttons on the right, centred; below lg the buttons go under the details. The Change buttons are dark, since the site's grey is the header's. No line |
 | 6 | Royale Publisher | Total Points showed every decimal the server sent (80.4198) | Two decimals, as everywhere else |
 | 6 | Royale History, Royale Group, Royale Group Quarter | Their headers' Player, Managed by, member count and Year/Quarter lines were h4s; the Year/Quarter link was told apart only by colour (axe `link-in-text-block`); a group of one read "1 members" | Description lists as on Royale Publisher, and the member count a paragraph, all at 1.25rem; "1 member" |
+| 6 | Royale's Change Publisher Name | Enter did nothing: the box sat in a div and Change Name was an input type=submit in the footer, with no form | A form; Change Name submits it, so Enter changes the name. Looks the same |
+| Global | Every modal's close button | The white × turned black on hover, against the black header (Steve) | White on hover, dimmed slightly |
 | 6 | Create Royale Group | A failure was a toast behind the modal; OK could be sent twice or with a blank name; Enter did nothing; a cancelled name was there next time (items 1, 2, 4, 8 and 9) | The error in an alert at the top of the modal; OK disabled until there's a name and while it runs; Enter creates the group; it starts afresh each time it opens |
