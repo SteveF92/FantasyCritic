@@ -69,6 +69,10 @@ export function formatApprovedRejected(value: unknown): string {
   return value ? 'Approved' : 'Rejected';
 }
 
+export function formatPascalCaseToTitleKebabCase(value: string): string {
+  return value.replace(/([a-z0-9])([A-Z])/g, '$1-$2');
+}
+
 export function formatPercent(value: number | null | undefined, decimals?: number): string {
   if (!value) value = 0;
   if (!decimals) decimals = 0;

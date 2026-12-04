@@ -35,7 +35,7 @@
         <b-list-group v-if="groupSearchResults && groupSearchResults.length > 0" tag="ul" role="list" class="group-list mb-3">
           <b-list-group-item v-for="group in groupSearchResults" :key="group.groupID" tag="li">
             <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
-            <div class="group-detail text-white">{{ formatMemberCount(group.memberCount) }} &middot; {{ group.groupType }}</div>
+            <div class="group-detail text-white">{{ formatMemberCount(group.memberCount) }} &middot; {{ formatPascalCaseToTitleKebabCase(group.groupType) }}</div>
           </b-list-group-item>
         </b-list-group>
         <div v-if="groupSearchQuery && groupSearchQuery.trim().length >= 2 && groupSearchResults && groupSearchResults.length === 0" class="text-body-secondary small">No groups found.</div>
@@ -51,7 +51,7 @@ import type { RouteLocationRaw } from 'vue-router';
 
 import type { RoyaleGroupViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
-import { formatMemberCount } from '@/utilities/formatters';
+import { formatMemberCount, formatPascalCaseToTitleKebabCase } from '@/utilities/formatters';
 
 export default defineComponent({
   props: {
