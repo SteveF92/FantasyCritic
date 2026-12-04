@@ -2,11 +2,17 @@
   <b-modal id="royaleGroupInviteLinksModal" ref="royaleGroupInviteLinksRef" title="Invite Links" @show="initialize" no-footer>
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <label class="form-label">Send one of these links to anyone you want to invite to the group.</label>
-    <div v-for="link in activeLinks" :key="link.inviteID" class="invite-link">
-      <input type="text" class="form-control" :value="inviteLinkUrl(link.inviteCode)" readonly />
-      <b-button variant="info" size="sm" @click="copyInviteLink(link)">Copy</b-button>
-      <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deactivateLink(link.inviteID)">Deactivate</b-button>
+    <p>Send one of these links to anyone you want to invite to the group.</p>
+    <div v-for="(link, index) in activeLinks" :key="link.inviteID" class="invite-link">
+      <input type="text" class="form-control" :value="inviteLinkUrl(link.inviteCode)" :aria-label="`Invite link ${index + 1}`" readonly />
+      <b-button variant="info" size="sm" class="position-relative" @click="copyInviteLink(link)">
+        Copy
+        <span class="visually-hidden">invite link {{ index + 1 }}</span>
+      </b-button>
+      <b-button variant="danger" size="sm" class="position-relative" :disabled="submit.isBusy" @click="deactivateLink(link.inviteID)">
+        Deactivate
+        <span class="visually-hidden">invite link {{ index + 1 }}</span>
+      </b-button>
     </div>
     <div class="create-button">
       <b-button variant="primary" size="sm" :disabled="activeLinks.length >= 2 || submit.isBusy" @click="createInviteLink">Create Invite Link</b-button>
@@ -54,7 +60,8 @@ export default defineComponent({
       }
     },
     inviteLinkUrl(inviteCode: string): string {
-      return `${window.location.origin}/royaleGroup/${this.groupid}?inviteCode=${inviteCode}`;
+      const path = this.$router.resolve({ name: 'royaleGroup', params: { groupid: this.groupid }, query: { inviteCode } }).href;
+      return `${window.location.origin}${path}`;
     },
     async copyInviteLink(link: RoyaleGroupInviteLinkViewModel): Promise<void> {
       await navigator.clipboard.writeText(this.inviteLinkUrl(link.inviteCode));
