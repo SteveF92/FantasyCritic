@@ -27,7 +27,7 @@
           class="royale-groups-table">
           <template #cell(groupName)="data">
             <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-body-secondary">{{ memberCountText(data.item.memberCount) }}</div>
+            <div class="group-detail text-white">{{ memberCountText(data.item.memberCount) }}</div>
           </template>
         </b-table>
         <div v-else-if="rulesBasedGroups" class="text-body-secondary small">No featured groups.</div>
@@ -53,7 +53,7 @@
           class="royale-groups-table">
           <template #cell(groupName)="data">
             <router-link :to="groupQuarterLink(data.item.groupID)" class="group-link">{{ data.item.groupName }}</router-link>
-            <div class="group-detail text-body-secondary">{{ memberCountText(data.item.memberCount) }} &middot; {{ data.item.groupType }}</div>
+            <div class="group-detail text-white">{{ memberCountText(data.item.memberCount) }} &middot; {{ data.item.groupType }}</div>
           </template>
         </b-table>
         <div v-if="groupSearchQuery && groupSearchQuery.trim().length >= 2 && groupSearchResults && groupSearchResults.length === 0" class="text-body-secondary small">No groups found.</div>
