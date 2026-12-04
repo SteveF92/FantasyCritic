@@ -66,7 +66,7 @@ their family.
    happened, a plain alert div for fixed copy. And the other way round: a `b-alert` of fixed copy becomes a
    div.
 4. **A button is disabled while its request runs**, so a double click can't send twice. A modal that closes on
-   OK doesn't need it (the draft control modals, Start Draft, and Royale Publisher's Sell and Set Budget), nor
+   OK doesn't need it (the draft control modals and Start Draft), nor
    does a dismissible `b-alert`, which goes on the first click. Done for every component on `useRequest`.
 5. **A response for an old selection is ignored** (the "Not scheduled" race in the first pass's log). Done in
    step 7 for the five pages that had it and the game search forms; check any other load that follows a
@@ -299,9 +299,11 @@ In progress. Critics Royale is done (2026-12-03), d4843e785 to its Create Royale
 Royale Publisher and Royale Group Quarter, so it waits for them. The page's own modal, Create Royale Group, was
 simple enough to do with it (Steve); the `royale/modals/` ones wait for their step.
 
-Royale Publisher is done without its modals (2026-12-03), b3941e6e9 to 77478aaf6. Its Set Advertising Budget modal
-is in the page but waits for the modals, with the sell and budget requests, whose errors show on the page under a
-prefix ("You can't sell that game.").
+Royale Publisher is done without its modals (2026-12-03), b3941e6e9 to 77478aaf6. Its modals but Purchase Game
+followed (2026-12-04): Change Publisher Name set the form pattern (75ae04ca6), and Icon, Slogan, Sell and Set
+Budget followed it (409ec3c92 to 27ef783f3). Set Budget left the page for `royaleSetAdvertisingBudgetForm`, and
+Sell and Set Budget make their own requests now, so the page has none of its own but the load. Purchase Game is
+last.
 
 Royale History's, Royale Group's and Royale Group Quarter's headers followed (2026-12-04, 4eba1f488 and 02c5a7d52):
 their `h4` lines are description lists too ([Patterns](#patterns)), which also fixed the quarter link's
@@ -586,4 +588,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 6 | Royale History, Royale Group, Royale Group Quarter | Their headers' Player, Managed by, member count and Year/Quarter lines were h4s; the Year/Quarter link was told apart only by colour (axe `link-in-text-block`); a group of one read "1 members" | Description lists as on Royale Publisher, and the member count a paragraph, all at 1.25rem; "1 member" |
 | 6 | Royale's Change Publisher Name | Enter did nothing: the box sat in a div and Change Name was an input type=submit in the footer, with no form | A form; Change Name submits it, so Enter changes the name. Looks the same |
 | Global | Every modal's close button | The white × turned black on hover, against the black header (Steve) | White on hover, dimmed slightly |
+| 6 | Royale's Change Publisher Icon and Slogan | Enter did nothing (no form), and the slogan was sent untrimmed (item 8) | Forms, so Enter submits; the slogan is trimmed. They look the same |
+| 6 | Royale's Sell and Set Budget | They closed on OK and left the request to the page, so a failure showed on the page under "You can't sell that game." with the modal gone; Set Budget sent anything typed, empty or over $10, and Enter did nothing | Each makes its own request: OK disabled while it runs, the server's message in the modal, closing only once it works. Set Budget's OK is disabled until the budget is from 0 to 10, cents allowed, and Enter sets it |
 | 6 | Create Royale Group | A failure was a toast behind the modal; OK could be sent twice or with a blank name; Enter did nothing; a cancelled name was there next time (items 1, 2, 4, 8 and 9) | The error in an alert at the top of the modal; OK disabled until there's a name and while it runs; Enter creates the group; it starts afresh each time it opens |
