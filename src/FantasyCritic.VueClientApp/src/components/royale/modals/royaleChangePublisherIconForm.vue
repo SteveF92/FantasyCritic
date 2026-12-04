@@ -11,12 +11,12 @@
         </a>
       </p>
     </div>
-    <div class="mb-3">
+    <form id="changeRoyalePublisherIconFields" class="mb-3" @submit.prevent="changePublisherIcon">
       <label for="newPublisherIcon" class="form-label">Publisher Icon</label>
-      <input id="newPublisherIcon" v-model="newPublisherIcon" name="newPublisherIcon" type="text" class="form-control" />
-    </div>
+      <input id="newPublisherIcon" v-model="newPublisherIcon" type="text" class="form-control" />
+    </form>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Icon" :disabled="!iconIsValid || submit.isBusy" @click="changePublisherIcon" />
+      <b-button type="submit" form="changeRoyalePublisherIconFields" variant="primary" :disabled="!canChangeIcon">Change Icon</b-button>
     </template>
   </b-modal>
 </template>
@@ -51,13 +51,17 @@ export default defineComponent({
   computed: {
     iconIsValid(): boolean {
       return publisherIconIsValid(this.newPublisherIcon ?? '');
+    },
+    canChangeIcon(): boolean {
+      return this.iconIsValid && !this.submit.isBusy;
     }
-  },
-  created() {
-    this.clearData();
   },
   methods: {
     async changePublisherIcon(): Promise<void> {
+      if (!this.canChangeIcon) {
+        return;
+      }
+
       const request: ChangeRoyalePublisherIconRequest = {
         publisherID: this.userRoyalePublisher.publisherID,
         publisherIcon: this.newPublisherIcon
