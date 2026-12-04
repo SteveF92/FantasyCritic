@@ -114,11 +114,11 @@
         {{ formatDateIso(data.item.timestamp) }}
       </template>
       <template #cell(actions)="data">
-        <b-button v-if="!data.item.locked && !quarterIsFinished" v-b-modal="'sellRoyaleGameModal'" variant="danger" class="w-100" @click="setGameToSell(data.item)"
-          >Sell
-          <template v-if="getLockCountdown(data.item.lockDateTime) !== 'Locked'"> ({{ getLockCountdown(data.item.lockDateTime) }})</template>
-        </b-button>
-        <template v-if="getLockCountdown(data.item.lockDateTime) === 'Locked'">Locked</template>
+        <template v-if="data.item.locked">Locked</template>
+        <template v-else>
+          <b-button v-b-modal="'sellRoyaleGameModal'" variant="danger" class="w-100" @click="setGameToSell(data.item)">Sell</b-button>
+          <div v-if="getLockCountdown(data.item.lockDateTime)" class="small text-center text-nowrap">{{ getLockCountdown(data.item.lockDateTime) }}</div>
+        </template>
       </template>
     </b-table>
     <div v-else class="alert alert-info">
@@ -402,15 +402,15 @@ export default defineComponent({
 
       return '';
     },
-    getLockCountdown(lockDateTime: string | undefined): string {
+    getLockCountdown(lockDateTime: string | undefined): string | null {
       if (!lockDateTime) {
-        return '--';
+        return null;
       }
       const now = DateTime.now();
       const lock = DateTime.fromISO(lockDateTime);
       const totalHours = lock.diff(now, 'hours').hours;
       if (totalHours <= 0) {
-        return 'Locked';
+        return null;
       }
       const diff = lock.diff(now, ['days', 'hours']);
       const days = Math.floor(diff.days);
