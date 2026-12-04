@@ -1,7 +1,8 @@
 <template>
-  <div v-if="joined" class="alert alert-success">You have joined the group!</div>
+  <b-alert v-if="joined" variant="success" :model-value="true">You have joined the group!</b-alert>
   <b-alert v-if="join.errorInfo" variant="danger" :model-value="true">{{ join.errorInfo }}</b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
   <div v-if="group">
     <div v-if="pendingInviteCode && isAuth && !isMember" class="alert alert-info">
@@ -36,16 +37,16 @@
 
     <hr />
 
-    <div v-if="isManager && group.groupType === 'Manual'" class="manager-actions">
-      <h3>Manager Actions</h3>
+    <section v-if="isManager && group.groupType === 'Manual'" class="manager-actions">
+      <h2>Manager Actions</h2>
       <b-button variant="primary" v-b-modal.royaleGroupInviteLinksModal>Invite Links</b-button>
       <royale-group-invite-links-modal :groupid="groupid" />
       <hr />
-    </div>
+    </section>
 
-    <h3>Members</h3>
-    <div v-if="members && members.length > 0">
-      <b-table striped bordered small responsive v-model:sort-by="sortBy" :items="members" :fields="memberFields">
+    <section>
+      <h2>Members</h2>
+      <b-table v-if="members && members.length > 0" striped bordered small responsive v-model:sort-by="sortBy" :items="members" :fields="memberFields">
         <template #cell(displayName)="data">
           <router-link :to="{ name: 'royaleHistory', params: { userid: data.item.userID } }">{{ data.item.displayName }}</router-link>
         </template>
@@ -58,24 +59,26 @@
           <template v-else>--</template>
         </template>
         <template #cell(actions)="data">
-          <b-button v-if="data.item.userID !== group.managerUserID" size="sm" variant="danger" :disabled="submit.isBusy" @click="removeMember(data.item.userID)" class="remove-member-button">
+          <b-button
+            v-if="data.item.userID !== group.managerUserID"
+            size="sm"
+            variant="danger"
+            :disabled="submit.isBusy"
+            class="remove-member-button position-relative"
+            @click="removeMember(data.item.userID)">
             Remove
+            <span class="visually-hidden">{{ data.item.displayName }}</span>
           </b-button>
         </template>
       </b-table>
-    </div>
-    <div v-else>
-      <p>No members yet.</p>
-    </div>
+      <p v-else>No members yet.</p>
+    </section>
 
     <div v-if="isMemberNotManager && group.groupType === 'Manual'" class="leave-area">
       <b-button variant="outline-danger" :disabled="submit.isBusy" @click="leaveGroup">Leave Group</b-button>
     </div>
   </div>
-  <div v-else-if="notFound">
-    <div class="alert alert-warning">Group not found.</div>
-  </div>
-  <loadingSpinner v-else />
+  <loadingSpinner v-else-if="!load.errorInfo" />
 </template>
 
 <script lang="ts">
@@ -113,7 +116,6 @@ interface RoyaleGroupData {
   group: RoyaleGroupViewModel | null;
   members: RoyaleGroupMemberListItemViewModel[] | null;
   activeQuarter: RoyaleYearQuarterViewModel | null;
-  notFound: boolean;
   joined: boolean;
   sortBy: BTableSortBy[];
 }
@@ -156,6 +158,7 @@ export default defineComponent({
 
     return {
       confirm: useConfirm(),
+      load: useRequest(),
       submit: useRequest(),
       join: useRequest(),
       displayNameField,
@@ -175,7 +178,6 @@ export default defineComponent({
       group: null,
       members: null,
       activeQuarter: null,
-      notFound: false,
       joined: false,
       sortBy: [{ key: 'averageRankWithinGroup', order: 'asc' }]
     };
@@ -219,7 +221,11 @@ export default defineComponent({
     }
   },
   watch: {
-    async $route() {
+    async groupid() {
+      this.group = null;
+      this.members = null;
+      this.activeQuarter = null;
+      this.joined = false;
       await this.fetchData();
     }
   },
@@ -232,14 +238,14 @@ export default defineComponent({
       return value.toFixed(2);
     },
     async fetchData(): Promise<void> {
-      try {
-        const response = await royaleGroupClient.getRoyaleGroupData(this.groupid);
-        this.group = response.group;
-        this.members = response.members;
-        this.activeQuarter = response.activeQuarter;
-      } catch {
-        this.notFound = true;
+      const result = await this.load.makeRequest(() => royaleGroupClient.getRoyaleGroupData(this.groupid), 'Failed to load the group.');
+      if (!result.ok) {
+        return;
       }
+
+      this.group = result.value.group;
+      this.members = result.value.members;
+      this.activeQuarter = result.value.activeQuarter;
     },
     async removeMember(userID: string): Promise<void> {
       const confirmed = await this.confirm('Are you sure you want to remove this member?');
@@ -279,9 +285,7 @@ export default defineComponent({
 <style scoped>
 .publisher-header {
   margin-top: 10px;
-  border: 2px;
-  border-color: var(--bs-primary);
-  border-style: solid;
+  border: 2px solid var(--bs-primary);
   padding-left: 5px;
 }
 
