@@ -1,5 +1,5 @@
 <template>
-  <b-card header-class="header">
+  <b-card tag="section" header-class="header">
     <template #header>
       <h2>Royale Groups</h2>
     </template>
@@ -36,15 +36,12 @@
       </b-tab>
 
       <b-tab title="Search" title-item-class="tab-header">
-        <b-input-group class="mb-2">
-          <b-form-input
-            :model-value="groupSearchQuery"
-            placeholder="Search groups by name..."
-            aria-label="Search groups by name"
-            @update:model-value="onSearchInput"
-            @keyup.enter="emitSearchRequest"></b-form-input>
-          <b-button variant="primary" @click="emitSearchRequest">Search</b-button>
-        </b-input-group>
+        <form class="mb-2" @submit.prevent="emitSearchRequest">
+          <b-input-group>
+            <b-form-input :model-value="groupSearchQuery" placeholder="Search groups by name..." aria-label="Search groups by name" @update:model-value="onSearchInput"></b-form-input>
+            <b-button type="submit" variant="primary">Search</b-button>
+          </b-input-group>
+        </form>
 
         <b-table
           v-if="groupSearchResults && groupSearchResults.length > 0"
@@ -112,6 +109,10 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.card {
+  background: rgba(50, 50, 50, 0.8);
+}
+
 :deep(.header) {
   margin-bottom: 0;
   padding-bottom: 0;

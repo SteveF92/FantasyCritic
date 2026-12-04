@@ -1,5 +1,5 @@
 <template>
-  <div class="royale-podium">
+  <section class="royale-podium">
     <div class="podium-header">
       <template v-if="podium.isPreviousQuarter">
         <h2>Last Quarter's Champions</h2>
@@ -23,10 +23,10 @@
           </div>
           <div class="podium-points">{{ formatScore(entry.totalFantasyPoints, 2) }} points</div>
         </div>
-        <div class="podium-step">{{ place.ranking }}</div>
+        <div class="podium-step" aria-hidden="true">{{ place.ranking }}</div>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <script lang="ts">
@@ -74,7 +74,7 @@ export default defineComponent({
 <style scoped>
 .royale-podium {
   background: #252525;
-  border: 1px solid rgba(214, 153, 58, 0.35);
+  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
   border-radius: 8px;
   padding: 8px 10px 0;
   margin-bottom: 10px;
@@ -159,7 +159,7 @@ export default defineComponent({
 
 .place-1 .podium-step {
   height: 60px;
-  background: #d6993a;
+  background: var(--bs-primary);
 }
 
 .place-2 .podium-step {

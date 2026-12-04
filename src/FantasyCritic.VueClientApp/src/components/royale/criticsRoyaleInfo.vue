@@ -1,15 +1,17 @@
 <template>
   <div>
-    <h3>What is Critics Royale?</h3>
-    <div class="text-well">
-      <p>
-        Critics Royale is an alternate way to play Fantasy Critic - no league required. Every quarter, you can create a publisher that will compete against the entire site. Instead of drafting, you're
-        given a 'budget' which you will use to buy games that you believe will score well during that quarter. Your goal is to spend that money wisely and put together the best lineup of games that
-        you can.
-      </p>
-    </div>
+    <section>
+      <h3>What is Critics Royale?</h3>
+      <div class="text-well">
+        <p>
+          Critics Royale is an alternate way to play Fantasy Critic - no league required. Every quarter, you can create a publisher that will compete against the entire site. Instead of drafting,
+          you're given a 'budget' which you will use to buy games that you believe will score well during that quarter. Your goal is to spend that money wisely and put together the best lineup of
+          games that you can.
+        </p>
+      </div>
+    </section>
 
-    <div v-if="is2026Q3Plus">
+    <section v-if="is2026Q3Plus">
       <h3>Changes for Quarter 3 of 2026!</h3>
       <div class="text-well">
         <p>We are continuing to refine the rule set for Critic's Royale. Here's a list of this quarter's changes.</p>
@@ -31,9 +33,9 @@
           affect Q2 of 2026. Those rules are locked in.
         </p>
       </div>
-    </div>
+    </section>
 
-    <div v-if="is2026Q1Q2">
+    <section v-if="is2026Q1Q2">
       <h3>Changes for 2026!</h3>
       <div class="text-well">
         <p>There have been several changes for the 2026 seasons. All of the information here is also elsewhere on this page, but here's a short summary of what's changed this year:</p>
@@ -47,9 +49,9 @@
           <li>There is a one week grace period after a quarter ends where scores can still change.</li>
         </ul>
       </div>
-    </div>
+    </section>
 
-    <div v-if="isPre2026">
+    <section v-if="isPre2026">
       <h3>How's it work?</h3>
       <div class="text-well">
         <p>
@@ -58,8 +60,8 @@
         </p>
         <p>If you lose confidence in a game, you can choose to "sell" it, and get back half the money you spent on it. You can't sell a game that has come out, or one that has reviews already.</p>
       </div>
-    </div>
-    <div v-if="is2026Q1Q2">
+    </section>
+    <section v-if="is2026Q1Q2">
       <h3>How's it work?</h3>
       <div class="text-well">
         <p>
@@ -72,8 +74,8 @@
           of the current value. You can't sell a game that has come out, or one that has reviews already.
         </p>
       </div>
-    </div>
-    <div v-if="is2026Q3Plus">
+    </section>
+    <section v-if="is2026Q3Plus">
       <h3>How's it work?</h3>
       <div class="text-well">
         <p>
@@ -87,9 +89,9 @@
         </p>
         <p>There is also a 10 minute "regret window" after purchasing a game during which you can sell it back for exactly what you paid.</p>
       </div>
-    </div>
+    </section>
 
-    <div v-if="hasSecretRoster">
+    <section v-if="hasSecretRoster">
       <h3>Secret Roster Rule</h3>
       <div class="text-well">
         <p>Your games are hidden from other players until one of the following happens:</p>
@@ -101,9 +103,9 @@
         </ul>
         <p>In other words, games can't be seen by other players until that game is not available for purchase anymore. The idea of this feature is to force every player to do their own research.</p>
       </div>
-    </div>
+    </section>
 
-    <div v-if="!is2026Q1Q2">
+    <section v-if="!is2026Q1Q2">
       <h3>What's an "advertising budget"?</h3>
       <div class="text-well">
         <p>
@@ -128,8 +130,8 @@
           in budget to any single game. If a game has already been released or already has review scores, you can't change its advertising budget anymore.
         </p>
       </div>
-    </div>
-    <div v-else>
+    </section>
+    <section v-else>
       <h3>What's an "advertising budget"?</h3>
       <div class="text-well">
         <p>
@@ -154,9 +156,9 @@
           in budget to any single game. If a game has already been released or already has review scores, you can't change its advertising budget anymore.
         </p>
       </div>
-    </div>
+    </section>
 
-    <div v-if="is2026Q3Plus">
+    <section v-if="is2026Q3Plus">
       <h3>What games are eligible?</h3>
       <div class="text-well">
         <label class="form-label">The following tags are banned:</label>
@@ -178,8 +180,8 @@
         </p>
         <p>Additionally, you cannot buy a game that was recently added to the site until a normal bidding cycle has passed.</p>
       </div>
-    </div>
-    <div v-if="is2026Q1Q2">
+    </section>
+    <section v-if="is2026Q1Q2">
       <h3>What games are eligible?</h3>
       <div class="text-well">
         <label class="form-label">The following tags are banned:</label>
@@ -200,8 +202,8 @@
           + release, then it will be marked as ineligible once the release date is set correctly in the system.
         </p>
       </div>
-    </div>
-    <div v-if="isPre2026">
+    </section>
+    <section v-if="isPre2026">
       <h3>What games are eligible?</h3>
       <div class="text-well">
         <label class="form-label">The following tags are banned:</label>
@@ -219,7 +221,7 @@
           be marked as ineligible once the release date is set correctly in the system.
         </p>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
