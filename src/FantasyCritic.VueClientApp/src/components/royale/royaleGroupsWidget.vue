@@ -37,7 +37,7 @@
         <form class="mb-2" @submit.prevent="emitSearchRequest">
           <b-input-group>
             <b-form-input :model-value="groupSearchQuery" placeholder="Search groups by name..." aria-label="Search groups by name" @update:model-value="onSearchInput"></b-form-input>
-            <b-button type="submit" variant="primary">Search</b-button>
+            <b-button type="submit" variant="primary" :disabled="!canSearch">Search</b-button>
           </b-input-group>
         </form>
 
@@ -90,7 +90,10 @@ export default defineComponent({
     'search-request': () => true
   },
   computed: {
-    ...mapState(useAuthStore, ['isAuth'])
+    ...mapState(useAuthStore, ['isAuth']),
+    canSearch(): boolean {
+      return this.groupSearchQuery.trim().length >= 2;
+    }
   },
   methods: {
     groupQuarterLink(groupID: string): RouteLocationRaw {
