@@ -133,6 +133,7 @@
     <sellRoyaleGameModal :publisher-game="gameToModify" @sellGame="sellGame"></sellRoyaleGameModal>
   </div>
   <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <loadingSpinner v-else />
 
   <b-modal id="setAdvertisingMoneyModal" ref="setAdvertisingMoneyModalRef" title="Set Advertising Budget" @ok="setBudget">
     <div v-if="gameToModify">
@@ -206,6 +207,7 @@ import type { PopoverContent, RoyaleGamePurchase } from '@/types/vueTypes';
 import { formatCurrency, formatDateIso, formatDateTime, formatScore } from '@/utilities/formatters';
 import { asOwnRoyalePublisherGame, type OwnRoyalePublisherGame } from '@/utilities/royaleGames';
 import { makeToast } from '@/utilities/toast';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import RoyaleChangePublisherIconForm from '@/components/royale/modals/royaleChangePublisherIconForm.vue';
 import RoyaleChangePublisherNameForm from '@/components/royale/modals/royaleChangePublisherNameForm.vue';
 import RoyaleChangePublisherSloganForm from '@/components/royale/modals/royaleChangePublisherSloganForm.vue';
@@ -261,7 +263,8 @@ export default defineComponent({
     MasterGamePopover,
     SellRoyaleGameModal,
     RoyaleChangePublisherSloganForm,
-    RoyalePublisherGraph
+    RoyalePublisherGraph,
+    LoadingSpinner
   },
   props: {
     publisherid: { type: String, required: true }
@@ -302,7 +305,9 @@ export default defineComponent({
     }
   },
   watch: {
-    async $route() {
+    async publisherid() {
+      this.publisher = null;
+      this.gameToModify = null;
       await this.fetchPublisher();
     }
   },
