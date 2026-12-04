@@ -43,7 +43,7 @@ public sealed class RoyaleTests : UiTestBase
         await page.GetByRole(AriaRole.Button, new() { Name = "Create Publisher" }).ClickAsync();
         var dialog = Ui.Dialog(page, "Create Publisher");
         await dialog.Locator("#publisherName").FillAsync(publisherName);
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Create Publisher" }).ClickAsync();
+        await dialog.Locator("#publisherName").PressAsync("Enter");
 
         await Expect(page).ToHaveURLAsync(new Regex("/royale-publisher/[0-9a-f-]{36}$"));
         await Expect(Ui.Heading(page, publisherName, 1)).ToBeVisibleAsync();

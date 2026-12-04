@@ -1,12 +1,12 @@
 <template>
   <b-modal id="createRoyalePublisher" ref="createRoyalePublisherRef" title="Create Publisher" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="mb-3">
+    <form id="createRoyalePublisherFields" class="mb-3" @submit.prevent="createRoyalePublisher">
       <label for="publisherName" class="form-label">Publisher Name</label>
-      <input id="publisherName" v-model="publisherName" name="publisherName" type="text" class="form-control" />
-    </div>
+      <input id="publisherName" v-model="publisherName" type="text" class="form-control" />
+    </form>
     <template #footer>
-      <input type="submit" class="btn btn-primary" value="Create Publisher" :disabled="!publisherName.trim() || submit.isBusy" @click="createRoyalePublisher" />
+      <b-button type="submit" form="createRoyalePublisherFields" variant="primary" :disabled="!canCreate">Create Publisher</b-button>
     </template>
   </b-modal>
 </template>
@@ -32,8 +32,17 @@ export default defineComponent({
       publisherName: ''
     };
   },
+  computed: {
+    canCreate(): boolean {
+      return this.publisherName.trim().length > 0 && !this.submit.isBusy;
+    }
+  },
   methods: {
     async createRoyalePublisher(): Promise<void> {
+      if (!this.canCreate) {
+        return;
+      }
+
       const request: CreateRoyalePublisherRequest = {
         year: this.royaleYearQuarter.year,
         quarter: this.royaleYearQuarter.quarter,
