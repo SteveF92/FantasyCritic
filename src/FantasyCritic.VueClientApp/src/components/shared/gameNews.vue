@@ -1,8 +1,7 @@
 <template>
   <section :aria-labelledby="headingID">
     <div class="upcoming-header">
-      <h2 v-if="mode === 'league'" :id="headingID">{{ recentReleasesMode ? 'Recent Releases' : 'Upcoming Releases' }}</h2>
-      <h3 v-else :id="headingID">{{ recentReleasesMode ? 'My Recent Releases' : 'My Upcoming Releases' }}</h3>
+      <h2 :id="headingID">{{ heading }}</h2>
       <template v-if="isPlusUser">
         <label for="recentReleasesToggle" class="visually-hidden">Recent Releases</label>
         <toggleSwitch id="recentReleasesToggle" v-model="recentReleasesMode" class="toggle" :labels="{ checked: 'Recent', unchecked: 'Upcoming' }" :width="100" />
@@ -95,6 +94,12 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useAuthStore, ['isPlusUser']),
+    heading(): string {
+      if (this.mode === 'league') {
+        return this.recentReleasesMode ? 'Recent Releases' : 'Upcoming Releases';
+      }
+      return this.recentReleasesMode ? 'My Recent Releases' : 'My Upcoming Releases';
+    },
     gameNewsFields(): TableField<SingleGameNewsViewModel>[] {
       if (this.mode === 'user') {
         return this.baseGameNewsFields.concat(this.userGameNewsFields);

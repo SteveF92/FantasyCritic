@@ -305,7 +305,7 @@ div :deep(div.card) {
   background: rgba(50, 50, 50, 0.8);
 }
 
-div :deep(.card-title) {
+div :deep(.card h2) {
   font-size: 25px;
 }
 
