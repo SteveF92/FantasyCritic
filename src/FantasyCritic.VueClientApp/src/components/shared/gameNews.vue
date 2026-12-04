@@ -43,7 +43,7 @@
       </b-table>
       <b-pagination v-model="currentPage" :total-rows="gameNewsItems.length" :per-page="perPage" :aria-controls="tableID" align="end" size="sm" class="my-0"></b-pagination>
     </div>
-    <p v-else class="h4 fw-bold">No Games Found</p>
+    <p v-else class="mb-0">No Games Found</p>
   </section>
 </template>
 
