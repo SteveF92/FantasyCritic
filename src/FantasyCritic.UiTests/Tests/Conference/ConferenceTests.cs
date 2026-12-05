@@ -92,6 +92,29 @@ public sealed class ConferenceTests : UiTestBase
     }
 
     [Test]
+    public async Task InvalidSettingsBlockCreatingAConference()
+    {
+        var manager = await NewPlusUserAsync();
+        var page = await NewSignedInPageAsync(manager, "/create-conference");
+        await page.Locator("#conferenceName").FillAsync(UniqueName("UI Conference"));
+        await page.Locator("#primaryLeagueName").FillAsync(UniqueName("UI Primary"));
+        await page.Locator("#intendedNumberOfPlayers").FillAsync("4");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Select Preset" }).ClickAsync();
+        var create = page.GetByRole(AriaRole.Button, new() { Name = "Create Conference" });
+        await Expect(create).ToBeEnabledAsync();
+        var standardGames = int.Parse(await page.Locator("#standardGames").InputValueAsync());
+
+        await page.Locator("#counterPicks").FillAsync((standardGames + 1).ToString());
+        await Expect(create).ToBeDisabledAsync();
+        await page.Locator("#counterPicks").FillAsync("1");
+        await Expect(create).ToBeEnabledAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add Special Slot" }).ClickAsync();
+        await Expect(create).ToBeDisabledAsync();
+        await Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "All of your special slots must list at least one tag." })).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task InviteLinksCanBeMadeDeletedAndUsed()
     {
         var conference = await NewConferenceAsync(players: 0);

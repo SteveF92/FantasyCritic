@@ -3,7 +3,7 @@
 Part of family 7 of the page pass ([client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md)): checklist
 item 10, "one statement of the rules", for Create League, Create Conference, Edit League and Manage Drafts.
 
-Steps 1 to 3 done (2026-12-05).
+Steps 1 to 4 done (2026-12-05).
 
 ## The problem
 
@@ -74,7 +74,9 @@ One commit each, reviewed before the next.
    shows under its field. The draft dates warning beside the drafts comes from the helper's `draftDatesProblem`.
    UI tests: counter picks over the standard games, a minimum bid of 200 and a special slot without a tag each
    disable Create League with a message, and fixing it enables it.
-4. **Create Conference.** The same, with its page pass after it.
+4. **Create Conference** (done). The same as Create League; `ConferenceTests.InvalidSettingsBlockCreatingAConference`
+   covers counter picks over the standard games and a special slot without a tag. Its page pass comes after, and
+   will look at its warnings saying "Can't create league" on a conference page.
 5. **Edit League.** The same. Its first draft's fields come from `DraftCreationSettings` in the slot.
 6. **Manage Drafts.** A `ValidationForm` for adding a draft and one for editing; Save and Add Draft follow them.
 
