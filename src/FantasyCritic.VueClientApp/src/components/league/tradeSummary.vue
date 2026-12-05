@@ -4,9 +4,9 @@
     <template #body>
       <div class="row">
         <div class="col-6">
-          <h4>{{ trade.proposerPublisherName }}</h4>
-          <h5>Player: {{ trade.proposerDisplayName }}</h5>
-          <h5>{{ recievesVerbiage }}</h5>
+          <h3>{{ trade.proposerPublisherName }}</h3>
+          <h4>Player: {{ trade.proposerDisplayName }}</h4>
+          <h4>{{ receivesVerbiage }}</h4>
           <div v-for="game in trade.counterPartySendGames" :key="game.masterGameYear.masterGameID" class="component-row">
             •
             <masterGamePopover :master-game="game.masterGameYear"></masterGamePopover>
@@ -15,9 +15,9 @@
           <div v-if="trade.counterPartyBudgetSendAmount" class="component-row">• ${{ trade.counterPartyBudgetSendAmount }} of budget</div>
         </div>
         <div class="col-6">
-          <h4>{{ trade.counterPartyPublisherName }}</h4>
-          <h5>Player: {{ trade.counterPartyDisplayName }}</h5>
-          <h5>{{ recievesVerbiage }}</h5>
+          <h3>{{ trade.counterPartyPublisherName }}</h3>
+          <h4>Player: {{ trade.counterPartyDisplayName }}</h4>
+          <h4>{{ receivesVerbiage }}</h4>
           <div v-for="game in trade.proposerSendGames" :key="game.masterGameYear.masterGameID" class="component-row">
             •
             <masterGamePopover :master-game="game.masterGameYear"></masterGamePopover>
@@ -27,7 +27,7 @@
         </div>
       </div>
       <div class="trade-status-list">
-        <h5>Action Log</h5>
+        <h3 class="action-log-heading">Action Log</h3>
         <div>• Trade proposed by '{{ trade.proposerPublisherName }}' on {{ formatDateTimeAt(trade.proposedTimestamp) }}.</div>
         <label class="form-label">Message from {{ trade.proposerPublisherName }}:</label>
         <p class="component-row">{{ trade.message }}</p>
@@ -39,26 +39,24 @@
         <div v-if="trade.status === 'Executed'">• Trade executed by league manager on {{ formatDateTimeAt(trade.completedTimestamp) }}.</div>
         <div v-if="trade.status === 'Expired'">• Trade expired automatically on {{ formatDateTimeAt(trade.completedTimestamp) }}.</div>
 
-        <div v-if="tradeIsActive && trade.error">
-          <div v-if="trade.error" class="alert alert-warning">
-            <p>This trade is no longer valid due to the following error:</p>
-            <p>
-              {{ trade.error }}
-            </p>
+        <div v-if="tradeIsActive && trade.error" class="alert alert-warning">
+          <p>This trade is no longer valid due to the following error:</p>
+          <p>
+            {{ trade.error }}
+          </p>
 
-            <template v-if="requiredLeague.isManager">
-              <p>The only option at this point is to reject the trade. Another trade can be proposed if the players wish.</p>
-              <b-button variant="success" :disabled="submit.isBusy" @click="managerRejectTrade">Reject Trade</b-button>
-            </template>
-            <template v-if="isProposer">
-              <p>The only option at this point is to rescind the trade. Another trade can be proposed if you wish.</p>
-              <b-button variant="success" :disabled="submit.isBusy" @click="rescindTrade">Rescind Trade</b-button>
-            </template>
-            <template v-if="isCounterParty">
-              <p>The only option at this point is to reject the trade. Another trade can be proposed if you wish.</p>
-              <b-button variant="success" :disabled="submit.isBusy" @click="rejectTrade">Reject Trade</b-button>
-            </template>
-          </div>
+          <template v-if="requiredLeague.isManager">
+            <p>The only option at this point is to reject the trade. Another trade can be proposed if the players wish.</p>
+            <b-button variant="success" :disabled="submit.isBusy" @click="managerRejectTrade">Reject Trade</b-button>
+          </template>
+          <template v-if="isProposer">
+            <p>The only option at this point is to rescind the trade. Another trade can be proposed if you wish.</p>
+            <b-button variant="success" :disabled="submit.isBusy" @click="rescindTrade">Rescind Trade</b-button>
+          </template>
+          <template v-if="isCounterParty">
+            <p>The only option at this point is to reject the trade. Another trade can be proposed if you wish.</p>
+            <b-button variant="success" :disabled="submit.isBusy" @click="rejectTrade">Reject Trade</b-button>
+          </template>
         </div>
         <div v-else>
           <div v-if="trade.status === 'Proposed' && !isCounterParty" class="alert alert-info">
@@ -103,7 +101,7 @@
             </div>
 
             <div v-if="canVote" class="alert alert-secondary">
-              <h5>Vote</h5>
+              <h4>Vote</h4>
               <div class="mb-3">
                 <input v-model="comment" type="text" class="form-control" aria-label="Comment" placeholder="Enter a comment (Optional)" />
               </div>
@@ -126,7 +124,7 @@
           <div v-if="trade.status === 'Accepted' && trade.votes.length === 0" class="alert alert-info">There are no votes yet.</div>
 
           <div v-if="trade.votes.length > 0">
-            <h4>Votes</h4>
+            <h3>Votes</h3>
             <b-table-lite :items="trade.votes" :fields="voteFields" bordered responsive striped>
               <template #cell(approved)="data">
                 {{ formatApprovedRejected(data.item.approved) }}
@@ -154,8 +152,9 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 import { mapActions, mapState } from 'pinia';
+import type { TableField } from 'bootstrap-vue-next';
 
-import { leagueClient, leagueManagerClient, type BasicTradeRequest, type TradeViewModel, type TradeVoteRequest } from '@/api/clients';
+import { leagueClient, leagueManagerClient, type BasicTradeRequest, type TradeViewModel, type TradeVoteRequest, type TradeVoteViewModel } from '@/api/clients';
 import { except, formatLongDateTime, startCase } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import { useLeagueStore } from '@/store/leagueStore';
@@ -166,7 +165,13 @@ import { useRequest } from '@/composables/useRequest';
 
 export default defineComponent({
   setup() {
-    return { submit: useRequest() };
+    const voteFields: TableField<TradeVoteViewModel>[] = [
+      { key: 'displayName', label: 'Display Name', thClass: 'bg-primary' },
+      { key: 'approved', label: 'Vote', thClass: 'bg-primary' },
+      { key: 'comment', label: 'Comment', thClass: 'bg-primary' }
+    ];
+
+    return { voteFields, submit: useRequest() };
   },
   components: {
     MasterGamePopover,
@@ -178,18 +183,13 @@ export default defineComponent({
   },
   data() {
     return {
-      comment: '',
-      voteFields: [
-        { key: 'displayName', label: 'Display Name', thClass: ['bg-primary'] },
-        { key: 'approved', label: 'Vote', thClass: ['bg-primary'] },
-        { key: 'comment', label: 'Comment', thClass: ['bg-primary'] }
-      ]
+      comment: ''
     };
   },
   computed: {
     ...mapState(useAuthStore, ['userInfo']),
     ...mapState(useLeagueStore, ['requiredLeagueYear', 'userPublisher', 'requiredLeague']),
-    recievesVerbiage(): string {
+    receivesVerbiage(): string {
       if (this.tradeIsActive) {
         return 'Receives';
       }
@@ -210,9 +210,9 @@ export default defineComponent({
       return this.trade.status === 'Proposed' || this.trade.status === 'Accepted';
     },
     isInLeagueButNotInvolved(): boolean {
-      let involvedParties = [this.trade.proposerUserID, this.trade.counterPartyUserID];
-      let allUserIDsInLeague = this.requiredLeagueYear.players.filter((x) => !!x.user).map((x) => x.user?.userID);
-      let nonInvolvedParties = except(allUserIDsInLeague, involvedParties);
+      const involvedParties = [this.trade.proposerUserID, this.trade.counterPartyUserID];
+      const allUserIDsInLeague = this.requiredLeagueYear.players.filter((x) => !!x.user).map((x) => x.user?.userID);
+      const nonInvolvedParties = except(allUserIDsInLeague, involvedParties);
       return nonInvolvedParties.includes(this.userInfo?.userID);
     },
     canVote(): boolean {
@@ -220,8 +220,8 @@ export default defineComponent({
         return false;
       }
 
-      let votedUserIDs = this.trade.votes.map((x) => x.userID);
-      let alreadyVoted = votedUserIDs.includes(this.userInfo.userID);
+      const votedUserIDs = this.trade.votes.map((x) => x.userID);
+      const alreadyVoted = votedUserIDs.includes(this.userInfo.userID);
       return this.isInLeagueButNotInvolved && !alreadyVoted;
     },
     header(): string {
@@ -320,5 +320,23 @@ label {
 
 .trade-status-list div {
   margin-bottom: 10px;
+}
+
+h3 {
+  font-size: calc(1.275rem + 0.3vw);
+}
+
+@media (min-width: 1200px) {
+  h3 {
+    font-size: 1.5rem;
+  }
+}
+
+h4 {
+  font-size: 1.25rem;
+}
+
+.action-log-heading {
+  font-size: 1.25rem;
 }
 </style>
