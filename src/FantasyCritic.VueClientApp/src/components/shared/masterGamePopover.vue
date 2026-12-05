@@ -1,6 +1,6 @@
 <template>
   <button :id="triggerID" ref="trigger" type="button" class="link-button" :class="{ 'text-white': showAsWarning }" :aria-expanded="isOpen">
-    {{ masterGame.gameName }}
+    <slot>{{ masterGame.gameName }}</slot>
   </button>
   <b-popover
     :id="popoverID"
@@ -15,7 +15,7 @@
     @keydown.esc="closeAndReturnFocus"
     @keydown.tab="returnFocusAtEitherEnd"
     @focusout="closeIfFocusLeft">
-    <masterGameSummary :master-game="masterGame"></masterGameSummary>
+    <masterGameSummary :master-game="masterGame" :hide-image="hideImage"></masterGameSummary>
   </b-popover>
 </template>
 
@@ -35,7 +35,8 @@ export default defineComponent({
   },
   props: {
     masterGame: { type: Object as PropType<MasterGameViewModel | MasterGameYearViewModel>, required: true },
-    showAsWarning: { type: Boolean }
+    showAsWarning: { type: Boolean },
+    hideImage: { type: Boolean }
   },
   data() {
     return {
