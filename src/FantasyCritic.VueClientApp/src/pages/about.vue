@@ -165,9 +165,26 @@
             <li><a href="https://wildermuth.com/" target="_blank">Shawn Wildermuth</a>, whose ASP.NET Core + Vue.JS tutorial gave me a great introduction to Vue.JS.</li>
             <li><a href="https://github.com/TrilonIO/aspnetcore-Vue-starter" target="_blank">Mark Piesak</a>, for his excellent ASP.NET Core + Vue.JS template, which I used for a number of years.</li>
           </ul>
+
+          <h3>AI Use</h3>
+          <p>
+            Fantasy Critic's existence predates LLM-coding by many years. This is not a vibe coded project. However, over the course of the past year, I have begun to leverage AI tools to help me make
+            the best version of the site that I can. Given that the site is open source, and has been from the beginning, I could not hide this even if I wanted to, which I don't. Here are some
+            promises I can make to you:
+          </p>
+          <ul>
+            <li>Fantasy Critic's core design and gameplay decisions remain with me and the community, not with an AI.</li>
+            <li>
+              The prose/copy on the site, including this section here, are always written by a human. I have used AI to proofread my writing for typos, but it is important to me that the "voice" of
+              Fantasy Critic remains human.
+            </li>
+            <li>I will continue to review any code AI writes, and remain fully engaged with the technical details of the site.</li>
+            <li>I will always answer questions about what specific use cases I am leveraging AI for.</li>
+          </ul>
         </div>
       </section>
 
+      <hr />
       <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
       <section v-else-if="donors.length > 0">
         <h2>Patreon Donors</h2>
