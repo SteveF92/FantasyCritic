@@ -1,15 +1,15 @@
 <template>
-  <div v-if="pendingDraft && pendingDraftCalloutVisible">
+  <template v-if="pendingDraft && pendingDraftCalloutVisible">
     <!-- Main status banner: warning if not ready, success if ready -->
-    <div :class="bannerClass" role="alert">
+    <div :class="bannerClass">
       <!-- Not ready -->
       <template v-if="!pendingDraft.readyToDraft">
-        <h2 v-if="pendingDraftIsFirst">This year is not active yet!</h2>
-        <h4 v-else>
+        <p v-if="pendingDraftIsFirst" class="banner-title mb-2">This year is not active yet!</p>
+        <p v-else class="banner-title mb-2">
           The next draft —
           <strong>{{ pendingDraft.name }}</strong>
           — isn't ready to start yet.
-        </h4>
+        </p>
         <ul>
           <li v-for="error in pendingDraft.startDraftErrors" :key="error">{{ error }}</li>
         </ul>
@@ -31,27 +31,27 @@
           <p v-if="pendingDraftIsFirst">
             Please note that once you start the draft, you can no longer add/remove players. Please make sure that everyone who wants to play this year joins beforehand.
           </p>
-          <b-button v-b-modal="'start-draft-modal'" variant="primary" class="mx-2">Start Drafting!</b-button>
+          <b-button v-b-modal="'start-draft-modal'" variant="primary">Start Drafting!</b-button>
         </template>
         <template v-else>
-          <span v-if="pendingDraftIsFirst">Things are all set! The league manager can choose when to begin the draft.</span>
-          <span v-else>
+          <p v-if="pendingDraftIsFirst">Things are all set! The league manager can choose when to begin the draft.</p>
+          <p v-else>
             <strong>{{ pendingDraft.name }}</strong>
             is ready to go! The league manager can choose when to begin.
-          </span>
+          </p>
         </template>
       </template>
 
       <!-- Imminent / scheduled line — shown inside the banner regardless of ready/not-ready -->
-      <div v-if="showImminentLine" class="mt-2">
+      <p v-if="showImminentLine" class="mt-2">
         <em v-if="pendingDraft.draftOrderSet && scheduledDateDisplay && !pendingDraftIsOverdue">Scheduled for {{ scheduledDateDisplay }} — draft order is set.</em>
         <em v-else-if="pendingDraft.draftOrderSet">Draft order is set.</em>
         <em v-else-if="scheduledDateDisplay && !pendingDraftIsOverdue">Scheduled for {{ scheduledDateDisplay }}.</em>
-      </div>
+      </p>
     </div>
 
     <!-- Soft reminder: scheduled date has passed without starting -->
-    <div v-if="pendingDraftIsOverdue" class="alert alert-secondary" role="alert">
+    <div v-if="pendingDraftIsOverdue" class="alert alert-secondary">
       <span v-if="pendingDraftIsFirst">This draft was scheduled for {{ scheduledDateDisplay }} but hasn't started yet.</span>
       <span v-else>
         <strong>{{ pendingDraft.name }}</strong>
@@ -71,7 +71,7 @@
       <router-link :to="manageDraftsRoute">set one on the Manage Drafts page</router-link>
       to help the players plan ahead.
     </div>
-  </div>
+  </template>
 </template>
 
 <script lang="ts">
@@ -114,3 +114,9 @@ export default defineComponent({
   }
 });
 </script>
+
+<style scoped>
+.banner-title {
+  font-size: 20px;
+}
+</style>
