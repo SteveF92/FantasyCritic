@@ -39,9 +39,7 @@
 
       <div v-if="!leagueYear.league.publicLeague && !(publisher.userIsInLeague || publisher.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
 
-      <div v-show="moveGameError" class="alert alert-danger">
-        {{ moveGameError }}
-      </div>
+      <b-alert v-if="moveGameError" variant="danger" :model-value="true">{{ moveGameError }}</b-alert>
 
       <div v-if="hasIneligibleGame && !allowMoveIntoIneligible" class="alert alert-warning">
         {{ referToPlayer('You have', 'This player has') }} games in ineligible slots. There are a few reasons this could happen.
@@ -68,12 +66,10 @@
 
       <div class="table-options">
         <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && userIsPublisher && !moveMode" variant="info" @click="enterMoveMode">Move Games</b-button>
-        <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && moveMode" variant="secondary" @click="cancelMoveMode">Cancel Movement</b-button>
-        <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && moveMode" variant="success" @click="confirmPositions">Confirm Positions</b-button>
+        <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && moveMode" variant="secondary" :disabled="confirmingPositions" @click="cancelMoveMode">Cancel Movement</b-button>
+        <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && moveMode" variant="success" :disabled="confirmingPositions" @click="confirmPositions">Confirm Positions</b-button>
         <template v-if="!moveMode && isPlusUser">
-          <b-form-checkbox v-show="sortOrderMode && hasFormerGames" v-model="editableIncludeRemovedInSorted">
-            Include Dropped Games
-          </b-form-checkbox>
+          <b-form-checkbox v-show="sortOrderMode && hasFormerGames" v-model="editableIncludeRemovedInSorted">Include Dropped Games</b-form-checkbox>
           <label for="sortModeToggle" class="visually-hidden">Sort Mode</label>
           <toggleSwitch id="sortModeToggle" v-model="editableSortOrderMode" class="toggle" :labels="{ checked: 'Sort Mode', unchecked: 'Slot Mode' }" :width="107" />
         </template>
@@ -154,6 +150,7 @@ definePage({
 
 interface PublisherData {
   renderingSnapshot: boolean;
+  confirmingPositions: boolean;
 }
 
 export default defineComponent({
@@ -168,7 +165,8 @@ export default defineComponent({
   },
   data(): PublisherData {
     return {
-      renderingSnapshot: false
+      renderingSnapshot: false,
+      confirmingPositions: false
     };
   },
   computed: {
@@ -285,7 +283,12 @@ export default defineComponent({
     },
     async confirmPositions(): Promise<void> {
       const publisherStore = usePublisherStore();
-      await publisherStore.confirmPositions();
+      this.confirmingPositions = true;
+      try {
+        await publisherStore.confirmPositions();
+      } finally {
+        this.confirmingPositions = false;
+      }
     },
     async sharePublisher(): Promise<void> {
       const viewport = document.querySelector('meta[name=viewport]');

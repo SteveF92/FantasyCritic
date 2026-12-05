@@ -98,14 +98,18 @@ export const usePublisherStore = defineStore('publisher', {
 
       this._completeMoveMode();
 
-      const leagueYear = await leagueClient.getLeagueYearForPublisher(request.publisherID);
-      const publisher = leagueYear?.publishers.find((x) => x.publisherID === request.publisherID);
-      if (!publisher) {
-        throw new Error(`Publisher ${request.publisherID} not found`);
-      }
+      try {
+        const leagueYear = await leagueClient.getLeagueYearForPublisher(request.publisherID);
+        const publisher = leagueYear.publishers.find((x) => x.publisherID === request.publisherID);
+        if (!publisher) {
+          throw new Error(`Publisher ${request.publisherID} not found`);
+        }
 
-      this._initializeInternal(publisher, leagueYear);
-      this._setDesiredPositions();
+        this._initializeInternal(publisher, leagueYear);
+        this._setDesiredPositions();
+      } catch (error) {
+        this.moveGameError = getApiErrorMessage(error, 'Something went wrong when reloading this publisher.');
+      }
     },
     clearPublisherStoreData() {
       this.requestedPublisherID = null;
