@@ -160,6 +160,9 @@ their family.
 - **A card's heading is its title** (Steve, 2026-12-03): `b-card-title`, not the header slot, whose border draws a
   line under it that the site's other cards don't have. Home's Trending and Critics Royale's groups card were
   first. `collapseCard` keeps its header: the line there marks where an opened answer starts.
+- **White text on a colour or cover art is `.outlined-text`** (2026-12-05): the tag badges' 1px black outline, as a
+  class in `_site.scss`, in place of soft black blurs. The Publisher's Move and Here buttons and its cover art text
+  were first.
 - **A framed box is `.framed-box`** (Steve, 2026-12-05): a 2px border of the orange at 35%, with 8px rounded corners,
   from `_site.scss`. Critics Royale's podium, the Publisher and Royale Publisher headers and the Royale charts were
   first. `gameNews`' league pills keep their own 1px border.
@@ -406,17 +409,18 @@ Left for later:
 
 Started 2026-12-05 with the page itself, b8800e953 to 1f8829381, its header now shared with Royale Publisher (Steve);
 then `playerGameTable` (59b32e64b), which needed only invisible changes, `gameNameColumn` (381a2d98b to
-3638aedc0) `slotTypeBadge` (d1d5c2df7 to 8d7007e0c) and
-`publisherCoverView` (0eb1a6e8b).
+3638aedc0) `slotTypeBadge` (d1d5c2df7 to 8d7007e0c),
+`publisherCoverView` (0eb1a6e8b) and `publisherCoverViewSlot` (63704e25b to 7baa90e13). The tests and the compare are left.
 
 - **The move error** is a raw `alert-danger` div of the publisher store's `moveGameError` (item 3). Fixed.
 - **`<label>` for prose** (item 12).
 - **`publisherCoverViewSlot`** copies `masterGamePopover`'s markup around its cover art, without the keyboard
   handling `masterGamePopover` got in family 1 (focus into the popover, Escape, Tab out). A trigger slot on
-  `masterGamePopover` would let it, and `hallOfFameGame`, use the real one.
+  `masterGamePopover` would let it, and `hallOfFameGame`, use the real one. Fixed: `masterGamePopover` takes its trigger's
+  content as a default slot, and `hideImage`.
 - **Text on cover art:** `publisherCoverViewSlot`'s `.game-text` and `gameNameColumn`'s `.move-button` still
   have the four 2px black blurs the tag badges had. Give them the badges' 1px outline (step 11, tag badge
-  contrast). `gameNameColumn`'s is fixed, with an `.outlined-text` class.
+  contrast). Fixed in both, with an `.outlined-text` class.
 
 ### 9. League history and stats
 
@@ -427,8 +431,9 @@ Trades uses `tradeSummary`, the admin dry run `leagueActionSet`).
 - **`league-history`'s delete message** isn't on `useRequest`: not caught, not disabled while it runs (items 1
   and 4).
 - **`tradeSummary`'s errors** are raw divs: `submit.errorInfo`, and its "Error!" list (item 3).
-- **`hallOfFameGame`** copies `masterGamePopover`'s markup too, as `publisherCoverViewSlot` does (family 8).
-- **`hallOfFameGame`'s `.game-text`** has the same four black blurs as the Publisher's; the badges' 1px outline.
+- **`hallOfFameGame`** copies `masterGamePopover`'s markup too, as `publisherCoverViewSlot` did (family 8). Use
+  `masterGamePopover`'s trigger slot and `hide-image`, as `publisherCoverViewSlot` does now.
+- **`hallOfFameGame`'s `.game-text`** has the same four black blurs as the Publisher's had; the `.outlined-text` class.
 - **Fixed copy:** All-Time Stats' "not available until you have completed at least two years" is a `b-alert`;
   the "You do not have permission" divs on both pages have `role="alert"` (item 3).
 
@@ -737,3 +742,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 8 | Publisher: move mode | The Move and Here buttons' white text had four 2px black blurs | The tag badges' 1px black outline, now an `.outlined-text` class, so the text is crisper |
 | 8 | Publisher: slot badges | A screen reader read REG, DRP, CPK and FLX as their letters | Their full names, as hidden text: "Regular Slot", "Dropped", "Counter Pick", "Flex Slot". Looks the same |
 | 8 | Publisher: cover art view | The slots were bare divs | A list, so a screen reader hears how many slots there are. Looks the same |
+| 8 | Publisher: cover art view | Each cover was a link to nowhere with its own copy of the game popover, without family 1's keyboard handling; its alt was "Cover Image". A custom game and an empty slot were links with nothing to open | The cover is `masterGamePopover`'s trigger: a button named with the game, focus into the popover, Escape or Tab out back to the cover. The custom game and the empty slot are plain text. Looks the same |
+| 8 | Publisher: cover art view | The slots' text had four 2px black blurs | The 1px black outline (`.outlined-text`), crisper on the light slot colours |
