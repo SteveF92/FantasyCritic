@@ -5,7 +5,7 @@
   <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
     Unfortunately, leagues cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
   </div>
-  <template v-else>
+  <form v-else @submit.prevent>
     <div class="alert alert-info">
       If you already have a league and are looking to renew it for a new year, use the "Start New League" link on the sidebar of your league. That will keep your years linked together.
     </div>
@@ -32,7 +32,7 @@
       <div class="text-well">
         <leagueCreationPresets v-model="presetInput"></leagueCreationPresets>
         <div class="preset-step">
-          <b-alert variant="info" :model-value="true" class="preset-step-copy">These settings are just to provide a baseline, you'll be able to fine tune your settings in the next step.</b-alert>
+          <div class="alert alert-info preset-step-copy">These settings are just to provide a baseline, you'll be able to fine tune your settings in the next step.</div>
           <b-button variant="primary" :disabled="!playerCountIsValid(presetInput.playerCount)" @click="lockPresets">Select Preset</b-button>
         </div>
       </div>
@@ -42,7 +42,7 @@
       <hr />
       <div class="text-well">
         <div class="preset-step">
-          <b-alert variant="info" :model-value="true" class="preset-step-copy">
+          <div class="alert alert-info preset-step-copy">
             The following settings are our recommendation for a
             <span class="selected-preset-option text-bg-primary">{{ presetInput.experienceLevel }}</span>
             level,
@@ -50,7 +50,7 @@
             player league in
             <span class="selected-preset-option text-bg-primary">{{ presetInput.gameMode }}</span>
             mode, but you are free to change them.
-          </b-alert>
+          </div>
           <b-button variant="secondary" @click="unlockPresets">Select a different preset</b-button>
         </div>
         <leagueYearSettings
@@ -63,9 +63,7 @@
           <template v-if="presetInput.gameMode !== 'One Shot'" #draft-settings>
             <hr />
             <h3>Draft Settings</h3>
-            <b-alert v-if="presetInput.gameMode === 'Multi Draft'" variant="info" :model-value="true">
-              This league will have multiple drafts. You need to add a least two now, but you can add more later.
-            </b-alert>
+            <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">This league will have multiple drafts. You need to add a least two now, but you can add more later.</div>
             <DraftCreationSettings
               v-model="drafts"
               :standard-games="leagueYearSettings.standardGames"
@@ -104,26 +102,26 @@
           </div>
         </div>
 
-        <b-alert variant="info" :model-value="true">
+        <div class="alert alert-info">
           The difference between a "Custom Rules League" and a "Test League" is that a "Custom Rules League" will still be listed alongside your normal leagues and you will see upcoming games for that
           league on your home page. There is a dedicated home page tab for test leagues, and the games are not listed in your upcoming games on the home page. You
           <em>are</em>
           allowed to change your "Test League" into a "Custom Rules League", since neither affect the site's stats.
-        </b-alert>
+        </div>
 
         <hr />
-        <div class="alert alert-info disclaimer">Reminder: All of these settings can always be changed later.</div>
+        <div class="alert alert-info">Reminder: All of these settings can always be changed later.</div>
 
         <b-alert v-if="bidsOnlyBeforeNextDraftScheduleError" variant="warning" :model-value="true">{{ bidsOnlyBeforeNextDraftScheduleError }}</b-alert>
-        <div v-else-if="!readyToSetupLeagueYear" class="alert alert-warning disclaimer">Can't create league. Enter a league name.</div>
-        <div v-else-if="!leagueYearIsValid" class="alert alert-warning disclaimer">Can't create league. Some of your settings are invalid.</div>
+        <div v-else-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Enter a league name.</div>
+        <div v-else-if="!leagueYearIsValid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
 
         <div class="mb-3">
           <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Create League</b-button>
         </div>
       </div>
     </template>
-  </template>
+  </form>
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
@@ -275,10 +273,6 @@ export default defineComponent({
 <style scoped>
 label {
   font-size: 18px;
-}
-
-.submit-button {
-  text-align: right;
 }
 
 .preset-step {

@@ -157,6 +157,10 @@ their family.
   `<input type="submit">` footer with no form, so Enter did nothing; they're listed under their families. A modal
   on b-modal's own OK keeps it and wraps its fields in a form for Enter (Create Royale Group). Royale's Change
   Publisher Name was first.
+- **A long form doesn't submit on Enter** (Steve, 2026-12-04): a page of settings is a `<form @submit.prevent>` with
+  no submit button, its action a `type="button"` with `@click`. With no submit button and more than one text,
+  number or date field, a browser does nothing on Enter, so typing a number and pressing Enter to confirm it can't
+  create the league; `@submit.prevent` catches anything that does submit. Create League was first.
 - **No heading classes** (Steve, 2026-12-02). The right element in the right place, with its default look; a
   slight tweak case by case, but never `.h1` to `.h6`, which say the level and the look disagree. A heading at
   the wrong size is a heading at the wrong level, or a design that needs another look, and text styled as a
