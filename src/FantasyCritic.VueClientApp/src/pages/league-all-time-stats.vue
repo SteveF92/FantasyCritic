@@ -1,11 +1,9 @@
 <template>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <div v-else-if="forbidden" class="alert alert-danger">You do not have permission to view this league.</div>
+  <template v-else-if="leagueAllTimeStats && league">
+    <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
 
-  <div v-if="forbidden" class="alert alert-danger">You do not have permission to view this league.</div>
-
-  <div v-if="league && !league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
-
-  <div v-if="leagueAllTimeStats && league">
     <h1>{{ league.leagueName }} All Time Stats</h1>
     <div v-if="canDownloadFullLeagueArchive" class="my-2">
       <b-button variant="info" @click="downloadFullLeagueArchive">
@@ -71,16 +69,18 @@
       </section>
     </template>
     <div v-else class="alert alert-warning">This page is not available until you have completed at least two years of playing!</div>
-  </div>
+  </template>
+  <loadingSpinner v-else />
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import type { BTableSortBy, TableField } from 'bootstrap-vue-next';
 
-import { leagueClient, type AllTimeStatsPublisherViewModel, type LeagueAllTimeStatsResponse, type LeaguePlayerAllTimeStatsResponse, type LeagueViewModel } from '@/api/clients';
+import { ApiException, leagueClient, type AllTimeStatsPublisherViewModel, type LeagueAllTimeStatsResponse, type LeaguePlayerAllTimeStatsResponse, type LeagueViewModel } from '@/api/clients';
 import { numericComparer, ordinal_suffix_of } from '@/globalFunctions';
 import { formatScore } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import HallOfFameSection from '@/components/leagueAllTimeStats/hallOfFameSection.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -127,7 +127,7 @@ export default defineComponent({
 
     return { playerStatFieldsInternal, publisherFields, load: useRequest() };
   },
-  components: { HallOfFameSection },
+  components: { HallOfFameSection, LoadingSpinner },
   props: {
     leagueid: { type: String, required: true }
   },
@@ -162,10 +162,8 @@ export default defineComponent({
     }
   },
   watch: {
-    $route(to, from) {
-      if (to.path !== from.path) {
-        this.initializePage();
-      }
+    leagueid() {
+      this.initializePage();
     }
   },
   async created() {
@@ -178,12 +176,30 @@ export default defineComponent({
       window.location.href = `/api/league/DownloadConsolidatedLeagueData/${this.leagueid}`;
     },
     async initializePage(): Promise<void> {
-      const result = await this.load.makeRequest(() => leagueClient.getLeagueAllTimeStats(this.leagueid), 'Failed to load league all time stats.');
+      this.forbidden = false;
+      this.leagueAllTimeStats = null;
+      const result = await this.load.makeRequest(() => this.fetchAllTimeStats(), 'Failed to load league all time stats.');
       if (!result.ok) {
         return;
       }
 
+      if (!result.value) {
+        this.forbidden = true;
+        return;
+      }
+
       this.leagueAllTimeStats = result.value;
+    },
+    async fetchAllTimeStats(): Promise<LeagueAllTimeStatsResponse | null> {
+      try {
+        return await leagueClient.getLeagueAllTimeStats(this.leagueid);
+      } catch (error) {
+        if (ApiException.isApiException(error) && (error.status === 401 || error.status === 403)) {
+          return null;
+        }
+
+        throw error;
+      }
     }
   }
 });

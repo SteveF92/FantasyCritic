@@ -431,7 +431,7 @@ Pages: `league-history`, `league-all-time-stats`. Components: `leagueAllTimeStat
 `hallOfFameSection`), and `league/tradeSummary` and `league/leagueActionSet`, which stay in `league/` (Active
 Trades uses `tradeSummary`, the admin dry run `leagueActionSet`).
 
-In progress (2026-12-05): `league-history`, `tradeSummary` and `leagueActionSet` done.
+In progress (2026-12-05): `league-history`, `tradeSummary`, `leagueActionSet` and `league-all-time-stats` done.
 
 - **`league-history`'s delete message** isn't on `useRequest`: not caught, not disabled while it runs (items 1
   and 4). Fixed.
@@ -441,7 +441,7 @@ In progress (2026-12-05): `league-history`, `tradeSummary` and `leagueActionSet`
 - **`hallOfFameGame`'s `.game-text`** has the same four black blurs as the Publisher's had; the `.outlined-text` class.
 - **Fixed copy:** All-Time Stats' "not available until you have completed at least two years" is a `b-alert`;
   the "You do not have permission" divs on both pages have `role="alert"` (item 3). Fixed on League History, whose
-  private league note also had `role="info"`, which isn't a role.
+  private league note also had `role="info"`, which isn't a role. Fixed on All-Time Stats too.
 
 ### 10. League page
 
@@ -759,3 +759,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 9 | League History, Active Trades: trades | The games and budget each side receives, and the action log, were divs starting with a typed "•"; "Player: name" was a heading; "Message from ..." a label for nothing (item 12); the voting guidance bare text around a list | Lists with real bullets; Player a description list line, at body size with the label bold; the message a description list entry; the guidance in paragraphs. The publishers, Action Log and Votes are h3s under League History's h2, at the sizes they had |
 | 9 | League History, Active Trades: trades | The two sides stayed side by side on a phone, so names wrapped in narrow columns; Action Log sat 5px under the last game box | The sides stack below md (Steve); each side's list has a list's space under it |
 | 9 | League History, Action Processing Dry Run: bid and drop results | Sorting by Game or Conditional Drop ordered the rows by the game's id, since the column held the whole object, so the order looked random | Sorted by the game's name |
+| 9 | League All-Time Stats | A private league showed "Failed to load league all time stats." to someone outside it: the page's permission message was never set. Blank while it loaded; another league's stats stayed up while the next loaded (item 6) | The permission message, as League History shows; a spinner while it loads; a new league clears the old one's stats first |
