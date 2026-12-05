@@ -1,9 +1,9 @@
 <template>
-  <div class="cover-art-container">
-    <div v-for="gameSlot in gameSlots" :key="gameSlot.overallSlotNumber">
+  <ul class="cover-art-container" role="list">
+    <li v-for="gameSlot in gameSlots" :key="gameSlot.overallSlotNumber">
       <publisherCoverViewSlot :game-slot="gameSlot"></publisherCoverViewSlot>
-    </div>
-  </div>
+    </li>
+  </ul>
 </template>
 
 <script lang="ts">
@@ -30,5 +30,8 @@ export default defineComponent({
   justify-content: center;
   gap: 6px;
   max-width: 1500px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 </style>
