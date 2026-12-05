@@ -18,8 +18,8 @@
       </div>
 
       <div class="alert alert-info">
-        The first step in setting up a conference is to set up your "primary league". By default, you will be in this league as it's league manager. All other leagues that you create in this
-        conference will have the same options as this league automatically set.
+        The first step in setting up a conference is to set up your "primary league". By default, you will be in this league as its league manager. All other leagues that you create in this conference
+        will have the same options as this league automatically set.
       </div>
 
       <div class="mb-3">
@@ -51,11 +51,11 @@
         <div class="preset-step">
           <div class="alert alert-info preset-step-copy">
             The following settings are our recommendation for a
-            <span class="selected-preset-option">{{ presetInput.experienceLevel }}</span>
+            <span class="selected-preset-option text-bg-primary">{{ presetInput.experienceLevel }}</span>
             level,
-            <span class="selected-preset-option">{{ presetInput.playerCount }}</span>
+            <span class="selected-preset-option text-bg-primary">{{ presetInput.playerCount }}</span>
             player per league conference in
-            <span class="selected-preset-option">{{ presetInput.gameMode }}</span>
+            <span class="selected-preset-option text-bg-primary">{{ presetInput.gameMode }}</span>
             mode, but you are free to change them.
           </div>
           <b-button variant="secondary" @click="unlockPresets">Select a different preset</b-button>
@@ -272,7 +272,6 @@ label {
 .selected-preset-option {
   padding: 0.1em 0.45em;
   border-radius: 0.25rem;
-  background-color: rgba(0, 0, 0, 0.3);
   white-space: nowrap;
 }
 </style>
