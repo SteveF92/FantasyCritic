@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="reset-button-flex">
-      <h5 class="help-text">Drag and Drop to Re-arrange</h5>
+      <p class="drag-hint">Drag and Drop to Re-arrange</p>
       <b-button variant="warning" class="reset-button" @click="resetValues">Reset Changes</b-button>
     </div>
     <b-alert v-if="showWarning && !showDanger && !showPortDanger" variant="warning" :model-value="true">You've chosen slightly non-standard settings. Be sure this is what you want.</b-alert>
@@ -189,6 +189,11 @@ export default defineComponent({
   display: flex;
   justify-content: space-between;
   margin-bottom: 10px;
+}
+
+.drag-hint {
+  margin: 0;
+  align-self: center;
 }
 
 .tag-drag-list {

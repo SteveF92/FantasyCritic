@@ -353,7 +353,7 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
 
 - **Edit League's drop limits** have no labels (axe `label`, 6 elements). Fixed in `leagueYearSettings`.
 - **`specialGameSlotSelector`'s tag selectors** have no label; `masterGameTagSelector` takes an `id` for one
-  (item 11).
+  (item 11). Fixed.
 - **vee-validate without a `ValidationForm`** (item 10): `DraftCreationSettings`, `leagueCreationPresets`,
   `leagueYearSettings`, `create-league` and `create-conference`, which decide with `leagueYearIsValid`.
 - **`<label>` for prose** (item 12): Manage Drafts' "New Special Slots".
@@ -632,3 +632,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 7 | Create League, Create Conference, Edit League: league settings | Advanced Settings opened from a clickable h3, which a keyboard couldn't reach (item 13) | A button inside the heading, styled as the heading; it takes focus and opens with Enter or Space |
 | 7 | Create League, Create Conference, Edit League: league settings | The topic headings (Draft, Bidding, Trade, Game Dropping, Eligibility, Special Game Slots, Advanced) were h3s straight under the h1, and on Create League before an h2; each caller drew Draft Settings' own | h2s in sections, a little larger; the component draws Draft Settings' heading around its slot. The special slots' titles are h3s under them, a little larger |
 | 7 | Create League, Create Conference, Edit League: league settings | Obvious typos: "can chose", "overriden", "ineligble", "it's release status" | Fixed |
+| 7 | League settings: Eligibility | Banned Tags and Allowed Tags were bold spans over plain divs | Headings over named lists ("Banned Tags, list, 9 items"); they look the same |
+| 7 | League settings: Eligibility and Special Game Slots | The tag warnings (non-standard settings, early access, Port, slots without tags) were plain alerts shown and hidden, so a screen reader wasn't told when one appeared (item 3) | Announced alerts; they look the same |
+| 7 | League settings: Special Game Slots | Each slot's tag box had no label (item 11), and every Remove button was named "Remove" | "Tags for Special Slot 1", hidden; "Remove Special Slot 1" |
+| 7 | League settings: Eligibility | "Drag and Drop to Re-arrange" was an h5, a heading with nothing under it | A paragraph at body size, centred beside Reset Changes |
