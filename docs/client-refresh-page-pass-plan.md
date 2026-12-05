@@ -108,6 +108,12 @@ their family.
   (`gameSearchBox`), and the action is another.
 - **`text-well`** stays a class. A well that is a section with a heading becomes `<section class="text-well">`.
 - **`<hr>`** only as a break between topics, never for spacing.
+- **A `b-alert` that comes and goes is `v-if` with `:model-value="true"`** (2026-12-04), never toggled through
+  `:model-value`: bootstrap-vue-next 1.2.3's BAlert stays shown when its model-value goes false within about 150ms
+  of going true, and never hides with `no-fade`. The tag warnings in `leagueTagSelector` and
+  `specialGameSlotSelector` were first. Four still toggle it: `bidGameForm`'s early access warning (10b),
+  `changeLeagueOptionsForm`'s Discord warning (10c), Conference History's empty message (11), and Master Game Change
+  Request's OpenCritic warning (family 4, done), which typing can toggle quickly.
 - **A line between boxes or sections is `.topic-break`** (Steve, 2026-12-04): on the element that starts the next
   part, it draws an `<hr>`'s line in the gap above it, from the `$hr-*` variables in `_bootstrap-overrides.scss`.
   Where the parts are elements of their own (wells, sections, a field's block), their edges already mark the break,

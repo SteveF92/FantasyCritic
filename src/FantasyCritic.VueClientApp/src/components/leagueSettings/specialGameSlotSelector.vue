@@ -4,18 +4,25 @@
       If you choose more than one tag for a single slot, then a game only needs to have at least ONE of those tags, not all of them. You can use this to say "this game must be a remake or a remaster",
       for example.
     </div>
-    <div v-show="showNoTagsWarning" class="alert alert-warning">All of your special game slots should have at least one tag listed.</div>
-    <div v-show="showPortDanger" class="alert alert-danger">
+    <b-alert v-if="showNoTagsWarning" variant="warning" :model-value="true">All of your special game slots should have at least one tag listed.</b-alert>
+    <b-alert v-if="showPortDanger" variant="danger" :model-value="true">
       Please, please, don't allow the tag 'Port'. These games very very rarely get new OpenCritic pages, so we usually end up assigning the points from the original game. You're free to allow the tag,
       but please be aware that this is an "unsupported" feature.
-    </div>
-    <div v-for="specialGameSlot in modelValue" :key="specialGameSlot.specialSlotPosition" class="special-game-slot">
+    </b-alert>
+    <section v-for="specialGameSlot in modelValue" :key="specialGameSlot.specialSlotPosition" class="special-game-slot">
       <div class="special-slot-header">
         <h3>Special Slot {{ specialGameSlot.specialSlotPosition + 1 }}</h3>
-        <b-button variant="danger" size="sm" @click="removeSlot(specialGameSlot)">Remove</b-button>
+        <b-button variant="danger" size="sm" @click="removeSlot(specialGameSlot)">
+          Remove
+          <span class="visually-hidden">Special Slot {{ specialGameSlot.specialSlotPosition + 1 }}</span>
+        </b-button>
       </div>
-      <masterGameTagSelector :model-value="getMatchingTags(specialGameSlot.requiredTags)" @update:model-value="(tags) => updateTagsForSlot(specialGameSlot, tags)"></masterGameTagSelector>
-    </div>
+      <label :for="`specialSlotTags-${specialGameSlot.specialSlotPosition}`" class="visually-hidden">Tags for Special Slot {{ specialGameSlot.specialSlotPosition + 1 }}</label>
+      <masterGameTagSelector
+        :id="`specialSlotTags-${specialGameSlot.specialSlotPosition}`"
+        :model-value="getMatchingTags(specialGameSlot.requiredTags)"
+        @update:model-value="(tags) => updateTagsForSlot(specialGameSlot, tags)"></masterGameTagSelector>
+    </section>
     <div class="add-slot-button-row">
       <b-button variant="primary" class="add-slot-button" @click="addSlot">Add Special Slot</b-button>
     </div>

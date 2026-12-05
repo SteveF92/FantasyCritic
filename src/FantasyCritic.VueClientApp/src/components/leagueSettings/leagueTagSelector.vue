@@ -4,26 +4,28 @@
       <h5 class="help-text">Drag and Drop to Re-arrange</h5>
       <b-button variant="warning" class="reset-button" @click="resetValues">Reset Changes</b-button>
     </div>
-    <div v-show="showWarning && !showDanger && !showPortDanger" class="alert alert-warning">You've chosen slightly non-standard settings. Be sure this is what you want.</div>
-    <div v-show="showEarlyAccessWarning" class="alert alert-warning">
+    <b-alert v-if="showWarning && !showDanger && !showPortDanger" variant="warning" :model-value="true">You've chosen slightly non-standard settings. Be sure this is what you want.</b-alert>
+    <b-alert v-if="showEarlyAccessWarning" variant="warning" :model-value="true">
       The settings you've chosen will allow an early access game to be drafted/bid on, but only
       <em>before</em>
       the game enters early access. This is a reasonable choice, but be careful - it's very rare for a game to go enter early access and then see a full release within the same year. For this reason,
       allowing early access games is more of a pitfall than anything else.
-    </div>
-    <div v-show="showEarlyAccessDanger" class="alert alert-warning">If you ban 'Planned for Early Access' you must also ban 'Currently in Early Access'. See the FAQ page for an explanation.</div>
-    <div v-show="showDanger && !showPortDanger" class="alert alert-danger">
+    </b-alert>
+    <b-alert v-if="showEarlyAccessDanger" variant="warning" :model-value="true"
+      >If you ban 'Planned for Early Access' you must also ban 'Currently in Early Access'. See the FAQ page for an explanation.</b-alert
+    >
+    <b-alert v-if="showDanger && !showPortDanger" variant="danger" :model-value="true">
       The settings you have selected are REALLY not recommended, unless you really know what you are doing and want a highly custom league.
-    </div>
-    <div v-show="showPortDanger" class="alert alert-danger">
+    </b-alert>
+    <b-alert v-if="showPortDanger" variant="danger" :model-value="true">
       Please, please, don't allow the tag 'Port'. These games very very rarely get new OpenCritic pages. You're free to allow the tag, but please be aware that this is an "unsupported" feature.
-    </div>
+    </b-alert>
     <div class="row g-2">
       <div class="col-12 col-md-6">
         <div class="tag-drag-list bg-secondary">
-          <span class="tag-header">Banned Tags</span>
-          <VueDraggable v-model="banned" class="tag-drag-items" group="tags" :delay="touchDragDelay" :delay-on-touch-only="true">
-            <div v-for="element in banned" :key="element" class="tag-drag-item">
+          <h3 id="bannedTagsHeading" class="tag-header">Banned Tags</h3>
+          <VueDraggable v-model="banned" class="tag-drag-items" group="tags" :delay="touchDragDelay" :delay-on-touch-only="true" role="list" aria-labelledby="bannedTagsHeading">
+            <div v-for="element in banned" :key="element" class="tag-drag-item" role="listitem">
               <font-awesome-icon icon="bars" />
               <masterGameTagBadge :tag-name="element"></masterGameTagBadge>
               <b-button size="sm" variant="secondary" class="ms-auto" @click="allowTag(element)">
@@ -37,9 +39,9 @@
 
       <div class="col-12 col-md-6">
         <div class="tag-drag-list bg-secondary">
-          <span class="tag-header">Allowed Tags</span>
-          <VueDraggable v-model="allowed" class="tag-drag-items" group="tags" :delay="touchDragDelay" :delay-on-touch-only="true">
-            <div v-for="element in allowed" :key="element" class="tag-drag-item">
+          <h3 id="allowedTagsHeading" class="tag-header">Allowed Tags</h3>
+          <VueDraggable v-model="allowed" class="tag-drag-items" group="tags" :delay="touchDragDelay" :delay-on-touch-only="true" role="list" aria-labelledby="allowedTagsHeading">
+            <div v-for="element in allowed" :key="element" class="tag-drag-item" role="listitem">
               <font-awesome-icon icon="bars" />
               <masterGameTagBadge :tag-name="element"></masterGameTagBadge>
               <b-button size="sm" variant="secondary" class="ms-auto" @click="banTag(element)">
@@ -215,9 +217,11 @@ export default defineComponent({
   flex-shrink: 0;
 }
 .tag-header {
+  margin: 0;
   padding-left: 10px;
   font-size: 20px;
   font-weight: bold;
-  color: #d6993a;
+  line-height: inherit;
+  color: var(--bs-primary);
 }
 </style>
