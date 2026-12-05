@@ -11,7 +11,7 @@
     </div>
     <div v-for="specialGameSlot in modelValue" :key="specialGameSlot.specialSlotPosition" class="special-game-slot">
       <div class="special-slot-header">
-        <h4>Special Slot {{ specialGameSlot.specialSlotPosition + 1 }}</h4>
+        <h3>Special Slot {{ specialGameSlot.specialSlotPosition + 1 }}</h3>
         <b-button variant="danger" size="sm" @click="removeSlot(specialGameSlot)">Remove</b-button>
       </div>
       <masterGameTagSelector :model-value="getMatchingTags(specialGameSlot.requiredTags)" @update:model-value="(tags) => updateTagsForSlot(specialGameSlot, tags)"></masterGameTagSelector>

@@ -24,7 +24,7 @@
     </div>
 
     <section v-if="$slots['draft-settings']" class="topic-break">
-      <h3>Draft Settings</h3>
+      <h2>Draft Settings</h2>
       <slot name="draft-settings"></slot>
     </section>
 
@@ -36,7 +36,7 @@
     </div>
 
     <section v-show="gameMode !== 'One Shot'" class="topic-break">
-      <h3>Bidding Settings</h3>
+      <h2>Bidding Settings</h2>
 
       <div v-if="!isStandardLeague">
         <b-form-checkbox v-model="enableBids">
@@ -50,7 +50,7 @@
           Choosing the "public bidding" option can help balance leagues where some players are more engaged/invested than others. You can read more about it on the
           <a href="/faq#bidding-system" target="_blank">FAQ page</a>.
         </p>
-        <p>If you want to keep playing the standard way, with fully secret bidding, you can chose the "secret bidding" option.</p>
+        <p>If you want to keep playing the standard way, with fully secret bidding, you can choose the "secret bidding" option.</p>
       </div>
 
       <div class="mb-3">
@@ -97,13 +97,13 @@
     </section>
 
     <section v-show="gameMode !== 'One Shot'" class="topic-break">
-      <h3>Trade Settings</h3>
+      <h2>Trade Settings</h2>
       <label for="tradingSystem" class="form-label">Trading System</label>
       <b-form-select id="tradingSystem" v-model="tradingSystem" :options="possibleLeagueOptions.tradingSystems"></b-form-select>
     </section>
 
     <section v-show="gameMode !== 'One Shot'" class="topic-break">
-      <h3>Game Dropping Settings</h3>
+      <h2>Game Dropping Settings</h2>
       <div class="alert alert-info">
         <p>
           If you like, you can allow players to drop a game before it releases. These settings allow you to choose how many such games can be dropped, if any. You can customize how many games are
@@ -224,10 +224,10 @@
     </section>
 
     <section class="topic-break">
-      <h3>Eligibility Settings</h3>
+      <h2>Eligibility Settings</h2>
       <div class="alert alert-info">
         <p>
-          These options let you choose what games are available in your league. These settings can be overriden on a game by game basis, and I recommend you lean towards being more restrictive, and
+          These options let you choose what games are available in your league. These settings can be overridden on a game by game basis, and I recommend you lean towards being more restrictive, and
           allow specific exemptions if your entire league decides on one. The default options are the recommended settings.
         </p>
         <p>All games have a number of tags associated with them. If you place a tag in the "Banned" column, any game with that tag will not be selectable.</p>
@@ -236,7 +236,7 @@
     </section>
 
     <section class="topic-break">
-      <h3>Special Game Slots</h3>
+      <h2>Special Game Slots</h2>
       <div class="alert alert-info">
         <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
         <p>
@@ -250,13 +250,13 @@
     </section>
 
     <section class="topic-break">
-      <h3>
+      <h2>
         <button v-b-toggle.advanced-settings-collapse type="button" class="collapse-toggle">
           Advanced Settings
           <span class="collapse-opened"><font-awesome-icon icon="caret-down" /></span>
           <span class="collapse-closed"><font-awesome-icon icon="caret-left" /></span>
         </button>
-      </h3>
+      </h2>
       <b-collapse id="advanced-settings-collapse">
         <div class="alert alert-info">We recommend you keep these settings to the default options.</div>
         <div class="mb-3">
@@ -280,7 +280,7 @@
             situations such as
             <em>Overwatch 2</em>
             and
-            <em>Multiversus</em>. This option will allow a player to get points as soon as a game has an OpenCritic score, regardless of it's release status. This also means that Early Access games
+            <em>Multiversus</em>. This option will allow a player to get points as soon as a game has an OpenCritic score, regardless of its release status. This also means that Early Access games
             <em>will</em>
             count for points while they are in early access.
           </p>
@@ -291,7 +291,7 @@
           <p>
             Controls how the league treats standard games on a roster that are ineligible under the league tag rules. This can happen in a couple of ways, but the most common is if a game's tags
             change after a player already has it. "Case by Case Basis" is effectively a legacy mode that's here as a default because this option is new. The other options all clarify exactly how an
-            ineligble game is to be treated if a player wants to drop it. If you choose one of the options that allows it to be dropped, it will be droppable
+            ineligible game is to be treated if a player wants to drop it. If you choose one of the options that allows it to be dropped, it will be droppable
             <em>even after release,</em>
             as it could never score points for the player anyway. Also note that if you choose "Droppable As Will Release", and the game is both ineligible
             <strong>and</strong>

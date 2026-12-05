@@ -345,7 +345,7 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
 (`DraftCreationSettings`, `leagueCreationPresets`, `leagueTagSelector`, `leagueYearSettings`,
 `specialGameSlotSelector`) and `modals/leagueOptionsModal`, which the League page and Master Game Creator open.
 
-- **Edit League's drop limits** have no labels (axe `label`, 6 elements).
+- **Edit League's drop limits** have no labels (axe `label`, 6 elements). Fixed in `leagueYearSettings`.
 - **`specialGameSlotSelector`'s tag selectors** have no label; `masterGameTagSelector` takes an `id` for one
   (item 11).
 - **vee-validate without a `ValidationForm`** (item 10): `DraftCreationSettings`, `leagueCreationPresets`,
@@ -622,3 +622,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 6 | Royale Group Quarter | Any failed load said "Group or quarter not found."; the quarter picker floated above the table, right; Total Points showed every decimal | The server's message for a 404, a fallback otherwise; the picker in a row with the Standings heading, a nav named Quarter; two decimals |
 | 6 | Create Royale Group | A failure was a toast behind the modal; OK could be sent twice or with a blank name; Enter did nothing; a cancelled name was there next time (items 1, 2, 4, 8 and 9) | The error in an alert at the top of the modal; OK disabled until there's a name and while it runs; Enter creates the group; it starts afresh each time it opens |
 | 7 | Create League | The chosen preset's level, player count and mode sat on a darker tint of the info blue, made to set off white text. Since the info alert's text went black (phase C), they were black on dark blue (Steve) | The theme's orange with black text (`text-bg-primary`, 8.5:1), so they stand out from the blue (Steve) |
+| 7 | Create League, Create Conference, Edit League: league settings | The drop limit table's six inputs had no names (axe `label` on Edit League) | Each named by its row and column: "Will Release Number", "Will Release Unlimited?". Looks the same |
+| 7 | Create League, Create Conference, Edit League: league settings | Advanced Settings opened from a clickable h3, which a keyboard couldn't reach (item 13) | A button inside the heading, styled as the heading; it takes focus and opens with Enter or Space |
+| 7 | Create League, Create Conference, Edit League: league settings | The topic headings (Draft, Bidding, Trade, Game Dropping, Eligibility, Special Game Slots, Advanced) were h3s straight under the h1, and on Create League before an h2; each caller drew Draft Settings' own | h2s in sections, a little larger; the component draws Draft Settings' heading around its slot. The special slots' titles are h3s under them, a little larger |
+| 7 | Create League, Create Conference, Edit League: league settings | Obvious typos: "can chose", "overriden", "ineligble", "it's release status" | Fixed |
