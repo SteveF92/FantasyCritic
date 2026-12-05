@@ -95,16 +95,16 @@
           </div>
         </section>
 
-        <div class="alert alert-info">Reminder: All of these settings can always be changed later.</div>
+        <div class="alert alert-info topic-break">Reminder: All of these settings can always be changed later.</div>
 
-        <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Enter a league name.</div>
+        <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create conference. Enter a conference name and a primary league name.</div>
         <div v-else-if="settingsProblems.length > 0" class="alert alert-warning">
-          <p>Can't create league.</p>
+          <p>Can't create conference.</p>
           <ul class="mb-0">
             <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
           </ul>
         </div>
-        <div v-else-if="!formMeta.valid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
+        <div v-else-if="!formMeta.valid" class="alert alert-warning">Can't create conference. Some of your settings are invalid.</div>
 
         <div class="mb-3">
           <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Create Conference</b-button>
