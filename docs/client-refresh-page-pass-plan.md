@@ -407,13 +407,16 @@ Left for later:
 `minimalPlayerGameSlotRow` also uses. Test sort mode and move mode. Captured as `publisher` and
 `publisher-not-found`.
 
-Started 2026-12-05 with the page itself, b8800e953 to 1f8829381, its header now shared with Royale Publisher (Steve);
-then `playerGameTable` (59b32e64b), which needed only invisible changes, `gameNameColumn` (381a2d98b to
-3638aedc0) `slotTypeBadge` (d1d5c2df7 to 8d7007e0c),
-`publisherCoverView` (0eb1a6e8b) and `publisherCoverViewSlot` (63704e25b to 7baa90e13). The tests and the compare are left.
+Done (2026-12-05), b8800e953 to the commit that closes it. Every note below is fixed; what changed is in
+[Found along the way](#found-along-the-way). In this order: the page, its header now shared with Royale Publisher
+(Steve), with `.framed-box` from the podium; `playerGameTable`; `gameNameColumn`; `slotTypeBadge`;
+`publisherCoverView`; `publisherCoverViewSlot`, through a trigger slot on `masterGamePopover`. The first family to
+run its compare and UI tests once, at the end: they found one problem, the hidden Move text that
+`DraftingTests` matched, fixed by rendering the move buttons only in move mode. `RouteSmokeTests` asserts a clean
+axe scan on `/publisher/`, and `LeagueViewTests` sorts a publisher's games in sort mode.
 
 - **The move error** is a raw `alert-danger` div of the publisher store's `moveGameError` (item 3). Fixed.
-- **`<label>` for prose** (item 12).
+- **`<label>` for prose** (item 12). None left: the page's two labels name their switches.
 - **`publisherCoverViewSlot`** copies `masterGamePopover`'s markup around its cover art, without the keyboard
   handling `masterGamePopover` got in family 1 (focus into the popover, Escape, Tab out). A trigger slot on
   `masterGamePopover` would let it, and `hallOfFameGame`, use the real one. Fixed: `masterGamePopover` takes its trigger's
@@ -744,3 +747,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 8 | Publisher: cover art view | The slots were bare divs | A list, so a screen reader hears how many slots there are. Looks the same |
 | 8 | Publisher: cover art view | Each cover was a link to nowhere with its own copy of the game popover, without family 1's keyboard handling; its alt was "Cover Image". A custom game and an empty slot were links with nothing to open | The cover is `masterGamePopover`'s trigger: a button named with the game, focus into the popover, Escape or Tab out back to the cover. The custom game and the empty slot are plain text. Looks the same |
 | 8 | Publisher: cover art view | The slots' text had four 2px black blurs | The 1px black outline (`.outlined-text`), crisper on the light slot colours |
+| 8 | Publisher | The Projected Points popover rendered inside its column heading, so its title was the heading's black text on the popover's dark grey (Steve) | At the end of the page, as the game popovers are: a white title |

@@ -1,5 +1,7 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
+using FantasyCritic.ApiClient;
 using FantasyCritic.IntegrationTests.Helpers;
 using Microsoft.Playwright;
 using NUnit.Framework;
@@ -8,8 +10,8 @@ using static Microsoft.Playwright.Assertions;
 namespace FantasyCritic.UiTests.Tests.PostDraft;
 
 /// <summary>
-/// Looking at a drafted league: the projections toggle, the read-only option and override modals, and moving a game
-/// between slots on the publisher page.
+/// Looking at a drafted league: the projections toggle, the read-only option and override modals, and on the publisher
+/// page, moving a game between slots and sorting the games.
 /// </summary>
 public sealed class LeagueViewTests : PostDraftTestBase
 {
@@ -87,5 +89,43 @@ public sealed class LeagueViewTests : PostDraftTestBase
 
         var moved = SlotTestHelpers.GetSlotOf(await league.GetLeagueYearAsync(), game.PublisherGameID);
         Assert.That(moved.SlotNumber, Is.EqualTo(target.SlotNumber));
+    }
+
+    [Test]
+    public async Task SortModeListsOnlyGamesAndSortsThem()
+    {
+        var (league, _) = await NewDraftedLeagueAsync();
+        var player = league.Publishers[1];
+        var playerUserID = await UserIDOfAsync(player);
+        using (var admin = new ApiSession(Factory))
+        {
+            await LocalAdmin.LoginAsync(admin);
+            await admin.Admin.GrantRoleAsync(new UserRoleRequest { UserID = playerUserID, RoleName = "PlusUser" });
+        }
+
+        var publisher = await PublisherAsync(league, player);
+        var gameNames = publisher.GameSlots.Where(slot => slot.PublisherGame is not null).Select(slot => slot.PublisherGame!.GameName).ToList();
+        Assert.That(gameNames, Has.Count.LessThan(publisher.GameSlots.Count), "The scenario should leave some slots empty.");
+
+        var page = await NewSignedInPageAsync(playerUserID, $"/publisher/{player.PublisherID}");
+        var rows = page.Locator("tbody").GetByRole(AriaRole.Row);
+        await Expect(rows).ToHaveCountAsync(publisher.GameSlots.Count);
+
+        var sortMode = page.GetByRole(AriaRole.Switch, new() { Name = "Sort Mode" });
+        await sortMode.ClickAsync();
+        await Expect(sortMode).ToBeCheckedAsync();
+        await Expect(rows).ToHaveCountAsync(gameNames.Count);
+
+        var gameNameHeader = page.GetByRole(AriaRole.Columnheader, new() { Name = "Game Name" });
+        await gameNameHeader.ClickAsync();
+        await Expect(gameNameHeader).ToHaveAttributeAsync("aria-sort", "ascending");
+        await Expect(rows.First).ToContainTextAsync(gameNames.Min(StringComparer.InvariantCultureIgnoreCase)!);
+        await gameNameHeader.ClickAsync();
+        await Expect(gameNameHeader).ToHaveAttributeAsync("aria-sort", "descending");
+        await Expect(rows.First).ToContainTextAsync(gameNames.Max(StringComparer.InvariantCultureIgnoreCase)!);
+
+        await sortMode.ClickAsync();
+        await Expect(sortMode).Not.ToBeCheckedAsync();
+        await Expect(rows).ToHaveCountAsync(publisher.GameSlots.Count);
     }
 }

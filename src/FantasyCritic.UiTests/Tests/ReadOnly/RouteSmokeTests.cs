@@ -35,7 +35,7 @@ public sealed class RouteSmokeTests : UiTestBase
     /// <summary>
     /// The finished pages whose path ends in an ID.
     /// </summary>
-    private static readonly string[] AccessiblePrefixes = ["/master-game/", "/royale-publisher/", "/royale-history/", "/royale-group/", "/edit-league/", "/manage-drafts/"];
+    private static readonly string[] AccessiblePrefixes = ["/master-game/", "/publisher/", "/royale-publisher/", "/royale-history/", "/royale-group/", "/edit-league/", "/manage-drafts/"];
 
     private LeagueFixture _league = null!;
     private Guid _managerUserID;
