@@ -3,7 +3,7 @@
     <div class="reset-button-flex">
       <p class="drag-hint">
         <font-awesome-icon icon="bars" />
-        Drag and Drop to Re-arrange
+        Drag and Drop to Re-arrange, or use the "Allow" and "Ban" buttons.
       </p>
       <b-button variant="warning" class="reset-button" @click="resetValues">Reset Changes</b-button>
     </div>
