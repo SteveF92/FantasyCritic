@@ -1,13 +1,11 @@
 <template>
-  <div v-if="forbidden">
-    <div class="alert alert-danger" role="alert">You do not have permission to view this league.</div>
-  </div>
+  <div v-if="forbidden" class="alert alert-danger">You do not have permission to view this league.</div>
 
-  <div v-if="league && !league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning" role="info">You are viewing a private league.</div>
+  <div v-if="league && !league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
 
   <div v-if="league && leagueYear">
     <h1>{{ league.leagueName }} History ({{ year }})</h1>
-    <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }">← Back to League</router-link>
+    <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }"><span aria-hidden="true">←</span> Back to League</router-link>
     <div v-if="canDownloadYearExports" class="history-download-actions">
       <b-button variant="info" @click="exportHistoryToCsv">
         <font-awesome-icon icon="download" />
@@ -19,17 +17,20 @@
       </b-button>
     </div>
     <hr />
-    <div v-if="leagueYear && leagueYear.managerMessages && leagueYear.managerMessages.length > 0">
+    <section v-if="leagueYear.managerMessages.length > 0">
       <h2>Manager's Messages</h2>
       <div v-for="message in leagueYear.managerMessages" :key="message.messageID" class="alert alert-info">
-        <b-button v-if="league.isManager" class="delete-button" variant="warning" @click="deleteMessage(message)">Delete</b-button>
-        <h5>{{ formatDateTime(message.timestamp) }}</h5>
+        <b-button v-if="league.isManager" class="delete-button" variant="warning" @click="deleteMessage(message)">
+          Delete
+          <span class="visually-hidden">{{ formatDateTime(message.timestamp) }}</span>
+        </b-button>
+        <h3 class="message-time">{{ formatDateTime(message.timestamp) }}</h3>
         <div class="preserve-whitespace">{{ message.messageText }}</div>
       </div>
       <hr />
-    </div>
+    </section>
 
-    <div v-if="leagueActionSets && leagueActionSets.length > 0">
+    <section v-if="leagueActionSets && leagueActionSets.length > 0">
       <h2 class="mb-3">Detailed Bid/Drop Results</h2>
       <div v-for="leagueActionSet in leagueActionSets" :key="leagueActionSet.processSetID" class="history-table">
         <collapseCard>
@@ -42,29 +43,31 @@
           </template>
         </collapseCard>
       </div>
-    </div>
+    </section>
 
-    <div v-if="historicalTrades && historicalTrades.length > 0">
+    <section v-if="historicalTrades && historicalTrades.length > 0">
       <h2>Trades</h2>
       <tradeSummary v-for="trade in historicalTrades" :key="trade.tradeID" :trade="trade"></tradeSummary>
-    </div>
+    </section>
 
-    <h2>Full Actions History</h2>
-    <div class="history-table">
-      <b-table v-model:sort-by="sortBy" :items="leagueActions ?? []" :fields="actionFields" bordered striped responsive>
-        <template #cell(timestamp)="data">
-          {{ formatDateTime(data.item.timestamp) }}
-        </template>
-        <template #cell(description)="data">
-          <span class="preserve-whitespace">
-            {{ data.item.description }}
-          </span>
-        </template>
-        <template #cell(managerAction)="data">
-          {{ formatYesNo(data.item.managerAction) }}
-        </template>
-      </b-table>
-    </div>
+    <section>
+      <h2>Full Actions History</h2>
+      <div class="history-table">
+        <b-table v-model:sort-by="sortBy" :items="leagueActions ?? []" :fields="actionFields" bordered striped responsive>
+          <template #cell(timestamp)="data">
+            {{ formatDateTime(data.item.timestamp) }}
+          </template>
+          <template #cell(description)="data">
+            <span class="preserve-whitespace">
+              {{ data.item.description }}
+            </span>
+          </template>
+          <template #cell(managerAction)="data">
+            {{ formatYesNo(data.item.managerAction) }}
+          </template>
+        </b-table>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -100,7 +103,6 @@ definePage({
 });
 
 interface LeagueHistoryData {
-  errorInfo: string;
   sortBy: BTableSortBy[];
 }
 
@@ -127,7 +129,6 @@ export default defineComponent({
   },
   data(): LeagueHistoryData {
     return {
-      errorInfo: '',
       sortBy: [{ key: 'timestamp', order: 'desc' }]
     };
   },
@@ -195,5 +196,9 @@ export default defineComponent({
 }
 .delete-button {
   float: right;
+}
+
+.message-time {
+  font-size: 1.25rem;
 }
 </style>
