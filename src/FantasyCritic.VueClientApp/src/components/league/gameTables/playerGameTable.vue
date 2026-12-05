@@ -10,9 +10,7 @@
     :primary-key="getRowKey"
     :tbody-tr-class="publisherGameRowClass">
     <template #head(projectedFantasyPoints)>
-      Projected
-      <br />
-      points
+      Projected points
       <b-popover placement="top" title="Projected Points">
         <template #target>
           <font-awesome-icon color="black" size="lg" icon="info-circle" />
@@ -31,8 +29,8 @@
     </template>
 
     <template #head(publisherGame.timestamp)>
-      <span v-show="!sortOrderMode || !includeRemovedInSorted">Acquired</span>
-      <span v-show="sortOrderMode && includeRemovedInSorted">Acquired/Dropped</span>
+      <template v-if="sortOrderMode && includeRemovedInSorted">Acquired/Dropped</template>
+      <template v-else>Acquired</template>
     </template>
 
     <template #cell(publisherGame.gameName)="data">
@@ -63,18 +61,13 @@
     <template #cell(publisherGame.timestamp)="data">
       <template v-if="data.item.publisherGame">
         {{ getAcquiredDate(data.item.publisherGame) }}
-        <template v-if="data.item.publisherGame.removedTimestamp">
-          <br />
-          {{ data.item.publisherGame.removedNote }} on {{ getRemovedDate(data.item.publisherGame) }}
-        </template>
+        <div v-if="data.item.publisherGame.removedTimestamp">{{ data.item.publisherGame.removedNote }} on {{ getRemovedDate(data.item.publisherGame) }}</div>
       </template>
     </template>
 
     <template #custom-foot>
       <b-tr>
-        <b-td class="total-description">
-          <span class="total-description-text">Total Fantasy Points</span>
-        </b-td>
+        <b-th scope="row" class="total-description">Total Fantasy Points</b-th>
         <b-td></b-td>
         <b-td></b-td>
         <b-td class="average-critic-column">{{ formatScore(publisher.averageCriticScore, 2) }} (Average)</b-td>
@@ -198,24 +191,10 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.counter-pick-badge {
-  background-color: #aa1e1e;
-  color: white;
-}
-
-.master-game-popover {
-  display: flex;
-}
-
 .total-description {
-  vertical-align: middle;
-}
-
-.total-description-text {
-  display: table-cell;
+  text-align: right;
   vertical-align: middle;
   font-weight: bold;
-  float: right;
 }
 
 .average-critic-column {
@@ -235,7 +214,7 @@ export default defineComponent({
     font-size: 14px;
   }
 
-  .total-description-text {
+  .total-description {
     font-size: 14px;
   }
 
@@ -249,7 +228,7 @@ export default defineComponent({
     font-size: 20px;
   }
 
-  .total-description-text {
+  .total-description {
     font-size: 20px;
   }
 
