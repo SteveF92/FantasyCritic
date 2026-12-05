@@ -5,9 +5,9 @@
   <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
     Unfortunately, conferences cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
   </div>
-  <template v-else>
+  <form v-else @submit.prevent>
     <div class="alert alert-info">Conferences are intended for large groups that do not fit into one league. For more details, see the FAQ page.</div>
-    <div class="text-well">
+    <section class="text-well">
       <h2>Basic Settings</h2>
       <div class="mb-3">
         <label for="conferenceName" class="form-label">Conference Name</label>
@@ -29,32 +29,27 @@
           <span id="primaryLeagueName-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>
-      <hr />
-      <div class="mb-3">
+      <div class="mb-3 topic-break">
         <label for="initialYear" class="form-label">Year to Play</label>
         <p>The best time to start a game is at the beginning of the year, the earlier the better. You are free to start playing as early as the December before the new year begins.</p>
         <select id="initialYear" v-model="initialYear" class="form-select" :disabled="presetSelected">
           <option v-for="possibleYear in possibleLeagueOptions.openYears" :key="possibleYear" :value="possibleYear">{{ possibleYear }}</option>
         </select>
       </div>
+    </section>
+
+    <div v-if="readyToSetupLeagueYear && !presetSelected" class="text-well topic-break">
+      <leagueCreationPresets v-model="presetInput" player-count-label="How many players do you think will be in each league in this conference?"></leagueCreationPresets>
+      <div class="preset-step">
+        <div class="alert alert-info preset-step-copy">These settings are just to provide a baseline, you'll be able to fine tune your settings in the next step.</div>
+        <b-button variant="primary" :disabled="!playerCountIsValid(presetInput.playerCount)" @click="lockPresets">Select Preset</b-button>
+      </div>
     </div>
 
-    <template v-if="readyToSetupLeagueYear && !presetSelected">
-      <hr />
-      <div class="text-well">
-        <leagueCreationPresets v-model="presetInput" player-count-label="How many players do you think will be in each league in this conference?"></leagueCreationPresets>
-        <div class="preset-step">
-          <b-alert variant="info" :model-value="true" class="preset-step-copy">These settings are just to provide a baseline, you'll be able to fine tune your settings in the next step.</b-alert>
-          <b-button variant="primary" :disabled="!playerCountIsValid(presetInput.playerCount)" @click="lockPresets">Select Preset</b-button>
-        </div>
-      </div>
-    </template>
-
     <template v-if="presetSelected">
-      <hr />
-      <div class="text-well">
+      <div class="text-well topic-break">
         <div class="preset-step">
-          <b-alert variant="info" :model-value="true" class="preset-step-copy">
+          <div class="alert alert-info preset-step-copy">
             The following settings are our recommendation for a
             <span class="selected-preset-option">{{ presetInput.experienceLevel }}</span>
             level,
@@ -62,7 +57,7 @@
             player per league conference in
             <span class="selected-preset-option">{{ presetInput.gameMode }}</span>
             mode, but you are free to change them.
-          </b-alert>
+          </div>
           <b-button variant="secondary" @click="unlockPresets">Select a different preset</b-button>
         </div>
         <leagueYearSettings
@@ -73,9 +68,7 @@
           :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
           fresh-settings>
           <template v-if="presetInput.gameMode !== 'One Shot'" #draft-settings>
-            <b-alert v-if="presetInput.gameMode === 'Multi Draft'" variant="info" :model-value="true">
-              These leagues will have multiple drafts. You need to add a least two now, but you can add more later.
-            </b-alert>
+            <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">These leagues will have multiple drafts. You need to add a least two now, but you can add more later.</div>
             <DraftCreationSettings
               v-model="drafts"
               :standard-games="leagueYearSettings.standardGames"
@@ -86,9 +79,8 @@
         </leagueYearSettings>
       </div>
 
-      <div v-if="leagueYearIsValid || leagueYearEverValid">
-        <hr />
-        <div class="text-well">
+      <template v-if="leagueYearIsValid || leagueYearEverValid">
+        <section class="text-well topic-break">
           <h2>Other Options</h2>
           <div>
             <b-form-checkbox v-model="customRulesConference">
@@ -101,25 +93,25 @@
               </p>
             </b-form-checkbox>
           </div>
-        </div>
+        </section>
 
-        <div class="alert alert-info disclaimer">Reminder: All of these settings can always be changed later.</div>
+        <div class="alert alert-info">Reminder: All of these settings can always be changed later.</div>
 
-        <div v-if="!readyToSetupLeagueYear" class="alert alert-warning disclaimer">Can't create league. Enter a league name.</div>
+        <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Enter a league name.</div>
         <div v-else-if="settingsProblems.length > 0" class="alert alert-warning">
           <p>Can't create league.</p>
           <ul class="mb-0">
             <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
           </ul>
         </div>
-        <div v-else-if="!formMeta.valid" class="alert alert-warning disclaimer">Can't create league. Some of your settings are invalid.</div>
+        <div v-else-if="!formMeta.valid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
 
         <div class="mb-3">
           <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Create Conference</b-button>
         </div>
-      </div>
+      </template>
     </template>
-  </template>
+  </form>
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
@@ -262,10 +254,6 @@ export default defineComponent({
 <style scoped>
 label {
   font-size: 18px;
-}
-
-.submit-button {
-  text-align: right;
 }
 
 .preset-step {
