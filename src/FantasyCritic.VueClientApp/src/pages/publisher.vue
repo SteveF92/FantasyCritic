@@ -10,30 +10,45 @@
       <toggleSwitch id="coverArtModeToggle" v-model="editableCoverArtMode" class="toggle" :labels="{ checked: 'On', unchecked: 'Off' }" />
     </div>
     <div v-show="!coverArtMode">
-      <div class="publisher-header">
-        <div class="publisher-details">
-          <div class="publisher-name-and-icon">
-            <div v-if="publisher.publisherIcon && iconIsValid" class="publisher-icon">
-              {{ publisher.publisherIcon }}
+      <div class="publisher-header bg-secondary">
+        <div v-if="publisher.publisherIcon && iconIsValid" class="publisher-icon">
+          {{ publisher.publisherIcon }}
+        </div>
+        <div class="publisher-summary">
+          <h1 class="publisher-name">{{ publisher.publisherName }}</h1>
+          <p v-if="publisher.publisherSlogan">~"{{ publisher.publisherSlogan }}"</p>
+          <dl class="label-value-list fs-5">
+            <div>
+              <dt>Player Name:</dt>
+              <dd>{{ publisher.playerName }}</dd>
             </div>
-            <div class="publisher-name-and-slogan">
-              <div class="publisher-name">
-                <h1>{{ publisher.publisherName }}</h1>
-              </div>
-              <h2 v-if="publisher.publisherSlogan" class="publisher-slogan">"{{ publisher.publisherSlogan }}"</h2>
+            <div>
+              <dt>League:</dt>
+              <dd>
+                <router-link :to="{ name: 'league', params: { leagueid: publisher.leagueID, year: publisher.year } }">{{ publisher.leagueName }}</router-link>
+              </dd>
             </div>
-          </div>
-          <h4>Player Name: {{ publisher.playerName }}</h4>
-          <h4>
-            <router-link :to="{ name: 'league', params: { leagueid: publisher.leagueID, year: publisher.year } }">League: {{ publisher.leagueName }}</router-link>
-          </h4>
-          <ul>
-            <li>Budget: {{ formatCurrency(publisher.budget, 0) }}</li>
-            <li>Will Release Games Dropped: {{ getDropStatus(publisher.willReleaseGamesDropped, publisher.willReleaseDroppableGames) }}</li>
-            <li>Will Not Release Games Dropped: {{ getDropStatus(publisher.willNotReleaseGamesDropped, publisher.willNotReleaseDroppableGames) }}</li>
-            <li>"Any Unreleased" Games Dropped: {{ getDropStatus(publisher.unrestrictedReleaseStatusGamesDropped, publisher.unrestrictedReleaseStatusDroppableGames) }}</li>
-            <li>Super Drops Available: {{ publisher.superDropsAvailable }}</li>
-          </ul>
+            <div>
+              <dt>Budget:</dt>
+              <dd>{{ formatCurrency(publisher.budget, 0) }}</dd>
+            </div>
+            <div>
+              <dt>Will Release Games Dropped:</dt>
+              <dd>{{ getDropStatus(publisher.willReleaseGamesDropped, publisher.willReleaseDroppableGames) }}</dd>
+            </div>
+            <div>
+              <dt>Will Not Release Games Dropped:</dt>
+              <dd>{{ getDropStatus(publisher.willNotReleaseGamesDropped, publisher.willNotReleaseDroppableGames) }}</dd>
+            </div>
+            <div>
+              <dt>"Any Unreleased" Games Dropped:</dt>
+              <dd>{{ getDropStatus(publisher.unrestrictedReleaseStatusGamesDropped, publisher.unrestrictedReleaseStatusDroppableGames) }}</dd>
+            </div>
+            <div>
+              <dt>Super Drops Available:</dt>
+              <dd>{{ publisher.superDropsAvailable }}</dd>
+            </div>
+          </dl>
         </div>
       </div>
 
@@ -315,24 +330,32 @@ export default defineComponent({
 
 <style scoped>
 .publisher-header {
-  margin-bottom: 10px;
+  margin: 10px 0 1rem;
+  border: 2px solid var(--bs-primary);
+  padding: 5px 10px;
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
 }
 
-.publisher-details {
-  background: #222222;
-  border-radius: 5px;
-  padding: 10px;
+.publisher-header .publisher-icon {
+  font-size: 75px;
+  line-height: 1;
+  align-self: center;
+}
+
+.publisher-summary {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.publisher-summary .label-value-list div {
+  flex-wrap: wrap;
 }
 
 .publisher-name-and-icon {
   display: flex;
   align-items: center;
-}
-
-.publisher-name-and-slogan {
-  display: flex;
-  flex-direction: column;
 }
 
 .publisher-name {
