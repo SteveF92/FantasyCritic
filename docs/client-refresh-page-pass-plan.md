@@ -431,8 +431,15 @@ Pages: `league-history`, `league-all-time-stats`. Components: `leagueAllTimeStat
 `hallOfFameSection`), and `league/tradeSummary` and `league/leagueActionSet`, which stay in `league/` (Active
 Trades uses `tradeSummary`, the admin dry run `leagueActionSet`).
 
-In progress (2026-12-05): `league-history`, `tradeSummary`, `leagueActionSet`, `league-all-time-stats`, `hallOfFameSection` and `hallOfFameGame` done; the
-screenshot compare, UI tests and accessibility scan close it.
+Done (2026-12-05), 8ae1c8c70 to the commit that closes it. Every note below is fixed; what changed is in
+[Found along the way](#found-along-the-way). In this order: `league-history`, `tradeSummary` (its sides stack on
+phones, Steve), `leagueActionSet`, `league-all-time-stats`, `hallOfFameSection`, `hallOfFameGame`. The compare against
+3487ceec7 showed nothing but sub-pixel noise (Back to League's arrow in its own span, the footer's Discord eyes), axe
+was clean on all six scans, and `RouteSmokeTests` and `TradeTests` passed (96). `RouteSmokeTests` asserts a clean axe
+scan on `/league-history/` and `/league-all-time-stats/`. The seeded database has no league with three years, no
+hall of fame games and no table of more than one bid, so the full All-Time Stats page, the hall of fame and the
+action set sorting were checked in the browser with stubbed responses; the compare only sees All-Time Stats' "not
+available" state.
 
 - **`league-history`'s delete message** isn't on `useRequest`: not caught, not disabled while it runs (items 1
   and 4). Fixed.
