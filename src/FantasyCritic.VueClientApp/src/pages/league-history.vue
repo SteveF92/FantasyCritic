@@ -7,7 +7,7 @@
 
   <div v-if="league && leagueYear">
     <h1>{{ league.leagueName }} History ({{ year }})</h1>
-    <router-link :to="{ name: 'league', params: { leagueid: league.leagueID, year: leagueYear.year } }">Back to League</router-link>
+    <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }">← Back to League</router-link>
     <div v-if="canDownloadYearExports" class="history-download-actions">
       <b-button variant="info" @click="exportHistoryToCsv">
         <font-awesome-icon icon="download" />
