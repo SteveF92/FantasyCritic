@@ -3,7 +3,7 @@
 Part of family 7 of the page pass ([client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md)): checklist
 item 10, "one statement of the rules", for Create League, Create Conference, Edit League and Manage Drafts.
 
-Not started (2026-12-05).
+Step 1 done (2026-12-05).
 
 ## The problem
 
@@ -52,10 +52,13 @@ What that lets through, or blocks for no reason:
 
 One commit each, reviewed before the next.
 
-1. **Server.** `[Range(0, 100)]` on `LeagueYearSettingsRequest.MinimumBidAmount`; `IsValid()` refuses more counter
-   picks than standard games. Integration tests for both, through Create League and Edit League. Regenerate the
-   API clients. An existing league with more counter picks than standard games can't be saved from Edit League
-   until it has fewer; check production for any before deploying.
+1. **Server** (done). `[Range(0, 100)]` on `LeagueYearSettingsRequest.MinimumBidAmount`. More counter picks than
+   standard games is refused in the domain, `LeagueOptions.Validate()`, which creating a league or conference and
+   editing a year already call; `DraftService.CreateDraft` now validates the options a new draft changes, since
+   its additional counter picks can raise the total too. `LeagueSettingsValidationTests` covers Create League,
+   Edit League and a new draft, and that as many counter picks as standard games is allowed. The API clients don't
+   change. An existing league with more counter picks than standard games can't be saved from Edit League or get
+   a new draft with slots until it has fewer; check production for any before deploying.
 2. **The shared helper and the field rules.** `utilities/leagueSettingsValidation.ts` with the cross-field checks
    and Vitest tests. Field rules to match the server: counter picks `min_value:0` and a maximum of the lower of 50
    and the standard games; counter picks to draft at most games to draft when "must be from this draft" is on.

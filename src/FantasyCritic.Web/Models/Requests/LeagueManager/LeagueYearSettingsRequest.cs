@@ -29,6 +29,7 @@ public class LeagueYearSettingsRequest
     public bool CounterPicksBlockDrops { get; init; }
     public bool AllowMoveIntoIneligible { get; init; }
 
+    [Range(0, 100)]
     public int MinimumBidAmount { get; init; }
     public bool EnableBids { get; init; }
     public bool BidsOnlyBeforeNextScheduledDraft { get; init; }

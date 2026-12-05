@@ -443,6 +443,15 @@ public class DraftService
 
         NewDraftLeagueSettingsChanges? settingsToChange = leagueYear.Options.WithNewDraftOptions(domainRequest, timestamp);
         var leagueOptions = settingsToChange?.NewLeagueOptions ?? leagueYear.Options;
+        if (settingsToChange is not null)
+        {
+            var optionsValid = leagueOptions.Validate();
+            if (optionsValid.IsFailure)
+            {
+                return optionsValid;
+            }
+        }
+
         var allDrafts = leagueYear.Drafts.Concat([draft]).ToList();
         var draftValidationResult = DraftFunctions.ValidateDrafts(leagueOptions, allDrafts, null);
         if (draftValidationResult.Any())
