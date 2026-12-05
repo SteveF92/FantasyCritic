@@ -69,7 +69,7 @@ public sealed class MasterGamesTests : UiTestBase
     {
         var page = await OpenWithPlantedGamesAsync();
         var table = page.GetByRole(AriaRole.Table);
-        var direction = page.GetByRole(AriaRole.Combobox, new() { Name = "Sort direction" });
+        var direction = page.GetByRole(AriaRole.Combobox).Filter(new() { HasText = "Desc" });
 
         await page.GetByRole(AriaRole.Combobox, new() { Name = "Sort", Exact = true }).SelectOptionAsync(new SelectOptionValue { Label = "Name" });
         await direction.SelectOptionAsync(new SelectOptionValue { Label = "Asc" });
@@ -154,7 +154,7 @@ public sealed class MasterGamesTests : UiTestBase
         await eligibleOnly.CheckAsync();
 
         // The league belongs to the year it was chosen in, so another year starts without it or its filters.
-        var year = page.GetByRole(AriaRole.Combobox, new() { Name = "Year" });
+        var year = page.Locator("#master-games-year");
         await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/Game/MasterGameYear/2025$"));
         await Expect(league.Locator("option:checked")).ToHaveTextAsync("-- none --");
         await Expect(eligibleOnly).ToBeHiddenAsync();

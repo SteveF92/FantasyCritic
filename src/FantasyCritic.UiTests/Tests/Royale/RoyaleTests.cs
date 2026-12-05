@@ -62,7 +62,7 @@ public sealed class RoyaleTests : UiTestBase
         await purchase.GetByLabel("Game Name", new() { Exact = true }).FillAsync(gameName);
         await purchase.GetByRole(AriaRole.Button, new() { Name = "Search Game" }).ClickAsync();
         await purchase.GetByRole(AriaRole.Button, new() { Name = $"Select {gameName}", Exact = true }).First.ClickAsync();
-        var selectedGame = purchase.GetByRole(AriaRole.Region, new() { Name = "Selected game" });
+        var selectedGame = purchase.GetByRole(AriaRole.Region);
         await Expect(selectedGame.GetByRole(AriaRole.Heading, new() { Name = gameName, Exact = true })).ToBeVisibleAsync();
         await selectedGame.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Purchase Game for ") }).ClickAsync();
         await Expect(page.GetByText($"{gameName} was purchased for $")).ToBeVisibleAsync();

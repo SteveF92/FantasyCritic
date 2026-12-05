@@ -98,6 +98,16 @@ their family.
 
 ### Settled
 
+- **Site text is Steve's** (2026-12-05, the About page's AI use policy). Wherever a change needs words the site
+  shows, visible or not (headings, labels, buttons, table headings, alt text, `aria-label`s, hidden spans, the
+  fallback message of a `makeRequest`, toasts), Claude writes `STEVEWRITES` in their place, beside any value they
+  show, and lists the places at the end of the turn. Two exceptions (2026-12-05), which Claude writes itself and
+  also lists: a Title Case label that only names what the page already names (the field's heading, a column the
+  table shows, the plain noun for a control's values, like "Year"), never a button, link, action phrase or alt
+  text; and a `makeRequest` fallback of the form "Something went wrong when ...". When in doubt, the marker.
+  Steve finds them all by searching for `STEVEWRITES`. Words
+  that already exist on the site may be reused or combined. Tests find such an element by its role, id or what's
+  around it, never by the marker. Families 1 to 6 were swept for this on 2026-12-05.
 - **Requests:** step 7's conventions in the main plan (name a request for what it does, one per independent
   concern, assign only after `result.ok`, reset only where the component starts afresh, refresh through the
   load request).
