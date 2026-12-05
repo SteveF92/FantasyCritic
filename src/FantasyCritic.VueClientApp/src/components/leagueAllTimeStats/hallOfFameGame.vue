@@ -1,16 +1,19 @@
 <template>
   <div class="hall-of-fame-game">
     <div class="game-image-area" :class="{ 'small-game-image-area': useSmallImages }">
-      <a :id="popoverID" href="javascript:;" class="no-link-style">
-        <img v-if="ggCoverArtLink" :src="ggCoverArtLink" alt="Cover Image" class="game-image" />
-        <div v-else class="game-text game-name">
-          {{ masterGame.gameName }}
-        </div>
-      </a>
+      <masterGamePopover :master-game="masterGame" hide-image>
+        <img v-if="ggCoverArtLink" :src="ggCoverArtLink" :alt="masterGame.gameName" class="game-image" />
+        <span v-else class="game-text game-name">{{ masterGame.gameName }}</span>
+      </masterGamePopover>
     </div>
 
     <div>
-      <div v-for="(stat, statName, index) in hallOfFameGame.stats" :key="index" class="game-text">{{ statName }}: {{ formatStat(stat) }}</div>
+      <dl class="stats">
+        <div v-for="(stat, statName) in hallOfFameGame.stats" :key="statName" class="game-text">
+          <dt>{{ statName }}:</dt>
+          <dd>{{ formatStat(stat) }}</dd>
+        </div>
+      </dl>
       <hr class="divider" />
       <div class="game-text">
         Picked by
@@ -20,29 +23,20 @@
         in {{ hallOfFameGame.pickedBy.year }}
       </div>
     </div>
-
-    <b-popover :target="popoverID" click placement="right" teleport-to="body" lazy class="master-game-popover">
-      <div class="mg-popover">
-        <masterGameSummary :master-game="masterGame" hide-image></masterGameSummary>
-      </div>
-    </b-popover>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, useId, type PropType } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 
 import type { HallOfFameGameResponse, HallOfFameGameStatResponse, MasterGameYearViewModel } from '@/api/clients';
 import { formatMoney, roundNumber } from '@/globalFunctions';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
-import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 export default defineComponent({
-  setup() {
-    return { popoverID: `mg-popover-${useId()}` };
-  },
   components: {
-    MasterGameSummary
+    MasterGamePopover
   },
   props: {
     hallOfFameGame: { type: Object as PropType<HallOfFameGameResponse>, required: true }
@@ -131,9 +125,24 @@ export default defineComponent({
   font-size: 1rem;
 }
 
-.no-link-style {
+.game-name {
+  display: block;
   color: white;
-  text-decoration: none;
+}
+
+.stats {
+  margin-bottom: 0;
+}
+
+.stats dt,
+.stats dd {
+  display: inline;
+  margin: 0;
+  font-weight: bold;
+}
+
+.stats dd::before {
+  content: ' ';
 }
 
 .divider {
