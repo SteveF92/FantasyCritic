@@ -4,7 +4,8 @@
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
-  <form v-if="leagueYearSettings && leagueYear" @submit.prevent>
+  <div v-if="leagueYear && !isManager" class="alert alert-danger">Only league managers can edit the league settings.</div>
+  <form v-else-if="leagueYearSettings && leagueYear" @submit.prevent>
     <div class="text-well league-options">
       <div class="mb-3">
         <label for="leagueYearName" class="form-label">League Year Name (Optional)</label>
@@ -116,6 +117,9 @@ export default defineComponent({
     },
     leagueYearIsValid(): boolean {
       return !!this.leagueYearSettings && this.formMeta.valid && this.settingsProblems.length === 0;
+    },
+    isManager(): boolean {
+      return this.leagueYear?.league.isManager ?? false;
     },
     oneShotMode(): boolean {
       return this.leagueYear?.settings.oneShotMode ?? false;
