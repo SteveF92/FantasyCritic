@@ -44,11 +44,11 @@
         <div class="preset-step">
           <b-alert variant="info" :model-value="true" class="preset-step-copy">
             The following settings are our recommendation for a
-            <span class="selected-preset-option">{{ presetInput.experienceLevel }}</span>
+            <span class="selected-preset-option text-bg-primary">{{ presetInput.experienceLevel }}</span>
             level,
-            <span class="selected-preset-option">{{ presetInput.playerCount }}</span>
+            <span class="selected-preset-option text-bg-primary">{{ presetInput.playerCount }}</span>
             player league in
-            <span class="selected-preset-option">{{ presetInput.gameMode }}</span>
+            <span class="selected-preset-option text-bg-primary">{{ presetInput.gameMode }}</span>
             mode, but you are free to change them.
           </b-alert>
           <b-button variant="secondary" @click="unlockPresets">Select a different preset</b-button>
@@ -297,7 +297,6 @@ label {
 .selected-preset-option {
   padding: 0.1em 0.45em;
   border-radius: 0.25rem;
-  background-color: rgba(0, 0, 0, 0.3);
   white-space: nowrap;
 }
 </style>
