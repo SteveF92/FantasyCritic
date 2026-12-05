@@ -3,7 +3,7 @@
 Part of family 7 of the page pass ([client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md)): checklist
 item 10, "one statement of the rules", for Create League, Create Conference, Edit League and Manage Drafts.
 
-Steps 1 to 5 done (2026-12-05).
+Done (2026-12-05).
 
 ## The problem
 
@@ -81,7 +81,14 @@ One commit each, reviewed before the next.
    in the slot, and the league's drafts once there are two, as the server checks the standard games against them.
    The list sits under its existing "Some of your settings are invalid." `LeagueSettingsTests.InvalidSettingsBlockConfirmingThem`
    covers counter picks over the standard games and games to draft over them.
-6. **Manage Drafts.** A `ValidationForm` for adding a draft and one for editing; Save and Add Draft follow them.
+6. **Manage Drafts** (done). A `ValidationForm` component for each of its two forms, not `useValidationForm`, since
+   one page-wide form would let an error in one block the other's button. Both check the name, games to draft (0 to
+   50) and counter picks to draft (`counterPicksToDraftLimit`); adding also checks the additional standard games
+   (at least 0) and additional counter picks, up to the room the new standard games leave
+   (`additionalCounterPicksLimit`). The helper's `emptyDraftProblem` refuses a draft of no games and no counter
+   picks, and `untaggedSpecialSlotProblem` a new special slot without a tag: the server accepts that from Manage
+   Drafts but refuses it from Edit League, so it would leave the league's settings unsaveable. The add form resets
+   its validation after a draft is added. UI test: `LeagueSettingsTests.ManageDraftsBlocksAnInvalidNewDraft`.
 
 ## Found along the way
 

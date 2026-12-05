@@ -1,4 +1,4 @@
-import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueYearSettingsRequest, SpecialGameSlotViewModel } from '@/api/clients';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 
 const maxCounterPicks = 50;
@@ -20,6 +20,27 @@ export function counterPicksToDraftLimit(draft: Pick<DraftSettingsRequest, 'game
   }
 
   return Math.min(maxCounterPicks, draft.gamesToDraft);
+}
+
+export function additionalCounterPicksLimit(league: { standardGames: number; counterPicks: number }, additionalStandardGames: number): number {
+  const addedStandardGames = Number.isInteger(additionalStandardGames) && additionalStandardGames > 0 ? additionalStandardGames : 0;
+  return Math.max(0, counterPicksLimit(league.standardGames + addedStandardGames) - league.counterPicks);
+}
+
+export function emptyDraftProblem(draft: { name: string; gamesToDraft: number; counterPicksToDraft: number }): string | null {
+  if (draft.gamesToDraft !== 0 || draft.counterPicksToDraft !== 0) {
+    return null;
+  }
+
+  return `Draft '${draft.name.trim()}': must draft at least one game.`;
+}
+
+export function untaggedSpecialSlotProblem(specialGameSlots: SpecialGameSlotViewModel[]): string | null {
+  if (specialGameSlots.every((slot) => slot.requiredTags.length > 0)) {
+    return null;
+  }
+
+  return 'All of your special slots must list at least one tag.';
 }
 
 export function draftDatesProblem(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string | null {
@@ -53,8 +74,9 @@ export function leagueSettingsProblems(settings: SettingsToCheck, gameMode: Game
     problems.push('You cannot have more special game slots than the number of games per player.');
   }
 
-  if (settings.specialGameSlots.some((slot) => slot.requiredTags.length === 0)) {
-    problems.push('All of your special slots must list at least one tag.');
+  const tagProblem = untaggedSpecialSlotProblem(settings.specialGameSlots);
+  if (tagProblem) {
+    problems.push(tagProblem);
   }
 
   return problems;

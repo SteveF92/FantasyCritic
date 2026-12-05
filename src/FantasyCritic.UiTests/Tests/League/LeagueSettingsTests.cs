@@ -88,6 +88,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Ui.InputAfterLabel(page.Locator("body"), "Additional Standard Games").FillAsync("1");
         await page.GetByRole(AriaRole.Button, new() { Name = "Add Draft" }).ClickAsync();
         await Expect(page.GetByText("Draft 2: UI Second Draft")).ToBeVisibleAsync();
+        await Expect(page.Locator("#newDraftName")).ToHaveValueAsync("");
+        await Expect(page.Locator("#newDraftName-error")).ToHaveTextAsync("");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).Nth(1).ClickAsync();
         var nameInput = Ui.InputAfterLabel(page.Locator("body"), "Draft Name").First;
@@ -102,5 +104,28 @@ public sealed class LeagueSettingsTests : UiTestBase
 
         var drafts = (await league.GetLeagueYearAsync()).Drafts;
         Assert.That(drafts.Select(draft => draft.Name), Has.None.EqualTo("UI Renamed Draft"));
+    }
+
+    [Test]
+    public async Task ManageDraftsBlocksAnInvalidNewDraft()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
+        var add = page.GetByRole(AriaRole.Button, new() { Name = "Add Draft" });
+        await page.Locator("#newDraftName").FillAsync("UI Second Draft");
+        await Expect(add).ToBeEnabledAsync();
+
+        await page.Locator("#newDraftGamesToDraft").FillAsync("0");
+        await Expect(add).ToBeDisabledAsync();
+        await Expect(page.GetByText("Draft 'UI Second Draft': must draft at least one game.")).ToBeVisibleAsync();
+        await page.Locator("#newDraftGamesToDraft").FillAsync("1");
+        await Expect(add).ToBeEnabledAsync();
+
+        var roomForCounterPicks = LeagueScenarios.TwoPlayerSmall.StandardGames - LeagueScenarios.TwoPlayerSmall.CounterPicks;
+        await page.Locator("#newDraftAdditionalCounterPicks").FillAsync((roomForCounterPicks + 1).ToString());
+        await Expect(add).ToBeDisabledAsync();
+        await Expect(page.Locator("#newDraftAdditionalCounterPicks-error")).ToHaveTextAsync($"The Additional Counter Picks field must be {roomForCounterPicks} or less");
+        await page.Locator("#newDraftAdditionalStandardGames").FillAsync("1");
+        await Expect(add).ToBeEnabledAsync();
     }
 }

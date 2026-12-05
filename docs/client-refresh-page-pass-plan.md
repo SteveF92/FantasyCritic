@@ -356,7 +356,7 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
   (item 11). Fixed.
 - **vee-validate without a `ValidationForm`** (item 10): `DraftCreationSettings`, `leagueCreationPresets`,
   `leagueYearSettings`, `create-league` and `create-conference`, which decide with `leagueYearIsValid`. Planned in
-  [league-settings-validation-plan.md](league-settings-validation-plan.md) (Steve, 2026-12-05).
+  [league-settings-validation-plan.md](league-settings-validation-plan.md) (Steve, 2026-12-05), and done.
 - **`<label>` for prose** (item 12): Manage Drafts' "New Special Slots".
 - **Fixed-copy `b-alert`s** (item 3): the preset step copy on both create pages, Create League's alert at its
   end, Manage Drafts' info alert.
@@ -640,6 +640,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 7 | Create League | A field's error (a minimum bid of 200, a drop limit of 150, games to draft of 0) left Create League enabled, and the server refused it or, for the bid, saved it; a special slot without a tag or too many games to draft only warned. Counter picks over 20 disabled it with no reason given (item 10) | One set of rules: the fields' and the shared checks'. Any of them disables Create League, and the warning lists what spans fields in the server's words. Counter picks are allowed up to the standard games and 50, as the server allows (Steve) |
 | 7 | Create Conference | The same as Create League: field errors and the shared checks didn't block Create Conference, and counter picks over 20 did with no reason (item 10) | The same rules as Create League, and the same list of problems |
 | 7 | Edit League | Field errors didn't block Confirm Settings, nor did games to draft over the standard games; counter picks over 20 did with no reason (item 10) | The same rules as Create League; the problems are listed under "Some of your settings are invalid." |
+| 7 | Manage Drafts | Nothing was checked but the name and the new special slots' count: a draft of no games, more counter picks to draft than games, negative numbers or a tagless special slot went to the server, which refused most of them and saved the tagless slot (item 10) | Each form checks its fields and lists what spans them; Save and Add Draft wait for both. Additional counter picks are limited to the room the standard games leave |
 | 7 | League settings: Game Dropping | The drop limits were a bordered table with an empty corner, labels and checkboxes out of line with the inputs, and a number that vanished when Unlimited was ticked (Steve: too plain) | Three cards on the tag lists' grey, side by side from md: the limit's name, the FAQ's sentence explaining it (Steve), then its number and an Unlimited switch, lined up across the cards. Unlimited hides the number |
 | 7 | League settings: drafts | With two or more drafts, each draft's fields had the same labels, with nothing to say which draft; the over-the-total warning wasn't announced (item 3) | Each draft a group named "Draft 2"; the warning an announced alert. Looks the same |
 | 7 | Create League, Create Conference: presets | The hints under the player count and experience level, and the game modes list, weren't tied to their fields | Each is its field's description, read with it; the list is a list in Safari too. Looks the same |
