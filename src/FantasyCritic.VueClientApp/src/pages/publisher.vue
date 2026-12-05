@@ -66,13 +66,13 @@
         </p>
       </div>
 
-      <div v-show="!coverArtMode" class="table-options">
+      <div class="table-options">
         <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && userIsPublisher && !moveMode" variant="info" @click="enterMoveMode">Move Games</b-button>
         <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && moveMode" variant="secondary" @click="cancelMoveMode">Cancel Movement</b-button>
         <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && moveMode" variant="success" @click="confirmPositions">Confirm Positions</b-button>
         <template v-if="!moveMode && isPlusUser">
           <b-form-checkbox v-show="sortOrderMode && hasFormerGames" v-model="editableIncludeRemovedInSorted">
-            <span class="checkbox-label">Include Dropped Games</span>
+            Include Dropped Games
           </b-form-checkbox>
           <label for="sortModeToggle" class="visually-hidden">Sort Mode</label>
           <toggleSwitch id="sortModeToggle" v-model="editableSortOrderMode" class="toggle" :labels="{ checked: 'Sort Mode', unchecked: 'Slot Mode' }" :width="107" />
@@ -162,9 +162,6 @@ export default defineComponent({
   },
   props: {
     publisherid: { type: String, required: true }
-  },
-  emits: {
-    gamesMoved: () => true
   },
   data(): PublisherData {
     return {
@@ -288,7 +285,6 @@ export default defineComponent({
     async confirmPositions(): Promise<void> {
       const publisherStore = usePublisherStore();
       await publisherStore.confirmPositions();
-      this.$emit('gamesMoved');
     },
     async sharePublisher(): Promise<void> {
       const viewport = document.querySelector('meta[name=viewport]');
@@ -345,12 +341,6 @@ export default defineComponent({
   font-size: 100px;
 }
 
-.publisher-view-options {
-  display: flex;
-  justify-content: space-between;
-  height: 50px;
-}
-
 .cover-art-mode-options {
   margin-top: 10px;
   margin-bottom: 10px;
@@ -373,10 +363,6 @@ export default defineComponent({
 }
 
 .toggle {
-  margin: 0;
-}
-
-.view-mode-label {
   margin: 0;
 }
 
