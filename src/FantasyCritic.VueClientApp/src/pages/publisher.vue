@@ -106,21 +106,27 @@
               <h1>{{ publisher.publisherName }}</h1>
             </div>
           </div>
-          <div>
-            <h4>Player Name: {{ publisher.playerName }}</h4>
-            <h4>League: {{ publisher.leagueName }}</h4>
-          </div>
+          <dl class="label-value-list fs-4 mb-0">
+            <div>
+              <dt>Player Name:</dt>
+              <dd>{{ publisher.playerName }}</dd>
+            </div>
+            <div>
+              <dt>League:</dt>
+              <dd>{{ publisher.leagueName }}</dd>
+            </div>
+          </dl>
         </div>
         <publisherCoverView></publisherCoverView>
         <div class="logo-container">
           <span class="gg-note">
             Images provided by
             <a href="https://ggapp.io/" target="_blank">
-              <img src="@/assets/gg-logo.png" />
+              <img src="@/assets/gg-logo.png" alt="STEVEWRITES" />
             </a>
           </span>
           <div v-show="renderingSnapshot">
-            <img src="@/assets/cover-art-mode-watermark.png" />
+            <img src="@/assets/cover-art-mode-watermark.png" alt="" />
           </div>
         </div>
       </div>
