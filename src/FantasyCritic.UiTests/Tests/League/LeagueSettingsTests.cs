@@ -14,8 +14,8 @@ namespace FantasyCritic.UiTests.Tests.League;
 /// </summary>
 public sealed class LeagueSettingsTests : UiTestBase
 {
-    private static ILocator DropRowCheckbox(IPage page, string row) =>
-        page.GetByRole(AriaRole.Row).Filter(new() { Has = page.GetByRole(AriaRole.Rowheader, new() { Name = row, Exact = true }) }).GetByRole(AriaRole.Checkbox);
+    private static ILocator UnlimitedSwitch(IPage page, string dropLimit) =>
+        page.GetByRole(AriaRole.Group, new() { Name = dropLimit, Exact = true }).GetByRole(AriaRole.Switch, new() { Name = "Unlimited" });
 
     [Test]
     public async Task EditLeagueLoadsAndSavesSettings()
@@ -31,8 +31,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.Locator("#willReleaseDroppableGames")).ToBeVisibleAsync();
 
         await page.Locator("#standardGames").FillAsync("4");
-        await DropRowCheckbox(page, "Will Release").CheckAsync(new() { Force = true });
-        await Expect(page.Locator("#willReleaseDroppableGames")).ToHaveCountAsync(0);
+        await UnlimitedSwitch(page, "Will Release").CheckAsync(new() { Force = true });
+        await Expect(page.Locator("#willReleaseDroppableGames")).ToBeDisabledAsync();
         await page.Locator("#willNotReleaseDroppableGames").FillAsync("2");
         await page.Locator("#leagueYearName").FillAsync("UI Year Name");
 
@@ -52,8 +52,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         await page.GotoAsync(editPath);
         await Expect(page.Locator("#standardGames")).ToHaveValueAsync("4");
         await Expect(page.Locator("#leagueYearName")).ToHaveValueAsync("UI Year Name");
-        await Expect(DropRowCheckbox(page, "Will Release")).ToBeCheckedAsync();
-        await Expect(page.Locator("#willReleaseDroppableGames")).ToHaveCountAsync(0);
+        await Expect(UnlimitedSwitch(page, "Will Release")).ToBeCheckedAsync();
+        await Expect(page.Locator("#willReleaseDroppableGames")).ToBeDisabledAsync();
         await Expect(page.Locator("#willNotReleaseDroppableGames")).ToHaveValueAsync("2");
     }
 
