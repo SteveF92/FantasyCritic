@@ -395,7 +395,7 @@ export default defineComponent({
 }
 
 .publisher-icon {
-  font-size: 75px;
+  font-size: 100px;
   line-height: 1;
 }
 

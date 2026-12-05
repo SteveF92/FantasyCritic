@@ -126,7 +126,7 @@
           <span class="gg-note">
             Images provided by
             <a href="https://ggapp.io/" target="_blank">
-              <img src="@/assets/gg-logo.png" alt="STEVEWRITES" />
+              <img src="@/assets/gg-logo.png" alt="GG| Logo" />
             </a>
           </span>
           <div v-show="renderingSnapshot">
@@ -355,7 +355,7 @@ export default defineComponent({
 }
 
 .publisher-header .publisher-icon {
-  font-size: 75px;
+  font-size: 100px;
   line-height: 1;
 }
 
