@@ -1,10 +1,15 @@
 <template>
   <div>
-    <div v-if="totalGamesToDraft > standardGames" class="alert alert-warning">
+    <b-alert v-if="totalGamesToDraft > standardGames" variant="warning" :model-value="true">
       Total games to draft across all drafts ({{ totalGamesToDraft }}) exceeds the total number of games ({{ standardGames }}). Please adjust the numbers below.
-    </div>
+    </b-alert>
 
-    <div v-for="(draft, index) in modelValue" :key="index" class="draft-section">
+    <div
+      v-for="(draft, index) in modelValue"
+      :key="index"
+      class="draft-section"
+      :role="modelValue.length > 1 ? 'group' : undefined"
+      :aria-label="modelValue.length > 1 ? `Draft ${index + 1}` : undefined">
       <div v-if="modelValue.length > 1" class="mb-3">
         <label :for="`draftName-${index}`" class="form-label">Draft Name</label>
         <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" class="form-control" />
