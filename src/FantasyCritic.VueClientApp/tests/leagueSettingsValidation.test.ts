@@ -78,7 +78,7 @@ describe('leagueSettingsProblems', () => {
   });
 
   it('wants two drafts in a Multi Draft league', () => {
-    expect(leagueSettingsProblems(validSettings, 'Multi Draft', oneDraft)).toEqual(['A Multi Draft league needs at least two drafts.']);
+    expect(leagueSettingsProblems(validSettings, 'Multi Draft', oneDraft)).toEqual(['Multi Draft Leagues need to have at least 2 drafts.']);
   });
 
   it('refuses more games to draft than standard games', () => {

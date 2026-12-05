@@ -103,7 +103,7 @@
 
         <div class="alert alert-info topic-break">Reminder: All of these settings can always be changed later.</div>
 
-        <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Enter a league name.</div>
+        <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Make sure all the required fields above are filled out.</div>
         <div v-else-if="settingsProblems.length > 0" class="alert alert-warning">
           <p>Can't create league.</p>
           <ul class="mb-0">

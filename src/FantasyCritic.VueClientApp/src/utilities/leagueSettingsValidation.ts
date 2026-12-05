@@ -57,7 +57,7 @@ export function leagueSettingsProblems(settings: SettingsToCheck, gameMode: Game
   if (drafts.length === 0) {
     problems.push('At least one draft is required.');
   } else if (gameMode === 'Multi Draft' && drafts.length < 2) {
-    problems.push('A Multi Draft league needs at least two drafts.');
+    problems.push('Multi Draft Leagues need to have at least 2 drafts.');
   }
 
   const totalGamesToDraft = drafts.reduce((sum, draft) => sum + draft.gamesToDraft, 0);

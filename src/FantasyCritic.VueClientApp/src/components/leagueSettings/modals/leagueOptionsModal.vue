@@ -2,20 +2,20 @@
   <b-modal :id="`leagueOptionsModal_${optionsKey}`" title="League Options" size="xl" no-footer>
     <div class="options-grid">
       <section>
-        <h3>Roster</h3>
+        <h3>Publisher Composition</h3>
         <dl class="label-value-list">
           <div>
             <dt>Total Standard Games:</dt>
             <dd>
               {{ leagueYearOptions.standardGames }}
-              <template v-if="isSingleDraft">({{ firstDraft.gamesToDraft }} drafted, {{ leagueYearOptions.standardGames - firstDraft.gamesToDraft }} pickups)</template>
+              <template v-if="isSingleDraft">, {{ firstDraft.gamesToDraft }} Drafted, {{ leagueYearOptions.standardGames - firstDraft.gamesToDraft }} Post-Draft</template>
             </dd>
           </div>
           <div>
             <dt>Total Counter Picks:</dt>
             <dd>
               {{ leagueYearOptions.counterPicks }}
-              <template v-if="isSingleDraft">({{ firstDraft.counterPicksToDraft }} drafted)</template>
+              <template v-if="isSingleDraft">, {{ firstDraft.counterPicksToDraft }} Drafted, {{ leagueYearOptions.counterPicks - firstDraft.counterPicksToDraft }} Post-Draft</template>
             </dd>
           </div>
           <div>
@@ -30,7 +30,7 @@
         <dl class="label-value-list">
           <div v-for="draft in drafts" :key="draft.draftID">
             <dt>{{ draft.name }}:</dt>
-            <dd>{{ draft.gamesToDraft }} games, {{ draft.counterPicksToDraft }} counter picks</dd>
+            <dd>{{ draft.gamesToDraft }} Standard Games, {{ draft.counterPicksToDraft }} Counter Picks</dd>
           </div>
         </dl>
       </section>
@@ -63,7 +63,7 @@
         <h3>Game Dropping Settings</h3>
         <dl class="label-value-list">
           <div>
-            <dt>Droppable Games:</dt>
+            <dt>Number of Droppable Games:</dt>
             <dd class="sub-list">
               <dl class="label-value-list">
                 <div>
