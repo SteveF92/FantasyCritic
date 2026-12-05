@@ -1,12 +1,16 @@
 <template>
   <div v-if="publisher">
     <div class="publisher-header bg-secondary">
-      <div v-if="publisher.publisherIcon && iconIsValid" class="publisher-icon">
-        {{ publisher.publisherIcon }}
-      </div>
       <div class="publisher-summary">
-        <h1 class="publisher-name">{{ publisher.publisherName }}</h1>
-        <p v-if="publisher.publisherSlogan">~"{{ publisher.publisherSlogan }}"</p>
+        <div class="publisher-name-and-icon">
+          <div v-if="publisher.publisherIcon && iconIsValid" class="publisher-icon">
+            {{ publisher.publisherIcon }}
+          </div>
+          <div class="publisher-name-and-slogan">
+            <h1 class="publisher-name">{{ publisher.publisherName }}</h1>
+            <p v-if="publisher.publisherSlogan" class="publisher-slogan fs-3 fw-bold">"{{ publisher.publisherSlogan }}"</p>
+          </div>
+        </div>
         <dl class="label-value-list fs-5">
           <div>
             <dt>Player Name:</dt>
@@ -379,15 +383,30 @@ export default defineComponent({
   column-gap: 1rem;
 }
 
-.publisher-icon {
-  font-size: 75px;
-  line-height: 1;
-  align-self: center;
-}
-
 .publisher-summary {
   flex: 1 1 0;
   min-width: 0;
+}
+
+.publisher-name-and-icon {
+  display: flex;
+  align-items: center;
+  column-gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.publisher-icon {
+  font-size: 75px;
+  line-height: 1;
+}
+
+.publisher-name-and-slogan {
+  min-width: 0;
+}
+
+.publisher-name-and-slogan h1,
+.publisher-name-and-slogan p {
+  margin-bottom: 0;
 }
 
 .publisher-name {
