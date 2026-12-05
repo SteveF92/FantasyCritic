@@ -103,22 +103,6 @@ export default defineComponent({
 
       return getGGCoverArtLinkForGame(this.masterGame, width);
     },
-    slotLabel(): string {
-      if (this.gameSlot.counterPick) {
-        return 'CPK';
-      }
-
-      if (!this.gameSlot.specialSlot) {
-        return 'REG';
-      }
-
-      if (this.gameSlot.specialSlot.requiredTags.length === 1) {
-        const singleTag = getMatchingTag(this.gameSlot.specialSlot.requiredTags[0]);
-        return singleTag.shortName;
-      }
-
-      return 'FLX';
-    },
     slotColor(): CSSProperties {
       if (this.gameSlot.counterPick) {
         return {
