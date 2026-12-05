@@ -17,8 +17,7 @@
           <span id="leagueName-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
       </div>
-      <hr />
-      <div class="mb-3">
+      <div class="mb-3 topic-break">
         <label for="initialYear" class="form-label">Year to Play</label>
         <p>The best time to start a game is at the beginning of the year, the earlier the better. You are free to start playing as early as the December before the new year begins.</p>
         <select id="initialYear" v-model="initialYear" class="form-select" :disabled="presetSelected">
@@ -27,20 +26,16 @@
       </div>
     </div>
 
-    <template v-if="readyToSetupLeagueYear && !presetSelected">
-      <hr />
-      <div class="text-well">
-        <leagueCreationPresets v-model="presetInput"></leagueCreationPresets>
-        <div class="preset-step">
-          <div class="alert alert-info preset-step-copy">These settings are just to provide a baseline, you'll be able to fine tune your settings in the next step.</div>
-          <b-button variant="primary" :disabled="!playerCountIsValid(presetInput.playerCount)" @click="lockPresets">Select Preset</b-button>
-        </div>
+    <div v-if="readyToSetupLeagueYear && !presetSelected" class="text-well topic-break">
+      <leagueCreationPresets v-model="presetInput"></leagueCreationPresets>
+      <div class="preset-step">
+        <div class="alert alert-info preset-step-copy">These settings are just to provide a baseline, you'll be able to fine tune your settings in the next step.</div>
+        <b-button variant="primary" :disabled="!playerCountIsValid(presetInput.playerCount)" @click="lockPresets">Select Preset</b-button>
       </div>
-    </template>
+    </div>
 
     <template v-if="presetSelected">
-      <hr />
-      <div class="text-well">
+      <div class="text-well topic-break">
         <div class="preset-step">
           <div class="alert alert-info preset-step-copy">
             The following settings are our recommendation for a
@@ -74,9 +69,8 @@
         </leagueYearSettings>
       </div>
 
-      <div v-if="leagueYearIsValid || leagueYearEverValid">
-        <hr />
-        <div class="text-well">
+      <template v-if="leagueYearIsValid || leagueYearEverValid">
+        <section class="text-well topic-break">
           <h2>Other Options</h2>
           <div>
             <b-form-checkbox v-model="publicLeague">
@@ -100,7 +94,7 @@
               <p>If checked, this league won't affect the site's overall stats. Please check this if you are just testing out the site.</p>
             </b-form-checkbox>
           </div>
-        </div>
+        </section>
 
         <div class="alert alert-info">
           The difference between a "Custom Rules League" and a "Test League" is that a "Custom Rules League" will still be listed alongside your normal leagues and you will see upcoming games for that
@@ -109,8 +103,7 @@
           allowed to change your "Test League" into a "Custom Rules League", since neither affect the site's stats.
         </div>
 
-        <hr />
-        <div class="alert alert-info">Reminder: All of these settings can always be changed later.</div>
+        <div class="alert alert-info topic-break">Reminder: All of these settings can always be changed later.</div>
 
         <b-alert v-if="bidsOnlyBeforeNextDraftScheduleError" variant="warning" :model-value="true">{{ bidsOnlyBeforeNextDraftScheduleError }}</b-alert>
         <div v-else-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Enter a league name.</div>
@@ -119,7 +112,7 @@
         <div class="mb-3">
           <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Create League</b-button>
         </div>
-      </div>
+      </template>
     </template>
   </form>
 </template>

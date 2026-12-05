@@ -108,6 +108,11 @@ their family.
   (`gameSearchBox`), and the action is another.
 - **`text-well`** stays a class. A well that is a section with a heading becomes `<section class="text-well">`.
 - **`<hr>`** only as a break between topics, never for spacing.
+- **A line between boxes or sections is `.topic-break`** (Steve, 2026-12-04): on the element that starts the next
+  part, it draws an `<hr>`'s line in the gap above it, from the `$hr-*` variables in `_bootstrap-overrides.scss`.
+  Where the parts are elements of their own (wells, sections, a field's block), their edges already mark the break,
+  so a screen reader needn't be told of a separator as well. The `<hr>` under each page's `h1` stays. Create League
+  was first.
 - **Table defaults** (`bordered`, `striped`, `responsive`) stay on each `b-table`: putting them in App.vue's
   defaults would need opt-outs on about 13 of the 53.
 - **Square buttons** stay. A button bigger than it needs to be can be smaller, case by case, as long as it stays

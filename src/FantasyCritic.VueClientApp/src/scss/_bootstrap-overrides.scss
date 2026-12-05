@@ -139,3 +139,20 @@ tr.table-warning td {
 p a:not(.btn) {
   text-decoration: underline;
 }
+
+// An <hr>'s line, in the gap above the element that starts a new topic: for a box or section that is its own
+// element, whose edges already mark the break, so a screen reader isn't told of a separator as well.
+.topic-break {
+  position: relative;
+  margin-top: calc(#{bs.$hr-margin-y * 2} + #{bs.$hr-border-width});
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * (#{bs.$hr-margin-y} + #{bs.$hr-border-width}));
+    left: 0;
+    right: 0;
+    border-top: bs.$hr-border-width solid bs.$hr-border-color;
+    opacity: bs.$hr-opacity;
+  }
+}

@@ -123,6 +123,21 @@ public sealed class CreateLeagueTests : UiTestBase
     }
 
     [Test]
+    public async Task EnterInAFieldDoesNotSubmit()
+    {
+        var (page, _, _, _) = await StartAsync("Standard");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create League" })).ToBeEnabledAsync();
+        await page.EvaluateAsync("() => { window.submits = 0; document.querySelector('main form').addEventListener('submit', () => window.submits++, true); }");
+
+        await page.Locator("#standardGames").FillAsync("12");
+        await page.Locator("#standardGames").PressAsync("Enter");
+        await page.Locator("#leagueName").PressAsync("Enter");
+
+        Assert.That(await page.EvaluateAsync<int>("() => window.submits"), Is.Zero);
+        await Expect(page).ToHaveURLAsync(new Regex("/create-league$"));
+    }
+
+    [Test]
     public async Task InvalidSettingsBlockCreation()
     {
         var (page, _, _, _) = await StartAsync("Standard");
