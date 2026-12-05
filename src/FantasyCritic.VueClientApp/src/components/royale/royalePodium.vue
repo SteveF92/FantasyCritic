@@ -72,7 +72,7 @@ export default defineComponent({
 <style scoped>
 .royale-podium {
   background: #252525;
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+  border: 2px solid rgba(var(--bs-primary-rgb), 0.35);
   border-radius: 8px;
   padding: 8px 10px 0;
   margin-bottom: 10px;

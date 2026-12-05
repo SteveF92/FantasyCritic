@@ -343,7 +343,7 @@ export default defineComponent({
 <style scoped>
 .publisher-header {
   margin: 10px 0 1rem;
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
+  border: 2px solid rgba(var(--bs-primary-rgb), 0.35);
   border-radius: 8px;
   padding: 5px 10px;
   display: flex;
