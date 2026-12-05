@@ -4,26 +4,26 @@
     <div class="game-image-area" :class="{ 'small-game-image-area': useSmallImages }">
       <masterGamePopover v-if="masterGame" :master-game="masterGame" hide-image>
         <img v-if="ggCoverArtLink" :src="ggCoverArtLink" :alt="masterGame.gameName" class="game-image" />
-        <span v-else class="game-text game-name">{{ masterGame.gameName }}</span>
+        <span v-else class="outlined-text game-text game-name">{{ masterGame.gameName }}</span>
       </masterGamePopover>
-      <div v-else-if="game" class="game-text game-name">{{ game.gameName }}</div>
-      <div v-else class="game-text game-name">[Slot Empty]</div>
+      <div v-else-if="game" class="outlined-text game-text game-name">{{ game.gameName }}</div>
+      <div v-else class="outlined-text game-text game-name">[Slot Empty]</div>
     </div>
 
     <div class="bottom-text-area">
       <template v-if="game">
         <template v-if="game.willRelease">
-          <div class="game-text">{{ formatPublisherGameReleaseDate(game, true) }}</div>
-          <div v-if="game.criticScore" class="game-text">Score: {{ roundNumber(game.criticScore, 2) }}</div>
-          <div v-if="!game.criticScore" class="game-text">
+          <div class="outlined-text game-text">{{ formatPublisherGameReleaseDate(game, true) }}</div>
+          <div v-if="game.criticScore" class="outlined-text game-text">Score: {{ roundNumber(game.criticScore, 2) }}</div>
+          <div v-if="!game.criticScore" class="outlined-text game-text">
             <span v-show="!useSmallImages" class="projection-label">Projection:</span>
             <span v-show="useSmallImages" class="projection-label">Proj.</span>
             <span v-if="gameSlot.projectedFantasyPoints != null" class="projected-text">~{{ roundNumber(gameSlot.projectedFantasyPoints, 2) }}</span>
           </div>
         </template>
         <template v-else>
-          <div v-if="leagueYear && !leagueYear.supportedYear.finished" class="game-text">Will Not Release</div>
-          <div v-else class="game-text">Did Not Release</div>
+          <div v-if="leagueYear && !leagueYear.supportedYear.finished" class="outlined-text game-text">Will Not Release</div>
+          <div v-else class="outlined-text game-text">Did Not Release</div>
         </template>
       </template>
     </div>
@@ -124,11 +124,6 @@ export default defineComponent({
 }
 
 .game-text {
-  text-shadow:
-    0 0 2px black,
-    0 0 2px black,
-    0 0 2px black,
-    0 0 2px black;
   font-weight: bold;
   text-align: center;
   font-size: 1rem;
