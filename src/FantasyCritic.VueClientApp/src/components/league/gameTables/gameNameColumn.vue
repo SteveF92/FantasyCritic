@@ -53,7 +53,7 @@
           <p>The intention is for the league to discuss what should happen. If you manually mark the game as eligible or change your league rules, this will disappear.</p>
           <p>You could also choose to remove the game. The manager can use "Remove Publisher Game" to do that.</p>
         </template>
-        <h5>Errors</h5>
+        <p>Errors:</p>
         <ul>
           <li v-for="error in gameSlot.eligibilityErrors" :key="error">{{ error }}</li>
         </ul>
