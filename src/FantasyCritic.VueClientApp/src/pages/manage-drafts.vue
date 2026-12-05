@@ -17,30 +17,25 @@
             <b-badge :variant="statusVariant(draft)" class="ms-2">{{ statusLabel(draft) }}</b-badge>
           </div>
 
-          <!-- Read view -->
           <div v-if="editingDraftId !== draft.draftID" class="mt-2">
-            <div>
-              <strong>{{ draftDateLabel(draft) }}:</strong>
-              {{ ' ' }}
-              <template v-if="draft.playStarted">
-                {{ draftStartedDisplay(draft) }}
-              </template>
-              <template v-else>
-                {{ draft.scheduledDate || '—' }}
-              </template>
-            </div>
-            <div>
-              <strong>Games to Draft:</strong>
-              {{ draft.gamesToDraft }}
-            </div>
-            <div>
-              <strong>Counter Picks to Draft:</strong>
-              {{ draft.counterPicksToDraft }}
-            </div>
-            <div v-if="leagueYear.drafts.length > 1 && draft.counterPicksToDraft > 0">
-              <strong>Counter Picks From This Draft Only:</strong>
-              {{ draft.counterPicksMustBeFromThisDraft ? 'Yes' : 'No' }}
-            </div>
+            <dl class="label-value-list mb-0">
+              <div>
+                <dt>{{ draftDateLabel(draft) }}:</dt>
+                <dd>{{ draft.playStarted ? draftStartedDisplay(draft) : draft.scheduledDate || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Games to Draft:</dt>
+                <dd>{{ draft.gamesToDraft }}</dd>
+              </div>
+              <div>
+                <dt>Counter Picks to Draft:</dt>
+                <dd>{{ draft.counterPicksToDraft }}</dd>
+              </div>
+              <div v-if="leagueYear.drafts.length > 1 && draft.counterPicksToDraft > 0">
+                <dt>Counter Picks From This Draft Only:</dt>
+                <dd>{{ draft.counterPicksMustBeFromThisDraft ? 'Yes' : 'No' }}</dd>
+              </div>
+            </dl>
             <div class="mt-2">
               <b-button v-if="editingDraftId === null" size="sm" variant="info" @click="startEdit(draft)">Edit</b-button>
               <b-button
@@ -65,9 +60,8 @@
             </div>
           </div>
 
-          <!-- Edit form -->
           <ValidationForm v-else v-slot="{ meta }" as="">
-            <div class="mt-2">
+            <form class="mt-2" @submit.prevent="submitEdit(draft, meta.valid)">
               <b-alert v-if="edit.errorInfo" variant="danger" :model-value="true">{{ edit.errorInfo }}</b-alert>
               <div class="mb-3">
                 <label class="form-label" for="editDraftName">Draft Name</label>
@@ -89,10 +83,10 @@
                     type="number"
                     class="form-control"
                     :disabled="draft.playStatus !== 'NotStartedDraft'"
-                    aria-describedby="editDraftGamesToDraft-error" />
+                    aria-describedby="editDraftGamesToDraft-error editDraftStarted-hint" />
                   <span id="editDraftGamesToDraft-error" class="text-danger">{{ errors[0] }}</span>
                 </ValidationField>
-                <small v-if="draft.playStatus !== 'NotStartedDraft'" class="text-body-secondary">Cannot change after draft has started.</small>
+                <small v-if="draft.playStatus !== 'NotStartedDraft'" id="editDraftStarted-hint" class="text-body-secondary">Cannot change after draft has started.</small>
               </div>
               <div class="mb-3">
                 <label class="form-label" for="editDraftCounterPicksToDraft">Counter Picks to Draft</label>
@@ -121,9 +115,9 @@
                 </b-form-checkbox>
               </div>
               <div v-if="editDraftProblem" class="alert alert-warning">{{ editDraftProblem }}</div>
-              <b-button size="sm" variant="primary" :disabled="!meta.valid || !!editDraftProblem || edit.isBusy" @click="submitEdit(draft, meta.valid)">Save</b-button>
+              <b-button type="submit" size="sm" variant="primary" :disabled="!meta.valid || !!editDraftProblem || edit.isBusy">Save</b-button>
               <b-button size="sm" variant="secondary" class="ms-2" :disabled="edit.isBusy" @click="cancelEdit()">Cancel</b-button>
-            </div>
+            </form>
           </ValidationForm>
         </b-card>
       </div>
@@ -134,92 +128,100 @@
         <h3>Add Another Draft</h3>
         <b-alert v-if="create.errorInfo" variant="danger" :model-value="true">{{ create.errorInfo }}</b-alert>
         <ValidationForm v-slot="{ meta, resetForm }" as="">
-          <b-card>
-            <div class="mb-3">
-              <label class="form-label" for="newDraftName">Draft Name</label>
-              <ValidationField v-slot="{ errors }" :model-value="newDraft.name" name="Draft Name" rules="required">
-                <input id="newDraftName" v-model="newDraft.name" type="text" class="form-control" placeholder="e.g. Summer Draft" aria-describedby="newDraftName-error" />
-                <span id="newDraftName-error" class="text-danger">{{ errors[0] }}</span>
-              </ValidationField>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="newDraftScheduledDate">Scheduled Date (optional)</label>
-              <input id="newDraftScheduledDate" v-model="newDraft.scheduledDate" type="date" class="form-control" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="newDraftGamesToDraft">Games to Draft</label>
-              <ValidationField v-slot="{ errors }" :model-value="newDraft.gamesToDraft" name="Games to Draft" rules="required|min_value:0|max_value:50|integer">
-                <input id="newDraftGamesToDraft" v-model.number="newDraft.gamesToDraft" type="number" min="0" class="form-control" aria-describedby="newDraftGamesToDraft-error" />
-                <span id="newDraftGamesToDraft-error" class="text-danger">{{ errors[0] }}</span>
-              </ValidationField>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="newDraftCounterPicksToDraft">Counter Picks to Draft</label>
-              <ValidationField
-                v-slot="{ errors }"
-                :model-value="newDraft.counterPicksToDraft"
-                name="Counter Picks to Draft"
-                :rules="`required|min_value:0|max_value:${counterPicksToDraftLimit(newDraft)}|integer`">
-                <input id="newDraftCounterPicksToDraft" v-model.number="newDraft.counterPicksToDraft" type="number" min="0" class="form-control" aria-describedby="newDraftCounterPicksToDraft-error" />
-                <span id="newDraftCounterPicksToDraft-error" class="text-danger">{{ errors[0] }}</span>
-              </ValidationField>
-            </div>
-            <div v-if="newDraft.counterPicksToDraft > 0" class="mb-3">
-              <b-form-checkbox v-model="newDraft.counterPicksMustBeFromThisDraft">
-                <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
-                <p>
-                  If checked, all of the counter picks included in this draft must be of the standard games taken in this draft. If you don't enable this, players will be able to counter pick a game
-                  that was drafted in a previous draft. It's recommended that you keep this enabled.
-                </p>
-              </b-form-checkbox>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="newDraftAdditionalStandardGames">Additional Standard Games</label>
-              <b-alert :model-value="true" variant="info">
-                If you want, you can expand the total roster size to make room for this draft's picks. If you already have all the slots you want set up, you can leave this at 0.
-              </b-alert>
-              <ValidationField v-slot="{ errors }" :model-value="newDraft.additionalStandardGames" name="Additional Standard Games" rules="required|min_value:0|integer">
-                <input
-                  id="newDraftAdditionalStandardGames"
-                  v-model.number="newDraft.additionalStandardGames"
-                  type="number"
-                  min="0"
-                  class="form-control"
-                  aria-describedby="newDraftAdditionalStandardGames-error" />
-                <span id="newDraftAdditionalStandardGames-error" class="text-danger">{{ errors[0] }}</span>
-              </ValidationField>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="newDraftAdditionalCounterPicks">Additional Counter Picks</label>
-              <ValidationField
-                v-slot="{ errors }"
-                :model-value="newDraft.additionalCounterPicks"
-                name="Additional Counter Picks"
-                :rules="`required|min_value:0|max_value:${additionalCounterPicksLimit(leagueYear.settings, newDraft.additionalStandardGames)}|integer`">
-                <input
-                  id="newDraftAdditionalCounterPicks"
-                  v-model.number="newDraft.additionalCounterPicks"
-                  type="number"
-                  min="0"
-                  class="form-control"
-                  aria-describedby="newDraftAdditionalCounterPicks-error" />
-                <span id="newDraftAdditionalCounterPicks-error" class="text-danger">{{ errors[0] }}</span>
-              </ValidationField>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">New Special Slots (optional)</label>
-              <specialGameSlotSelector v-model="newDraft.newSpecialGameSlots"></specialGameSlotSelector>
-              <b-alert :model-value="true" variant="warning" v-if="specialSlotsExceedStandardGames" class="mt-2">
-                You are adding {{ newSpecialSlotCount }} special slot{{ newSpecialSlotCount !== 1 ? 's' : '' }} but only {{ newDraft.additionalStandardGames }} additional standard game{{
-                  newDraft.additionalStandardGames !== 1 ? 's' : ''
-                }}. You must add at least as many 'Additional Standard Games' as new special slots, otherwise the new special slots would convert existing standard slots into special slots.
-              </b-alert>
-            </div>
-            <div v-for="problem in newDraftProblems" :key="problem" class="alert alert-warning">{{ problem }}</div>
-            <b-button variant="success" :disabled="!meta.valid || newDraftProblems.length > 0 || specialSlotsExceedStandardGames || create.isBusy" @click="submitNewDraft(meta.valid, resetForm)">
-              Add Draft
-            </b-button>
-          </b-card>
+          <form @submit.prevent>
+            <b-card>
+              <div class="mb-3">
+                <label class="form-label" for="newDraftName">Draft Name</label>
+                <ValidationField v-slot="{ errors }" :model-value="newDraft.name" name="Draft Name" rules="required">
+                  <input id="newDraftName" v-model="newDraft.name" type="text" class="form-control" placeholder="e.g. Summer Draft" aria-describedby="newDraftName-error" />
+                  <span id="newDraftName-error" class="text-danger">{{ errors[0] }}</span>
+                </ValidationField>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="newDraftScheduledDate">Scheduled Date (optional)</label>
+                <input id="newDraftScheduledDate" v-model="newDraft.scheduledDate" type="date" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="newDraftGamesToDraft">Games to Draft</label>
+                <ValidationField v-slot="{ errors }" :model-value="newDraft.gamesToDraft" name="Games to Draft" rules="required|min_value:0|max_value:50|integer">
+                  <input id="newDraftGamesToDraft" v-model.number="newDraft.gamesToDraft" type="number" min="0" class="form-control" aria-describedby="newDraftGamesToDraft-error" />
+                  <span id="newDraftGamesToDraft-error" class="text-danger">{{ errors[0] }}</span>
+                </ValidationField>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="newDraftCounterPicksToDraft">Counter Picks to Draft</label>
+                <ValidationField
+                  v-slot="{ errors }"
+                  :model-value="newDraft.counterPicksToDraft"
+                  name="Counter Picks to Draft"
+                  :rules="`required|min_value:0|max_value:${counterPicksToDraftLimit(newDraft)}|integer`">
+                  <input
+                    id="newDraftCounterPicksToDraft"
+                    v-model.number="newDraft.counterPicksToDraft"
+                    type="number"
+                    min="0"
+                    class="form-control"
+                    aria-describedby="newDraftCounterPicksToDraft-error" />
+                  <span id="newDraftCounterPicksToDraft-error" class="text-danger">{{ errors[0] }}</span>
+                </ValidationField>
+              </div>
+              <div v-if="newDraft.counterPicksToDraft > 0" class="mb-3">
+                <b-form-checkbox v-model="newDraft.counterPicksMustBeFromThisDraft">
+                  <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
+                  <p>
+                    If checked, all of the counter picks included in this draft must be of the standard games taken in this draft. If you don't enable this, players will be able to counter pick a game
+                    that was drafted in a previous draft. It's recommended that you keep this enabled.
+                  </p>
+                </b-form-checkbox>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="newDraftAdditionalStandardGames">Additional Standard Games</label>
+                <div id="newDraftAdditionalStandardGames-hint" class="alert alert-info">
+                  If you want, you can expand the total roster size to make room for this draft's picks. If you already have all the slots you want set up, you can leave this at 0.
+                </div>
+                <ValidationField v-slot="{ errors }" :model-value="newDraft.additionalStandardGames" name="Additional Standard Games" rules="required|min_value:0|integer">
+                  <input
+                    id="newDraftAdditionalStandardGames"
+                    v-model.number="newDraft.additionalStandardGames"
+                    type="number"
+                    min="0"
+                    class="form-control"
+                    aria-describedby="newDraftAdditionalStandardGames-hint newDraftAdditionalStandardGames-error" />
+                  <span id="newDraftAdditionalStandardGames-error" class="text-danger">{{ errors[0] }}</span>
+                </ValidationField>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="newDraftAdditionalCounterPicks">Additional Counter Picks</label>
+                <ValidationField
+                  v-slot="{ errors }"
+                  :model-value="newDraft.additionalCounterPicks"
+                  name="Additional Counter Picks"
+                  :rules="`required|min_value:0|max_value:${additionalCounterPicksLimit(leagueYear.settings, newDraft.additionalStandardGames)}|integer`">
+                  <input
+                    id="newDraftAdditionalCounterPicks"
+                    v-model.number="newDraft.additionalCounterPicks"
+                    type="number"
+                    min="0"
+                    class="form-control"
+                    aria-describedby="newDraftAdditionalCounterPicks-error" />
+                  <span id="newDraftAdditionalCounterPicks-error" class="text-danger">{{ errors[0] }}</span>
+                </ValidationField>
+              </div>
+              <div class="mb-3" role="group" aria-labelledby="newSpecialSlots-label">
+                <span id="newSpecialSlots-label" class="form-label d-inline-block fw-bold">New Special Slots (optional)</span>
+                <specialGameSlotSelector v-model="newDraft.newSpecialGameSlots"></specialGameSlotSelector>
+                <b-alert :model-value="true" variant="warning" v-if="specialSlotsExceedStandardGames" class="mt-2">
+                  You are adding {{ newSpecialSlotCount }} special slot{{ newSpecialSlotCount !== 1 ? 's' : '' }} but only {{ newDraft.additionalStandardGames }} additional standard game{{
+                    newDraft.additionalStandardGames !== 1 ? 's' : ''
+                  }}. You must add at least as many 'Additional Standard Games' as new special slots, otherwise the new special slots would convert existing standard slots into special slots.
+                </b-alert>
+              </div>
+              <div v-for="problem in newDraftProblems" :key="problem" class="alert alert-warning">{{ problem }}</div>
+              <b-button variant="success" :disabled="!meta.valid || newDraftProblems.length > 0 || specialSlotsExceedStandardGames || create.isBusy" @click="submitNewDraft(meta.valid, resetForm)">
+                Add Draft
+              </b-button>
+            </b-card>
+          </form>
         </ValidationForm>
       </div>
       <div v-else class="alert alert-info">You cannot add a draft while one is in progress.</div>
