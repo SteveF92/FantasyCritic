@@ -1,11 +1,11 @@
 <template>
   <span class="game-name-column">
     <span class="game-name-side">
-      <b-button v-show="moveMode && game && !heldSlot && !gameSlot.counterPick" variant="danger" class="move-button position-relative" @click="holdGame">
+      <b-button v-show="moveMode && game && !heldSlot && !gameSlot.counterPick" variant="danger" class="move-button outlined-text position-relative" @click="holdGame">
         Move
         <span v-if="game" class="visually-hidden">{{ game.gameName }}</span>
       </b-button>
-      <b-button v-show="heldSlot && !gameSlot.counterPick" variant="success" class="move-button" @click="placeGame">Here</b-button>
+      <b-button v-show="heldSlot && !gameSlot.counterPick" variant="success" class="move-button outlined-text" @click="placeGame">Here</b-button>
       <slotTypeBadge v-if="hasSpecialSlots || gameSlot.counterPick || gameSlot.former" :game-slot="gameSlot"></slotTypeBadge>
       <span v-if="game" class="master-game-popover">
         <masterGamePopover v-if="game.masterGame" :master-game="game.masterGame" :show-as-warning="gameSlot.showWarningRow"></masterGamePopover>
@@ -282,10 +282,5 @@ export default defineComponent({
   height: 25px;
   border-radius: 4px;
   color: #ffffff;
-  text-shadow:
-    0 0 2px black,
-    0 0 2px black,
-    0 0 2px black,
-    0 0 2px black;
 }
 </style>
