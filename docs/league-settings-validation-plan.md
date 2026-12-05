@@ -1,0 +1,73 @@
+# League settings validation
+
+Part of family 7 of the page pass ([client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md)): checklist
+item 10, "one statement of the rules", for Create League, Create Conference, Edit League and Manage Drafts.
+
+Not started (2026-12-05).
+
+## The problem
+
+The settings are checked in three places that disagree, and between them some invalid settings reach the server.
+
+- **The fields' rules** (vee-validate `ValidationField`s in `leagueYearSettings`, `DraftCreationSettings`,
+  `leagueCreationPresets` and the pages) show an error under the box, but never disable the button.
+- **Each page's `leagueYearIsValid`** is all that disables the button. It repeats the standard games range, holds
+  counter picks to 20, and checks the name, the player count, the number of drafts and the bids-before-next-draft
+  dates. Create League, Create Conference and Edit League each have their own copy.
+- **The server** checks ranges with `[Range]` and the rest in each request's `IsValid()`.
+
+What that lets through, or blocks for no reason:
+
+| Setting | Field | Page | Server |
+|---|---|---|---|
+| Counter picks | up to 50, no minimum | 0 to 20 | 0 to 50 |
+| Minimum bid | 0 to 100 | not checked | not checked: anything is saved |
+| Drop limits | 0 to 100 | not checked | 0 to 100 |
+| Games to draft, counter picks to draft | 1 to 50, 0 to 50 | Edit League's first draft only | at least 1, at least 0 |
+| Counter picks to draft, "must be from this draft" | not checked | not checked | no more than games to draft |
+| Special slots without a tag | a warning | not checked | refused |
+| Games to draft over the total | a warning | not checked | refused |
+
+## Decisions
+
+- **Counter picks: 0 to 50, and no more than the standard games** (Steve, 2026-12-05), on the field and the
+  server.
+- **Minimum bid: 0 to 100 on the server** (Steve), as the field already says.
+- **Fields own their limits.** Each page's `<form>` becomes a `ValidationForm`. A `ValidationField` registers with
+  the nearest form even from inside a child component, so its `meta.valid` covers every field in the settings
+  components. The number checks leave `leagueYearIsValid`.
+- **The page keeps only what spans fields**, in one shared helper with Vitest tests in place of three copies: at
+  least two drafts in Multi Draft, the bids-before-next-draft dates, every special slot having a tag, no more
+  special slots than standard games, and games to draft within the total. It returns the problems as messages, so
+  the page can say what's wrong in place of "Some of your settings are invalid".
+- **A rule that depends on another value stays a field rule**, with the other value in its rules: counter picks'
+  maximum follows the standard games, counter picks to draft's follows games to draft when "must be from this
+  draft" is on.
+- **The button is disabled unless both pass.** The two warnings the server refuses (slots without a tag, too many
+  games to draft) block it too, in place of letting the request fail after Create.
+- **Manage Drafts** has no vee-validate. Its add and edit forms are separate requests, so each gets its own
+  `ValidationForm`.
+
+## Steps
+
+One commit each, reviewed before the next.
+
+1. **Server.** `[Range(0, 100)]` on `LeagueYearSettingsRequest.MinimumBidAmount`; `IsValid()` refuses more counter
+   picks than standard games. Integration tests for both, through Create League and Edit League. Regenerate the
+   API clients. An existing league with more counter picks than standard games can't be saved from Edit League
+   until it has fewer; check production for any before deploying.
+2. **The shared helper and the field rules.** `utilities/leagueSettingsValidation.ts` with the cross-field checks
+   and Vitest tests. Field rules to match the server: counter picks `min_value:0` and a maximum of the lower of 50
+   and the standard games; counter picks to draft at most games to draft when "must be from this draft" is on.
+   Check that `meta.valid` follows a rule whose limit changes (counter picks when the standard games drop below
+   it): vee-validate revalidates on a rules change only once the field has been validated.
+3. **Create League.** The form becomes a `ValidationForm`; the button follows `meta.valid` and the helper; the
+   warning names the helper's problem. UI tests: counter picks over the standard games, a special slot without a
+   tag, and a minimum bid of 200 each disable Create League with a message.
+4. **Create Conference.** The same, with its page pass after it.
+5. **Edit League.** The same. Its first draft's fields come from `DraftCreationSettings` in the slot.
+6. **Manage Drafts.** A `ValidationForm` for adding a draft and one for editing; Save and Add Draft follow them.
+
+## Found along the way
+
+Logged in the page pass's [Found along the way](client-refresh-page-pass-plan.md#found-along-the-way) as family 7.

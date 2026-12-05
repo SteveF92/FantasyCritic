@@ -355,7 +355,8 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
 - **`specialGameSlotSelector`'s tag selectors** have no label; `masterGameTagSelector` takes an `id` for one
   (item 11). Fixed.
 - **vee-validate without a `ValidationForm`** (item 10): `DraftCreationSettings`, `leagueCreationPresets`,
-  `leagueYearSettings`, `create-league` and `create-conference`, which decide with `leagueYearIsValid`.
+  `leagueYearSettings`, `create-league` and `create-conference`, which decide with `leagueYearIsValid`. Planned in
+  [league-settings-validation-plan.md](league-settings-validation-plan.md) (Steve, 2026-12-05).
 - **`<label>` for prose** (item 12): Manage Drafts' "New Special Slots".
 - **Fixed-copy `b-alert`s** (item 3): the preset step copy on both create pages, Create League's alert at its
   end, Manage Drafts' info alert.
