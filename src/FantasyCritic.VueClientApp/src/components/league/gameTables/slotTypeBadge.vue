@@ -4,7 +4,10 @@
       <masterGameTagBadge v-if="gameSlot.specialSlot.requiredTags.length === 1" :tag-name="gameSlot.specialSlot.requiredTags[0]" short class="slot-badge"></masterGameTagBadge>
       <b-popover v-else placement="top" title="Flex Slot">
         <template #target>
-          <span class="badge tag-badge slot-badge mg-badge-text" :style="getMultiBadgeColor(gameSlot.specialSlot.requiredTags)" :class="{ 'no-background': hideBackground }">FLX</span>
+          <span class="badge tag-badge slot-badge mg-badge-text" :style="getMultiBadgeColor(gameSlot.specialSlot.requiredTags)" :class="{ 'no-background': hideBackground }">
+            <span aria-hidden="true">FLX</span>
+            <span class="visually-hidden">Flex Slot</span>
+          </span>
         </template>
         <p>A game in this slot must have at least one of these tags:</p>
         <ul>
@@ -13,10 +16,17 @@
       </b-popover>
     </template>
     <span v-if="!gameSlot.former && !gameSlot.specialSlot && !gameSlot.counterPick" v-b-popover.hover.focus.top="regularText" class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">
-      REG
+      <span aria-hidden="true">REG</span>
+      <span class="visually-hidden">{{ regularText.title }}</span>
     </span>
-    <span v-if="gameSlot.former" v-b-popover.hover.focus.top="droppedText" class="badge tag-badge dropped-badge slot-badge mg-badge-text">DRP</span>
-    <span v-if="!gameSlot.specialSlot && gameSlot.counterPick" v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">CPK</span>
+    <span v-if="gameSlot.former" v-b-popover.hover.focus.top="droppedText" class="badge tag-badge dropped-badge slot-badge mg-badge-text">
+      <span aria-hidden="true">DRP</span>
+      <span class="visually-hidden">{{ droppedText.title }}</span>
+    </span>
+    <span v-if="!gameSlot.specialSlot && gameSlot.counterPick" v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">
+      <span aria-hidden="true">CPK</span>
+      <span class="visually-hidden">{{ counterPickText.title }}</span>
+    </span>
   </span>
 </template>
 
@@ -57,6 +67,7 @@ export default defineComponent({
 
 <style scoped>
 .slot-badge {
+  position: relative;
   margin-right: 8px;
 }
 
