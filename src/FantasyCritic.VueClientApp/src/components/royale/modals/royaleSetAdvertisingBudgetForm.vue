@@ -75,7 +75,7 @@ export default defineComponent({
         masterGameID: publisherGame.masterGame.masterGameID,
         advertisingMoney: budget
       };
-      const result = await this.submit.makeRequest(() => royaleClient.setAdvertisingMoney(request), 'Something went wrong when setting the budget.');
+      const result = await this.submit.makeRequest(() => royaleClient.setAdvertisingMoney(request), 'Something went wrong when setting the advertising budget.');
       if (!result.ok) {
         return;
       }

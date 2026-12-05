@@ -48,7 +48,7 @@ export default defineComponent({
         quarter: this.royaleYearQuarter.quarter,
         publisherName: this.publisherName.trim()
       };
-      const result = await this.submit.makeRequest(() => royaleClient.createRoyalePublisher(request), 'Failed to create publisher.');
+      const result = await this.submit.makeRequest(() => royaleClient.createRoyalePublisher(request), 'Something went wrong when creating your royale publisher.');
       if (!result.ok) {
         return;
       }

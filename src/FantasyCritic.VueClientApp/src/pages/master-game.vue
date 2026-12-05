@@ -196,25 +196,25 @@ export default defineComponent({
       await Promise.all(tasks);
     },
     async fetchMasterGame() {
-      const result = await this.loadGame.makeRequest(() => gameClient.masterGame(this.mastergameid), 'Failed to load the game.');
+      const result = await this.loadGame.makeRequest(() => gameClient.masterGame(this.mastergameid), 'Something went wrong when fetching this game.');
       if (result.ok) {
         this.masterGame = result.value;
       }
     },
     async fetchMasterGameChangeLog() {
-      const result = await this.loadChangeLog.makeRequest(() => gameClient.masterGameChangeLog(this.mastergameid), "Failed to load the game's change log.");
+      const result = await this.loadChangeLog.makeRequest(() => gameClient.masterGameChangeLog(this.mastergameid), "Something went wrong when fetching this game's change log.");
       if (result.ok) {
         this.changeLog = result.value;
       }
     },
     async fetchMasterGameYears() {
-      const result = await this.loadYears.makeRequest(() => gameClient.masterGameYears(this.mastergameid), "Failed to load the game's yearly stats.");
+      const result = await this.loadYears.makeRequest(() => gameClient.masterGameYears(this.mastergameid), "Something went wrong when fetching this game's yearly stats.");
       if (result.ok) {
         this.masterGameYears = result.value;
       }
     },
     async fetchLeaguesWithMasterGame() {
-      const result = await this.loadLeagues.makeRequest(() => gameClient.leagueYearsWithMasterGame(this.mastergameid), 'Failed to load the leagues with this game.');
+      const result = await this.loadLeagues.makeRequest(() => gameClient.leagueYearsWithMasterGame(this.mastergameid), 'Something went wrong when fetching the leagues with this game.');
       if (!result.ok) {
         return;
       }

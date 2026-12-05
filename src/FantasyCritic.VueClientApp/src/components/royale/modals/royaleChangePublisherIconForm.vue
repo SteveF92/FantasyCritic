@@ -67,7 +67,7 @@ export default defineComponent({
         publisherIcon: this.newPublisherIcon
       };
 
-      const result = await this.submit.makeRequest(() => royaleClient.changePublisherIcon(request), 'Something went wrong.');
+      const result = await this.submit.makeRequest(() => royaleClient.changePublisherIcon(request), 'Something went wrong when changing your publisher icon.');
       if (!result.ok) {
         return;
       }

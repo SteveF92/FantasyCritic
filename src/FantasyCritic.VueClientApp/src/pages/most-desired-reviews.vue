@@ -121,7 +121,7 @@ export default defineComponent({
     openCriticLink
   },
   async created() {
-    const result = await this.load.makeRequest(() => gameClient.getMostDesiredReviews(), 'Something went wrong when loading the most desired reviews.');
+    const result = await this.load.makeRequest(() => gameClient.getMostDesiredReviews(), 'Something went wrong when fetching the most desired reviews.');
     if (result.ok) {
       this.mostDesiredReviews = result.value;
     }

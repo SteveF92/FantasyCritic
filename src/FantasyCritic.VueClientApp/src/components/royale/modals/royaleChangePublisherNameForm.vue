@@ -52,7 +52,7 @@ export default defineComponent({
         publisherID: this.userRoyalePublisher.publisherID,
         publisherName: this.newPublisherName.trim()
       };
-      const result = await this.submit.makeRequest(() => royaleClient.changePublisherName(request), 'Something went wrong.');
+      const result = await this.submit.makeRequest(() => royaleClient.changePublisherName(request), 'Something went wrong when changing your publisher name.');
       if (!result.ok) {
         return;
       }

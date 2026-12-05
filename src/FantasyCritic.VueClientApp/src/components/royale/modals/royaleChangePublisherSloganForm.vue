@@ -48,7 +48,7 @@ export default defineComponent({
         publisherID: this.userRoyalePublisher.publisherID,
         publisherSlogan: this.newPublisherSlogan?.trim()
       };
-      const result = await this.submit.makeRequest(() => royaleClient.changePublisherSlogan(request), 'Something went wrong.');
+      const result = await this.submit.makeRequest(() => royaleClient.changePublisherSlogan(request), 'Something went wrong when changing your publisher slogan.');
       if (!result.ok) {
         return;
       }

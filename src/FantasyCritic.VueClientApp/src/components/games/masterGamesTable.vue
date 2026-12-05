@@ -27,7 +27,7 @@
             </template>
           </b-form-select>
 
-          <b-form-select v-model="sortOrder" :disabled="!sortKey" :aria-describedby="ariaDescribedby" aria-label="Sort direction" size="sm" class="w-25">
+          <b-form-select v-model="sortOrder" :disabled="!sortKey" :aria-describedby="ariaDescribedby" aria-label="Sort Direction" size="sm" class="w-25">
             <option value="asc">Asc</option>
             <option value="desc">Desc</option>
           </b-form-select>

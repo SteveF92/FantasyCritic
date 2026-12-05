@@ -99,7 +99,7 @@ export default defineComponent({
     formatScore,
     async fetchHistory(): Promise<void> {
       this.historyData = null;
-      const result = await this.load.makeRequest(() => royaleClient.userRoyaleHistory(this.userid), 'Failed to load Royale history.');
+      const result = await this.load.makeRequest(() => royaleClient.userRoyaleHistory(this.userid), 'Something went wrong when fetching royale history.');
       if (!result.ok) {
         return;
       }

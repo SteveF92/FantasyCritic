@@ -100,7 +100,7 @@ export default defineComponent({
         leagueID: league.leagueID,
         archive: shouldArchive
       };
-      const failureMessage = shouldArchive ? 'Failed to archive the league.' : 'Failed to un-archive the league.';
+      const failureMessage = shouldArchive ? 'Something went wrong when archiving that league.' : 'Something went wrong when un-archiving that league.';
       const result = await this.setArchiveStatus.makeRequest(() => leagueClient.setArchiveStatus(model), failureMessage);
       if (result.ok) {
         league.archived = shouldArchive;
@@ -121,7 +121,7 @@ export default defineComponent({
       const model: FollowLeagueRequest = {
         leagueID: league.leagueID
       };
-      const result = await this.unfollow.makeRequest(() => leagueClient.unfollowLeague(model), 'Failed to unfollow the league.');
+      const result = await this.unfollow.makeRequest(() => leagueClient.unfollowLeague(model), 'Something went wrong when unfollowing that league.');
       if (result.ok) {
         this.$emit('league-unfollowed', league.leagueID);
       }

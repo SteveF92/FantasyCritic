@@ -10,7 +10,7 @@
   <hr />
   <b-alert v-if="loadLeagues.errorInfo" variant="danger" :model-value="true">{{ loadLeagues.errorInfo }}</b-alert>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-  <nav aria-label="Master games">
+  <nav aria-label="Master Games">
     <ul class="master-games-nav" role="list">
       <li v-for="(item, index) in navItems" :key="item.label">
         <router-link :to="item.to" class="text-primary">{{ item.label }}</router-link
@@ -183,14 +183,14 @@ export default defineComponent({
       const year = this.selectedYear;
       const league = this.selectedLeague;
       if (!league) {
-        const result = await this.load.makeRequest(() => gameClient.masterGameYearAll(year), 'Something went wrong when loading the games.');
+        const result = await this.load.makeRequest(() => gameClient.masterGameYearAll(year), 'Something went wrong when fetching games.');
         if (result.ok) {
           this.flatMasterGameYears = result.value;
         }
         return;
       }
 
-      const result = await this.load.makeRequest(() => gameClient.masterGameYearInLeagueContext(year, league.leagueID), 'Something went wrong when loading the games.');
+      const result = await this.load.makeRequest(() => gameClient.masterGameYearInLeagueContext(year, league.leagueID), 'Something went wrong when fetching games.');
       if (result.ok) {
         this.possibleMasterGameYears = result.value;
       }
@@ -201,7 +201,7 @@ export default defineComponent({
         return;
       }
 
-      const result = await this.loadLeagues.makeRequest(() => leagueClient.myLeagues(this.selectedYear), 'Something went wrong when loading your leagues.');
+      const result = await this.loadLeagues.makeRequest(() => leagueClient.myLeagues(this.selectedYear), 'Something went wrong when fetching your leagues.');
       if (result.ok) {
         this.myLeaguesForYear = result.value.filter((x) => !x.testLeague && !x.userIsFollowingLeague && x.userIsActiveInMostRecentYearForLeague && x.leagueIsActiveInActiveYear);
       }

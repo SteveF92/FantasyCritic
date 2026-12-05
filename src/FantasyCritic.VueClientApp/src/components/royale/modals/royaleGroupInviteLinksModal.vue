@@ -4,14 +4,14 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <p>Send one of these links to anyone you want to invite to the group.</p>
     <div v-for="(link, index) in activeLinks" :key="link.inviteID" class="invite-link">
-      <input type="text" class="form-control" :value="inviteLinkUrl(link.inviteCode)" :aria-label="`Invite link ${index + 1}`" readonly />
+      <input type="text" class="form-control" :value="inviteLinkUrl(link.inviteCode)" :aria-label="`Invite Link ${index + 1}`" readonly />
       <b-button variant="info" size="sm" class="position-relative" @click="copyInviteLink(link)">
         Copy
-        <span class="visually-hidden">invite link {{ index + 1 }}</span>
+        <span class="visually-hidden">Invite Link {{ index + 1 }}</span>
       </b-button>
       <b-button variant="danger" size="sm" class="position-relative" :disabled="submit.isBusy" @click="deactivateLink(link.inviteID)">
         Deactivate
-        <span class="visually-hidden">invite link {{ index + 1 }}</span>
+        <span class="visually-hidden">Invite Link {{ index + 1 }}</span>
       </b-button>
     </div>
     <div class="create-button">
@@ -54,7 +54,7 @@ export default defineComponent({
       await this.fetchInviteLinks();
     },
     async fetchInviteLinks(): Promise<void> {
-      const result = await this.load.makeRequest(() => royaleGroupClient.getGroupInviteLinks(this.groupid), 'Failed to load invite links.');
+      const result = await this.load.makeRequest(() => royaleGroupClient.getGroupInviteLinks(this.groupid), 'Something went wrong when fetching royale group invite links.');
       if (result.ok) {
         this.inviteLinks = result.value;
       }

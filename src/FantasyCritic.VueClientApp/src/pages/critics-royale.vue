@@ -273,7 +273,7 @@ export default defineComponent({
       this.userPublisherBusy = true;
 
       if (!this.year || !this.quarter) {
-        const quartersResult = await this.load.makeRequest(() => royaleClient.royaleQuarters(), 'Failed to load Critics Royale.');
+        const quartersResult = await this.load.makeRequest(() => royaleClient.royaleQuarters(), 'Something went wrong when fetching royale quarters.');
         if (!quartersResult.ok) {
           return;
         }
@@ -291,7 +291,7 @@ export default defineComponent({
       const year = this.year;
       const quarter = this.quarter;
       this.selectedYear = year;
-      const result = await this.load.makeRequest(() => royaleClient.royaleData(year, quarter), 'Failed to load Critics Royale.');
+      const result = await this.load.makeRequest(() => royaleClient.royaleData(year, quarter), 'Something went wrong when fetching royale data.');
       if (!result.ok) {
         return;
       }

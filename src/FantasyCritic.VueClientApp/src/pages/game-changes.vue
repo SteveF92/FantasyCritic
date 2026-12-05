@@ -107,7 +107,7 @@ export default defineComponent({
   methods: {
     formatDateLong,
     async fetchRecentChanges(): Promise<void> {
-      const result = await this.load.makeRequest(() => gameClient.getRecentMasterGameChanges(this.mode), 'Something went wrong when loading the recent changes.');
+      const result = await this.load.makeRequest(() => gameClient.getRecentMasterGameChanges(this.mode), 'Something went wrong when fetching recent game changes.');
       if (result.ok) {
         this.recentChanges = result.value;
       }

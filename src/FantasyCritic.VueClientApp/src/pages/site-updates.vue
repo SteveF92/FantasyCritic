@@ -43,7 +43,7 @@ export default defineComponent({
     };
   },
   async created() {
-    const result = await this.load.makeRequest(() => generalClient.siteAnnouncements(), 'Failed to load the site updates.');
+    const result = await this.load.makeRequest(() => generalClient.siteAnnouncements(), 'Something went wrong when fetching site updates.');
     if (result.ok) {
       this.siteAnnouncements = result.value;
     }

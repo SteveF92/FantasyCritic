@@ -105,7 +105,7 @@ export default defineComponent({
       this.totalRows = 0;
       this.currentPage = 1;
 
-      const result = await this.load.makeRequest(() => leagueClient.publicLeagues(this.selectedYear, null), 'Failed to load public leagues.');
+      const result = await this.load.makeRequest(() => leagueClient.publicLeagues(this.selectedYear, null), 'Something went wrong when fetching public leagues.');
       if (!result.ok) {
         return;
       }

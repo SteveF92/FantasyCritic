@@ -233,7 +233,7 @@ export default defineComponent({
       }
     },
     async fetchMyRequests(): Promise<void> {
-      const result = await this.loadRequests.makeRequest(() => gameClient.myMasterGameChangeRequests(), 'Something went wrong when loading your requests.');
+      const result = await this.loadRequests.makeRequest(() => gameClient.myMasterGameChangeRequests(), 'Something went wrong when fetching your change requests.');
       if (result.ok) {
         this.myRequests = result.value;
       }
@@ -276,7 +276,7 @@ export default defineComponent({
         requestID: request.requestID
       };
       this.successMessage = null;
-      const result = await this.submit.makeRequest(() => gameClient.deleteMasterGameChangeRequest(model), 'Something went wrong when cancelling the request.');
+      const result = await this.submit.makeRequest(() => gameClient.deleteMasterGameChangeRequest(model), 'Something went wrong when deleting that change request.');
       if (result.ok) {
         this.successMessage = 'Master Game request was deleted.';
         await this.fetchMyRequests();
@@ -287,7 +287,7 @@ export default defineComponent({
         requestID: request.requestID
       };
       this.successMessage = null;
-      const result = await this.submit.makeRequest(() => gameClient.dismissMasterGameChangeRequest(model), 'Something went wrong when dismissing the request.');
+      const result = await this.submit.makeRequest(() => gameClient.dismissMasterGameChangeRequest(model), 'Something went wrong when dismissing that change request.');
       if (result.ok) {
         await this.fetchMyRequests();
       }

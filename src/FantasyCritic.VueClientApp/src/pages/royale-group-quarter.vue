@@ -184,7 +184,7 @@ export default defineComponent({
       this.groupQuarter = null;
       const result = await this.load.makeRequest(
         () => Promise.all([royaleGroupClient.getRoyaleGroupQuarter(this.groupid, this.year, this.quarter), royaleClient.royaleQuarters()]),
-        'Failed to load the group quarter.'
+        'Something went wrong when fetching this royale group quarter.'
       );
       if (!result.ok) {
         return;

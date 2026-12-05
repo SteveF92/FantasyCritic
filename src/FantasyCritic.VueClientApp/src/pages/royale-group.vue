@@ -238,7 +238,7 @@ export default defineComponent({
       return value.toFixed(2);
     },
     async fetchData(): Promise<void> {
-      const result = await this.load.makeRequest(() => royaleGroupClient.getRoyaleGroupData(this.groupid), 'Failed to load the group.');
+      const result = await this.load.makeRequest(() => royaleGroupClient.getRoyaleGroupData(this.groupid), 'Something went wrong when fetching this royale group.');
       if (!result.ok) {
         return;
       }
@@ -251,7 +251,7 @@ export default defineComponent({
       const confirmed = await this.confirm('Are you sure you want to remove this member?');
       if (!confirmed) return;
       const request: RemoveRoyaleGroupMemberRequest = { groupID: this.groupid, userID };
-      const result = await this.submit.makeRequest(() => royaleGroupClient.removeMember(request), 'Failed to remove the member.');
+      const result = await this.submit.makeRequest(() => royaleGroupClient.removeMember(request), 'Something went wrong when removing that member.');
       if (result.ok) {
         await this.fetchData();
       }
@@ -259,7 +259,7 @@ export default defineComponent({
     async leaveGroup(): Promise<void> {
       const confirmed = await this.confirm('Are you sure you want to leave this group?');
       if (!confirmed) return;
-      const result = await this.submit.makeRequest(() => royaleGroupClient.leaveGroup(this.groupid), 'Failed to leave the group.');
+      const result = await this.submit.makeRequest(() => royaleGroupClient.leaveGroup(this.groupid), 'Something went wrong when leaving this royale group.');
       if (result.ok) {
         this.$router.push({ name: 'criticsRoyale' });
       }

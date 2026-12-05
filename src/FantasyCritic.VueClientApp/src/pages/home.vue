@@ -201,7 +201,7 @@ export default defineComponent({
   },
   methods: {
     async fetchSiteAnnouncements() {
-      const result = await this.loadAnnouncements.makeRequest(() => generalClient.siteAnnouncements(), 'Failed to load the site announcements.');
+      const result = await this.loadAnnouncements.makeRequest(() => generalClient.siteAnnouncements(), 'Something went wrong when fetching site announcements.');
       if (result.ok) {
         this.siteAnnouncements = result.value;
       }
@@ -210,7 +210,7 @@ export default defineComponent({
       this.myFollowedLeagues = this.myFollowedLeagues.filter((x) => x.leagueID !== leagueID);
     },
     async fetchHomePageData() {
-      const result = await this.load.makeRequest(() => combinedDataClient.homePageData(), 'Failed to load your home page.');
+      const result = await this.load.makeRequest(() => combinedDataClient.homePageData(), 'Something went wrong when loading the home page.');
       if (!result.ok) {
         return;
       }

@@ -34,8 +34,8 @@
       </div>
     </div>
 
-    <section v-if="purchaseRoyaleGame" ref="selectedGame" tabindex="-1" aria-label="Selected game" class="selected-game">
-      <b-button variant="secondary" class="mb-3" @click="backToGames">Back to games</b-button>
+    <section v-if="purchaseRoyaleGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
+      <b-button variant="secondary" class="mb-3" @click="backToGames">Go Back</b-button>
       <masterGameSummary :master-game="purchaseRoyaleGame.masterGame"></masterGameSummary>
       <b-button v-if="formIsValid" variant="primary" class="w-100 mt-2" :disabled="anyIsBusy" @click="addGame"> Purchase Game for {{ formatCurrency(purchaseRoyaleGame.cost) }} </b-button>
       <b-alert v-else variant="warning" :model-value="true">
@@ -147,7 +147,7 @@ export default defineComponent({
 
       const result = await this.search.makeRequest(
         () => royaleClient.possibleMasterGames(this.searchGameName || null, this.userRoyalePublisher.publisherID, this.releaseFilter),
-        'Failed to search for games.'
+        'Something went wrong when searching for games.'
       );
       if (!result.ok) {
         return;
@@ -171,7 +171,7 @@ export default defineComponent({
       };
 
       this.purchaseResult = null;
-      const result = await this.submit.makeRequest(() => royaleClient.purchaseGame(request), 'Failed to purchase the game.');
+      const result = await this.submit.makeRequest(() => royaleClient.purchaseGame(request), 'Something went wrong with your purchase.');
       if (!result.ok) {
         return;
       }

@@ -245,7 +245,7 @@ export default defineComponent({
   },
   methods: {
     async fetchDonors() {
-      const result = await this.load.makeRequest(() => generalClient.donors(), 'Failed to load the Patreon donors.');
+      const result = await this.load.makeRequest(() => generalClient.donors(), 'Something went wrong when fetching Patreon donors.');
       if (result.ok) {
         this.donors = result.value;
       }

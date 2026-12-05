@@ -290,7 +290,7 @@ export default defineComponent({
     formatDateTime,
     formatScore,
     async fetchPublisher(): Promise<void> {
-      const result = await this.load.makeRequest(() => royaleClient.getRoyalePublisher(this.publisherid), 'Something went wrong when loading the publisher.');
+      const result = await this.load.makeRequest(() => royaleClient.getRoyalePublisher(this.publisherid), 'Something went wrong when fetching this royale publisher.');
       if (result.ok) {
         this.publisher = result.value;
       }

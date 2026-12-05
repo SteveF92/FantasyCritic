@@ -51,7 +51,7 @@ export default defineComponent({
   methods: {
     formatThousands,
     async fetchSiteCounts() {
-      const result = await this.load.makeRequest(() => generalClient.siteCounts(), 'Failed to load the site counts.');
+      const result = await this.load.makeRequest(() => generalClient.siteCounts(), 'Something went wrong when fetching site statistics.');
       if (result.ok) {
         this.siteCounts = result.value;
       }
