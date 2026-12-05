@@ -1,10 +1,12 @@
 <template>
-  <div class="hall-of-fame-section">
+  <section>
     <h2>{{ hallOfFameList.name }}</h2>
-    <div class="hall-of-fame-container">
-      <HallOfFameGame v-for="game in hallOfFameList.games" :key="game.masterGame.masterGameID" :hallOfFameGame="game"></HallOfFameGame>
-    </div>
-  </div>
+    <ul role="list" class="hall-of-fame-container">
+      <li v-for="game in hallOfFameList.games" :key="`${game.masterGame.masterGameID}-${game.pickedBy.publisherID}`">
+        <HallOfFameGame :hallOfFameGame="game"></HallOfFameGame>
+      </li>
+    </ul>
+  </section>
 </template>
 
 <script lang="ts">
@@ -29,5 +31,12 @@ export default defineComponent({
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+
+.hall-of-fame-container > li {
+  display: flex;
 }
 </style>
