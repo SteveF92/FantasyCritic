@@ -215,9 +215,11 @@
                 </b-alert>
               </div>
               <div v-for="problem in newDraftProblems" :key="problem" class="alert alert-warning">{{ problem }}</div>
-              <b-button variant="success" :disabled="!meta.valid || newDraftProblems.length > 0 || specialSlotsExceedStandardGames || create.isBusy" @click="submitNewDraft(meta.valid, resetForm)">
-                Add Draft
-              </b-button>
+              <div class="text-end">
+                <b-button variant="success" :disabled="!meta.valid || newDraftProblems.length > 0 || specialSlotsExceedStandardGames || create.isBusy" @click="submitNewDraft(meta.valid, resetForm)">
+                  Add Draft
+                </b-button>
+              </div>
             </b-card>
           </form>
         </ValidationForm>

@@ -23,8 +23,8 @@
         :model-value="getMatchingTags(specialGameSlot.requiredTags)"
         @update:model-value="(tags) => updateTagsForSlot(specialGameSlot, tags)"></masterGameTagSelector>
     </section>
-    <div class="add-slot-button-row">
-      <b-button variant="primary" class="add-slot-button" @click="addSlot">Add Special Slot</b-button>
+    <div>
+      <b-button variant="primary" @click="addSlot">Add Special Slot</b-button>
     </div>
   </div>
 </template>
@@ -108,9 +108,5 @@ export default defineComponent({
   display: flex;
   justify-content: space-between;
   margin-bottom: 5px;
-}
-.add-slot-button-row {
-  display: flex;
-  flex-direction: row-reverse;
 }
 </style>
