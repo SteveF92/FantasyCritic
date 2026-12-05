@@ -3,15 +3,21 @@
     <div class="mb-3">
       <label for="intendedNumberOfPlayers" class="form-label">{{ playerCountLabel }}</label>
       <ValidationField v-slot="{ errors }" :model-value="playerCount" name="Intended Number of Players" rules="required|min_value:2|max_value:20|integer">
-        <input id="intendedNumberOfPlayers" v-model.number="playerCount" name="Intended Number of Players" type="number" class="form-control" aria-describedby="intendedNumberOfPlayers-error" />
+        <input
+          id="intendedNumberOfPlayers"
+          v-model.number="playerCount"
+          name="Intended Number of Players"
+          type="number"
+          class="form-control"
+          aria-describedby="intendedNumberOfPlayers-error intendedNumberOfPlayers-hint" />
         <span id="intendedNumberOfPlayers-error" class="text-danger">{{ errors[0] }}</span>
       </ValidationField>
-      <p>You aren't locked into this number of people. This is just to recommend how many games to have per person.</p>
+      <p id="intendedNumberOfPlayers-hint">You aren't locked into this number of people. This is just to recommend how many games to have per person.</p>
     </div>
 
     <div class="mb-3">
       <label for="gameMode" class="form-label">Game Mode</label>
-      <ul class="list-unstyled">
+      <ul id="gameMode-hint" class="list-unstyled" role="list">
         <li>
           <strong>Standard</strong>
           — the full Fantasy Critic experience with one draft, then you bid for games throughout the rest of the year.
@@ -25,13 +31,13 @@
           — one draft, which is final. No drops, bids, or trades. Great for a low-commitment league.
         </li>
       </ul>
-      <b-form-select id="gameMode" v-model="gameMode" :options="gameModeOptions"></b-form-select>
+      <b-form-select id="gameMode" v-model="gameMode" :options="gameModeOptions" aria-describedby="gameMode-hint"></b-form-select>
     </div>
 
     <div class="mb-3">
       <label for="experienceLevel" class="form-label">Experience Level</label>
-      <p>Controls the recommended number of games per player and a few other settings.</p>
-      <b-form-select id="experienceLevel" v-model="experienceLevel" :options="experienceLevelOptions"></b-form-select>
+      <p id="experienceLevel-hint">Controls the recommended number of games per player and a few other settings.</p>
+      <b-form-select id="experienceLevel" v-model="experienceLevel" :options="experienceLevelOptions" aria-describedby="experienceLevel-hint"></b-form-select>
     </div>
   </div>
 </template>
