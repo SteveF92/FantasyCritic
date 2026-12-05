@@ -357,11 +357,11 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
 - **vee-validate without a `ValidationForm`** (item 10): `DraftCreationSettings`, `leagueCreationPresets`,
   `leagueYearSettings`, `create-league` and `create-conference`, which decide with `leagueYearIsValid`. Planned in
   [league-settings-validation-plan.md](league-settings-validation-plan.md) (Steve, 2026-12-05), and done.
-- **`<label>` for prose** (item 12): Manage Drafts' "New Special Slots".
+- **`<label>` for prose** (item 12): Manage Drafts' "New Special Slots". Fixed.
 - **Fixed-copy `b-alert`s** (item 3): the preset step copy on both create pages, Create League's alert at its
   end, Manage Drafts' info alert.
 - Many `<hr>`s: Create League 7, Create Conference 6, `leagueYearSettings` 6.
-- **Manage Drafts' card titles** are `<span class="h5">`: a heading that isn't one ([Patterns](#patterns)).
+- **Manage Drafts' card titles** are `<span class="h5">`: a heading that isn't one ([Patterns](#patterns)). Fixed.
 - UI tests today: `CreateLeagueTests`, `LeagueSettingsTests`, `ConferenceTests.CreateAConference`.
 
 ### 8. Publisher
@@ -644,6 +644,8 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 7 | Create Conference | The chosen preset's highlights were black text on a dark tint of the info blue, as Create League's were; "as it's league manager" | The theme's orange with black text, as on Create League; "its" |
 | 7 | Create Conference | Its warnings said "Can't create league. Enter a league name.", though the page wants a conference name and a primary league name; no line above the Reminder, as Create League has (Steve) | "Can't create conference. Enter a conference name and a primary league name.", and "Can't create conference." on the other two; the line above the Reminder |
 | 7 | Edit League | Blank while the league loaded; going to another league or year in the app kept the old one's settings on screen, and never loaded the new one (items 6 and 9) | A spinner while it loads; a new league or year clears the old settings first and loads its own |
+| 7 | Manage Drafts | Each draft's title was a span styled as an h5, and Add Another Draft an h3 under the h1 | h2s: the draft titles at 25px, as Home's card titles, so a little larger; Add Another Draft at an h2's size. The line above it is `.topic-break` |
+| 7 | Manage Drafts | "New Special Slots (optional)" was a label for nothing (item 12); the Additional Standard Games note a b-alert of fixed copy (item 3); Enter did nothing in the edit form | The text names its group; the note is the box's description; Enter saves an edited draft, but not a new one, a longer form |
 | 7 | League settings: Game Dropping | The drop limits were a bordered table with an empty corner, labels and checkboxes out of line with the inputs, and a number that vanished when Unlimited was ticked (Steve: too plain) | Three cards on the tag lists' grey, side by side from md: the limit's name, the FAQ's sentence explaining it (Steve), then its number and an Unlimited switch, lined up across the cards. Unlimited hides the number |
 | 7 | League settings: drafts | With two or more drafts, each draft's fields had the same labels, with nothing to say which draft; the over-the-total warning wasn't announced (item 3) | Each draft a group named "Draft 2"; the warning an announced alert. Looks the same |
 | 7 | Create League, Create Conference: presets | The hints under the player count and experience level, and the game modes list, weren't tied to their fields | Each is its field's description, read with it; the list is a list in Safari too. Looks the same |

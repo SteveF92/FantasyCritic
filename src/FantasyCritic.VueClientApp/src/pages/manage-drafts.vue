@@ -13,8 +13,8 @@
       <div v-for="draft in leagueYear.drafts" :key="draft.draftID" class="mb-3">
         <b-card>
           <div class="draft-card-header">
-            <span class="h5">Draft {{ draft.draftNumber }}: {{ draft.name }}</span>
-            <b-badge :variant="statusVariant(draft)" class="ms-2">{{ statusLabel(draft) }}</b-badge>
+            <h2>Draft {{ draft.draftNumber }}: {{ draft.name }}</h2>
+            <b-badge :variant="statusVariant(draft)">{{ statusLabel(draft) }}</b-badge>
           </div>
 
           <div v-if="editingDraftId !== draft.draftID" class="mt-2">
@@ -122,10 +122,8 @@
         </b-card>
       </div>
 
-      <hr />
-
-      <div v-if="!activeDraft">
-        <h3>Add Another Draft</h3>
+      <section v-if="!activeDraft" class="topic-break">
+        <h2>Add Another Draft</h2>
         <b-alert v-if="create.errorInfo" variant="danger" :model-value="true">{{ create.errorInfo }}</b-alert>
         <ValidationForm v-slot="{ meta, resetForm }" as="">
           <form @submit.prevent>
@@ -223,8 +221,8 @@
             </b-card>
           </form>
         </ValidationForm>
-      </div>
-      <div v-else class="alert alert-info">You cannot add a draft while one is in progress.</div>
+      </section>
+      <div v-else class="alert alert-info topic-break">You cannot add a draft while one is in progress.</div>
     </template>
   </div>
 
@@ -495,3 +493,16 @@ export default defineComponent({
   }
 });
 </script>
+<style scoped>
+.draft-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.draft-card-header h2 {
+  margin: 0;
+  font-size: 25px;
+}
+</style>
