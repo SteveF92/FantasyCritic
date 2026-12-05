@@ -42,6 +42,7 @@
       <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Confirm Settings</b-button>
     </div>
   </form>
+  <loadingSpinner v-else-if="load.isBusy" />
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
@@ -50,6 +51,7 @@ import type { RouteLocationNormalized } from 'vue-router';
 import { leagueClient, leagueManagerClient, type DraftSettingsRequest, type EditLeagueYearRequest, type LeagueYearSettingsRequest, type LeagueYearViewModel } from '@/api/clients';
 import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
 import { leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueYearSettings from '@/components/leagueSettings/leagueYearSettings.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -86,6 +88,7 @@ export default defineComponent({
     return { load: useRequest(), submit: useRequest(), formMeta };
   },
   components: {
+    LoadingSpinner,
     LeagueYearSettings,
     DraftCreationSettings
   },
@@ -141,12 +144,26 @@ export default defineComponent({
     },
     oneShotMode() {
       this.syncOneShotDraft();
+    },
+    leagueid() {
+      this.startOver();
+    },
+    year() {
+      this.startOver();
     }
   },
   async created() {
     await this.fetchLeagueYear();
   },
   methods: {
+    async startOver(): Promise<void> {
+      this.leagueYear = null;
+      this.leagueYearSettings = null;
+      this.leagueYearName = null;
+      this.firstDraft = null;
+      this.submit.reset();
+      await this.fetchLeagueYear();
+    },
     syncOneShotDraft(): void {
       if (!this.oneShotMode || !this.leagueYearSettings) {
         return;
