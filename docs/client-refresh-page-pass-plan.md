@@ -117,8 +117,8 @@ their family.
 - **A line between boxes or sections is `.topic-break`** (Steve, 2026-12-04): on the element that starts the next
   part, it draws an `<hr>`'s line in the gap above it, from the `$hr-*` variables in `_bootstrap-overrides.scss`.
   Where the parts are elements of their own (wells, sections, a field's block), their edges already mark the break,
-  so a screen reader needn't be told of a separator as well. The `<hr>` under each page's `h1` stays. Create League
-  was first.
+  so a screen reader needn't be told of a separator as well. The `<hr>` under each page's `h1` stays until
+  [family 13](#13-page-headers). Create League was first.
 - **Table defaults** (`bordered`, `striped`, `responsive`) stay on each `b-table`: putting them in App.vue's
   defaults would need opt-outs on about 13 of the 53.
 - **Square buttons** stay. A button bigger than it needs to be can be smaller, case by case, as long as it stays
@@ -545,6 +545,41 @@ Pages: `admin-console` (with `admin/recentJobsTable` and `admin/serviceMonitor`)
   or leave it.
 - The admin pages' one banner for "the last thing you did" follows step 7's convention for it.
 - **Uncaught load** (item 1): `interLeagueStore.refreshBasicData`, which the Admin Console calls.
+
+### 13. Page headers
+
+After the other families, across every page: the line under each page's heading becomes one global CSS rule, and
+the `<hr>`s that draw it today go (Steve, 2026-12-05). An `<hr>` there isn't a break between topics, since none has
+started; a screen reader announces "separator" after every page's heading. One rule for every page also makes each
+page have exactly one real heading for it to sit under.
+
+Where the rule goes is to settle when the family starts:
+
+- **On every `h1`.** Closest to "always", but it splits the heading from what sits under it, and draws lines
+  inside the pages that lay out a header of their own (below).
+- **On the `h1`, with those header layouts opting out through one class.** Quick, but it brings the exceptions
+  back.
+- **On a `<header>` wrapping each page's heading block**: the `h1` with any back link or buttons, the line under
+  the whole block. The pages with header layouts already have the wrapper. Claude's suggestion.
+
+The pages as of 2026-12-05; families 8 to 12 may change them:
+
+- **`h1` then `<hr>`** (11): About, Community, Contact, Create Conference, Create League, Discord Bot, FAQ, Master
+  Game Change Request, Master Game Request, Site Updates, Top Bids and Drops. The same look, without the `<hr>`.
+- **`h1`, then buttons or a back link, then `<hr>`** (10): Active Master Game Requests, Active Master Game Change
+  Requests, Site Announcements, Support Tickets, Master Game Creator, Master Game Editor, Pending Discord Game
+  Updates, Conference History, Edit League, Manage Drafts. On the `h1`, the line moves above the buttons or link.
+- **`h1` with no `<hr>`** (9): Action Processing Dry Run Results, Admin Console, Advanced Game Stats, Game Changes,
+  How to Play (its `<hr>` comes after the intro well), League All Time Stats, League History, Most Desired Reviews,
+  Not Found. Each gains a line.
+- **A header layout of its own** (16): League and Conference (name beside links in a flex row), Master Games and
+  Public Leagues (beside a year select), Master Game (in a column beside the cover art), Publisher (two `h1`s, one
+  per layout), Royale Publisher, Royale Group, Royale Group Quarter and Royale History (in the grey
+  `publisher-header` boxes), Critics Royale (two `h1`s: the logo from 1000px, the text below), Fantasy Critic Plus
+  (a logo, `mb-0`), Home (in the welcome well) and Welcome (the hero, over the background).
+- **The account pages** are Razor. Check whether they load the same stylesheet before the rule lands.
+
+Screenshot compare unfiltered, since every page changes.
 
 ## Found along the way
 
