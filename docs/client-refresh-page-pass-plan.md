@@ -404,7 +404,8 @@ Left for later:
 `minimalPlayerGameSlotRow` also uses. Test sort mode and move mode. Captured as `publisher` and
 `publisher-not-found`.
 
-Started 2026-12-05 with the page itself, b8800e953 to 3ab08daf2, its header now Royale Publisher's (Steve).
+Started 2026-12-05 with the page itself, b8800e953 to 1f8829381, its header now shared with Royale Publisher (Steve);
+then `playerGameTable` (59b32e64b), which needed only invisible changes.
 
 - **The move error** is a raw `alert-danger` div of the publisher store's `moveGameError` (item 3). Fixed.
 - **`<label>` for prose** (item 12).
