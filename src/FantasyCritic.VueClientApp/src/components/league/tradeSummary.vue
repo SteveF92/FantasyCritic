@@ -5,39 +5,56 @@
       <div class="row">
         <div class="col-6">
           <h3>{{ trade.proposerPublisherName }}</h3>
-          <h4>Player: {{ trade.proposerDisplayName }}</h4>
+          <dl class="label-value-list">
+            <div>
+              <dt>Player:</dt>
+              <dd>{{ trade.proposerDisplayName }}</dd>
+            </div>
+          </dl>
           <h4>{{ receivesVerbiage }}</h4>
-          <div v-for="game in trade.counterPartySendGames" :key="game.masterGameYear.masterGameID" class="component-row">
-            •
-            <masterGamePopover :master-game="game.masterGameYear"></masterGamePopover>
-            <template v-if="game.counterPick">(Counter Pick)</template>
-          </div>
-          <div v-if="trade.counterPartyBudgetSendAmount" class="component-row">• ${{ trade.counterPartyBudgetSendAmount }} of budget</div>
+          <ul class="trade-items">
+            <li v-for="game in trade.counterPartySendGames" :key="game.masterGameYear.masterGameID" class="component-row">
+              <masterGamePopover :master-game="game.masterGameYear"></masterGamePopover>
+              <template v-if="game.counterPick">(Counter Pick)</template>
+            </li>
+            <li v-if="trade.counterPartyBudgetSendAmount" class="component-row">${{ trade.counterPartyBudgetSendAmount }} of budget</li>
+          </ul>
         </div>
         <div class="col-6">
           <h3>{{ trade.counterPartyPublisherName }}</h3>
-          <h4>Player: {{ trade.counterPartyDisplayName }}</h4>
+          <dl class="label-value-list">
+            <div>
+              <dt>Player:</dt>
+              <dd>{{ trade.counterPartyDisplayName }}</dd>
+            </div>
+          </dl>
           <h4>{{ receivesVerbiage }}</h4>
-          <div v-for="game in trade.proposerSendGames" :key="game.masterGameYear.masterGameID" class="component-row">
-            •
-            <masterGamePopover :master-game="game.masterGameYear"></masterGamePopover>
-            <template v-if="game.counterPick">(Counter Pick)</template>
-          </div>
-          <div v-if="trade.proposerBudgetSendAmount" class="component-row">• ${{ trade.proposerBudgetSendAmount }} of budget</div>
+          <ul class="trade-items">
+            <li v-for="game in trade.proposerSendGames" :key="game.masterGameYear.masterGameID" class="component-row">
+              <masterGamePopover :master-game="game.masterGameYear"></masterGamePopover>
+              <template v-if="game.counterPick">(Counter Pick)</template>
+            </li>
+            <li v-if="trade.proposerBudgetSendAmount" class="component-row">${{ trade.proposerBudgetSendAmount }} of budget</li>
+          </ul>
         </div>
       </div>
       <div class="trade-status-list">
         <h3 class="action-log-heading">Action Log</h3>
-        <div>• Trade proposed by '{{ trade.proposerPublisherName }}' on {{ formatDateTimeAt(trade.proposedTimestamp) }}.</div>
-        <label class="form-label">Message from {{ trade.proposerPublisherName }}:</label>
-        <p class="component-row">{{ trade.message }}</p>
-        <div v-if="trade.acceptedTimestamp">• Trade accepted by '{{ trade.counterPartyPublisherName }}' on {{ formatDateTimeAt(trade.acceptedTimestamp) }}.</div>
-
-        <div v-if="trade.status === 'RejectedByCounterParty'">• Trade rejected by '{{ trade.counterPartyPublisherName }}' on {{ formatDateTimeAt(trade.completedTimestamp) }}.</div>
-        <div v-if="trade.status === 'RejectedByManager'">• Trade rejected by league manager on {{ formatDateTimeAt(trade.completedTimestamp) }}.</div>
-        <div v-if="trade.status === 'Rescinded'">• Trade rescinded by '{{ trade.proposerPublisherName }}' on {{ formatDateTimeAt(trade.completedTimestamp) }}.</div>
-        <div v-if="trade.status === 'Executed'">• Trade executed by league manager on {{ formatDateTimeAt(trade.completedTimestamp) }}.</div>
-        <div v-if="trade.status === 'Expired'">• Trade expired automatically on {{ formatDateTimeAt(trade.completedTimestamp) }}.</div>
+        <ul class="action-log">
+          <li>
+            Trade proposed by '{{ trade.proposerPublisherName }}' on {{ formatDateTimeAt(trade.proposedTimestamp) }}.
+            <dl class="trade-message">
+              <dt>Message from {{ trade.proposerPublisherName }}:</dt>
+              <dd class="component-row">{{ trade.message }}</dd>
+            </dl>
+          </li>
+          <li v-if="trade.acceptedTimestamp">Trade accepted by '{{ trade.counterPartyPublisherName }}' on {{ formatDateTimeAt(trade.acceptedTimestamp) }}.</li>
+          <li v-if="trade.status === 'RejectedByCounterParty'">Trade rejected by '{{ trade.counterPartyPublisherName }}' on {{ formatDateTimeAt(trade.completedTimestamp) }}.</li>
+          <li v-if="trade.status === 'RejectedByManager'">Trade rejected by league manager on {{ formatDateTimeAt(trade.completedTimestamp) }}.</li>
+          <li v-if="trade.status === 'Rescinded'">Trade rescinded by '{{ trade.proposerPublisherName }}' on {{ formatDateTimeAt(trade.completedTimestamp) }}.</li>
+          <li v-if="trade.status === 'Executed'">Trade executed by league manager on {{ formatDateTimeAt(trade.completedTimestamp) }}.</li>
+          <li v-if="trade.status === 'Expired'">Trade expired automatically on {{ formatDateTimeAt(trade.completedTimestamp) }}.</li>
+        </ul>
 
         <div v-if="tradeIsActive && trade.error" class="alert alert-warning">
           <p>This trade is no longer valid due to the following error:</p>
@@ -86,18 +103,22 @@
             <div v-else class="alert alert-info">League members can now vote on this trade, and the league manager can execute or reject it.</div>
 
             <div v-if="isInLeagueButNotInvolved">
-              When considering a trade, you should ask "is this trade reasonable?" A reasonable trade is beneficial to both parties. The following situations are cases where trades should not be
-              approved:
+              <p>
+                When considering a trade, you should ask "is this trade reasonable?" A reasonable trade is beneficial to both parties. The following situations are cases where trades should not be
+                approved:
+              </p>
               <ul>
                 <li>A player is already losing and has agreed to a bad trade to help the other player beat a third player not involved in the trade.</li>
                 <li>A player is taking a bad trade this year with the understanding that they will be 'paid back' next year.</li>
                 <li>You suspect that there is some other "shady deal" going on, such as real money being exchanged behind the scenes.</li>
               </ul>
-              However, you should
-              <em>not</em>
-              be considering whether or not this trade is good for
-              <em>you.</em>
-              If it's a fair trade for these two parties, you should vote to approve.
+              <p>
+                However, you should
+                <em>not</em>
+                be considering whether or not this trade is good for
+                <em>you.</em>
+                If it's a fair trade for these two parties, you should vote to approve.
+              </p>
             </div>
 
             <div v-if="canVote" class="alert alert-secondary">
@@ -309,8 +330,32 @@ export default defineComponent({
   border-radius: 10px;
 }
 
+.trade-items,
+.action-log {
+  list-style: disc inside;
+  padding-left: 0;
+}
+
+.trade-items {
+  margin-bottom: 0;
+}
+
+.action-log {
+  margin-bottom: 0;
+}
+
+.action-log li,
 .trade-status-list div {
   margin-bottom: 10px;
+}
+
+.trade-message {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.trade-message dd {
+  margin-top: 0.5rem;
 }
 
 h3 {

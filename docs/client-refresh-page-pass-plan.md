@@ -431,11 +431,11 @@ Pages: `league-history`, `league-all-time-stats`. Components: `leagueAllTimeStat
 `hallOfFameSection`), and `league/tradeSummary` and `league/leagueActionSet`, which stay in `league/` (Active
 Trades uses `tradeSummary`, the admin dry run `leagueActionSet`).
 
-In progress (2026-12-05): `league-history` done.
+In progress (2026-12-05): `league-history` and `tradeSummary` done.
 
 - **`league-history`'s delete message** isn't on `useRequest`: not caught, not disabled while it runs (items 1
   and 4). Fixed.
-- **`tradeSummary`'s errors** are raw divs: `submit.errorInfo`, and its "Error!" list (item 3).
+- **`tradeSummary`'s errors** are raw divs: `submit.errorInfo`, and its "Error!" list (item 3). Fixed.
 - **`hallOfFameGame`** copies `masterGamePopover`'s markup too, as `publisherCoverViewSlot` did (family 8). Use
   `masterGamePopover`'s trigger slot and `hide-image`, as `publisherCoverViewSlot` does now.
 - **`hallOfFameGame`'s `.game-text`** has the same four black blurs as the Publisher's had; the `.outlined-text` class.
@@ -754,3 +754,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 9 | League History | Blank while it loaded, and blank if a load failed (items 1 and 7); the sections appeared one by one as their loads landed | A spinner until all four loads are in; a failed load shows the League page's "Something went wrong with this league" message |
 | 9 | League History | Deleting a manager's message went uncaught and could be sent twice (items 1 and 4) | A failure shows in an alert above the messages; Delete is disabled while it runs |
 | 9 | League History | Each message's date was an h5 under the h2; every Delete button was named "Delete" | An h3 at the same size; each Delete is named with its message's date, as hidden text. Looks the same |
+| 9 | League History, Active Trades: trades | A failed trade action (accept, reject, rescind, execute, vote) showed in a plain box under an "Error!" heading, not announced (item 3) | An announced alert of the message alone |
+| 9 | League History, Active Trades: trades | A rule made all the trade's text white, so its info and warning alerts had white text on light blue and yellow | The alerts' black text, as everywhere since phase C; the rest in the body colour |
+| 9 | League History, Active Trades: trades | The games and budget each side receives, and the action log, were divs starting with a typed "•"; "Player: name" was a heading; "Message from ..." a label for nothing (item 12); the voting guidance bare text around a list | Lists with real bullets; Player a description list line, at body size with the label bold; the message a description list entry; the guidance in paragraphs. The publishers, Action Log and Votes are h3s under League History's h2, at the sizes they had |
