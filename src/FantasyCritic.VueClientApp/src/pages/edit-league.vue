@@ -4,12 +4,19 @@
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
-  <div v-if="leagueYearSettings && leagueYear">
+  <form v-if="leagueYearSettings && leagueYear" @submit.prevent>
     <div class="text-well league-options">
       <div class="mb-3">
         <label for="leagueYearName" class="form-label">League Year Name (Optional)</label>
-        <input id="leagueYearName" v-model="leagueYearName" name="League Year Name" type="text" class="form-control" placeholder="Leave blank to use the league name" />
-        <p>If set, this name will be displayed instead of the league name for this specific year only.</p>
+        <input
+          id="leagueYearName"
+          v-model="leagueYearName"
+          name="League Year Name"
+          type="text"
+          class="form-control"
+          placeholder="Leave blank to use the league name"
+          aria-describedby="leagueYearName-hint" />
+        <p id="leagueYearName-hint">If set, this name will be displayed instead of the league name for this specific year only.</p>
       </div>
       <leagueYearSettings v-model="leagueYearSettings" :year="year" edit-mode :fresh-settings="freshSettings" :is-multi-draft="isMultiDraft" :game-mode="gameMode" :league-id="leagueid">
         <template v-if="!isMultiDraft && firstDraft && !oneShotMode" #draft-settings>
@@ -29,12 +36,12 @@
         <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
       </ul>
     </div>
-    <div v-else-if="!formMeta.valid" class="alert alert-warning disclaimer">Some of your settings are invalid.</div>
+    <div v-else-if="!formMeta.valid" class="alert alert-warning">Some of your settings are invalid.</div>
 
     <div class="mb-3">
       <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Confirm Settings</b-button>
     </div>
-  </div>
+  </form>
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
