@@ -3,7 +3,7 @@
 Part of family 7 of the page pass ([client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md)): checklist
 item 10, "one statement of the rules", for Create League, Create Conference, Edit League and Manage Drafts.
 
-Steps 1 and 2 done (2026-12-05).
+Steps 1 to 3 done (2026-12-05).
 
 ## The problem
 
@@ -66,9 +66,14 @@ One commit each, reviewed before the next.
    is by default, Standard ones included. Vitest covers the helper, and a mounted `ValidationForm` whose limit
    changes: `meta.valid` follows it with the field untouched, and the field's error shows and clears. The pages
    don't use the helper yet.
-3. **Create League.** The form becomes a `ValidationForm`; the button follows `meta.valid` and the helper; the
-   warning names the helper's problem. UI tests: counter picks over the standard games, a special slot without a
-   tag, and a minimum bid of 200 each disable Create League with a message.
+3. **Create League** (done). The page calls `useValidationForm()` (vee-validate's `useForm`, exported beside
+   `ValidationForm`) in `setup()`, not the `ValidationForm` component: the button, the warning and the "ever valid"
+   watcher all need the form's validity outside the template's slot, and the settings components' fields register
+   with it all the same. Create League is enabled when there's a name, `meta.valid`, and no problem from the helper;
+   the warning lists the helper's problems, or says "Some of your settings are invalid" for a field's error, which
+   shows under its field. The draft dates warning beside the drafts comes from the helper's `draftDatesProblem`.
+   UI tests: counter picks over the standard games, a minimum bid of 200 and a special slot without a tag each
+   disable Create League with a message, and fixing it enables it.
 4. **Create Conference.** The same, with its page pass after it.
 5. **Edit League.** The same. Its first draft's fields come from `DraftCreationSettings` in the slot.
 6. **Manage Drafts.** A `ValidationForm` for adding a draft and one for editing; Save and Add Draft follow them.

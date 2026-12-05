@@ -62,7 +62,7 @@
               :standard-games="leagueYearSettings.standardGames"
               :game-mode="presetInput.gameMode"
               :bids-only-before-next-scheduled-draft="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-            <b-alert v-if="bidsOnlyBeforeNextDraftScheduleError" variant="warning" :model-value="true">{{ bidsOnlyBeforeNextDraftScheduleError }}</b-alert>
+            <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
           </template>
         </leagueYearSettings>
       </div>
@@ -103,9 +103,14 @@
 
         <div class="alert alert-info topic-break">Reminder: All of these settings can always be changed later.</div>
 
-        <b-alert v-if="bidsOnlyBeforeNextDraftScheduleError" variant="warning" :model-value="true">{{ bidsOnlyBeforeNextDraftScheduleError }}</b-alert>
-        <div v-else-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Enter a league name.</div>
-        <div v-else-if="!leagueYearIsValid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
+        <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Enter a league name.</div>
+        <div v-else-if="settingsProblems.length > 0" class="alert alert-warning">
+          <p>Can't create league.</p>
+          <ul class="mb-0">
+            <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
+          </ul>
+        </div>
+        <div v-else-if="!formMeta.valid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
 
         <div class="mb-3">
           <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Create League</b-button>
@@ -121,10 +126,12 @@ import { mapState } from 'pinia';
 import { leagueManagerClient, type CreateLeagueRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
+import { draftDatesProblem, leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueCreationPresets from '@/components/leagueSettings/leagueCreationPresets.vue';
 import LeagueYearSettings from '@/components/leagueSettings/leagueYearSettings.vue';
 import { useRequest } from '@/composables/useRequest';
+import { useValidationForm } from '@/validation';
 
 definePage({
   name: 'createLeague',
@@ -148,7 +155,8 @@ interface CreateLeagueData {
 
 export default defineComponent({
   setup() {
-    return { submit: useRequest() };
+    const { meta: formMeta } = useValidationForm();
+    return { submit: useRequest(), formMeta };
   },
   components: {
     LeagueYearSettings,
@@ -182,31 +190,19 @@ export default defineComponent({
     readyToSetupLeagueYear(): boolean {
       return !!this.leagueName.trim();
     },
-    bidsOnlyBeforeNextDraftScheduleError(): string | null {
-      if (!this.leagueYearSettings.bidsOnlyBeforeNextScheduledDraft) return null;
-      if (this.presetInput.gameMode !== 'Multi Draft') return null;
-      const draftsMissingDate = this.drafts.slice(1).some((d) => !d.scheduledDate);
-      if (draftsMissingDate) {
-        return "'Only allow bids before next scheduled draft' is enabled — all drafts after the first must have a scheduled date.";
-      }
-      return null;
+    draftDatesProblem(): string | null {
+      return draftDatesProblem(this.leagueYearSettings, this.presetInput.gameMode, this.drafts);
+    },
+    settingsProblems(): string[] {
+      return leagueSettingsProblems(this.leagueYearSettings, this.presetInput.gameMode, this.drafts);
     },
     leagueYearIsValid(): boolean {
-      const validNumberOfPlayers = playerCountIsValid(this.presetInput.playerCount);
-      if (!validNumberOfPlayers || !this.drafts.length) {
-        return false;
-      }
-
-      const settingsOk =
-        this.leagueYearSettings.standardGames >= 1 && this.leagueYearSettings.standardGames <= 50 && this.leagueYearSettings.counterPicks >= 0 && this.leagueYearSettings.counterPicks <= 20;
-      const draftsOk = this.presetInput.gameMode === 'Multi Draft' ? this.drafts.length >= 2 : this.drafts.length >= 1;
-      return this.readyToSetupLeagueYear && settingsOk && draftsOk && !this.bidsOnlyBeforeNextDraftScheduleError;
+      return this.readyToSetupLeagueYear && this.formMeta.valid && this.settingsProblems.length === 0;
     }
   },
   watch: {
     leagueYearIsValid: function (newValue: boolean) {
-      let allValid = this.readyToSetupLeagueYear && newValue;
-      if (allValid) {
+      if (newValue) {
         this.leagueYearEverValid = true;
       }
     },
@@ -235,6 +231,10 @@ export default defineComponent({
       this.presetSelected = false;
     },
     async postRequest(): Promise<void> {
+      if (!this.leagueYearIsValid) {
+        return;
+      }
+
       const request: CreateLeagueRequest = {
         leagueName: this.leagueName.trim(),
         publicLeague: this.publicLeague,

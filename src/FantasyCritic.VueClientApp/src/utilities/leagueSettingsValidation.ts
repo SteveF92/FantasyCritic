@@ -22,6 +22,14 @@ export function counterPicksToDraftLimit(draft: Pick<DraftSettingsRequest, 'game
   return Math.min(maxCounterPicks, draft.gamesToDraft);
 }
 
+export function draftDatesProblem(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string | null {
+  if (gameMode !== 'Multi Draft' || !settings.bidsOnlyBeforeNextScheduledDraft || drafts.slice(1).every((draft) => draft.scheduledDate)) {
+    return null;
+  }
+
+  return "'Only allow bids before next scheduled draft' is enabled — all drafts after the first must have a scheduled date.";
+}
+
 export function leagueSettingsProblems(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string[] {
   const problems: string[] = [];
 
@@ -36,8 +44,9 @@ export function leagueSettingsProblems(settings: SettingsToCheck, gameMode: Game
     problems.push(`Total games to draft across all drafts (${totalGamesToDraft}) cannot exceed standard games (${settings.standardGames}).`);
   }
 
-  if (gameMode === 'Multi Draft' && settings.bidsOnlyBeforeNextScheduledDraft && drafts.slice(1).some((draft) => !draft.scheduledDate)) {
-    problems.push("'Only allow bids before next scheduled draft' is enabled — all drafts after the first must have a scheduled date.");
+  const datesProblem = draftDatesProblem(settings, gameMode, drafts);
+  if (datesProblem) {
+    problems.push(datesProblem);
   }
 
   if (settings.specialGameSlots.length > settings.standardGames) {

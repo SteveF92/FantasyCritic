@@ -153,6 +153,52 @@ public sealed class CreateLeagueTests : UiTestBase
     }
 
     [Test]
+    public async Task MoreCounterPicksThanStandardGamesBlocksCreation()
+    {
+        var (page, _, _, _) = await StartAsync("Standard");
+        var create = page.GetByRole(AriaRole.Button, new() { Name = "Create League" });
+        var standardGames = int.Parse(await page.Locator("#standardGames").InputValueAsync());
+
+        await page.Locator("#counterPicks").FillAsync((standardGames + 1).ToString());
+        await Expect(create).ToBeDisabledAsync();
+        await Expect(page.Locator("#counterPicks-error")).ToHaveTextAsync($"The Number of Counter picks field must be {standardGames} or less");
+        await Expect(page.GetByText("Can't create league. Some of your settings are invalid.")).ToBeVisibleAsync();
+
+        await page.Locator("#counterPicks").FillAsync(standardGames.ToString());
+        await Expect(create).ToBeEnabledAsync();
+    }
+
+    [Test]
+    public async Task MinimumBidOver100BlocksCreation()
+    {
+        var (page, _, _, _) = await StartAsync("Standard");
+        var create = page.GetByRole(AriaRole.Button, new() { Name = "Create League" });
+
+        await page.Locator("#minimumBidAmount").FillAsync("200");
+        await Expect(create).ToBeDisabledAsync();
+        await Expect(page.GetByText("Can't create league. Some of your settings are invalid.")).ToBeVisibleAsync();
+
+        await page.Locator("#minimumBidAmount").FillAsync("100");
+        await Expect(create).ToBeEnabledAsync();
+    }
+
+    [Test]
+    public async Task SpecialSlotWithoutATagBlocksCreation()
+    {
+        var (page, _, _, _) = await StartAsync("Standard");
+        var create = page.GetByRole(AriaRole.Button, new() { Name = "Create League" });
+        var removeButtons = page.GetByRole(AriaRole.Button, new() { Name = "Remove Special Slot", Exact = false });
+        var slotsBefore = await removeButtons.CountAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add Special Slot" }).ClickAsync();
+        await Expect(create).ToBeDisabledAsync();
+        await Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "All of your special slots must list at least one tag." })).ToBeVisibleAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Remove Special Slot {slotsBefore + 1}" }).ClickAsync();
+        await Expect(create).ToBeEnabledAsync();
+    }
+
+    [Test]
     public async Task TagButtonsMoveTagsOnAPhone()
     {
         var (page, user, leagueName, year) = await StartAsync("Standard", new ViewportSize { Width = 375, Height = 812 });
