@@ -309,12 +309,6 @@ export default defineComponent({
   border-radius: 10px;
 }
 
-div,
-p,
-label {
-  color: white;
-}
-
 .trade-status-list div {
   margin-bottom: 10px;
 }
