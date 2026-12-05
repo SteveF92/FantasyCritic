@@ -141,10 +141,7 @@
         </div>
       </div>
 
-      <div v-show="submit.errorInfo" class="alert alert-danger">
-        <h3>Error!</h3>
-        <p>{{ submit.errorInfo }}</p>
-      </div>
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     </template>
   </collapseCard>
 </template>
