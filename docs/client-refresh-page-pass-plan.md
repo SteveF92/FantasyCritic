@@ -19,9 +19,12 @@ A family is a step: built, tested, committed and reviewed before the next. The L
 Within a family, one file at a time, in the order listed below: Claude changes the file, commits it at the end of
 the turn, and stops for Steve to review and discuss it before the next. Steve's own changes during review are
 commits of their own, so his and Claude's stay apart; small follow-ups can be amended in. A file that needs
-another first moves up the list, so the list stays the order we go in. The screenshot compare runs for each file
-with visible changes, filtered to the pages that use it; the full compare, the UI tests and the log close the
-family.
+another first moves up the list, so the list stays the order we go in.
+
+Each file is checked with the type-check, lint, and a look in Claude's browser at desktop and phone sizes. The
+screenshot compare, the UI tests and the accessibility scan run once, to close the family (Steve, 2026-12-05): run
+per file, they seldom found anything the browser check hadn't, took 5 to 10 minutes each, and went stale whenever
+either of us edited during the run. Whatever they find is fixed in commits of its own before the family closes.
 
 Within a page, its modals come last (Steve, 2026-12-04). The components that make up the page's own layout go with
 the page, whenever they fit; the modals it opens wait until the page is done. Family 6 found this the better
@@ -37,11 +40,11 @@ against whichever database his user secrets name. Claude's are `.claude/launch.j
 2. **Read [Patterns](#patterns)** first, and settle any open pattern the family is the first to meet.
 3. **Invisible changes and visible ones are separate commits.** Removing an element that does nothing, or a
    semantic element that looks the same, is invisible; the screenshot compare shows it.
-4. **Screenshot compare** against the commit before the family, filtered to its captures
+4. **Screenshot compare**, at the end of the family, against the commit before it, filtered to its captures
    (`scripts/Compare-Screenshots.ps1 -Filter "FullyQualifiedName~league"`). It always uses the seeded database,
    whatever Web's user secrets say.
-5. **Tests.** UI tests for the family's flows, and the family's accessibility scan clean, colour contrast
-   included. Vitest tests for any new component, composable or helper.
+5. **Tests**, at the end of the family. UI tests for the family's flows, and the family's accessibility scan clean,
+   colour contrast included. Vitest tests for any new component, composable or helper.
 6. **Log** every visible change and every bug in [Found along the way](#found-along-the-way), and add anything
    settled to [Patterns](#patterns).
 
