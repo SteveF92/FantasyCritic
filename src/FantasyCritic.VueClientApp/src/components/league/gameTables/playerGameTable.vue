@@ -11,7 +11,7 @@
     :tbody-tr-class="publisherGameRowClass">
     <template #head(projectedFantasyPoints)>
       Projected points
-      <b-popover placement="top" title="Projected Points">
+      <b-popover placement="top" title="Projected Points" teleport-to="body">
         <template #target>
           <font-awesome-icon color="black" size="lg" icon="info-circle" />
         </template>
