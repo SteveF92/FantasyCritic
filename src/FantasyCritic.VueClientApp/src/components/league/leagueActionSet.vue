@@ -13,7 +13,7 @@
       <template #cell(timestamp)="data">
         {{ formatDateTime(data.item.timestamp) }}
       </template>
-      <template #cell(masterGame)="data">
+      <template #cell(masterGame.gameName)="data">
         <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
       </template>
       <template #cell(successful)="data">
@@ -32,11 +32,11 @@
       <template #cell(timestamp)="data">
         {{ formatDateTime(data.item.timestamp) }}
       </template>
-      <template #cell(masterGame)="data">
+      <template #cell(masterGame.gameName)="data">
         <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
         <span v-if="data.item.counterPick">(Counter Pick)</span>
       </template>
-      <template #cell(conditionalDropPublisherGame)="data">
+      <template #cell(conditionalDropPublisherGame.gameName)="data">
         <masterGamePopover v-if="data.item.conditionalDropPublisherGame?.masterGame" :master-game="data.item.conditionalDropPublisherGame.masterGame"></masterGamePopover>
         <span v-else-if="data.item.conditionalDropPublisherGame">{{ data.item.conditionalDropPublisherGame.gameName }}</span>
         <span v-else>None</span>
@@ -65,19 +65,19 @@ export default defineComponent({
     const dropFields: TableField<DropGameRequestViewModel>[] = [
       { key: 'publisherName', label: 'Publisher', sortable: true, thClass: 'bg-primary' },
       { key: 'timestamp', label: 'Time Placed', sortable: true, thClass: 'bg-primary' },
-      { key: 'masterGame', label: 'Game', sortable: true, thClass: 'bg-primary' },
+      { key: 'masterGame.gameName', label: 'Game', sortable: true, thClass: 'bg-primary' },
       { key: 'successful', label: 'Successful', sortable: true, thClass: 'bg-primary' }
     ];
 
     const bidFields: TableField<PickupBidViewModel>[] = [
       { key: 'publisherName', label: 'Publisher', sortable: true, thClass: 'bg-primary' },
-      { key: 'masterGame', label: 'Game', sortable: true, thClass: 'bg-primary' },
+      { key: 'masterGame.gameName', label: 'Game', sortable: true, thClass: 'bg-primary' },
       { key: 'successful', label: 'Successful', sortable: true, thClass: 'bg-primary' },
       { key: 'bidAmount', label: 'Bid Amount', sortable: true, thClass: 'bg-primary' },
       { key: 'priority', label: 'Priority', sortable: true, thClass: 'bg-primary' },
       { key: 'timestamp', label: 'Time Placed', sortable: true, thClass: 'bg-primary' },
       { key: 'projectedPointsAtTimeOfBid', label: 'Projected Points (for tiebreaks)', sortable: true, thClass: 'bg-primary', sortCompare: numericComparer },
-      { key: 'conditionalDropPublisherGame', label: 'Conditional Drop', sortable: true, thClass: 'bg-primary' },
+      { key: 'conditionalDropPublisherGame.gameName', label: 'Conditional Drop', sortable: true, thClass: 'bg-primary' },
       { key: 'outcome', label: 'Outcome', sortable: true, thClass: 'bg-primary' }
     ];
 
