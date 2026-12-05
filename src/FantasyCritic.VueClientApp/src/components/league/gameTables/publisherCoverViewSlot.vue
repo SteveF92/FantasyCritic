@@ -1,47 +1,37 @@
 <template>
-  <div>
-    <div class="slot-area" :style="slotColor">
-      <slotTypeBadge class="header-badge" :game-slot="gameSlot" hide-background></slotTypeBadge>
-      <div class="game-image-area" :class="{ 'small-game-image-area': useSmallImages }">
-        <a :id="popoverID" href="javascript:;" class="no-link-style">
-          <img v-if="ggCoverArtLink" :src="ggCoverArtLink" alt="Cover Image" class="game-image" />
-          <div v-else-if="game" class="game-text game-name">
-            {{ gameName }}
-          </div>
-        </a>
-
-        <div v-if="!game" class="game-text game-name">[Slot Empty]</div>
-      </div>
-
-      <div class="bottom-text-area">
-        <template v-if="game">
-          <template v-if="game.willRelease">
-            <div class="game-text">{{ formatPublisherGameReleaseDate(game, true) }}</div>
-            <div v-if="game.criticScore" class="game-text">Score: {{ roundNumber(game.criticScore, 2) }}</div>
-            <div v-if="!game.criticScore" class="game-text">
-              <span v-show="!useSmallImages" class="projection-label">Projection:</span>
-              <span v-show="useSmallImages" class="projection-label">Proj.</span>
-              <span v-if="gameSlot.projectedFantasyPoints != null" class="projected-text">~{{ roundNumber(gameSlot.projectedFantasyPoints, 2) }}</span>
-            </div>
-          </template>
-          <template v-else>
-            <div v-if="leagueYear && !leagueYear.supportedYear.finished" class="game-text">Will Not Release</div>
-            <div v-else class="game-text">Did Not Release</div>
-          </template>
-        </template>
-      </div>
+  <div class="slot-area" :style="slotColor">
+    <slotTypeBadge class="header-badge" :game-slot="gameSlot" hide-background></slotTypeBadge>
+    <div class="game-image-area" :class="{ 'small-game-image-area': useSmallImages }">
+      <masterGamePopover v-if="masterGame" :master-game="masterGame" hide-image>
+        <img v-if="ggCoverArtLink" :src="ggCoverArtLink" :alt="masterGame.gameName" class="game-image" />
+        <span v-else class="game-text game-name">{{ masterGame.gameName }}</span>
+      </masterGamePopover>
+      <div v-else-if="game" class="game-text game-name">{{ game.gameName }}</div>
+      <div v-else class="game-text game-name">[Slot Empty]</div>
     </div>
 
-    <b-popover v-if="masterGame" :target="popoverID" click placement="right" teleport-to="body" lazy class="master-game-popover">
-      <div class="mg-popover">
-        <masterGameSummary :master-game="masterGame" hide-image></masterGameSummary>
-      </div>
-    </b-popover>
+    <div class="bottom-text-area">
+      <template v-if="game">
+        <template v-if="game.willRelease">
+          <div class="game-text">{{ formatPublisherGameReleaseDate(game, true) }}</div>
+          <div v-if="game.criticScore" class="game-text">Score: {{ roundNumber(game.criticScore, 2) }}</div>
+          <div v-if="!game.criticScore" class="game-text">
+            <span v-show="!useSmallImages" class="projection-label">Projection:</span>
+            <span v-show="useSmallImages" class="projection-label">Proj.</span>
+            <span v-if="gameSlot.projectedFantasyPoints != null" class="projected-text">~{{ roundNumber(gameSlot.projectedFantasyPoints, 2) }}</span>
+          </div>
+        </template>
+        <template v-else>
+          <div v-if="leagueYear && !leagueYear.supportedYear.finished" class="game-text">Will Not Release</div>
+          <div v-else class="game-text">Did Not Release</div>
+        </template>
+      </template>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, useId, type CSSProperties, type PropType } from 'vue';
+import { defineComponent, type CSSProperties, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
 import type { MasterGameYearViewModel, PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clients';
@@ -50,14 +40,11 @@ import { usePublisherStore } from '@/store/publisherStore';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
 import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
-import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 export default defineComponent({
-  setup() {
-    return { popoverID: `mg-popover-${useId()}` };
-  },
   components: {
-    MasterGameSummary,
+    MasterGamePopover,
     SlotTypeBadge
   },
   props: {
@@ -83,13 +70,6 @@ export default defineComponent({
         return;
       }
       return this.game.masterGame;
-    },
-    gameName(): string | undefined {
-      if (this.masterGame) {
-        return this.masterGame.gameName;
-      }
-
-      return this.game?.gameName;
     },
     ggCoverArtLink(): string | null {
       let width = 165;
@@ -155,6 +135,8 @@ export default defineComponent({
 }
 
 .game-name {
+  display: block;
+  color: white;
   font-size: 1.5rem;
 }
 
@@ -183,11 +165,6 @@ export default defineComponent({
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-
-.no-link-style {
-  color: white;
-  text-decoration: none;
 }
 
 .header-badge :deep(.mg-badge-text) {
