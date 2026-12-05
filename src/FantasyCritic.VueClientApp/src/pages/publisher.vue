@@ -1,6 +1,6 @@
 <template>
   <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
-  <template v-if="publisher && leagueYear">
+  <template v-else-if="publisher && leagueYear">
     <div v-if="isPlusUser" class="cover-art-mode-options">
       <b-button v-if="userIsPublisher" v-show="coverArtMode" variant="secondary" size="sm" @click="sharePublisher">
         <font-awesome-icon icon="share-alt" size="lg" />
@@ -124,6 +124,7 @@
       </div>
     </div>
   </template>
+  <loadingSpinner v-else />
 </template>
 
 <script lang="ts">
@@ -136,6 +137,7 @@ import { useAuthStore } from '@/store/authStore';
 import { usePublisherStore } from '@/store/publisherStore';
 import { formatCurrency } from '@/utilities/formatters';
 import { shareElementAsImage } from '@/utilities/shareImage';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import ToggleSwitch from '@/components/generic/toggleSwitch.vue';
 import PlayerGameTable from '@/components/league/gameTables/playerGameTable.vue';
 import PublisherCoverView from '@/components/league/gameTables/publisherCoverView.vue';
@@ -158,7 +160,8 @@ export default defineComponent({
   components: {
     PlayerGameTable,
     ToggleSwitch,
-    PublisherCoverView
+    PublisherCoverView,
+    LoadingSpinner
   },
   props: {
     publisherid: { type: String, required: true }
@@ -243,10 +246,8 @@ export default defineComponent({
     }
   },
   watch: {
-    async $route(to, from) {
-      if (to.path !== from.path) {
-        await this.initializePage();
-      }
+    async publisherid() {
+      await this.initializePage();
     }
   },
   async created() {

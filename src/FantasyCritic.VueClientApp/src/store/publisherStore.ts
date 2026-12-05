@@ -6,6 +6,7 @@ import { getApiErrorMessage } from '@/utilities/apiError';
 import { deepClone } from '@/utilities/deepClone';
 
 interface PublisherStoreState {
+  requestedPublisherID: string | null;
   publisher: PublisherViewModel | null;
   leagueYear: LeagueYearViewModel | null;
   cleanGameSlots: PublisherSlotViewModel[] | null;
@@ -22,6 +23,7 @@ interface PublisherStoreState {
 
 export const usePublisherStore = defineStore('publisher', {
   state: (): PublisherStoreState => ({
+    requestedPublisherID: null,
     publisher: null,
     leagueYear: null,
     cleanGameSlots: null,
@@ -46,8 +48,13 @@ export const usePublisherStore = defineStore('publisher', {
   actions: {
     async initializePublisherPage(publisherID: string) {
       this.clearPublisherStoreData();
+      this.requestedPublisherID = publisherID;
       try {
         const leagueYear = await leagueClient.getLeagueYearForPublisher(publisherID);
+        if (this.requestedPublisherID !== publisherID) {
+          return;
+        }
+
         const publisher = leagueYear.publishers.find((x) => x.publisherID === publisherID);
         if (!publisher) {
           this.errorInfo = `Publisher ${publisherID} not found`;
@@ -57,6 +64,10 @@ export const usePublisherStore = defineStore('publisher', {
         this._initializeInternal(publisher, leagueYear);
         this._setDesiredPositions();
       } catch (error) {
+        if (this.requestedPublisherID !== publisherID) {
+          return;
+        }
+
         this.errorInfo = getApiErrorMessage(error, 'Failed to load publisher.');
       }
     },
@@ -97,6 +108,7 @@ export const usePublisherStore = defineStore('publisher', {
       this._setDesiredPositions();
     },
     clearPublisherStoreData() {
+      this.requestedPublisherID = null;
       this.publisher = null;
       this.leagueYear = null;
       this.moveMode = false;
