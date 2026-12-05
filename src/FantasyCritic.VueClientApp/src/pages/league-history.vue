@@ -42,7 +42,7 @@
             <template v-if="leagueActionSet.isSpecialAuction">(Special Auction)</template>
           </template>
           <template #body>
-            <leagueActionSet :league-action-set="leagueActionSet" :mode="'leagueHistory'"></leagueActionSet>
+            <leagueActionSet :league-action-set="leagueActionSet" mode="leagueHistory"></leagueActionSet>
           </template>
         </collapseCard>
       </div>
