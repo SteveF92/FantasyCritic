@@ -778,3 +778,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 9 | League All-Time Stats: hall of fame | Each list's games were bare divs | A list, so a screen reader hears how many games each has. Looks the same |
 | 9 | League All-Time Stats: hall of fame | Each cover was a link to nowhere with its own copy of the game popover, without family 1's keyboard handling; its alt was "Cover Image" | The cover is `masterGamePopover`'s trigger: a button named with the game, focus into the popover, Escape or Tab out back to the cover. The stat lines are a description list. Looks the same |
 | 9 | League All-Time Stats: hall of fame | The games' text had four 2px black blurs | The 1px black outline (`.outlined-text`), as on the Publisher's cover art |
+| 10a | League standings | Every publisher's link said it was the current page: it only jumps to the publisher's games, and vue-router ignores the hash | None does |
+| 10a | League standings, during a draft | The Auto Draft badges were white text on the light blue, below 4.5:1 | Black text, as on the other light colours |
+| 10a | League standings, for the manager | Every Rescind Invite button had the same name | Each also names its invite, as hidden text |

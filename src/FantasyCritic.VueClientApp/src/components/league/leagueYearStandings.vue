@@ -1,27 +1,30 @@
 <template>
-  <div>
+  <section>
     <h2>Standings</h2>
 
     <b-alert v-if="submitRescindInvite.errorInfo" variant="danger" :model-value="true">{{ submitRescindInvite.errorInfo }}</b-alert>
     <b-table v-model:sort-by="sortBy" :items="requiredLeagueYear.players" :fields="standingFields" :sort-compare="sortCompare" :tbody-tr-class="standingsRowClass" bordered small responsive striped>
       <template #cell(userName)="data">
         <span v-if="data.item.user">{{ data.item.user.displayName }}</span>
-        <font-awesome-icon v-if="data.item.previousYearWinner" v-b-popover.hover.focus="'Reigning Champion'" icon="crown" class="previous-year-winner" />
+        <font-awesome-icon v-if="data.item.previousYearWinner" v-b-popover.hover.focus="'Reigning Champion'" icon="crown" class="previous-year-winner text-primary" />
         <span v-if="data.item.inviteID">{{ data.item.inviteName }}</span>
         <span v-if="!data.item.user && data.item.publisher">&lt;{{ data.item.publisher.playerName }}&gt;</span>
       </template>
       <template #cell(publisher)="data">
         <span v-if="data.item.publisher">
-          <router-link :to="{ hash: `#${data.item.publisher.publisherID}` }">{{ data.item.publisher.publisherName }}</router-link>
-          <span v-show="hasPendingOrActiveDraft && data.item.publisher.autoDraftMode === 'All'" class="publisher-badge badge rounded-pill bg-info">Auto Draft</span>
-          <span v-show="hasPendingOrActiveDraft && data.item.publisher.autoDraftMode === 'StandardGamesOnly'" class="publisher-badge badge rounded-pill bg-info">Auto Draft (No CPKs)</span>
+          <router-link :to="{ hash: `#${data.item.publisher.publisherID}` }" :aria-current="undefined">{{ data.item.publisher.publisherName }}</router-link>
+          <template v-if="hasPendingOrActiveDraft">
+            <span v-if="data.item.publisher.autoDraftMode === 'All'" class="publisher-badge badge rounded-pill text-bg-info">Auto Draft</span>
+            <span v-else-if="data.item.publisher.autoDraftMode === 'StandardGamesOnly'" class="publisher-badge badge rounded-pill text-bg-info">Auto Draft (No CPKs)</span>
+          </template>
         </span>
         <span v-if="data.item.user && !data.item.publisher">&lt;Not Created&gt;</span>
         <span v-if="data.item.inviteID && data.item.inviteName">
           &lt;Invite Sent&gt;
-          <span v-if="requiredLeague.isManager">
-            <b-button variant="danger" size="sm" :disabled="submitRescindInvite.isBusy" @click="rescindInvite(data.item.inviteID, data.item.inviteName)">Rescind Invite</b-button>
-          </span>
+          <b-button v-if="requiredLeague.isManager" variant="danger" size="sm" :disabled="submitRescindInvite.isBusy" @click="rescindInvite(data.item.inviteID, data.item.inviteName)">
+            Rescind Invite
+            <span class="visually-hidden">{{ data.item.inviteName }}</span>
+          </b-button>
         </span>
       </template>
       <template #cell(projectedFantasyPoints)="data">
@@ -46,7 +49,7 @@
         <span v-if="data.item.publisher">{{ formatCurrency(data.item.publisher.budget, 0) }}</span>
       </template>
     </b-table>
-  </div>
+  </section>
 </template>
 
 <script lang="ts">
@@ -212,13 +215,12 @@ const sortValuesByKey: Partial<Record<string, (publisher: PlayerPublisherViewMod
 </script>
 
 <style scoped>
-div :deep(tr.table-success td) {
+:deep(tr.table-success td) {
   font-weight: bolder;
 }
 
 .previous-year-winner {
   margin-left: 4px;
-  color: #d6993a;
 }
 
 .publisher-badge {
