@@ -124,8 +124,8 @@ their family.
 - **A `b-alert` that comes and goes is `v-if` with `:model-value="true"`** (2026-12-04), never toggled through
   `:model-value`: bootstrap-vue-next 1.2.3's BAlert stays shown when its model-value goes false within about 150ms
   of going true, and never hides with `no-fade`. The tag warnings in `leagueTagSelector` and
-  `specialGameSlotSelector` were first. Four still toggle it: `bidGameForm`'s early access warning (10b),
-  `changeLeagueOptionsForm`'s Discord warning (10c), Conference History's empty message (11), and Master Game Change
+  `specialGameSlotSelector` were first. Four still toggle it: `bidGameForm`'s early access warning (10d),
+  `changeLeagueOptionsForm`'s Discord warning (10e), Conference History's empty message (11), and Master Game Change
   Request's OpenCritic warning (family 4, done), which typing can toggle quickly.
 - **A line between boxes or sections is `.topic-break`** (Steve, 2026-12-04): on the element that starts the next
   part, it draws an `<hr>`'s line in the gap above it, from the `$hr-*` variables in `_bootstrap-overrides.scss`.
@@ -454,7 +454,9 @@ available" state.
 
 ### 10. League page
 
-Four steps, as in the first pass. Each still tests on the League page, captured as `league-pre-draft-manager`,
+Five steps. The first pass had four, with the modals before the page; here the page comes first, its modals last
+([How a family goes](#how-a-family-goes)), and Steve's visual changes to the page between them (Steve,
+2026-12-05). Each still tests on the League page, captured as `league-pre-draft-manager`,
 `league-drafting-manager`, `league-drafting-next-player`, `league-manager` and `league-player`.
 
 Not captured, so covered by UI tests only: the modals opened from inside another modal (cancel a bid or drop,
@@ -475,7 +477,25 @@ request finishes, so their errors are toasts. The page loads through the league 
   `role="alert"`. Is `draftReadinessBanner` (`role="alert"`) news or fixed copy?
 - `possibleMasterGamesTable` has a scoped `.fake-link` rule; check it's still used.
 
-#### 10b. Player modals
+#### 10b. `leagueActions` and `league`
+
+Including the SignalR draft updates.
+
+- **`leagueActions`' 50 `<li v-b-modal class="fake-link">` items** become buttons (item 13), which settles
+  `fake-link` and `.btn`'s right margin ([Patterns](#patterns)).
+- **The Enable Royale link** is an `href="#"`, so it can't be disabled while its request runs (items 4 and 13).
+- **The copy-ID icon** sits inside the `<h1>`. A named button there would join the heading's name ("UI League
+  Copy League ID"), which the UI tests find pages by, so the button has to move out of the heading (item 13).
+- **The year selector** has no label (item 11, axe `select-name` on every League capture).
+- **`<label>` for prose** (item 12): "Followers:".
+- **The store's load error** (`hasError`) is a raw `alert-danger` div (item 3). "You do not have permission" and
+  "You are set to inactive" are fixed copy with `role="alert"`.
+
+#### 10c. Visual changes
+
+Steve's ideas for the page's look, once 10a and 10b have done what was planned. To fill in when it's reached.
+
+#### 10d. Player modals
 
 - Bids and drops: `bidGameForm`, `bidCounterPickForm`, `currentBidsForm`, `dropGameForm`, `superDropGameForm`,
   `currentDropsForm`, `gameQueueForm`.
@@ -491,16 +511,16 @@ Notes:
   repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
-  Built here from the three player modals; Manager Draft adopts it in 10c.
+  Built here from the three player modals; Manager Draft adopts it in 10e.
 - **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `bidCounterPickForm`,
   `currentBidsForm`, `dropGameForm`, `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
 - **vee-validate without a `ValidationForm`** (item 10): `bidGameForm`, `bidCounterPickForm` and
   `currentBidsForm`, which decide with `canPlaceBid`.
 - **Unlabelled** (item 11): the auto draft select (axe `select-name`), `bidCounterPickForm`'s select (axe),
   `proposeTradeForm`'s game selects, `gameQueueForm`'s notes, `specialAuctionsModal`'s end time.
-- **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10c's `createPublisherForUserForm`),
-  `newPublisherName` (`changePublisherNameForm`, and 10c's `managerEditPublishersForm`), `draftUnlistedGame`
-  (`playerDraftGameForm`, and 10c's `managerDraftGameForm`).
+- **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
+  `newPublisherName` (`changePublisherNameForm`, and 10e's `managerEditPublishersForm`), `draftUnlistedGame`
+  (`playerDraftGameForm`, and 10e's `managerDraftGameForm`).
 - **Current Bids:** its table breaks `scrollable-region-focusable` at 375px, and its checkbox floats beside it
   ([Patterns](#patterns)).
 - **Modal submit buttons** with no form: `createPublisherForm`, the change name, icon and slogan forms,
@@ -508,7 +528,7 @@ Notes:
 - **`BidTests.PlaceACounterPickBid`** fails since phase C because the calendar caught up with it: the server
   refuses the first game in the list once the counter pick deadline has passed. Pick a game it accepts.
 
-#### 10c. Manager modals
+#### 10e. Manager modals
 
 - Players and publishers: `invitePlayerForm`, `manageActivePlayersForm`, `createPublisherForUserForm`,
   `managerEditPublishersForm`, `reassignPublisherModal`, `disconnectPlayerModal`, `removePublisherModal`,
@@ -530,26 +550,12 @@ Notes:
   "Selected Game" lines in the override and associate modals.
 - **Add Publisher Game** (`managerClaimGameForm`): its Counter Pick checkbox sits below and left of its label;
   the label comes first, and both are in a `<span>` inside the `form-check` (phase C, dark modals).
-- **Manager Draft** adopts 10b's game search, and its `draftUnlistedGame` id is the duplicate of Player Draft's.
+- **Manager Draft** adopts 10d's game search, and its `draftUnlistedGame` id is the duplicate of Player Draft's.
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
   `createPublisherForUserForm`, `disconnectPlayerModal`, `invitePlayerForm`, `manageActivePlayersForm`,
   `managerEditPublishersForm`, `managerMessageModal`, `managerSetAutoDraftForm`, `reassignPublisherModal`,
   `removePlayerModal`, `removePublisherModal`, `underReviewModal`.
-
-#### 10d. `leagueActions` and `league`
-
-Including the SignalR draft updates.
-
-- **`leagueActions`' 50 `<li v-b-modal class="fake-link">` items** become buttons (item 13), which settles
-  `fake-link` and `.btn`'s right margin ([Patterns](#patterns)).
-- **The Enable Royale link** is an `href="#"`, so it can't be disabled while its request runs (items 4 and 13).
-- **The copy-ID icon** sits inside the `<h1>`. A named button there would join the heading's name ("UI League
-  Copy League ID"), which the UI tests find pages by, so the button has to move out of the heading (item 13).
-- **The year selector** has no label (item 11, axe `select-name` on every League capture).
-- **`<label>` for prose** (item 12): "Followers:".
-- **The store's load error** (`hasError`) is a raw `alert-danger` div (item 3). "You do not have permission" and
-  "You are set to inactive" are fixed copy with `role="alert"`.
 
 ### 11. Conference
 

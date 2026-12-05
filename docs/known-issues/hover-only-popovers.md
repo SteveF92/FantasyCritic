@@ -51,7 +51,7 @@ They come in three kinds:
 3. **A control's name:** the archive buttons on Home, the lock buttons in Assign Players and the copy-ID icons on the
    League and Conference pages. The archive and lock buttons are named for screen readers already (`aria-label`), but
    their popovers hang on the icon inside the button, so focusing the button doesn't open them. The copy-ID icons
-   aren't buttons at all, which the page pass already lists under the League page (10d) and the Conference pages.
+   aren't buttons at all, which the page pass already lists under the League page (10b) and the Conference pages.
 
 The tag badges and the master game popover had the same problem and were fixed in family 1 of the page pass
 (`masterGameTagBadge`, `masterGamePopover`).
