@@ -431,14 +431,17 @@ Pages: `league-history`, `league-all-time-stats`. Components: `leagueAllTimeStat
 `hallOfFameSection`), and `league/tradeSummary` and `league/leagueActionSet`, which stay in `league/` (Active
 Trades uses `tradeSummary`, the admin dry run `leagueActionSet`).
 
+In progress (2026-12-05): `league-history` done.
+
 - **`league-history`'s delete message** isn't on `useRequest`: not caught, not disabled while it runs (items 1
-  and 4).
+  and 4). Fixed.
 - **`tradeSummary`'s errors** are raw divs: `submit.errorInfo`, and its "Error!" list (item 3).
 - **`hallOfFameGame`** copies `masterGamePopover`'s markup too, as `publisherCoverViewSlot` did (family 8). Use
   `masterGamePopover`'s trigger slot and `hide-image`, as `publisherCoverViewSlot` does now.
 - **`hallOfFameGame`'s `.game-text`** has the same four black blurs as the Publisher's had; the `.outlined-text` class.
 - **Fixed copy:** All-Time Stats' "not available until you have completed at least two years" is a `b-alert`;
-  the "You do not have permission" divs on both pages have `role="alert"` (item 3).
+  the "You do not have permission" divs on both pages have `role="alert"` (item 3). Fixed on League History, whose
+  private league note also had `role="info"`, which isn't a role.
 
 ### 10. League page
 
@@ -748,3 +751,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 8 | Publisher: cover art view | Each cover was a link to nowhere with its own copy of the game popover, without family 1's keyboard handling; its alt was "Cover Image". A custom game and an empty slot were links with nothing to open | The cover is `masterGamePopover`'s trigger: a button named with the game, focus into the popover, Escape or Tab out back to the cover. The custom game and the empty slot are plain text. Looks the same |
 | 8 | Publisher: cover art view | The slots' text had four 2px black blurs | The 1px black outline (`.outlined-text`), crisper on the light slot colours |
 | 8 | Publisher | The Projected Points popover rendered inside its column heading, so its title was the heading's black text on the popover's dark grey (Steve) | At the end of the page, as the game popovers are: a white title |
+| 9 | League History | Blank while it loaded, and blank if a load failed (items 1 and 7); the sections appeared one by one as their loads landed | A spinner until all four loads are in; a failed load shows the League page's "Something went wrong with this league" message |
+| 9 | League History | Deleting a manager's message went uncaught and could be sent twice (items 1 and 4) | A failure shows in an alert above the messages; Delete is disabled while it runs |
+| 9 | League History | Each message's date was an h5 under the h2; every Delete button was named "Delete" | An h3 at the same size; each Delete is named with its message's date, as hidden text. Looks the same |

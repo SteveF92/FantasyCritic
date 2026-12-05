@@ -1,9 +1,11 @@
 <template>
   <div v-if="forbidden" class="alert alert-danger">You do not have permission to view this league.</div>
+  <div v-else-if="hasError" class="alert alert-danger">
+    Something went wrong with this league. Contact us on Discord or via email for support. Please include the league ID in your message (Linking the URL will do).
+  </div>
+  <template v-else-if="league && leagueYear && leagueActions && leagueActionSets && historicalTrades">
+    <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
 
-  <div v-if="league && !league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
-
-  <div v-if="league && leagueYear">
     <h1>{{ league.leagueName }} History ({{ year }})</h1>
     <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }"><span aria-hidden="true">←</span> Back to League</router-link>
     <div v-if="canDownloadYearExports" class="history-download-actions">
@@ -19,8 +21,9 @@
     <hr />
     <section v-if="leagueYear.managerMessages.length > 0">
       <h2>Manager's Messages</h2>
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
       <div v-for="message in leagueYear.managerMessages" :key="message.messageID" class="alert alert-info">
-        <b-button v-if="league.isManager" class="delete-button" variant="warning" @click="deleteMessage(message)">
+        <b-button v-if="league.isManager" class="delete-button" variant="warning" :disabled="submit.isBusy" @click="deleteMessage(message)">
           Delete
           <span class="visually-hidden">{{ formatDateTime(message.timestamp) }}</span>
         </b-button>
@@ -30,7 +33,7 @@
       <hr />
     </section>
 
-    <section v-if="leagueActionSets && leagueActionSets.length > 0">
+    <section v-if="leagueActionSets.length > 0">
       <h2 class="mb-3">Detailed Bid/Drop Results</h2>
       <div v-for="leagueActionSet in leagueActionSets" :key="leagueActionSet.processSetID" class="history-table">
         <collapseCard>
@@ -45,7 +48,7 @@
       </div>
     </section>
 
-    <section v-if="historicalTrades && historicalTrades.length > 0">
+    <section v-if="historicalTrades.length > 0">
       <h2>Trades</h2>
       <tradeSummary v-for="trade in historicalTrades" :key="trade.tradeID" :trade="trade"></tradeSummary>
     </section>
@@ -53,7 +56,7 @@
     <section>
       <h2>Full Actions History</h2>
       <div class="history-table">
-        <b-table v-model:sort-by="sortBy" :items="leagueActions ?? []" :fields="actionFields" bordered striped responsive>
+        <b-table v-model:sort-by="sortBy" :items="leagueActions" :fields="actionFields" bordered striped responsive>
           <template #cell(timestamp)="data">
             {{ formatDateTime(data.item.timestamp) }}
           </template>
@@ -68,7 +71,8 @@
         </b-table>
       </div>
     </section>
-  </div>
+  </template>
+  <loadingSpinner v-else />
 </template>
 
 <script lang="ts">
@@ -81,8 +85,10 @@ import { leagueManagerClient, type DeleteManagerMessageRequest, type LeagueActio
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatDateLong, formatDateTime, formatYesNo } from '@/utilities/formatters';
 import CollapseCard from '@/components/generic/collapseCard.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import LeagueActionSet from '@/components/league/leagueActionSet.vue';
 import TradeSummary from '@/components/league/tradeSummary.vue';
+import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
 definePage({
@@ -116,11 +122,12 @@ export default defineComponent({
       { key: 'managerAction', label: 'Manager Action?', thClass: 'bg-primary' }
     ];
 
-    return { actionFields };
+    return { actionFields, submit: useRequest() };
   },
   components: {
     LeagueActionSet,
     CollapseCard,
+    LoadingSpinner,
     TradeSummary
   },
   props: {
@@ -143,7 +150,7 @@ export default defineComponent({
     this.initializePage();
   },
   computed: {
-    ...mapState(useLeagueStore, ['forbidden', 'leagueYear', 'leagueActions', 'leagueActionSets', 'historicalTrades', 'league']),
+    ...mapState(useLeagueStore, ['forbidden', 'hasError', 'leagueYear', 'requiredLeagueYear', 'leagueActions', 'leagueActionSets', 'historicalTrades', 'league']),
     canDownloadYearExports() {
       return this.league && this.leagueYear && ((this.league.userIsInLeague && this.leagueYear.userIsActive) || this.league.isManager);
     }
@@ -158,16 +165,17 @@ export default defineComponent({
       leagueStore.initializeHistoryPage(leaguePageParams);
     },
     async deleteMessage(message: ManagerMessageViewModel): Promise<void> {
-      if (!this.leagueYear) {
-        throw new Error('League Year is not initialized.');
-      }
-      const model: DeleteManagerMessageRequest = {
-        leagueID: this.leagueYear.leagueID,
-        year: this.leagueYear.year,
+      const request: DeleteManagerMessageRequest = {
+        leagueID: this.requiredLeagueYear.leagueID,
+        year: this.requiredLeagueYear.year,
         messageID: message.messageID
       };
 
-      await leagueManagerClient.deleteManagerMessage(model);
+      const result = await this.submit.makeRequest(() => leagueManagerClient.deleteManagerMessage(request), 'Something went wrong when deleting the message.');
+      if (!result.ok) {
+        return;
+      }
+
       await useLeagueStore().refreshLeagueYear();
     },
     exportHistoryToCsv(): void {
