@@ -556,10 +556,11 @@ public class DiscordPushService
 
         if (embedFieldBuilders.Any())
         {
+            var leagueLink = new LeagueUrlBuilder(_baseAddress, scoreChanges.LeagueYear.League.LeagueID, scoreChanges.LeagueYear.Year).BuildUrl();
             var embeds = channels.Select(channel => new PreparedDiscordMessage(channel,
                 Embed: _discordFormatter.BuildRegularEmbed(
                     "Publisher Score Updates",
-                    $"League: **{scoreChanges.LeagueYear.League.LeagueName}**",
+                    $"League: **[{scoreChanges.LeagueYear.League.LeagueName}]({leagueLink})**",
                     null,
                     embedFieldBuilders)));
             await DiscordRateLimitUtilities.RateLimitMessages(embeds);
