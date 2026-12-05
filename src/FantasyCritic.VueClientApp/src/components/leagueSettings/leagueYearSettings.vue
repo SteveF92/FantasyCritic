@@ -119,7 +119,7 @@
         <div class="col-12 col-md-4">
           <div class="drop-limit bg-secondary" role="group" aria-labelledby="willReleaseDroppableGames-label">
             <label id="willReleaseDroppableGames-label" for="willReleaseDroppableGames" class="form-label">Will Release</label>
-            <p id="willReleaseDroppableGames-description" class="drop-limit-description">The number (or unlimited) of games that ARE planned to release in the league year that can be dropped.</p>
+            <p id="willReleaseDroppableGames-description" class="drop-limit-description">The number of games that <em>are</em> planned to release in the league year that can be dropped.</p>
             <div class="drop-limit-controls">
               <ValidationField
                 v-if="!unlimitedWillReleaseDroppableGames"
@@ -143,9 +143,7 @@
         <div class="col-12 col-md-4">
           <div class="drop-limit bg-secondary" role="group" aria-labelledby="willNotReleaseDroppableGames-label">
             <label id="willNotReleaseDroppableGames-label" for="willNotReleaseDroppableGames" class="form-label">Will Not Release</label>
-            <p id="willNotReleaseDroppableGames-description" class="drop-limit-description">
-              The number (or unlimited) of games that are confirmed to not release in the league year that can be dropped.
-            </p>
+            <p id="willNotReleaseDroppableGames-description" class="drop-limit-description">The number of games that <em>are confirmed to not release</em> in the league year that can be dropped.</p>
             <div class="drop-limit-controls">
               <ValidationField
                 v-if="!unlimitedWillNotReleaseDroppableGames"
@@ -170,7 +168,7 @@
           <div class="drop-limit bg-secondary" role="group" aria-labelledby="unrestrictedReleaseStatusDroppableGames-label">
             <label id="unrestrictedReleaseStatusDroppableGames-label" for="unrestrictedReleaseStatusDroppableGames" class="form-label">Any Unreleased</label>
             <p id="unrestrictedReleaseStatusDroppableGames-description" class="drop-limit-description">
-              The number (or unlimited) of games that can be dropped, whether they are planned to release or not.
+              The number of games that can be dropped, <em>regardless of whether they are planned to release or not</em>.
             </p>
             <div class="drop-limit-controls">
               <ValidationField
