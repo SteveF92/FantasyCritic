@@ -118,7 +118,6 @@
             <li><a href="#set-bot-admin-role">Set a Bot Admin Role</a></li>
             <li><a href="#game-news-settings">Configure Game News Announcements</a></li>
             <li><a href="#set-weekly-releases-message">Set Up Weekly Releases Message</a></li>
-            <li><a href="#view-settings">View Bot Settings</a></li>
           </ul>
           <hr />
           <section class="discord-command-explanation">
