@@ -405,7 +405,8 @@ Left for later:
 `publisher-not-found`.
 
 Started 2026-12-05 with the page itself, b8800e953 to 1f8829381, its header now shared with Royale Publisher (Steve);
-then `playerGameTable` (59b32e64b), which needed only invisible changes.
+then `playerGameTable` (59b32e64b), which needed only invisible changes, and `gameNameColumn` (381a2d98b to
+3638aedc0).
 
 - **The move error** is a raw `alert-danger` div of the publisher store's `moveGameError` (item 3). Fixed.
 - **`<label>` for prose** (item 12).
@@ -414,7 +415,7 @@ then `playerGameTable` (59b32e64b), which needed only invisible changes.
   `masterGamePopover` would let it, and `hallOfFameGame`, use the real one.
 - **Text on cover art:** `publisherCoverViewSlot`'s `.game-text` and `gameNameColumn`'s `.move-button` still
   have the four 2px black blurs the tag badges had. Give them the badges' 1px outline (step 11, tag badge
-  contrast).
+  contrast). `gameNameColumn`'s is fixed, with an `.outlined-text` class.
 
 ### 9. League history and stats
 
@@ -730,3 +731,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 8 | Publisher, cover art view | Player Name and League were h4s; the GG\| logo had no alt, so its link had no name (axe `image-alt`) | A description list as in the header, the values at normal weight; the logo's alt is Steve's to write |
 | 8 | Royale Publisher | The icon had a column of its own beside the whole header, squeezing the details on a phone; the slogan was a small paragraph after a ~ (Steve) | The Publisher page's layout: the icon beside the name and slogan, the details under them across the full width; the slogan italic and bold at 1.75rem, no ~. Its 2px orange border is the podium's: the orange at 35%, rounded (Steve) |
 | 8 | Critics Royale's podium, Publisher, Royale Publisher, the Royale charts (Critics Royale, Royale Publisher, Royale Group Quarter) | The podium's and charts' 1px border at 35% orange was a little faint (Steve) | 2px, from one `.framed-box` class, on the podium, both publisher headers and the three charts |
+| 8 | Publisher: move mode | Every game's button was named "Move" | Each is named with its game, as hidden text ("Move Convallaria"). Looks the same |
+| 8 | Publisher, League: Ineligible Game popover | "Errors" was an h5, a heading alone in a popover whose title isn't one | A lead-in paragraph, "Errors:", at body text's size and weight |
+| 8 | Publisher: move mode | The Move and Here buttons' white text had four 2px black blurs | The tag badges' 1px black outline, now an `.outlined-text` class, so the text is crisper |
