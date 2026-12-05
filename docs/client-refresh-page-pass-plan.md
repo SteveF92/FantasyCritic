@@ -398,7 +398,9 @@ Left for later:
 `minimalPlayerGameSlotRow` also uses. Test sort mode and move mode. Captured as `publisher` and
 `publisher-not-found`.
 
-- **The move error** is a raw `alert-danger` div of the publisher store's `moveGameError` (item 3).
+Started 2026-12-05 with the page itself, b8800e953 to 3ab08daf2, its header now Royale Publisher's (Steve).
+
+- **The move error** is a raw `alert-danger` div of the publisher store's `moveGameError` (item 3). Fixed.
 - **`<label>` for prose** (item 12).
 - **`publisherCoverViewSlot`** copies `masterGamePopover`'s markup around its cover art, without the keyboard
   handling `masterGamePopover` got in family 1 (focus into the popover, Escape, Tab out). A trigger slot on
@@ -714,3 +716,8 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 7 | League settings: Game Dropping | The drop limits were a bordered table with an empty corner, labels and checkboxes out of line with the inputs, and a number that vanished when Unlimited was ticked (Steve: too plain) | Three cards on the tag lists' grey, side by side from md: the limit's name, the FAQ's sentence explaining it (Steve), then its number and an Unlimited switch, lined up across the cards. Unlimited hides the number |
 | 7 | League settings: drafts | With two or more drafts, each draft's fields had the same labels, with nothing to say which draft; the over-the-total warning wasn't announced (item 3) | Each draft a group named "Draft 2"; the warning an announced alert. Looks the same |
 | 7 | Create League, Create Conference: presets | The hints under the player count and experience level, and the game modes list, weren't tied to their fields | Each is its field's description, read with it; the list is a list in Safari too. Looks the same |
+| 8 | Publisher | Blank while it loaded; a publisher's load could land after Previous or Next had asked for another (item 5) | A spinner while it loads; reloads only when the publisher changes, and an old load is ignored |
+| 8 | Publisher | The move error was a plain alert shown with `v-show`, so not announced (item 3); Confirm Positions could be sent twice (item 4); a failed reload after moving went uncaught (item 1) | An announced alert; Confirm Positions and Cancel Movement disabled while it runs; a failed reload shows in the same alert |
+| 8 | Publisher | The header was a dark box only as wide as its text: the name an h1, the slogan an h2, Player Name and the league link h4s, the budget and drop counts a small bulleted list (Steve: never loved it) | Royale Publisher's header: full width on the site's grey with the orange border, the icon on the left, the slogan a paragraph (~"..."), one description list of the seven details at 1.25rem. The league link is its name alone. On a phone a value goes under a label too long to share its line |
+| 8 | Publisher | The ineligible slots warning's two lead-ins were bare text; "eligble" | Paragraphs, with a paragraph's space before each list; "eligible" |
+| 8 | Publisher, cover art view | Player Name and League were h4s; the GG\| logo had no alt, so its link had no name (axe `image-alt`) | A description list as in the header, the values at normal weight; the logo's alt is Steve's to write |
