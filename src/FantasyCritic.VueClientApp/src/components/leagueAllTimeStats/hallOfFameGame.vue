@@ -3,19 +3,19 @@
     <div class="game-image-area" :class="{ 'small-game-image-area': useSmallImages }">
       <masterGamePopover :master-game="masterGame" hide-image>
         <img v-if="ggCoverArtLink" :src="ggCoverArtLink" :alt="masterGame.gameName" class="game-image" />
-        <span v-else class="game-text game-name">{{ masterGame.gameName }}</span>
+        <span v-else class="outlined-text game-text game-name">{{ masterGame.gameName }}</span>
       </masterGamePopover>
     </div>
 
     <div>
       <dl class="stats">
-        <div v-for="(stat, statName) in hallOfFameGame.stats" :key="statName" class="game-text">
+        <div v-for="(stat, statName) in hallOfFameGame.stats" :key="statName" class="outlined-text game-text">
           <dt>{{ statName }}:</dt>
           <dd>{{ formatStat(stat) }}</dd>
         </div>
       </dl>
       <hr class="divider" />
-      <div class="game-text">
+      <div class="outlined-text game-text">
         Picked by
         <router-link :to="{ name: 'publisher', params: { publisherid: hallOfFameGame.pickedBy.publisherID } }">
           {{ hallOfFameGame.pickedBy.playerName }}
@@ -115,11 +115,6 @@ export default defineComponent({
 }
 
 .game-text {
-  text-shadow:
-    0 0 2px black,
-    0 0 2px black,
-    0 0 2px black,
-    0 0 2px black;
   font-weight: bold;
   text-align: center;
   font-size: 1rem;

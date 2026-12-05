@@ -431,14 +431,16 @@ Pages: `league-history`, `league-all-time-stats`. Components: `leagueAllTimeStat
 `hallOfFameSection`), and `league/tradeSummary` and `league/leagueActionSet`, which stay in `league/` (Active
 Trades uses `tradeSummary`, the admin dry run `leagueActionSet`).
 
-In progress (2026-12-05): `league-history`, `tradeSummary`, `leagueActionSet`, `league-all-time-stats` and `hallOfFameSection` done.
+In progress (2026-12-05): `league-history`, `tradeSummary`, `leagueActionSet`, `league-all-time-stats`, `hallOfFameSection` and `hallOfFameGame` done; the
+screenshot compare, UI tests and accessibility scan close it.
 
 - **`league-history`'s delete message** isn't on `useRequest`: not caught, not disabled while it runs (items 1
   and 4). Fixed.
 - **`tradeSummary`'s errors** are raw divs: `submit.errorInfo`, and its "Error!" list (item 3). Fixed.
 - **`hallOfFameGame`** copies `masterGamePopover`'s markup too, as `publisherCoverViewSlot` did (family 8). Use
-  `masterGamePopover`'s trigger slot and `hide-image`, as `publisherCoverViewSlot` does now.
+  `masterGamePopover`'s trigger slot and `hide-image`, as `publisherCoverViewSlot` does now. Fixed.
 - **`hallOfFameGame`'s `.game-text`** has the same four black blurs as the Publisher's had; the `.outlined-text` class.
+  Fixed.
 - **Fixed copy:** All-Time Stats' "not available until you have completed at least two years" is a `b-alert`;
   the "You do not have permission" divs on both pages have `role="alert"` (item 3). Fixed on League History, whose
   private league note also had `role="info"`, which isn't a role. Fixed on All-Time Stats too.
@@ -761,3 +763,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 9 | League History, Action Processing Dry Run: bid and drop results | Sorting by Game or Conditional Drop ordered the rows by the game's id, since the column held the whole object, so the order looked random | Sorted by the game's name |
 | 9 | League All-Time Stats | A private league showed "Failed to load league all time stats." to someone outside it: the page's permission message was never set. Blank while it loaded; another league's stats stayed up while the next loaded (item 6) | The permission message, as League History shows; a spinner while it loads; a new league clears the old one's stats first |
 | 9 | League All-Time Stats: hall of fame | Each list's games were bare divs | A list, so a screen reader hears how many games each has. Looks the same |
+| 9 | League All-Time Stats: hall of fame | Each cover was a link to nowhere with its own copy of the game popover, without family 1's keyboard handling; its alt was "Cover Image" | The cover is `masterGamePopover`'s trigger: a button named with the game, focus into the popover, Escape or Tab out back to the cover. The stat lines are a description list. Looks the same |
+| 9 | League All-Time Stats: hall of fame | The games' text had four 2px black blurs | The 1px black outline (`.outlined-text`), as on the Publisher's cover art |
