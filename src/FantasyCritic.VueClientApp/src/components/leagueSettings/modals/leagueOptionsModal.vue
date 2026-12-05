@@ -64,10 +64,21 @@
         <dl class="label-value-list">
           <div>
             <dt>Droppable Games:</dt>
-            <dd>
-              Will Release {{ droppableCount(leagueYearOptions.unlimitedWillReleaseDroppableGames, leagueYearOptions.willReleaseDroppableGames) }} · Will Not Release
-              {{ droppableCount(leagueYearOptions.unlimitedWillNotReleaseDroppableGames, leagueYearOptions.willNotReleaseDroppableGames) }} · Any Unreleased
-              {{ droppableCount(leagueYearOptions.unlimitedUnrestrictedReleaseStatusDroppableGames, leagueYearOptions.unrestrictedReleaseStatusDroppableGames) }}
+            <dd class="sub-list">
+              <dl class="label-value-list">
+                <div>
+                  <dt>Will Release:</dt>
+                  <dd>{{ droppableCount(leagueYearOptions.unlimitedWillReleaseDroppableGames, leagueYearOptions.willReleaseDroppableGames) }}</dd>
+                </div>
+                <div>
+                  <dt>Will Not Release:</dt>
+                  <dd>{{ droppableCount(leagueYearOptions.unlimitedWillNotReleaseDroppableGames, leagueYearOptions.willNotReleaseDroppableGames) }}</dd>
+                </div>
+                <div>
+                  <dt>Any Unreleased:</dt>
+                  <dd>{{ droppableCount(leagueYearOptions.unlimitedUnrestrictedReleaseStatusDroppableGames, leagueYearOptions.unrestrictedReleaseStatusDroppableGames) }}</dd>
+                </div>
+              </dl>
             </dd>
           </div>
           <div>
@@ -237,6 +248,11 @@ h3 {
 
 .label-value-list div {
   flex-wrap: wrap;
+}
+
+.sub-list {
+  flex-basis: 100%;
+  padding-left: 1rem;
 }
 
 .banned-tags {
