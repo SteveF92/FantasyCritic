@@ -13,8 +13,6 @@
       </div>
       <leagueYearSettings v-model="leagueYearSettings" :year="year" edit-mode :fresh-settings="freshSettings" :is-multi-draft="isMultiDraft" :game-mode="gameMode" :league-id="leagueid">
         <template v-if="!isMultiDraft && firstDraft && !oneShotMode" #draft-settings>
-          <hr />
-          <h3>Draft Settings</h3>
           <DraftCreationSettings
             v-model="firstDraftAsList"
             :standard-games="leagueYearSettings.standardGames"

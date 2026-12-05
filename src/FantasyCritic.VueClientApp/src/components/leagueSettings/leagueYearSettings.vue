@@ -1,227 +1,229 @@
 <template>
   <div>
-    <div>
-      <div class="mb-3">
-        <label for="standardGames" class="form-label">Total Number of Games</label>
-        <p>This is the total number of games that each player will have on their roster.</p>
+    <div class="mb-3">
+      <label for="standardGames" class="form-label">Total Number of Games</label>
+      <p>This is the total number of games that each player will have on their roster.</p>
 
-        <ValidationField v-slot="{ errors }" :model-value="standardGames" name="Total Number of Games" rules="required|min_value:1|max_value:50|integer">
-          <input id="standardGames" v-model="standardGames" name="Total Number of Games" type="number" class="form-control" aria-describedby="standardGames-error" />
-          <span id="standardGames-error" class="text-danger">{{ errors[0] }}</span>
-        </ValidationField>
-      </div>
+      <ValidationField v-slot="{ errors }" :model-value="standardGames" name="Total Number of Games" rules="required|min_value:1|max_value:50|integer">
+        <input id="standardGames" v-model="standardGames" name="Total Number of Games" type="number" class="form-control" aria-describedby="standardGames-error" />
+        <span id="standardGames-error" class="text-danger">{{ errors[0] }}</span>
+      </ValidationField>
+    </div>
 
-      <div class="mb-3">
-        <label for="counterPicks" class="form-label">Total Number of Counter Picks</label>
-        <p>
-          Counter picks are essentially bets against a game. For more details,
-          <a href="/faq#scoring" target="_blank">click here.</a>
-        </p>
+    <div class="mb-3">
+      <label for="counterPicks" class="form-label">Total Number of Counter Picks</label>
+      <p>
+        Counter picks are essentially bets against a game. For more details,
+        <a href="/faq#scoring" target="_blank">click here.</a>
+      </p>
 
-        <ValidationField v-slot="{ errors }" :model-value="counterPicks" name="Number of Counter picks" rules="required|max_value:50|integer">
-          <input id="counterPicks" v-model="counterPicks" name="Number of Counter picks" type="number" class="form-control" aria-describedby="counterPicks-error" />
-          <span id="counterPicks-error" class="text-danger">{{ errors[0] }}</span>
-        </ValidationField>
-      </div>
+      <ValidationField v-slot="{ errors }" :model-value="counterPicks" name="Number of Counter picks" rules="required|max_value:50|integer">
+        <input id="counterPicks" v-model="counterPicks" name="Number of Counter picks" type="number" class="form-control" aria-describedby="counterPicks-error" />
+        <span id="counterPicks-error" class="text-danger">{{ errors[0] }}</span>
+      </ValidationField>
+    </div>
 
+    <section v-if="$slots['draft-settings']" class="topic-break">
+      <h3>Draft Settings</h3>
       <slot name="draft-settings"></slot>
+    </section>
 
-      <div v-if="isMultiDraft && !freshSettings" class="alert alert-info">
-        This league has multiple drafts.
-        <router-link v-if="manageDraftsRoute" :to="manageDraftsRoute">Visit the Manage Drafts page</router-link>
-        <span v-else>Visit the Manage Drafts page</span>
-        to configure draft settings (games to draft, counter picks, etc.).
+    <div v-if="isMultiDraft && !freshSettings" class="alert alert-info">
+      This league has multiple drafts.
+      <router-link v-if="manageDraftsRoute" :to="manageDraftsRoute">Visit the Manage Drafts page</router-link>
+      <span v-else>Visit the Manage Drafts page</span>
+      to configure draft settings (games to draft, counter picks, etc.).
+    </div>
+
+    <section v-show="gameMode !== 'One Shot'" class="topic-break">
+      <h3>Bidding Settings</h3>
+
+      <div v-if="!isStandardLeague">
+        <b-form-checkbox v-model="enableBids">
+          <span class="checkbox-label">Enable Bids</span>
+          <p>Allow players to bid on pickup games after the draft.</p>
+        </b-form-checkbox>
       </div>
 
-      <div v-show="gameMode !== 'One Shot'">
-        <hr />
-        <h3>Bidding Settings</h3>
+      <div class="alert alert-info">
+        <p>
+          Choosing the "public bidding" option can help balance leagues where some players are more engaged/invested than others. You can read more about it on the
+          <a href="/faq#bidding-system" target="_blank">FAQ page</a>.
+        </p>
+        <p>If you want to keep playing the standard way, with fully secret bidding, you can chose the "secret bidding" option.</p>
+      </div>
 
-        <div v-if="!isStandardLeague">
-          <b-form-checkbox v-model="enableBids">
-            <span class="checkbox-label">Enable Bids</span>
-            <p>Allow players to bid on pickup games after the draft.</p>
-          </b-form-checkbox>
-        </div>
+      <div class="mb-3">
+        <label for="biddingMode" class="form-label">Bidding System</label>
+        <b-form-select id="biddingMode" v-model="biddingMode" :options="biddingModeOptions" :disabled="!enableBids"></b-form-select>
+      </div>
 
-        <div class="alert alert-info">
-          <p>
-            Choosing the "public bidding" option can help balance leagues where some players are more engaged/invested than others. You can read more about it on the
-            <a href="/faq#bidding-system" target="_blank">FAQ page</a>.
+      <div v-if="publicBiddingSelected" class="mb-3">
+        <label for="counterPickHandling" class="form-label">Counter Pick Bids</label>
+        <p>The options below allow you to choose how counter picks are handled within the public bidding system.</p>
+        <b-form-select id="counterPickHandling" v-model="counterPickHandling" :options="counterPickHandlingOptions" :disabled="!enableBids"></b-form-select>
+
+        <div class="counter-pick-handling-description">
+          <p v-if="counterPickHandling === 'SemiPublicBidding'">
+            Counter Pick bids are made visible on Thursday just like standard bids. After that point, further counter pick bids can only be placed on those games.
           </p>
-          <p>If you want to keep playing the standard way, with fully secret bidding, you can chose the "secret bidding" option.</p>
-        </div>
-
-        <div class="mb-3">
-          <label for="biddingMode" class="form-label">Bidding System</label>
-          <b-form-select id="biddingMode" v-model="biddingMode" :options="biddingModeOptions" :disabled="!enableBids"></b-form-select>
-        </div>
-
-        <div v-if="publicBiddingSelected" class="mb-3">
-          <label for="counterPickHandling" class="form-label">Counter Pick Bids</label>
-          <p>The options below allow you to choose how counter picks are handled within the public bidding system.</p>
-          <b-form-select id="counterPickHandling" v-model="counterPickHandling" :options="counterPickHandlingOptions" :disabled="!enableBids"></b-form-select>
-
-          <div class="counter-pick-handling-description">
-            <p v-if="counterPickHandling === 'SemiPublicBidding'">
-              Counter Pick bids are made visible on Thursday just like standard bids. After that point, further counter pick bids can only be placed on those games.
-            </p>
-            <p v-else-if="counterPickHandling === 'SemiPublicBiddingSecretCounterPicks'">Counter Pick bids are exempt from the public bidding system and remain secret throughout the week.</p>
-            <p v-else-if="counterPickHandling === 'SemiPublicBiddingSemiPublicCounterPicks'">
-              A middle ground between the previous two options. On Thursday, if at least one counter pick bid was placed, then that will be announced, and players can continue placing counter pick
-              bids until the bids process. If no counter pick bids are placed before the Thursday reveal, then no counter pick bids can be placed for the rest of the week until bids process on
-              Saturday night.
-            </p>
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <label for="minimumBidAmount" class="form-label">Minimum Bid Amount</label>
-          <ValidationField v-slot="{ errors }" :model-value="minimumBidAmount" name="Minimum Bid Amount" rules="required|min_value:0|max_value:100|integer">
-            <input id="minimumBidAmount" v-model="minimumBidAmount" name="Minimum Bid Amount" type="number" class="form-control" :disabled="!enableBids" aria-describedby="minimumBidAmount-error" />
-            <span id="minimumBidAmount-error" class="text-danger">{{ errors[0] }}</span>
-          </ValidationField>
-          <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10</p>
-        </div>
-
-        <div v-if="isMultiDraft && enableBids" class="mb-3">
-          <b-form-checkbox v-model="bidsOnlyBeforeNextScheduledDraft">
-            <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
-            <p>
-              When enabled, bids can only be placed on games whose maximum known release date falls before your next draft's scheduled date. This ensures the bidding system is used only for games that
-              no one will have a chance to draft.
-            </p>
-          </b-form-checkbox>
+          <p v-else-if="counterPickHandling === 'SemiPublicBiddingSecretCounterPicks'">Counter Pick bids are exempt from the public bidding system and remain secret throughout the week.</p>
+          <p v-else-if="counterPickHandling === 'SemiPublicBiddingSemiPublicCounterPicks'">
+            A middle ground between the previous two options. On Thursday, if at least one counter pick bid was placed, then that will be announced, and players can continue placing counter pick bids
+            until the bids process. If no counter pick bids are placed before the Thursday reveal, then no counter pick bids can be placed for the rest of the week until bids process on Saturday
+            night.
+          </p>
         </div>
       </div>
 
-      <div v-show="gameMode !== 'One Shot'">
-        <hr />
-        <h3>Trade Settings</h3>
-        <label for="tradingSystem" class="form-label">Trading System</label>
-        <b-form-select id="tradingSystem" v-model="tradingSystem" :options="possibleLeagueOptions.tradingSystems"></b-form-select>
+      <div class="mb-3">
+        <label for="minimumBidAmount" class="form-label">Minimum Bid Amount</label>
+        <ValidationField v-slot="{ errors }" :model-value="minimumBidAmount" name="Minimum Bid Amount" rules="required|min_value:0|max_value:100|integer">
+          <input id="minimumBidAmount" v-model="minimumBidAmount" name="Minimum Bid Amount" type="number" class="form-control" :disabled="!enableBids" aria-describedby="minimumBidAmount-error" />
+          <span id="minimumBidAmount-error" class="text-danger">{{ errors[0] }}</span>
+        </ValidationField>
+        <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10</p>
       </div>
 
-      <div v-show="gameMode !== 'One Shot'">
-        <hr />
-        <h3>Game Dropping Settings</h3>
-        <div class="alert alert-info">
+      <div v-if="isMultiDraft && enableBids" class="mb-3">
+        <b-form-checkbox v-model="bidsOnlyBeforeNextScheduledDraft">
+          <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
           <p>
-            If you like, you can allow players to drop a game before it releases. These settings allow you to choose how many such games can be dropped, if any. You can customize how many games are
-            droppable after the game is confirmed to be delayed, as well as how many are droppable that are still scheduled to release.
+            When enabled, bids can only be placed on games whose maximum known release date falls before your next draft's scheduled date. This ensures the bidding system is used only for games that
+            no one will have a chance to draft.
           </p>
-          <p>You can also use the "Any Unreleased" setting, which applies to all unreleased games, delayed or not.</p>
-          <p>
-            For more details, check out the
-            <a href="/faq#dropping-games" target="_blank">FAQ.</a>
-          </p>
-        </div>
-        <table class="table table-sm table-bordered">
-          <thead>
-            <tr>
-              <th scope="col"></th>
-              <th scope="col">Number</th>
-              <th scope="col">Unlimited?</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Will Release</th>
-              <td>
-                <ValidationField
-                  v-if="!unlimitedWillReleaseDroppableGames"
-                  v-slot="{ errors }"
-                  :model-value="willReleaseDroppableGames"
+        </b-form-checkbox>
+      </div>
+    </section>
+
+    <section v-show="gameMode !== 'One Shot'" class="topic-break">
+      <h3>Trade Settings</h3>
+      <label for="tradingSystem" class="form-label">Trading System</label>
+      <b-form-select id="tradingSystem" v-model="tradingSystem" :options="possibleLeagueOptions.tradingSystems"></b-form-select>
+    </section>
+
+    <section v-show="gameMode !== 'One Shot'" class="topic-break">
+      <h3>Game Dropping Settings</h3>
+      <div class="alert alert-info">
+        <p>
+          If you like, you can allow players to drop a game before it releases. These settings allow you to choose how many such games can be dropped, if any. You can customize how many games are
+          droppable after the game is confirmed to be delayed, as well as how many are droppable that are still scheduled to release.
+        </p>
+        <p>You can also use the "Any Unreleased" setting, which applies to all unreleased games, delayed or not.</p>
+        <p>
+          For more details, check out the
+          <a href="/faq#dropping-games" target="_blank">FAQ.</a>
+        </p>
+      </div>
+      <table class="table table-sm table-bordered">
+        <thead>
+          <tr>
+            <td></td>
+            <th id="dropLimitNumber" scope="col">Number</th>
+            <th id="dropLimitUnlimited" scope="col">Unlimited?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th id="dropLimitWillRelease" scope="row">Will Release</th>
+            <td>
+              <ValidationField
+                v-if="!unlimitedWillReleaseDroppableGames"
+                v-slot="{ errors }"
+                :model-value="willReleaseDroppableGames"
+                name="Will Release Droppable Games"
+                rules="required|max_value:100|integer">
+                <input
+                  id="willReleaseDroppableGames"
+                  v-model="willReleaseDroppableGames"
                   name="Will Release Droppable Games"
-                  rules="required|max_value:100|integer">
-                  <input
-                    id="willReleaseDroppableGames"
-                    v-model="willReleaseDroppableGames"
-                    name="Will Release Droppable Games"
-                    type="number"
-                    class="form-control drop-number"
-                    aria-describedby="willReleaseDroppableGames-error" />
-                  <span id="willReleaseDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </td>
-              <td>
-                <b-form-checkbox v-model="unlimitedWillReleaseDroppableGames" class="unlimited-checkbox"></b-form-checkbox>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Will Not Release</th>
-              <td>
-                <ValidationField
-                  v-if="!unlimitedWillNotReleaseDroppableGames"
-                  v-slot="{ errors }"
-                  :model-value="willNotReleaseDroppableGames"
+                  type="number"
+                  class="form-control drop-number"
+                  aria-labelledby="dropLimitWillRelease dropLimitNumber"
+                  aria-describedby="willReleaseDroppableGames-error" />
+                <span id="willReleaseDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
+              </ValidationField>
+            </td>
+            <td>
+              <b-form-checkbox v-model="unlimitedWillReleaseDroppableGames" class="unlimited-checkbox" aria-labelledby="dropLimitWillRelease dropLimitUnlimited"></b-form-checkbox>
+            </td>
+          </tr>
+          <tr>
+            <th id="dropLimitWillNotRelease" scope="row">Will Not Release</th>
+            <td>
+              <ValidationField
+                v-if="!unlimitedWillNotReleaseDroppableGames"
+                v-slot="{ errors }"
+                :model-value="willNotReleaseDroppableGames"
+                name="Will Not Release Droppable Games"
+                rules="required|max_value:100|integer">
+                <input
+                  id="willNotReleaseDroppableGames"
+                  v-model="willNotReleaseDroppableGames"
                   name="Will Not Release Droppable Games"
-                  rules="required|max_value:100|integer">
-                  <input
-                    id="willNotReleaseDroppableGames"
-                    v-model="willNotReleaseDroppableGames"
-                    name="Will Not Release Droppable Games"
-                    type="number"
-                    class="form-control drop-number"
-                    aria-describedby="willNotReleaseDroppableGames-error" />
-                  <span id="willNotReleaseDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </td>
-              <td>
-                <b-form-checkbox v-model="unlimitedWillNotReleaseDroppableGames" class="unlimited-checkbox"></b-form-checkbox>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Any Unreleased</th>
-              <td>
-                <ValidationField
-                  v-if="!unlimitedUnrestrictedReleaseStatusDroppableGames"
-                  v-slot="{ errors }"
-                  :model-value="unrestrictedReleaseStatusDroppableGames"
+                  type="number"
+                  class="form-control drop-number"
+                  aria-labelledby="dropLimitWillNotRelease dropLimitNumber"
+                  aria-describedby="willNotReleaseDroppableGames-error" />
+                <span id="willNotReleaseDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
+              </ValidationField>
+            </td>
+            <td>
+              <b-form-checkbox v-model="unlimitedWillNotReleaseDroppableGames" class="unlimited-checkbox" aria-labelledby="dropLimitWillNotRelease dropLimitUnlimited"></b-form-checkbox>
+            </td>
+          </tr>
+          <tr>
+            <th id="dropLimitAnyUnreleased" scope="row">Any Unreleased</th>
+            <td>
+              <ValidationField
+                v-if="!unlimitedUnrestrictedReleaseStatusDroppableGames"
+                v-slot="{ errors }"
+                :model-value="unrestrictedReleaseStatusDroppableGames"
+                name="Unrestricted Droppable Games"
+                rules="required|max_value:100|integer">
+                <input
+                  id="unrestrictedReleaseStatusDroppableGames"
+                  v-model="unrestrictedReleaseStatusDroppableGames"
                   name="Unrestricted Droppable Games"
-                  rules="required|max_value:100|integer">
-                  <input
-                    id="unrestrictedReleaseStatusDroppableGames"
-                    v-model="unrestrictedReleaseStatusDroppableGames"
-                    name="Unrestricted Droppable Games"
-                    type="number"
-                    class="form-control drop-number"
-                    aria-describedby="unrestrictedReleaseStatusDroppableGames-error" />
-                  <span id="unrestrictedReleaseStatusDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </td>
-              <td>
-                <b-form-checkbox v-model="unlimitedUnrestrictedReleaseStatusDroppableGames" class="unlimited-checkbox"></b-form-checkbox>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div>
-          <b-form-checkbox v-model="dropOnlyDraftGames">
-            <span class="checkbox-label">Only allow drafted to be dropped</span>
-            <p>If this is checked, pickup games will not be droppable, no matter what the above settings are. Counter picks are never droppable.</p>
-          </b-form-checkbox>
-        </div>
-        <div>
-          <b-form-checkbox v-model="grantSuperDrops">
-            <span class="checkbox-label">Enable Super Drops</span>
-            <p>
-              Super drops allow players to drop a single game, with no conditions. For example, you can drop a game that already came out and scored poorly, or you can drop a counter pick that scored
-              very well. While league managers can always manually grant a player a super drop, if you choose this option, players that are doing poorly in the league will be given one automatically.
-              For more details,
-              <a href="/faq#dropping-games" target="_blank">click here.</a>
-            </p>
-          </b-form-checkbox>
-        </div>
-        <div>
-          <b-form-checkbox v-model="counterPicksBlockDrops">
-            <span class="checkbox-label">Counter Picks Block Drops</span>
-            <p>If this is checked, counter picking a game will prevent the original player from dropping the game.</p>
-          </b-form-checkbox>
-        </div>
+                  type="number"
+                  class="form-control drop-number"
+                  aria-labelledby="dropLimitAnyUnreleased dropLimitNumber"
+                  aria-describedby="unrestrictedReleaseStatusDroppableGames-error" />
+                <span id="unrestrictedReleaseStatusDroppableGames-error" class="text-danger">{{ errors[0] }}</span>
+              </ValidationField>
+            </td>
+            <td>
+              <b-form-checkbox v-model="unlimitedUnrestrictedReleaseStatusDroppableGames" class="unlimited-checkbox" aria-labelledby="dropLimitAnyUnreleased dropLimitUnlimited"></b-form-checkbox>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div>
+        <b-form-checkbox v-model="dropOnlyDraftGames">
+          <span class="checkbox-label">Only allow drafted to be dropped</span>
+          <p>If this is checked, pickup games will not be droppable, no matter what the above settings are. Counter picks are never droppable.</p>
+        </b-form-checkbox>
       </div>
+      <div>
+        <b-form-checkbox v-model="grantSuperDrops">
+          <span class="checkbox-label">Enable Super Drops</span>
+          <p>
+            Super drops allow players to drop a single game, with no conditions. For example, you can drop a game that already came out and scored poorly, or you can drop a counter pick that scored
+            very well. While league managers can always manually grant a player a super drop, if you choose this option, players that are doing poorly in the league will be given one automatically.
+            For more details,
+            <a href="/faq#dropping-games" target="_blank">click here.</a>
+          </p>
+        </b-form-checkbox>
+      </div>
+      <div>
+        <b-form-checkbox v-model="counterPicksBlockDrops">
+          <span class="checkbox-label">Counter Picks Block Drops</span>
+          <p>If this is checked, counter picking a game will prevent the original player from dropping the game.</p>
+        </b-form-checkbox>
+      </div>
+    </section>
 
-      <hr />
+    <section class="topic-break">
       <h3>Eligibility Settings</h3>
       <div class="alert alert-info">
         <p>
@@ -231,8 +233,9 @@
         <p>All games have a number of tags associated with them. If you place a tag in the "Banned" column, any game with that tag will not be selectable.</p>
       </div>
       <leagueTagSelector v-model="tags"></leagueTagSelector>
+    </section>
 
-      <hr />
+    <section class="topic-break">
       <h3>Special Game Slots</h3>
       <div class="alert alert-info">
         <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
@@ -244,12 +247,15 @@
         </p>
       </div>
       <specialGameSlotSelector v-model="specialGameSlots"></specialGameSlotSelector>
+    </section>
 
-      <hr />
-      <h3 v-b-toggle.advanced-settings-collapse class="collapse-header">
-        Advanced Settings
-        <span class="collapse-opened"><font-awesome-icon icon="caret-down" /></span>
-        <span class="collapse-closed"><font-awesome-icon icon="caret-left" /></span>
+    <section class="topic-break">
+      <h3>
+        <button v-b-toggle.advanced-settings-collapse type="button" class="collapse-toggle">
+          Advanced Settings
+          <span class="collapse-opened"><font-awesome-icon icon="caret-down" /></span>
+          <span class="collapse-closed"><font-awesome-icon icon="caret-left" /></span>
+        </button>
       </h3>
       <b-collapse id="advanced-settings-collapse">
         <div class="alert alert-info">We recommend you keep these settings to the default options.</div>
@@ -320,7 +326,7 @@
           </b-form-checkbox>
         </div>
       </b-collapse>
-    </div>
+    </section>
   </div>
 </template>
 <script lang="ts">
@@ -510,35 +516,21 @@ export default defineComponent({
 });
 </script>
 <style scoped>
-.eligibility-explanation {
-  margin-bottom: 50px;
-  max-width: 1300px;
-}
-
-.eligibility-section {
-  margin-bottom: 10px;
-}
-
-.eligibility-description {
-  margin-top: 25px;
-}
-
 .checkbox-label {
   padding-left: 25px;
-}
-
-.disclaimer {
-  margin-top: 10px;
 }
 
 label {
   font-size: 18px;
 }
 
-.mode-slider {
-  margin-left: 25px;
-  margin-right: 25px;
-  margin-bottom: 40px;
+.collapse-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
 }
 
 .unlimited-checkbox {

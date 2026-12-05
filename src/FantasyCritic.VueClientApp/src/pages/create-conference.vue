@@ -73,8 +73,6 @@
           :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
           fresh-settings>
           <template v-if="presetInput.gameMode !== 'One Shot'" #draft-settings>
-            <hr />
-            <h3>Draft Settings</h3>
             <b-alert v-if="presetInput.gameMode === 'Multi Draft'" variant="info" :model-value="true">
               These leagues will have multiple drafts. You need to add a least two now, but you can add more later.
             </b-alert>
