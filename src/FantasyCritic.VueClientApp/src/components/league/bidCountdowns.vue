@@ -1,17 +1,17 @@
 <template>
   <div class="alert alert-primary">
     <template v-if="actionProcessing">
-      <h3>Bids are processing as we speak</h3>
-      On a good day, bids process within 10 minutes. If it's been more than 20 minutes, check Discord for updates.
+      <p class="bid-status mb-2">Bids are processing as we speak</p>
+      <p>On a good day, bids process within 10 minutes. If it's been more than 20 minutes, check Discord for updates.</p>
     </template>
-    <countdown v-if="!actionProcessing && nextPublicRevealTime" :end-time="nextPublicRevealTime" @finish="publicBidRevealTimeElapsed">
+    <countdown v-else-if="nextPublicRevealTime" :end-time="nextPublicRevealTime" @finish="publicBidRevealTimeElapsed">
       <template #default="{ timeRemaining }">
-        <span class="countdown">Bids will be revealed in {{ timeRemaining }}</span>
+        <p class="bid-status">Bids will be revealed in {{ timeRemaining }}</p>
       </template>
     </countdown>
-    <countdown v-if="!actionProcessing && nextBidTime" :end-time="nextBidTime" @finish="nextBidTimeElapsed">
+    <countdown v-else-if="nextBidTime" :end-time="nextBidTime" @finish="nextBidTimeElapsed">
       <template #default="{ timeRemaining }">
-        <span class="countdown">Bids process in {{ timeRemaining }}</span>
+        <p class="bid-status">Bids process in {{ timeRemaining }}</p>
       </template>
     </countdown>
   </div>
@@ -75,8 +75,7 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.countdown {
+.bid-status {
   font-size: 20px;
-  font-weight: bold;
 }
 </style>
