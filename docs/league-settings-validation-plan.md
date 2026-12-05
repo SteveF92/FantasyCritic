@@ -3,7 +3,7 @@
 Part of family 7 of the page pass ([client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md)): checklist
 item 10, "one statement of the rules", for Create League, Create Conference, Edit League and Manage Drafts.
 
-Step 1 done (2026-12-05).
+Steps 1 and 2 done (2026-12-05).
 
 ## The problem
 
@@ -59,11 +59,13 @@ One commit each, reviewed before the next.
    Edit League and a new draft, and that as many counter picks as standard games is allowed. The API clients don't
    change. An existing league with more counter picks than standard games can't be saved from Edit League or get
    a new draft with slots until it has fewer; check production for any before deploying.
-2. **The shared helper and the field rules.** `utilities/leagueSettingsValidation.ts` with the cross-field checks
-   and Vitest tests. Field rules to match the server: counter picks `min_value:0` and a maximum of the lower of 50
-   and the standard games; counter picks to draft at most games to draft when "must be from this draft" is on.
-   Check that `meta.valid` follows a rule whose limit changes (counter picks when the standard games drop below
-   it): vee-validate revalidates on a rules change only once the field has been validated.
+2. **The shared helper and the field rules** (done). `utilities/leagueSettingsValidation.ts`: `leagueSettingsProblems`
+   lists the cross-field problems in the server's words, and `counterPicksLimit` and `counterPicksToDraftLimit` give
+   the two limits that follow another value. Counter picks are `min_value:0` up to the lower of 50 and the standard
+   games; counter picks to draft at most games to draft while "must be from this draft" is on, which every draft
+   is by default, Standard ones included. Vitest covers the helper, and a mounted `ValidationForm` whose limit
+   changes: `meta.valid` follows it with the field untouched, and the field's error shows and clears. The pages
+   don't use the helper yet.
 3. **Create League.** The form becomes a `ValidationForm`; the button follows `meta.valid` and the helper; the
    warning names the helper's problem. UI tests: counter picks over the standard games, a special slot without a
    tag, and a minimum bid of 200 each disable Create League with a message.

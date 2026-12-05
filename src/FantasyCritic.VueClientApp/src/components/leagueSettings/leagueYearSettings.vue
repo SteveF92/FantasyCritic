@@ -17,7 +17,7 @@
         <a href="/faq#scoring" target="_blank">click here.</a>
       </p>
 
-      <ValidationField v-slot="{ errors }" :model-value="counterPicks" name="Number of Counter picks" rules="required|max_value:50|integer">
+      <ValidationField v-slot="{ errors }" :model-value="counterPicks" name="Number of Counter picks" :rules="`required|min_value:0|max_value:${counterPicksLimit(standardGames)}|integer`">
         <input id="counterPicks" v-model="counterPicks" name="Number of Counter picks" type="number" class="form-control" aria-describedby="counterPicks-error" />
         <span id="counterPicks-error" class="text-danger">{{ errors[0] }}</span>
       </ValidationField>
@@ -332,6 +332,7 @@ import type { RouteLocationRaw } from 'vue-router';
 import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { computeSpecialSlots, type ExperienceLevel, type GameMode } from '@/utilities/leagueCreationPresets';
+import { counterPicksLimit } from '@/utilities/leagueSettingsValidation';
 import DateInput from '@/components/generic/dateInput.vue';
 import LeagueTagSelector from '@/components/leagueSettings/leagueTagSelector.vue';
 import SpecialGameSlotSelector from '@/components/leagueSettings/specialGameSlotSelector.vue';
@@ -504,6 +505,7 @@ export default defineComponent({
     }
   },
   methods: {
+    counterPicksLimit,
     updateModelValue(changes: Partial<LeagueYearSettingsRequest>): void {
       this.$emit('update:modelValue', { ...this.modelValue, ...changes });
     }

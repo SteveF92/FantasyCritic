@@ -44,7 +44,7 @@
           :model-value="numberOrEmpty(draft.counterPicksToDraft)"
           :name="`counterPicksToDraft-${index}`"
           label="Counter Picks to Draft"
-          rules="required|min_value:0|max_value:50|integer">
+          :rules="`required|min_value:0|max_value:${counterPicksToDraftLimit(draft)}|integer`">
           <input
             :id="`counterPicksToDraft-${index}`"
             type="number"
@@ -82,6 +82,7 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { DraftSettingsRequest } from '@/api/clients';
 import { getDefaultDraft, type GameMode } from '@/utilities/leagueCreationPresets';
+import { counterPicksToDraftLimit } from '@/utilities/leagueSettingsValidation';
 
 export default defineComponent({
   name: 'DraftCreationSettings',
@@ -112,6 +113,7 @@ export default defineComponent({
     }
   },
   methods: {
+    counterPicksToDraftLimit,
     updateDraftName(indexToUpdate: number, event: Event): void {
       const name = (event.target as HTMLInputElement).value;
       this.computedModelValue = this.computedModelValue.map((draft, index) => (index === indexToUpdate ? { ...draft, name } : draft));
