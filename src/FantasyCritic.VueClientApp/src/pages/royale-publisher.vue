@@ -1,6 +1,6 @@
 <template>
   <div v-if="publisher">
-    <div class="publisher-header bg-secondary">
+    <div class="publisher-header framed-box bg-secondary">
       <div class="publisher-summary">
         <div class="publisher-name-and-icon">
           <div v-if="publisher.publisherIcon && iconIsValid" class="publisher-icon">
@@ -140,7 +140,7 @@
   <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <loadingSpinner v-else />
 
-  <div v-if="publisher && publisher.statistics.length > 0" class="royale-chart-container">
+  <div v-if="publisher && publisher.statistics.length > 0" class="royale-chart-container framed-box">
     <RoyalePublisherGraph :royale-publishers="[publisher]"></RoyalePublisherGraph>
   </div>
 
@@ -376,8 +376,6 @@ export default defineComponent({
 <style scoped>
 .publisher-header {
   margin: 10px 0 1rem;
-  border: 2px solid rgba(var(--bs-primary-rgb), 0.35);
-  border-radius: 8px;
   padding: 5px 10px;
   display: flex;
   flex-wrap: wrap;
@@ -457,7 +455,5 @@ export default defineComponent({
 .royale-chart-container {
   height: 380px;
   background: #252525;
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
-  border-radius: 8px;
 }
 </style>

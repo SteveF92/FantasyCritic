@@ -10,7 +10,7 @@
       <toggleSwitch id="coverArtModeToggle" v-model="editableCoverArtMode" class="toggle" :labels="{ checked: 'On', unchecked: 'Off' }" />
     </div>
     <div v-show="!coverArtMode">
-      <div class="publisher-header bg-secondary">
+      <div class="publisher-header framed-box bg-secondary">
         <div class="publisher-summary">
           <div class="publisher-name-and-icon">
             <div v-if="publisher.publisherIcon && iconIsValid" class="publisher-icon">
@@ -343,8 +343,6 @@ export default defineComponent({
 <style scoped>
 .publisher-header {
   margin: 10px 0 1rem;
-  border: 2px solid rgba(var(--bs-primary-rgb), 0.35);
-  border-radius: 8px;
   padding: 5px 10px;
   display: flex;
   flex-wrap: wrap;

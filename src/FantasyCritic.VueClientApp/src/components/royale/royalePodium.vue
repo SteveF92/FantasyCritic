@@ -1,5 +1,5 @@
 <template>
-  <section class="royale-podium">
+  <section class="royale-podium framed-box">
     <div class="podium-header">
       <template v-if="podium.isPreviousQuarter">
         <h2>Last Quarter's Champions</h2>
@@ -72,8 +72,6 @@ export default defineComponent({
 <style scoped>
 .royale-podium {
   background: #252525;
-  border: 2px solid rgba(var(--bs-primary-rgb), 0.35);
-  border-radius: 8px;
   padding: 8px 10px 0;
   margin-bottom: 10px;
 }

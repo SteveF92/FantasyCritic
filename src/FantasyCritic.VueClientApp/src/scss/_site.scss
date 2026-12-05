@@ -102,6 +102,11 @@ button.btn:not(.nav-link) {
   border-radius: 5px;
 }
 
+.framed-box {
+  border: 2px solid rgba(var(--bs-primary-rgb), 0.35);
+  border-radius: 8px;
+}
+
 .label-value-list {
   div {
     display: flex;

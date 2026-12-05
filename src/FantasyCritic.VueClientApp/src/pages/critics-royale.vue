@@ -90,7 +90,7 @@
 
     <section v-if="showTopRankedChart" class="col-lg-12 top-publishers-section">
       <h2>Top 10 Publisher Statistics</h2>
-      <div class="royale-chart-container">
+      <div class="royale-chart-container framed-box">
         <RoyalePublisherGraph :royale-publishers="topPublishers" />
       </div>
     </section>
@@ -424,8 +424,6 @@ export default defineComponent({
 .royale-chart-container {
   height: 625px;
   background: #252525;
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
-  border-radius: 8px;
   margin-top: 10px;
 }
 

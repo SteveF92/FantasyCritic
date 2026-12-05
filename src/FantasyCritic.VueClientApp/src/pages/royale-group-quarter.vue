@@ -73,7 +73,7 @@
     <p v-else>No members in this group.</p>
 
     <template v-if="showGroupPointsChart">
-      <div class="royale-chart-container">
+      <div class="royale-chart-container framed-box">
         <RoyalePublisherGraph :royale-publishers="chartSeries" />
       </div>
     </template>
@@ -230,8 +230,6 @@ export default defineComponent({
 .royale-chart-container {
   height: 625px;
   background: #252525;
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.35);
-  border-radius: 8px;
 }
 
 /* Given to b-table through the fields, so BTable renders it. */
