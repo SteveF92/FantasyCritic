@@ -58,6 +58,25 @@ public sealed class LeagueSettingsTests : UiTestBase
     }
 
     [Test]
+    public async Task InvalidSettingsBlockConfirmingThem()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
+        var confirm = page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" });
+        await Expect(confirm).ToBeEnabledAsync();
+        var standardGames = LeagueScenarios.TwoPlayerSmall.StandardGames;
+
+        await page.Locator("#counterPicks").FillAsync((standardGames + 1).ToString());
+        await Expect(confirm).ToBeDisabledAsync();
+        await page.Locator("#counterPicks").FillAsync(LeagueScenarios.TwoPlayerSmall.CounterPicks.ToString());
+        await Expect(confirm).ToBeEnabledAsync();
+
+        await page.Locator("#gamesToDraft-0").FillAsync((standardGames + 1).ToString());
+        await Expect(confirm).ToBeDisabledAsync();
+        await Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = $"cannot exceed standard games ({standardGames})" })).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task ManageDraftsAddsEditsAndDeletesADraft()
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);

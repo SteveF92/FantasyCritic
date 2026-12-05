@@ -23,8 +23,13 @@
       </leagueYearSettings>
     </div>
 
-    <b-alert v-if="bidsOnlyBeforeNextDraftScheduleError" variant="warning" :model-value="true">{{ bidsOnlyBeforeNextDraftScheduleError }}</b-alert>
-    <div v-else-if="!leagueYearIsValid" class="alert alert-warning disclaimer">Some of your settings are invalid.</div>
+    <div v-if="settingsProblems.length > 0" class="alert alert-warning">
+      <p>Some of your settings are invalid.</p>
+      <ul class="mb-0">
+        <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
+      </ul>
+    </div>
+    <div v-else-if="!formMeta.valid" class="alert alert-warning disclaimer">Some of your settings are invalid.</div>
 
     <div class="mb-3">
       <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Confirm Settings</b-button>
@@ -37,10 +42,12 @@ import type { RouteLocationNormalized } from 'vue-router';
 
 import { leagueClient, leagueManagerClient, type DraftSettingsRequest, type EditLeagueYearRequest, type LeagueYearSettingsRequest, type LeagueYearViewModel } from '@/api/clients';
 import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
+import { leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueYearSettings from '@/components/leagueSettings/leagueYearSettings.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
+import { useValidationForm } from '@/validation';
 
 definePage({
   name: 'editLeague',
@@ -68,7 +75,8 @@ interface EditLeagueData {
 
 export default defineComponent({
   setup() {
-    return { load: useRequest(), submit: useRequest() };
+    const { meta: formMeta } = useValidationForm();
+    return { load: useRequest(), submit: useRequest(), formMeta };
   },
   components: {
     LeagueYearSettings,
@@ -88,25 +96,16 @@ export default defineComponent({
     };
   },
   computed: {
-    bidsOnlyBeforeNextDraftScheduleError(): string | null {
-      if (!this.leagueYearSettings?.bidsOnlyBeforeNextScheduledDraft) return null;
-      if (!this.isMultiDraft) return null;
-      const drafts = this.leagueYear?.drafts ?? [];
-      const draftsMissingDate = drafts.slice(1).some((d) => !d.scheduledDate);
-      if (draftsMissingDate) {
-        return "'Only allow bids before next scheduled draft' is enabled — all drafts after the first must have a scheduled date.";
-      }
-      return null;
-    },
-    leagueYearIsValid(): boolean {
-      if (!this.leagueYearSettings) {
-        return false;
+    settingsProblems(): string[] {
+      if (!this.leagueYearSettings || !this.leagueYear) {
+        return [];
       }
 
-      const settingsOk =
-        this.leagueYearSettings.standardGames >= 1 && this.leagueYearSettings.standardGames <= 50 && this.leagueYearSettings.counterPicks >= 0 && this.leagueYearSettings.counterPicks <= 20;
-      const draftOk = this.isMultiDraft || this.oneShotMode || (!!this.firstDraft && this.firstDraft.gamesToDraft >= 1 && this.firstDraft.counterPicksToDraft >= 0);
-      return settingsOk && draftOk && !this.bidsOnlyBeforeNextDraftScheduleError;
+      const drafts = !this.isMultiDraft && this.firstDraft ? [this.firstDraft] : this.leagueYear.drafts;
+      return leagueSettingsProblems(this.leagueYearSettings, this.gameMode, drafts);
+    },
+    leagueYearIsValid(): boolean {
+      return !!this.leagueYearSettings && this.formMeta.valid && this.settingsProblems.length === 0;
     },
     oneShotMode(): boolean {
       return this.leagueYear?.settings.oneShotMode ?? false;
@@ -172,6 +171,9 @@ export default defineComponent({
     async postRequest(): Promise<void> {
       if (!this.leagueYear || !this.leagueYearSettings) {
         throw new Error('League Year settings not initialized');
+      }
+      if (!this.leagueYearIsValid) {
+        return;
       }
 
       let firstDraft: DraftSettingsRequest | undefined;

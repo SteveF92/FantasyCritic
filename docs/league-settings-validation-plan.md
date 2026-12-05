@@ -3,7 +3,7 @@
 Part of family 7 of the page pass ([client-refresh-page-pass-plan.md](client-refresh-page-pass-plan.md)): checklist
 item 10, "one statement of the rules", for Create League, Create Conference, Edit League and Manage Drafts.
 
-Steps 1 to 4 done (2026-12-05).
+Steps 1 to 5 done (2026-12-05).
 
 ## The problem
 
@@ -77,7 +77,10 @@ One commit each, reviewed before the next.
 4. **Create Conference** (done). The same as Create League; `ConferenceTests.InvalidSettingsBlockCreatingAConference`
    covers counter picks over the standard games and a special slot without a tag. Its page pass comes after, and
    will look at its warnings saying "Can't create league" on a conference page.
-5. **Edit League.** The same. Its first draft's fields come from `DraftCreationSettings` in the slot.
+5. **Edit League** (done). The same. The helper gets the first draft while there's one, from `DraftCreationSettings`
+   in the slot, and the league's drafts once there are two, as the server checks the standard games against them.
+   The list sits under its existing "Some of your settings are invalid." `LeagueSettingsTests.InvalidSettingsBlockConfirmingThem`
+   covers counter picks over the standard games and games to draft over them.
 6. **Manage Drafts.** A `ValidationForm` for adding a draft and one for editing; Save and Add Draft follow them.
 
 ## Found along the way
