@@ -29,12 +29,13 @@ public sealed class RouteSmokeTests : UiTestBase
         "/master-game-request", "/master-game-change-request",
         "/home",
         "/critics-royale",
+        "/create-league", "/create-conference",
     ];
 
     /// <summary>
     /// The finished pages whose path ends in an ID.
     /// </summary>
-    private static readonly string[] AccessiblePrefixes = ["/master-game/", "/royale-publisher/", "/royale-history/", "/royale-group/"];
+    private static readonly string[] AccessiblePrefixes = ["/master-game/", "/royale-publisher/", "/royale-history/", "/royale-group/", "/edit-league/", "/manage-drafts/"];
 
     private LeagueFixture _league = null!;
     private Guid _managerUserID;
@@ -174,7 +175,8 @@ public sealed class RouteSmokeTests : UiTestBase
         var pages = new[]
         {
             "home", "topBidsAndDrops", "league", "leagueHistory", "leagueAllTimeStats", "publisher", "mastergame", "masterGameRequest",
-            "masterGameChangeRequest", "royalePublisher", "royaleHistory", "royaleGroup", "royaleGroupQuarter",
+            "masterGameChangeRequest", "royalePublisher", "royaleHistory", "royaleGroup", "royaleGroupQuarter", "createLeague", "createConference",
+            "editLeague", "manageDrafts",
         };
         foreach (var name in pages)
         {
@@ -203,6 +205,10 @@ public sealed class RouteSmokeTests : UiTestBase
             "royaleHistory" => ($"/royale-history/{_managerUserID}", "Royale History"),
             "royaleGroup" => ($"/royale-group/{_royaleGroupID}", _royaleGroupName),
             "royaleGroupQuarter" => ($"/royale-group/{_royaleGroupID}/{_royaleYear}/{_royaleQuarter}", _royaleGroupName),
+            "createLeague" => ("/create-league", "Create a League"),
+            "createConference" => ("/create-conference", "Create a Conference"),
+            "editLeague" => ($"/edit-league/{_league.LeagueID}/{_league.Year}", "Edit League Year Settings"),
+            "manageDrafts" => ($"/manage-drafts/{_league.LeagueID}/{_league.Year}", $"Manage Drafts — {_leagueName} {_league.Year}"),
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
         };
 

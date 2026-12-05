@@ -203,7 +203,7 @@ their family.
 ### To settle with the first family that meets them
 
 - **Heading levels in modals.** The title is an `h5`, but bodies start at `h1`, `h3` or `h4`. 14 result error
-  boxes have an `<h3>Error!</h3>` heading.
+  boxes have an `<h3>Error!</h3>` heading. League Options (family 7) heads its groups with `h3`s at 1.25rem.
 - **`fake-link` and `.btn`'s global 5px right margin.** 60 `fake-link` items, nearly all in `leagueActions`. Both
   go when the items become real buttons (`.link-button` where they should still look like links) and the buttons
   sit in button groups.
@@ -351,6 +351,22 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
 (`DraftCreationSettings`, `leagueCreationPresets`, `leagueTagSelector`, `leagueYearSettings`,
 `specialGameSlotSelector`) and `modals/leagueOptionsModal`, which the League page and Master Game Creator open.
 
+Done (2026-12-05), 50ebf51e9 to the commit that closes it. Every note below is fixed; what changed is in
+[Found along the way](#found-along-the-way). In this order: Create League with the components it uses
+(`leagueYearSettings`, `leagueTagSelector`, `specialGameSlotSelector`, `DraftCreationSettings`,
+`leagueCreationPresets`); the validation plan, all six steps
+([league-settings-validation-plan.md](league-settings-validation-plan.md)); Create Conference; Edit League; Manage
+Drafts; League Options. `RouteSmokeTests` asserts a clean axe scan on all four pages, and `LeagueViewTests` opens
+League Options' Advanced Settings.
+
+Left for later:
+
+- `DraftCreationSettings` keeps its own "Total games to draft ... exceeds" warning, in Steve's words, beside the
+  shared check's, so a single-draft page says it twice.
+- Removing a special slot or a draft removes the button that had focus, so a keyboard user's focus falls to the
+  page.
+- Edit League's message for someone who isn't the manager is Steve's (275cb5a71).
+
 - **Edit League's drop limits** have no labels (axe `label`, 6 elements). Fixed in `leagueYearSettings`.
 - **`specialGameSlotSelector`'s tag selectors** have no label; `masterGameTagSelector` takes an `id` for one
   (item 11). Fixed.
@@ -359,8 +375,9 @@ Pages: `create-league`, `create-conference`, `edit-league`, `manage-drafts`. Com
   [league-settings-validation-plan.md](league-settings-validation-plan.md) (Steve, 2026-12-05), and done.
 - **`<label>` for prose** (item 12): Manage Drafts' "New Special Slots". Fixed.
 - **Fixed-copy `b-alert`s** (item 3): the preset step copy on both create pages, Create League's alert at its
-  end, Manage Drafts' info alert.
-- Many `<hr>`s: Create League 7, Create Conference 6, `leagueYearSettings` 6.
+  end, Manage Drafts' info alert. Fixed.
+- Many `<hr>`s: Create League 7, Create Conference 6, `leagueYearSettings` 6. All but the one under each `h1` are
+  `.topic-break` lines now.
 - **Manage Drafts' card titles** are `<span class="h5">`: a heading that isn't one ([Patterns](#patterns)). Fixed.
 - UI tests today: `CreateLeagueTests`, `LeagueSettingsTests`, `ConferenceTests.CreateAConference`.
 
@@ -648,7 +665,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 7 | Manage Drafts | "New Special Slots (optional)" was a label for nothing (item 12); the Additional Standard Games note a b-alert of fixed copy (item 3); Enter did nothing in the edit form | The text names its group; the note is the box's description; Enter saves an edited draft, but not a new one, a longer form |
 | Global | Every secondary badge: Manage Drafts' and the Draft Schedule modal's "Not Started", the Admin Console's Queued jobs and Off services, Master Game Change Request's missing link badges | `$secondary` is the grey of cards and modals, so a secondary badge on one lost its background and read as loose bold text (Steve) | The buttons' lighter grey, `#5c5c5c`, everywhere |
 | 7 | Manage Drafts; league settings | Add Draft sat on the left under Add Special Slot on the right, so the form's main action didn't read as one (Steve) | Add Draft on the right, Add Special Slot on the left, in the same rows; Add Special Slot is on the left on Create League, Create Conference and Edit League too |
-| 7 | League Options (League page, Master Game Creator) | One ungrouped table of 26 rows, about 1,400px tall in a narrow modal; long labels wrapped; related settings apart (Steve: grown too far) | A wide modal of description lists under the settings page's topics, in two columns: Roster, Drafts (multi-draft leagues), Bidding, Trade, Game Dropping, Eligibility, Other Options, and a collapsed Advanced Settings. Standard games and counter picks say how many are drafted; the three drop limits are one line. About 540px tall |
+| 7 | League Options (League page, Master Game Creator) | One ungrouped table of 26 rows, about 1,400px tall in a narrow modal; long labels wrapped; related settings apart (Steve: grown too far) | A wide modal of description lists under the settings page's topics, in two columns: Roster, Drafts (multi-draft leagues), Bidding, Trade, Game Dropping, Eligibility, Other Options, and a collapsed Advanced Settings. Standard games and counter picks say how many are drafted; the three drop limits are a list of their own under Droppable Games (Steve). About 540px tall |
 | 7 | League settings: Game Dropping | The drop limits were a bordered table with an empty corner, labels and checkboxes out of line with the inputs, and a number that vanished when Unlimited was ticked (Steve: too plain) | Three cards on the tag lists' grey, side by side from md: the limit's name, the FAQ's sentence explaining it (Steve), then its number and an Unlimited switch, lined up across the cards. Unlimited hides the number |
 | 7 | League settings: drafts | With two or more drafts, each draft's fields had the same labels, with nothing to say which draft; the over-the-total warning wasn't announced (item 3) | Each draft a group named "Draft 2"; the warning an announced alert. Looks the same |
 | 7 | Create League, Create Conference: presets | The hints under the player count and experience level, and the game modes list, weren't tied to their fields | Each is its field's description, read with it; the list is a list in Safari too. Looks the same |
