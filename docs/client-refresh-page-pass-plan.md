@@ -228,9 +228,10 @@ their family.
 
 - **Heading levels in modals.** The title is an `h5`, but bodies start at `h1`, `h3` or `h4`. 14 result error
   boxes have an `<h3>Error!</h3>` heading. League Options (family 7) heads its groups with `h3`s at 1.25rem.
-- **`fake-link` and `.btn`'s global 5px right margin.** 60 `fake-link` items, nearly all in `leagueActions`. Both
-  go when the items become real buttons (`.link-button` where they should still look like links) and the buttons
-  sit in button groups.
+- **`fake-link`.** 60 `fake-link` items, nearly all in `leagueActions`. It goes when the items become real buttons
+  (`.link-button` where they should still look like links).
+- **`.btn`'s global 5px right margin** (2026-12-05): buttons that wrap touch, and centred or right-aligned ones sit
+  off. Left for later, outside the page pass: [known-issues/button-spacing.md](known-issues/button-spacing.md).
 - **Popovers that only open on hover** (2026-12-03): about 50 icons and badges whose popovers a keyboard can't
   reach. Left for later, outside the page pass: [known-issues/hover-only-popovers.md](known-issues/hover-only-popovers.md).
 - **Outline buttons without borders** (2026-12-03): the site's buttons have no border, so an outline button is white
@@ -487,7 +488,7 @@ request finishes, so their errors are toasts. The page loads through the league 
 Including the SignalR draft updates.
 
 - **`leagueActions`' 50 `<li v-b-modal class="fake-link">` items** become buttons (item 13), which settles
-  `fake-link` and `.btn`'s right margin ([Patterns](#patterns)).
+  `fake-link` ([Patterns](#patterns)).
 - **The Enable Royale link** is an `href="#"`, so it can't be disabled while its request runs (items 4 and 13).
 - **The copy-ID icon** sits inside the `<h1>`. A named button there would join the heading's name ("UI League
   Copy League ID"), which the UI tests find pages by, so the button has to move out of the heading (item 13).
