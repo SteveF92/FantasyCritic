@@ -110,10 +110,16 @@ tr.table-warning td {
   }
 }
 
-// The theme's secondary is the grey of cards, modals and bg-secondary headers, so a secondary button on one of them
-// disappeared. Its buttons are a lighter grey, which stands out on those and on the black page.
+// The theme's secondary is the grey of cards, modals and bg-secondary headers, so a secondary button or badge on one of
+// them disappeared. They're a lighter grey, which stands out on those and on the black page.
+$secondary-control: #5c5c5c;
+
 .btn-secondary {
-  @include bs.button-variant(#5c5c5c, #5c5c5c);
+  @include bs.button-variant($secondary-control, $secondary-control);
+}
+
+.badge.text-bg-secondary {
+  background-color: $secondary-control !important;
 }
 
 // Bootstrap 5 alerts use a pale tint of the theme color. Bootstrap 4 with $alert-bg-level: 0 used the color itself.
