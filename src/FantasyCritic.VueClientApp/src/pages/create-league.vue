@@ -92,14 +92,14 @@
               <p>If checked, this league won't affect the site's overall stats. Please check this if you are just testing out the site.</p>
             </b-form-checkbox>
           </div>
-        </section>
 
-        <div class="alert alert-info">
-          The difference between a "Custom Rules League" and a "Test League" is that a "Custom Rules League" will still be listed alongside your normal leagues and you will see upcoming games for that
-          league on your home page. There is a dedicated home page tab for test leagues, and the games are not listed in your upcoming games on the home page. You
-          <em>are</em>
-          allowed to change your "Test League" into a "Custom Rules League", since neither affect the site's stats.
-        </div>
+          <div class="alert alert-info">
+            The difference between a "Custom Rules League" and a "Test League" is that a "Custom Rules League" will still be listed alongside your normal leagues and you will see upcoming games for
+            that league on your home page. There is a dedicated home page tab for test leagues, and the games are not listed in your upcoming games on the home page. You
+            <em>are</em>
+            allowed to change your "Test League" into a "Custom Rules League", since neither affect the site's stats.
+          </div>
+        </section>
 
         <div class="alert alert-info topic-break">Reminder: All of these settings can always be changed later.</div>
 
