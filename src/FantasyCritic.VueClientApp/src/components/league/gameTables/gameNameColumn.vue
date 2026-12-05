@@ -35,17 +35,14 @@
         </template>
         <template v-else-if="gameSlot.ineligibleGameSystemValue === 'DroppableAsWillNotRelease'">
           <p>This game is ineligible in this league. {{ ineligiblePointsText }}</p>
-          <!-- prettier-ignore -->
           <p>Per your league settings, this game can be dropped using a <strong>Will Not Release</strong> drop.</p>
         </template>
         <template v-else-if="gameSlot.ineligibleGameSystemValue === 'FreelyDroppable'">
           <p>This game is ineligible in this league. {{ ineligiblePointsText }}</p>
-          <!-- prettier-ignore -->
           <p>Per your league settings, this game can be dropped <strong>for free</strong>, without using any of your drops.</p>
         </template>
         <template v-else-if="gameSlot.ineligibleGameSystemValue === 'NotDroppable'">
           <p>This game is ineligible in this league. {{ ineligiblePointsText }}</p>
-          <!-- prettier-ignore -->
           <p>Per your league settings, this game <strong>cannot be dropped</strong>.</p>
         </template>
         <template v-else>
@@ -287,9 +284,5 @@ export default defineComponent({
     0 0 2px black,
     0 0 2px black,
     0 0 2px black;
-}
-
-.lock-icon {
-  margin-left: 5px;
 }
 </style>
