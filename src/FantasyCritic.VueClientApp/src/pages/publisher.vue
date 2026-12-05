@@ -57,14 +57,16 @@
       <b-alert v-if="moveGameError" variant="danger" :model-value="true">{{ moveGameError }}</b-alert>
 
       <div v-if="hasIneligibleGame && !allowMoveIntoIneligible" class="alert alert-warning">
-        {{ referToPlayer('You have', 'This player has') }} games in ineligible slots. There are a few reasons this could happen.
+        <p>{{ referToPlayer('You have', 'This player has') }} games in ineligible slots. There are a few reasons this could happen.</p>
         <ul>
           <li>A game's tags changed after a correction was made.</li>
           <li>{{ referToPlayer('You', 'They') }} picked up a game and there were no eligible slots it could fit in.</li>
-          <li v-if="leagueYear.settings.hasSpecialSlots">{{ referToPlayer('You', 'They') }} intentionally moved a game into a slot it's not eligble for. This used to be possible but no longer is.</li>
+          <li v-if="leagueYear.settings.hasSpecialSlots">
+            {{ referToPlayer('You', 'They') }} intentionally moved a game into a slot it's not eligible for. This used to be possible but no longer is.
+          </li>
         </ul>
 
-        The options going forward are:
+        <p>The options going forward are:</p>
         <ul>
           <li v-if="leagueYear.settings.hasSpecialSlots">{{ referToPlayer('You', 'They') }} can reorganize {{ referToPlayer('your', 'their') }} games so everything is eligible.</li>
           <li>The league manager can override a game's tags if the league disagrees with the tags the site decided.</li>
