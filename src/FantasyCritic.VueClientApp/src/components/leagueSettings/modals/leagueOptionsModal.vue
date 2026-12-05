@@ -1,129 +1,166 @@
 <template>
-  <b-modal :id="`leagueOptionsModal_${leagueYearOptions.leagueID}-${leagueYearOptions.year}`" title="League Options" no-footer>
-    <div class="table-responsive">
-      <table class="table table-bordered table-striped">
-        <tbody>
-          <tr>
-            <th class="bg-primary">Total Standard Games</th>
-            <td>{{ leagueYearOptions.standardGames }}</td>
-          </tr>
-          <tr v-if="isSingleDraft">
-            <th class="bg-primary">Games to Draft</th>
-            <td>{{ firstDraft.gamesToDraft }}</td>
-          </tr>
-          <tr v-if="isSingleDraft">
-            <th class="bg-primary">Pickup Games</th>
-            <td>{{ leagueYearOptions.standardGames - firstDraft.gamesToDraft }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Total Counter Picks</th>
-            <td>{{ leagueYearOptions.counterPicks }}</td>
-          </tr>
-          <tr v-if="isSingleDraft">
-            <th class="bg-primary">Counter Picks to Draft</th>
-            <td>{{ firstDraft.counterPicksToDraft }}</td>
-          </tr>
-          <tr v-if="leagueYearOptions.counterPickDeadline !== `${supportedYear.year}-12-31`">
-            <th class="bg-primary">Counter Pick Deadline</th>
-            <td>{{ formatLongDate(leagueYearOptions.counterPickDeadline) }}</td>
-          </tr>
-          <tr v-if="leagueYearOptions.mightReleaseDroppableDate">
-            <th class="bg-primary">Might Release Droppable Date</th>
-            <td>{{ formatLongDate(leagueYearOptions.mightReleaseDroppableDate) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Minimum Bid Amount</th>
-            <td>{{ leagueYearOptions.minimumBidAmount }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">"Any Unreleased" Droppable Games</th>
-            <td v-if="!leagueYearOptions.unlimitedUnrestrictedReleaseStatusDroppableGames">{{ leagueYearOptions.unrestrictedReleaseStatusDroppableGames }}</td>
-            <td v-else>Unlimited</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">"Will not Release" Droppable Games</th>
-            <td v-if="!leagueYearOptions.unlimitedWillNotReleaseDroppableGames">{{ leagueYearOptions.willNotReleaseDroppableGames }}</td>
-            <td v-else>Unlimited</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">"Will Release" Droppable Games</th>
-            <td v-if="!leagueYearOptions.unlimitedWillReleaseDroppableGames">{{ leagueYearOptions.willReleaseDroppableGames }}</td>
-            <td v-else>Unlimited</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Drop Only Drafted Games</th>
-            <td>{{ formatYesNo(leagueYearOptions.dropOnlyDraftGames) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Automatic Super Drops</th>
-            <td>
-              <span>{{ formatYesNo(leagueYearOptions.grantSuperDrops) }}</span>
-              <span v-if="leagueYearOptions.grantSuperDrops && superDropPointCutoff" class="point-cutoff">(Point Cutoff: {{ formatScore(superDropPointCutoff, 2) }})</span>
-            </td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Counter Picks Block Drops</th>
-            <td>{{ formatYesNo(leagueYearOptions.counterPicksBlockDrops) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Allow Games to be moved into ineligible slots</th>
-            <td>{{ formatYesNo(leagueYearOptions.allowMoveIntoIneligible) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Bidding System</th>
-            <td>{{ selectTextFromPossibleOptions(leagueYearOptions.pickupSystem, possibleLeagueOptions.pickupSystems) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Tiebreak System</th>
-            <td>{{ selectTextFromPossibleOptions(leagueYearOptions.tiebreakSystem, possibleLeagueOptions.tiebreakSystems) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Trading System</th>
-            <td>{{ selectTextFromPossibleOptions(leagueYearOptions.tradingSystem, possibleLeagueOptions.tradingSystems) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Game Release Rule</th>
-            <td>{{ selectTextFromPossibleOptions(leagueYearOptions.releaseSystem, possibleLeagueOptions.releaseSystems) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Ineligible games on roster</th>
-            <td>{{ selectTextFromPossibleOptions(leagueYearOptions.ineligibleGameSystem, possibleLeagueOptions.ineligibleGameSystems) }}</td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Scoring Rule</th>
-            <td>{{ selectTextFromPossibleOptions(leagueYearOptions.scoringSystem, possibleLeagueOptions.scoringSystems) }}</td>
-          </tr>
+  <b-modal :id="`leagueOptionsModal_${optionsKey}`" title="League Options" size="xl" no-footer>
+    <div class="options-grid">
+      <section>
+        <h3>Roster</h3>
+        <dl class="label-value-list">
+          <div>
+            <dt>Total Standard Games:</dt>
+            <dd>
+              {{ leagueYearOptions.standardGames }}
+              <template v-if="isSingleDraft">({{ firstDraft.gamesToDraft }} drafted, {{ leagueYearOptions.standardGames - firstDraft.gamesToDraft }} pickups)</template>
+            </dd>
+          </div>
+          <div>
+            <dt>Total Counter Picks:</dt>
+            <dd>
+              {{ leagueYearOptions.counterPicks }}
+              <template v-if="isSingleDraft">({{ firstDraft.counterPicksToDraft }} drafted)</template>
+            </dd>
+          </div>
+          <div>
+            <dt>Special Game Slots:</dt>
+            <dd>{{ leagueYearOptions.specialGameSlots.length > 0 ? leagueYearOptions.specialGameSlots.length : 'None' }}</dd>
+          </div>
+        </dl>
+      </section>
 
-          <tr>
-            <th class="bg-primary">Banned Tags</th>
-            <td>
-              <span v-for="tag in leagueYearOptions.tags.banned" :key="tag">
-                <masterGameTagBadge :tag-name="tag" short></masterGameTagBadge>
-              </span>
-            </td>
-          </tr>
-          <tr>
-            <th class="bg-primary">Special Game Slots</th>
-            <td v-if="leagueYearOptions.specialGameSlots && leagueYearOptions.specialGameSlots.length > 0">{{ leagueYearOptions.specialGameSlots.length }}</td>
-            <td v-else>None</td>
-          </tr>
-          <template v-if="league">
-            <tr>
-              <th class="bg-primary">Public League</th>
-              <td>{{ formatYesNo(league.publicLeague) }}</td>
-            </tr>
-            <tr>
-              <th class="bg-primary">Custom Rules League</th>
-              <td>{{ formatYesNo(league.customRulesLeague) }}</td>
-            </tr>
-            <tr>
-              <th class="bg-primary">Test League</th>
-              <td>{{ formatYesNo(league.testLeague) }}</td>
-            </tr>
-          </template>
-        </tbody>
-      </table>
+      <section v-if="!isSingleDraft && drafts.length > 0">
+        <h3>Drafts</h3>
+        <dl class="label-value-list">
+          <div v-for="draft in drafts" :key="draft.draftID">
+            <dt>{{ draft.name }}:</dt>
+            <dd>{{ draft.gamesToDraft }} games, {{ draft.counterPicksToDraft }} counter picks</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Bidding Settings</h3>
+        <dl class="label-value-list">
+          <div>
+            <dt>Bidding System:</dt>
+            <dd>{{ selectTextFromPossibleOptions(leagueYearOptions.pickupSystem, possibleLeagueOptions.pickupSystems) }}</dd>
+          </div>
+          <div>
+            <dt>Minimum Bid Amount:</dt>
+            <dd>{{ leagueYearOptions.minimumBidAmount }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Trade Settings</h3>
+        <dl class="label-value-list">
+          <div>
+            <dt>Trading System:</dt>
+            <dd>{{ selectTextFromPossibleOptions(leagueYearOptions.tradingSystem, possibleLeagueOptions.tradingSystems) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Game Dropping Settings</h3>
+        <dl class="label-value-list">
+          <div>
+            <dt>Droppable Games:</dt>
+            <dd>
+              Will Release {{ droppableCount(leagueYearOptions.unlimitedWillReleaseDroppableGames, leagueYearOptions.willReleaseDroppableGames) }} · Will Not Release
+              {{ droppableCount(leagueYearOptions.unlimitedWillNotReleaseDroppableGames, leagueYearOptions.willNotReleaseDroppableGames) }} · Any Unreleased
+              {{ droppableCount(leagueYearOptions.unlimitedUnrestrictedReleaseStatusDroppableGames, leagueYearOptions.unrestrictedReleaseStatusDroppableGames) }}
+            </dd>
+          </div>
+          <div>
+            <dt>Drop Only Drafted Games:</dt>
+            <dd>{{ formatYesNo(leagueYearOptions.dropOnlyDraftGames) }}</dd>
+          </div>
+          <div>
+            <dt>Automatic Super Drops:</dt>
+            <dd>
+              {{ formatYesNo(leagueYearOptions.grantSuperDrops) }}
+              <template v-if="leagueYearOptions.grantSuperDrops && superDropPointCutoff">(Point Cutoff: {{ formatScore(superDropPointCutoff, 2) }})</template>
+            </dd>
+          </div>
+          <div>
+            <dt>Counter Picks Block Drops:</dt>
+            <dd>{{ formatYesNo(leagueYearOptions.counterPicksBlockDrops) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Eligibility Settings</h3>
+        <dl class="label-value-list">
+          <div>
+            <dt>Banned Tags:</dt>
+            <dd class="banned-tags">
+              <masterGameTagBadge v-for="tag in leagueYearOptions.tags.banned" :key="tag" :tag-name="tag" short></masterGameTagBadge>
+              <template v-if="leagueYearOptions.tags.banned.length === 0">None</template>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section v-if="league">
+        <h3>Other Options</h3>
+        <dl class="label-value-list">
+          <div>
+            <dt>Public League:</dt>
+            <dd>{{ formatYesNo(league.publicLeague) }}</dd>
+          </div>
+          <div>
+            <dt>Custom Rules League:</dt>
+            <dd>{{ formatYesNo(league.customRulesLeague) }}</dd>
+          </div>
+          <div>
+            <dt>Test League:</dt>
+            <dd>{{ formatYesNo(league.testLeague) }}</dd>
+          </div>
+        </dl>
+      </section>
     </div>
+
+    <section class="topic-break">
+      <h3>
+        <button v-b-toggle="advancedID" type="button" class="collapse-toggle">
+          Advanced Settings
+          <span class="collapse-opened"><font-awesome-icon icon="caret-down" /></span>
+          <span class="collapse-closed"><font-awesome-icon icon="caret-left" /></span>
+        </button>
+      </h3>
+      <b-collapse :id="advancedID">
+        <dl class="label-value-list advanced-list">
+          <div>
+            <dt>Scoring Rule:</dt>
+            <dd>{{ selectTextFromPossibleOptions(leagueYearOptions.scoringSystem, possibleLeagueOptions.scoringSystems) }}</dd>
+          </div>
+          <div>
+            <dt>Tiebreak System:</dt>
+            <dd>{{ selectTextFromPossibleOptions(leagueYearOptions.tiebreakSystem, possibleLeagueOptions.tiebreakSystems) }}</dd>
+          </div>
+          <div>
+            <dt>Game Release Rule:</dt>
+            <dd>{{ selectTextFromPossibleOptions(leagueYearOptions.releaseSystem, possibleLeagueOptions.releaseSystems) }}</dd>
+          </div>
+          <div>
+            <dt>Ineligible games on roster:</dt>
+            <dd>{{ selectTextFromPossibleOptions(leagueYearOptions.ineligibleGameSystem, possibleLeagueOptions.ineligibleGameSystems) }}</dd>
+          </div>
+          <div v-if="leagueYearOptions.counterPickDeadline !== `${supportedYear.year}-12-31`">
+            <dt>Counter Pick Deadline:</dt>
+            <dd>{{ formatLongDate(leagueYearOptions.counterPickDeadline) }}</dd>
+          </div>
+          <div v-if="leagueYearOptions.mightReleaseDroppableDate">
+            <dt>Might Release Droppable Date:</dt>
+            <dd>{{ formatLongDate(leagueYearOptions.mightReleaseDroppableDate) }}</dd>
+          </div>
+          <div>
+            <dt>Allow Games to be moved into ineligible slots:</dt>
+            <dd>{{ formatYesNo(leagueYearOptions.allowMoveIntoIneligible) }}</dd>
+          </div>
+        </dl>
+      </b-collapse>
+    </section>
   </b-modal>
 </template>
 
@@ -150,8 +187,14 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useInterLeagueStore, ['possibleLeagueOptions']),
+    optionsKey(): string {
+      return `${this.leagueYearOptions.leagueID}-${this.leagueYearOptions.year}`;
+    },
+    advancedID(): string {
+      return `leagueOptionsAdvanced_${this.optionsKey}`;
+    },
     isSingleDraft(): boolean {
-      return this.drafts.length > 0 && this.drafts.length < 2;
+      return this.drafts.length === 1;
     },
     firstDraft(): LeagueDraftViewModel {
       return this.drafts[0];
@@ -161,13 +204,68 @@ export default defineComponent({
     formatLongDate,
     formatScore,
     formatYesNo,
-    selectTextFromPossibleOptions
+    selectTextFromPossibleOptions,
+    droppableCount(unlimited: boolean, count: number): string {
+      return unlimited ? 'Unlimited' : String(count);
+    }
   }
 });
 </script>
 
 <style scoped>
-.point-cutoff {
-  margin-left: 5px;
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+}
+
+@media (max-width: 767.98px) {
+  .options-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+  color: var(--bs-primary);
+}
+
+.label-value-list {
+  margin-bottom: 0;
+}
+
+.label-value-list div {
+  flex-wrap: wrap;
+}
+
+.banned-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.collapse-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+
+.advanced-list {
+  columns: 2;
+  column-gap: 2rem;
+}
+
+.advanced-list div {
+  break-inside: avoid;
+}
+
+@media (max-width: 767.98px) {
+  .advanced-list {
+    columns: 1;
+  }
 }
 </style>

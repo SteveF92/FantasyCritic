@@ -41,7 +41,10 @@ public sealed class LeagueViewTests : PostDraftTestBase
 
         await Ui.SidebarAction(page, "See League Options").ClickAsync();
         var options = Ui.Dialog(page, "League Options");
-        await Expect(options.GetByRole(AriaRole.Row).Filter(new() { HasText = "Total Standard Games" })).ToContainTextAsync("4");
+        await Expect(options.Locator("dl > div").Filter(new() { HasText = "Total Standard Games" })).ToContainTextAsync("4");
+        await Expect(options.GetByText("Tiebreak System:")).ToBeHiddenAsync();
+        await options.GetByRole(AriaRole.Button, new() { Name = "Advanced Settings" }).ClickAsync();
+        await Expect(options.GetByText("Tiebreak System:")).ToBeVisibleAsync();
         await options.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(options).ToBeHiddenAsync();
 
