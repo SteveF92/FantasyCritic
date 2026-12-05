@@ -5,16 +5,16 @@
   <section>
     <h2>Contents</h2>
     <ul>
-      <li><router-link :to="{ hash: '#general' }">General</router-link></li>
-      <li><router-link :to="{ hash: '#league-creation' }">League Creation</router-link></li>
-      <li><router-link :to="{ hash: '#conferences' }">Conferences</router-link></li>
-      <li><router-link :to="{ hash: '#drafting' }">Drafting</router-link></li>
-      <li><router-link :to="{ hash: '#bidding-system' }">Bidding System</router-link></li>
-      <li><router-link :to="{ hash: '#dropping-games' }">Dropping Games</router-link></li>
-      <li><router-link :to="{ hash: '#trades' }">Trades</router-link></li>
-      <li><router-link :to="{ hash: '#scoring' }">Scoring</router-link></li>
-      <li><router-link :to="{ hash: '#eligibility' }">Eligibility</router-link></li>
-      <li><router-link :to="{ hash: '#winning' }">Winning</router-link></li>
+      <li><a href="#general">General</a></li>
+      <li><a href="#league-creation">League Creation</a></li>
+      <li><a href="#conferences">Conferences</a></li>
+      <li><a href="#drafting">Drafting</a></li>
+      <li><a href="#bidding-system">Bidding System</a></li>
+      <li><a href="#dropping-games">Dropping Games</a></li>
+      <li><a href="#trades">Trades</a></li>
+      <li><a href="#scoring">Scoring</a></li>
+      <li><a href="#eligibility">Eligibility</a></li>
+      <li><a href="#winning">Winning</a></li>
     </ul>
   </section>
 

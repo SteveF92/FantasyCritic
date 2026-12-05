@@ -6,7 +6,7 @@
         <slot name="header"></slot>
       </button>
     </b-card-header>
-    <b-collapse :id="accordionID" v-model="visible">
+    <b-collapse :id="accordionID" v-model="visible" @shown="$emit('shown')">
       <b-card-body>
         <slot name="body"></slot>
       </b-card-body>
@@ -24,6 +24,7 @@ export default defineComponent({
   props: {
     defaultVisible: { type: Boolean }
   },
+  emits: ['shown'],
   data() {
     return {
       visible: this.defaultVisible

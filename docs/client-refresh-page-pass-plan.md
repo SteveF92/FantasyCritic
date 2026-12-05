@@ -208,6 +208,11 @@ their family.
   `<nav aria-label>`, and the `|` separators `aria-hidden`, so they aren't read out between the links. Master Games
   and Advanced Game Stats were first. Links that switch the page's own panels by hash set `aria-current` themselves:
   vue-router ignores the hash, so it marks every one of them the current page.
+- **A link within the page is a plain `<a href="#id">`** (Steve, 2026-12-05), as Wikipedia's contents are, never a
+  `router-link` with only a hash, which says "current page" on every one. The browser jumps, Bootstrap's reboot makes
+  it smooth, and vue-router follows the hash. A target inside something closed needs a watch on `$route.hash` to open
+  it (Discord Bot's commands). The League standings, FAQ and Discord Bot were first; Advanced Game Stats keeps its
+  `router-link`s, since its hashes switch panels.
 - **A select whose meaning the page already shows gets a hidden label** (2026-12-03): the year selects beside a
   page's heading get `<label class="visually-hidden">Year</label>`, as `gameNews`' toggle has.
 - **Vue keeps the whitespace around text** (2026-12-03). It drops whitespace-only text between two elements, but
@@ -490,6 +495,8 @@ Including the SignalR draft updates.
 - **`<label>` for prose** (item 12): "Followers:".
 - **The store's load error** (`hasError`) is a raw `alert-danger` div (item 3). "You do not have permission" and
   "You are set to inactive" are fixed copy with `role="alert"`.
+- **The tab title** changes from the league's name to "League" when a standings link jumps to a publisher: the
+  router's title hook runs on every navigation, a hash's included (it did with the old `router-link`s too).
 
 #### 10c. Visual changes
 
@@ -778,6 +785,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 9 | League All-Time Stats: hall of fame | Each list's games were bare divs | A list, so a screen reader hears how many games each has. Looks the same |
 | 9 | League All-Time Stats: hall of fame | Each cover was a link to nowhere with its own copy of the game popover, without family 1's keyboard handling; its alt was "Cover Image" | The cover is `masterGamePopover`'s trigger: a button named with the game, focus into the popover, Escape or Tab out back to the cover. The stat lines are a description list. Looks the same |
 | 9 | League All-Time Stats: hall of fame | The games' text had four 2px black blurs | The 1px black outline (`.outlined-text`), as on the Publisher's cover art |
-| 10a | League standings | Every publisher's link said it was the current page: it only jumps to the publisher's games, and vue-router ignores the hash | None does |
+| 10a | League standings, FAQ, Discord Bot | Links within the page were `router-link`s, which vue-router marks `aria-current="page"` when they lead to the current route, hash ignored; so a screen reader heard "current page" on every publisher in the standings, all of FAQ's contents and all of Discord Bot's commands list (Wikipedia's contents, plain links, say nothing of the kind) | Plain `<a href="#...">` links; the browser jumps, and vue-router follows the hash |
+| 10a | Discord Bot | The setup steps' How To Use The Bot, League Updates and Game News links opened the commands, then changed the URL to `/discord-bothow-to-use`, which a reload made Not Found: vue-router 4 doesn't add a hash's `#` as 3 did. Opening the page at a command's hash pushed the same address again, which vue-router ignores. The first click from the top stopped short, since the scroll ran on a timer while the commands were still opening | One watch on the hash opens the commands when it points inside them, and scrolls when they've finished opening (`collapseCard` emits `shown`); for a link, a reload, Back and a pasted URL alike |
 | 10a | League standings, during a draft | The Auto Draft badges were white text on the light blue, below 4.5:1 | Black text, as on the other light colours |
 | 10a | League standings, for the manager | Every Rescind Invite button had the same name | Each also names its invite, as hidden text |

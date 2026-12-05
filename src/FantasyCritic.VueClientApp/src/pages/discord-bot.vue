@@ -23,25 +23,25 @@
           First, we
           <em>highly</em>
           recommend
-          <router-link :to="{ hash: '#link-discord-account' }">linking your Discord account</router-link>
+          <a href="#link-discord-account">linking your Discord account</a>
           to this site if you haven't already. This is safe and will make for easier use of the bot.
         </li>
         <li>Click the link above to invite the bot to your Discord server. It requires all permissions that it requests.</li>
         <li>
           Set up the bot in your Discord server's preferred channel(s). You can do this in any of the following ways (see
-          <router-link :to="{ hash: '#how-to-use' }" @click="showCollapse('how-to-use')">How To Use The Bot</router-link>
+          <a href="#how-to-use">How To Use The Bot</a>
           below for more info):
           <ul>
             <li>
               For
-              <router-link :to="{ hash: '#set-league' }" @click="showCollapse('set-league')">League Updates</router-link>
+              <a href="#set-league">League Updates</a>
               use the
               <code>/set-league</code>
               command in the appropriate channel(s).
             </li>
             <li>
               For
-              <router-link :to="{ hash: '#game-news-settings' }" @click="showCollapse('game-news-settings')">Game News</router-link>
+              <a href="#game-news-settings">Game News</a>
               use the
               <code>/game-news-settings</code>
               command in the appropriate channel(s).
@@ -89,7 +89,7 @@
         <li>Game Release Updates</li>
       </ul>
 
-      <collapseCard ref="discordBotInfoCollapseRef">
+      <collapseCard ref="discordBotInfoCollapseRef" @shown="scrollToPendingTarget">
         <template #header>
           <span id="how-to-use">How to Use The Bot</span>
         </template>
@@ -97,28 +97,28 @@
         <template #body>
           <h3>Available Bot Commands</h3>
           <ul>
-            <li><router-link :to="{ hash: '#league' }">See League Information</router-link></li>
-            <li><router-link :to="{ hash: '#league-options' }">See League Options</router-link></li>
-            <li><router-link :to="{ hash: '#link-to-league' }">Get a Link to the League</router-link></li>
-            <li><router-link :to="{ hash: '#conference' }">See Conference Information</router-link></li>
-            <li><router-link :to="{ hash: '#link-to-conference' }">Get a Link to the Conference</router-link></li>
-            <li><router-link :to="{ hash: '#publisher' }">See Publisher Information</router-link></li>
-            <li><router-link :to="{ hash: '#game' }">Search for a Game</router-link></li>
-            <li><router-link :to="{ hash: '#game-news' }">View Upcoming or Recent League Releases</router-link></li>
-            <li><router-link :to="{ hash: '#public-bids' }">View Public Bids for the Current Week</router-link></li>
-            <li><router-link :to="{ hash: '#special-auctions' }">View Current Special Auctions</router-link></li>
-            <li><router-link :to="{ hash: '#trending' }">View Trending Bids and Drops</router-link></li>
-            <li><router-link :to="{ hash: '#top-available-games' }">View Top Available Games for Your Publisher</router-link></li>
-            <li><router-link :to="{ hash: '#set-league' }">Set Up a League in your Channel</router-link></li>
-            <li><router-link :to="{ hash: '#remove-league' }">Remove the League in your Channel</router-link></li>
-            <li><router-link :to="{ hash: '#set-conference' }">Set Up a Conference in your Channel</router-link></li>
-            <li><router-link :to="{ hash: '#set-conference-news' }">Enable/Disable Conference League News</router-link></li>
-            <li><router-link :to="{ hash: '#remove-conference' }">Remove the Conference in your Channel</router-link></li>
-            <li><router-link :to="{ hash: '#set-bid-alert-role' }">Set a Role to Alert for Bid Information</router-link></li>
-            <li><router-link :to="{ hash: '#set-bot-admin-role' }">Set a Bot Admin Role</router-link></li>
-            <li><router-link :to="{ hash: '#game-news-settings' }">Configure Game News Announcements</router-link></li>
-            <li><router-link :to="{ hash: '#set-weekly-releases-message' }">Set Up Weekly Releases Message</router-link></li>
-            <li><router-link :to="{ hash: '#view-settings' }">View Bot Settings</router-link></li>
+            <li><a href="#league">See League Information</a></li>
+            <li><a href="#league-options">See League Options</a></li>
+            <li><a href="#link-to-league">Get a Link to the League</a></li>
+            <li><a href="#conference">See Conference Information</a></li>
+            <li><a href="#link-to-conference">Get a Link to the Conference</a></li>
+            <li><a href="#publisher">See Publisher Information</a></li>
+            <li><a href="#game">Search for a Game</a></li>
+            <li><a href="#game-news">View Upcoming or Recent League Releases</a></li>
+            <li><a href="#public-bids">View Public Bids for the Current Week</a></li>
+            <li><a href="#special-auctions">View Current Special Auctions</a></li>
+            <li><a href="#trending">View Trending Bids and Drops</a></li>
+            <li><a href="#top-available-games">View Top Available Games for Your Publisher</a></li>
+            <li><a href="#set-league">Set Up a League in your Channel</a></li>
+            <li><a href="#remove-league">Remove the League in your Channel</a></li>
+            <li><a href="#set-conference">Set Up a Conference in your Channel</a></li>
+            <li><a href="#set-conference-news">Enable/Disable Conference League News</a></li>
+            <li><a href="#remove-conference">Remove the Conference in your Channel</a></li>
+            <li><a href="#set-bid-alert-role">Set a Role to Alert for Bid Information</a></li>
+            <li><a href="#set-bot-admin-role">Set a Bot Admin Role</a></li>
+            <li><a href="#game-news-settings">Configure Game News Announcements</a></li>
+            <li><a href="#set-weekly-releases-message">Set Up Weekly Releases Message</a></li>
+            <li><a href="#view-settings">View Bot Settings</a></li>
           </ul>
           <hr />
           <section class="discord-command-explanation">
@@ -690,17 +690,34 @@ export default defineComponent({
   components: {
     CollapseCard
   },
-  mounted() {
-    if (this.$route.hash) {
-      this.showCollapse(this.$route.hash);
+  data() {
+    return {
+      pendingTarget: null as HTMLElement | null
+    };
+  },
+  watch: {
+    '$route.hash'(hash: string) {
+      this.openCollapseAt(hash);
     }
   },
+  mounted() {
+    this.openCollapseAt(this.$route.hash);
+  },
   methods: {
-    showCollapse(hash: string) {
-      (this.$refs.discordBotInfoCollapseRef as InstanceType<typeof CollapseCard>).show();
-      setTimeout(() => {
-        this.$router.push({ hash: hash });
-      }, 250);
+    // The browser can't jump to a hash inside the closed collapse, so open it and scroll once it's shown.
+    openCollapseAt(hash: string) {
+      const collapse = this.$refs.discordBotInfoCollapseRef as InstanceType<typeof CollapseCard>;
+      const target = hash ? document.getElementById(hash.slice(1)) : null;
+      if (!target || collapse.visible || !collapse.$el.contains(target)) {
+        return;
+      }
+
+      this.pendingTarget = target;
+      collapse.show();
+    },
+    scrollToPendingTarget() {
+      this.pendingTarget?.scrollIntoView({ behavior: 'smooth' });
+      this.pendingTarget = null;
     }
   }
 });

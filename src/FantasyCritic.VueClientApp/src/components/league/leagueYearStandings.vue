@@ -12,7 +12,7 @@
       </template>
       <template #cell(publisher)="data">
         <span v-if="data.item.publisher">
-          <router-link :to="{ hash: `#${data.item.publisher.publisherID}` }" :aria-current="undefined">{{ data.item.publisher.publisherName }}</router-link>
+          <a :href="`#${data.item.publisher.publisherID}`">{{ data.item.publisher.publisherName }}</a>
           <template v-if="hasPendingOrActiveDraft">
             <span v-if="data.item.publisher.autoDraftMode === 'All'" class="publisher-badge badge rounded-pill text-bg-info">Auto Draft</span>
             <span v-else-if="data.item.publisher.autoDraftMode === 'StandardGamesOnly'" class="publisher-badge badge rounded-pill text-bg-info">Auto Draft (No CPKs)</span>
