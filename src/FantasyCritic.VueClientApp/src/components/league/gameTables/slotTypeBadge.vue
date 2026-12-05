@@ -1,39 +1,31 @@
 <template>
   <span>
-    <span v-if="!gameSlot.former && gameSlot.specialSlot">
-      <template v-if="gameSlot.specialSlot.requiredTags.length === 1">
-        <masterGameTagBadge :tag-name="gameSlot.specialSlot.requiredTags[0]" short class="slot-badge"></masterGameTagBadge>
-      </template>
-      <template v-else>
-        <b-popover placement="top" title="Flex Slot">
-          <template #target>
-            <span class="badge tag-badge slot-badge mg-badge-text" :style="getMultiBadgeColor(gameSlot.specialSlot.requiredTags)" :class="{ 'no-background': hideBackground }">FLX</span>
-          </template>
-          <p>A game in this slot must have at least one of these tags:</p>
-          <ul>
-            <li v-for="tagName in gameSlot.specialSlot.requiredTags" :key="tagName">{{ getTag(tagName).readableName }}</li>
-          </ul>
-        </b-popover>
-      </template>
+    <template v-if="!gameSlot.former && gameSlot.specialSlot">
+      <masterGameTagBadge v-if="gameSlot.specialSlot.requiredTags.length === 1" :tag-name="gameSlot.specialSlot.requiredTags[0]" short class="slot-badge"></masterGameTagBadge>
+      <b-popover v-else placement="top" title="Flex Slot">
+        <template #target>
+          <span class="badge tag-badge slot-badge mg-badge-text" :style="getMultiBadgeColor(gameSlot.specialSlot.requiredTags)" :class="{ 'no-background': hideBackground }">FLX</span>
+        </template>
+        <p>A game in this slot must have at least one of these tags:</p>
+        <ul>
+          <li v-for="tagName in gameSlot.specialSlot.requiredTags" :key="tagName">{{ getMatchingTag(tagName).readableName }}</li>
+        </ul>
+      </b-popover>
+    </template>
+    <span v-if="!gameSlot.former && !gameSlot.specialSlot && !gameSlot.counterPick" v-b-popover.hover.focus.top="regularText" class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">
+      REG
     </span>
-    <span v-if="!gameSlot.former && !gameSlot.specialSlot && !gameSlot.counterPick">
-      <span v-b-popover.hover.focus.top="regularText" class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">REG</span>
-    </span>
-    <span v-if="gameSlot.former">
-      <span v-b-popover.hover.focus.top="droppedText" class="badge tag-badge dropped-badge slot-badge mg-badge-text">DRP</span>
-    </span>
-    <span v-if="!gameSlot.specialSlot && gameSlot.counterPick">
-      <span v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">CPK</span>
-    </span>
+    <span v-if="gameSlot.former" v-b-popover.hover.focus.top="droppedText" class="badge tag-badge dropped-badge slot-badge mg-badge-text">DRP</span>
+    <span v-if="!gameSlot.specialSlot && gameSlot.counterPick" v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">CPK</span>
   </span>
 </template>
 
 <script lang="ts">
-import { defineComponent, type CSSProperties, type PropType } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 
-import type { MasterGameTagViewModel, PublisherSlotViewModel } from '@/api/clients';
-import { useInterLeagueStore } from '@/store/interLeagueStore';
+import type { PublisherSlotViewModel } from '@/api/clients';
 import type { PopoverContent } from '@/types/vueTypes';
+import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
@@ -51,7 +43,7 @@ export default defineComponent({
       body: "This game is no longer on this publisher's lineup."
     };
 
-    return { regularText, counterPickText, droppedText };
+    return { regularText, counterPickText, droppedText, getMatchingTag, getMultiBadgeColor };
   },
   components: {
     MasterGameTagBadge
@@ -59,34 +51,6 @@ export default defineComponent({
   props: {
     gameSlot: { type: Object as PropType<PublisherSlotViewModel>, required: true },
     hideBackground: { type: Boolean }
-  },
-  methods: {
-    getTag(tagName: string): MasterGameTagViewModel {
-      const interLeagueStore = useInterLeagueStore();
-      const tag = interLeagueStore.allTags.find((x) => x.name === tagName);
-      if (!tag) {
-        throw new Error(`Unknown master game tag: ${tagName}`);
-      }
-      return tag;
-    },
-    getMultiBadgeColor(tagNames: string[]): CSSProperties {
-      let colorString = '';
-      let stripeWidth = 100.0 / tagNames.length;
-      for (let i = 0; i < tagNames.length; i++) {
-        let tag = this.getTag(tagNames[i]);
-        let badgeColor = tag.badgeColor;
-
-        colorString += `#${badgeColor} ${i * stripeWidth}%, #${badgeColor} ${(i + 1) * stripeWidth}%,`;
-      }
-
-      colorString = colorString.substring(0, colorString.length - 1);
-      let backGroundString = `linear-gradient(135deg, ${colorString})`;
-
-      return {
-        backgroundImage: backGroundString,
-        color: 'white'
-      };
-    }
   }
 });
 </script>
