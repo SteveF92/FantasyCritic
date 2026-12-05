@@ -3,7 +3,7 @@
     <template #header>{{ header }}</template>
     <template #body>
       <div class="row">
-        <div class="col-6">
+        <div class="col-md-6">
           <h3>{{ trade.proposerPublisherName }}</h3>
           <dl class="label-value-list">
             <div>
@@ -20,7 +20,7 @@
             <li v-if="trade.counterPartyBudgetSendAmount" class="component-row">${{ trade.counterPartyBudgetSendAmount }} of budget</li>
           </ul>
         </div>
-        <div class="col-6">
+        <div class="col-md-6">
           <h3>{{ trade.counterPartyPublisherName }}</h3>
           <dl class="label-value-list">
             <div>
@@ -334,10 +334,6 @@ export default defineComponent({
 .action-log {
   list-style: disc inside;
   padding-left: 0;
-}
-
-.trade-items {
-  margin-bottom: 0;
 }
 
 .action-log {
