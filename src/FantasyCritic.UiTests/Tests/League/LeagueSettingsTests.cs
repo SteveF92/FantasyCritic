@@ -32,7 +32,7 @@ public sealed class LeagueSettingsTests : UiTestBase
 
         await page.Locator("#standardGames").FillAsync("4");
         await UnlimitedSwitch(page, "Will Release").CheckAsync(new() { Force = true });
-        await Expect(page.Locator("#willReleaseDroppableGames")).ToBeDisabledAsync();
+        await Expect(page.Locator("#willReleaseDroppableGames")).ToHaveCountAsync(0);
         await page.Locator("#willNotReleaseDroppableGames").FillAsync("2");
         await page.Locator("#leagueYearName").FillAsync("UI Year Name");
 
@@ -53,7 +53,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.Locator("#standardGames")).ToHaveValueAsync("4");
         await Expect(page.Locator("#leagueYearName")).ToHaveValueAsync("UI Year Name");
         await Expect(UnlimitedSwitch(page, "Will Release")).ToBeCheckedAsync();
-        await Expect(page.Locator("#willReleaseDroppableGames")).ToBeDisabledAsync();
+        await Expect(page.Locator("#willReleaseDroppableGames")).ToHaveCountAsync(0);
         await Expect(page.Locator("#willNotReleaseDroppableGames")).ToHaveValueAsync("2");
     }
 

@@ -119,69 +119,78 @@
         <div class="col-12 col-md-4">
           <div class="drop-limit bg-secondary" role="group" aria-labelledby="willReleaseDroppableGames-label">
             <label id="willReleaseDroppableGames-label" for="willReleaseDroppableGames" class="form-label">Will Release</label>
+            <p id="willReleaseDroppableGames-description" class="drop-limit-description">The number (or unlimited) of games that ARE planned to release in the league year that can be dropped.</p>
             <div class="drop-limit-controls">
               <ValidationField
+                v-if="!unlimitedWillReleaseDroppableGames"
                 v-slot="{ errors }"
                 :model-value="willReleaseDroppableGames"
                 name="Will Release Droppable Games"
-                :rules="unlimitedWillReleaseDroppableGames ? '' : 'required|max_value:100|integer'">
+                rules="required|max_value:100|integer">
                 <input
                   id="willReleaseDroppableGames"
                   v-model="willReleaseDroppableGames"
                   name="Will Release Droppable Games"
                   type="number"
                   class="form-control drop-number"
-                  :disabled="unlimitedWillReleaseDroppableGames"
-                  aria-describedby="willReleaseDroppableGames-error" />
+                  aria-describedby="willReleaseDroppableGames-description willReleaseDroppableGames-error" />
                 <span id="willReleaseDroppableGames-error" class="text-danger drop-limit-error">{{ errors[0] }}</span>
-                <b-form-checkbox v-model="unlimitedWillReleaseDroppableGames" switch role="switch">Unlimited</b-form-checkbox>
               </ValidationField>
+              <b-form-checkbox v-model="unlimitedWillReleaseDroppableGames" switch role="switch" aria-describedby="willReleaseDroppableGames-description">Unlimited</b-form-checkbox>
             </div>
           </div>
         </div>
         <div class="col-12 col-md-4">
           <div class="drop-limit bg-secondary" role="group" aria-labelledby="willNotReleaseDroppableGames-label">
             <label id="willNotReleaseDroppableGames-label" for="willNotReleaseDroppableGames" class="form-label">Will Not Release</label>
+            <p id="willNotReleaseDroppableGames-description" class="drop-limit-description">
+              The number (or unlimited) of games that are confirmed to not release in the league year that can be dropped.
+            </p>
             <div class="drop-limit-controls">
               <ValidationField
+                v-if="!unlimitedWillNotReleaseDroppableGames"
                 v-slot="{ errors }"
                 :model-value="willNotReleaseDroppableGames"
                 name="Will Not Release Droppable Games"
-                :rules="unlimitedWillNotReleaseDroppableGames ? '' : 'required|max_value:100|integer'">
+                rules="required|max_value:100|integer">
                 <input
                   id="willNotReleaseDroppableGames"
                   v-model="willNotReleaseDroppableGames"
                   name="Will Not Release Droppable Games"
                   type="number"
                   class="form-control drop-number"
-                  :disabled="unlimitedWillNotReleaseDroppableGames"
-                  aria-describedby="willNotReleaseDroppableGames-error" />
+                  aria-describedby="willNotReleaseDroppableGames-description willNotReleaseDroppableGames-error" />
                 <span id="willNotReleaseDroppableGames-error" class="text-danger drop-limit-error">{{ errors[0] }}</span>
-                <b-form-checkbox v-model="unlimitedWillNotReleaseDroppableGames" switch role="switch">Unlimited</b-form-checkbox>
               </ValidationField>
+              <b-form-checkbox v-model="unlimitedWillNotReleaseDroppableGames" switch role="switch" aria-describedby="willNotReleaseDroppableGames-description">Unlimited</b-form-checkbox>
             </div>
           </div>
         </div>
         <div class="col-12 col-md-4">
           <div class="drop-limit bg-secondary" role="group" aria-labelledby="unrestrictedReleaseStatusDroppableGames-label">
             <label id="unrestrictedReleaseStatusDroppableGames-label" for="unrestrictedReleaseStatusDroppableGames" class="form-label">Any Unreleased</label>
+            <p id="unrestrictedReleaseStatusDroppableGames-description" class="drop-limit-description">
+              The number (or unlimited) of games that can be dropped, whether they are planned to release or not.
+            </p>
             <div class="drop-limit-controls">
               <ValidationField
+                v-if="!unlimitedUnrestrictedReleaseStatusDroppableGames"
                 v-slot="{ errors }"
                 :model-value="unrestrictedReleaseStatusDroppableGames"
                 name="Unrestricted Droppable Games"
-                :rules="unlimitedUnrestrictedReleaseStatusDroppableGames ? '' : 'required|max_value:100|integer'">
+                rules="required|max_value:100|integer">
                 <input
                   id="unrestrictedReleaseStatusDroppableGames"
                   v-model="unrestrictedReleaseStatusDroppableGames"
                   name="Unrestricted Droppable Games"
                   type="number"
                   class="form-control drop-number"
-                  :disabled="unlimitedUnrestrictedReleaseStatusDroppableGames"
-                  aria-describedby="unrestrictedReleaseStatusDroppableGames-error" />
+                  aria-describedby="unrestrictedReleaseStatusDroppableGames-description unrestrictedReleaseStatusDroppableGames-error" />
                 <span id="unrestrictedReleaseStatusDroppableGames-error" class="text-danger drop-limit-error">{{ errors[0] }}</span>
-                <b-form-checkbox v-model="unlimitedUnrestrictedReleaseStatusDroppableGames" switch role="switch">Unlimited</b-form-checkbox>
               </ValidationField>
+              <b-form-checkbox v-model="unlimitedUnrestrictedReleaseStatusDroppableGames" switch role="switch" aria-describedby="unrestrictedReleaseStatusDroppableGames-description"
+                >Unlimited</b-form-checkbox
+              >
             </div>
           </div>
         </div>
@@ -522,29 +531,31 @@ label {
 }
 
 .drop-limit {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   padding: 0.75rem 1rem;
   border-radius: 10px;
 }
 
-.drop-limit-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
+.drop-limit-description {
+  flex-grow: 1;
 }
 
-@media (max-width: 767.98px) {
-  .drop-limit-controls {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 1rem;
-  }
+.drop-limit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: calc(1.5em + 0.75rem + 2 * var(--bs-border-width));
 }
 
 .drop-number {
   width: 100px;
+}
+
+.drop-limit-error {
+  flex-basis: 100%;
 }
 
 .drop-limit-error:empty {
