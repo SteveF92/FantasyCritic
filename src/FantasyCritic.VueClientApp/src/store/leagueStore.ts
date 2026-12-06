@@ -41,6 +41,11 @@ interface LeagueStoreState {
   draftOrderView: boolean;
 }
 
+// In a draft, every pick refreshes the league year, so one request can finish after another that was made later. Not
+// reactive: nothing renders from them.
+let lastLeagueYearRequest = 0;
+let lastLeagueYearAnswered = 0;
+
 export const useLeagueStore = defineStore('league', {
   state: (): LeagueStoreState => ({
     hasError: false,
@@ -277,12 +282,21 @@ export const useLeagueStore = defineStore('league', {
       localStorage.setItem('draftOrderView', draftOrderView.toString());
     },
     async _fetchLeagueYear(leaguePageParams: LeaguePageParams) {
+      const requestID = ++lastLeagueYearRequest;
+      // False once a later request has been answered, whose league year is newer than this one's.
+      const isNews = () => requestID > lastLeagueYearAnswered;
+
       try {
         const leagueYear = await leagueClient.getLeagueYear(leaguePageParams.leagueID, leaguePageParams.year, leaguePageParams.inviteCode);
-        this.leagueYear = leagueYear;
-        document.title = leagueYear.league.leagueName + ' - Fantasy Critic';
+        if (isNews()) {
+          lastLeagueYearAnswered = requestID;
+          this.leagueYear = leagueYear;
+          document.title = leagueYear.league.leagueName + ' - Fantasy Critic';
+        }
       } catch (error) {
-        this._setError(error);
+        if (isNews()) {
+          this._setError(error);
+        }
       }
     },
     async _fetchLeagueActions(leaguePageParams: LeaguePageParams) {

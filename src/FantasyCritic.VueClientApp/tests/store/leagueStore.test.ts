@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import type { LeagueYearViewModel } from '@/api/clients';
+import { leagueClient, type LeagueYearViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 
 function finishedDraft(draftNumber: number) {
@@ -46,6 +46,51 @@ function storeWith(overrides = {}) {
 
 beforeEach(() => {
   setActivePinia(createPinia());
+});
+
+describe('refreshLeagueYear', () => {
+  const version = (leagueName: string) => leagueYear({ league: { leagueName } }) as unknown as LeagueYearViewModel;
+
+  // Two refreshes at once, each answered when the test says.
+  function refreshTwice() {
+    const answers: { resolve: (value: LeagueYearViewModel) => void; reject: (error: Error) => void }[] = [];
+    vi.spyOn(leagueClient, 'getLeagueYear').mockImplementation(() => new Promise((resolve, reject) => answers.push({ resolve, reject })));
+    const store = storeWith();
+    const refreshes = [store.refreshLeagueYear(), store.refreshLeagueYear()];
+    return { store, answers, refreshes };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('takes each answer that comes in order', async () => {
+    const { store, answers, refreshes } = refreshTwice();
+    answers[0].resolve(version('first'));
+    await refreshes[0];
+    expect(store.requiredLeague.leagueName).toBe('first');
+    answers[1].resolve(version('second'));
+    await refreshes[1];
+    expect(store.requiredLeague.leagueName).toBe('second');
+  });
+
+  it("ignores an answer that comes after a later request's", async () => {
+    const { store, answers, refreshes } = refreshTwice();
+    answers[1].resolve(version('second'));
+    await refreshes[1];
+    answers[0].resolve(version('first'));
+    await refreshes[0];
+    expect(store.requiredLeague.leagueName).toBe('second');
+  });
+
+  it("ignores a failure that comes after a later request's answer", async () => {
+    const { store, answers, refreshes } = refreshTwice();
+    answers[1].resolve(version('second'));
+    await refreshes[1];
+    answers[0].reject(new Error('offline'));
+    await refreshes[0];
+    expect(store.hasError).toBe(false);
+  });
 });
 
 describe('counterPickBiddingAllowed', () => {
