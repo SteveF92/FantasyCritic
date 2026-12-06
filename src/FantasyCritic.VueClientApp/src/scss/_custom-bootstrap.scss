@@ -14,11 +14,10 @@
   $component-active-color: #000,
 
   $card-bg: #3a3a3a,
-  // The site's buttons are square.
-  $btn-border-radius: 0,
-  $btn-border-radius-sm: 0,
-  $btn-border-radius-lg: 0,
-  $nav-pills-border-radius: 0,
+  $btn-border-radius: 0.4rem,
+  $btn-border-radius-sm: 0.3rem,
+  $btn-border-radius-lg: 0.6rem,
+  $nav-pills-border-radius: 0.4rem,
   // A shade lighter than the page, with an edge, so a modal stands out from the page's dark sections behind it.
   $modal-content-bg: var(--bs-secondary-bg),
   $modal-content-border-radius: 0,

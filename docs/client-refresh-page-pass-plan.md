@@ -134,7 +134,7 @@ their family.
   [family 13](#13-page-headers). Create League was first.
 - **Table defaults** (`bordered`, `striped`, `responsive`) stay on each `b-table`: putting them in App.vue's
   defaults would need opt-outs on about 13 of the 53.
-- **Square buttons** stay. A button bigger than it needs to be can be smaller, case by case, as long as it stays
+- **Buttons are rounded now (Steve, 2026-12-05)**. A button bigger than it needs to be can be smaller, case by case, as long as it stays
   easy to hit and to read.
 - **Theme colours, not hard-coded ones** (2026-12-01). The brand orange `#d6993a` is the theme's `$primary`: use
   `text-primary` or `bg-primary` in markup and `var(--bs-primary)` in CSS, so the colour lives in one place. The
