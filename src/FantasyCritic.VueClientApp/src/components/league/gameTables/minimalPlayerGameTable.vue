@@ -10,11 +10,17 @@
             {{ publisher.publisherName }}
           </h2>
           <div v-if="publisher.publisherSlogan" class="publisher-slogan">"{{ publisher.publisherSlogan }}"</div>
-          <router-link v-show="!renderingSnapshot" :to="{ name: 'publisher', params: { publisherid: publisher.publisherID } }">
-            <font-awesome-icon icon="info-circle" />
-            Details
-            <span class="visually-hidden">{{ publisher.publisherName }}</span>
-          </router-link>
+          <div v-show="!renderingSnapshot" class="publisher-links">
+            <router-link :to="{ name: 'publisher', params: { publisherid: publisher.publisherID } }">
+              <font-awesome-icon icon="info-circle" />
+              Details
+              <span class="visually-hidden">{{ publisher.publisherName }}</span>
+            </router-link>
+            <button v-if="userIsPublisher && isPlusUser" type="button" class="link-button" @click="sharePublisher">
+              <font-awesome-icon icon="share-alt" />
+              Share
+            </button>
+          </div>
         </div>
       </div>
       <div class="player-name">
@@ -24,12 +30,6 @@
             <dd>{{ publisher.playerName }}</dd>
           </div>
         </dl>
-        <div v-show="!renderingSnapshot">
-          <b-button v-if="userIsPublisher && isPlusUser" variant="secondary" size="sm" @click="sharePublisher">
-            <font-awesome-icon icon="share-alt" size="lg" />
-            <span>Share</span>
-          </b-button>
-        </div>
       </div>
     </div>
     <div class="publisher-stats-container">
@@ -218,7 +218,7 @@ export default defineComponent({
 <style scoped>
 .player-summary {
   margin-bottom: 10px;
-  border: 1px solid var(--bs-border-color);
+  border: 2px solid var(--bs-gray-600);
   padding: 0;
 }
 
@@ -253,6 +253,12 @@ export default defineComponent({
   line-height: inherit;
   color: white;
   word-break: break-word;
+}
+
+.publisher-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
 }
 
 .publisher-icon {
