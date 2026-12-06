@@ -1093,6 +1093,10 @@ Done, one at a time:
   newer one. Checked in the browser at 375 and 1280 with a whole draft's standard games, one of them unlisted, and a real
   refusal, and with an overridable warning, an ineligible slot, a failed request and an empty search stubbed. No UI tests
   or compare yet.
+- **`playerDraftCounterPickForm`** (2026-12-06), in the counter pick bid's two steps, the rest as `playerDraftGameForm`.
+  Checked in the browser at 375 and 1280 with a draft's two counter picks, one of an unlisted game and the last of them
+  ending the draft, and with a warning, a refusal, a failed request, a failed load and an empty list stubbed. No UI tests
+  or compare yet.
 
 Notes:
 
@@ -1108,7 +1112,6 @@ Notes:
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
   It's `leagueGameSearch` (2026-12-06), which Make a Bid, Watchlist and Player Draft use, and
   Manager Draft in 10e.
-- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `playerDraftCounterPickForm`.
 - **Unlabelled** (item 11): `specialAuctionsModal`'s end time.
 
 #### 10e. Manager modals
@@ -1466,3 +1469,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Select Draft Game | A second click as the modal closed could try to draft the game again | The button stays disabled |
 | 10d | League | An older refresh that finished last replaced a newer one, in a draft especially | The newest is kept |
 | 10d | League page: live draft updates | After a lost connection came back, the page didn't show what was drafted in the meantime, or whose turn it was, until the next pick; after 42 seconds without one it stopped trying, and never updated again | It refreshes once it's back, and keeps trying every 10 seconds for as long as the page is open |
+| 10d | Select Counter Pick | The chosen game came up under the list, off a phone's screen; on a phone, a box over the page | A step of its own; the shared modal, full screen on a phone |
+| 10d | Select Counter Pick | Who owns the game was shown only for an unlisted one, and on a phone the list doesn't say | Shown for every game |
+| 10d | Select Counter Pick | A refusal a league manager can override was an error like any other | A warning that says so, as in Select Draft Game |

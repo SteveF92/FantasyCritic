@@ -48,8 +48,8 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
   (2026-12-06), checked in the browser at 375 and 1280 wide. Pending Bids' table is cards on a phone (`.card-table`).
   **Pending Drops** (`currentDropsForm`) is too, though it's a small box on a large window. So is **Watchlist**
   (`gameQueueForm`), checked at 800 as well, its table cards on a phone too, and **Propose Trade**
-  (`proposeTradeForm`), **Active Trades** (`activeTradesModal`), **Edit Auto Draft** (`editAutoDraftForm`) and
-  **Select Draft Game** (`playerDraftGameForm`). The
+  (`proposeTradeForm`), **Active Trades** (`activeTradesModal`), **Edit Auto Draft** (`editAutoDraftForm`),
+  **Select Draft Game** (`playerDraftGameForm`) and **Select Counter Pick** (`playerDraftCounterPickForm`). The
   publisher forms (create, and change name, icon and slogan) are too, small boxes on a large window like Pending Drops.
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
@@ -72,11 +72,11 @@ page has a long unbroken word in a name or "Unannounced" for a date; then it scr
 
 ## Where
 
-Counted 2026-12-06: 19 `lg` or `xl` modals besides the twelve above, all in `src/FantasyCritic.VueClientApp/src/components`.
+Counted 2026-12-06: 18 `lg` or `xl` modals besides the thirteen above, all in `src/FantasyCritic.VueClientApp/src/components`.
 
 | Kind | Modals |
 |---|---|
-| A game search or results table | `playerDraftCounterPickForm`, `managerDraftGameForm`, `managerClaimGameForm`, `managerAssociateGameForm`, `specialAuctionsModal`, `manageEligibilityOverridesModal`, `manageTagOverridesModal` |
+| A game search or results table | `managerDraftGameForm`, `managerClaimGameForm`, `managerAssociateGameForm`, `specialAuctionsModal`, `manageEligibilityOverridesModal`, `manageTagOverridesModal` |
 | Lists to read or manage | `draftScheduleModal` |
 | Long forms | `managerEditPublishersForm`, `managerSetAutoDraftForm`, `managerMessageModal` |
 | Short forms and confirmations | `removeGameForm`, `transferManagerModal` |
