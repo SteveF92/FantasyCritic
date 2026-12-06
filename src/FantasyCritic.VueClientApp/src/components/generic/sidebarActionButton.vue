@@ -39,14 +39,16 @@ export default defineComponent({
     action: { type: Object as PropType<SidebarAction>, required: true },
     // A row in the sidebar, beside its text or alone in the collapsed rail, or an item in the phone's bar, above it.
     layout: { type: String as PropType<'rail' | 'bar'>, required: true },
-    showText: { type: Boolean, required: true }
+    showText: { type: Boolean, required: true },
+    // Whether the popover shows, for a caller that decides. Otherwise it shows on hover and focus.
+    popoverOpen: { type: Boolean as PropType<boolean | undefined>, default: undefined }
   },
   computed: {
     // With no body, the directive makes no popover: none when it would only repeat the text beside the icon.
     // Noninteractive, so it closes as the mouse leaves the button, even onto the popover.
-    popover(): { body?: string; placement: 'right' | 'top'; noninteractive: boolean } {
+    popover(): { body?: string; placement: 'right' | 'top'; noninteractive: boolean; manual: boolean; modelValue?: boolean } {
       const body = this.showText && this.action.hoverText === this.action.text ? undefined : this.action.hoverText;
-      return { body, placement: this.layout === 'rail' ? 'right' : 'top', noninteractive: true };
+      return { body, placement: this.layout === 'rail' ? 'right' : 'top', noninteractive: true, manual: this.popoverOpen !== undefined, modelValue: this.popoverOpen };
     },
     classes(): string[] {
       const classes = [`sidebar-action-${this.layout}`];
