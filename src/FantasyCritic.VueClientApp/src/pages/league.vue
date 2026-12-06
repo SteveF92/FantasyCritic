@@ -151,6 +151,7 @@
         <leagueGameSummary class="mt-4"></leagueGameSummary>
       </div>
     </div>
+    <leagueActionModals></leagueActionModals>
   </div>
   <audio id="draft-notification-sound" src="/sounds/draft-notification.mp3"></audio>
 </template>
@@ -182,6 +183,7 @@ import ActiveBids from '@/components/league/activeBids.vue';
 import BidCountdowns from '@/components/league/bidCountdowns.vue';
 import DraftReadinessBanner from '@/components/league/draftReadinessBanner.vue';
 import DraftStatusHeader from '@/components/league/draftStatusHeader.vue';
+import LeagueActionModals from '@/components/league/leagueActionModals.vue';
 import LeagueActions from '@/components/league/leagueActions.vue';
 import LeagueGameSummary from '@/components/league/leagueGameSummary.vue';
 import LeagueYearStandings from '@/components/league/leagueYearStandings.vue';
@@ -230,6 +232,7 @@ export default defineComponent({
     StartDraftModal,
     DraftCompleteModal,
     LeagueActions,
+    LeagueActionModals,
     GameNews,
     ActiveBids,
     BidCountdowns,
