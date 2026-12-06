@@ -6,8 +6,10 @@ import { addModalHistoryEntry, removeModalHistoryEntry, type ModalHistoryEntry }
 export type ModalBackHandler = () => void | Promise<void>;
 
 // Has Back act on a modal that's full screen rather than leave the page under it: a step back if the modal is more than
-// one level deep, which is when getOnBack returns a handler, and otherwise closed. Takes the modal's v-model. Returns whether
-// it's going back a step that the browser has animated itself, and the modal shouldn't animate again.
+// one level deep, which is when getOnBack returns a handler, and otherwise closed. Takes the modal's v-model.
+//
+// Returns whether the browser has animated the move itself, so the modal shouldn't as well. If the move closed the modal,
+// it stays true for the modal to set back once it's hidden.
 export function useModalBack(open: Ref<boolean>, isFullScreen: Ref<boolean>, getOnBack: () => ModalBackHandler | null): Ref<boolean> {
   const browserAnimated = ref(false);
   // The modal's own history entry, then one for being deeper in it.
@@ -22,9 +24,11 @@ export function useModalBack(open: Ref<boolean>, isFullScreen: Ref<boolean>, get
       entries.splice(index, 1);
       browserAnimated.value = animated;
       await goBack();
-      browserAnimated.value = false;
       // A modal three levels deep is still more than one deep after a step back, and needs an entry again.
       await nextTick();
+      if (open.value) {
+        browserAnimated.value = false;
+      }
       updateEntries();
     });
     entries.push(entry);

@@ -33,6 +33,10 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
   and a back arrow on the left in place of the X. Back does what the arrow does: closes the modal or, while the modal
   passes an `on-back`, calls that to go back a step. Its slot gets `isFullScreen`, so a modal can hide a button of its own
   that the arrow replaces. League Options and Purchase Game use it; the others move to it as 10d and 10e reach them.
+- **It slides** (Steve, 2026-12-06). Full screen, the modal slides in from the right and back out, and Purchase Game
+  slides between its list and the chosen game by calling the modal's `slideForward` and `slideBack`. Neither runs for
+  someone who asked for less motion, or when the browser says it animated the move itself (an iOS edge swipe; tried only
+  by faking that flag).
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while

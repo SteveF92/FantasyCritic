@@ -38,6 +38,26 @@
   content: '\00d7';
 }
 
+/* A full screen responsiveModal slides in from the right and out again, in place of Bootstrap's fade and drop. */
+.modal.modal-slide.fade {
+  opacity: 1;
+  transition: transform 0.25s ease;
+
+  &:not(.show),
+  &.showing {
+    transform: translateX(100%);
+  }
+
+  .modal-dialog {
+    transform: none;
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 /* slideTransition's animation. Only the element that slides is pictured: without this the browser would fade the whole page
    as well. */
 :root[data-slide] {

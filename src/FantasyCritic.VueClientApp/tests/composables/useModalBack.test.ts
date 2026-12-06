@@ -92,6 +92,10 @@ describe('useModalBack', () => {
 
     expect(animatedSteps).toEqual([true, false]);
     expect(browserAnimated.value).toBe(false);
+
+    await pressBack(true);
+    expect(open.value).toBe(false);
+    expect(browserAnimated.value).toBe(true);
   });
 
   it('keeps only the entry that closes it after the modal goes back a level itself', async () => {

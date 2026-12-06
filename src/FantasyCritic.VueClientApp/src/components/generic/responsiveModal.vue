@@ -1,5 +1,13 @@
 <template>
-  <b-modal :id="id" v-model="open" :title="title" fullscreen="md" :header-class="{ 'py-2': isFullScreen }">
+  <b-modal
+    :id="id"
+    v-model="open"
+    :title="title"
+    fullscreen="md"
+    :header-class="{ 'py-2': isFullScreen }"
+    :modal-class="{ 'modal-slide': isFullScreen }"
+    :no-animation="browserAnimated"
+    @hidden="browserAnimated = false">
     <template #header="{ id: modalID, close }">
       <button v-if="isFullScreen" type="button" class="back-button" :aria-label="onBack ? 'Go Back' : 'Close'" @click="onBack ? onBack() : close()">
         <font-awesome-icon icon="arrow-left" />
