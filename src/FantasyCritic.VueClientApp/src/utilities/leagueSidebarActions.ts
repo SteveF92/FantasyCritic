@@ -65,7 +65,7 @@ function getWatchlistAction(): SidebarAction {
   return {
     key: 'watchlist',
     icon: { fontAwesome: 'eye' },
-    text: 'Open Watchlist',
+    text: 'Watchlist',
     hoverText: 'Open Watchlist',
     action: { modalId: 'gameQueueForm' }
   };
