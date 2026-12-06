@@ -2,16 +2,16 @@
   <BApp :defaults="bootstrapDefaults">
     <div id="vue-app">
       <a href="#main-content" class="skip-link btn btn-primary visually-hidden-focusable" @click.prevent="skipToContent">Skip to content</a>
-      <topNavbar />
+      <topNavbar class="slides-with-modal" />
       <!-- Down to the footer on a short page, the row and main with it, so a page can fill the space. -->
       <div class="container-fluid flex-grow-1 d-flex flex-column">
         <div class="row flex-grow-1">
-          <main id="main-content" ref="main" class="main-content" :class="$route.meta.fullWidth ? 'col-12' : 'col-md-10 offset-md-1'" tabindex="-1">
+          <main id="main-content" ref="main" class="main-content slides-with-modal" :class="$route.meta.fullWidth ? 'col-12' : 'col-md-10 offset-md-1'" tabindex="-1">
             <router-view></router-view>
           </main>
         </div>
       </div>
-      <footerModule />
+      <footerModule class="slides-with-modal" />
       <toastHost />
     </div>
   </BApp>

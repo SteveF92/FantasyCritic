@@ -37,6 +37,12 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
   slides between its list and the chosen game by calling the modal's `slideForward` and `slideBack`. Neither runs for
   someone who asked for less motion, or when the browser says it animated the move itself (an iOS edge swipe; tried only
   by faking that flag).
+- **The page slides with it** (Steve, 2026-12-06): off to the left as a full screen modal comes in, and back as it goes.
+  It's CSS, in `_modal.scss`: the elements with `slides-with-modal` move, the nav, `main` and the footer. The whole app
+  can't move as one, since the phone bar and the toasts would stop being fixed to the window. A layout in `main` with
+  fixed parts puts the class on its own parts, as `sidebarLayout` does, and they move instead of `main`. The page doesn't
+  slide for someone who asked for less motion, after an iOS edge swipe (tried only by faking its flag), or when a link in
+  the modal leaves for another page. Not tried on a real phone: the League page is long, so check that it's smooth there.
 - **Make a Bid** (`bidGameForm`) is done (2026-12-06), checked in the browser at 375 and 1280 wide.
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the

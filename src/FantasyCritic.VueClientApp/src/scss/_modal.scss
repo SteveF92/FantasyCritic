@@ -38,10 +38,14 @@
   content: '\00d7';
 }
 
+:root {
+  --modal-slide: 0.25s ease;
+}
+
 /* A full screen responsiveModal slides in from the right and out again, in place of Bootstrap's fade and drop. */
 .modal.modal-slide.fade {
   opacity: 1;
-  transition: transform 0.25s ease;
+  transition: transform var(--modal-slide);
 
   &:not(.show),
   &.showing {
@@ -58,6 +62,26 @@
   }
 }
 
+/* The page slides off to the left as the modal comes in, and back as it goes. Its parts move, not the whole app, since a
+   fixed element inside something that moves is no longer fixed to the window: a part with fixed elements in it marks the
+   parts of its own that move, and they do instead of it. */
+@media (prefers-reduced-motion: no-preference) {
+  // Only with the modal still on the page: a link in it takes it away with the page, and the next one is just there.
+  // :where, so that a part with transitions of its own, such as the phone bar, can add this to them.
+  :where(body:has(.modal.modal-slide)) .slides-with-modal:where(:not(:has(.slides-with-modal))) {
+    transition: translate var(--modal-slide);
+  }
+
+  body:has(.modal.modal-slide.show:not(.showing)) .slides-with-modal:not(:has(.slides-with-modal)) {
+    translate: -100vw 0;
+  }
+
+  /* The browser has animated the modal's close itself, as iOS does for an edge swipe, so the modal has no fade. */
+  body:has(.modal.modal-slide:not(.fade)) .slides-with-modal:not(:has(.slides-with-modal)) {
+    transition: none;
+  }
+}
+
 /* slideTransition's animation. Only the element that slides is pictured: without this the browser would fade the whole page
    as well. */
 :root[data-slide] {
@@ -70,7 +94,7 @@
 
 ::view-transition-old(slide),
 ::view-transition-new(slide) {
-  animation: 0.25s ease both;
+  animation: var(--modal-slide) both;
   mix-blend-mode: normal;
 }
 

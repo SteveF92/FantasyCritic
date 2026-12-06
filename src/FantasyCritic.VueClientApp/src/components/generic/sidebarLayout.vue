@@ -37,13 +37,13 @@
         </b-offcanvas>
       </div>
     </div>
-    <div class="sidebar-layout-content">
+    <div class="sidebar-layout-content slides-with-modal">
       <slot></slot>
     </div>
     <!-- Below lg the sidebar is a sheet from the bottom. This bar, at the window's bottom, shows the first four of the
          page's bar items, then a button that opens the sheet. A swipe up that starts on the bar opens it too. It slides
          away while the page's end is in view, so it's never over the footer. -->
-    <div class="sidebar-bar d-lg-none" :class="{ 'sidebar-bar-away': barAway }" @touchstart.passive="startSwipe" @touchmove.passive="onBarTouchMove">
+    <div class="sidebar-bar slides-with-modal d-lg-none" :class="{ 'sidebar-bar-away': barAway }" @touchstart.passive="startSwipe" @touchmove.passive="onBarTouchMove">
       <div class="sidebar-bar-items">
         <slot name="bar"></slot>
       </div>
@@ -210,7 +210,8 @@ export default defineComponent({
   touch-action: none;
   transition:
     transform 0.2s ease-in-out,
-    visibility 0.2s;
+    visibility 0.2s,
+    translate var(--modal-slide);
 }
 
 .sidebar-bar-away {
