@@ -144,7 +144,11 @@ button.btn:not(.nav-link) {
 }
 
 // A table whose rows become cards on a phone, where its columns don't fit: each cell a line, its data-label the heading it
-// lost, and the card-table-title cell the card's name.
+// lost, and the card-table-title cell the card's name. A row of buttons stays side by side, and shares a card's width.
+.card-table .button-row {
+  flex-wrap: nowrap;
+}
+
 @media (max-width: 767.98px) {
   .card-table {
     thead {
@@ -182,6 +186,15 @@ button.btn:not(.nav-link) {
       justify-content: flex-start;
       font-weight: bold;
       text-align: left;
+    }
+
+    .button-row {
+      width: 100%;
+
+      .btn {
+        flex: 1 1 0;
+        padding: 0.5rem;
+      }
     }
   }
 }

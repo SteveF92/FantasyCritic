@@ -2,10 +2,16 @@
   <div>
     <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
 
-    <div class="button-row mb-3">
+    <div v-if="hasSourceButtons" class="button-row mb-3">
       <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" @click="getTopGames">Show Top Available Games</b-button>
       <b-button v-if="myWatchlist" variant="secondary" @click="getQueuedGames">Show My Watchlist</b-button>
       <b-button v-if="publicBids && requiredLeagueYear.publicBiddingGames" variant="secondary" @click="getThisWeeksPublicBids">Show This Week's Bids</b-button>
+      <b-dropdown v-if="otherWatchlists && otherPublishers.length > 0" text="My Other Watchlists">
+        <b-dropdown-item-button v-for="publisher in otherPublishers" :key="publisher.publisherID" @click="getOtherWatchlist(publisher)">
+          {{ publisher.leagueName }}
+          <small class="d-block fst-italic">{{ publisher.publisherName }}</small>
+        </b-dropdown-item-button>
+      </b-dropdown>
     </div>
 
     <template v-if="requiredLeagueYear.settings.hasSpecialSlots">
@@ -31,7 +37,12 @@
     <template v-if="searchMode">
       <template v-if="possibleMasterGames.length > 0">
         <h3>{{ searchHeading }}</h3>
-        <possibleMasterGamesTable ref="gamesTable" :possible-games="possibleMasterGames" :bid-mode="bidMode" @update:model-value="$emit('select', $event)"></possibleMasterGamesTable>
+        <possibleMasterGamesTable
+          ref="gamesTable"
+          :possible-games="possibleMasterGames"
+          :bid-mode="bidMode"
+          :watched-game-ids="watchedGameIds"
+          @update:model-value="$emit('select', $event)"></possibleMasterGamesTable>
       </template>
       <b-alert v-else variant="info" :model-value="true">No games were found.</b-alert>
     </template>
@@ -39,10 +50,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, useId } from 'vue';
+import { defineComponent, useId, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
-import { leagueClient, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel, type PublisherSingleSlotRequirementsViewModel } from '@/api/clients';
+import { leagueClient, type LeaguePublisherViewModel, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel, type PublisherSingleSlotRequirementsViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import SearchSlotTypeBadge from '@/components/league/gameTables/searchSlotTypeBadge.vue';
@@ -50,13 +61,14 @@ import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTab
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import { useRequest } from '@/composables/useRequest';
 
-type SearchMode = 'search' | 'topAvailable' | 'watchlist' | 'publicBids' | null;
+type SearchMode = 'search' | 'topAvailable' | 'watchlist' | 'publicBids' | 'otherWatchlist' | null;
 
 interface LeagueGameSearchData {
   searchGameName: string;
   possibleMasterGames: PossibleMasterGameYearViewModel[];
   searchMode: SearchMode;
   selectedSlotKey: string | null;
+  selectedOtherPublisher: LeaguePublisherViewModel | null;
 }
 
 // Finds a game for the user's publisher to bid on, draft or watch: by name, the top available ones, or from the lists its
@@ -74,10 +86,16 @@ export default defineComponent({
   props: {
     myWatchlist: { type: Boolean, default: false },
     publicBids: { type: Boolean, default: false },
+    // The user's watchlists in their other leagues.
+    otherWatchlists: { type: Boolean, default: false },
     // Warns about games that release too soon to bid on.
-    bidMode: { type: Boolean, default: false }
+    bidMode: { type: Boolean, default: false },
+    // Marks these as on the watchlist already.
+    watchedGameIds: { type: Array as PropType<string[]>, default: () => [] }
   },
   emits: {
+    // Other games are being fetched.
+    search: () => true,
     select: (_game: MasterGameYearViewModel) => true
   },
   data(): LeagueGameSearchData {
@@ -85,11 +103,23 @@ export default defineComponent({
       searchGameName: '',
       possibleMasterGames: [],
       searchMode: null,
-      selectedSlotKey: null
+      selectedSlotKey: null,
+      selectedOtherPublisher: null
     };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear', 'requiredUserPublisher']),
+    otherPublishers(): LeaguePublisherViewModel[] {
+      return this.requiredLeagueYear.allPublishersForUser.filter((x) => x.publisherID !== this.requiredUserPublisher.publisherID);
+    },
+    hasSourceButtons(): boolean {
+      return (
+        !this.requiredLeagueYear.settings.hasSpecialSlots ||
+        this.myWatchlist ||
+        (this.publicBids && !!this.requiredLeagueYear.publicBiddingGames) ||
+        (this.otherWatchlists && this.otherPublishers.length > 0)
+      );
+    },
     searchHeading(): string {
       switch (this.searchMode) {
         case 'search':
@@ -100,6 +130,8 @@ export default defineComponent({
           return 'Watchlist';
         case 'publicBids':
           return "This Week's Public Bids";
+        case 'otherWatchlist':
+          return this.selectedOtherPublisher ? `Watchlist for ${this.selectedOtherPublisher.publisherName} in ${this.selectedOtherPublisher.leagueName}` : '';
         default:
           return '';
       }
@@ -124,6 +156,10 @@ export default defineComponent({
     async getQueuedGames(): Promise<void> {
       await this.fetchGames('watchlist', null, () => leagueClient.currentQueuedGameYears(this.requiredUserPublisher.publisherID, null));
     },
+    async getOtherWatchlist(otherPublisher: LeaguePublisherViewModel): Promise<void> {
+      this.selectedOtherPublisher = otherPublisher;
+      await this.fetchGames('otherWatchlist', null, () => leagueClient.currentQueuedGameYears(this.requiredUserPublisher.publisherID, otherPublisher.publisherID));
+    },
     async getThisWeeksPublicBids(): Promise<void> {
       await this.fetchGames('publicBids', null, () =>
         leagueClient.thisWeeksPublicBiddingGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID)
@@ -137,6 +173,7 @@ export default defineComponent({
       );
     },
     async fetchGames(searchMode: SearchMode, slotKeyToSelect: string | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
+      this.$emit('search');
       this.possibleMasterGames = [];
       this.searchMode = null;
       this.selectedSlotKey = slotKeyToSelect;

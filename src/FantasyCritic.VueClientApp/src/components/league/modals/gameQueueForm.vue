@@ -1,136 +1,115 @@
 <template>
-  <b-modal id="gameQueueForm" ref="gameQueueFormRef" size="xl" title="My Watchlist" @show="onOpen">
-    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="mb-3">
-      <h3>Add Game to Watchlist</h3>
-      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
+  <responsiveModal id="gameQueueForm" ref="modal" v-slot="{ isFullScreen }" size="xl" :title="addingGames ? 'Add Game to Watchlist' : 'My Watchlist'" no-footer :on-back="onBack" @show="initialize">
+    <div v-show="!addingGames">
+      <b-button :id="addButtonID" variant="primary" class="mb-3" :disabled="settingRankings" @click="startAddingGames">Add a game to your Watchlist</b-button>
+
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+      <div v-if="queuedGames.length === 0" class="alert alert-info">STEVEWRITES</div>
+
+      <template v-else>
+        <div v-if="queuedGames.length > 1" class="d-flex align-items-center gap-2 mb-2">
+          <p v-if="settingRankings" class="drag-hint">
+            <font-awesome-icon icon="bars" />
+            Drag and drop to change order.
+          </p>
+          <b-form-checkbox v-model="settingRankings" class="ms-auto text-nowrap">Change Rankings</b-form-checkbox>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered card-table">
+            <thead>
+              <tr class="bg-primary">
+                <th scope="col">Game</th>
+                <th scope="col">Rank</th>
+                <th scope="col">Release Date</th>
+                <th scope="col" class="extra-column">Hype Factor</th>
+                <th scope="col" class="extra-column">Notes</th>
+                <th scope="col">Status</th>
+                <th v-if="!settingRankings" scope="col">Action</th>
+              </tr>
+            </thead>
+            <VueDraggable v-model="gamesInOrder" tag="tbody" handle=".handle" :disabled="!settingRankings">
+              <tr v-for="(queuedGame, index) in gamesInOrder" :key="queuedGame.masterGame.masterGameID">
+                <td class="card-table-title">
+                  <div class="d-flex align-items-center gap-2">
+                    <font-awesome-icon v-if="settingRankings" icon="bars" size="lg" class="handle" />
+                    <masterGamePopover :master-game="queuedGame.masterGame"></masterGamePopover>
+                  </div>
+                </td>
+                <td data-label="Rank">{{ index + 1 }}</td>
+                <td data-label="Release Date" :class="detailClass">
+                  {{ queuedGame.masterGame.estimatedReleaseDate }}
+                  <template v-if="queuedGame.masterGame.isReleased">(Released)</template>
+                </td>
+                <td data-label="Hype Factor" class="extra-column" :class="detailClass">{{ formatScore(queuedGame.masterGame.dateAdjustedHypeFactor, 1) }}</td>
+                <td data-label="Notes" class="extra-column notes-cell" :class="[detailClass, { 'has-notes': queuedGame.notes }]">
+                  <span v-if="queuedGame.notes" class="notes-text">{{ queuedGame.notes }}</span>
+                  <em v-else>No notes</em>
+                </td>
+                <td data-label="Status" :class="detailClass">
+                  <statusBadge :possible-master-game="queuedGame"></statusBadge>
+                </td>
+                <td v-if="!settingRankings">
+                  <div class="button-row">
+                    <b-button :variant="queuedGame.notes ? 'info' : 'secondary'" size="sm" class="position-relative" :disabled="submit.isBusy" @click="startEditingNotes(queuedGame)">
+                      Edit Notes
+                      <span class="visually-hidden">{{ queuedGame.masterGame.gameName }}</span>
+                    </b-button>
+                    <b-button variant="danger" size="sm" class="position-relative" :disabled="submit.isBusy" @click="removeQueuedGame(queuedGame)">
+                      Remove
+                      <span class="visually-hidden">{{ queuedGame.masterGame.gameName }}</span>
+                    </b-button>
+                  </div>
+                </td>
+              </tr>
+            </VueDraggable>
+          </table>
+        </div>
+
+        <b-button v-if="settingRankings" variant="primary" class="w-100" :disabled="submit.isBusy" @click="setQueueRankings">Set Rankings</b-button>
+      </template>
     </div>
 
-    <div v-if="!requiredLeagueYear.settings.hasSpecialSlots">
-      <div class="button-row watchlist-flex-area">
-        <b-button variant="secondary" class="show-top-button" @click="getTopGames">Top Available Games</b-button>
-        <b-dropdown class="btn-group" text="My Other Watchlists">
-          <b-dropdown-item v-for="publisher in otherPublishers" :key="publisher.publisherID" @click="getOtherPublisher(publisher)">
-            <div>{{ publisher.leagueName }}</div>
-            <div class="publisher-name">{{ publisher.publisherName }}</div>
-          </b-dropdown-item>
-        </b-dropdown>
+    <section v-show="addingGames" ref="addGames" tabindex="-1" aria-label="Add Game to Watchlist" class="add-games">
+      <b-button v-if="!isFullScreen" variant="secondary" class="mb-3" @click="backToWatchlist">Go Back</b-button>
+
+      <div ref="addErrors">
+        <b-alert v-if="add.errorInfo" variant="danger" :model-value="true">{{ add.errorInfo }}</b-alert>
+        <b-alert v-if="queueResult" variant="danger" :model-value="true">
+          <p class="fs-5 mb-2">Error!</p>
+          <ul class="mb-0">
+            <li v-for="error in queueResult.errors" :key="error">{{ error }}</li>
+          </ul>
+        </b-alert>
       </div>
-    </div>
-    <div v-else>
-      <div class="button-row watchlist-flex-area">
-        <h5>Top Available by Slot</h5>
-        <b-dropdown class="btn-group" text="My Other Watchlists">
-          <b-dropdown-item v-for="publisher in otherPublishers" :key="publisher.publisherID" @click="getOtherPublisher(publisher)">
-            <div>{{ publisher.leagueName }}</div>
-            <div class="publisher-name">{{ publisher.publisherName }}</div>
-          </b-dropdown-item>
-        </b-dropdown>
-      </div>
-      <span class="search-tags">
-        <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" all-slots :selected="searchMode === 'topAvailable' && !selectedSlot" @click="getTopGames"></searchSlotTypeBadge>
-        <searchSlotTypeBadge
-          :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-          :selected="selectedSlot === requiredLeagueYear.slotInfo.regularSlot"
-          @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot)"></searchSlotTypeBadge>
-        <searchSlotTypeBadge
-          v-for="(specialSlot, index) in requiredLeagueYear.slotInfo.specialSlots"
-          :key="index"
-          :game-slot="specialSlot"
-          :selected="selectedSlot === specialSlot"
-          @click="getGamesForSlot(specialSlot)"></searchSlotTypeBadge>
-      </span>
-    </div>
 
-    <loadingSpinner v-show="search.isBusy || submit.isBusy" class="spinner" />
+      <leagueGameSearch ref="gameSearch" other-watchlists :watched-game-ids="watchedGameIDs" @search="clearAddErrors" @select="addGameToQueue"></leagueGameSearch>
+    </section>
 
-    <h3 v-if="searchHeading">{{ searchHeading }}</h3>
-
-    <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" v-model="gameToQueue" :possible-games="possibleMasterGames" @update:model-value="addGameToQueue"></possibleMasterGamesTable>
-    <div v-if="searchMode && possibleMasterGames.length === 0" class="alert alert-info">No games available to display.</div>
-
-    <div v-if="queueResult && !queueResult.success" class="alert alert-danger bid-error">
-      <h3 class="alert-heading">Error!</h3>
-      <ul>
-        <li v-for="error in queueResult.errors" :key="error">{{ error }}</li>
-      </ul>
-    </div>
-
-    <hr />
-    <h3>Current Watchlist</h3>
-    <label class="form-label">Drag and drop to change order.</label>
-    <div class="table-responsive">
-      <table class="table table-sm table-bordered table-striped watchlist-table">
-        <thead>
-          <tr class="bg-primary">
-            <th scope="col"></th>
-            <th scope="col" class="game-column">Game</th>
-            <th scope="col" class="game-column">Release Date</th>
-            <th scope="col" class="hype-column">Hype Factor</th>
-            <th scope="col">Notes</th>
-            <th scope="col">Status</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <VueDraggable v-model="desiredQueueRanks" tag="tbody" handle=".handle">
-          <tr v-for="queuedGame in desiredQueueRanks" :key="queuedGame.rank">
-            <td scope="row" class="handle">
-              <font-awesome-icon icon="bars" size="lg" />
-              <span class="handle-rank">{{ queuedGame.rank }}</span>
-            </td>
-            <td class="game-cell"><masterGamePopover :master-game="queuedGame.masterGame"></masterGamePopover></td>
-            <td data-label="Release Date">
-              <span>{{ queuedGame.masterGame.estimatedReleaseDate }}</span>
-              <span v-show="queuedGame.masterGame.isReleased">(Released)</span>
-            </td>
-            <td class="hype-column" data-label="Hype Factor">{{ formatScore(queuedGame.masterGame.dateAdjustedHypeFactor, 1) }}</td>
-            <td class="notes-cell" data-label="Notes">
-              <div class="notes-display">
-                <span v-if="queuedGame.notes" class="notes-text">{{ queuedGame.notes }}</span>
-                <span v-else class="no-notes">No notes</span>
-                <b-button :variant="queuedGame.notes ? 'info' : 'secondary'" size="sm" title="Edit notes" @click="startEditingNotes(queuedGame)">
-                  <font-awesome-icon icon="pen" />
-                  <span class="button-label">Edit Notes</span>
-                </b-button>
-              </div>
-            </td>
-            <td data-label="Status">
-              <statusBadge :possible-master-game="queuedGame"></statusBadge>
-            </td>
-            <td class="select-cell">
-              <b-button variant="danger" size="sm" title="Remove from watchlist" @click="removeQueuedGame(queuedGame)">
-                <font-awesome-icon icon="minus-circle" class="remove-icon" />
-                <span class="button-label">Remove</span>
-              </b-button>
-            </td>
-          </tr>
-        </VueDraggable>
-      </table>
-    </div>
-    <b-modal id="editWatchlistNotesModal" ref="editWatchlistNotesModalRef" :title="notesModalTitle" ok-title="Save Notes" @ok="saveNotes" @hidden="clearNotesData">
-      <b-form-textarea v-model="notesInEdit" rows="8" :maxlength="maximumNotesLength"></b-form-textarea>
-      <div class="notes-length">{{ notesInEdit.length }} / {{ maximumNotesLength }}</div>
+    <b-modal
+      id="editWatchlistNotesModal"
+      v-model="editingNotes"
+      :title="`Notes: ${gameToEditNotes?.masterGame.gameName}`"
+      ok-title="Save Notes"
+      :ok-disabled="saveNotesRequest.isBusy"
+      @ok.prevent="saveNotes">
+      <label for="watchlist-notes" class="visually-hidden">Notes</label>
+      <b-form-textarea id="watchlist-notes" v-model="notesInEdit" rows="8" :maxlength="maximumNotesLength" aria-describedby="watchlist-notes-length"></b-form-textarea>
+      <div id="watchlist-notes-length" class="mt-1 text-end small">{{ notesInEdit.length }} / {{ maximumNotesLength }}</div>
+      <b-alert v-if="saveNotesRequest.errorInfo" variant="danger" :model-value="true" class="mt-3 mb-0">{{ saveNotesRequest.errorInfo }}</b-alert>
     </b-modal>
-    <template #footer>
-      <input type="submit" class="btn btn-primary" value="Set Rankings" @click="setQueueRankings" />
-    </template>
-  </b-modal>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import { BModal } from 'bootstrap-vue-next';
 import { VueDraggable } from 'vue-draggable-plus';
 
 import {
   leagueClient,
   type AddGameToQueueRequest,
-  type LeaguePublisherViewModel,
   type MasterGameYearViewModel,
-  type PossibleMasterGameYearViewModel,
-  type PublisherSingleSlotRequirementsViewModel,
   type QueuedGameDeleteRequest,
   type QueuedGameViewModel,
   type QueueRankingRequest,
@@ -139,178 +118,175 @@ import {
 } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatScore } from '@/utilities/formatters';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import SearchSlotTypeBadge from '@/components/league/gameTables/searchSlotTypeBadge.vue';
-import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
-import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import LeagueGameSearch from '@/components/league/leagueGameSearch.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import StatusBadge from '@/components/shared/statusBadge.vue';
+import type { ModalBackHandler } from '@/composables/useModalBack';
 import { useRequest } from '@/composables/useRequest';
 
-type SearchMode = 'search' | 'topAvailable' | 'otherPublisherWatchlist' | null;
-
 interface GameQueueFormData {
-  searchGameName: string;
-  possibleMasterGames: PossibleMasterGameYearViewModel[];
-  searchMode: SearchMode;
+  addingGames: boolean;
   queueResult: QueueResultViewModel | null;
-  desiredQueueRanks: QueuedGameViewModel[];
-  gameToQueue: MasterGameYearViewModel | null;
-  selectedSlot: PublisherSingleSlotRequirementsViewModel | null;
-  selectedOtherPublisher: LeaguePublisherViewModel | null;
+  settingRankings: boolean;
+  desiredRankings: QueuedGameViewModel[];
+  editingNotes: boolean;
   gameToEditNotes: QueuedGameViewModel | null;
   notesInEdit: string;
 }
 
 export default defineComponent({
   setup() {
-    const maximumNotesLength = 1000;
-    return { maximumNotesLength, search: useRequest(), submit: useRequest() };
+    // submit is for the list's changes: the rankings and removing.
+    return { addButtonID: 'add-to-watchlist-button', maximumNotesLength: 1000, submit: useRequest(), add: useRequest(), saveNotesRequest: useRequest() };
   },
   components: {
-    VueDraggable,
-    PossibleMasterGamesTable,
-    StatusBadge,
-    SearchSlotTypeBadge,
+    LeagueGameSearch,
     MasterGamePopover,
-    LoadingSpinner,
-    GameSearchBox
+    ResponsiveModal,
+    StatusBadge,
+    VueDraggable
   },
   data(): GameQueueFormData {
     return {
-      searchGameName: '',
-      possibleMasterGames: [],
+      addingGames: false,
       queueResult: null,
-      desiredQueueRanks: [],
-      gameToQueue: null,
-      searchMode: null,
-      selectedSlot: null,
-      selectedOtherPublisher: null,
+      settingRankings: false,
+      desiredRankings: [],
+      editingNotes: false,
       gameToEditNotes: null,
       notesInEdit: ''
     };
   },
   computed: {
-    ...mapState(useLeagueStore, ['requiredLeagueYear', 'requiredUserPublisher', 'queuedGames']),
-    otherPublishers(): LeaguePublisherViewModel[] {
-      return this.requiredLeagueYear.allPublishersForUser.filter((p) => p.publisherID !== this.requiredUserPublisher.publisherID);
-    },
-    notesModalTitle(): string {
-      return this.gameToEditNotes ? 'Notes: ' + this.gameToEditNotes.masterGame.gameName : 'Notes';
-    },
-    searchHeading(): string {
-      switch (this.searchMode) {
-        case 'topAvailable':
-          return 'Top Available Games';
-        case 'otherPublisherWatchlist':
-          return this.selectedOtherPublisher ? `Watchlist for ${this.selectedOtherPublisher.publisherName} in ${this.selectedOtherPublisher.leagueName}` : '';
-        default:
-          return '';
+    ...mapState(useLeagueStore, ['requiredUserPublisher', 'queuedGames']),
+    gamesInOrder: {
+      get(): QueuedGameViewModel[] {
+        return this.settingRankings ? this.desiredRankings : this.queuedGames;
+      },
+      set(games: QueuedGameViewModel[]) {
+        this.desiredRankings = games;
       }
+    },
+    // Left out of the cards on a phone while they're put in order, so they're short enough to drag.
+    detailClass(): string | undefined {
+      return this.settingRankings ? 'ranking-detail' : undefined;
+    },
+    watchedGameIDs(): string[] {
+      return this.queuedGames.map((x) => x.masterGame.masterGameID);
+    },
+    // What Back does on a phone, besides closing the modal.
+    onBack(): ModalBackHandler | null {
+      if (this.editingNotes) {
+        return this.closeNotes;
+      }
+      return this.addingGames ? this.backToWatchlist : null;
+    }
+  },
+  watch: {
+    settingRankings() {
+      this.desiredRankings = [...this.queuedGames];
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     formatScore,
-    initializeDesiredRankings(): void {
-      this.desiredQueueRanks = this.queuedGames;
+    initialize(): void {
+      this.submit.reset();
+      this.addingGames = false;
+      this.settingRankings = false;
     },
-    async onOpen(): Promise<void> {
-      this.clearAllData();
-      this.initializeDesiredRankings();
-      await this.getTopGames();
+    async startAddingGames(): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.addingGames = true;
+        this.getGameSearch().start();
+      });
+      (this.$refs.addGames as HTMLElement).focus();
     },
-    async searchGame(): Promise<void> {
-      await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
+    async backToWatchlist(): Promise<void> {
+      await this.getModal().slideBack(() => {
+        this.addingGames = false;
+      });
+      document.getElementById(this.addButtonID)?.focus();
     },
-    async getTopGames(): Promise<void> {
-      await this.fetchGames('topAvailable', null, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID, null)
-      );
+    getModal(): InstanceType<typeof ResponsiveModal> {
+      return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
     },
-    async getGamesForSlot(slotInfo: PublisherSingleSlotRequirementsViewModel): Promise<void> {
-      const slotJSON = JSON.stringify(slotInfo);
-      const base64Slot = btoa(slotJSON);
-      await this.fetchGames('topAvailable', slotInfo, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID, base64Slot)
-      );
+    getGameSearch(): InstanceType<typeof LeagueGameSearch> {
+      return this.$refs.gameSearch as InstanceType<typeof LeagueGameSearch>;
     },
-    async getOtherPublisher(otherPublisher: LeaguePublisherViewModel): Promise<void> {
-      this.selectedOtherPublisher = otherPublisher;
-      await this.fetchGames('otherPublisherWatchlist', null, () => leagueClient.currentQueuedGameYears(this.requiredUserPublisher.publisherID, otherPublisher.publisherID));
-    },
-    async fetchGames(searchMode: SearchMode, slotToSelect: PublisherSingleSlotRequirementsViewModel | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
-      this.clearDataExceptSearch();
-      this.selectedSlot = slotToSelect;
-
-      const result = await this.search.makeRequest(searchAction, 'Failed to search for games.');
-      if (!result.ok) {
+    async addGameToQueue(game: MasterGameYearViewModel): Promise<void> {
+      if (this.add.isBusy) {
         return;
-      }
-
-      this.possibleMasterGames = result.value;
-      this.searchMode = searchMode;
-    },
-    async addGameToQueue(): Promise<void> {
-      if (!this.gameToQueue) {
-        throw new Error('No game is selected to queue.');
       }
 
       const request: AddGameToQueueRequest = {
         publisherID: this.requiredUserPublisher.publisherID,
-        masterGameID: this.gameToQueue.masterGameID
+        masterGameID: game.masterGameID
       };
 
       this.queueResult = null;
-      const result = await this.submit.makeRequest(() => leagueClient.addGameToQueue(request), 'Failed to queue game.');
-      if (!result.ok) {
+      const result = await this.add.makeRequest(() => leagueClient.addGameToQueue(request), 'Failed to queue game.');
+      if (result.ok && result.value.success) {
+        //Stay on the search, the user may want to add more games.
+        await this.notifyAction(`${game.gameName} added to watchlist.`);
+        // Its Select button is gone, and the focus with it.
+        this.getGameSearch().focusGame(game.masterGameID);
         return;
       }
 
-      if (result.value.success) {
-        await this.notifyAction('Game added to watchlist.');
-        this.initializeDesiredRankings();
-        return;
+      if (result.ok) {
+        this.queueResult = result.value;
       }
-
-      this.queueResult = result.value;
+      // The button may be well below them.
+      await this.$nextTick();
+      (this.$refs.addErrors as HTMLElement).scrollIntoView({ block: 'nearest' });
+    },
+    clearAddErrors(): void {
+      this.queueResult = null;
+      // Not while a game is being added: a reset would ignore that it was.
+      if (!this.add.isBusy) {
+        this.add.reset();
+      }
     },
     async setQueueRankings(): Promise<void> {
       const request: QueueRankingRequest = {
         publisherID: this.requiredUserPublisher.publisherID,
-        queueRanks: this.desiredQueueRanks.map((x) => x.masterGame.masterGameID)
+        queueRanks: this.desiredRankings.map((x) => x.masterGame.masterGameID)
       };
 
       const result = await this.submit.makeRequest(() => leagueClient.setQueueRankings(request), 'Failed to change rankings.');
       if (result.ok) {
         await this.notifyAction('Watchlist reordered.');
-        this.initializeDesiredRankings();
+        this.settingRankings = false;
       }
     },
-    startEditingNotes(queuedGame: QueuedGameViewModel) {
+    startEditingNotes(queuedGame: QueuedGameViewModel): void {
+      this.saveNotesRequest.reset();
       this.gameToEditNotes = queuedGame;
       this.notesInEdit = queuedGame.notes ?? '';
-      (this.$refs.editWatchlistNotesModalRef as InstanceType<typeof BModal> | undefined)?.show();
+      this.editingNotes = true;
     },
-    clearNotesData(): void {
-      this.gameToEditNotes = null;
-      this.notesInEdit = '';
+    closeNotes(): void {
+      this.editingNotes = false;
     },
+    // Closes only once they're saved, so that a failure doesn't lose them.
     async saveNotes(): Promise<void> {
-      if (!this.gameToEditNotes) {
-        throw new Error('No game is selected to edit notes for.');
+      const game = this.gameToEditNotes;
+      if (!game) {
+        return;
       }
 
       const request: SetQueuedGameNotesRequest = {
         publisherID: this.requiredUserPublisher.publisherID,
-        masterGameID: this.gameToEditNotes.masterGame.masterGameID,
+        masterGameID: game.masterGame.masterGameID,
         notes: this.notesInEdit
       };
 
-      const result = await this.submit.makeRequest(() => leagueClient.setQueuedGameNotes(request), 'Failed to edit notes.');
+      const result = await this.saveNotesRequest.makeRequest(() => leagueClient.setQueuedGameNotes(request), 'Failed to edit notes.');
       if (result.ok) {
+        this.closeNotes();
         await this.notifyAction('Watchlist notes saved.');
-        this.initializeDesiredRankings();
       }
     },
     async removeQueuedGame(game: QueuedGameViewModel): Promise<void> {
@@ -321,88 +297,19 @@ export default defineComponent({
 
       const result = await this.submit.makeRequest(() => leagueClient.deleteQueuedGame(request), 'Failed to remove game from watchlist.');
       if (result.ok) {
-        await this.notifyAction('Game removed from watchlist.');
-        this.initializeDesiredRankings();
+        await this.notifyAction(`${game.masterGame.gameName} removed from watchlist.`);
       }
-    },
-    clearAllData(): void {
-      this.clearNotesData();
-      this.clearQueueData();
-      this.clearDataExceptSearch();
-      this.searchGameName = '';
-      this.selectedOtherPublisher = null;
-      this.search.reset();
-      this.submit.reset();
-    },
-    clearQueueData(): void {
-      this.desiredQueueRanks = this.queuedGames;
-      this.queueResult = null;
-    },
-    clearDataExceptSearch(): void {
-      this.queueResult = null;
-      this.possibleMasterGames = [];
-      this.searchMode = null;
-      this.selectedSlot = null;
     }
   }
 });
 </script>
 
 <style scoped>
-.select-cell {
-  text-align: center;
-}
-
-.spinner {
-  margin-top: 20px;
-}
-
-.show-top-button {
-  margin-bottom: 10px;
-}
-
-.watchlist-flex-area {
-  justify-content: space-between;
-  align-items: end;
-  margin-bottom: 10px;
-}
-
-.publisher-name {
-  font-style: italic;
-  font-size: 12px;
-}
-
 .handle {
-  white-space: nowrap;
-}
-
-.handle-rank {
-  margin-left: 6px;
-  font-weight: bold;
-}
-
-.notes-cell {
-  vertical-align: middle;
-  max-width: 250px;
-}
-
-/* Without a floor, auto table layout crushes these two columns down to a few
-   characters and pushes the rest of the table into a horizontal scroll. */
-@media only screen and (min-width: 992px) {
-  .game-column {
-    min-width: 115px;
-  }
-
-  .notes-cell {
-    min-width: 140px;
-  }
-}
-
-.notes-display {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 5px;
+  flex-shrink: 0;
+  margin-right: 0;
+  cursor: grab;
+  touch-action: none;
 }
 
 .notes-text {
@@ -413,144 +320,40 @@ export default defineComponent({
   overflow-wrap: anywhere;
 }
 
-.no-notes {
-  font-style: italic;
+@media (min-width: 992px) {
+  .notes-cell {
+    min-width: 10rem;
+    max-width: 16rem;
+  }
 }
 
-/* Both action buttons carry an icon and a text label, and each width shows
-   whichever of the two it has room for. */
-.remove-icon {
-  display: none;
+/* There's no room for these between a phone's cards and a large window. The Edit Notes button's color still says which
+   games have notes. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .extra-column {
+    display: none;
+  }
 }
 
-.notes-display .button-label {
-  display: none;
-}
-
-/* The watchlist table is already crowded, so below the bootstrap 'lg' breakpoint
-   hype factor drops out, the notes preview goes with it — the button color is
-   then what signals which games have notes — and Remove shrinks to its icon. */
-@media only screen and (max-width: 991px) {
-  .hype-column,
-  .notes-text,
-  .no-notes {
+@media (max-width: 767.98px) {
+  .card-table > tbody > tr > .ranking-detail {
     display: none;
   }
 
-  .notes-display {
-    justify-content: center;
-  }
-
-  .select-cell .button-label {
-    display: none;
-  }
-
-  .remove-icon {
-    display: inline-block;
-  }
-}
-
-/* Below 'md' there is no width left to take away, so each row stops being a row
-   and becomes a card: headers off, cells stacked, and every cell labelled by the
-   header it lost. Vertical space is cheap here, so the notes preview and both
-   button labels come back. */
-@media only screen and (max-width: 767px) {
-  .watchlist-table thead {
-    display: none;
-  }
-
-  /* Flex so the two action cells can be ordered below the game's details,
-     rather than Notes splitting them the way the column order would. */
-  .watchlist-table tr {
-    display: flex;
+  /* Under its label rather than beside it, to read as text. */
+  .card-table > tbody > tr > .has-notes:not(.ranking-detail) {
     flex-direction: column;
-    margin-bottom: 10px;
-    border: 1px solid #6c757d;
-  }
-
-  .watchlist-table td.notes-cell {
-    order: 1;
-  }
-
-  .watchlist-table td.select-cell {
-    order: 2;
-  }
-
-  .watchlist-table td {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    border: none;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.3);
-  }
-
-  .watchlist-table td:last-child {
-    border-bottom: none;
-  }
-
-  .watchlist-table td[data-label]::before {
-    content: attr(data-label);
-    font-weight: bold;
-    white-space: nowrap;
+    align-items: flex-start;
+    gap: 0.25rem;
     text-align: left;
   }
 
-  /* Nothing is competing for width in a card, so hype factor earns its line back. */
-  .watchlist-table td.hype-column {
-    display: flex;
-  }
-
-  .watchlist-table td.handle,
-  .watchlist-table td.game-cell {
-    justify-content: flex-start;
-  }
-
-  .watchlist-table td.game-cell {
-    font-size: 16px;
-    font-weight: bold;
-  }
-
-  .watchlist-table td.notes-cell {
-    flex-direction: column;
-    align-items: stretch;
-    max-width: none;
-  }
-
-  .notes-display {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .watchlist-table .notes-text,
-  .watchlist-table .no-notes {
-    display: -webkit-box;
+  .notes-text {
     -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-  }
-
-  .select-cell .button-label,
-  .notes-display .button-label {
-    display: inline;
-    margin-left: 6px;
-  }
-
-  .remove-icon {
-    display: none;
-  }
-
-  /* Comfortable tap targets, and nothing to line up with, so both go full width. */
-  .notes-display .btn,
-  .select-cell .btn {
-    width: 100%;
-    padding: 8px 12px;
   }
 }
 
-.notes-length {
-  margin-top: 5px;
-  text-align: right;
-  font-size: 12px;
+.add-games:focus {
+  outline: none;
 }
 </style>

@@ -51,18 +51,25 @@ public sealed class DropAndWatchlistTests : PostDraftTestBase
         var watchlist = dialog.GetByRole(AriaRole.Table).Filter(new() { Has = page.GetByRole(AriaRole.Columnheader, new() { Name = "Notes" }) });
         var rows = watchlist.Locator("tbody tr");
 
+        // Adding games is a step of its own, which stays open for the next one.
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Add a game to your Watchlist" }).ClickAsync();
+        var search = Ui.Dialog(page, "Add Game to Watchlist");
         foreach (var game in games)
         {
-            await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
-            await dialog.GetByRole(AriaRole.Row).Filter(new() { Has = page.GetByRole(AriaRole.Cell, new() { Name = game.GameName, Exact = true }) })
-                .First.GetByRole(AriaRole.Button, new() { Name = "Select" }).ClickAsync();
-            await Expect(watchlist).ToContainTextAsync(game.GameName);
+            await Expect(search.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
+            var row = search.GetByRole(AriaRole.Row).Filter(new() { Has = page.GetByRole(AriaRole.Cell, new() { Name = game.GameName, Exact = true }) }).First;
+            await row.GetByRole(AriaRole.Button, new() { Name = "Select" }).ClickAsync();
+            await Expect(page.GetByText($"{game.GameName} added to watchlist.")).ToBeVisibleAsync();
+            await Expect(row.GetByRole(AriaRole.Button, new() { Name = "Select" })).ToHaveCountAsync(0);
         }
 
+        await search.GetByRole(AriaRole.Button, new() { Name = "Go Back" }).ClickAsync();
         await Expect(rows).ToHaveCountAsync(2);
         await Expect(rows.First).ToContainTextAsync(games[0].GameName);
 
         // Drag the second game to the top and save the rankings.
+        await dialog.GetByText("Change Rankings", new() { Exact = true }).ClickAsync();
+        await Expect(dialog.GetByText("Drag and drop to change order.")).ToBeVisibleAsync();
         await Ui.DragAsync(page, rows.Nth(1).Locator("svg").First, rows.First);
         await Expect(rows.First).ToContainTextAsync(games[1].GameName);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Set Rankings" }).ClickAsync();
@@ -82,7 +89,7 @@ public sealed class DropAndWatchlistTests : PostDraftTestBase
         await Expect(rows.First).ToContainTextAsync("Buy on day one.");
 
         await rows.Filter(new() { HasText = games[0].GameName }).GetByRole(AriaRole.Button, new() { Name = "Remove" }).ClickAsync();
-        await Expect(page.GetByText("Game removed from watchlist.")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"{games[0].GameName} removed from watchlist.")).ToBeVisibleAsync();
         await Expect(rows).ToHaveCountAsync(1);
         await Expect(rows.First).ToContainTextAsync(games[1].GameName);
     }

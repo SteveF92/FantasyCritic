@@ -40,7 +40,7 @@
                 <td data-label="Counter Pick Bid?" :class="detailClass">{{ formatYesNo(bid.counterPick) }}</td>
                 <td v-if="requiredLeagueYear.settings.hasSpecialSlots" data-label="Fail if no eligible slot?" :class="detailClass">{{ formatYesNo(!bid.allowIneligibleSlot) }}</td>
                 <td v-if="!settingPriority">
-                  <div class="button-row bid-actions">
+                  <div class="button-row">
                     <b-button :id="editButtonID(bid)" variant="info" size="sm" class="position-relative" :disabled="submit.isBusy" @click="startEditingBid(bid)">
                       Edit
                       <span class="visually-hidden">{{ bid.masterGame.gameName }}</span>
@@ -360,22 +360,6 @@ export default defineComponent({
   margin-right: 0;
   cursor: grab;
   touch-action: none;
-}
-
-/* Side by side in a table's narrow cell, and sharing a card's width. */
-.bid-actions {
-  flex-wrap: nowrap;
-}
-
-@media (max-width: 767.98px) {
-  .bid-actions {
-    width: 100%;
-  }
-
-  .bid-actions .btn {
-    flex: 1 1 0;
-    padding: 0.5rem;
-  }
 }
 
 .edited-bid:focus {

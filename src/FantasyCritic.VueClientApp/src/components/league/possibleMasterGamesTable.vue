@@ -32,7 +32,8 @@
         <statusBadge :possible-master-game="data.item"></statusBadge>
       </template>
       <template #cell(action)="data">
-        <b-button :id="selectButtonID(data.item.masterGame.masterGameID)" size="sm" variant="info" class="position-relative" @click="selectGame(data.item.masterGame)">
+        <span v-if="watchedGameIds.includes(data.item.masterGame.masterGameID)" :id="selectButtonID(data.item.masterGame.masterGameID)" tabindex="-1" class="badge bg-info text-wrap">STEVEWRITES</span>
+        <b-button v-else :id="selectButtonID(data.item.masterGame.masterGameID)" size="sm" variant="info" class="position-relative" @click="selectGame(data.item.masterGame)">
           Select
           <span class="visually-hidden">{{ data.item.masterGame.gameName }}</span>
         </b-button>
@@ -87,7 +88,9 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<MasterGameYearViewModel | null>, default: null },
     possibleGames: { type: Array as PropType<PossibleMasterGameYearViewModel[]>, required: true },
-    bidMode: { type: Boolean, required: false, default: false }
+    bidMode: { type: Boolean, required: false, default: false },
+    // Games that are on the watchlist already, when that's what the table adds to.
+    watchedGameIds: { type: Array as PropType<string[]>, default: () => [] }
   },
   emits: {
     'update:modelValue': (_value: MasterGameYearViewModel) => true

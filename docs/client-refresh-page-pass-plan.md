@@ -235,8 +235,8 @@ their family.
   adds a space. Keep the inner span, or join them on one line.
 - **A table too wide for a phone is a `.card-table`** (2026-12-06), from `_site.scss`, after Watchlist's: below `md` each
   row is a card, its cells lines with the heading they lost from their `data-label`, and the `card-table-title` cell the
-  card's name. For a table with many columns that people act on; one to compare down a column can scroll. Pending Bids
-  was first, and Watchlist takes it up when it's reached.
+  card's name. A `.button-row` in it shares the card's width. For a table with many columns that people act on; one to
+  compare down a column can scroll. Pending Bids was first, then Watchlist.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert it: `RouteSmokeTests` runs
@@ -1067,6 +1067,11 @@ Done, one at a time:
   time. No UI tests or compare yet, and neither covers it.
 - **`currentDropsForm`** (2026-12-06), Pending Drops, as Pending Bids. Checked in the browser at 375 and 1280 with a real
   request cancelled, then made again in Drop a Game's two steps, and with a refusal stubbed. No UI tests or compare yet.
+- **`gameQueueForm`** (2026-12-06), Watchlist, in two steps at every size (Steve): the watchlist, then the search, which
+  stays open to add several. Its order is changed as Pending Bids' is. The search is `leagueGameSearch`, pulled out of Make
+  a Bid first. Checked in the browser at 375, 800 and 1280 with games really added, dragged into order, noted and removed
+  and one really refused, and with a failed add, a failed note and another league's empty watchlist stubbed. Not tried
+  with a finger. No UI tests or compare yet.
 
 Notes:
 
@@ -1080,15 +1085,16 @@ Notes:
   repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
-  Built here from the three player modals; Manager Draft adopts it in 10e.
-- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `gameQueueForm`, `playerDraftCounterPickForm`.
+  It's `leagueGameSearch` (2026-12-06), which Make a Bid and Watchlist use; Player Draft adopts it when it's reached, and
+  Manager Draft in 10e.
+- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `playerDraftCounterPickForm`.
 - **Unlabelled** (item 11): the auto draft select (axe `select-name`),
-  `proposeTradeForm`'s game selects, `gameQueueForm`'s notes, `specialAuctionsModal`'s end time.
+  `proposeTradeForm`'s game selects, `specialAuctionsModal`'s end time.
 - **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
   `newPublisherName` (`changePublisherNameForm`, and 10e's `managerEditPublishersForm`), `draftUnlistedGame`
   (`playerDraftGameForm`, and 10e's `managerDraftGameForm`).
 - **Modal submit buttons** with no form: `createPublisherForm`, the change name, icon and slogan forms,
-  `editAutoDraftForm`, `gameQueueForm`.
+  `editAutoDraftForm`.
 
 #### 10e. Manager modals
 
@@ -1415,3 +1421,10 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Pending Drops | A footer whose Cancel and OK both only closed it, under the Cancel that cancels a drop | No footer |
 | 10d | Pending Drops | With no requests, a table of headings alone (item 7); a game's name was plain text; the confirmation had no name | "You do not have any pending drops."; the name opens the game's popover, as in Pending Bids; named by its question |
 | 10d | Pending Drops | On a phone, a box over the page | The shared modal, full screen on a phone; Back closes the confirmation first |
+| 10d | Watchlist | The watchlist was under a search and a page of results, each with a heading, and a rule between (Steve) | The watchlist first; adding games is a step of its own, behind a button |
+| 10d | Watchlist | Adding, removing or noting a game threw away an order not yet saved; ranks didn't follow a drag until it was | Change Rankings turns ordering on, and the rest waits; ranks follow the drag |
+| 10d | Watchlist: notes | The box closed before they were saved, so a failure lost them; the field had no label (item 11) | It stays open, with the error, until they are; labelled |
+| 10d | Watchlist: adding a game | Games already on it looked like any other, and adding one again was refused; the toasts didn't say which game | Marked in the results; the toasts name the game |
+| 10d | Watchlist: My Other Watchlists | An empty menu for someone with no other leagues | Not there |
+| 10d | Watchlist | With no games, a table of headings alone (item 7) | A message, for Steve to write |
+| 10d | Watchlist | On a phone, a box over the page | The shared modal, full screen on a phone; Back leaves the notes, then the search, then the modal |
