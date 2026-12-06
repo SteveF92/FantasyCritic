@@ -1,17 +1,17 @@
 <template>
-  <!-- Focusable, so its tooltip still shows, but with nothing to do. -->
-  <button v-if="action.disabled" v-b-tooltip.hover.focus.body="tooltip" type="button" class="sidebar-action" :class="classes" aria-disabled="true" :aria-label="nameIfHidden">
+  <!-- Focusable, so its popover still shows, but with nothing to do. -->
+  <button v-if="action.disabled" v-b-popover.hover.focus.body="popover" type="button" class="sidebar-action" :class="classes" aria-disabled="true" :aria-label="nameIfHidden">
     <sidebarActionIcon :icon="action.icon" />
     <span v-if="showText" class="sidebar-action-text">{{ action.text }}</span>
   </button>
-  <router-link v-else-if="'to' in action.action" v-b-tooltip.hover.focus.body="tooltip" :to="action.action.to" class="sidebar-action" :class="classes" :aria-label="nameIfHidden">
+  <router-link v-else-if="'to' in action.action" v-b-popover.hover.focus.body="popover" :to="action.action.to" class="sidebar-action" :class="classes" :aria-label="nameIfHidden">
     <sidebarActionIcon :icon="action.icon" />
     <span v-if="showText" class="sidebar-action-text">{{ action.text }}</span>
   </router-link>
   <button
     v-else-if="'modalId' in action.action"
     v-b-modal="action.action.modalId"
-    v-b-tooltip.hover.focus.body="tooltip"
+    v-b-popover.hover.focus.body="popover"
     type="button"
     class="sidebar-action"
     :class="classes"
@@ -19,7 +19,7 @@
     <sidebarActionIcon :icon="action.icon" />
     <span v-if="showText" class="sidebar-action-text">{{ action.text }}</span>
   </button>
-  <button v-else v-b-tooltip.hover.focus.body="tooltip" type="button" class="sidebar-action" :class="classes" :aria-label="nameIfHidden" @click="action.action.onClick()">
+  <button v-else v-b-popover.hover.focus.body="popover" type="button" class="sidebar-action" :class="classes" :aria-label="nameIfHidden" @click="action.action.onClick()">
     <sidebarActionIcon :icon="action.icon" />
     <span v-if="showText" class="sidebar-action-text">{{ action.text }}</span>
   </button>
@@ -42,10 +42,11 @@ export default defineComponent({
     showText: { type: Boolean, required: true }
   },
   computed: {
-    // With no title, the directive makes no tooltip: none when it would only repeat the text beside the icon.
-    tooltip(): { title?: string; placement: 'right' | 'top' } {
-      const title = this.showText && this.action.hoverText === this.action.text ? undefined : this.action.hoverText;
-      return { title, placement: this.layout === 'rail' ? 'right' : 'top' };
+    // With no body, the directive makes no popover: none when it would only repeat the text beside the icon.
+    // Noninteractive, so it closes as the mouse leaves the button, even onto the popover.
+    popover(): { body?: string; placement: 'right' | 'top'; noninteractive: boolean } {
+      const body = this.showText && this.action.hoverText === this.action.text ? undefined : this.action.hoverText;
+      return { body, placement: this.layout === 'rail' ? 'right' : 'top', noninteractive: true };
     },
     classes(): string[] {
       const classes = [`sidebar-action-${this.layout}`];

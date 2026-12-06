@@ -980,6 +980,9 @@ steps 4 on added as Steve saw each one working. Done 2026-12-06; its tests and w
     start open. Only the toggle, or a group clicked in the rail, saves anything. It's decided as the page loads, so
     resizing the window doesn't open or collapse it.
 
+    Then (Steve): the actions' hover text was the site's only Bootstrap tooltip, near-white in the dark theme. It's a
+    popover now, like the rest of the site's, still on hover and focus, and closing as the mouse leaves the button.
+
 ##### 10c's close
 
 Done (Steve, 2026-12-06): the sidebar and the phone's bar are finished, and Royale's Purchase Game proved full screen

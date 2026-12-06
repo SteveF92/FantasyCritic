@@ -69,6 +69,5 @@ declare module 'vue' {
     vBModal: typeof import('bootstrap-vue-next/directives/BModal')['vBModal']
     vBPopover: typeof import('bootstrap-vue-next/directives/BPopover')['vBPopover']
     vBToggle: typeof import('bootstrap-vue-next/directives/BToggle')['vBToggle']
-    vBTooltip: typeof import('bootstrap-vue-next/directives/BTooltip')['vBTooltip']
   }
 }
