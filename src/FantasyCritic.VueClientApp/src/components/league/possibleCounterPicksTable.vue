@@ -4,32 +4,24 @@
 
     <b-table :id="tableID" v-model:sort-by="sortBy" :items="possibleGames" :fields="gameFields" :per-page="perPage" :current-page="currentPage" bordered small responsive striped>
       <template #cell(gameName)="data">
-        <span v-if="data.item.masterGame">
-          <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
-        </span>
-        <span v-else>{{ data.item.gameName }}</span>
+        <masterGamePopover v-if="data.item.masterGame" :master-game="data.item.masterGame"></masterGamePopover>
+        <template v-else>{{ data.item.gameName }}</template>
       </template>
       <template #cell(masterGame.maximumReleaseDate)="data">
         <div v-if="data.item.masterGame" :class="{ 'text-danger': data.item.released }" class="release-date">
           <span>{{ data.item.masterGame.estimatedReleaseDate }}</span>
           <span v-if="data.item.released" class="release-date-qualifier">(Released)</span>
         </div>
-        <div v-else>
-          <span v-if="data.item.estimatedReleaseDate">{{ data.item.estimatedReleaseDate }}</span>
-          <span v-else>TBD</span>
-        </div>
+        <div v-else class="release-date">{{ data.item.estimatedReleaseDate || 'TBD' }}</div>
       </template>
       <template #cell(masterGame.dateAdjustedHypeFactor)="data">
-        <span v-if="data.item.masterGame">
-          {{ formatScore(data.item.masterGame.dateAdjustedHypeFactor, 1) }}
-        </span>
-        <span v-else>N/A</span>
+        {{ data.item.masterGame ? formatScore(data.item.masterGame.dateAdjustedHypeFactor, 1) : 'N/A' }}
       </template>
-      <template #cell(publisherName)="data">
-        {{ data.item.publisherName }}
-      </template>
-      <template #cell(select)="data">
-        <b-button size="sm" variant="info" @click="selectGame(data.item)">Select</b-button>
+      <template #cell(action)="data">
+        <b-button :id="selectButtonID(data.item.publisherGameID)" size="sm" variant="info" class="position-relative" @click="selectGame(data.item)">
+          Select
+          <span class="visually-hidden">{{ data.item.gameName }}</span>
+        </b-button>
       </template>
     </b-table>
   </div>
@@ -64,7 +56,7 @@ export default defineComponent({
         sortCompare: numericComparer
       },
       { key: 'publisherName', label: 'Owned By', sortable: true, thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
-      { key: 'select', label: '', thClass: 'bg-primary' }
+      { key: 'action', label: 'Action', thClass: 'bg-primary' }
     ];
 
     return { gameFields, tableID: `possible-counter-picks-table-${useId()}` };
@@ -90,6 +82,12 @@ export default defineComponent({
     formatScore,
     selectGame(publisherGame: PublisherGameViewModel): void {
       this.$emit('update:modelValue', publisherGame);
+    },
+    selectButtonID(publisherGameID: string): string {
+      return `${this.tableID}-${publisherGameID}`;
+    },
+    focusGame(publisherGameID: string): void {
+      document.getElementById(this.selectButtonID(publisherGameID))?.focus();
     }
   }
 });
