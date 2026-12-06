@@ -206,6 +206,21 @@ describe('pending draft getters', () => {
     });
   });
 
+  describe('pendingDraftIsToday', () => {
+    it('is false with no scheduled date', () => {
+      expect(withSecondDraft().pendingDraftIsToday).toBe(false);
+    });
+
+    // In the evening it's already the next day in UTC for a user in the Americas, and in the early morning it's still the
+    // day before for one east of Greenwich.
+    it.each([1, 12, 21])("is true only on the scheduled day in the user's time zone, at %i:00", (hour) => {
+      vi.setSystemTime(new Date(2026, 5, 10, hour, 0));
+      expect(withSecondDraft({ scheduledDate: '2026-06-09' }).pendingDraftIsToday).toBe(false);
+      expect(withSecondDraft({ scheduledDate: '2026-06-10' }).pendingDraftIsToday).toBe(true);
+      expect(withSecondDraft({ scheduledDate: '2026-06-11' }).pendingDraftIsToday).toBe(false);
+    });
+  });
+
   describe('pendingDraftIsOverdue', () => {
     it('is false with no scheduled date', () => {
       expect(withSecondDraft().pendingDraftIsOverdue).toBe(false);
