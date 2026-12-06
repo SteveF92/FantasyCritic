@@ -1030,7 +1030,7 @@ Revisited first (Steve, 2026-12-06): **League Options**, from family 7. It's ful
 were a grid of rows, so a short section beside a tall one left a hole, and whether the league had a Drafts section
 moved everything after it. They're two columns now, each its own stack, so every section keeps its place: Publisher
 Composition, Drafts, Eligibility and Bidding (what a publisher can hold and how it gets games), then Game Dropping,
-Trade and Other Options. Below `lg`, where an `xl` modal is 500px wide, it's one column in the same order. A long
+Trade and Other Options. In a modal with less than 600px of room it's one column in the same order. A long
 value wraps as text after its label instead of moving to a line of its own.
 
 Notes:

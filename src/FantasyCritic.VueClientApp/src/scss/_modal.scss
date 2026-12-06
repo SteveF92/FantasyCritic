@@ -1,3 +1,11 @@
+/* Bootstrap's large sizes start at lg. Below it they'd be the 500px of any other modal, on a tablet or a phone on its side. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .modal-lg,
+  .modal-xl {
+    --bs-modal-width: 720px;
+  }
+}
+
 .modal-header {
   background-color: #0d0d0d;
   color: white;

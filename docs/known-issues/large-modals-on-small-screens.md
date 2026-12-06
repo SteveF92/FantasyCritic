@@ -11,20 +11,21 @@ On a phone, an `lg` or `xl` modal is a full-width box over a page that scrolls. 
 results table is long, so its header (and its footer, with the OK button) scrolls away while you work through the
 results.
 
-`size="lg"` only applies from `lg` (992px) up. Below that, every `lg` and `xl` modal is Bootstrap's 500px box, so
-the size tells you nothing about how a modal looks on a tablet or a phone.
+`size="lg"` only applies from `lg` (992px) up. Below that, every `lg` and `xl` modal was Bootstrap's 500px box. Fixed
+from 768 to 991px (see below); from 576 to 767px one that isn't full screen still is.
 
 ## Settled so far
 
 - **`fullscreen="md"`** (2026-12-06, Steve). BModal's `fullscreen` takes a breakpoint and adds Bootstrap's
   `modal-fullscreen-md-down`. Below 768px the dialog fills the screen and `.modal-body` scrolls under a fixed
-  header and footer. Phones held either way round are full screen, and tablets keep the 500px box. The site's
+  header and footer. Upright phones are full screen. Tablets and most phones on their side (an iPhone 16 is 852px) get a box. The site's
   modals are already square with no header or footer border, so the only visible change is the size.
 - **It's set on each modal**, next to its `size`, not in `BApp`'s defaults: a short confirmation, or a modal
   opened over another, stays a box.
 - **The page behind holds still** (2026-12-06). Dragging on a modal's header or empty space scrolled the page under it.
   `html` had `overflow-y: scroll`, which kept the `overflow: hidden` that bootstrap-vue-next puts on the body from
   reaching the page. It has `scrollbar-gutter: stable` instead, for every modal and the League page's phone sheet.
+- **720px boxes from 768 to 991px** (Steve, 2026-12-06), for every `lg` and `xl` modal, in `_modal.scss`.
 - **Back closes a full screen modal** (Steve, 2026-12-06). It looks like a page, and Back used to leave the page under
   it. While one is open it has a history entry of its own, which the router never sees (`modalHistory.ts`,
   `useCloseOnBack`). Only a modal that opened full screen: on a wider window Back still leaves the page.
