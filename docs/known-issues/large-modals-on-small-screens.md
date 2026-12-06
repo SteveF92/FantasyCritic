@@ -1,8 +1,9 @@
 # Large modals on small screens
 
 Raised 2026-12-05 at the start of 10c of the client refresh's page pass. Started 2026-12-06 with Royale's Purchase
-Game. The League page's modals are the end of 10c (Steve); Conference's wait for family 11. The page pass plan's "Large modals on small screens" bullet, under "To settle with
-the first family that meets them", has the ideas for what each kind of modal could become.
+Game. The League page's modals are decided case by case in 10d and 10e (Steve), and Conference's in family 11. The page
+pass plan's "Large modals on small screens" bullet, under "To settle with the first family that meets them", has the
+ideas for what each kind of modal could become.
 
 ## The problem
 

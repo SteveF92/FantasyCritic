@@ -5,10 +5,10 @@ own plan because it's the longest step, and because each family will settle thin
 follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
-Under way (2026-12-06): families 1 to 9 are done, and the League page through 10c, whose tests are still to run
-([10c](#10c-visual-changes)). When it started (2026-12-01), the phases before it were done: the page column is in
-`App.vue`, `useRequest`, `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's
-look on top, colour contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
+Under way (2026-12-06): families 1 to 9 are done, and the League page through 10c. 10d, the player modals, is next.
+When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
+`loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
+contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
 
 The notes under each family were gathered from the earlier steps and the scans before the pass started. Check
 each one still holds when the family starts; some will have been fixed in passing.
@@ -260,12 +260,12 @@ their family.
 - **Large modals on small screens** (Steve, 2026-12-05). The League page has 26 `lg` and `xl` modals, which on a
   phone are a full-width box over a page that scrolls. Started 2026-12-06 with Royale's Purchase Game, which settled
   the breakpoint: `fullscreen="md"`, set on each modal. What's done and what's left is in
-  [known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md); the League page's
-  modals are the end of 10c (Steve). The ideas below are still how each kind gets decided.
+  [known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md). The League page's
+  are decided case by case as 10d and 10e reach each one (Steve), from the ideas below.
   - **Full screen below a breakpoint** for a modal with a game search, a results table or a long form: BModal's
     `fullscreen` takes a breakpoint and gives Bootstrap's `modal-fullscreen-{bp}-down`, so the header and footer
     stay put while the body scrolls. Set on each such modal, not in `BApp`'s defaults: a short confirmation, or one
-    opened over another (cancelling a bid), stays a box. `sm` or `md` is decided on the first.
+    opened over another (cancelling a bid), stays a box. The breakpoint is `md`.
   - **A drawer from the right** (`BOffcanvas placement="end"`) may suit a panel you'd read beside the page: League
     Options, the eligibility and tag overrides, Draft Schedule, Active Trades, My Current Bids and Drops. Each is a
     conversion: an offcanvas has no `ok-title`, `ok-disabled` or `@ok`, so the footer becomes a slot with its own
@@ -562,7 +562,8 @@ fine on a desktop and fair at best below that:
 A sidebar comes first: one that hides, and starts hidden on small screens, would open the door to a better menu.
 Nuxt UI's Sidebar is the behaviour Steve likes; BVN has no sidebar and we're not changing libraries, so it's built
 from BVN's offcanvas and our own CSS. Three steps were planned; it took eleven, each committed and reviewed alone,
-steps 4 on added as Steve saw each one working. What's left is at [the end](#left-at-10cs-end).
+steps 4 on added as Steve saw each one working. Done 2026-12-06; its tests and what it leaves for later are at
+[the end](#10cs-close).
 
 1. **A responsive offcanvas.** `leagueActions`' list goes in a `<b-offcanvas responsive="lg" placement="start">`.
    In BVN 1.2.3 a responsive offcanvas renders in place from its breakpoint up (no teleport, backdrop or focus
@@ -972,18 +973,19 @@ steps 4 on added as Steve saw each one working. What's left is at [the end](#lef
     once the footer's edge is in, back 400px up; a window taller than the page keeps it; a bar button opens its modal
     and a swipe up still opens the sheet.
 
-##### Left at 10c's end
+##### 10c's close
 
-- **The League page's large modals** (Steve, 2026-12-06): full screen below `md`, as Royale's Purchase Game
-  proved out. The list and what's settled are in
-  [known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md). 10c closes after it.
+Done (Steve, 2026-12-06): the sidebar and the phone's bar are finished, and Royale's Purchase Game proved full screen
+modals on a phone. The League page's own modals get theirs case by case in 10d and 10e. Left for later:
+
 - **Start New Year for a year open only to beta users** (step 10), deferred by Steve: it needs `openForBetaUsers`
   in `SupportedYearViewModel`.
 - **Not seen on screen**, for want of test data: step 10's list.
 - **Not tried on a real phone:** the sheet's swipes (step 6) were checked with synthetic touches.
 
-Tested 2026-12-06, before the large modals:
-- **UI tests:** the full suite, 241, passes. `Ui.SidebarAction` became `Ui.ClickSidebarActionAsync`, which finds
+Tested 2026-12-06:
+
+- **UI tests:** all 190 pass. `Ui.SidebarAction` became `Ui.ClickSidebarActionAsync`, which finds
   an action within the sidebar and opens its group, or the collapsed sidebar, first; the tests use the actions' new
   text. Pause Draft is an action of its own, and the transfer test knows a manager by the League Management group.
   New: `RoyaleTests.PurchaseAGameOnAPhone`.
@@ -991,7 +993,8 @@ Tested 2026-12-06, before the large modals:
   expected. Their modals change only at their edges (the page behind shows through the border) and where the
   mouse rests after clicking an opener, which is now in the sidebar. Only in the base: Start New Year (the seeded
   data has no year to start) and, for the manager of a live year, the read-only Eligibility and Tag Overrides. Outside
-  the League page: Purchase Game at 375 (full screen) and the footer's usual few pixels. Three fixes to the tool came
+  the League page: Purchase Game at 375 (full screen), the edges of two Admin Console modals at 1600, and the 29
+  pixels or fewer that also differ when the tool compares a build with itself. Three fixes to the tool came
   first: it closes the sheet before going on, doesn't capture the sheet as a modal, and opens closed groups so it
   finds the modals in them. Under the compare's pinned clock that last needs its click stamped late for Vue (see
   `ExpandDisclosuresAsync`).
@@ -1016,8 +1019,10 @@ Tested 2026-12-06, before the large modals:
 
 Notes:
 
-- **Small screens** ([Patterns](#to-settle-with-the-first-family-that-meets-them)): settled with Royale's Purchase
-  Game (`fullscreen="md"`), and done for the League page's modals at the end of 10c, so 10d and 10e start from them.
+- **Small screens** ([Patterns](#to-settle-with-the-first-family-that-meets-them)): decide each `lg` and `xl` modal
+  here as it's reached: full screen (`fullscreen="md"`, as Royale's Purchase Game), a drawer, a page or a box. The list
+  by kind is in [known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md), with the
+  results tables that are wider than a phone.
 - `possibleMasterGamesTable` has a scoped `.fake-link` rule; check it's still used.
 - **The rest of the game search** (step 7). Bid, Watchlist (`gameQueueForm`), Manager Draft and Player Draft
   repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
@@ -1054,6 +1059,7 @@ Notes:
 
 Notes:
 
+- **Small screens:** case by case, as in 10d.
 - **Unlabelled** (item 11): `manageTagOverridesModal`'s tag selector (`masterGameTagSelector` takes an `id`); the
   confirmation boxes in `removePublisherModal`, `reassignPublisherModal`,
   `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`, whose instruction is an alert above them;
