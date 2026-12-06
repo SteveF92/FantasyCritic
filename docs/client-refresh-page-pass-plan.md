@@ -1057,13 +1057,14 @@ Done, one at a time:
   bids are cards. Back on a phone closes the cancel confirmation over it first. Checked in the browser at 375, 800 and
   1280 with real bids reordered, edited and cancelled, and with an error, a full roster, a smaller budget and no bids
   stubbed. No UI tests or compare yet.
-- **`dropGameForm`** (2026-12-06). One step, with its dropdown: the games are the player's own few. Checked in the browser
-  at 375 and 1280 with a real request and a real refusal, and with a failed request and nothing to drop stubbed. No UI
-  tests or compare yet.
-- **`superDropGameForm`** (2026-12-06). As Drop a Game, with a confirmation box like Pending Bids' (Steve), whose question
-  Steve writes. Checked in the browser at 375 and 1280 with two real super drops,
-  one of them a counter pick, and a real refusal, and with a failed request and no games stubbed. That also put **Use a
-  Super Drop** on screen in the sidebar for the first time. No UI tests or compare yet, and neither covers it.
+- **`dropGameForm`** (2026-12-06). In the bid forms' two steps: it was one, with a dropdown, until Steve wanted the cover,
+  which pushed the button off a phone's screen. The list is `droppableGamesTable`, which Super Drop a Game uses too.
+  Checked in the browser at 375 and 1280 with real refusals, and as one step with a real request, a failed one and nothing
+  to drop. No UI tests or compare yet.
+- **`superDropGameForm`** (2026-12-06). As Drop a Game, with a confirmation box like Pending Bids' (Steve). Checked in the
+  browser at 375 and 1280 with a counter pick and an unlinked game stubbed, and as one step with two real super drops, a
+  real refusal, a failed request and no games. That also put **Use a Super Drop** on screen in the sidebar for the first
+  time. No UI tests or compare yet, and neither covers it.
 
 Notes:
 
@@ -1401,10 +1402,10 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Game names in a modal | The modal kept the focus, so the popover's links couldn't be reached by keyboard, and Escape closed the modal and left the popover over the page | The popover is part of the modal: focus goes into it, Escape closes it first, and it goes when the modal does |
 | 10d | Every page on a phone: toasts | At the top, over a full screen modal's header, its way back and its first notice (Steve) | At the bottom, above the League page's bar while that's in view, and moving with it as it comes and goes |
 | 10d | Every page: toasts | The border and shadow were too faint to see, so a toast blended into the page, and most of all into an info alert (Steve). The close button was right after the message | A half white border and a darker shadow. The close button is at the toast's right |
-| 10d | Drop a Game | The dropdown offered games with a drop request already, which the server refuses; a refusal stayed up under the next game chosen; the button only appeared once a game was chosen (items 8 and 9) | Those games aren't offered; choosing a game clears the last one's message; the button is there, disabled until a game is chosen |
-| 10d | Drop a Game | Only the game's name, with nothing to check before dropping it; with no games, an empty dropdown (item 7) | The chosen game's summary, without its cover so that the button stays in view on a phone; "No games were found." |
+| 10d | Drop a Game | The dropdown offered games with a drop request already, which the server refuses; a refusal stayed up under the next game chosen; the button only appeared once a game was chosen (items 8 and 9) | Those games aren't offered; choosing a game clears the last one's message; the button comes with the chosen game, on a step of its own |
+| 10d | Drop a Game | Only the game's name, with nothing to check before dropping it; with no games, an empty dropdown (item 7) | A table with each game's release date and hype factor, then the chosen game's summary; "No games were found." |
 | 10d | Drop a Game | On a phone, a box over the page; the drops remaining were a bulleted list of labels and values | The shared modal, full screen on a phone; a description list |
-| 10d | Super Drop a Game | A counter pick looked like any other game in the dropdown | "(Counter Pick)" after its name, as in Propose a Trade |
-| 10d | Super Drop a Game | As Drop a Game: a refusal stayed up under the next game chosen, the button only appeared once a game was chosen, and there was nothing to check before dropping it (items 7, 8 and 9) | As Drop a Game; the button is also disabled with no super drops left |
+| 10d | Super Drop a Game | A counter pick looked like any other game | "(Counter Pick)" after its name, as in Propose a Trade |
+| 10d | Super Drop a Game | As Drop a Game: a refusal stayed up under the next game chosen, the button only appeared once a game was chosen, and there was nothing to check before dropping it (items 7, 8 and 9) | As Drop a Game; with no super drops left, no games are listed |
 | 10d | Super Drop a Game | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10d | Super Drop a Game | One click dropped the game at once, for good (Steve) | A confirmation box first, as cancelling a bid has; Back on a phone closes it |

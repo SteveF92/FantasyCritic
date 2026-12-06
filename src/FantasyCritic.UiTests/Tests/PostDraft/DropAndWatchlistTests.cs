@@ -23,7 +23,7 @@ public sealed class DropAndWatchlistTests : PostDraftTestBase
         await Ui.ClickSidebarActionAsync(page, "Drop a Game");
         var dialog = Ui.Dialog(page, "Drop a Game");
         await Expect(dialog.GetByText("Drops Remaining:")).ToBeVisibleAsync();
-        await dialog.GetByRole(AriaRole.Combobox).SelectOptionAsync(new SelectOptionValue { Label = gameName });
+        await SelectGameRowAsync(dialog, gameName);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Make Drop Game Request" }).ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.GetByText($"Drop Request for {gameName} was made.")).ToBeVisibleAsync();
