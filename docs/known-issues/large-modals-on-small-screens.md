@@ -1,7 +1,7 @@
 # Large modals on small screens
 
 Raised 2026-12-05 at the start of 10c of the client refresh's page pass. Started 2026-12-06 with Royale's Purchase
-Game; the rest is left for later. The page pass plan's "Large modals on small screens" bullet, under "To settle with
+Game. The League page's modals are the end of 10c (Steve); Conference's wait for family 11. The page pass plan's "Large modals on small screens" bullet, under "To settle with
 the first family that meets them", has the ideas for what each kind of modal could become.
 
 ## The problem
@@ -22,19 +22,21 @@ the size tells you nothing about how a modal looks on a tablet or a phone.
 - **It's set on each modal**, next to its `size`, not in `BApp`'s defaults: a short confirmation, or a modal
   opened over another, stays a box.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) is the only one done, in `8c6668f31`. Checked in the
-  browser at 375, 800 and 1600 wide. Not yet run through the screenshot compare or the UI tests.
-
-## The screenshot compare can't capture one
-
-`ScreenshotTestBase.CaptureModalAsync` makes the viewport tall enough to hold the `.modal-content` box. A
-full-screen modal's box is always exactly the viewport's height, and its body scrolls inside it, so at 375 the
-compare captures only the part of the body that's on screen.
+  browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while
+  the list scrolls), and by the screenshot compare against `555bf2763`, which captures a full-screen modal whole.
 
 ## Focus after a purchase
 
 On Purchase Game at 375 wide, one scripted purchase made within a second of opening the modal left focus on the
 dialog instead of the row's Select button. A second purchase at the same width, and one at 1600, focused the Select
-button. Not seen again.
+button. Not seen since: `PurchaseAGameOnAPhone` buys straight from the list the modal opens with and checks focus is
+on the Select button, and it passed 20 times in a row.
+
+## Tables wider than a phone
+
+At 375, Purchase Game's results table (Name, Release Date, Cost, Action) is wider than the screen and scrolls
+sideways, so its Select buttons start half off the right edge. Full screen gives it 16px more than the box did, not
+enough. The League page's game modals have tables of the same kind.
 
 ## Where
 

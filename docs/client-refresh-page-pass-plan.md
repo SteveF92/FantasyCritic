@@ -257,8 +257,11 @@ their family.
 - **Floats beside a responsive table** (Current Bids' checkbox) keep the global `.table-responsive { width: 100% }`
   rule. It goes when that doesn't float. The royale group standings' quarter picker sits in a row with its heading
   now.
-- **Large modals on small screens** (Steve, 2026-12-05; settled by 10d's first game modal). The League page has
-  26 `lg` and `xl` modals, which on a phone are a full-width box over a page that scrolls.
+- **Large modals on small screens** (Steve, 2026-12-05). The League page has 26 `lg` and `xl` modals, which on a
+  phone are a full-width box over a page that scrolls. Started 2026-12-06 with Royale's Purchase Game, which settled
+  the breakpoint: `fullscreen="md"`, set on each modal. What's done and what's left is in
+  [known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md); the League page's
+  modals are the end of 10c (Steve). The ideas below are still how each kind gets decided.
   - **Full screen below a breakpoint** for a modal with a game search, a results table or a long form: BModal's
     `fullscreen` takes a breakpoint and gives Bootstrap's `modal-fullscreen-{bp}-down`, so the header and footer
     stay put while the body scrolls. Set on each such modal, not in `BApp`'s defaults: a short confirmation, or one
@@ -273,7 +276,7 @@ their family.
     no component that switches between a modal and a drawer by width: that's two code paths for every dialog.
   - **Some may be pages rather than dialogs**, Watchlist and League Options among them. Decided as each is reached.
   - **Earlier families:** Royale's Purchase Game (family 6) is the only modal done so far that justifies full
-    screen: a search, a results table, then the chosen game. It goes back once 10d settles the breakpoint. League
+    screen: a search, a results table, then the chosen game. It went first, and is full screen below `md`. League
     Options (family 7, `xl`) is read-only sections that wrap on a phone, so it's a drawer candidate rather than
     full screen. The rest are short forms and confirmations: Royale's name, icon, slogan, sell, budget, invite
     links, Create Publisher and Create Royale Group, and the Admin Console's Grant Super Drops. Conference's
@@ -971,15 +974,32 @@ steps 4 on added as Steve saw each one working. What's left is at [the end](#lef
 
 ##### Left at 10c's end
 
-- **Tests.** Neither the UI tests nor the League compare have run since step 1. The UI tests' `Ui.SidebarAction`
-  looks for the old list's `li`s, which the sidebar no longer has, and many actions now sit in closed groups or
-  have new text (Make a Bid is Place Bid, Watchlist is Open Watchlist, the "See ..." entries lost their "See"), so the League, Draft and PostDraft fixtures fail until it's updated.
-  Steve says when.
+- **The League page's large modals** (Steve, 2026-12-06): full screen below `md`, as Royale's Purchase Game
+  proved out. The list and what's settled are in
+  [known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md). 10c closes after it.
 - **Start New Year for a year open only to beta users** (step 10), deferred by Steve: it needs `openForBetaUsers`
   in `SupportedYearViewModel`.
 - **Not seen on screen**, for want of test data: step 10's list.
 - **Not tried on a real phone:** the sheet's swipes (step 6) were checked with synthetic touches.
-- **[Found along the way](#found-along-the-way)** has no 10c rows yet; the steps above say what changed.
+
+Tested 2026-12-06, before the large modals:
+- **UI tests:** the full suite, 241, passes. `Ui.SidebarAction` became `Ui.ClickSidebarActionAsync`, which finds
+  an action within the sidebar and opens its group, or the collapsed sidebar, first; the tests use the actions' new
+  text. Pause Draft is an action of its own, and the transfer test knows a manager by the League Management group.
+  New: `RoyaleTests.PurchaseAGameOnAPhone`.
+- **Screenshot compare** against `555bf2763`, the commit before 10c, all pages. The League captures change as
+  expected. Their modals change only at their edges (the page behind shows through the border) and where the
+  mouse rests after clicking an opener, which is now in the sidebar. Only in the base: Start New Year (the seeded
+  data has no year to start) and, for the manager of a live year, the read-only Eligibility and Tag Overrides. Outside
+  the League page: Purchase Game at 375 (full screen) and the footer's usual few pixels. Three fixes to the tool came
+  first: it closes the sheet before going on, doesn't capture the sheet as a modal, and opens closed groups so it
+  finds the modals in them. Under the compare's pinned clock that last needs its click stamped late for Vue (see
+  `ExpandDisclosuresAsync`).
+- **Accessibility:** clean on every League page capture, and on Purchase Game at both widths. On the League page
+  axe finds only modals that 10d and 10e cover (`select-name` in the auto draft and counter pick bid forms, Reset
+  Draft's unlabelled confirmation box, Current Bids' table at 375); elsewhere, only what families 11 and 12 already
+  list.
+- Unit tests, ConfigurationTests, Vitest, the type-check and formatting pass.
 
 #### 10d. Player modals
 
@@ -996,8 +1016,8 @@ steps 4 on added as Steve saw each one working. What's left is at [the end](#lef
 
 Notes:
 
-- **Small screens** ([Patterns](#to-settle-with-the-first-family-that-meets-them)): the first game modal settles
-  full screen and its breakpoint; each modal here and in 10e is then full screen, a drawer or a box.
+- **Small screens** ([Patterns](#to-settle-with-the-first-family-that-meets-them)): settled with Royale's Purchase
+  Game (`fullscreen="md"`), and done for the League page's modals at the end of 10c, so 10d and 10e start from them.
 - `possibleMasterGamesTable` has a scoped `.fake-link` rule; check it's still used.
 - **The rest of the game search** (step 7). Bid, Watchlist (`gameQueueForm`), Manager Draft and Player Draft
   repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
@@ -1301,3 +1321,10 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10b | League page: notices | The load error was an unannounced div; "You do not have permission", the inactive, private, under review and winner notices were `role="alert"` of fixed copy (the private one `role="info"`, which isn't a role); the manager's message was a `b-alert`, so a Tab stop announced on every load, its title an h5 (item 3) | The load error a `b-alert`; the rest plain alerts; the manager's message a plain dismissible alert with Bootstrap's close button, disabled while it dismisses, and its title a paragraph with the h5's look. Looks the same |
 | 10b | League page: trade notices | View Trades sat a space after the sentence | `ms-2`, a lone button after text |
 | 10b | League page: live draft updates | Every start of the SignalR connection opened a new one without closing the last: changing league or year, and Start Draft, left old connections refreshing the store, and leaving the page kept them, since nothing stopped them and closing restarted them. After an automatic reconnect the connection never subscribed to the league again, so updates stopped | One connection at a time, stopped when the page goes or starts another; it subscribes again after a reconnect; only a connection the page still holds restarts when it closes |
+| 10c | League page: the actions | A column beside the page from lg (`col-xl-3 col-lg-4`) and stacked above everything below it, so on a phone a manager scrolled past their publisher and about 40 links to reach the standings; one long list under headings | A sidebar down the window's left edge in the nav's colour, kept in view below the nav, that collapses to an icon rail (remembered); below lg a sheet from the bottom, opened from a bar of four actions and Expand. Every action is an icon button in a section or group, in one place at a time ([10c](#10c-visual-changes)) |
+| 10c | League page: the publishers | One per row from 992 to 1199px beside the actions, leaving an empty column in a large league | Two to a row wherever their space is 700px, whatever the sidebar is doing |
+| 10c | League page: the header | All-Time League Stats, View Royale Group and Enable Royale in a row of links under the league's name | In the sidebar's first section |
+| 10c | Every page from lg up | The top nav scrolled away with the page | It stays at the window's top; jump links, `scrollIntoView`, the router's hash scrolling and toasts stop below it |
+| 10c | League page: the manager's actions | Start New Year was offered with no year to start; a manager of a live year had the read-only Eligibility and Tag Overrides beside the editable ones | Start New Year only when a year is open to start; the editable ones only while the year is live, the read-only ones after |
+| 10c | League page: draft status | Told the manager to look under 'Draft Management', a heading the sidebar no longer has | The sentence drops the heading (Steve) |
+| 10c | Royale's Purchase Game | On a phone, a box over a page that scrolls, so its header scrolled away with the results | Full screen below md: the header stays and the body scrolls (Steve, [large modals](known-issues/large-modals-on-small-screens.md)) |
