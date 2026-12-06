@@ -5,16 +5,17 @@ own plan because it's the longest step, and because each family will settle thin
 follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
-Not started (2026-12-01). The phases before it are done: the page column is in `App.vue`, `useRequest`,
-`loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
-contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
+Under way (2026-12-06): families 1 to 9 are done, and the League page through 10c, whose tests are still to run
+([10c](#10c-visual-changes)). When it started (2026-12-01), the phases before it were done: the page column is in
+`App.vue`, `useRequest`, `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's
+look on top, colour contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
 
 The notes under each family were gathered from the earlier steps and the scans before the pass started. Check
 each one still holds when the family starts; some will have been fixed in passing.
 
 ## How a family goes
 
-A family is a step: built, tested, committed and reviewed before the next. The League page is four.
+A family is a step: built, tested, committed and reviewed before the next. The League page is five.
 
 Within a family, one file at a time, in the order listed below: Claude changes the file, commits it at the end of
 the turn, and stops for Steve to review and discuss it before the next. Steve's own changes during review are
@@ -184,8 +185,9 @@ their family.
   something and then goes to it is a button, not a link, even though it ends on a new page (Enable Royale).
 - **A list of actions is a list of buttons and links** (2026-12-05): each `<li>` holds a `.link-button` that opens
   its modal (`v-b-modal` on the button) or a `router-link` that goes somewhere, never a clickable `li` with
-  `fake-link`. The League page's sidebar was first; Master Game Creator's "(Settings)" and
-  `possibleMasterGamesTable`'s scoped rule are the last `fake-link`s.
+  `fake-link`. The League page's old sidebar was first (10c has since replaced it with `generic/sidebarItem`
+  buttons and links); Master Game Creator's "(Settings)" and `possibleMasterGamesTable`'s scoped rule are the last
+  `fake-link`s.
 - **Choosing a game from a list** (Steve, 2026-12-04): the list's last column is headed Action, and each row's
   button reads Select with the game's name as hidden text ("Select Convallaria"); the game name keeps its popover,
   as everywhere. Choosing hides the search and the list and shows the game's `masterGameSummary`, the action's
@@ -556,7 +558,8 @@ fine on a desktop and fair at best below that:
 
 A sidebar comes first: one that hides, and starts hidden on small screens, would open the door to a better menu.
 Nuxt UI's Sidebar is the behaviour Steve likes; BVN has no sidebar and we're not changing libraries, so it's built
-from BVN's offcanvas and our own CSS. Three steps, each committed and reviewed alone:
+from BVN's offcanvas and our own CSS. Three steps were planned; it took eleven, each committed and reviewed alone,
+steps 4 on added as Steve saw each one working. What's left is at [the end](#left-at-10cs-end).
 
 1. **A responsive offcanvas.** `leagueActions`' list goes in a `<b-offcanvas responsive="lg" placement="start">`.
    In BVN 1.2.3 a responsive offcanvas renders in place from its breakpoint up (no teleport, backdrop or focus
@@ -587,7 +590,6 @@ from BVN's offcanvas and our own CSS. Three steps, each committed and reviewed a
    - The screenshot tool finds modals through visible openers, and below `lg` the actions aren't rendered until
      the drawer opens. The toggle has `aria-haspopup="dialog"`, and the tool's toggles now include it, as they
      did dropdown menus.
-   - Not yet run: the UI tests and the League compare, at 10c's end.
 2. **Collapsible on the desktop.** A sidebar layout in `components/generic/`: an aside beside the content, a toggle
    button, and the collapsed state kept in localStorage. Collapsed, it slides fully away (Nuxt's default
    `offcanvas` mode), not to an icon rail, which would need an icon for each of the 40 actions.
@@ -885,8 +887,8 @@ from BVN's offcanvas and our own CSS. Three steps, each committed and reviewed a
     among them) stay in the rail; a closed group is its icon alone. Start New Year checks `openForCreation`, as the
     server does.
 
-    Left over: `draftStatusHeader` still tells the manager to look "under 'Draft Management' in the sidebar", a heading
-    that no longer exists (Steve's copy). A beta tester can't see Start New Year for a year open only to beta users,
+    Left over: `draftStatusHeader` told the manager to look "under 'Draft Management' in the sidebar", a heading
+    that no longer exists (Steve has since dropped the heading from it). A beta tester can't see Start New Year for a year open only to beta users,
     which the server would offer. Not seen on screen, for want of test data: Start New Year, Use a Super Drop, Remove a
     Publisher, and Disable Editing Finished Year.
 
@@ -967,17 +969,17 @@ from BVN's offcanvas and our own CSS. Three steps, each committed and reviewed a
     once the footer's edge is in, back 400px up; a window taller than the page keeps it; a bar button opens its modal
     and a swipe up still opens the sheet.
 
-**Ideas for the expanded sidebar's contents**, from before steps 8 to 10, none decided:
+##### Left at 10c's end
 
-- A "right now" area: one or two prominent buttons chosen by the year's state (Draft Game on your turn, Make a
-  Bid and Watchlist in season, View Trades when one is proposed). The store already knows the state
-  (`userIsNextInDraft`, `biddingAllowed`, `tradesAllowed`).
-- Manager actions collapsed by default (`BCollapse` groups): they're used rarely and make up most of the list.
-- History, All-Time Stats and Royale given more weight, perhaps as one League / History / All-Time Stats area
-  with Royale beside it.
-- Icons for the groups.
-
-Any new heading or button text there is `STEVEWRITES`.
+- **Tests.** Neither the UI tests nor the League compare have run since step 1. The UI tests' `Ui.SidebarAction`
+  looks for the old list's `li`s, which the sidebar no longer has, and many actions now sit in closed groups or
+  have new text (Make a Bid is Place Bid, Watchlist is Open Watchlist, the "See ..." entries lost their "See"), so the League, Draft and PostDraft fixtures fail until it's updated.
+  Steve says when.
+- **Start New Year for a year open only to beta users** (step 10), deferred by Steve: it needs `openForBetaUsers`
+  in `SupportedYearViewModel`.
+- **Not seen on screen**, for want of test data: step 10's list.
+- **Not tried on a real phone:** the sheet's swipes (step 6) were checked with synthetic touches.
+- **[Found along the way](#found-along-the-way)** has no 10c rows yet; the steps above say what changed.
 
 #### 10d. Player modals
 
