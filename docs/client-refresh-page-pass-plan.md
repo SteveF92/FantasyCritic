@@ -1057,6 +1057,9 @@ Done, one at a time:
   bids are cards. Back on a phone closes the cancel confirmation over it first. Checked in the browser at 375, 800 and
   1280 with real bids reordered, edited and cancelled, and with an error, a full roster, a smaller budget and no bids
   stubbed. No UI tests or compare yet.
+- **`dropGameForm`** (2026-12-06). One step, with its dropdown: the games are the player's own few. Checked in the browser
+  at 375 and 1280 with a real request and a real refusal, and with a failed request and nothing to drop stubbed. No UI
+  tests or compare yet.
 
 Notes:
 
@@ -1071,7 +1074,7 @@ Notes:
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
   Built here from the three player modals; Manager Draft adopts it in 10e.
-- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `dropGameForm`, `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
+- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
 - **Unlabelled** (item 11): the auto draft select (axe `select-name`),
   `proposeTradeForm`'s game selects, `gameQueueForm`'s notes, `specialAuctionsModal`'s end time.
 - **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
@@ -1394,3 +1397,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Game names in a modal | The modal kept the focus, so the popover's links couldn't be reached by keyboard, and Escape closed the modal and left the popover over the page | The popover is part of the modal: focus goes into it, Escape closes it first, and it goes when the modal does |
 | 10d | Every page on a phone: toasts | At the top, over a full screen modal's header, its way back and its first notice (Steve) | At the bottom, above the League page's bar while that's in view, and moving with it as it comes and goes |
 | 10d | Every page: toasts | The border and shadow were too faint to see, so a toast blended into the page, and most of all into an info alert (Steve). The close button was right after the message | A half white border and a darker shadow. The close button is at the toast's right |
+| 10d | Drop a Game | The dropdown offered games with a drop request already, which the server refuses; a refusal stayed up under the next game chosen; the button only appeared once a game was chosen (items 8 and 9) | Those games aren't offered; choosing a game clears the last one's message; the button is there, disabled until a game is chosen |
+| 10d | Drop a Game | Only the game's name, with nothing to check before dropping it; with no games, an empty dropdown (item 7) | The chosen game's summary, without its cover so that the button stays in view on a phone; "No games were found." |
+| 10d | Drop a Game | On a phone, a box over the page; the drops remaining were a bulleted list of labels and values | The shared modal, full screen on a phone; a description list |
