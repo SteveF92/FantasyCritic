@@ -122,7 +122,6 @@
       <div v-if="leagueYear.userIsActive && !userPublisher" class="alert alert-info">
         <p>You need to create your publisher for this year.</p>
         <b-button v-b-modal="'create-publisher'" variant="primary">Create Publisher</b-button>
-        <createPublisherForm></createPublisherForm>
       </div>
 
       <div v-if="leagueYear.userIsActive && !userPublisher && isManager" class="alert alert-info">
@@ -186,7 +185,6 @@ import LeagueBottomBar from '@/components/league/leagueBottomBar.vue';
 import LeagueGameSummary from '@/components/league/leagueGameSummary.vue';
 import LeagueSidebar from '@/components/league/leagueSidebar.vue';
 import LeagueYearStandings from '@/components/league/leagueYearStandings.vue';
-import CreatePublisherForm from '@/components/league/modals/createPublisherForm.vue';
 import DraftCompleteModal from '@/components/league/modals/draftCompleteModal.vue';
 import StartDraftModal from '@/components/league/modals/startDraftModal.vue';
 import SpecialAuctionInfo from '@/components/league/specialAuctionInfo.vue';
@@ -228,7 +226,6 @@ export default defineComponent({
   components: {
     LeagueGameSummary,
     LeagueYearStandings,
-    CreatePublisherForm,
     StartDraftModal,
     DraftCompleteModal,
     LeagueBottomBar,

@@ -86,7 +86,7 @@ public sealed class InviteAndPublisherTests : UiTestBase
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Create Publisher", Exact = true }).ClickAsync();
         var create = Ui.Dialog(page, "Create Publisher");
-        await create.Locator("#publisherName").FillAsync("UI First Publisher");
+        await create.GetByLabel("Publisher Name").FillAsync("UI First Publisher");
         await create.GetByRole(AriaRole.Button, new() { Name = "Create Publisher" }).ClickAsync();
         await Expect(create).ToBeHiddenAsync();
         await Expect(page.GetByText("UI First Publisher created.")).ToBeVisibleAsync();
@@ -94,7 +94,7 @@ public sealed class InviteAndPublisherTests : UiTestBase
 
         await Ui.ClickSidebarActionAsync(page, "Change Publisher Name");
         var rename = Ui.Dialog(page, "Change Publisher Name");
-        await rename.Locator("#newPublisherName").FillAsync("UI Renamed Publisher");
+        await rename.GetByLabel("Publisher Name").FillAsync("UI Renamed Publisher");
         await rename.GetByRole(AriaRole.Button, new() { Name = "Change Name" }).ClickAsync();
         await Expect(rename).ToBeHiddenAsync();
         await Expect(page.GetByRole(AriaRole.Table).GetByText("UI Renamed Publisher")).ToBeVisibleAsync();

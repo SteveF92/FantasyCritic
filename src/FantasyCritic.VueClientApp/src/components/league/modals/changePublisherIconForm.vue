@@ -1,41 +1,51 @@
 <template>
-  <b-modal id="change-publisher-icon-form" ref="changePublisherIconRef" title="Change Publisher Icon" @show="clearData">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div v-show="!newPublisherIcon || !iconIsValid" class="alert alert-info">
-      <p>Your icon must be a single character, ideally an emoji.</p>
+  <responsiveModal id="change-publisher-icon-form" ref="modal" title="Change Publisher Icon" no-footer @show="clearData">
+    <div class="alert alert-info">
+      <p id="change-publisher-icon-rule">Your icon must be a single character, ideally an emoji.</p>
       <p>
-        On mobile your keyboard probably has emoji built in, on desktop you can go to:
+        Most devices have native emoji input these days, but if yours doesn't, you can go to:
         <a href="https://emojipedia.org/" target="_blank">
           Emojipedia
           <font-awesome-icon icon="external-link-alt" size="sm" />
         </a>
       </p>
     </div>
-    <div class="mb-3">
-      <label for="newPublisherIcon" class="form-label">Publisher Icon</label>
-      <input id="newPublisherIcon" v-model="newPublisherIcon" name="newPublisherIcon" type="text" class="form-control" />
-    </div>
-    <template #footer>
-      <input type="submit" class="btn btn-primary" value="Change Icon" :disabled="!iconIsValid || submit.isBusy" @click="changePublisherIcon" />
-    </template>
-  </b-modal>
+    <form @submit.prevent="changePublisherIcon">
+      <div class="mb-3">
+        <label for="change-publisher-icon" class="form-label">Publisher Icon</label>
+        <input
+          id="change-publisher-icon"
+          v-model="newPublisherIcon"
+          type="text"
+          class="form-control"
+          :class="{ 'is-invalid': !iconIsValid }"
+          :aria-invalid="!iconIsValid"
+          aria-describedby="change-publisher-icon-rule" />
+      </div>
+      <b-button type="submit" variant="primary" class="w-100" :disabled="!canChangeIcon">Change Icon</b-button>
+    </form>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type ChangePublisherIconRequest } from '@/api/clients';
 import { publisherIconIsValid } from '@/globalFunctions';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface ChangePublisherIconFormData {
-  newPublisherIcon: string | undefined;
+  newPublisherIcon: string;
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
   setup() {
     return { submit: useRequest() };
   },
@@ -47,15 +57,22 @@ export default defineComponent({
   computed: {
     ...mapState(useLeagueStore, ['requiredUserPublisher']),
     iconIsValid(): boolean {
-      return publisherIconIsValid(this.newPublisherIcon);
+      return publisherIconIsValid(this.newPublisherIcon.trim());
+    },
+    canChangeIcon(): boolean {
+      return this.iconIsValid && !this.submit.isBusy;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     async changePublisherIcon(): Promise<void> {
+      if (!this.canChangeIcon) {
+        return;
+      }
+
       const request: ChangePublisherIconRequest = {
         publisherID: this.requiredUserPublisher.publisherID,
-        publisherIcon: this.newPublisherIcon
+        publisherIcon: this.newPublisherIcon.trim()
       };
 
       const result = await this.submit.makeRequest(() => leagueClient.changePublisherIcon(request), 'Something went wrong when changing your publisher icon.');
@@ -63,11 +80,11 @@ export default defineComponent({
         return;
       }
 
-      (this.$refs.changePublisherIconRef as InstanceType<typeof BModal> | undefined)?.hide();
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
       await this.notifyAction('Publisher icon changed.');
     },
     clearData(): void {
-      this.newPublisherIcon = this.requiredUserPublisher.publisherIcon;
+      this.newPublisherIcon = this.requiredUserPublisher.publisherIcon ?? '';
       this.submit.reset();
     }
   }

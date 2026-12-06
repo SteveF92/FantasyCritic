@@ -10,6 +10,8 @@
   <tagOverridesModal></tagOverridesModal>
   <draftScheduleModal></draftScheduleModal>
   <activeTradesModal></activeTradesModal>
+  <!-- Not only while there's no publisher, or creating one would cut off the modal as it closes. -->
+  <createPublisherForm></createPublisherForm>
 
   <template v-if="userPublisher">
     <playerDraftGameForm></playerDraftGameForm>
@@ -79,6 +81,7 @@ import ChangeLeagueOptionsForm from '@/components/league/modals/changeLeagueOpti
 import ChangePublisherIconForm from '@/components/league/modals/changePublisherIconForm.vue';
 import ChangePublisherNameForm from '@/components/league/modals/changePublisherNameForm.vue';
 import ChangePublisherSloganForm from '@/components/league/modals/changePublisherSloganForm.vue';
+import CreatePublisherForm from '@/components/league/modals/createPublisherForm.vue';
 import CreatePublisherForUserForm from '@/components/league/modals/createPublisherForUserForm.vue';
 import CurrentBidsForm from '@/components/league/modals/currentBidsForm.vue';
 import CurrentDropsForm from '@/components/league/modals/currentDropsForm.vue';
@@ -130,6 +133,7 @@ export default defineComponent({
     ChangePublisherIconForm,
     ChangePublisherNameForm,
     ChangePublisherSloganForm,
+    CreatePublisherForm,
     CreatePublisherForUserForm,
     CurrentBidsForm,
     CurrentDropsForm,
