@@ -5,7 +5,8 @@ own plan because it's the longest step, and because each family will settle thin
 follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
-Under way (2026-12-06): families 1 to 9 are done, and the League page through 10c. 10d, the player modals, is under way.
+Under way (2026-12-06): families 1 to 9 are done, and the League page through 10d. 10e, the manager
+modals, is under way.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -1135,6 +1136,13 @@ Notes:
   `draftScheduleModal`, `startDraftModal`, `draftCompleteModal`.
 - League: `changeLeagueOptionsForm`, `addNewLeagueYearForm`, `managerMessageModal`, `underReviewModal`.
 
+Done, one at a time:
+
+- **`invitePlayerForm`** (2026-12-06). Invite links are the main way in, and the direct invites stay (Steve), as one form
+  that asks for an email address or a display name, whichever is chosen. Checked in the browser at 375 with links really
+  created and deleted, real invites by email and by name and a real refusal, and with a failed load and the clipboard
+  stubbed; at 1280 with two links, and in a year already started.
+
 Notes:
 
 - **Small screens:** case by case, as in 10d.
@@ -1142,14 +1150,14 @@ Notes:
   confirmation boxes in `removePublisherModal`, `reassignPublisherModal`,
   `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`, whose instruction is an alert above them;
   `managerSetAutoDraftForm`'s three selects (axe `select-name`).
-- **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint), `invitePlayerForm`, the
+- **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint), the
   "Selected Game" lines in the override and associate modals.
 - **Add Publisher Game** (`managerClaimGameForm`): its Counter Pick checkbox sits below and left of its label;
   the label comes first, and both are in a `<span>` inside the `form-check` (phase C, dark modals).
 - **Manager Draft** adopts 10d's game search, with its `after-results` slot for the unlisted game, as Player Draft does.
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
-  `createPublisherForUserForm`, `disconnectPlayerModal`, `invitePlayerForm`, `manageActivePlayersForm`,
+  `createPublisherForUserForm`, `disconnectPlayerModal`, `manageActivePlayersForm`,
   `managerEditPublishersForm`, `managerMessageModal`, `managerSetAutoDraftForm`, `reassignPublisherModal`,
   `removePlayerModal`, `removePublisherModal`, `underReviewModal`.
 
@@ -1488,3 +1496,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Manage Special Auctions | The end time's label wasn't tied to it (item 11), and "Active Special Auctions" was a `<label>` (item 12); Enter didn't create the auction; several reasons for a refusal ran together on one line | Labelled; a heading; a form; a line each |
 | 10d | Eligibility Overrides, Tag Overrides | With no overrides, only a table's headings; game names were plain text; on a phone, a box over the page | A notice; they open the game's popover, as elsewhere; the shared modal, full screen on a phone |
 | 10d | Tag Overrides | A game's tags touched each other | A gap between them |
+| 10e | Invite a Player | The email address, "OR", and the display name and number were all shown at once, and with both filled in the email was ignored | A choice of Email Address or Display Name, and only its fields |
+| 10e | Invite a Player | Create Invite Link was there with two links, where the server refuses a third | Hidden until one is deleted |
+| 10e | Invite a Player | The link boxes and the Copy and Delete buttons didn't say which link (item 11); the instruction was a `<label>` (item 12); Enter did nothing; errors were at the top, away from what failed | Each is numbered, as Royale's; a paragraph; Enter sends the invite; each error is under its own part |
+| 10e | Invite a Player | On a phone, a box over the page | The shared modal, full screen on a phone |
