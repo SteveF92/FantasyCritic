@@ -7,12 +7,14 @@
     v-model="isOpen"
     :target="triggerID"
     click
-    placement="right"
-    teleport-to="body"
+    :placement="placement"
+    :teleport-to="teleportTo"
+    :boundary-padding="8"
+    close-on-hide
     lazy
     class="master-game-popover"
+    @show="place"
     @shown="focusPopover"
-    @keydown.esc="closeAndReturnFocus"
     @keydown.tab="returnFocusAtEitherEnd"
     @focusout="closeIfFocusLeft">
     <masterGameSummary :master-game="masterGame" :hide-image="hideImage"></masterGameSummary>
@@ -24,6 +26,12 @@ import { defineComponent, useId, type PropType } from 'vue';
 
 import { MasterGameViewModel, MasterGameYearViewModel } from '@/api/clients';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
+
+interface MasterGamePopoverData {
+  isOpen: boolean;
+  placement: 'right' | 'bottom';
+  teleportTo: HTMLElement | 'body';
+}
 
 export default defineComponent({
   setup() {
@@ -38,14 +46,45 @@ export default defineComponent({
     showAsWarning: { type: Boolean },
     hideImage: { type: Boolean }
   },
-  data() {
+  data(): MasterGamePopoverData {
     return {
-      isOpen: false
+      isOpen: false,
+      placement: 'right',
+      teleportTo: 'body'
     };
   },
+  watch: {
+    // Caught at the window, on its way down: a modal around the popover listens for Escape on its way down too, and would
+    // close.
+    isOpen(isOpen: boolean): void {
+      if (isOpen) {
+        window.addEventListener('keydown', this.closeOnEscape, { capture: true });
+      } else {
+        this.stopWaitingForEscape();
+      }
+    }
+  },
+  beforeUnmount() {
+    this.stopWaitingForEscape();
+  },
   methods: {
+    // On a phone there's seldom room beside the name, so it goes below it, or above when there's more room there. In a
+    // modal it's part of the modal, which keeps the focus within itself, and goes when the modal does.
+    place(): void {
+      this.placement = window.matchMedia('(max-width: 767.98px)').matches ? 'bottom' : 'right';
+      this.teleportTo = (this.$refs.trigger as HTMLButtonElement).closest<HTMLElement>('.modal') ?? 'body';
+    },
     focusPopover(): void {
       document.getElementById(this.popoverID)?.focus();
+    },
+    closeOnEscape(event: KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        this.closeAndReturnFocus();
+      }
+    },
+    stopWaitingForEscape(): void {
+      window.removeEventListener('keydown', this.closeOnEscape, { capture: true });
     },
     closeAndReturnFocus(): void {
       this.isOpen = false;

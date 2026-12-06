@@ -177,7 +177,8 @@ their family.
 - **A `b-popover` renders at the end of the page** (Steve, 2026-12-05): `teleport-to="body"` on every one. In place, it
   takes the text style of whatever it sits in: a black title in a `bg-primary` heading or a `table-warning` row, a grey
   or italic one beside styled text, a tag badge's outline. The Publisher's Projected Points popover was first; family
-  10a did the rest, so every `b-popover` on the site has it.
+  10a did the rest, so every `b-popover` on the site has it. One that takes the focus goes at the end of the modal it's
+  in, if it's in one (2026-12-06): a modal keeps the focus within itself. `masterGamePopover` does.
 - **A button that looks like a link is a `.link-button`** (Steve, 2026-12-04): a `<button type="button">` with the
   class from `_site.scss`, no box and the link colours. Not `fake-link`, which on a button keeps the browser's box,
   nor `btn-link`, which the site's `.btn` rules make bold and uppercase. `masterGamePopover`'s trigger was first.
@@ -1389,3 +1390,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Pending Bids | With no bids, an empty table (item 7) | A notice, for Steve to write |
 | 10d | Pending Bids: the cancel confirmation | The dialog had no name | Named by its question |
 | 10d | Make a Bid, Make a Counter Pick Bid | With a budget below the league's minimum bid, the button was disabled with no reason | The amount's message shows as the form opens |
+| 10d | Every game name on a phone | Its popover opened beside it, so a long name's was mostly off the screen (Steve) | Below the name, or above it where there's more room, 8px from the screen's edges |
+| 10d | Game names in a modal | The modal kept the focus, so the popover's links couldn't be reached by keyboard, and Escape closed the modal and left the popover over the page | The popover is part of the modal: focus goes into it, Escape closes it first, and it goes when the modal does |
