@@ -31,7 +31,7 @@
       <form v-if="chosenGame.masterGame" class="topic-break" @submit.prevent="bidGame">
         <div class="mb-3">
           <label for="counterPickBidAmount" class="form-label">Bid Amount (Remaining: {{ formatCurrency(requiredUserPublisher.budget, 0) }})</label>
-          <ValidationField v-slot="{ errors }" :model-value="bidAmount" name="bidAmount" label="Bid Amount" :rules="bidAmountRules">
+          <ValidationField v-slot="{ errors }" :model-value="bidAmount" name="bidAmount" label="Bid Amount" :rules="bidAmountRules" validate-on-mount>
             <input id="counterPickBidAmount" v-model.number="bidAmount" type="number" class="form-control" aria-describedby="counterPickBidAmount-error" />
             <span id="counterPickBidAmount-error" class="text-danger">{{ errors[0] }}</span>
           </ValidationField>
