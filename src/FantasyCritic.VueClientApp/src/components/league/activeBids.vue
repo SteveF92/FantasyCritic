@@ -7,7 +7,7 @@
           <span class="visually-hidden">{{ counterPickText.title }}</span>
         </span>
         <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
-        <b-popover v-if="data.item.eligibilityErrors && data.item.eligibilityErrors.length > 0" title="This bid will fail!">
+        <b-popover v-if="data.item.eligibilityErrors && data.item.eligibilityErrors.length > 0" title="This bid will fail!" teleport-to="body">
           <template #target>
             <font-awesome-icon class="bid-will-fail" color="white" icon="exclamation-triangle" />
           </template>

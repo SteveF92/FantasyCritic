@@ -72,7 +72,7 @@
 
           <span v-if="data.item.currentlyIneligible" class="game-ineligible">
             Ineligible
-            <b-popover title="What does this mean?">
+            <b-popover title="What does this mean?" teleport-to="body">
               <template #target>
                 <font-awesome-icon color="white" size="lg" icon="info-circle" />
               </template>

@@ -2,7 +2,7 @@
   <span>
     <template v-if="!gameSlot.former && gameSlot.specialSlot">
       <masterGameTagBadge v-if="gameSlot.specialSlot.requiredTags.length === 1" :tag-name="gameSlot.specialSlot.requiredTags[0]" short class="slot-badge"></masterGameTagBadge>
-      <b-popover v-else placement="top" title="Flex Slot">
+      <b-popover v-else placement="top" title="Flex Slot" teleport-to="body">
         <template #target>
           <span class="badge tag-badge slot-badge mg-badge-text" :style="getMultiBadgeColor(gameSlot.specialSlot.requiredTags)" :class="{ 'no-background': hideBackground }">
             <span aria-hidden="true">FLX</span>

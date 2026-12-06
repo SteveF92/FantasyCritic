@@ -170,6 +170,10 @@ their family.
   in a `<div>`, the label bold beside its value, from `_site.scss`; size it with a font-size utility where it
   needs to stand out (`fs-5` in the Royale headers). Never a heading for a line that holds a value. The Royale
   headers were first.
+- **A `b-popover` renders at the end of the page** (Steve, 2026-12-05): `teleport-to="body"` on every one. In place, it
+  takes the text style of whatever it sits in: a black title in a `bg-primary` heading or a `table-warning` row, a grey
+  or italic one beside styled text, a tag badge's outline. The Publisher's Projected Points popover was first; family
+  10a did the rest, so every `b-popover` on the site has it.
 - **A button that looks like a link is a `.link-button`** (Steve, 2026-12-04): a `<button type="button">` with the
   class from `_site.scss`, no box and the link colours. Not `fake-link`, which on a button keeps the browser's box,
   nor `btn-link`, which the site's `.btn` rules make bold and uppercase. `masterGamePopover`'s trigger was first.
@@ -811,3 +815,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10a | League page: this week's bids | "There are no games being bid upon this week." and the hidden counter pick warning were `role="alert"`, though they describe the week's state (item 3) | Plain alerts |
 | 10a | League page: this week's bids | A screen reader read a counter pick bid's badge as "CPK" | "Counter Pick Bid", its popover's title, as the slot badges do; the warning's own badge is hidden from screen readers, since its sentence says it |
 | 10a | League and Publisher game tables: an empty counter pick's Warning! and an ineligible game's popovers | They rendered inside their cell, so their titles took its text colour: the empty slot's grey `.game-status`, and the ineligible row's black `table-warning` text, on the popover's dark grey (Steve) | At the end of the page, as the Projected Points popover is: white titles |
+| 10a | League and Publisher game tables: an empty counter pick's Warning! | Light grey (`#b1b1b1`) italic at 13px: 7.4:1, so it passed, but it read as borderline (Steve) | The table's white, still italic |
+| 10a | League page: a failing bid's, and a Flex slot's, popovers; Royale Publisher: an ineligible game's | Rendered in place, so they took the text around them: the Flex slot's the badge's outline and 13px, Royale's the italic of "Ineligible" | At the end of the page, as the others are |
