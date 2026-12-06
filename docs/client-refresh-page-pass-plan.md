@@ -232,6 +232,10 @@ their family.
 - **Vue keeps the whitespace around text** (2026-12-03). It drops whitespace-only text between two elements, but
   not the spaces around a bare `{{ }}`: unwrapping `<span>Label:</span>` + `<span>{{ value }}</span>` onto two lines
   adds a space. Keep the inner span, or join them on one line.
+- **A table too wide for a phone is a `.card-table`** (2026-12-06), from `_site.scss`, after Watchlist's: below `md` each
+  row is a card, its cells lines with the heading they lost from their `data-label`, and the `card-table-title` cell the
+  card's name. For a table with many columns that people act on; one to compare down a column can scroll. Pending Bids
+  was first, and Watchlist takes it up when it's reached.
 - **The accessibility scan** (2026-12-01). Until the app shell is clean (family 2), every page fails the
   navbar's and footer's rules, so a family's scan is clean when the rules its own files break are gone from the
   compare's `axe.md`. From family 2 on, the UI tests assert it: `RouteSmokeTests` runs
@@ -253,9 +257,8 @@ their family.
 - **Outline buttons without borders** (2026-12-03): the site's buttons have no border, so an outline button is white
   text until hovered. Home's quick actions are filled now. Fixed outside the page pass: `_site.scss` no longer
   takes the border off buttons, so every button has Bootstrap's border.
-- **Floats beside a responsive table** (Current Bids' checkbox) keep the global `.table-responsive { width: 100% }`
-  rule. It goes when that doesn't float. The royale group standings' quarter picker sits in a row with its heading
-  now.
+- **Floats beside a responsive table** needed the global `.table-responsive { width: 100% }` rule. The last, Pending
+  Bids' checkbox, is in a row above the table now, as the royale group standings' quarter picker is, so the rule can go.
 - **Large modals on small screens** (Steve, 2026-12-05). The League page has 26 `lg` and `xl` modals, which on a
   phone are a full-width box over a page that scrolls. Started 2026-12-06 with Royale's Purchase Game, which settled
   the breakpoint: `fullscreen="md"`, set on each modal. What's done and what's left is in
@@ -1049,6 +1052,10 @@ Done, one at a time:
   it did. `responsiveModal` has a `hide()` for that. Checked in the browser at 375 and 1280: a bid the server refused,
   and with a placed bid, an unlinked game, full slots, closed bidding, an empty list and a failed load stubbed. No UI
   tests or compare yet.
+- **`currentBidsForm`** (2026-12-06), Pending Bids since Steve renamed it. Edit is a step of its own, and on a phone the
+  bids are cards. Back on a phone closes the cancel confirmation over it first. Checked in the browser at 375, 800 and
+  1280 with real bids reordered, edited and cancelled, and with an error, a full roster, a smaller budget and no bids
+  stubbed. No UI tests or compare yet.
 
 Notes:
 
@@ -1063,17 +1070,12 @@ Notes:
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
   Built here from the three player modals; Manager Draft adopts it in 10e.
-- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3):
-  `currentBidsForm`, `dropGameForm`, `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
-- **vee-validate without a `ValidationForm`** (item 10): `currentBidsForm`, which decides with its own checks. The two
-  bid forms have `useValidationForm()` and take their limits from the league and the budget.
+- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `dropGameForm`, `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
 - **Unlabelled** (item 11): the auto draft select (axe `select-name`),
   `proposeTradeForm`'s game selects, `gameQueueForm`'s notes, `specialAuctionsModal`'s end time.
 - **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
   `newPublisherName` (`changePublisherNameForm`, and 10e's `managerEditPublishersForm`), `draftUnlistedGame`
   (`playerDraftGameForm`, and 10e's `managerDraftGameForm`).
-- **Current Bids:** its table breaks `scrollable-region-focusable` at 375px, and its checkbox floats beside it
-  ([Patterns](#patterns)).
 - **Modal submit buttons** with no form: `createPublisherForm`, the change name, icon and slogan forms,
   `editAutoDraftForm`, `gameQueueForm`.
 
@@ -1380,3 +1382,10 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Make a Counter Pick Bid | While the games loaded, or with none to pick, the dropdown was just empty (item 7) | A spinner, then "No games are available for counter picks.", as the draft's form says |
 | 10d | Counter picks tables | An unlinked game's release date wasn't bold like the others | Bold |
 | 10d | Full screen modals with a step: Purchase Game and the two bid forms | While one slid between its list and the chosen game, its header vanished if the page behind was scrolled (Steve): the animation left everything but the body out of its picture, which Chrome then drew wrongly | The header stays put: the rest of the page is in the picture, and doesn't animate |
+| 10d | Pending Bids | Edit opened the bid's form under the table, with no way out but closing the modal; a bid's amount could be saved empty, over budget or below the minimum, and Enter did nothing (items 8 and 10) | Editing is a step of its own, with Go Back; a form that Enter submits, with the bid forms' limits |
+| 10d | Pending Bids | On a phone, a table of eight columns that scrolled sideways (axe `scrollable-region-focusable`), in a box over the page | Full screen, each bid a card; only its name, amount and priority while they're put in order |
+| 10d | Pending Bids | Change Priorities floated beside the table, stayed on the next time the modal opened, and showed the old priorities while dragging; it was there with one bid or none (item 9) | In a row above the table; off when the modal opens; the priorities follow the order; only with two bids or more |
+| 10d | Pending Bids | Edit and Cancel each had a column headed with their own name, and every button the same name; "Fail if no eligible slot?" showed in leagues without special slots, where it can't be set; game names were plain text | One Action column, each button named with its game; that column only with special slots; game names open their popover |
+| 10d | Pending Bids | With no bids, an empty table (item 7) | A notice, for Steve to write |
+| 10d | Pending Bids: the cancel confirmation | The dialog had no name | Named by its question |
+| 10d | Make a Bid, Make a Counter Pick Bid | With a budget below the league's minimum bid, the button was disabled with no reason | The amount's message shows as the form opens |

@@ -143,6 +143,49 @@ button.btn:not(.nav-link) {
   }
 }
 
+// A table whose rows become cards on a phone, where its columns don't fit: each cell a line, its data-label the heading it
+// lost, and the card-table-title cell the card's name.
+@media (max-width: 767.98px) {
+  .card-table {
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--bs-border-color);
+    }
+
+    > tbody > tr > td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.375rem 0.5rem;
+      border-width: 0 0 1px;
+      text-align: right;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      &[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-weight: bold;
+      }
+    }
+
+    > tbody > tr > .card-table-title {
+      justify-content: flex-start;
+      font-weight: bold;
+      text-align: left;
+    }
+  }
+}
+
 .right-button {
   text-align: right;
   margin-right: 10px;

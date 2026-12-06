@@ -68,7 +68,7 @@ public sealed class BidTests : PostDraftTestBase
 
         // Edit the first bid's amount.
         await rows.First.GetByRole(AriaRole.Button, new() { Name = "Edit" }).ClickAsync();
-        await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Edit Bid:" })).ToBeVisibleAsync();
+        await Expect(dialog.GetByRole(AriaRole.Region, new() { Name = "Edit Bid" })).ToBeVisibleAsync();
         await dialog.GetByLabel("Bid Amount").FillAsync("7");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Edit Bid" }).ClickAsync();
         await Expect(page.GetByText($"Bid for {games[1].GameName} for $7 was updated.")).ToBeVisibleAsync();
