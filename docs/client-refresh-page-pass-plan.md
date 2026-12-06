@@ -478,14 +478,13 @@ request finishes, so their errors are toasts. The page loads through the league 
 
 #### 10a. Display components
 
-`leagueYearStandings`, `bidCountdowns`, `draftReadinessBanner`, `draftStatusHeader`, `leagueGameSummary`,
-`specialAuctionInfo`, `activeBids`, `possibleMasterGamesTable`, `possibleCounterPicksTable`;
-`gameTables/searchSlotTypeBadge`, `gameTables/minimalPlayerGameSlotRow`, `gameTables/minimalPlayerGameTable`.
+The components the page shows in its own layout: `leagueYearStandings`, `bidCountdowns`, `draftReadinessBanner`,
+`draftStatusHeader`, `leagueGameSummary`, `specialAuctionInfo`, `activeBids`, `gameTables/minimalPlayerGameSlotRow`,
+`gameTables/minimalPlayerGameTable`. The ones only modals use moved to 10d (Steve, 2026-12-05).
 
 - **`<label>` for prose** (item 12): `leagueGameSummary`.
 - **Fixed copy** (item 3): `specialAuctionInfo` is a `b-alert`; `activeBids`' "no games being bid upon" has
   `role="alert"`. Is `draftReadinessBanner` (`role="alert"`) news or fixed copy?
-- `possibleMasterGamesTable` has a scoped `.fake-link` rule; check it's still used.
 
 #### 10b. `leagueActions` and `league`
 
@@ -516,9 +515,13 @@ Steve's ideas for the page's look, once 10a and 10b have done what was planned. 
   `changePublisherSloganForm`.
 - Draft: `editAutoDraftForm`, `playerDraftGameForm`, `playerDraftCounterPickForm`.
 - Info: `specialAuctionsModal`, `eligibilityOverridesModal`, `tagOverridesModal`.
+- Used only inside modals, moved from 10a: `possibleMasterGamesTable` (in nine modals, five of them 10e's),
+  `possibleCounterPicksTable`, `gameTables/searchSlotTypeBadge`. Each goes with the first modal on this list that
+  uses it.
 
 Notes:
 
+- `possibleMasterGamesTable` has a scoped `.fake-link` rule; check it's still used.
 - **The rest of the game search** (step 7). Bid, Watchlist (`gameQueueForm`), Manager Draft and Player Draft
   repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
