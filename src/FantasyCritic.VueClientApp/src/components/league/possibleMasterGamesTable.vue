@@ -31,8 +31,11 @@
       <template #cell(status)="data">
         <statusBadge :possible-master-game="data.item"></statusBadge>
       </template>
-      <template #cell(select)="data">
-        <b-button size="sm" variant="info" @click="selectGame(data.item.masterGame)">Select</b-button>
+      <template #cell(action)="data">
+        <b-button :id="selectButtonID(data.item.masterGame.masterGameID)" size="sm" variant="info" class="position-relative" @click="selectGame(data.item.masterGame)">
+          Select
+          <span class="visually-hidden">{{ data.item.masterGame.gameName }}</span>
+        </b-button>
       </template>
     </b-table>
   </div>
@@ -72,7 +75,7 @@ export default defineComponent({
         sortCompare: numericComparer
       },
       { key: 'status', label: 'Status', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
-      { key: 'select', label: '', thClass: 'bg-primary' }
+      { key: 'action', label: 'Action', thClass: 'bg-primary' }
     ];
 
     return { gameFields, tableID: `possible-master-games-table-${useId()}` };
@@ -107,6 +110,12 @@ export default defineComponent({
     formatScore,
     selectGame(masterGame: MasterGameYearViewModel): void {
       this.$emit('update:modelValue', masterGame);
+    },
+    selectButtonID(masterGameID: string): string {
+      return `${this.tableID}-${masterGameID}`;
+    },
+    focusGame(masterGameID: string): void {
+      document.getElementById(this.selectButtonID(masterGameID))?.focus();
     },
     /**
      * Determines the bid eligibility status for a given master game based on its release date.
@@ -158,29 +167,11 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.fake-link {
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .release-date {
   font-weight: bold;
 }
 
-.select-cell {
-  text-align: center;
-}
-
-@media only screen and (max-width: 450px) {
-  .no-mobile {
-    display: none;
-  }
-}
-
 .release-date-qualifier {
   margin-left: 5px;
-}
-.emoji-tooltip {
-  cursor: pointer;
 }
 </style>
