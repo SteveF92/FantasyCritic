@@ -1,17 +1,15 @@
 <template>
   <!-- In the rail, its icon like an action's, and its items' icons below while it's open, row for row with the open
-       sidebar. Clicked, the sidebar opens with the group open, in the same place. -->
-  <template v-if="railOnly">
-    <sidebarActionButton :action="railAction" layout="rail" :show-text="false" />
-    <slot v-if="open"></slot>
-  </template>
-  <div v-else class="sidebar-action-group">
-    <button type="button" class="sidebar-action-group-toggle" :aria-expanded="open" :aria-controls="contentId" @click="open = !open">
+       sidebar. Clicked, the sidebar opens with the group open, in the same place. The items are the same elements in
+       both, so they can slide between the two. -->
+  <div class="sidebar-action-group" :class="{ 'sidebar-action-group-rail': railOnly }">
+    <sidebarActionButton v-if="railOnly" :action="railAction" layout="rail" :show-text="false" />
+    <button v-else type="button" class="sidebar-action-group-toggle" :aria-expanded="open" :aria-controls="contentId" @click="open = !open">
       <sidebarActionIcon :icon="icon" />
       <span class="sidebar-action-group-text">{{ text }}</span>
       <font-awesome-icon icon="chevron-down" class="sidebar-action-group-chevron" :class="{ 'sidebar-action-group-closed': !open }" aria-hidden="true" />
     </button>
-    <b-collapse :id="contentId" v-model="open">
+    <b-collapse :id="contentId" ref="collapse" v-model="open">
       <div class="sidebar-action-group-actions">
         <slot></slot>
       </div>
@@ -20,7 +18,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, nextTick, useId, type PropType } from 'vue';
+import { defineComponent, useId, type PropType } from 'vue';
+import type { BCollapse } from 'bootstrap-vue-next';
 
 import type { SidebarAction } from '@/types/sidebarAction';
 import { useSidebarExpand, useSidebarRailOnly } from '@/utilities/sidebarRailOnly';
@@ -59,11 +58,11 @@ export default defineComponent({
     }
   },
   methods: {
-    // Open groups and wrapped text above it can push it down once the sidebar is open, so it's brought back into view.
+    // Wrapped text above it can push it down once the sidebar is open, so it's brought back into view, after it's fully
+    // open.
     async openFromRail(): Promise<void> {
-      this.open = true;
       this.expandSidebar();
-      await nextTick();
+      await (this.$refs.collapse as InstanceType<typeof BCollapse>).show();
       (this.$el as HTMLElement).scrollIntoView({ block: 'nearest' });
     }
   }
@@ -71,6 +70,10 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.sidebar-action-group {
+  --sidebar-group-indent: 0.75rem;
+}
+
 /* A row like an action's: its icon, its text, and a chevron at the end. */
 .sidebar-action-group-toggle {
   display: flex;
@@ -120,10 +123,20 @@ export default defineComponent({
   flex-direction: column;
   gap: 0.25rem;
   padding-top: 0.25rem;
+  padding-left: var(--sidebar-group-indent);
+  transition: translate 0.2s ease-in-out;
+}
+
+/* Shifted back over the indent, so every icon in the rail lines up. Moved rather than laid out again, in step with the
+   sidebar's width, so the items slide without their text rewrapping on the way. */
+.sidebar-action-group-rail .sidebar-action-group-actions {
+  align-items: flex-start;
+  translate: calc(-1 * var(--sidebar-group-indent));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar-action-group-chevron {
+  .sidebar-action-group-chevron,
+  .sidebar-action-group-actions {
     transition: none;
   }
 }
