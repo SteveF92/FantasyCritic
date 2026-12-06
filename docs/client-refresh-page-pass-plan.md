@@ -1152,12 +1152,16 @@ Done, one at a time:
   limits, since the server refuses a change to an unlimited one or a count over a limit of 0. A count can go below 0: in
   the production snapshot, four publishers have one, which gives them more drops. Checked in the browser at 375 and 1280
   with a real edit and a real refusal, and with a third drop type stubbed.
+- **`reassignPublisherModal`** (2026-12-06). One warning, what will happen, in place of four orange boxes; the rest is plain
+  text. It can be undone with the same form, so whether it needs its typed confirmation is open (Steve asked if it's too
+  much). Checked in the browser at 1280 with no inactive players, and at 375 with a publisher really reassigned and
+  reassigned back, and a failed request stubbed.
 
 Notes:
 
 - **Small screens:** case by case, as in 10d.
 - **Unlabelled** (item 11): `manageTagOverridesModal`'s tag selector (`masterGameTagSelector` takes an `id`); the
-  confirmation boxes in `removePublisherModal`, `reassignPublisherModal`,
+  confirmation boxes in `removePublisherModal`,
   `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`, whose instruction is an alert above them;
   `managerSetAutoDraftForm`'s three selects (axe `select-name`).
 - **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint), the
@@ -1168,7 +1172,7 @@ Notes:
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
   `disconnectPlayerModal`,
-  `managerMessageModal`, `managerSetAutoDraftForm`, `reassignPublisherModal`,
+  `managerMessageModal`, `managerSetAutoDraftForm`,
   `removePlayerModal`, `removePublisherModal`, `underReviewModal`.
 
 ### 11. Conference
@@ -1518,3 +1522,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Edit Publishers | The four drop counts were a long column, in another order than elsewhere, and there for types the league doesn't allow or doesn't limit, where every change was refused | Two columns, in the usual order, with only the types that can be changed |
 | 10e | Edit Publishers | An empty or out of range number, or no change at all, was only refused once sent; Enter did nothing; a refusal stayed up under the next publisher chosen (items 8 and 9) | Said under the field, with the button disabled; Enter submits; choosing a publisher clears it |
 | 10e | Edit Publishers | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Reassign a Publisher | Four orange warnings, only one of them about what will happen; with no inactive players, a dropdown that led nowhere (item 7) | Plain text, and one warning under the choices; only the notice |
+| 10e | Reassign a Publisher | It stayed open once the publisher was reassigned; the typed confirmation had no label (item 11), and stayed when another publisher or player was chosen (item 9); Enter did nothing | It closes; labelled by its instruction; cleared; Enter submits |
+| 10e | Reassign a Publisher | On a phone, a box over the page | The shared modal, full screen on a phone |

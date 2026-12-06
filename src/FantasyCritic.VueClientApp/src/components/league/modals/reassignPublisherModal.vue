@@ -1,79 +1,84 @@
 <template>
-  <b-modal id="reassign-publisher-modal" title="Reassign a Publisher" @show="clearData">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-
-    <div class="alert alert-warning">
-      This feature will allow you to replace the user of one of the leagues publishers with a different player who is currently inactive (does not have a publisher for this year). If you need to
+  <responsiveModal id="reassign-publisher-modal" ref="modal" title="Reassign a Publisher" no-footer @show="clearData">
+    <p>
+      This feature will allow you to replace the user of one of the league's publishers with a different player who is currently inactive (does not have a publisher for this year). If you need to
       invite a new player, you can do so by clicking "Invite a Player".
-    </div>
-    <div class="alert alert-warning">
-      If you use this option, the following will happen:
-      <ol>
-        <li>The new player will take ownership of the publisher selected.</li>
-        <li>The old player will be marked as inactive in the current year.</li>
-      </ol>
-    </div>
-    <div class="alert alert-warning">You can also use this to assign a player to a publisher that has no player attached to it, which you can do by using the "Disconnect Player" option.</div>
-    <div class="mb-3">
-      <label for="publisherToReassign" class="form-label">Publisher to Reassign</label>
-      <b-form-select id="publisherToReassign" v-model="publisherToReassign">
-        <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">{{ publisher.publisherName }} ({{ publisher.playerName }})</option>
-      </b-form-select>
-    </div>
+    </p>
+    <p>You can also use this to assign a player to a publisher that has no player attached to it, which you can do by using the "Disconnect Player" option.</p>
 
-    <div v-if="inactiveUsers.length > 0" class="mb-3">
-      <label for="newUser" class="form-label">New User to Assign Publisher To</label>
-      <b-form-select id="newUser" v-model="newUser">
-        <option v-for="user in inactiveUsers" :key="user.userID" :value="user">
-          {{ user.displayName }}
-        </option>
-      </b-form-select>
-    </div>
-    <div v-else class="alert alert-warning">There are no inactive players in this league. Invite one by going to 'Invite a Player'.</div>
+    <div v-if="inactiveUsers.length === 0" class="alert alert-info mb-0">There are no inactive players in this league. Invite one by going to 'Invite a Player'.</div>
+    <form v-else @submit.prevent="reassignPublisher">
+      <div class="mb-3">
+        <label for="publisherToReassign" class="form-label">Publisher to Reassign</label>
+        <b-form-select id="publisherToReassign" v-model="publisherID" :disabled="submit.isBusy" @update:model-value="clearConfirmation">
+          <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher.publisherID">{{ publisher.publisherName }} ({{ publisher.playerName }})</option>
+        </b-form-select>
+      </div>
+      <div class="mb-3">
+        <label for="newUser" class="form-label">New User to Assign Publisher To</label>
+        <b-form-select id="newUser" v-model="newUserID" :disabled="submit.isBusy" @update:model-value="clearConfirmation">
+          <option v-for="user in inactiveUsers" :key="user.userID" :value="user.userID">
+            {{ user.displayName }}
+          </option>
+        </b-form-select>
+      </div>
 
-    <div v-if="readyToConfirm">
-      <div class="alert alert-warning">If you are sure you want do this, please type "Reassign Publisher" below.</div>
-      <input v-model="reassignConfirmation" type="text" class="form-control" />
-    </div>
+      <div class="alert alert-warning">
+        If you use this option, the following will happen:
+        <ol class="mb-0">
+          <li>The new player will take ownership of the publisher selected.</li>
+          <li>The old player will be marked as inactive in the current year.</li>
+        </ol>
+      </div>
 
-    <template #footer>
-      <input type="submit" class="btn btn-primary" value="Reassign Publisher" :disabled="!readyToReassign || submit.isBusy" @click="reassignPublisher" />
-    </template>
-  </b-modal>
+      <div v-if="readyToConfirm" class="mb-3">
+        <label for="reassignConfirmation" class="form-label">If you are sure you want to do this, please type "Reassign Publisher" below.</label>
+        <input id="reassignConfirmation" v-model="reassignConfirmation" type="text" autocomplete="off" class="form-control" />
+      </div>
+      <b-button type="submit" variant="primary" class="w-100" :disabled="!canReassign">Reassign Publisher</b-button>
+    </form>
+    <div ref="errors">
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+    </div>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
 
-import { leagueManagerClient, type PlayerViewModel, type PublisherViewModel, type ReassignPublisherRequest } from '@/api/clients';
+import { leagueManagerClient, type PlayerViewModel, type ReassignPublisherRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface ReassignPublisherModalData {
-  publisherToReassign: PublisherViewModel | null;
-  newUser: PlayerViewModel | null;
+  publisherID: string | null;
+  newUserID: string | null;
   reassignConfirmation: string;
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
   setup() {
     return { submit: useRequest() };
   },
   data(): ReassignPublisherModalData {
     return {
-      publisherToReassign: null,
-      newUser: null,
+      publisherID: null,
+      newUserID: null,
       reassignConfirmation: ''
     };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear']),
     readyToConfirm(): boolean {
-      return !!this.publisherToReassign && !!this.newUser;
+      return !!this.publisherID && !!this.newUserID;
     },
-    readyToReassign(): boolean {
-      return this.readyToConfirm && this.reassignConfirmation === 'Reassign Publisher';
+    canReassign(): boolean {
+      return this.readyToConfirm && this.reassignConfirmation.trim() === 'Reassign Publisher' && !this.submit.isBusy;
     },
     inactiveUsers(): PlayerViewModel[] {
       const allPlayers = this.requiredLeagueYear.league.players ?? [];
@@ -84,30 +89,36 @@ export default defineComponent({
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     async reassignPublisher(): Promise<void> {
-      if (!this.publisherToReassign || !this.newUser) {
+      if (!this.publisherID || !this.newUserID || !this.canReassign) {
         return;
       }
 
       const request: ReassignPublisherRequest = {
         leagueID: this.requiredLeagueYear.league.leagueID,
         year: this.requiredLeagueYear.year,
-        publisherID: this.publisherToReassign.publisherID,
-        newUserID: this.newUser.userID
+        publisherID: this.publisherID,
+        newUserID: this.newUserID
       };
 
       const result = await this.submit.makeRequest(() => leagueManagerClient.reassignPublisher(request), 'Something went wrong when reassigning the publisher.');
       if (!result.ok) {
+        // On a phone, the button is at the bottom of the screen and the error would be below it.
+        await this.$nextTick();
+        (this.$refs.errors as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
         return;
       }
 
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
       await this.notifyAction('Publisher has been reassigned.');
-      this.clearData();
     },
-    clearData(): void {
-      this.publisherToReassign = null;
-      this.newUser = null;
+    clearConfirmation(): void {
       this.reassignConfirmation = '';
       this.submit.reset();
+    },
+    clearData(): void {
+      this.publisherID = null;
+      this.newUserID = null;
+      this.clearConfirmation();
     }
   }
 });
