@@ -1080,6 +1080,12 @@ Done, one at a time:
   `unmount-lazy`, which takes the whole dialog out of the page, and the next click to open it was lost. Checked in the
   browser at 375 and 1280, on both, with a real trade rescinded, and with a failed one, a budget and a counter pick
   stubbed. No UI tests or compare yet.
+- **`createPublisherForm`**, **`changePublisherNameForm`**, **`changePublisherIconForm`**,
+  **`changePublisherSloganForm`** and **`editAutoDraftForm`** (2026-12-06), together (Steve). Each is a form on
+  `responsiveModal`, its button under its fields in place of the footer. `createPublisherForm` is in `leagueActionModals`
+  now: inside the page's "You need to create your publisher" notice, it was removed halfway through closing. Each was
+  really used in the browser at 375, with a failed create and a failed auto draft stubbed; at 1280 only the name, icon
+  and auto draft forms were looked at. No UI tests or compare yet.
 
 Notes:
 
@@ -1096,12 +1102,8 @@ Notes:
   It's `leagueGameSearch` (2026-12-06), which Make a Bid and Watchlist use; Player Draft adopts it when it's reached, and
   Manager Draft in 10e.
 - **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `playerDraftCounterPickForm`.
-- **Unlabelled** (item 11): the auto draft select (axe `select-name`), `specialAuctionsModal`'s end time.
-- **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
-  `newPublisherName` (`changePublisherNameForm`, and 10e's `managerEditPublishersForm`), `draftUnlistedGame`
-  (`playerDraftGameForm`, and 10e's `managerDraftGameForm`).
-- **Modal submit buttons** with no form: `createPublisherForm`, the change name, icon and slogan forms,
-  `editAutoDraftForm`.
+- **Unlabelled** (item 11): `specialAuctionsModal`'s end time.
+- **Duplicate ids** (item 14): `draftUnlistedGame` (`playerDraftGameForm`, and 10e's `managerDraftGameForm`).
 
 #### 10e. Manager modals
 
@@ -1444,3 +1446,10 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Active Trades, League History: trades | What each side receives was a list of names in grey boxes | Covers with names under them, which open the game's popover; they aren't fetched until the trade is open |
 | 10d | Active Trades | A failed action's error and an unsent comment were still there when it was opened again (item 2); "There are no active trades" was announced as an alert (item 3) | It starts afresh each time; a plain notice |
 | 10d | Active Trades | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10d | Create Publisher, Change Publisher Name, Icon and Slogan, Edit Auto Draft | Enter did nothing: the button had no form | Enter submits |
+| 10d | Create Publisher, Change Publisher Name, Slogan | A name over 100 characters or a slogan over 255 was only refused by the database | The field stops there |
+| 10d | Change Publisher Name | The same name could be saved, and the league's Discord channel told of it | The button is disabled until the name is different |
+| 10d | Change Publisher Icon | A space after the emoji made it two characters, and a space alone was an icon; the instructions went once there was an icon, which moved the field | Trimmed; the instructions stay, and the field is marked when it's wrong |
+| 10d | Edit Auto Draft | The select had no label (item 11); the toast named the mode by its code ("StandardGamesOnly", "All") | Labelled; the toast has the option's own words |
+| 10d | Edit Auto Draft | On a phone, the button was below the explanation, off the screen | The explanation is under the button |
+| 10d | Create Publisher, Change Publisher Name, Icon and Slogan, Edit Auto Draft | On a phone, a box over the page | The shared modal, full screen on a phone |

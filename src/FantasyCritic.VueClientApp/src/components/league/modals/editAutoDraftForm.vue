@@ -1,7 +1,15 @@
 <template>
-  <b-modal id="edit-auto-draft-form" ref="editAutoDraftFormRef" size="lg" title="Edit Auto Draft" @show="initialize">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="alert alert-info">
+  <responsiveModal id="edit-auto-draft-form" ref="modal" size="lg" title="Edit Auto Draft" no-footer @show="initialize">
+    <form @submit.prevent="setAutoDraft">
+      <div class="mb-3">
+        <label for="auto-draft-mode" class="form-label">Auto Draft</label>
+        <b-form-select id="auto-draft-mode" v-model="autoDraftMode" :options="autoDraftOptions" @update:model-value="onModeChange"></b-form-select>
+      </div>
+      <b-form-checkbox v-model="onlyDraftFromWatchlist" :disabled="autoDraftMode === 'Off'" class="mb-3">Only Auto Draft from Watchlist</b-form-checkbox>
+      <b-button type="submit" variant="primary" class="w-100" :disabled="submit.isBusy">Set Auto Draft</b-button>
+    </form>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+    <div class="alert alert-info mt-3 mb-0">
       <p>If "Auto Draft" is turned on, the site will select your games for you when it is your turn.</p>
       <p>Games will be chosen from your watchlist first, and if there are no available games on your watchlist, the available game with the highest hype factor will be chosen.</p>
       <p>For counter picks, the game with the highest counter pick % site-wide will be chosen.</p>
@@ -11,22 +19,16 @@
         will need to make the pick manually.
       </p>
     </div>
-    <b-form-select v-model="autoDraftMode" :options="autoDraftOptions" class="mb-3" @update:model-value="onModeChange"></b-form-select>
-    <b-form-checkbox v-model="onlyDraftFromWatchlist" :disabled="autoDraftMode === 'Off'">Only Auto Draft from Watchlist</b-form-checkbox>
-
-    <template #footer>
-      <input type="submit" class="btn btn-primary" value="Set Auto Draft" :disabled="submit.isBusy" @click="setAutoDraft" />
-    </template>
-  </b-modal>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type SetAutoDraftRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface EditAutoDraftFormData {
@@ -35,6 +37,9 @@ interface EditAutoDraftFormData {
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
   setup() {
     const autoDraftOptions: { value: string; text: string }[] = [
       { text: 'Off', value: 'Off' },
@@ -66,6 +71,10 @@ export default defineComponent({
       }
     },
     async setAutoDraft(): Promise<void> {
+      if (this.submit.isBusy) {
+        return;
+      }
+
       const request: SetAutoDraftRequest = {
         publisherID: this.requiredUserPublisher.publisherID,
         mode: this.autoDraftMode,
@@ -77,8 +86,9 @@ export default defineComponent({
         return;
       }
 
-      (this.$refs.editAutoDraftFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-      await this.notifyAction('Auto draft set to ' + request.mode);
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
+      const modeText = this.autoDraftOptions.find((option) => option.value === request.mode)?.text;
+      await this.notifyAction('Auto draft set to ' + modeText);
     }
   }
 });

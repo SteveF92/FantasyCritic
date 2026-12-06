@@ -28,7 +28,7 @@ public sealed class DraftControlTests : DraftTestBase
 
         await Ui.ClickSidebarActionAsync(page, "Set Auto Draft");
         var dialog = Ui.Dialog(page, "Edit Auto Draft");
-        var mode = dialog.GetByRole(AriaRole.Combobox);
+        var mode = dialog.GetByLabel("Auto Draft", new() { Exact = true });
         var watchlistOnly = dialog.GetByRole(AriaRole.Checkbox, new() { Name = "Only Auto Draft from Watchlist" });
         await Expect(watchlistOnly).ToBeDisabledAsync();
 
@@ -45,7 +45,7 @@ public sealed class DraftControlTests : DraftTestBase
         await mode.SelectOptionAsync(new SelectOptionValue { Label = StandardGamesOnly });
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Set Auto Draft" }).ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
-        await Expect(page.GetByText("Auto draft set to StandardGamesOnly")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"Auto draft set to {StandardGamesOnly}")).ToBeVisibleAsync();
 
         await Ui.ClickSidebarActionAsync(page, "Set Auto Draft");
         await Expect(mode).ToHaveValueAsync("StandardGamesOnly");
