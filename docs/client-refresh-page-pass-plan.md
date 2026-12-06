@@ -1060,6 +1060,9 @@ Done, one at a time:
 - **`dropGameForm`** (2026-12-06). One step, with its dropdown: the games are the player's own few. Checked in the browser
   at 375 and 1280 with a real request and a real refusal, and with a failed request and nothing to drop stubbed. No UI
   tests or compare yet.
+- **`superDropGameForm`** (2026-12-06). As Drop a Game. Checked in the browser at 375 and 1280 with two real super drops,
+  one of them a counter pick, and a real refusal, and with a failed request and no games stubbed. That also put **Use a
+  Super Drop** on screen in the sidebar for the first time. No UI tests or compare yet, and neither covers it.
 
 Notes:
 
@@ -1074,7 +1077,7 @@ Notes:
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
   Built here from the three player modals; Manager Draft adopts it in 10e.
-- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
+- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `gameQueueForm`, `playerDraftCounterPickForm`.
 - **Unlabelled** (item 11): the auto draft select (axe `select-name`),
   `proposeTradeForm`'s game selects, `gameQueueForm`'s notes, `specialAuctionsModal`'s end time.
 - **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
@@ -1400,3 +1403,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Drop a Game | The dropdown offered games with a drop request already, which the server refuses; a refusal stayed up under the next game chosen; the button only appeared once a game was chosen (items 8 and 9) | Those games aren't offered; choosing a game clears the last one's message; the button is there, disabled until a game is chosen |
 | 10d | Drop a Game | Only the game's name, with nothing to check before dropping it; with no games, an empty dropdown (item 7) | The chosen game's summary, without its cover so that the button stays in view on a phone; "No games were found." |
 | 10d | Drop a Game | On a phone, a box over the page; the drops remaining were a bulleted list of labels and values | The shared modal, full screen on a phone; a description list |
+| 10d | Super Drop a Game | A counter pick looked like any other game in the dropdown | "(Counter Pick)" after its name, as in Propose a Trade |
+| 10d | Super Drop a Game | As Drop a Game: a refusal stayed up under the next game chosen, the button only appeared once a game was chosen, and there was nothing to check before dropping it (items 7, 8 and 9) | As Drop a Game; the button is also disabled with no super drops left |
+| 10d | Super Drop a Game | On a phone, a box over the page | The shared modal, full screen on a phone |

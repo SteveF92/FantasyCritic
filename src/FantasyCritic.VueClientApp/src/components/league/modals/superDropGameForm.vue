@@ -1,76 +1,89 @@
 <template>
-  <b-modal id="super-drop-game-form" ref="superDropGameFormRef" size="lg" title="Super Drop a Game" no-footer @show="clearData">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-
+  <responsiveModal id="super-drop-game-form" ref="modal" size="lg" title="Super Drop a Game" no-footer @show="clearData">
     <div class="alert alert-info">
       <p>Super drops work differently from normal drops. You can drop any game you wish, and drops happen immediately, rather than having to wait until Saturday.</p>
-      <p>
+      <p class="mb-0">
         <template v-if="requiredUserPublisher.superDropsAvailable > 1">You currently have {{ requiredUserPublisher.superDropsAvailable }} super drops.</template>
-        <template v-if="requiredUserPublisher.superDropsAvailable === 1">You currently have 1 super drop.</template>
-        <template v-if="!requiredUserPublisher.superDropsAvailable">You do not currently have any super drops.</template>
+        <template v-else-if="requiredUserPublisher.superDropsAvailable === 1">You currently have 1 super drop.</template>
+        <template v-else>You do not currently have any super drops.</template>
       </p>
     </div>
-    <form @submit.prevent="dropGame">
+
+    <div v-if="requiredUserPublisher.games.length === 0" class="alert alert-info">No games were found.</div>
+    <form v-else @submit.prevent="dropGame">
       <div class="mb-3">
         <label for="game-to-super-drop" class="form-label">Game</label>
-        <b-form-select id="game-to-super-drop" v-model="gameToDrop">
-          <option v-for="publisherGame in requiredUserPublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
-            {{ publisherGame.gameName }}
+        <b-form-select id="game-to-super-drop" v-model="gameToDropID" @update:model-value="clearResult">
+          <option v-for="publisherGame in requiredUserPublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame.publisherGameID">
+            {{ publisherGame.counterPick ? `${publisherGame.gameName} (Counter Pick)` : publisherGame.gameName }}
           </option>
         </b-form-select>
       </div>
 
-      <div v-if="gameToDrop">
-        <input type="submit" class="btn btn-danger w-100 mt-2" value="Super Drop Game" :disabled="submit.isBusy" />
-      </div>
+      <masterGameSummary v-if="gameToDrop?.masterGame" :master-game="gameToDrop.masterGame" hide-image class="mb-3"></masterGameSummary>
 
-      <div v-if="dropResult && !dropResult.success" class="alert alert-danger bid-error">
-        <h3 class="alert-heading">Error!</h3>
-        <ul>
-          <li v-for="error in dropResult.errors" :key="error">{{ error }}</li>
-        </ul>
-      </div>
+      <b-button type="submit" variant="danger" class="w-100" :disabled="!canDropGame">Super Drop Game</b-button>
     </form>
-  </b-modal>
+
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+    <b-alert v-if="dropResult" variant="danger" :model-value="true" class="mt-3">
+      <p class="fs-5 mb-2">Error!</p>
+      <ul class="mb-0">
+        <li v-for="error in dropResult.errors" :key="error">{{ error }}</li>
+      </ul>
+    </b-alert>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type DropGameRequestRequest, type DropGameResultViewModel, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface SuperDropGameFormData {
+  gameToDropID: string | null;
   dropResult: DropGameResultViewModel | null;
-  gameToDrop: PublisherGameViewModel | null;
 }
 
 export default defineComponent({
   setup() {
     return { submit: useRequest() };
   },
+  components: {
+    MasterGameSummary,
+    ResponsiveModal
+  },
   data(): SuperDropGameFormData {
     return {
-      dropResult: null,
-      gameToDrop: null
+      gameToDropID: null,
+      dropResult: null
     };
   },
   computed: {
-    ...mapState(useLeagueStore, ['requiredUserPublisher'])
+    ...mapState(useLeagueStore, ['requiredUserPublisher']),
+    gameToDrop(): PublisherGameViewModel | undefined {
+      return this.requiredUserPublisher.games.find((x) => x.publisherGameID === this.gameToDropID);
+    },
+    canDropGame(): boolean {
+      return !!this.gameToDrop && this.requiredUserPublisher.superDropsAvailable > 0 && !this.submit.isBusy;
+    }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     async dropGame(): Promise<void> {
-      if (!this.gameToDrop) {
-        throw new Error('Attempted to drop a game with none selected.');
+      const gameToDrop = this.gameToDrop;
+      if (!gameToDrop || !this.canDropGame) {
+        return;
       }
 
       const request: DropGameRequestRequest = {
         publisherID: this.requiredUserPublisher.publisherID,
-        publisherGameID: this.gameToDrop.publisherGameID
+        publisherGameID: gameToDrop.publisherGameID
       };
 
       this.dropResult = null;
@@ -79,17 +92,20 @@ export default defineComponent({
         return;
       }
 
-      if (result.value.success) {
-        (this.$refs.superDropGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(this.gameToDrop.gameName + ' has been super dropped.');
+      if (!result.value.success) {
+        this.dropResult = result.value;
         return;
       }
 
-      this.dropResult = result.value;
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal>).hide();
+      await this.notifyAction(`${gameToDrop.gameName} has been super dropped.`);
     },
     clearData(): void {
+      this.gameToDropID = null;
+      this.clearResult();
+    },
+    clearResult(): void {
       this.dropResult = null;
-      this.gameToDrop = null;
       this.submit.reset();
     }
   }
