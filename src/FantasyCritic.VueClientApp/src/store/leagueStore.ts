@@ -187,7 +187,25 @@ export const useLeagueStore = defineStore('league', {
     tradesAllowed(): boolean {
       return this.firstDraftFinished && !this.activeDraft && this.leagueYear?.settings.tradingSystem !== 'NoTrades';
     },
+    // The server refuses drop requests in a league with no drops of any kind.
     dropsAllowed(): boolean {
+      const settings = this.leagueYear?.settings;
+      if (!settings || !this.superDropsAllowed) {
+        return false;
+      }
+
+      return (
+        settings.unlimitedWillReleaseDroppableGames ||
+        settings.unlimitedWillNotReleaseDroppableGames ||
+        settings.unlimitedUnrestrictedReleaseStatusDroppableGames ||
+        settings.willReleaseDroppableGames > 0 ||
+        settings.willNotReleaseDroppableGames > 0 ||
+        settings.unrestrictedReleaseStatusDroppableGames > 0 ||
+        settings.grantSuperDrops
+      );
+    },
+    // Whatever the league's settings, since a manager can give a publisher super drops.
+    superDropsAllowed(): boolean {
       return this.firstDraftFinished && !this.activeDraft && !this.oneShotMode;
     },
     yearIsFinished(): boolean {

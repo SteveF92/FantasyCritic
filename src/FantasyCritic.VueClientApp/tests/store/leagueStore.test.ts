@@ -81,6 +81,43 @@ describe('counterPickBiddingAllowed', () => {
   });
 });
 
+describe('dropsAllowed', () => {
+  const noDrops = {
+    oneShotMode: false,
+    willReleaseDroppableGames: 0,
+    willNotReleaseDroppableGames: 0,
+    unrestrictedReleaseStatusDroppableGames: 0,
+    unlimitedWillReleaseDroppableGames: false,
+    unlimitedWillNotReleaseDroppableGames: false,
+    unlimitedUnrestrictedReleaseStatusDroppableGames: false,
+    grantSuperDrops: false
+  };
+
+  it('is false in a league with no drops, where super drops can still be used', () => {
+    const store = storeWith({ settings: noDrops });
+    expect(store.dropsAllowed).toBe(false);
+    expect(store.superDropsAllowed).toBe(true);
+  });
+
+  it.each([
+    { willReleaseDroppableGames: 1 },
+    { willNotReleaseDroppableGames: 1 },
+    { unrestrictedReleaseStatusDroppableGames: 1 },
+    { unlimitedWillReleaseDroppableGames: true },
+    { unlimitedWillNotReleaseDroppableGames: true },
+    { unlimitedUnrestrictedReleaseStatusDroppableGames: true },
+    { grantSuperDrops: true }
+  ])('is true with %o', (setting) => {
+    expect(storeWith({ settings: { ...noDrops, ...setting } }).dropsAllowed).toBe(true);
+  });
+
+  it('is false during a draft', () => {
+    const store = storeWith({ settings: { ...noDrops, willReleaseDroppableGames: 1 }, drafts: [finishedDraft(1), activeDraft(2)] });
+    expect(store.dropsAllowed).toBe(false);
+    expect(store.superDropsAllowed).toBe(false);
+  });
+});
+
 describe('pending draft getters', () => {
   // Midday, well away from a daylight saving change, so day arithmetic is unambiguous.
   beforeEach(() => {

@@ -1409,3 +1409,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Super Drop a Game | As Drop a Game: a refusal stayed up under the next game chosen, the button only appeared once a game was chosen, and there was nothing to check before dropping it (items 7, 8 and 9) | As Drop a Game; with no super drops left, no games are listed |
 | 10d | Super Drop a Game | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10d | Super Drop a Game | One click dropped the game at once, for good (Steve) | A confirmation box first, as cancelling a bid has; Back on a phone closes it |
+| 10d | League sidebar | Drop a Game and Pending Drops showed in a league whose settings allow no drops, where the server refuses every request | Hidden there, by the server's own rule; Use a Super Drop still shows for a player who has one |

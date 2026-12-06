@@ -23,11 +23,9 @@
           <sidebarItem :action="actions.proposeTrade()" />
           <sidebarItem :action="actions.activeTrades()" />
         </template>
-        <template v-if="dropsAllowed">
-          <sidebarItem :action="actions.dropGame()" />
-          <sidebarItem v-if="userPublisher.superDropsAvailable > 0" :action="actions.useSuperDrop()" />
-          <sidebarItem :action="actions.pendingDrops()" />
-        </template>
+        <sidebarItem v-if="dropsAllowed" :action="actions.dropGame()" />
+        <sidebarItem v-if="superDropsAllowed && userPublisher.superDropsAvailable > 0" :action="actions.useSuperDrop()" />
+        <sidebarItem v-if="dropsAllowed" :action="actions.pendingDrops()" />
         <sidebarItem v-if="hasPendingOrActiveDraft" :action="actions.setAutoDraft()" />
       </sidebarActionGroup>
       <sidebarActionGroup text="My Publisher Settings" :icon="{ fontAwesome: 'user-gear' }">
@@ -156,6 +154,7 @@ export default defineComponent({
       'counterPickBiddingAllowed',
       'tradesAllowed',
       'dropsAllowed',
+      'superDropsAllowed',
       'postDraftPlayable',
       'postDraftEditable',
       'canStartNewYear'
