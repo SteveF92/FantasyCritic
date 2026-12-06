@@ -32,7 +32,7 @@
         <strong>{{ nextPublisherUp.publisherName }}</strong>
       </div>
       <div v-if="skippedPicksMessage" class="mt-1">{{ skippedPicksMessage }}</div>
-      <div v-if="isManager">To select the next player's game for them, select 'Draft Game for Next Player' under 'Draft Management' in the sidebar!</div>
+      <div v-if="isManager">To select the next player's game for them, select 'Draft Game for Next Player' in the sidebar!</div>
     </div>
   </template>
 </template>

@@ -3,154 +3,150 @@
   <b-alert v-if="hasError" variant="danger" :model-value="true">
     Something went wrong with this league. Contact us on Discord or via email for support. Please include the league ID in your message (Linking the URL will do).
   </b-alert>
-  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-  <div v-if="league && leagueYear">
-    <div class="league-header-flex">
-      <div class="league-name">
-        <div class="league-title">
-          <h1>
-            {{ leagueYear.settings.leagueYearName || league.leagueName }}
-            <font-awesome-layers v-if="oneShotMode" v-b-popover.hover.focus.right="oneShotText">
-              <font-awesome-icon icon="square" class="text-primary" />
-              <font-awesome-icon icon="1" size="xs" :style="{ color: 'white' }" />
-            </font-awesome-layers>
-          </h1>
-          <button v-b-popover.hover.focus="'Copy League ID to Clipboard'" type="button" class="font-awesome-button copy-id-button" @click="copyLeagueID">
-            <font-awesome-icon :icon="['far', 'copy']" size="xs" />
-            <span class="visually-hidden">Copy League ID to Clipboard</span>
-          </button>
+  <div v-if="league && leagueYear" class="league-page">
+    <sidebarLayout collapsed-storage-key="leagueActionsCollapsed">
+      <template #sidebar>
+        <leagueSidebar :royale="royale"></leagueSidebar>
+      </template>
+      <template #bar>
+        <leagueBottomBar></leagueBottomBar>
+      </template>
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+      <div class="league-header-flex">
+        <div class="league-name">
+          <div class="league-title">
+            <h1>
+              {{ leagueYear.settings.leagueYearName || league.leagueName }}
+              <font-awesome-layers v-if="oneShotMode" v-b-popover.hover.focus.right="oneShotText">
+                <font-awesome-icon icon="square" class="text-primary" />
+                <font-awesome-icon icon="1" size="xs" :style="{ color: 'white' }" />
+              </font-awesome-layers>
+            </h1>
+            <button v-b-popover.hover.focus="'Copy League ID to Clipboard'" type="button" class="font-awesome-button copy-id-button" @click="copyLeagueID">
+              <font-awesome-icon :icon="['far', 'copy']" size="xs" />
+              <span class="visually-hidden">Copy League ID to Clipboard</span>
+            </button>
+          </div>
+          <p v-if="leagueYear.settings.leagueYearName" class="league-year-name">{{ league.leagueName }}</p>
         </div>
-        <p v-if="leagueYear.settings.leagueYearName" class="league-year-name">{{ league.leagueName }}</p>
-        <div class="league-extra-links">
-          <router-link v-if="league.years.length > 2" :to="{ name: 'leagueAllTimeStats', params: { leagueid: league.leagueID } }">All-Time League Stats</router-link>
-          <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
-          <button v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isManager" type="button" class="link-button" :disabled="submit.isBusy" @click="enableRoyale">Enable Royale</button>
+
+        <div class="selector-area">
+          <div v-if="!league.userIsInLeague && isAuth">
+            <b-button v-if="!league.userIsFollowingLeague" variant="primary" :disabled="submit.isBusy" @click="followLeague">Follow</b-button>
+            <b-button v-else variant="secondary" :disabled="submit.isBusy" @click="unfollowLeague">Unfollow</b-button>
+          </div>
+          <label for="leagueYearSelector" class="visually-hidden">Year</label>
+          <b-form-select id="leagueYearSelector" v-model="selectedYear" :options="league.years" class="year-selector" @update:model-value="changeLeagueYear" />
+        </div>
+      </div>
+      <dl v-if="league.conferenceID" class="label-value-list conference-line">
+        <div>
+          <dt>Part of Conference:</dt>
+          <dd>
+            <router-link :to="{ name: 'conference', params: { conferenceid: league.conferenceID, year: year } }" class="conference-link">{{ league.conferenceName }}</router-link>
+          </dd>
+        </div>
+      </dl>
+      <hr />
+
+      <dl class="label-value-list league-details">
+        <div class="league-manager-line">
+          <dt>League Manager:</dt>
+          <dd>{{ league.leagueManager.displayName }}</dd>
+        </div>
+        <div class="followers-line">
+          <dt>Followers:</dt>
+          <dd>{{ league.numberOfFollowers }}</dd>
+        </div>
+      </dl>
+
+      <div v-if="mostRecentManagerMessage" class="alert alert-info alert-dismissible">
+        <p class="manager-message-title">Manager's Message ({{ formatDateTime(mostRecentManagerMessage.timestamp) }})</p>
+        <div class="preserve-whitespace">{{ mostRecentManagerMessage.messageText }}</div>
+        <button type="button" class="btn-close" aria-label="Close" :disabled="submit.isBusy" @click="dismissRecentManagerMessage"></button>
+      </div>
+
+      <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite || inviteCode)" class="alert alert-warning">You are viewing a private league.</div>
+
+      <draftCompleteModal ref="draftCompleteModalRef"></draftCompleteModal>
+      <startDraftModal @draftStarted="startDraft"></startDraftModal>
+
+      <div v-if="inviteCode && !league.userIsInLeague && !playStarted" class="alert alert-secondary">
+        You have been invited to join this league.
+        <b-button v-if="isAuth" variant="primary" class="ms-2" :disabled="submit.isBusy" @click="joinWithInviteLink()">Join League</b-button>
+        <span v-else class="button-row d-inline-flex ms-2">
+          <b-button variant="info" href="/Account/Login">
+            <span>Log In</span>
+            <font-awesome-icon class="topnav-button-icon" icon="sign-in-alt" />
+          </b-button>
+          <b-button variant="primary" href="/Account/Register">
+            <span>Sign Up</span>
+            <font-awesome-icon class="topnav-button-icon" icon="user-plus" />
+          </b-button>
+        </span>
+      </div>
+
+      <div v-if="league.outstandingInvite" class="alert alert-info">
+        You have been invited to join this league. Do you wish to join?
+        <div class="button-row">
+          <b-button variant="primary" :disabled="submit.isBusy" @click="acceptInvite">Join</b-button>
+          <b-button variant="secondary" :disabled="submit.isBusy" @click="declineInvite">Decline</b-button>
         </div>
       </div>
 
-      <div class="selector-area">
-        <div v-if="!league.userIsInLeague && isAuth">
-          <b-button v-if="!league.userIsFollowingLeague" variant="primary" :disabled="submit.isBusy" @click="followLeague">Follow</b-button>
-          <b-button v-else variant="secondary" :disabled="submit.isBusy" @click="unfollowLeague">Unfollow</b-button>
+      <b-alert v-if="leagueYear.userIsActive && hasProposedTrade" :model-value="true">
+        Someone has proposed a trade with you.
+        <b-button v-b-modal="'active-trades-modal'" variant="success" class="ms-2">View Trades</b-button>
+      </b-alert>
+      <b-alert v-if="(leagueYear.userIsActive || isManager) && hasActiveTrade" :model-value="true">
+        There are active trades under consideration.
+        <b-button v-b-modal="'active-trades-modal'" variant="success" class="ms-2">View Trades</b-button>
+      </b-alert>
+      <specialAuctionInfo
+        v-for="activeSpecialAuction in leagueYear.activeSpecialAuctions"
+        :key="activeSpecialAuction.masterGameYear.masterGameID"
+        :special-auction="activeSpecialAuction"></specialAuctionInfo>
+      <template v-if="playStarted && leagueYear.supportedYear.finished">
+        <div v-if="leagueYear.underReview" class="alert alert-danger">This league has been set to "under review", which allows the league manager to make changes after the year is over.</div>
+
+        <div v-if="topPublisher" class="alert alert-success">
+          This year is finished! The winner is
+          <strong>{{ topPublisher.publisherName }}</strong
+          >!
         </div>
-        <label for="leagueYearSelector" class="visually-hidden">Year</label>
-        <b-form-select id="leagueYearSelector" v-model="selectedYear" :options="league.years" class="year-selector" @update:model-value="changeLeagueYear" />
+      </template>
+      <div v-if="!leagueYear.userIsActive && league.userIsInLeague && !isManager" class="alert alert-warning">You are set to inactive for this year.</div>
+
+      <draftReadinessBanner></draftReadinessBanner>
+
+      <div v-if="leagueYear.userIsActive && !userPublisher" class="alert alert-info">
+        <p>You need to create your publisher for this year.</p>
+        <b-button v-b-modal="'create-publisher'" variant="primary">Create Publisher</b-button>
+        <createPublisherForm></createPublisherForm>
       </div>
-    </div>
-    <dl v-if="league.conferenceID" class="label-value-list conference-line">
-      <div>
-        <dt>Part of Conference:</dt>
-        <dd>
-          <router-link :to="{ name: 'conference', params: { conferenceid: league.conferenceID, year: year } }" class="conference-link">{{ league.conferenceName }}</router-link>
-        </dd>
+
+      <div v-if="leagueYear.userIsActive && !userPublisher && isManager" class="alert alert-info">
+        Alternatively, if you want to manage this league without playing in it, you will need to set yourself as "inactive" by going to "Manager Active Players" in the Manage League menu.
       </div>
-    </dl>
-    <hr />
 
-    <dl class="label-value-list league-details">
-      <div class="league-manager-line">
-        <dt>League Manager:</dt>
-        <dd>{{ league.leagueManager.displayName }}</dd>
+      <div v-if="isManager && !playStarted && !leagueYear.userIsActive" class="alert alert-info">You are currently set to manage this league without playing in it.</div>
+
+      <draftStatusHeader></draftStatusHeader>
+
+      <leagueYearStandings></leagueYearStandings>
+      <div v-if="postDraftPlayable">
+        <gameNews v-if="gameNews" class="mb-4" :game-news="gameNews" mode="league" />
+        <template v-if="biddingAllowed">
+          <bidCountdowns v-if="showPublicRevealCountdown" mode="NextPublic" @publicBidRevealTimeElapsed="refreshLeagueYear"></bidCountdowns>
+          <bidCountdowns v-else mode="NextBid"></bidCountdowns>
+          <section v-if="leagueYear.publicBiddingGames">
+            <h2>This week's bids</h2>
+            <activeBids />
+          </section>
+        </template>
       </div>
-      <div class="followers-line">
-        <dt>Followers:</dt>
-        <dd>{{ league.numberOfFollowers }}</dd>
-      </div>
-    </dl>
-
-    <div v-if="mostRecentManagerMessage" class="alert alert-info alert-dismissible">
-      <p class="manager-message-title">Manager's Message ({{ formatDateTime(mostRecentManagerMessage.timestamp) }})</p>
-      <div class="preserve-whitespace">{{ mostRecentManagerMessage.messageText }}</div>
-      <button type="button" class="btn-close" aria-label="Close" :disabled="submit.isBusy" @click="dismissRecentManagerMessage"></button>
-    </div>
-
-    <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite || inviteCode)" class="alert alert-warning">You are viewing a private league.</div>
-
-    <draftCompleteModal ref="draftCompleteModalRef"></draftCompleteModal>
-    <startDraftModal @draftStarted="startDraft"></startDraftModal>
-
-    <div v-if="inviteCode && !league.userIsInLeague && !playStarted" class="alert alert-secondary">
-      You have been invited to join this league.
-      <b-button v-if="isAuth" variant="primary" class="ms-2" :disabled="submit.isBusy" @click="joinWithInviteLink()">Join League</b-button>
-      <span v-else class="button-row d-inline-flex ms-2">
-        <b-button variant="info" href="/Account/Login">
-          <span>Log In</span>
-          <font-awesome-icon class="topnav-button-icon" icon="sign-in-alt" />
-        </b-button>
-        <b-button variant="primary" href="/Account/Register">
-          <span>Sign Up</span>
-          <font-awesome-icon class="topnav-button-icon" icon="user-plus" />
-        </b-button>
-      </span>
-    </div>
-
-    <div v-if="league.outstandingInvite" class="alert alert-info">
-      You have been invited to join this league. Do you wish to join?
-      <div class="button-row">
-        <b-button variant="primary" :disabled="submit.isBusy" @click="acceptInvite">Join</b-button>
-        <b-button variant="secondary" :disabled="submit.isBusy" @click="declineInvite">Decline</b-button>
-      </div>
-    </div>
-
-    <b-alert v-if="leagueYear.userIsActive && hasProposedTrade" :model-value="true">
-      Someone has proposed a trade with you.
-      <b-button v-b-modal="'active-trades-modal'" variant="success" class="ms-2">View Trades</b-button>
-    </b-alert>
-    <b-alert v-if="(leagueYear.userIsActive || isManager) && hasActiveTrade" :model-value="true">
-      There are active trades under consideration.
-      <b-button v-b-modal="'active-trades-modal'" variant="success" class="ms-2">View Trades</b-button>
-    </b-alert>
-    <specialAuctionInfo
-      v-for="activeSpecialAuction in leagueYear.activeSpecialAuctions"
-      :key="activeSpecialAuction.masterGameYear.masterGameID"
-      :special-auction="activeSpecialAuction"></specialAuctionInfo>
-    <template v-if="playStarted && leagueYear.supportedYear.finished">
-      <div v-if="leagueYear.underReview" class="alert alert-danger">This league has been set to "under review", which allows the league manager to make changes after the year is over.</div>
-
-      <div v-if="topPublisher" class="alert alert-success">
-        This year is finished! The winner is
-        <strong>{{ topPublisher.publisherName }}</strong
-        >!
-      </div>
-    </template>
-    <div v-if="!leagueYear.userIsActive && league.userIsInLeague && !isManager" class="alert alert-warning">You are set to inactive for this year.</div>
-
-    <draftReadinessBanner></draftReadinessBanner>
-
-    <div v-if="leagueYear.userIsActive && !userPublisher" class="alert alert-info">
-      <p>You need to create your publisher for this year.</p>
-      <b-button v-b-modal="'create-publisher'" variant="primary">Create Publisher</b-button>
-      <createPublisherForm></createPublisherForm>
-    </div>
-
-    <div v-if="leagueYear.userIsActive && !userPublisher && isManager" class="alert alert-info">
-      Alternatively, if you want to manage this league without playing in it, you will need to set yourself as "inactive" by going to "Manager Active Players" in the Manage League menu.
-    </div>
-
-    <div v-if="isManager && !playStarted && !leagueYear.userIsActive" class="alert alert-info">You are currently set to manage this league without playing in it.</div>
-
-    <draftStatusHeader></draftStatusHeader>
-
-    <div class="row">
-      <div class="col-xl-3 col-lg-4 col-md-12">
-        <leagueActions></leagueActions>
-      </div>
-      <div class="col-xl-9 col-lg-8 col-md-12">
-        <leagueYearStandings></leagueYearStandings>
-        <div v-if="postDraftPlayable">
-          <gameNews v-if="gameNews" class="mb-4" :game-news="gameNews" mode="league" />
-          <template v-if="biddingAllowed">
-            <bidCountdowns v-if="showPublicRevealCountdown" mode="NextPublic" @publicBidRevealTimeElapsed="refreshLeagueYear"></bidCountdowns>
-            <bidCountdowns v-else mode="NextBid"></bidCountdowns>
-            <section v-if="leagueYear.publicBiddingGames">
-              <h2>This week's bids</h2>
-              <activeBids />
-            </section>
-          </template>
-        </div>
-        <leagueGameSummary class="mt-4"></leagueGameSummary>
-      </div>
-    </div>
+      <leagueGameSummary class="mt-4"></leagueGameSummary>
+    </sidebarLayout>
     <leagueActionModals></leagueActionModals>
   </div>
   <audio id="draft-notification-sound" src="/sounds/draft-notification.mp3"></audio>
@@ -159,7 +155,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router';
+import type { RouteLocationNormalized } from 'vue-router';
 import * as signalR from '@microsoft/signalr';
 
 import { leagueClient, leagueManagerClient, royaleGroupClient } from '@/api/clients';
@@ -178,14 +174,17 @@ import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { LeaguePageParams, useLeagueStore } from '@/store/leagueStore';
 import { formatDateTime } from '@/utilities/formatters';
+import type { LeagueRoyale } from '@/utilities/leagueSidebarActions';
 import { makeToast } from '@/utilities/toast';
+import SidebarLayout from '@/components/generic/sidebarLayout.vue';
 import ActiveBids from '@/components/league/activeBids.vue';
 import BidCountdowns from '@/components/league/bidCountdowns.vue';
 import DraftReadinessBanner from '@/components/league/draftReadinessBanner.vue';
 import DraftStatusHeader from '@/components/league/draftStatusHeader.vue';
 import LeagueActionModals from '@/components/league/leagueActionModals.vue';
-import LeagueActions from '@/components/league/leagueActions.vue';
+import LeagueBottomBar from '@/components/league/leagueBottomBar.vue';
 import LeagueGameSummary from '@/components/league/leagueGameSummary.vue';
+import LeagueSidebar from '@/components/league/leagueSidebar.vue';
 import LeagueYearStandings from '@/components/league/leagueYearStandings.vue';
 import CreatePublisherForm from '@/components/league/modals/createPublisherForm.vue';
 import DraftCompleteModal from '@/components/league/modals/draftCompleteModal.vue';
@@ -201,7 +200,8 @@ definePage({
   meta: {
     title: 'League',
     isPublic: true,
-    delayScroll: true
+    delayScroll: true,
+    fullWidth: true
   },
   props: (route: RouteLocationNormalized<'league'>) => {
     const parsedYear = parseNumberParam(route.params.year);
@@ -231,8 +231,10 @@ export default defineComponent({
     CreatePublisherForm,
     StartDraftModal,
     DraftCompleteModal,
-    LeagueActions,
+    LeagueBottomBar,
+    LeagueSidebar,
     LeagueActionModals,
+    SidebarLayout,
     GameNews,
     ActiveBids,
     BidCountdowns,
@@ -314,13 +316,18 @@ export default defineComponent({
     mustSetDraftOrder(): boolean {
       return (this.pendingDraft?.readyToSetDraftOrder ?? false) && (this.pendingDraft?.startDraftErrors ?? []).includes('You must set the draft order.');
     },
-    royaleGroupLink(): RouteLocationRaw | null {
-      if (!this.royaleGroupData?.royaleGroup) return null;
-      const group = this.royaleGroupData.royaleGroup;
-      if (this.activeRoyaleQuarter) {
-        return { name: 'royaleGroupQuarter', params: { groupid: group.groupID, year: this.activeRoyaleQuarter.year, quarter: this.activeRoyaleQuarter.quarter } };
+    royale(): LeagueRoyale {
+      const group = this.royaleGroupData?.royaleGroup;
+      if (group && this.activeRoyaleQuarter) {
+        return { link: { name: 'royaleGroupQuarter', params: { groupid: group.groupID, year: this.activeRoyaleQuarter.year, quarter: this.activeRoyaleQuarter.quarter } } };
       }
-      return { name: 'royaleGroup', params: { groupid: group.groupID } };
+      if (group) {
+        return { link: { name: 'royaleGroup', params: { groupid: group.groupID } } };
+      }
+      if (this.royaleGroupData && !this.royaleGroupData.hasRoyaleGroup && this.isManager) {
+        return { enable: () => this.enableRoyale(), busy: this.submit.isBusy };
+      }
+      return null;
     }
   },
   watch: {
@@ -517,6 +524,13 @@ export default defineComponent({
 </script>
 
 <style scoped>
+/* Fills main down to the footer, and the sidebar layout with it. */
+.league-page {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
 .conference-line,
 .league-details {
   margin-bottom: 0;
@@ -617,11 +631,5 @@ export default defineComponent({
   .league-year-name {
     font-size: 1.5rem;
   }
-}
-
-.league-extra-links {
-  display: flex;
-  gap: 15px;
-  margin-top: 2px;
 }
 </style>
