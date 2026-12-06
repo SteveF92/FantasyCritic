@@ -19,6 +19,7 @@ import {
   type TradeViewModel
 } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
+import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { usePublisherStore } from '@/store/publisherStore';
 import { makeToast } from '@/utilities/toast';
 
@@ -197,6 +198,11 @@ export const useLeagueStore = defineStore('league', {
     },
     postDraftEditable(): boolean {
       return this.firstDraftFinished && (!this.yearIsFinished || !!this.leagueYear?.underReview);
+    },
+    // A year open for play that the league hasn't started.
+    canStartNewYear(): boolean {
+      const years = this.league?.years ?? [];
+      return useInterLeagueStore().supportedYears.some((x) => x.openForCreation && !years.includes(x.year));
     }
   },
   actions: {
