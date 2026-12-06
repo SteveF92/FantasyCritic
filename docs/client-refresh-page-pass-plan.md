@@ -1059,12 +1059,14 @@ Done, one at a time:
   stubbed. No UI tests or compare yet.
 - **`dropGameForm`** (2026-12-06). In the bid forms' two steps: it was one, with a dropdown, until Steve wanted the cover,
   which pushed the button off a phone's screen. The list is `droppableGamesTable`, which Super Drop a Game uses too.
-  Checked in the browser at 375 and 1280 with real refusals, and as one step with a real request, a failed one and nothing
-  to drop. No UI tests or compare yet.
+  Checked in the browser at 375 and 1280 with a real request and real refusals, and as one step with a failed request and
+  nothing to drop. No UI tests or compare yet.
 - **`superDropGameForm`** (2026-12-06). As Drop a Game, with a confirmation box like Pending Bids' (Steve). Checked in the
   browser at 375 and 1280 with a counter pick and an unlinked game stubbed, and as one step with two real super drops, a
   real refusal, a failed request and no games. That also put **Use a Super Drop** on screen in the sidebar for the first
   time. No UI tests or compare yet, and neither covers it.
+- **`currentDropsForm`** (2026-12-06), Pending Drops, as Pending Bids. Checked in the browser at 375 and 1280 with a real
+  request cancelled, then made again in Drop a Game's two steps, and with a refusal stubbed. No UI tests or compare yet.
 
 Notes:
 
@@ -1410,3 +1412,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Super Drop a Game | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10d | Super Drop a Game | One click dropped the game at once, for good (Steve) | A confirmation box first, as cancelling a bid has; Back on a phone closes it |
 | 10d | League sidebar | Drop a Game and Pending Drops showed in a league whose settings allow no drops, where the server refuses every request | Hidden there, by the server's own rule; Use a Super Drop still shows for a player who has one |
+| 10d | Pending Drops | A footer whose Cancel and OK both only closed it, under the Cancel that cancels a drop | No footer |
+| 10d | Pending Drops | With no requests, a table of headings alone (item 7); a game's name was plain text; the confirmation had no name | "You do not have any pending drops."; the name opens the game's popover, as in Pending Bids; named by its question |
+| 10d | Pending Drops | On a phone, a box over the page | The shared modal, full screen on a phone; Back closes the confirmation first |
