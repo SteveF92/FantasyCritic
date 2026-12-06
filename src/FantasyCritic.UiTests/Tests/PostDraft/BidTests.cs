@@ -27,9 +27,9 @@ public sealed class BidTests : PostDraftTestBase
         await dialog.GetByLabel("Bid Amount").FillAsync("5");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Place Bid" }).ClickAsync();
 
-        // The form stays open after a bid, ready for another.
+        // The form stays open after a bid, back at the list and ready for another.
         await Expect(page.GetByText($"Bid for {game.GameName} for $5 was made.")).ToBeVisibleAsync();
-        await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" })).ToBeHiddenAsync();
+        await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
 

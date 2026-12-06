@@ -37,6 +37,7 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
   slides between its list and the chosen game by calling the modal's `slideForward` and `slideBack`. Neither runs for
   someone who asked for less motion, or when the browser says it animated the move itself (an iOS edge swipe; tried only
   by faking that flag).
+- **Make a Bid** (`bidGameForm`) is done (2026-12-06), checked in the browser at 375 and 1280 wide.
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while
@@ -53,15 +54,16 @@ on the Select button, and it passed 20 times in a row.
 
 At 375, Purchase Game's results table (Name, Release Date, Cost, Action) is wider than the screen and scrolls
 sideways, so its Select buttons start half off the right edge. Full screen gives it 16px more than the box did, not
-enough. The League page's game modals have tables of the same kind.
+enough. The League page's game modals have tables of the same kind. Make a Bid's has no Cost, so it fits at 375 unless a
+page has a long unbroken word in a name or "Unannounced" for a date; then it scrolls sideways too.
 
 ## Where
 
-Counted 2026-12-06: 29 `lg` or `xl` modals besides Purchase Game and League Options, all in `src/FantasyCritic.VueClientApp/src/components`.
+Counted 2026-12-06: 28 `lg` or `xl` modals besides the three above, all in `src/FantasyCritic.VueClientApp/src/components`.
 
 | Kind | Modals |
 |---|---|
-| A game search or results table | `bidGameForm`, `playerDraftGameForm`, `playerDraftCounterPickForm`, `managerDraftGameForm`, `managerClaimGameForm`, `managerAssociateGameForm`, `specialAuctionsModal`, `manageEligibilityOverridesModal`, `manageTagOverridesModal`, `gameQueueForm` (`xl`) |
+| A game search or results table | `playerDraftGameForm`, `playerDraftCounterPickForm`, `managerDraftGameForm`, `managerClaimGameForm`, `managerAssociateGameForm`, `specialAuctionsModal`, `manageEligibilityOverridesModal`, `manageTagOverridesModal`, `gameQueueForm` (`xl`) |
 | Lists to read or manage | `activeTradesModal` (`xl`), `currentBidsForm`, `draftScheduleModal` |
 | Long forms | `proposeTradeForm`, `managerEditPublishersForm`, `editAutoDraftForm`, `managerSetAutoDraftForm`, `managerMessageModal` |
 | Short forms and confirmations | `bidCounterPickForm`, `dropGameForm`, `superDropGameForm`, `removeGameForm`, `transferManagerModal` |

@@ -128,7 +128,7 @@ their family.
 - **A `b-alert` that comes and goes is `v-if` with `:model-value="true"`** (2026-12-04), never toggled through
   `:model-value`: bootstrap-vue-next 1.2.3's BAlert stays shown when its model-value goes false within about 150ms
   of going true, and never hides with `no-fade`. The tag warnings in `leagueTagSelector` and
-  `specialGameSlotSelector` were first. Four still toggle it: `bidGameForm`'s early access warning (10d),
+  `specialGameSlotSelector` were first. Three still toggle it:
   `changeLeagueOptionsForm`'s Discord warning (10e), Conference History's empty message (11), and Master Game Change
   Request's OpenCritic warning (family 4, done), which typing can toggle quickly.
 - **A line between boxes or sections is `.topic-break`** (Steve, 2026-12-04): on the element that starts the next
@@ -186,8 +186,7 @@ their family.
 - **A list of actions is a list of buttons and links** (2026-12-05): each `<li>` holds a `.link-button` that opens
   its modal (`v-b-modal` on the button) or a `router-link` that goes somewhere, never a clickable `li` with
   `fake-link`. The League page's old sidebar was first (10c has since replaced it with `generic/sidebarItem`
-  buttons and links); Master Game Creator's "(Settings)" and `possibleMasterGamesTable`'s scoped rule are the last
-  `fake-link`s.
+  buttons and links); Master Game Creator's "(Settings)" is the last `fake-link`.
 - **Choosing a game from a list** (Steve, 2026-12-04): the list's last column is headed Action, and each row's
   button reads Select with the game's name as hidden text ("Select Convallaria"); the game name keeps its popover,
   as everywhere. Choosing hides the search and the list and shows the game's `masterGameSummary`, the action's
@@ -1039,6 +1038,13 @@ UI tests pass, two of them new (`GoBackThroughPurchaseGameOnAPhone`, `LeagueOpti
 against `921d1e323` changes only League Options, Purchase Game, the `lg` and `xl` modals at 800 (now 720px) and the edges
 of two Admin Console modals. axe is clean on both modals. Not tried on a real phone.
 
+Done, one at a time:
+
+- **`bidGameForm`** (2026-12-06), with `possibleMasterGamesTable` and `searchSlotTypeBadge`, which the other game
+  modals get too. It's on `responsiveModal`, the list one level and the chosen game the next, as Purchase Game; a
+  special auction's has only the second. Checked in the browser at 375 and 1280 with a real bid, and with full slots, a
+  flex slot, a minimum bid, an early access game and two special auctions stubbed. No UI tests or compare yet.
+
 Notes:
 
 - **The shared modal** (Steve, 2026-12-06): each modal moves to `generic/responsiveModal` as it's reached, and one that's
@@ -1047,7 +1053,6 @@ Notes:
   here as it's reached: full screen (`fullscreen="md"`, as Royale's Purchase Game), a drawer, a page or a box. The list
   by kind is in [known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md), with the
   results tables that are wider than a phone.
-- `possibleMasterGamesTable` has a scoped `.fake-link` rule; check it's still used.
 - **The rest of the game search** (step 7). Bid, Watchlist (`gameQueueForm`), Manager Draft and Player Draft
   repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
@@ -1055,8 +1060,8 @@ Notes:
   Built here from the three player modals; Manager Draft adopts it in 10e.
 - **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `bidCounterPickForm`,
   `currentBidsForm`, `dropGameForm`, `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
-- **vee-validate without a `ValidationForm`** (item 10): `bidGameForm`, `bidCounterPickForm` and
-  `currentBidsForm`, which decide with `canPlaceBid`.
+- **vee-validate without a `ValidationForm`** (item 10): `bidCounterPickForm` and `currentBidsForm`, which decide with
+  their own checks. `bidGameForm` has `useValidationForm()` and takes its limits from the league and the budget.
 - **Unlabelled** (item 11): the auto draft select (axe `select-name`), `bidCounterPickForm`'s select (axe),
   `proposeTradeForm`'s game selects, `gameQueueForm`'s notes, `specialAuctionsModal`'s end time.
 - **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
@@ -1358,3 +1363,10 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10c | League page: the manager's actions | Start New Year was offered with no year to start; a manager of a live year had the read-only Eligibility and Tag Overrides beside the editable ones | Start New Year only when a year is open to start; the editable ones only while the year is live, the read-only ones after |
 | 10c | League page: draft status | Told the manager to look under 'Draft Management', a heading the sidebar no longer has | The sentence drops the heading (Steve) |
 | 10c | Royale's Purchase Game | On a phone, a box over a page that scrolls, so its header scrolled away with the results | Full screen below md: the header stays and the body scrolls (Steve, [large modals](known-issues/large-modals-on-small-screens.md)) |
+| 10d | Make a Bid | A box over the page on a phone; choosing a game added it under the search, which stayed, and the only way back to the list was to search again | The shared modal: full screen on a phone, and the chosen game replaces the list, with Go Back (or the phone's arrow and Back) to the same page, scroll and Select button, where a placed bid returns too |
+| 10d | Make a Bid | Place Bid sent an empty, negative or over-budget amount, or one below the league's minimum; Enter did nothing; the amount started at 0 even when the minimum was higher (items 8 and 10) | A form that Enter submits; the amount starts at the minimum bid, and outside the minimum and the budget it shows why and disables Place Bid |
+| 10d | Make a Bid | "Allow bid to succeed..." stayed checked for the next game, and after closing the modal (item 9) | Every choice starts afresh with each game |
+| 10d | Make a Bid, with special auctions | Each auction's form had the same field ids, so a label could focus another auction's hidden field (item 14) | Ids of its own for each form |
+| 10d | Make a Bid | A failed request's message was at the top, out of view of Place Bid; the result box was unannounced, headed by an h3 | Both are alerts under Place Bid; the box's title is a 20px line, as the League page's status boxes |
+| 10d | Bid, Watchlist and draft modals: the slot badges | Spans that searched on a click: no keyboard, and read as "REG" and "FLX" (item 13) | Buttons that say which is selected, named "Regular Slot" and "Flex Slot" with its tags. Looks the same |
+| 10d | Every league modal with a game list | The Select buttons' column had no heading, and every button was named "Select" | Headed Action; each button is named with its game, as Purchase Game's |
