@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="royalePurchaseGameForm" size="lg" title="Purchase Game" no-footer @show="initialize">
+  <b-modal id="royalePurchaseGameForm" size="lg" fullscreen="md" title="Purchase Game" no-footer @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
     <p>
       You can purchase up to 15 games, provided you have the money. You currently have
