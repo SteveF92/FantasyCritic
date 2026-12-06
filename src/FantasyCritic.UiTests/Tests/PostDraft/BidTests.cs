@@ -33,8 +33,8 @@ public sealed class BidTests : PostDraftTestBase
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
 
-        await Ui.ClickSidebarActionAsync(page, "My Current Bids");
-        var bids = Ui.Dialog(page, "My Current Bids");
+        await Ui.ClickSidebarActionAsync(page, "Pending Bids");
+        var bids = Ui.Dialog(page, "Pending Bids");
         await Expect(bids.GetByRole(AriaRole.Row).Filter(new() { HasText = game.GameName })).ToContainTextAsync("$5");
     }
 
@@ -48,8 +48,8 @@ public sealed class BidTests : PostDraftTestBase
         await LeaguePickupActions.PlaceBidAsync(player, games[1].MasterGameID, 4, counterPick: false);
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.ClickSidebarActionAsync(page, "My Current Bids");
-        var dialog = Ui.Dialog(page, "My Current Bids");
+        await Ui.ClickSidebarActionAsync(page, "Pending Bids");
+        var dialog = Ui.Dialog(page, "Pending Bids");
         var rows = dialog.Locator("tbody tr");
         await Expect(rows).ToHaveCountAsync(2);
         await Expect(rows.First).ToContainTextAsync(games[0].GameName);
@@ -63,7 +63,7 @@ public sealed class BidTests : PostDraftTestBase
         await Expect(page.GetByText("Bid priority has been changed.")).ToBeVisibleAsync();
 
         await page.ReloadAsync();
-        await Ui.ClickSidebarActionAsync(page, "My Current Bids");
+        await Ui.ClickSidebarActionAsync(page, "Pending Bids");
         await Expect(rows.First).ToContainTextAsync(games[1].GameName);
 
         // Edit the first bid's amount.

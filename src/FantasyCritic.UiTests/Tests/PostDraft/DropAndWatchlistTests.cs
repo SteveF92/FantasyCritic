@@ -28,8 +28,8 @@ public sealed class DropAndWatchlistTests : PostDraftTestBase
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.GetByText($"Drop Request for {gameName} was made.")).ToBeVisibleAsync();
 
-        await Ui.ClickSidebarActionAsync(page, "My Pending Drops");
-        var drops = Ui.Dialog(page, "My Pending Drop Requests");
+        await Ui.ClickSidebarActionAsync(page, "Pending Drops");
+        var drops = Ui.Dialog(page, "Pending Drop Requests");
         var row = drops.Locator("tbody tr").Filter(new() { HasText = gameName });
         await Expect(row).ToBeVisibleAsync();
         await row.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
