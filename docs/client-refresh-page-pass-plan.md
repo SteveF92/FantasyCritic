@@ -1047,64 +1047,66 @@ Done, one at a time:
 - **`bidGameForm`** (2026-12-06), with `possibleMasterGamesTable` and `searchSlotTypeBadge`, which the other game
   modals get too. It's on `responsiveModal`, the list one level and the chosen game the next, as Purchase Game; a
   special auction's has only the second. Checked in the browser at 375 and 1280 with a real bid, and with full slots, a
-  flex slot, a minimum bid, an early access game and two special auctions stubbed. No UI tests or compare yet.
+  flex slot, a minimum bid, an early access game and two special auctions stubbed.
 - **`bidCounterPickForm`** (2026-12-06), with `possibleCounterPicksTable`, which Player Draft's counter pick form gets
   too. It chooses from that table in place of a dropdown of names, in Make a Bid's two steps, and closes after a bid, as
   it did. `responsiveModal` has a `hide()` for that. Checked in the browser at 375 and 1280: a bid the server refused,
-  and with a placed bid, an unlinked game, full slots, closed bidding, an empty list and a failed load stubbed. No UI
-  tests or compare yet.
+  and with a placed bid, an unlinked game, full slots, closed bidding, an empty list and a failed load stubbed.
 - **`currentBidsForm`** (2026-12-06), Pending Bids since Steve renamed it. Edit is a step of its own, and on a phone the
   bids are cards. Back on a phone closes the cancel confirmation over it first. Checked in the browser at 375, 800 and
   1280 with real bids reordered, edited and cancelled, and with an error, a full roster, a smaller budget and no bids
-  stubbed. No UI tests or compare yet.
+  stubbed.
 - **`dropGameForm`** (2026-12-06). In the bid forms' two steps: it was one, with a dropdown, until Steve wanted the cover,
   which pushed the button off a phone's screen. The list is `droppableGamesTable`, which Super Drop a Game uses too.
   Checked in the browser at 375 and 1280 with a real request and real refusals, and as one step with a failed request and
-  nothing to drop. No UI tests or compare yet.
+  nothing to drop.
 - **`superDropGameForm`** (2026-12-06). As Drop a Game, with a confirmation box like Pending Bids' (Steve). Checked in the
   browser at 375 and 1280 with a counter pick and an unlinked game stubbed, and as one step with two real super drops, a
   real refusal, a failed request and no games. That also put **Use a Super Drop** on screen in the sidebar for the first
-  time. No UI tests or compare yet, and neither covers it.
+  time. Neither the UI tests nor the compare covers it.
 - **`currentDropsForm`** (2026-12-06), Pending Drops, as Pending Bids. Checked in the browser at 375 and 1280 with a real
-  request cancelled, then made again in Drop a Game's two steps, and with a refusal stubbed. No UI tests or compare yet.
+  request cancelled, then made again in Drop a Game's two steps, and with a refusal stubbed.
 - **`gameQueueForm`** (2026-12-06), Watchlist, in two steps at every size (Steve): the watchlist, then the search, which
   stays open to add several. Its order is changed as Pending Bids' is. The search is `leagueGameSearch`, pulled out of Make
   a Bid first. Checked in the browser at 375, 800 and 1280 with games really added, dragged into order, noted and removed
   and one really refused, and with a failed add, a failed note and another league's empty watchlist stubbed. Not tried
-  with a finger. No UI tests or compare yet.
+  with a finger.
 - **`proposeTradeForm`** (2026-12-06). Each side of the trade is its games' covers (Steve), side by side on a phone too, and
   a game is added from a grid of its publisher's covers, on a step of its own. With `tradeSide` and `tradeGameCover`.
-  Checked in the browser at 375 and 1280 with a real trade and a real refusal. No UI tests or compare yet.
+  Checked in the browser at 375 and 1280 with a real trade and a real refusal.
 - **`activeTradesModal`** (2026-12-06), with `tradeSummary`, which League History uses too. What each side receives is
   covers (Steve), side by side on a phone again, as in Propose Trade: family 9 had stacked them when they were names. Not
   `unmount-lazy`, which takes the whole dialog out of the page, and the next click to open it was lost. Checked in the
   browser at 375 and 1280, on both, with a real trade rescinded, and with a failed one, a budget and a counter pick
-  stubbed. No UI tests or compare yet.
+  stubbed.
 - **`createPublisherForm`**, **`changePublisherNameForm`**, **`changePublisherIconForm`**,
   **`changePublisherSloganForm`** and **`editAutoDraftForm`** (2026-12-06), together (Steve). Each is a form on
   `responsiveModal`, its button under its fields in place of the footer. `createPublisherForm` is in `leagueActionModals`
   now: inside the page's "You need to create your publisher" notice, it was removed halfway through closing. Each was
   really used in the browser at 375, with a failed create and a failed auto draft stubbed; at 1280 only the name, icon
-  and auto draft forms were looked at. No UI tests or compare yet.
+  and auto draft forms were looked at.
 - **`playerDraftGameForm`** (2026-12-06), in Make a Bid's two steps, with `leagueGameSearch`, which has an `after-results`
   slot for the unlisted game. That's a second step too. No line above the button, as in the drop forms: the bid forms have
   one above their fields (Steve asked). It scrolls to what went wrong, which is under the button and off a phone's screen.
   A pick refreshes the page itself, as well as through SignalR, so the store now ignores a league year that arrives after a
   newer one. Checked in the browser at 375 and 1280 with a whole draft's standard games, one of them unlisted, and a real
-  refusal, and with an overridable warning, an ineligible slot, a failed request and an empty search stubbed. No UI tests
-  or compare yet.
+  refusal, and with an overridable warning, an ineligible slot, a failed request and an empty search stubbed.
 - **`playerDraftCounterPickForm`** (2026-12-06), in the counter pick bid's two steps, the rest as `playerDraftGameForm`.
   Checked in the browser at 375 and 1280 with a draft's two counter picks, one of an unlisted game and the last of them
-  ending the draft, and with a warning, a refusal, a failed request, a failed load and an empty list stubbed. No UI tests
-  or compare yet.
+  ending the draft, and with a warning, a refusal, a failed request, a failed load and an empty list stubbed.
 - **`specialAuctionsModal`** (2026-12-06), a manager's. The auctions and the search are one step, the chosen game and its
   end time the next. Not `leagueGameSearch`, whose lists are a publisher's: a manager may not have one. Cancelling asks
   first, as Pending Bids and Pending Drops do. Checked in the browser at 375 and 1280 with a real auction created and
   cancelled and two end times refused, and with an ended auction, an ineligible game, a game releasing today, a refused
-  cancel, and failed and empty searches stubbed. No UI tests or compare yet.
+  cancel, and failed and empty searches stubbed.
 - **`eligibilityOverridesModal`** and **`tagOverridesModal`** (2026-12-06), together (Steve). Checked in the browser at 375
-  with a league's real overrides, and at 375 and 1280 with several tags on a game, and at 1280 with none, stubbed. No UI
-  tests or compare yet. That's every modal on the list.
+  with a league's real overrides, and at 375 and 1280 with several tags on a game, and at 1280 with none, stubbed. That's every modal on the list.
+
+Tested 2026-12-06: all 192 UI tests pass. The screenshot compare against `2f7c2a0f9`, the last tested commit, changes only
+the League page (the sidebar's renames and indents, Share beside Details, the publisher tables' frames), these modals,
+Royale's icon form (Steve's new sentence) and Manager Draft's table (its Action heading), besides a few pixels at the
+edges of other modals. axe is clean on every modal here. The compare opens a modal at its first step only, and has no page
+with Create Publisher, Super Drop a Game or Select Counter Pick. Not tried on a real phone.
 
 Notes:
 
