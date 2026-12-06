@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="current-drops-form" title="My Pending Drop Requests" @show="clearData">
+  <b-modal id="current-drops-form" title="Pending Drop Requests" @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
     <table class="table table-sm table-bordered table-striped">

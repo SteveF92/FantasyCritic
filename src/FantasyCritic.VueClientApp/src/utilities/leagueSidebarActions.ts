@@ -95,8 +95,8 @@ function getCurrentBidsAction(): SidebarAction {
   return {
     key: 'current-bids',
     icon: { fontAwesome: 'receipt' },
-    text: 'My Current Bids',
-    hoverText: 'My Current Bids',
+    text: 'Pending Bids',
+    hoverText: 'Pending Bids',
     action: { modalId: 'current-bids-form' }
   };
 }
@@ -135,8 +135,8 @@ function getPendingDropsAction(): SidebarAction {
   return {
     key: 'pending-drops',
     icon: { fontAwesome: 'hourglass-half' },
-    text: 'My Pending Drops',
-    hoverText: 'My Pending Drops',
+    text: 'Pending Drops',
+    hoverText: 'Pending Drops',
     action: { modalId: 'current-drops-form' }
   };
 }

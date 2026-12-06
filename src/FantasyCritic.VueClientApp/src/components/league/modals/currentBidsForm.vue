@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="current-bids-form" size="lg" title="My Current Bids" no-footer @show="clearData">
+  <b-modal id="current-bids-form" size="lg" title="Pending Bids" no-footer @show="clearData">
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <label class="form-label" v-show="settingPriority">Drag and drop to change order.</label>
 
