@@ -35,8 +35,12 @@
 
     <b-modal id="confirm-super-drop-modal" v-model="confirmingDrop" aria-labelledby="confirm-super-drop-question" @ok="dropGame">
       <p id="confirm-super-drop-question">
-        STEVEWRITES
-        <strong>{{ gameToDrop?.gameName }}</strong>
+        Are you absolutely sure you want to use a super drop on
+        <!-- prettier-ignore -->
+        <strong>{{ gameToDrop?.gameName }}</strong
+        >? The game will immediately be dropped.
+        <template v-if="requiredUserPublisher.superDropsAvailable > 1">You currently have {{ requiredUserPublisher.superDropsAvailable }} super drops to use.</template>
+        <template v-else-if="requiredUserPublisher.superDropsAvailable === 1">This would use the only super drop you have available right now.</template>
       </p>
     </b-modal>
   </responsiveModal>
