@@ -104,10 +104,13 @@ their family.
 - **Site text is Steve's** (2026-12-05, the About page's AI use policy). Wherever a change needs words the site
   shows, visible or not (headings, labels, buttons, table headings, alt text, `aria-label`s, hidden spans, the
   fallback message of a `makeRequest`, toasts), Claude writes `STEVEWRITES` in their place, beside any value they
-  show, and lists the places at the end of the turn. Two exceptions (2026-12-05), which Claude writes itself and
+  show, and lists the places at the end of the turn. Three exceptions (2026-12-05), which Claude writes itself and
   also lists: a Title Case label that only names what the page already names (the field's heading, a column the
   table shows, the plain noun for a control's values, like "Year"), never a button, link, action phrase or alt
-  text; and a `makeRequest` fallback of the form "Something went wrong when ...". When in doubt, the marker.
+  text; a `makeRequest` fallback of the form "Something went wrong when ..."; and the screen-reader name of a
+  control with no visible words (an icon-only button, an untitled dialog), made from words the page shows, which
+  Steve said don't meet his bar for site copy (10c, "Show Sidebar" after "Hide Sidebar"). When in doubt, the
+  marker.
   Steve finds them all by searching for `STEVEWRITES`. Words
   that already exist on the site may be reused or combined. Tests find such an element by its role, id or what's
   around it, never by the marker. Families 1 to 6 were swept for this on 2026-12-05.
@@ -262,9 +265,10 @@ their family.
     Options, the eligibility and tag overrides, Draft Schedule, Active Trades, My Current Bids and Drops. Each is a
     conversion: an offcanvas has no `ok-title`, `ok-disabled` or `@ok`, so the footer becomes a slot with its own
     buttons, and the trigger changes. `@show` still fires, so the `initialize` and `clearData` hooks keep working.
-  - **No drawers from the bottom.** Bootstrap's is a fixed-height panel with no drag or snap points, worse on a
-    phone than full screen. And no component that switches between a modal and a drawer by width: that's two code
-    paths for every dialog.
+  - **Drawers from the bottom: reconsider.** Bootstrap's is a fixed-height panel with no drag or snap points, which
+    is why this said no. The League sidebar's phone sheet (10c step 6, Steve's call) shows it can be sized to its
+    contents and closed by a swipe on its header, so a bottom sheet is back on the table for a modal on a phone. Still
+    no component that switches between a modal and a drawer by width: that's two code paths for every dialog.
   - **Some may be pages rather than dialogs**, Watchlist and League Options among them. Decided as each is reached.
   - **Earlier families:** Royale's Purchase Game (family 6) is the only modal done so far that justifies full
     screen: a search, a results table, then the chosen game. It goes back once 10d settles the breakpoint. League
@@ -564,6 +568,26 @@ from BVN's offcanvas and our own CSS. Three steps, each committed and reviewed a
      in `draftStatusHeader`.
    - The drawer's toggle button needs a name: `STEVEWRITES`.
    - The UI tests and captures at phone widths open the drawer before clicking an action.
+
+   Done (2026-12-05). The toggle sits in `leagueActions`, where the column was, so below `lg` the standings follow
+   it. What it found:
+   - b-offcanvas gives its element `role="dialog"` and `aria-modal="true"` even in place, which would tell a screen
+     reader the rest of the page is inert. Its `@breakpoint` event says which it is, and the page drops both in
+     place (attributes passed to it win). As a drawer it's labelled by the toggle. Its header is our close button
+     alone: the default header's title would be an empty `h5`.
+   - Closing on an action: a capture-phase click on the drawer closes it before the action's own click opens the
+     modal. Focus goes into the modal, one backdrop shows, and closing the modal returns focus to the toggle (the
+     drawer's focus trap hands it back). A link closes it before leaving, so the page isn't left scroll-locked.
+     Escape and the close button return focus to the toggle too. Opening it on a phone and widening the window puts
+     it back in place, with no backdrop or lock.
+   - From `lg` up, the offcanvas body is a flex row whose items don't grow, so `.league-actions` takes
+     `flex-grow: 1`.
+   - Draft Game was already safe: `draftStatusHeader` shows Draft Game (or Draft Counter Pick) as a button when
+     it's your turn.
+   - The screenshot tool finds modals through visible openers, and below `lg` the actions aren't rendered until
+     the drawer opens. The toggle has `aria-haspopup="dialog"`, and the tool's toggles now include it, as they
+     did dropdown menus.
+   - Not yet run: the UI tests and the League compare, at 10c's end.
 2. **Collapsible on the desktop.** A sidebar layout in `components/generic/`: an aside beside the content, a toggle
    button, and the collapsed state kept in localStorage. Collapsed, it slides fully away (Nuxt's default
    `offcanvas` mode), not to an icon rail, which would need an icon for each of the 40 actions.
@@ -571,6 +595,26 @@ from BVN's offcanvas and our own CSS. Three steps, each committed and reviewed a
      Their columns are set by the screen's width today (`col-lg-12` means one per row at 992 to 1199px even with
      the room), so they need to follow the space they have: a grid that fits as many as the width allows, or a
      container query.
+
+   Done (2026-12-05):
+   - `generic/sidebarLayout` holds step 1's offcanvas, its close-on-action and its dialog fixes, so `leagueActions`
+     is only the list again. One toggle above both columns: below `lg` it opens the drawer (and has
+     `aria-haspopup="dialog"`, which the screenshot tool looks for), from `lg` up it collapses the sidebar
+     (`aria-expanded`, no popup, so the tool leaves it alone). The page gives the toggle's text, still
+     `STEVEWRITES`, and the localStorage key.
+   - The modals moved out of `leagueActions` into `league/leagueActionModals`, which the page renders after the
+     layout: inside the sidebar slot they'd be in the drawer, which isn't rendered while it's closed.
+   - The sidebar's width is what the row gave `col-lg-4` and `col-xl-3`, with the same gutter, so the expanded
+     page measures as before (at 1200px: actions 223px, content 717px, publishers 346px). Collapsed, it slides out
+     to the left keeping its width, so the list doesn't rewrap on the way, and goes `visibility: hidden` at the end,
+     out of the tab order. The row clips sideways with `overflow-x: clip`, not `hidden`, which would stop step 3's
+     sticky.
+   - The publishers are a grid of one column, two once the space is 700px: two had 717px beside the sidebar at
+     1200px and one had 634px at 1199px, so the expanded desktop is unchanged. Collapsed at 1100px they're two at
+     428px. A change Steve didn't ask for: from 900 to 991px, where the sidebar is a drawer, they're now two at
+     about 345px, the width they have at 1200px.
+   - The toggle is a new row above the sidebar on the desktop, pushing the page down by a button's height. Where
+     it lives is for the redesign.
 3. **Sticky.** While the sidebar is beside the publishers (`lg` up), it stays in view as the page scrolls past
    them.
    - `position: sticky` with a small `top` on an element inside the column, not on the column: a flex row stretches
@@ -582,7 +626,348 @@ from BVN's offcanvas and our own CSS. Three steps, each committed and reviewed a
    - The catch: two scrollbars side by side can feel fiddly. Collapsing groups by default (below) helps the list
      fit.
 
-**The sidebar's contents get redesigned once we see it working.** Ideas to start from, none decided:
+   Done (2026-12-05): the in-place offcanvas element itself is sticky, so no wrapper. At 1280×700 with the
+   manager's list (1321px tall): it rests at 515px, holds 16px from the top from there down, 668px tall with 16px
+   below it, scrolls on its own to its end, and leaves with the end of the content. When the list scrolls, its
+   scrollbar takes the box's width on that side. Bootstrap's `scroll-behavior: smooth` is worth knowing when
+   measuring with `scrollTo`.
+4. **A real sidebar** (Steve, 2026-12-05, after seeing 1 to 3): it still didn't feel like a sidebar. It didn't hug
+   the left side or run the full height up to the nav, and the yellow-bordered box should go so the list sits in
+   the layout naturally. The only page with this layout, but worth trying in its best form. No tests until Steve
+   says so.
+
+   Done (2026-12-05):
+   - The League page is `fullWidth`, and from `lg` up the layout reaches past main's 12px padding on both sides.
+     The sidebar is a fixed 18rem strip in the card grey (`--bs-secondary-rgb`) down the window's left edge, from
+     the nav to the footer. Steps 2's column widths are gone, so the expanded desktop no longer measures as before.
+   - The page's header, alerts and the toggle moved into the content column, so the sidebar starts at the nav. The
+     toggle is at the content's top, above the league's name, at every width.
+   - The list is sticky at the window's top (`top: 0`, the window's height, its own thin scrollbar). On a short
+     window its last items sit below the fold until the page has scrolled past the nav.
+   - The content has 1.5rem each side and 1rem on top. `.main-content`'s 20px bottom margin moves inside the
+     content (`:has(.sidebar-layout)` in `_site.scss`), so the strip meets the footer.
+   - `leagueActions` lost its border, its padding and `bg-secondary`; the layout gives the surface and 1rem of
+     padding. The drawer below `lg` takes the same grey.
+   - At 1280px: text 312px from the left expanded, 24px collapsed, 24px from the right either way; collapsed, the
+     publishers are two at 603px.
+   - **The nav's colour** (Steve: match the top nav, or closer; experiment). Tried live at 1280px: the nav's `$dark`
+     exactly; the same with 1px `rgba(255,255,255,0.1)` edges on the sidebar and under the nav; and a step lighter,
+     `#1e2125`. The exact colour won: nav, sidebar and footer (also `$dark`) read as one frame round the page, and
+     the background's texture stops at the sidebar's edge. The edges were barely visible and split the nav from the
+     sidebar; the lighter step left a faint seam where they meet. The sidebar and the drawer are
+     `rgb(var(--bs-dark-rgb))`.
+5. **Collapse to a rail** (Steve, 2026-12-05): collapsed, the sidebar stays as a thin column with its buttons
+   showing. So far the only one is the collapse button itself, which reads "Hide Sidebar" (Steve's) when expanded
+   and is an icon alone when collapsed, so the desktop's `STEVEWRITES` button goes.
+
+   Done (2026-12-05):
+   - The collapse button is at the top of the sidebar, pinned with the list in a sticky column; the list below it
+     scrolls on its own. Collapsed, the aside narrows (`flex-basis`, 0.2s) to 4rem: the 2.5rem button and 0.75rem
+     either side. The column inside keeps its 18rem, clipped by the aside, so the list doesn't rewrap on the way,
+     and goes `visibility: hidden`.
+   - The icon: Font Awesome's sidebar icon is Pro, so `generic/sidebarIcon` draws one in SVG at Font Awesome's
+     size: a window outline with its left panel filled while the sidebar is open, and a line where the panel would
+     be while it's closed. It sits at the same spot in both states. The site's `svg { margin-right: 4px }` would
+     have pushed it off centre, so it takes `margin-right: 0`.
+   - The collapsed button still needs a name for screen readers, `aria-label="STEVEWRITES"` while collapsed. The
+     expanded one is named by its text.
+   - Below `lg` the drawer has its own button at the content's top, as before, with the new icon and the page's
+     `STEVEWRITES` text; the collapse button is hidden there, the drawer button from `lg` up.
+6. **On phones, a sheet from the bottom** (Steve, 2026-12-05). He didn't love the drawer button above the league's
+   name and wanted it part of the layout, ideally opened by a swipe, with something to show a swipe is possible and a
+   way in without a touch screen. A first try, a strip down the left edge with a grip that a swipe from it opened, was
+   stopped before it was committed: Steve could tell a bottom drawer would be much better. A swipe in from the left
+   edge is also the browser's back gesture on iOS Safari and Android's gesture navigation, so the OS could have taken
+   it and left the page.
+
+   Done (2026-12-05):
+   - Below `lg` the drawer opens from the bottom (`placement="bottom"`; in place from `lg` up, where placement doesn't
+     matter). It's as tall as its list up to 85% of the window, the list scrolling inside, in the nav's colour.
+   - The way in is a bar in the nav's colour across the window's bottom, 2rem tall with a grip, the last thing in the
+     layout and `position: sticky; bottom: 0`. It stays at the window's bottom while the page is in view and rests on
+     the footer at its end, so it covers nothing there. `.main-content`'s bottom margin now goes at every width, the
+     content keeping 20px instead. The bar is a button: a tap, a click or Enter opens the sheet, and so does a swipe up
+     of 40px that starts on it (`touch-action: none`, so it doesn't scroll the page). Its name is the page's
+     `STEVEWRITES`, as the drawer button's was.
+   - The sheet's header is a grip centred over the close button at the right. A swipe down of 40px that starts on the
+     header closes it, as do the close button, a tap on the backdrop and Escape. A mostly sideways swipe does neither.
+   - Checked at 375px with synthetic touches: up on the bar opens, down on the header closes, sideways leaves it. An
+     action in the sheet closes it and opens its modal, focus goes into the modal once the sheet has gone, and back to
+     the bar after. Not tried on a real phone.
+   - Names (Steve: these spots don't meet his bar for site copy): the collapsed rail button and the phone bar are
+     "Show Sidebar", after his "Hide Sidebar", and the sheet is a dialog named "Sidebar". The layout owns them, so the
+     page's `drawer-button-label` prop went. b-offcanvas's default `aria-labelledby` points at a title our header
+     doesn't render, and outranks `aria-label`, so it's cleared.
+
+7. **Top actions** (Steve, 2026-12-05): a league-aware function returns the page's "top actions" in priority order,
+   and the desktop rail and the phone bar each show as many from the front as they fit, as buttons that work without
+   opening the sidebar. The phone's looks like a classic app bottom bar. Its rightmost button always opens the sheet,
+   as the rail's top one opens the sidebar. An action is an icon, short text, hover text and what it does. The first
+   two set the pattern:
+   - **My Publisher:** the publisher's icon, or Font Awesome's `user` if it has none (or an invalid one); a link to
+     the publisher's page; whenever the user has a publisher.
+   - **Place Bid:** `dollar-sign`; opens the bid modal; whenever the sidebar offers Make a Bid (a publisher, the year
+     not finished, `biddingAllowed`).
+
+   Done (2026-12-05):
+   - `generic/sidebarAction.ts` is the shape: a `key`, an icon (a Font Awesome name, an emoji, or the sidebar's own
+     icon), `text`, optional `hoverText`, and a route, a modal id or a click handler. `league/leagueTopActions.ts`'s
+     `getLeagueTopActions(leagueStore)` builds the League page's list, which the page passes to `sidebarLayout` as
+     `actions`. The layout knows nothing of leagues.
+   - `generic/sidebarActionButton` draws one, as a `router-link` or a button, in the rail (a row with its text, or the
+     icon alone, 40px square, centred under the toggle's icon) or the bar (icon over text). Hover text is a BVN
+     tooltip on hover and focus, mounted on the body (`.body`): mounted beside the button it adds an empty span, and a
+     gap, to the flex stack. No hover text, no tooltip. Icon-only, the text is the button's `aria-label`.
+   - The rail shows every action under the toggle while expanded, and as many as the window's height fits while
+     collapsed. The bar shows as many as fit at 4.5rem each, less one for the button that opens the sheet: four at
+     375px. The bar replaces step 6's handle: same sticky place and grip, swipe up still opens the sheet.
+   - Hover text reuses the sidebar's own wording: My Publisher's is "My Publisher Details", Place Bid's "Make a Bid".
+     The bar's last button reads `STEVEWRITES`.
+   - Checked at 375px (the bar's three buttons; Place Bid opens the bid modal, the last opens the sheet) and 1280px
+     (expanded and collapsed; Make a Bid shows on hover). A publisher with an emoji icon wasn't in the data I used.
+   - Then (Steve): the bar's last button isn't a sidebar, so not the sidebar icon, and the bar loses its grip. It's
+     Font Awesome's `chevron-up`, the way the sheet comes, beside Steve's "Expand". Not the hamburger: on a phone
+     the site nav's toggle is already one, top right, and two that open different menus confuse. Nor the ellipsis,
+     iOS's More tab, which fits "more" better than "Expand". Kept the button itself: a last-place overflow tab is
+     the usual bar (iOS's More tab, the Menu or profile tab in most apps), and without it there'd be no way into the
+     sheet without a touch screen. Swipe up on the bar still opens it. The sheet keeps its own grip.
+   - Then (Steve): no top actions in the expanded sidebar; it's a work item of its own. The rail shows them only
+     while collapsed, as icons.
+   - Then (Steve, 2026-12-06): the rail and the bar get separate lists, `getLeagueSideActions` and
+     `getLeagueBottomActions` in `utilities/leagueTopActions.ts` (the type moved to `types/sidebarAction.ts`). Each
+     action is built by its own getter from only what it shows, and the lists pick them by the year's phase
+     (pre-draft, drafting, in season, finished) and the user's role. An action can be disabled (focusable for its
+     tooltip, nothing to do) or highlighted green, and its icon can be layered Font Awesome icons (with masks for a
+     cut-out badge) or an image of our own painted in the icon colour. All-Time Stats and View Royale Group moved from
+     the page header into the rail and the sidebar.
+
+8. **The expanded sidebar grows from the rail** (Steve, 2026-12-06). Expanding the sidebar doesn't swap the rail for
+   another list: the rail's own buttons stay where they are and gain their text to the right of their icons, as the
+   toggle gains "Hide Sidebar". Expanded, every side action shows, and the actions and everything below them scroll
+   together when they're taller than the window; collapsed, the rail still shows as many as fit. Until step 10 the old
+   list stays below the actions, so some show twice for now.
+
+   Done (2026-12-06): `sidebarLayout` gives the rail every side action while open, with their text, each stretched
+   across the sidebar; collapsed, as many as fit, icons only. The actions and the list share one scroll area
+   (`.sidebar-rail-scroll`); collapsed, the list is `display: none` at once, so the rail has nothing to scroll. The
+   toggle is 2.5rem tall either way and doesn't shrink: it was 30px collapsed and 38px open (squeezed by the list),
+   which moved the actions 8px. A button whose text is showing has no tooltip when its hover text is the same. Long
+   text wraps. Checked on the in-season seeded league: no movement of the actions or the page while opening or
+   closing (slowed to 4s), and the phone's sheet still opens with the old list.
+
+9. **An inventory of the old sidebar, and a check that nothing is lost.** Every entry the old sidebar
+   (`leagueActions.vue`) can show gets a row in a table here: its text, its condition, what it opens (a modal id or a
+   route), and its new home (a top action's key, a group in step 10's section, or dropped because Steve says so). That
+   includes what isn't a button: the publisher's icon and names at the top, the "(Pause Draft First)" notes, and the
+   entries whose text changes with state (My Publisher Details / Move Games, Pause / Resume Draft, Enable / Disable
+   Editing Finished Year). Each entry not already a top action gets a `SidebarAction` getter like theirs, keyed the
+   same way, with the old text and a placeholder icon until Steve picks one.
+
+   The check is a snippet, kept here rather than shipped, run in the browser's console on the League page with the
+   sidebar expanded. It collects what the old list offers (each button's `aria-controls`, the modal it opens, and each
+   link's `href`) and what the new sidebar offers (the rail and step 10's section), and lists anything the old one has
+   and the new one doesn't. It's run on every state link from the seeded leagues and the snapshot, as the manager and
+   as a player, and the old list goes only when every run comes back empty.
+
+   Then (Steve, 2026-12-06): done together, a piece at a time, with **the old component's code as the checklist**
+   rather than a table. Once a piece of `leagueActions.vue` is accounted for in every state, it's deleted from there,
+   so what's left is what's still to do. The phone is set aside for now: its sheet is still `leagueActions.vue`, so
+   it loses each piece as it goes, until the phone pass. Gone so far, and so missing from the phone's sheet:
+   - **The publisher's icon, publisher name and player name** at the top. The icon was already My Publisher's, and
+     its hover text is now "Publisher Details for" the publisher's name (Steve's words). Its text stays "My
+     Publisher": as the text, the name was the one label we don't control, and a long one wrapped to three lines;
+     and "My Publisher" says where it goes. The player's name isn't in the sidebar any more; it's on the page, in the
+     standings and the publisher's card.
+   - **All-Time League Stats and View Royale Group.** In season and after, the rail now has them for anyone who can
+     see the league, not just its players: a visitor, or a manager who doesn't play, gets those two alone.
+   - **Public Actions** (Steve, 2026-12-06): League History, League Options and Draft Schedule (with two drafts or
+     more) end every phase's side list, for anyone who can see the league, followed by an **Overrides** group that
+     opens and closes: Eligibility Overrides (`gavel`) and Tag Overrides (`scale-balanced`), their hover text the old
+     "See ..." wording. A group is a `SidebarActionGroup` in the side list (which is now `SidebarItem[]`):
+     `generic/sidebarActionGroup` draws it in the open sidebar as a row of text with no icon, lined up with the
+     actions' text, and a chevron, closed to start. The collapsed rail leaves groups out. On a phone, a visitor's sheet
+     is now empty.
+
+   Then (Steve, 2026-12-06): dividers between sections, with no labels. The side list is three sections in every
+   phase (`SidebarItem[][]`, the layout's `sideSections`): My Publisher with All-Time Stats and the Royale group, the
+   phase's own actions, then the public ones and Overrides. The layout puts an `hr` between sections that have
+   anything in them, across the sidebar, or 2.5rem in the collapsed rail, where its height counts towards what fits
+   and the rail never ends on one.
+
+   Then (Steve): All-Time Stats and View Royale Group show in every phase, before and during drafts too, rather than
+   leave My Publisher alone above a divider there. Simpler, and there's room.
+
+   Then (Steve): for the manager of a league with no Royale group, View Royale Group's place is **Enable Royale**,
+   with the same icon, and the page header no longer has it (or the links row it sat in). The page gives the side
+   list a `LeagueRoyale`: the group's link, a way to enable one and whether that's under way (the action is disabled
+   meanwhile, as the header button was), or neither.
+   - **Publisher Details** (Steve, 2026-12-06). My Publisher Details is My Publisher; its "/ Move Games" wording,
+     with special slots, is gone, and Steve is noting a clearer way to show how to move games. The three Change
+     Publisher entries are a **Publisher Settings** group at the end of the phase's section, in every phase, whenever
+     you have a publisher: Change Publisher Name (`pen`), and for Plus users Change Publisher Icon (`icons`) and Change
+     Publisher Slogan (`bullhorn`). The page passes `isPlusUser` to the side list. Player Actions in the old sidebar
+     now shows only while the year isn't finished, as nothing else is left in it after.
+
+   Then (Steve, 2026-12-06): **the sidebar is markup**, not arrays. Built from functions, the sections, groups and
+   dividers were hidden in `if`s by phase, which is how a manager's Publisher Settings ended up in one section with the
+   draft controls; and the generic layout had grown a small renderer for them. Now `league/leagueSidebar.vue` reads top
+   to bottom like the old list, each condition beside its item, and sits in the layout's `sidebar` slot, so the same
+   markup is the open sidebar, the collapsed rail and the phone's sheet (which gets back everything moved so far). It
+   was switched as it stood, sections and order unchanged and checked state by state; regrouping by purpose comes next.
+   - `utilities/leagueSidebarActions.ts` (was `leagueTopActions.ts`) keeps each action's getter, gathered in a
+     `leagueSidebarActions` catalog the markup calls, so an action's icon and text still live in one place. The
+     phone's bar keeps its priority lists there, `getLeagueBottomActions`.
+   - `generic/sidebarSection` holds a run of items; a line divides each section with anything in it from the one
+     before (CSS alone: an empty section, all `v-if`s false, draws nothing). `generic/sidebarItem` is one action, its
+     text hidden in the rail. `generic/sidebarActionGroup` takes its items as markup, and hides in the rail.
+   - `sidebarLayout` provides whether its sidebar is drawn as the rail (`utilities/sidebarRailOnly.ts`): collapsed
+     and in place, so never on a phone. Anything else with `sidebar-open-only` hides in the rail; the old list sits in
+     one until it's empty (gone with it in step 10).
+   - The collapsed rail no longer counts what fits: it scrolls instead, by wheel or touch, with no scrollbar. The first
+     icons still show first.
+
+10. **The detailed actions** (Steve, 2026-12-06). Below the top actions, a section with everything else from the old
+    sidebar, in groups, perhaps collapsible ones; to be tried out. It leaves out whatever the rail is already showing,
+    so nothing shows twice. Once step 9's check passes everywhere, the old list and `leagueActions.vue` go.
+
+    Then (Steve, 2026-12-06): the old sidebar's groups were right; the new one puts what's used most above the
+    dividers and the rest in groups at the bottom. Each action shows in one place at a time. Six sections:
+    1. You: My Publisher, All-Time League Stats, the Royale group.
+    2. Playing, for a player while the year is live, with no phase branches: each action's own condition places it
+       (bids, trades and drops need the first draft done and no draft running). Draft Game / Draft Counter Pick during a
+       draft, the same for a manager as any player (disabled off their turn); Watchlist; the bids, trades and drops,
+       with **Use a Super Drop** after Drop a Game while you have one; Set Auto Draft while a draft is pending or
+       running. Then Publisher Settings.
+    3. The draft controls, for the manager while drafting: Draft Game for Next Player (always here now, disabled while
+       paused), Pause / Resume, Undo, Skip, Reset, Edit Player Auto Draft.
+    4. What the manager uses most. Before the draft: Invite a Player, Edit Draft Order, Manage Drafts. Always: Change
+       Year-Specific Options (year live), **Change General League Options**. Before the draft: Manage Active Players,
+       Edit Player Auto Draft. Then **Special Auctions** (after the first draft, year live) and **Start New Year**
+       (while a year is open for play that the league hasn't started).
+    5. The league: League History, League Options, Draft Schedule, and for anyone but the manager the Overrides group.
+    6. The rest of the manager's actions, in groups under the old sidebar's headings, less whatever an earlier section
+       shows. **League Management**: Post new Message to League, Manage Drafts and Edit Draft Order once play starts,
+       Promote new League Manager, Enable / Disable Editing Finished Year. **Player Management**: Invite a Player once
+       play starts, Create Publisher For User before, Edit Player Auto Draft for a pending draft in season, Edit
+       Publishers, Add / Remove Publisher Game, Reassign a Publisher, Disconnect a Player, Remove a Publisher, Remove a
+       Player From the League. **Override Actions**: Associate Unlinked Game, Score a Game Manually, Override "Will not
+       Release", and Override Game Eligibility and Tags, which the manager now always gets in place of the public
+       Overrides group (Steve: simpler).
+
+    The new actions use the old sidebar's text and a placeholder icon until Steve picks one; the manager's two override
+    modals take the public ones' `gavel` and `scale-balanced`. `leagueActions.vue` is gone, and with it the layout's
+    `sidebar-open-only`. Checked state by state: in season and a finished year as the snapshot's manager, before the
+    draft and during it as the seeded manager, and a player on their turn.
+
+    Then (Steve, 2026-12-06): **groups have icons**, so the rail has a row for every row of the open sidebar and
+    nothing moves as it opens. In the open sidebar a group's row is its icon, text and chevron, like an action's; in
+    the rail it's the icon alone, with its text as the tooltip, and clicking it opens the sidebar with that group open,
+    scrolled into view (open groups and wrapped text above can push it down). The layout provides the way to open it
+    beside whether it's the rail. Icons: Publisher Settings `user-gear`, League Management `gear`, Player Management
+    `users`; Overrides and Override Actions to come.
+
+    Then (Steve): to keep a manager's sidebar from scrolling, Change General League Options and Change Year-Specific
+    Options move into League Management, after Post new Message to League, in every phase. In season the manager's
+    own section is Special Auctions alone (and Start New Year when there's one to start).
+
+    Then (Steve): rows are 2.25rem, text 0.875rem and icons 1rem, so an in-season manager's list fits a 1080p window.
+    Every action and group has an icon. League History and League Options join the top section, after the Royale
+    group; Special Auctions moves into League Management, after Manage Drafts and Edit Draft Order. The manager's own
+    section is left with the pre-draft setup and Start New Year, so in season it shows only when a year is open to
+    start. Draft Schedule and the public Overrides group make up the league's section.
+
+    Then (Steve): Start New Year goes to the very top, above My Publisher, whenever there's a year to start. The
+    manager's own section is now just the pre-draft setup.
+
+    Then (Steve): the player's own actions are a **Player Actions** group (`gamepad`) that starts open
+    (`start-expanded`), with **My Publisher Settings** after it in the same section. In the rail an open group shows
+    its icon and then its items' icons, row for row with the open sidebar, so the player's actions (the green Draft Game
+    among them) stay in the rail; a closed group is its icon alone. Start New Year checks `openForCreation`, as the
+    server does.
+
+    Left over: `draftStatusHeader` still tells the manager to look "under 'Draft Management' in the sidebar", a heading
+    that no longer exists (Steve's copy). A beta tester can't see Start New Year for a year open only to beta users,
+    which the server would offer. Not seen on screen, for want of test data: Start New Year, Use a Super Drop, Remove a
+    Publisher, and Disable Editing Finished Year.
+
+    Then (Steve): on a short page the sidebar runs down to the footer: the app's container is a flex column whose row,
+    main, the League page's wrapper and the sidebar layout grow to fill it. And from lg up the **top nav is sticky**, on
+    every page, so the sidebar doesn't move as the page scrolls. `topNavBar` measures itself into `--top-nav-height`;
+    the rail sticks below it, `html`'s `scroll-padding-top` keeps jump links and `scrollIntoView` below it, the
+    router's hash scrolling takes the same offset, and toasts sit under it. Below lg the nav scrolls away as before. The
+    server-rendered Account pages keep their own layout.
+
+11. **The phone's bar** (Steve, 2026-12-06). The sheet is already the new sidebar, since step 10's markup fills it.
+    The bar is still fed by step 7's `getLeagueBottomActions`, phase branches in a function, the style the sidebar left.
+    - The bar gets markup of its own, `league/leagueBottomBar.vue`, one block per situation, in the layout's new `bar`
+      slot; `getLeagueBottomActions` and the layout's `bottomActions` prop go. The sidebar is organised by where each
+      action lives; the bar by what matters to this person now, so they don't share markup. Icons and text still come
+      from the `leagueSidebarActions` catalog, and the conditions from the store's getters.
+    - At most four actions and Expand, at every width below `lg`, like a classic app bar: a tablet's items are wider,
+      not more. The bar no longer measures itself. A situation lists its items in order; an item that doesn't apply
+      lets the next move up, and past four they're hidden.
+    - My Publisher is always at the far left when there is one (Steve). The situations, `*` when it applies:
+
+      | Situation | Bar |
+      |---|---|
+      | Visitor (no publisher, not the manager), any phase | League History, League Options, All-Time Stats\*, Royale group\* |
+      | Player, before the draft | My Publisher, Watchlist, Set Auto Draft, League Options |
+      | Manager, before the draft | My Publisher, Watchlist, Invite a Player, Edit Draft Order\* or else Manage Drafts |
+      | Player, drafting | My Publisher, Draft Game (green on their turn), Watchlist, Set Auto Draft |
+      | Manager, drafting | My Publisher, Draft Game on their turn or else Draft Game for Next Player, Watchlist, Pause / Resume |
+      | Player, in season | My Publisher, Place Bid, My Current Bids, Watchlist |
+      | Manager who doesn't play, in season | Post Message, Change Year-Specific Options, League History, League Options |
+      | Year finished | My Publisher, Start New Year\* (manager), League History, All-Time Stats\*, Royale group\* |
+
+    - Alongside (Steve): an audit of the sidebar against the old `leagueActions.vue` as it was before step 9 took
+      anything out (`e1e15fbcc^`) and the page header's links, entry by entry and condition by condition.
+
+    Done (2026-12-06):
+    - `league/leagueBottomBar.vue` is one `v-if` chain: visitor, year finished, drafting, before the draft, in season
+      with a publisher, in season without. `generic/sidebarBarItem` is one action in the bar, as `sidebarItem` is in
+      the sidebar. The layout's `bar` slot sits in a `display: contents` box whose fifth child on is hidden, so the
+      cap is CSS and needs no counting. `getLeagueBottomActions` and its draft-pick chooser are gone; the bar's markup
+      chooses between the manager's and the player's pick. `canStartNewYear` moved into the league store, shared by
+      the sidebar and the bar.
+    - The year-finished row can have five: a manager who plays, with a year to start, three years or more and a Royale
+      group (or Enable Royale, in the group's place as in the sidebar) loses the Royale one.
+    - Checked at 375px by stubbing the store on the seeded pre-draft league: every row above, the drafting rows on and
+      off the user's turn (Draft Game green on it), a manager without a publisher drafting (Draft Game for Next
+      Player, Pause Draft), and the five-item finished row. At 768px the same five, 149px each. A bar button opens its
+      modal and Expand opens the sheet.
+    - The audit: nothing is lost. Every entry and header link is in the sidebar under the same condition or a wider
+      one, and every modal it opens is rendered for that role. The differences, all but one already Steve's calls:
+      Draft Game / Draft Counter Pick show disabled off the user's turn; Undo and Skip show disabled with the "(Pause
+      Draft First)" note as hover text; the publisher's name and player name and "/ Move Games" went; Start New Year
+      shows only when a year is open for creation (beta-only years deferred). The one not decided: the manager's
+      Override Game Eligibility and Override Game Tags, which replaced the public "See" ones for the manager, now show
+      in a finished year too, where the old list hid them. Enable / Disable Editing Finished Year is in League
+      Management under the old condition (first draft finished, year finished), seen by stubbing a finished year.
+
+    Then (Steve, 2026-12-06): the bar has no Royale group (nor Enable Royale): in the finished year's row League
+    Options takes its place, and the visitor's row, which already has League Options, just loses it. In a finished year
+    everyone, the manager too, gets the public Overrides group with the "See" versions; the manager's Override Game
+    Eligibility and Override Game Tags show only while the year is live, and the Override Actions group shows only
+    while it has something in it (the year live, or finished and under review), as in the old list.
+
+    Then (Steve): opening a group in the phone's sheet closed the sheet, since any button or link in it closed it
+    for step 1's close-on-action. Now a button that controls something inside the sheet (`aria-controls`, a group's
+    content) and a disabled action leave it open. `aria-expanded` alone wouldn't do: BVN's `v-b-modal` puts it on every
+    modal trigger. Checked at 375px: groups open and close in the sheet, an action closes it and opens its modal, a
+    link closes it and leaves the page unlocked.
+
+    Then (Steve): the bar rested on the footer at the page's end, in the same colour, so it read as the footer's first
+    row. It's now `position: fixed` across the window's bottom, out of the page's flow, and slides down out of view
+    (0.2s, then `visibility: hidden`, out of the tab order) once the layout's end, and so the footer's top, is in view;
+    scrolling back up brings it back. A scroll or resize listener (one check per frame) and a ResizeObserver on the
+    layout, for height changes with no scroll, decide. The content's end is never under it: by the time the end is in
+    view, the bar is going. A page that shows its end before any scrolling keeps the bar, since nothing could bring it
+    back; there it covers the footer's last row (about 52px). The League page is far taller than a phone, so that's a
+    case for a future page that uses the layout. Checked at 375px: the bar at the top and just above the footer, gone
+    once the footer's edge is in, back 400px up; a window taller than the page keeps it; a bar button opens its modal
+    and a swipe up still opens the sheet.
+
+**Ideas for the expanded sidebar's contents**, from before steps 8 to 10, none decided:
 
 - A "right now" area: one or two prominent buttons chosen by the year's state (Draft Game on your turn, Make a
   Bid and Watchlist in season, View Trades when one is proposed). The store already knows the state
