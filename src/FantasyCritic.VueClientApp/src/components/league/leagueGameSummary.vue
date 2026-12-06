@@ -1,19 +1,18 @@
 <template>
-  <div class="container-fluid">
-    <span class="full-toggle-section">
-      <span v-if="requiredLeagueYear.settings.hasSpecialSlots" class="single-toggle-section">
+  <div>
+    <div class="full-toggle-section">
+      <div v-if="requiredLeagueYear.settings.hasSpecialSlots" class="single-toggle-section">
         <label for="viewModeToggle" class="form-label">View Mode</label>
-        <toggleSwitch id="viewModeToggle" v-model="editableDraftOrderView" class="toggle" :labels="{ checked: 'Draft Order', unchecked: 'Slot Order' }" :width="107" />
-      </span>
+        <toggleSwitch id="viewModeToggle" v-model="editableDraftOrderView" :labels="{ checked: 'Draft Order', unchecked: 'Slot Order' }" :width="107" />
+      </div>
 
-      <span class="single-toggle-section">
+      <div class="single-toggle-section">
         <label for="showProjectionsToggle" class="form-label">Show Projections</label>
-        <toggleSwitch id="showProjectionsToggle" v-model="editableShowProjections" class="toggle" :labels="{ checked: 'On', unchecked: 'Off' }" />
-      </span>
-    </span>
-    <div class="row league-summary">
-      <div v-for="publisher in publishers" :key="publisher.publisherID" class="col-xl-6 col-lg-12">
-        <a :id="publisher.publisherID" />
+        <toggleSwitch id="showProjectionsToggle" v-model="editableShowProjections" :labels="{ checked: 'On', unchecked: 'Off' }" />
+      </div>
+    </div>
+    <div class="row">
+      <div v-for="publisher in publishers" :id="publisher.publisherID" :key="publisher.publisherID" class="col-xl-6 col-lg-12">
         <minimalPlayerGameTable :publisher="publisher" :league-year="requiredLeagueYear"></minimalPlayerGameTable>
       </div>
     </div>
