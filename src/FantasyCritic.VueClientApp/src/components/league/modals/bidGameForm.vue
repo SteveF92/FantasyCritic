@@ -11,43 +11,7 @@
       </ul>
     </div>
 
-    <div v-if="!specialAuction" v-show="!chosenGame">
-      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
-
-      <div class="button-row mb-3">
-        <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" @click="getTopGames">Show Top Available Games</b-button>
-        <b-button variant="secondary" @click="getQueuedGames">Show My Watchlist</b-button>
-        <b-button v-if="requiredLeagueYear.publicBiddingGames" variant="secondary" @click="getThisWeeksPublicBids">Show This Week's Bids</b-button>
-      </div>
-
-      <template v-if="requiredLeagueYear.settings.hasSpecialSlots">
-        <p :id="`${formID}-slots`" class="form-label fw-bold">Top Available by Slot</p>
-        <div class="search-tags" role="group" :aria-labelledby="`${formID}-slots`">
-          <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" all-slots :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
-          <searchSlotTypeBadge
-            :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-            :selected="selectedSlotKey === 'regular'"
-            @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
-          <searchSlotTypeBadge
-            v-for="(specialSlot, index) in requiredLeagueYear.slotInfo.specialSlots"
-            :key="index"
-            :game-slot="specialSlot"
-            :selected="selectedSlotKey === `special-${index}`"
-            @click="getGamesForSlot(specialSlot, `special-${index}`)"></searchSlotTypeBadge>
-        </div>
-      </template>
-
-      <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-      <loadingSpinner v-show="search.isBusy" class="mt-3" />
-
-      <template v-if="searchMode">
-        <template v-if="possibleMasterGames.length > 0">
-          <h3>{{ searchHeading }}</h3>
-          <possibleMasterGamesTable ref="gamesTable" :model-value="chosenGame" :possible-games="possibleMasterGames" bid-mode @update:model-value="chooseGame"></possibleMasterGamesTable>
-        </template>
-        <b-alert v-else variant="info" :model-value="true">No games were found.</b-alert>
-      </template>
-    </div>
+    <leagueGameSearch v-if="!specialAuction" v-show="!chosenGame" ref="gameSearch" my-watchlist public-bids bid-mode @select="chooseGame"></leagueGameSearch>
 
     <section v-if="bidMasterGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
       <b-button v-if="chosenGame && !isFullScreen" variant="secondary" class="mb-3" @click="backToGames">Go Back</b-button>
@@ -109,39 +73,21 @@
 import { defineComponent, useId, type PropType } from 'vue';
 import { mapActions, mapState } from 'pinia';
 
-import {
-  leagueClient,
-  type MasterGameYearViewModel,
-  type PickupBidRequest,
-  type PickupBidResultViewModel,
-  type PossibleMasterGameYearViewModel,
-  type PublisherGameViewModel,
-  type PublisherSingleSlotRequirementsViewModel,
-  type SpecialAuctionViewModel
-} from '@/api/clients';
+import { leagueClient, type MasterGameYearViewModel, type PickupBidRequest, type PickupBidResultViewModel, type PublisherGameViewModel, type SpecialAuctionViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import type { PopoverContent } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import ResponsiveModal from '@/components/generic/responsiveModal.vue';
-import SearchSlotTypeBadge from '@/components/league/gameTables/searchSlotTypeBadge.vue';
-import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
-import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import LeagueGameSearch from '@/components/league/leagueGameSearch.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';
 import { useValidationForm } from '@/validation';
 
-type SearchMode = 'search' | 'topAvailable' | 'watchlist' | 'publicBids' | null;
-
 interface BidGameFormData {
-  searchGameName: string;
   chosenGame: MasterGameYearViewModel | null;
   bidAmount: number | '';
   bidResult: PickupBidResultViewModel | null;
   conditionalDropID: string | null;
-  possibleMasterGames: PossibleMasterGameYearViewModel[];
-  searchMode: SearchMode;
-  selectedSlotKey: string | null;
   allowIneligibleSlot: boolean;
 }
 
@@ -156,14 +102,11 @@ export default defineComponent({
 
     const { meta: formMeta } = useValidationForm();
     // Each special auction has this form too, so its ids can't be fixed.
-    return { allowIneligibleText, formMeta, formID: `bid-game-${useId()}`, search: useRequest(), submit: useRequest() };
+    return { allowIneligibleText, formMeta, formID: `bid-game-${useId()}`, submit: useRequest() };
   },
   components: {
-    PossibleMasterGamesTable,
+    LeagueGameSearch,
     MasterGameSummary,
-    SearchSlotTypeBadge,
-    LoadingSpinner,
-    GameSearchBox,
     ResponsiveModal
   },
   props: {
@@ -172,14 +115,10 @@ export default defineComponent({
   },
   data(): BidGameFormData {
     return {
-      searchGameName: '',
       chosenGame: null,
       bidAmount: 0,
       bidResult: null,
       conditionalDropID: null,
-      possibleMasterGames: [],
-      searchMode: null,
-      selectedSlotKey: null,
       allowIneligibleSlot: false
     };
   },
@@ -190,20 +129,6 @@ export default defineComponent({
     },
     bidAmountRules(): string {
       return `required|integer|min_value:${this.requiredLeagueYear.settings.minimumBidAmount}|max_value:${this.requiredUserPublisher.budget}`;
-    },
-    searchHeading(): string {
-      switch (this.searchMode) {
-        case 'search':
-          return 'Search Results';
-        case 'topAvailable':
-          return 'Top Available Games';
-        case 'watchlist':
-          return 'Watchlist';
-        case 'publicBids':
-          return "This Week's Public Bids";
-        default:
-          return '';
-      }
     },
     showEarlyAccessWarning(): boolean {
       return (
@@ -236,50 +161,9 @@ export default defineComponent({
     ...mapActions(useLeagueStore, ['notifyAction']),
     formatCurrency,
     async initialize(): Promise<void> {
-      this.search.reset();
-      this.searchGameName = '';
       this.chosenGame = null;
       this.clearBid();
-      if (this.specialAuction) {
-        return;
-      }
-      await this.getTopGames();
-    },
-    async searchGame(): Promise<void> {
-      await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
-    },
-    async getTopGames(): Promise<void> {
-      await this.fetchGames('topAvailable', null, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID, null)
-      );
-    },
-    async getQueuedGames(): Promise<void> {
-      await this.fetchGames('watchlist', null, () => leagueClient.currentQueuedGameYears(this.requiredUserPublisher.publisherID, null));
-    },
-    async getThisWeeksPublicBids(): Promise<void> {
-      await this.fetchGames('publicBids', null, () =>
-        leagueClient.thisWeeksPublicBiddingGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID)
-      );
-    },
-    async getGamesForSlot(slotInfo: PublisherSingleSlotRequirementsViewModel, slotKey: string): Promise<void> {
-      const slotJSON = JSON.stringify(slotInfo);
-      const base64Slot = btoa(slotJSON);
-      await this.fetchGames('topAvailable', slotKey, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID, base64Slot)
-      );
-    },
-    async fetchGames(searchMode: SearchMode, slotKeyToSelect: string | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
-      this.possibleMasterGames = [];
-      this.searchMode = null;
-      this.selectedSlotKey = slotKeyToSelect;
-
-      const result = await this.search.makeRequest(searchAction, 'Failed to search for games.');
-      if (!result.ok) {
-        return;
-      }
-
-      this.possibleMasterGames = result.value;
-      this.searchMode = searchMode;
+      await this.getGameSearch()?.start();
     },
     async chooseGame(game: MasterGameYearViewModel): Promise<void> {
       await this.getModal().slideForward(() => {
@@ -297,7 +181,11 @@ export default defineComponent({
       await this.getModal().slideBack(() => {
         this.chosenGame = null;
       });
-      (this.$refs.gamesTable as InstanceType<typeof PossibleMasterGamesTable> | undefined)?.focusGame(game.masterGameID);
+      this.getGameSearch()?.focusGame(game.masterGameID);
+    },
+    // A special auction's form has none: it's for one game.
+    getGameSearch(): InstanceType<typeof LeagueGameSearch> | undefined {
+      return this.$refs.gameSearch as InstanceType<typeof LeagueGameSearch> | undefined;
     },
     getModal(): InstanceType<typeof ResponsiveModal> {
       return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
