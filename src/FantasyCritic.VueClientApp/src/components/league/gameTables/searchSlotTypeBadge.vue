@@ -1,26 +1,25 @@
 <template>
-  <span class="highlight-area" :class="{ highlight: selected }">
-    <span v-if="name">
-      <span class="badge tag-badge regular-slot-badge search-tag">
-        {{ name }}
-      </span>
-    </span>
-    <span v-if="!name">
-      <template v-if="gameSlot.requiredTags.length === 1">
-        <masterGameTagBadge :tag-name="gameSlot.requiredTags[0]" short no-popover class="search-tag"></masterGameTagBadge>
+  <button type="button" class="highlight-area" :class="{ highlight: selected }" :aria-pressed="selected">
+    <span v-if="name" class="badge tag-badge regular-slot-badge search-tag">
+      <template v-if="name === 'REG'">
+        <span aria-hidden="true">REG</span>
+        <span class="visually-hidden">Regular Slot</span>
       </template>
-      <template v-else>
-        <span class="badge tag-badge search-tag" :style="getMultiBadgeColor(gameSlot.requiredTags)">FLX</span>
-      </template>
+      <template v-else>{{ name }}</template>
     </span>
-  </span>
+    <masterGameTagBadge v-else-if="gameSlot.requiredTags.length === 1" :tag-name="gameSlot.requiredTags[0]" short no-popover class="search-tag"></masterGameTagBadge>
+    <span v-else class="badge tag-badge search-tag" :style="getMultiBadgeColor(gameSlot.requiredTags)">
+      <span aria-hidden="true">FLX</span>
+      <span class="visually-hidden">Flex Slot: {{ flexTagNames }}</span>
+    </span>
+  </button>
 </template>
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
 import type { PublisherSingleSlotRequirementsViewModel } from '@/api/clients';
-import { getMultiBadgeColor } from '@/utilities/masterGameTags';
+import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
@@ -32,8 +31,13 @@ export default defineComponent({
   },
   props: {
     gameSlot: { type: Object as PropType<PublisherSingleSlotRequirementsViewModel>, required: true },
-    name: { type: String as PropType<string | null>, default: null },
+    name: { type: String as PropType<'ALL' | 'REG' | null>, default: null },
     selected: { type: Boolean, default: false }
+  },
+  computed: {
+    flexTagNames(): string {
+      return this.gameSlot.requiredTags.map((x) => getMatchingTag(x).readableName).join(', ');
+    }
   }
 });
 </script>
@@ -43,23 +47,23 @@ export default defineComponent({
   background-color: #cccccc;
 }
 
-.search-tag {
-  cursor: pointer;
-}
-
 .search-tag:hover {
   opacity: 0.8;
 }
 
+/* Positioned to hold the badge's hidden text in. */
 .highlight-area {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 5px;
+  border: 0;
   border-radius: 10px;
+  background: none;
 }
 
 .highlight {
-  background-color: #000000;
+  background-color: black;
 }
 </style>
