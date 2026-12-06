@@ -37,3 +37,63 @@
 .modal-header .btn-close::before {
   content: '\00d7';
 }
+
+/* slideTransition's animation. Only the element that slides is pictured: without this the browser would fade the whole page
+   as well. */
+:root[data-slide] {
+  view-transition-name: none;
+}
+
+::view-transition-group(slide) {
+  overflow: clip;
+}
+
+::view-transition-old(slide),
+::view-transition-new(slide) {
+  animation: 0.25s ease both;
+  mix-blend-mode: normal;
+}
+
+:root[data-slide='forward'] {
+  &::view-transition-old(slide) {
+    animation-name: slide-out-left;
+  }
+
+  &::view-transition-new(slide) {
+    animation-name: slide-in-right;
+  }
+}
+
+:root[data-slide='back'] {
+  &::view-transition-old(slide) {
+    animation-name: slide-out-right;
+  }
+
+  &::view-transition-new(slide) {
+    animation-name: slide-in-left;
+  }
+}
+
+@keyframes slide-out-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}

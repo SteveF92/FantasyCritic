@@ -15,6 +15,7 @@
 <script lang="ts">
 import { defineComponent, ref, type PropType } from 'vue';
 
+import { slideTransition, type SlideDirection } from '@/utilities/slideTransition';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useModalBack, type ModalBackHandler } from '@/composables/useModalBack';
 
@@ -25,14 +26,50 @@ export default defineComponent({
     const open = ref(false);
     // Where fullscreen="md" applies.
     const isFullScreen = useMediaQuery('(max-width: 767.98px)');
-    useModalBack(open, isFullScreen, () => props.onBack);
-    return { open, isFullScreen };
+    const browserAnimated = useModalBack(open, isFullScreen, () => props.onBack);
+    // How far down each level the modal has gone forward from was, the deepest last. Not reactive: nothing renders from it.
+    const scrollPositions: number[] = [];
+    return { open, isFullScreen, browserAnimated, scrollPositions };
   },
   props: {
     id: { type: String, required: true },
     title: { type: String, required: true },
     // For a modal that's more than one level deep: takes it back a level. Null closes the modal.
     onBack: { type: Function as PropType<ModalBackHandler | null>, default: null }
+  },
+  watch: {
+    open(): void {
+      this.scrollPositions.length = 0;
+    }
+  },
+  methods: {
+    // For a modal to call with whatever takes it a level deeper, or back. Full screen, its contents slide, a deeper level
+    // starts at its top, and going back returns to where the level was scrolled. Resolves once the contents have changed.
+    async slideForward(change: () => void): Promise<void> {
+      await this.slide('forward', change, (body) => {
+        this.scrollPositions.push(body.scrollTop);
+        return 0;
+      });
+    },
+    async slideBack(change: () => void): Promise<void> {
+      await this.slide('back', change, () => this.scrollPositions.pop() ?? 0);
+    },
+    async slide(direction: SlideDirection, change: () => void, getNewScroll: (body: HTMLElement) => number): Promise<void> {
+      const body = document.getElementById(`${this.id}-body`);
+      if (!this.isFullScreen || !body) {
+        change();
+        await this.$nextTick();
+        return;
+      }
+
+      const update = async (): Promise<void> => {
+        const newScroll = getNewScroll(body);
+        change();
+        await this.$nextTick();
+        body.scrollTop = newScroll;
+      };
+      await (this.browserAnimated ? update() : slideTransition(body, direction, update));
+    }
   }
 });
 </script>

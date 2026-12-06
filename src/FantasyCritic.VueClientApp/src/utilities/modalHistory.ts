@@ -6,7 +6,8 @@ import { createWebHistory, type RouterHistory } from 'vue-router';
 
 export interface ModalHistoryEntry {
   key: string;
-  goBack: () => void | Promise<void>;
+  // Told whether the browser has animated the move itself, as iOS does for a swipe from the screen's edge.
+  goBack: (browserAnimated: boolean) => void | Promise<void>;
 }
 
 // The open modals' entries, the latest last.
@@ -28,7 +29,7 @@ function leaveEntries(count: number): Promise<void> {
   });
 }
 
-export function addModalHistoryEntry(goBack: () => void | Promise<void>): ModalHistoryEntry {
+export function addModalHistoryEntry(goBack: ModalHistoryEntry['goBack']): ModalHistoryEntry {
   const entry = { key: `${Date.now()}-${nextKey++}`, goBack };
   queueChange(() => {
     entries.push(entry);
@@ -79,7 +80,7 @@ function onPopState(event: PopStateEvent, routerHistory: RouterHistory): void {
   const remainingCount = entries.findIndex((x) => x.key === event.state.modalKey) + 1;
   const left = entries.slice(remainingCount);
   entries = entries.slice(0, remainingCount);
-  left.reverse().forEach((x) => x.goBack());
+  left.reverse().forEach((x) => x.goBack(event.hasUAVisualTransition ?? false));
 }
 
 export function createWebHistoryWithModals(): RouterHistory {

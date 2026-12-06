@@ -74,7 +74,7 @@ export default defineComponent({
     possibleGames: { type: Array as PropType<PossibleRoyaleMasterGameViewModel[]>, required: true }
   },
   emits: {
-    'update:modelValue': (_possibleRoyaleGame: PossibleRoyaleMasterGameViewModel | null) => true
+    'update:modelValue': (_possibleRoyaleGame: PossibleRoyaleMasterGameViewModel) => true
   },
   data(): PossibleRoyaleMasterGamesTableData {
     return {

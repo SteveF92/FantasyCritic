@@ -1,4 +1,4 @@
-import { nextTick, onScopeDispose, watch, type Ref } from 'vue';
+import { nextTick, onScopeDispose, ref, watch, type Ref } from 'vue';
 
 import { addModalHistoryEntry, removeModalHistoryEntry, type ModalHistoryEntry } from '@/utilities/modalHistory';
 
@@ -6,19 +6,23 @@ import { addModalHistoryEntry, removeModalHistoryEntry, type ModalHistoryEntry }
 export type ModalBackHandler = () => void | Promise<void>;
 
 // Has Back act on a modal that's full screen rather than leave the page under it: a step back if the modal is more than
-// one level deep, which is when getOnBack returns a handler, and otherwise closed. Takes the modal's v-model.
-export function useModalBack(open: Ref<boolean>, isFullScreen: Ref<boolean>, getOnBack: () => ModalBackHandler | null): void {
+// one level deep, which is when getOnBack returns a handler, and otherwise closed. Takes the modal's v-model. Returns whether
+// it's going back a step that the browser has animated itself, and the modal shouldn't animate again.
+export function useModalBack(open: Ref<boolean>, isFullScreen: Ref<boolean>, getOnBack: () => ModalBackHandler | null): Ref<boolean> {
+  const browserAnimated = ref(false);
   // The modal's own history entry, then one for being deeper in it.
   const entries: ModalHistoryEntry[] = [];
 
   function addEntry(goBack: ModalBackHandler): void {
-    const entry = addModalHistoryEntry(async () => {
+    const entry = addModalHistoryEntry(async (animated) => {
       const index = entries.indexOf(entry);
       if (index === -1) {
         return;
       }
       entries.splice(index, 1);
+      browserAnimated.value = animated;
       await goBack();
+      browserAnimated.value = false;
       // A modal three levels deep is still more than one deep after a step back, and needs an entry again.
       await nextTick();
       updateEntries();
@@ -49,4 +53,6 @@ export function useModalBack(open: Ref<boolean>, isFullScreen: Ref<boolean>, get
 
   watch([open, isFullScreen, () => getOnBack() !== null], updateEntries);
   onScopeDispose(() => removeEntriesAfter(0));
+
+  return browserAnimated;
 }

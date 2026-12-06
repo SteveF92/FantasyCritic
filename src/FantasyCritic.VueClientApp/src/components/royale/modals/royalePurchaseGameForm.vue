@@ -1,5 +1,5 @@
 <template>
-  <responsiveModal id="royalePurchaseGameForm" v-slot="{ isFullScreen }" size="lg" title="Purchase Game" no-footer :on-back="purchaseRoyaleGame ? backToGames : null" @show="initialize">
+  <responsiveModal id="royalePurchaseGameForm" ref="modal" v-slot="{ isFullScreen }" size="lg" title="Purchase Game" no-footer :on-back="purchaseRoyaleGame ? backToGames : null" @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
     <p>
       You can purchase up to 15 games, provided you have the money. You currently have
@@ -20,9 +20,9 @@
       <possibleRoyaleMasterGamesTable
         v-if="possibleMasterGames.length > 0"
         ref="gamesTable"
-        v-model="purchaseRoyaleGame"
+        :model-value="purchaseRoyaleGame"
         :possible-games="possibleMasterGames"
-        @update:model-value="newGameSelected"></possibleRoyaleMasterGamesTable>
+        @update:model-value="selectGame"></possibleRoyaleMasterGamesTable>
 
       <div
         v-show="searched && !purchaseRoyaleGame && possibleMasterGames.length === 0"
@@ -154,10 +154,17 @@ export default defineComponent({
         return;
       }
 
-      this.possibleMasterGames = result.value;
-      this.searched = true;
-      this.purchaseRoyaleGame = null;
-      this.searchedTop = !this.searchGameName;
+      const showGames = (): void => {
+        this.possibleMasterGames = result.value;
+        this.searched = true;
+        this.purchaseRoyaleGame = null;
+        this.searchedTop = !this.searchGameName;
+      };
+      if (this.purchaseRoyaleGame) {
+        await this.getModal().slideBack(showGames);
+      } else {
+        showGames();
+      }
     },
     async addGame(): Promise<void> {
       const purchaseRoyaleGame = this.purchaseRoyaleGame;
@@ -188,18 +195,25 @@ export default defineComponent({
 
       this.purchaseResult = result.value;
     },
-    async newGameSelected(): Promise<void> {
-      this.purchaseResult = null;
-      await this.$nextTick();
+    async selectGame(game: PossibleRoyaleMasterGameViewModel): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.purchaseRoyaleGame = game;
+        this.purchaseResult = null;
+      });
       (this.$refs.selectedGame as HTMLElement | undefined)?.focus();
     },
-    backToGames(): void {
+    async backToGames(): Promise<void> {
       const selected = this.purchaseRoyaleGame;
-      this.purchaseRoyaleGame = null;
-      this.purchaseResult = null;
+      await this.getModal().slideBack(() => {
+        this.purchaseRoyaleGame = null;
+        this.purchaseResult = null;
+      });
       if (selected) {
         this.focusGameInTable(selected);
       }
+    },
+    getModal(): InstanceType<typeof ResponsiveModal> {
+      return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
     },
     async focusGameInTable(game: PossibleRoyaleMasterGameViewModel): Promise<void> {
       await this.$nextTick();

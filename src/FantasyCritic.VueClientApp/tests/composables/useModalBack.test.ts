@@ -7,7 +7,7 @@ import type { ModalHistoryEntry } from '@/utilities/modalHistory';
 let history: ModalHistoryEntry[] = [];
 
 vi.mock('@/utilities/modalHistory', () => ({
-  addModalHistoryEntry: (goBack: () => void) => {
+  addModalHistoryEntry: (goBack: ModalHistoryEntry['goBack']) => {
     const entry = { key: String(history.length), goBack };
     history.push(entry);
     return entry;
@@ -18,8 +18,8 @@ vi.mock('@/utilities/modalHistory', () => ({
   }
 }));
 
-async function pressBack(): Promise<void> {
-  await history.pop()!.goBack();
+async function pressBack(browserAnimated = false): Promise<void> {
+  await history.pop()!.goBack(browserAnimated);
   await nextTick();
 }
 
@@ -27,12 +27,14 @@ function startModal({ fullScreen = true } = {}) {
   const open = ref(false);
   const isFullScreen = ref(fullScreen);
   const level = ref(1);
+  const animatedSteps: boolean[] = [];
   const stepBack: ModalBackHandler = () => {
+    animatedSteps.push(browserAnimated.value);
     level.value--;
   };
   const scope = effectScope();
-  scope.run(() => useModalBack(open, isFullScreen, () => (level.value > 1 ? stepBack : null)));
-  return { open, isFullScreen, level, scope };
+  const browserAnimated = scope.run(() => useModalBack(open, isFullScreen, () => (level.value > 1 ? stepBack : null)))!;
+  return { open, isFullScreen, level, scope, animatedSteps, browserAnimated };
 }
 
 describe('useModalBack', () => {
@@ -77,6 +79,19 @@ describe('useModalBack', () => {
     await pressBack();
     expect(open.value).toBe(false);
     expect(history).toHaveLength(0);
+  });
+
+  it('says while it goes back a step that the browser has animated it', async () => {
+    const { open, level, animatedSteps, browserAnimated } = startModal();
+    open.value = true;
+    level.value = 3;
+    await nextTick();
+
+    await pressBack(true);
+    await pressBack(false);
+
+    expect(animatedSteps).toEqual([true, false]);
+    expect(browserAnimated.value).toBe(false);
   });
 
   it('keeps only the entry that closes it after the modal goes back a level itself', async () => {
