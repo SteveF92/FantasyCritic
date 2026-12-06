@@ -56,7 +56,8 @@
             </ValidationField>
           </div>
           <div class="mb-3">
-            <label for="inviteDisplayNumber" class="form-label">Display Number (Found in the username dropdown)</label>
+            <label for="inviteDisplayNumber" class="form-label">Display Number</label>
+            <p>Users can find this on their <a href="/Account/Manage">Manage Account</a> page, which is accessible via the username dropdown in the top right corner of the site.</p>
             <ValidationField v-slot="{ errors }" :model-value="inviteDisplayNumber" name="inviteDisplayNumber" label="Display Number" rules="required|integer|min_value:1000|max_value:9999">
               <input id="inviteDisplayNumber" v-model="inviteDisplayNumber" type="number" class="form-control" aria-describedby="inviteDisplayNumber-error" />
               <span id="inviteDisplayNumber-error" class="text-danger">{{ errors[0] }}</span>
