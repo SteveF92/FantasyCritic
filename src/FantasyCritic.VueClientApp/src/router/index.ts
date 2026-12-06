@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, RouteLocationRaw, RouterScrollBehavior, START_LOCATION } from 'vue-router';
+import { createRouter, RouteLocationRaw, RouterScrollBehavior, START_LOCATION } from 'vue-router';
 import { handleHotUpdate, routes } from 'vue-router/auto-routes';
 
 import { useAuthStore } from '@/store/authStore';
@@ -7,6 +7,7 @@ import { useLeagueStore } from '@/store/leagueStore';
 import { pinia } from '@/store/pinia';
 import { usePublisherStore } from '@/store/publisherStore';
 import { kebabCaseFirstSegment } from '@/utilities/kebabCasePath';
+import { createWebHistoryWithModals, removeAllModalHistoryEntries } from '@/utilities/modalHistory';
 
 export function parseNumberParam(numberParam: string | string[]): number {
   const parsedParam = Number.parseInt(String(numberParam), 10);
@@ -41,7 +42,7 @@ const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
 
 const router = createRouter({
   scrollBehavior,
-  history: createWebHistory(),
+  history: createWebHistoryWithModals(),
   routes
 });
 
@@ -89,6 +90,8 @@ router.beforeEach(async function (toRoute, fromRoute): Promise<RouteLocationRaw 
   window.location.href = '/Account/Login';
   return false;
 });
+
+router.beforeResolve(removeAllModalHistoryEntries);
 
 router.afterEach((toRoute, fromRoute, failure) => {
   // A jump within the page (a hash or a query) keeps the title the page set for itself, such as the league's name.

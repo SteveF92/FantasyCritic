@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="royalePurchaseGameForm" size="lg" fullscreen="md" title="Purchase Game" no-footer @show="initialize">
+  <b-modal id="royalePurchaseGameForm" v-model="open" size="lg" fullscreen="md" title="Purchase Game" no-footer @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
     <p>
       You can purchase up to 15 games, provided you have the money. You currently have
@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue';
+import { defineComponent, ref, type PropType } from 'vue';
 
 import {
   royaleClient,
@@ -70,6 +70,7 @@ import { formatCurrency } from '@/utilities/formatters';
 import PossibleRoyaleMasterGamesTable from '@/components/royale/possibleRoyaleMasterGamesTable.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
+import { useCloseOnBack } from '@/composables/useCloseOnBack';
 import { useRequest } from '@/composables/useRequest';
 
 interface RoyalePurchaseGameFormData {
@@ -90,7 +91,10 @@ export default defineComponent({
       { value: RoyalePossibleMasterGamesReleaseFilter.ConfirmedReleaseInQuarter, text: 'Games with Confirmed Release in Quarter' }
     ];
 
-    return { releaseFilterOptions, search: useRequest(), submit: useRequest() };
+    const open = ref(false);
+    useCloseOnBack(open);
+
+    return { open, releaseFilterOptions, search: useRequest(), submit: useRequest() };
   },
   components: { PossibleRoyaleMasterGamesTable, GameSearchBox, MasterGameSummary },
   props: {

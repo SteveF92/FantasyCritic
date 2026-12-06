@@ -25,6 +25,9 @@ the size tells you nothing about how a modal looks on a tablet or a phone.
 - **The page behind holds still** (2026-12-06). Dragging on a modal's header or empty space scrolled the page under it.
   `html` had `overflow-y: scroll`, which kept the `overflow: hidden` that bootstrap-vue-next puts on the body from
   reaching the page. It has `scrollbar-gutter: stable` instead, for every modal and the League page's phone sheet.
+- **Back closes a full screen modal** (Steve, 2026-12-06). It looks like a page, and Back used to leave the page under
+  it. While one is open it has a history entry of its own, which the router never sees (`modalHistory.ts`,
+  `useCloseOnBack`). Only a modal that opened full screen: on a wider window Back still leaves the page.
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while
