@@ -1,12 +1,11 @@
 <template>
   <responsiveModal id="gameQueueForm" ref="modal" v-slot="{ isFullScreen }" size="xl" :title="addingGames ? 'Add Game to Watchlist' : 'My Watchlist'" no-footer :on-back="onBack" @show="initialize">
     <div v-show="!addingGames">
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+      <div v-if="queuedGames.length === 0" class="alert alert-info">Your watchlist is currently empty.</div>
       <b-button :id="addButtonID" variant="primary" class="mb-3" :disabled="settingRankings" @click="startAddingGames">Add a game to your Watchlist</b-button>
 
-      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-      <div v-if="queuedGames.length === 0" class="alert alert-info">STEVEWRITES</div>
-
-      <template v-else>
+      <template v-if="queuedGames.length > 0">
         <div v-if="queuedGames.length > 1" class="d-flex align-items-center gap-2 mb-2">
           <p v-if="settingRankings" class="drag-hint">
             <font-awesome-icon icon="bars" />

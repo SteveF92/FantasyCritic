@@ -32,7 +32,7 @@
         <statusBadge :possible-master-game="data.item"></statusBadge>
       </template>
       <template #cell(action)="data">
-        <span v-if="watchedGameIds.includes(data.item.masterGame.masterGameID)" :id="selectButtonID(data.item.masterGame.masterGameID)" tabindex="-1" class="badge bg-info text-wrap">STEVEWRITES</span>
+        <span v-if="watchedGameIds.includes(data.item.masterGame.masterGameID)" :id="selectButtonID(data.item.masterGame.masterGameID)" tabindex="-1" class="badge bg-success text-wrap">Watching</span>
         <b-button v-else :id="selectButtonID(data.item.masterGame.masterGameID)" size="sm" variant="info" class="position-relative" @click="selectGame(data.item.masterGame)">
           Select
           <span class="visually-hidden">{{ data.item.masterGame.gameName }}</span>
