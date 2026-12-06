@@ -5,7 +5,7 @@ own plan because it's the longest step, and because each family will settle thin
 follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
-Under way (2026-12-06): families 1 to 9 are done, and the League page through 10c. 10d, the player modals, is next.
+Under way (2026-12-06): families 1 to 9 are done, and the League page through 10c. 10d, the player modals, is under way.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -266,19 +266,18 @@ their family.
     `fullscreen` takes a breakpoint and gives Bootstrap's `modal-fullscreen-{bp}-down`, so the header and footer
     stay put while the body scrolls. Set on each such modal, not in `BApp`'s defaults: a short confirmation, or one
     opened over another (cancelling a bid), stays a box. The breakpoint is `md`.
-  - **A drawer from the right** (`BOffcanvas placement="end"`) may suit a panel you'd read beside the page: League
-    Options, the eligibility and tag overrides, Draft Schedule, Active Trades, My Current Bids and Drops. Each is a
+  - **A drawer from the right** (`BOffcanvas placement="end"`) may suit a panel you'd read beside the page:
+    the eligibility and tag overrides, Draft Schedule, Active Trades, My Current Bids and Drops. Each is a
     conversion: an offcanvas has no `ok-title`, `ok-disabled` or `@ok`, so the footer becomes a slot with its own
     buttons, and the trigger changes. `@show` still fires, so the `initialize` and `clearData` hooks keep working.
   - **Drawers from the bottom: reconsider.** Bootstrap's is a fixed-height panel with no drag or snap points, which
     is why this said no. The League sidebar's phone sheet (10c step 6, Steve's call) shows it can be sized to its
     contents and closed by a swipe on its header, so a bottom sheet is back on the table for a modal on a phone. Still
     no component that switches between a modal and a drawer by width: that's two code paths for every dialog.
-  - **Some may be pages rather than dialogs**, Watchlist and League Options among them. Decided as each is reached.
+  - **Some may be pages rather than dialogs**, Watchlist among them. Decided as each is reached.
   - **Earlier families:** Royale's Purchase Game (family 6) is the only modal done so far that justifies full
     screen: a search, a results table, then the chosen game. It went first, and is full screen below `md`. League
-    Options (family 7, `xl`) is read-only sections that wrap on a phone, so it's a drawer candidate rather than
-    full screen. The rest are short forms and confirmations: Royale's name, icon, slogan, sell, budget, invite
+    Options (family 7, `xl`) is too, since 10d (Steve, 2026-12-06). The rest are short forms and confirmations: Royale's name, icon, slogan, sell, budget, invite
     links, Create Publisher and Create Royale Group, and the Admin Console's Grant Super Drops. Conference's
     modals (family 11, four of them `lg`) decide when it's reached.
 
@@ -1026,6 +1025,13 @@ Tested 2026-12-06:
 - Used only inside modals, moved from 10a: `possibleMasterGamesTable` (in nine modals, five of them 10e's),
   `possibleCounterPicksTable`, `gameTables/searchSlotTypeBadge`. Each goes with the first modal on this list that
   uses it.
+
+Revisited first (Steve, 2026-12-06): **League Options**, from family 7. It's full screen below `md`. Its sections
+were a grid of rows, so a short section beside a tall one left a hole, and whether the league had a Drafts section
+moved everything after it. They're two columns now, each its own stack, so every section keeps its place: Publisher
+Composition, Drafts, Eligibility and Bidding (what a publisher can hold and how it gets games), then Game Dropping,
+Trade and Other Options. Below `lg`, where an `xl` modal is 500px wide, it's one column in the same order. A long
+value wraps as text after its label instead of moving to a line of its own.
 
 Notes:
 

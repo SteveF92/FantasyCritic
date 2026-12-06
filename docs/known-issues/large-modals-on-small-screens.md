@@ -22,7 +22,8 @@ the size tells you nothing about how a modal looks on a tablet or a phone.
   modals are already square with no header or footer border, so the only visible change is the size.
 - **It's set on each modal**, next to its `size`, not in `BApp`'s defaults: a short confirmation, or a modal
   opened over another, stays a box.
-- **Royale's Purchase Game** (`royalePurchaseGameForm`) is the only one done, in `8c6668f31`. Checked in the
+- **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
+- **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while
   the list scrolls), and by the screenshot compare against `555bf2763`, which captures a full-screen modal whole.
 
@@ -41,16 +42,15 @@ enough. The League page's game modals have tables of the same kind.
 
 ## Where
 
-Counted 2026-12-06: 30 `lg` or `xl` modals besides Purchase Game, all in `src/FantasyCritic.VueClientApp/src/components`.
+Counted 2026-12-06: 29 `lg` or `xl` modals besides Purchase Game and League Options, all in `src/FantasyCritic.VueClientApp/src/components`.
 
 | Kind | Modals |
 |---|---|
 | A game search or results table | `bidGameForm`, `playerDraftGameForm`, `playerDraftCounterPickForm`, `managerDraftGameForm`, `managerClaimGameForm`, `managerAssociateGameForm`, `specialAuctionsModal`, `manageEligibilityOverridesModal`, `manageTagOverridesModal`, `gameQueueForm` (`xl`) |
-| Lists to read or manage | `activeTradesModal` (`xl`), `currentBidsForm`, `draftScheduleModal`, `leagueOptionsModal` (`xl`) |
+| Lists to read or manage | `activeTradesModal` (`xl`), `currentBidsForm`, `draftScheduleModal` |
 | Long forms | `proposeTradeForm`, `managerEditPublishersForm`, `editAutoDraftForm`, `managerSetAutoDraftForm`, `managerMessageModal` |
 | Short forms and confirmations | `bidCounterPickForm`, `dropGameForm`, `superDropGameForm`, `removeGameForm`, `transferManagerModal` |
 | Conference (family 11) | `addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`, `conferenceManagerMessageForm`, `invitePlayers`, `renewLeagueForNewYear` |
 
-All but League Options and Conference's are in `league/modals/` (10d and 10e). League Options is in
-`leagueSettings/modals/`. Bid, Watchlist (`gameQueueForm`) and the two draft game forms share 10d's game search.
+All but Conference's are in `league/modals/` (10d and 10e). Bid, Watchlist (`gameQueueForm`) and the two draft game forms share 10d's game search.
 The other families' modals are short forms and confirmations.
