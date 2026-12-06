@@ -1,224 +1,221 @@
 <template>
-  <form>
-    <b-modal id="propose-trade-form" ref="proposeTradeFormRef" size="lg" title="Propose Trade" @show="clearData">
+  <responsiveModal id="propose-trade-form" ref="modal" v-slot="{ isFullScreen }" size="lg" title="Propose Trade" no-footer :on-back="addingTo ? backToTrade : null" @show="clearData">
+    <form v-show="!addingTo" @submit.prevent="proposeTrade">
       <div class="mb-3">
-        <label for="counterParty" class="form-label">Publisher to trade with</label>
-        <b-form-select id="counterParty" v-model="counterParty">
-          <option v-for="publisher in otherPublishers" :key="publisher.publisherID" :value="publisher">
+        <label for="trade-counter-party" class="form-label">Publisher to trade with</label>
+        <b-form-select id="trade-counter-party" v-model="counterPartyID" @update:model-value="clearReceived">
+          <option v-for="publisher in otherPublishers" :key="publisher.publisherID" :value="publisher.publisherID">
             {{ publisher.publisherName }}
           </option>
         </b-form-select>
       </div>
 
-      <div v-if="counterParty">
-        <div class="row">
-          <div class="col-6">
-            <h4>Offer</h4>
-
-            <div>
-              <div v-for="(item, index) in proposerPublisherGames" :key="item.id">
-                <div class="trade-game-row">
-                  <label class="form-label">{{ index + 1 }}</label>
-                  <b-form-select v-model="item.game">
-                    <option v-for="publisherGame in requiredUserPublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
-                      {{ getGameOptionName(publisherGame) }}
-                    </option>
-                  </b-form-select>
-
-                  <button type="button" class="font-awesome-button" :aria-label="`Remove offered game ${index + 1}`" @click="removeProposerGame(item.id)">
-                    <font-awesome-icon icon="times" size="lg" :style="{ color: '#414141' }" />
-                  </button>
-                </div>
-              </div>
-              <b-button variant="secondary" class="w-100 mt-2" @click="addGame(proposerPublisherGames)">Add Game</b-button>
-            </div>
-          </div>
-          <div class="col-6">
-            <h4>Receive</h4>
-
-            <div>
-              <div v-for="(item, index) in counterPartyPublisherGames" :key="item.id">
-                <div class="trade-game-row">
-                  <label class="form-label">{{ index + 1 }}</label>
-                  <b-form-select v-model="item.game">
-                    <option v-for="publisherGame in counterParty.games" :key="publisherGame.publisherGameID" :value="publisherGame">
-                      {{ getGameOptionName(publisherGame) }}
-                    </option>
-                  </b-form-select>
-
-                  <button type="button" class="font-awesome-button" :aria-label="`Remove received game ${index + 1}`" @click="removeCounterPartyGame(item.id)">
-                    <font-awesome-icon icon="times" size="lg" :style="{ color: '#414141' }" />
-                  </button>
-                </div>
-              </div>
-              <b-button variant="secondary" class="w-100 mt-2" @click="addGame(counterPartyPublisherGames)">Add Game</b-button>
-            </div>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-6">
-            <label class="form-label">Budget (Current Budget: ${{ requiredUserPublisher.budget }})</label>
-            <input id="proposerBudgetSendAmount" v-model="proposerBudgetSendAmount" name="proposerBudgetSendAmount" type="number" class="form-control" />
-          </div>
-          <div class="col-6">
-            <label class="form-label">Budget (Current Budget: ${{ counterParty.budget }})</label>
-            <input id="counterPartyBudgetSendAmount" v-model="counterPartyBudgetSendAmount" name="counterPartyBudgetSendAmount" type="number" class="form-control" />
-          </div>
+      <template v-if="counterParty">
+        <div class="trade-sides">
+          <tradeSide
+            ref="offer"
+            v-model="offeredBudget"
+            heading="Offer"
+            :games="offeredGames"
+            :can-add-game="getAvailableGames('offer').length > 0"
+            :current-budget="requiredUserPublisher.budget"
+            @add="startAddingTo('offer')"
+            @remove="removeGame('offer', $event)"></tradeSide>
+          <tradeSide
+            ref="receive"
+            v-model="receivedBudget"
+            heading="Receive"
+            :games="receivedGames"
+            :can-add-game="getAvailableGames('receive').length > 0"
+            :current-budget="counterParty.budget"
+            @add="startAddingTo('receive')"
+            @remove="removeGame('receive', $event)"></tradeSide>
         </div>
 
-        <div class="mb-3">
-          <label for="messageText" class="form-label">Message (All players will see this message.)</label>
-          <textarea id="messageText" v-model="message" class="form-control" rows="3"></textarea>
+        <div class="my-3">
+          <label for="trade-message" class="form-label">Message (All players will see this message.)</label>
+          <textarea id="trade-message" v-model="message" class="form-control" rows="3"></textarea>
         </div>
-      </div>
 
-      <b-alert v-if="clientError" variant="warning" :model-value="true">{{ clientError }}</b-alert>
-      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-
-      <template #footer>
-        <input v-show="counterParty" type="submit" class="btn btn-primary" value="Propose Trade" :disabled="submit.isBusy" @click="proposeTrade" />
+        <b-button type="submit" variant="primary" class="w-100" :disabled="!formMeta.valid || submit.isBusy">Propose Trade</b-button>
       </template>
-    </b-modal>
-  </form>
+
+      <b-alert v-if="showTradeError && tradeError" variant="warning" :model-value="true" class="mt-3">{{ tradeError }}</b-alert>
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+    </form>
+
+    <section v-if="addingTo" ref="addGame" tabindex="-1" aria-labelledby="trade-add-game-heading" class="add-game">
+      <b-button v-if="!isFullScreen" variant="secondary" class="mb-3" @click="backToTrade">Go Back</b-button>
+      <h3 id="trade-add-game-heading">{{ addingTo === 'offer' ? 'Offer' : 'Receive' }}</h3>
+      <ul role="list" class="available-games">
+        <li v-for="game in getAvailableGames(addingTo)" :key="game.publisherGameID">
+          <button type="button" class="game-button" @click="addGame(game)">
+            <tradeGameCover :game="game"></tradeGameCover>
+          </button>
+        </li>
+      </ul>
+    </section>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueClient, type ProposeTradeRequest, type PublisherGameViewModel, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import TradeGameCover from '@/components/league/tradeGameCover.vue';
+import TradeSide from '@/components/league/tradeSide.vue';
 import { useRequest } from '@/composables/useRequest';
+import { useValidationForm } from '@/validation';
 
-interface TradableGame {
-  id: number;
-  game: PublisherGameViewModel | null;
-}
-
-// getTradeError has already rejected rows with no game selected.
-function getSelectedGameIDs(items: TradableGame[]): string[] {
-  return items.flatMap((x) => (x.game ? [x.game.publisherGameID] : []));
-}
+type Side = 'offer' | 'receive';
 
 interface ProposeTradeFormData {
-  counterParty: PublisherViewModel | null;
-  proposerPublisherGames: TradableGame[];
-  counterPartyPublisherGames: TradableGame[];
-  proposerBudgetSendAmount: number;
-  counterPartyBudgetSendAmount: number;
+  counterPartyID: string | null;
+  offeredGames: PublisherGameViewModel[];
+  receivedGames: PublisherGameViewModel[];
+  offeredBudget: number | '';
+  receivedBudget: number | '';
   message: string;
-  indexer: number;
-  clientError: string;
+  addingTo: Side | null;
+  showTradeError: boolean;
 }
 
 export default defineComponent({
   setup() {
-    return { submit: useRequest() };
+    const { meta: formMeta } = useValidationForm();
+    return { formMeta, submit: useRequest() };
+  },
+  components: {
+    ResponsiveModal,
+    TradeGameCover,
+    TradeSide
   },
   data(): ProposeTradeFormData {
     return {
-      counterParty: null,
-      proposerPublisherGames: [],
-      counterPartyPublisherGames: [],
-      proposerBudgetSendAmount: 0,
-      counterPartyBudgetSendAmount: 0,
+      counterPartyID: null,
+      offeredGames: [],
+      receivedGames: [],
+      offeredBudget: 0,
+      receivedBudget: 0,
       message: '',
-      indexer: 0,
-      clientError: ''
+      addingTo: null,
+      showTradeError: false
     };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear', 'requiredUserPublisher']),
-    getTradeError(): string {
-      if (this.proposerPublisherGames.length === 0 && this.counterPartyPublisherGames.length === 0) {
+    otherPublishers(): PublisherViewModel[] {
+      return this.requiredLeagueYear.publishers.filter((x) => x.publisherID !== this.requiredUserPublisher.publisherID && !!x.userID);
+    },
+    counterParty(): PublisherViewModel | undefined {
+      return this.otherPublishers.find((x) => x.publisherID === this.counterPartyID);
+    },
+    tradeError(): string {
+      if (this.offeredGames.length === 0 && this.receivedGames.length === 0) {
         return 'A trade must involve at least one game.';
       }
 
-      const allGames = this.proposerPublisherGames.concat(this.counterPartyPublisherGames);
-      const nullGames = allGames.some((x) => !x.game);
-      if (nullGames) {
-        return 'All games must be defined.';
-      }
-
-      if (this.proposerPublisherGames.length === 0 && !this.proposerBudgetSendAmount) {
+      if (this.offeredGames.length === 0 && !this.offeredBudget) {
         return 'You must offer something.';
       }
 
-      if (this.counterPartyPublisherGames.length === 0 && !this.counterPartyBudgetSendAmount) {
+      if (this.receivedGames.length === 0 && !this.receivedBudget) {
         return 'You must receive something.';
       }
 
-      if (this.proposerBudgetSendAmount > 0 && this.counterPartyBudgetSendAmount > 0) {
+      if (this.offeredBudget && this.receivedBudget) {
         return 'You cannot have budget on both sides of the trade.';
       }
 
-      if (!this.message) {
+      if (!this.message.trim()) {
         return 'You must include a message.';
       }
 
       return '';
-    },
-    otherPublishers(): PublisherViewModel[] {
-      return this.requiredLeagueYear.publishers.filter((x) => x.publisherID !== this.requiredUserPublisher.publisherID && !!x.userID);
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
-    addGame(list: TradableGame[]): void {
-      const element: TradableGame = {
-        id: this.indexer++,
-        game: null
-      };
-      list.push(element);
+    // Not the unlinked ones: the server refuses a trade with one.
+    getAvailableGames(side: Side): PublisherGameViewModel[] {
+      const publisher = side === 'offer' ? this.requiredUserPublisher : this.counterParty;
+      const gamesInTrade = this.getGamesInTrade(side);
+      return publisher?.games.filter((x) => x.masterGame && !gamesInTrade.some((y) => y.publisherGameID === x.publisherGameID)) ?? [];
     },
-    removeProposerGame(id: number): void {
-      this.proposerPublisherGames = this.proposerPublisherGames.filter((x) => x.id !== id);
+    getGamesInTrade(side: Side): PublisherGameViewModel[] {
+      return side === 'offer' ? this.offeredGames : this.receivedGames;
     },
-    removeCounterPartyGame(id: number): void {
-      this.counterPartyPublisherGames = this.counterPartyPublisherGames.filter((x) => x.id !== id);
+    async startAddingTo(side: Side): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.addingTo = side;
+      });
+      (this.$refs.addGame as HTMLElement | undefined)?.focus();
     },
-    getGameOptionName(game: PublisherGameViewModel): string {
-      if (game.counterPick) {
-        return `${game.gameName} (Counter Pick)`;
-      }
-
-      return game.gameName;
-    },
-    async proposeTrade(): Promise<void> {
-      this.clientError = this.getTradeError;
-      if (this.clientError) {
+    async addGame(game: PublisherGameViewModel): Promise<void> {
+      if (!this.addingTo) {
         return;
       }
 
-      if (!this.counterParty) {
-        throw new Error('No counter party selected.');
+      this.getGamesInTrade(this.addingTo).push(game);
+      this.submit.reset();
+      await this.backToTrade();
+    },
+    async backToTrade(): Promise<void> {
+      const side = this.addingTo;
+      if (!side) {
+        return;
+      }
+
+      await this.getModal().slideBack(() => {
+        this.addingTo = null;
+      });
+      (this.$refs[side] as InstanceType<typeof TradeSide> | undefined)?.focusAddButton();
+    },
+    removeGame(side: Side, game: PublisherGameViewModel): void {
+      const games = this.getGamesInTrade(side);
+      games.splice(games.indexOf(game), 1);
+      this.submit.reset();
+    },
+    getModal(): InstanceType<typeof ResponsiveModal> {
+      return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
+    },
+    async proposeTrade(): Promise<void> {
+      this.showTradeError = true;
+      if (!this.counterParty || this.tradeError || !this.formMeta.valid || this.submit.isBusy) {
+        return;
       }
 
       const request: ProposeTradeRequest = {
         proposerPublisherID: this.requiredUserPublisher.publisherID,
         counterPartyPublisherID: this.counterParty.publisherID,
-        proposerPublisherGameIDs: getSelectedGameIDs(this.proposerPublisherGames),
-        counterPartyPublisherGameIDs: getSelectedGameIDs(this.counterPartyPublisherGames),
-        proposerBudgetSendAmount: this.proposerBudgetSendAmount || 0,
-        counterPartyBudgetSendAmount: this.counterPartyBudgetSendAmount || 0,
-        message: this.message
+        proposerPublisherGameIDs: this.offeredGames.map((x) => x.publisherGameID),
+        counterPartyPublisherGameIDs: this.receivedGames.map((x) => x.publisherGameID),
+        proposerBudgetSendAmount: this.offeredBudget || 0,
+        counterPartyBudgetSendAmount: this.receivedBudget || 0,
+        message: this.message.trim()
       };
 
       const result = await this.submit.makeRequest(() => leagueClient.proposeTrade(request), 'Something went wrong with your trade proposal.');
       if (result.ok) {
-        (this.$refs.proposeTradeFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+        this.getModal().hide();
         await this.notifyAction('You proposed a trade.');
       }
     },
     clearData(): void {
-      this.counterParty = null;
-      this.proposerPublisherGames = [];
-      this.counterPartyPublisherGames = [];
-      this.proposerBudgetSendAmount = 0;
-      this.counterPartyBudgetSendAmount = 0;
+      this.counterPartyID = null;
+      this.offeredGames = [];
+      this.offeredBudget = 0;
       this.message = '';
-      this.clientError = '';
+      this.addingTo = null;
+      this.clearReceived();
+    },
+    clearReceived(): void {
+      this.receivedGames = [];
+      this.receivedBudget = 0;
+      this.showTradeError = false;
       this.submit.reset();
     }
   }
@@ -226,12 +223,33 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.trade-game-row {
+.trade-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.available-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 0.75rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-button {
   width: 100%;
-  display: inline-flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.game-button:hover {
+  opacity: 0.8;
+}
+
+.add-game:focus {
+  outline: none;
 }
 </style>

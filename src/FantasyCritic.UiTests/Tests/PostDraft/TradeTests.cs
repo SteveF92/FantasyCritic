@@ -29,20 +29,27 @@ public sealed class TradeTests : PostDraftTestBase
         var page = await NewSignedInPageAsync(await UserIDOfAsync(trade.Proposer), LeaguePath(league));
         await Ui.ClickSidebarActionAsync(page, "Propose a Trade");
         var dialog = Ui.Dialog(page, "Propose Trade");
-        var selects = dialog.GetByRole(AriaRole.Combobox);
-        await selects.First.SelectOptionAsync(new SelectOptionValue { Label = trade.CounterParty.PublisherName });
+        await dialog.GetByLabel("Publisher to trade with").SelectOptionAsync(new SelectOptionValue { Label = trade.CounterParty.PublisherName });
 
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Add Game" }).Nth(0).ClickAsync();
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Add Game" }).Nth(1).ClickAsync();
-        await Expect(selects).ToHaveCountAsync(3);
-        await Ui.SelectOptionContainingAsync(selects.Nth(1), trade.Offered);
-        await Ui.SelectOptionContainingAsync(selects.Nth(2), trade.Requested);
-        await dialog.Locator("textarea").FillAsync("A fair swap.");
+        await AddGameAsync(dialog, "Offer", trade.Offered);
+        await AddGameAsync(dialog, "Receive", trade.Requested);
+        await dialog.GetByLabel("Message (All players will see this message.)").FillAsync("A fair swap.");
 
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Propose Trade" }).ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.GetByText("You proposed a trade.")).ToBeVisibleAsync();
         return page;
+    }
+
+    /// <summary>
+    /// Adds a game to one side of the trade: chosen on a step of its own, under the same heading as the side.
+    /// </summary>
+    private static async Task AddGameAsync(ILocator dialog, string side, string gameName)
+    {
+        var region = dialog.GetByRole(AriaRole.Region, new() { Name = side, Exact = true });
+        await region.GetByRole(AriaRole.Button, new() { Name = "Add Game" }).ClickAsync();
+        await region.GetByRole(AriaRole.Button, new() { Name = gameName, Exact = true }).ClickAsync();
+        await Expect(region.GetByRole(AriaRole.Button, new() { Name = $"Remove {gameName}", Exact = true })).ToBeVisibleAsync();
     }
 
     private static async Task<ILocator> OpenActiveTradesAsync(IPage page, string alertText)

@@ -1072,6 +1072,9 @@ Done, one at a time:
   a Bid first. Checked in the browser at 375, 800 and 1280 with games really added, dragged into order, noted and removed
   and one really refused, and with a failed add, a failed note and another league's empty watchlist stubbed. Not tried
   with a finger. No UI tests or compare yet.
+- **`proposeTradeForm`** (2026-12-06). Each side of the trade is its games' covers (Steve), side by side on a phone too, and
+  a game is added from a grid of its publisher's covers, on a step of its own. With `tradeSide` and `tradeGameCover`.
+  Checked in the browser at 375 and 1280 with a real trade and a real refusal. No UI tests or compare yet.
 
 Notes:
 
@@ -1088,8 +1091,7 @@ Notes:
   It's `leagueGameSearch` (2026-12-06), which Make a Bid and Watchlist use; Player Draft adopts it when it's reached, and
   Manager Draft in 10e.
 - **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `playerDraftCounterPickForm`.
-- **Unlabelled** (item 11): the auto draft select (axe `select-name`),
-  `proposeTradeForm`'s game selects, `specialAuctionsModal`'s end time.
+- **Unlabelled** (item 11): the auto draft select (axe `select-name`), `specialAuctionsModal`'s end time.
 - **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
   `newPublisherName` (`changePublisherNameForm`, and 10e's `managerEditPublishersForm`), `draftUnlistedGame`
   (`playerDraftGameForm`, and 10e's `managerDraftGameForm`).
@@ -1428,3 +1430,9 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Watchlist: My Other Watchlists | An empty menu for someone with no other leagues | Not there |
 | 10d | Watchlist | With no games, a table of headings alone (item 7) | A message, for Steve to write |
 | 10d | Watchlist | On a phone, a box over the page | The shared modal, full screen on a phone; Back leaves the notes, then the search, then the modal |
+| 10d | Propose Trade | Games were chosen in narrow dropdowns that cut off their names, to a few letters on a phone, and Add Game and the budgets didn't line up (Steve) | Covers with names under them, which open the game's popover; chosen from a grid of covers; the two sides line up |
+| 10d | Propose Trade | Choosing another publisher kept the games to receive, which the server then refused (item 6) | They're cleared, with that side's budget |
+| 10d | Propose Trade | A game could be added twice, a row left empty, and an unlinked game offered, all refused | Each game once, no empty rows, and only linked games |
+| 10d | Propose Trade | A budget more than the publisher has, or below 0, was only refused once sent; a message of spaces too (item 8) | Said under the field, with the button disabled; a message of spaces is none |
+| 10d | Propose Trade | The game selects and budgets had no labels (item 11); the remove buttons were dark grey on grey; a warning stayed up once it was put right | Labelled; white on black; it goes, or gives way to the next |
+| 10d | Propose Trade | On a phone, a box over the page | The shared modal, full screen on a phone |
