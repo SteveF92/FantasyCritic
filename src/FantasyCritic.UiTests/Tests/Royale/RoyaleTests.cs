@@ -123,6 +123,57 @@ public sealed class RoyaleTests : UiTestBase
     }
 
     /// <summary>
+    /// Full screen, the header's arrow and the browser's Back both go from the chosen game to the list, then from the list
+    /// to the page. Back from a link in the modal comes straight back to the page.
+    /// </summary>
+    [Test]
+    public async Task GoBackThroughPurchaseGameOnAPhone()
+    {
+        var user = await NewUserAsync();
+        var (publisherID, _, _) = await NewRoyalePublisherAsync(user);
+        var path = $"/royale-publisher/{publisherID}";
+        var page = await NewSignedInPageAsync(user, path, new ViewportSize { Width = 375, Height = 812 });
+        var open = page.GetByRole(AriaRole.Button, new() { Name = "Purchase a Game" });
+        var purchase = Ui.Dialog(page, "Purchase Game");
+        var close = purchase.GetByRole(AriaRole.Button, new() { Name = "Close", Exact = true });
+        // Only the arrow: the modal's own Go Back is for when it's a box.
+        var goBack = purchase.GetByRole(AriaRole.Button, new() { Name = "Go Back", Exact = true });
+        var select = purchase.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Select ") }).Last;
+        var selectedGame = purchase.GetByRole(AriaRole.Region);
+
+        await open.ClickAsync();
+        await select.ClickAsync();
+        await Expect(selectedGame).ToBeInViewportAsync();
+        await Expect(goBack).ToHaveCountAsync(1);
+        await goBack.ClickAsync();
+        await Expect(selectedGame).ToBeHiddenAsync();
+        await Expect(select).ToBeFocusedAsync();
+        await Expect(select).ToBeInViewportAsync();
+
+        await select.ClickAsync();
+        await Expect(selectedGame).ToBeVisibleAsync();
+        await page.GoBackAsync();
+        await Expect(selectedGame).ToBeHiddenAsync();
+        await Expect(close).ToBeVisibleAsync();
+        await page.GoBackAsync();
+        await Expect(purchase).ToBeHiddenAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"{path}$"));
+
+        await open.ClickAsync();
+        await close.ClickAsync();
+        await Expect(purchase).ToBeHiddenAsync();
+
+        await open.ClickAsync();
+        await select.ClickAsync();
+        await selectedGame.GetByRole(AriaRole.Link, new() { Name = "View full details" }).ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex("/master-game/"));
+        await page.GoBackAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"{path}$"));
+        await Expect(open).ToBeVisibleAsync();
+        await Expect(purchase).ToBeHiddenAsync();
+    }
+
+    /// <summary>
     /// A month of points history, which the charts need and the local database doesn't have.
     /// </summary>
     private static JsonArray Statistics(int year) =>

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FantasyCritic.ApiClient;
 using FantasyCritic.IntegrationTests.Helpers;
@@ -32,6 +33,34 @@ public sealed class LeagueViewTests : PostDraftTestBase
         await toggle.ClickAsync();
         await Expect(toggle).Not.ToBeCheckedAsync();
         await Expect(page.GetByText("Projected Fantasy Points")).ToHaveCountAsync(0);
+    }
+
+    /// <summary>
+    /// On a phone League Options is full screen: the page behind it holds still, and Back closes it rather than leaving
+    /// the league, with the page where it was.
+    /// </summary>
+    [Test]
+    public async Task LeagueOptionsOnAPhone()
+    {
+        var (league, _) = await NewDraftedLeagueAsync();
+        var page = await NewSignedInPageAsync(await UserIDOfAsync(league.Publishers[1]), LeaguePath(league), new ViewportSize { Width = 375, Height = 812 });
+        var options = Ui.Dialog(page, "League Options");
+        var expand = page.GetByRole(AriaRole.Button, new() { Name = "Expand", Exact = true });
+
+        await Expect(expand).ToBeVisibleAsync();
+        await page.EvaluateAsync("window.scrollTo(0, 150)");
+        await expand.ClickAsync();
+        await page.GetByRole(AriaRole.Dialog).GetByRole(AriaRole.Button, new() { Name = "League Options", Exact = true }).ClickAsync();
+        var title = options.GetByRole(AriaRole.Heading, new() { Name = "League Options", Exact = true });
+        await title.HoverAsync();
+        await page.Mouse.WheelAsync(0, 400);
+        await options.GetByText("Test League:").ScrollIntoViewIfNeededAsync();
+        await Expect(title).ToBeInViewportAsync();
+
+        await page.GoBackAsync();
+        await Expect(options).ToBeHiddenAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"{LeaguePath(league)}$"));
+        Assert.That(await page.EvaluateAsync<double>("window.scrollY"), Is.EqualTo(150).Within(1));
     }
 
     [Test]
