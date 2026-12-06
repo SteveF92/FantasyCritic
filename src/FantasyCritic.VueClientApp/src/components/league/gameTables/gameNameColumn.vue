@@ -271,7 +271,6 @@ export default defineComponent({
 }
 
 .game-status {
-  color: #b1b1b1;
   font-style: italic;
   margin-left: auto;
 }
