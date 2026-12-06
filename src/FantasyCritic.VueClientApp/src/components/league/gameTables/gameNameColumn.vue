@@ -28,7 +28,7 @@
       </template>
 
       <font-awesome-icon v-if="game.manualCriticScore" v-b-popover.hover.focus="manuallyScoredText" color="white" size="lg" icon="pen" />
-      <b-popover v-if="!gameSlot.gameMeetsSlotCriteria && !gameSlot.gameIsCancelled" title="Ineligible Game">
+      <b-popover v-if="!gameSlot.gameMeetsSlotCriteria && !gameSlot.gameIsCancelled" title="Ineligible Game" teleport-to="body">
         <template #target>
           <font-awesome-icon color="white" size="lg" icon="exclamation-triangle" />
         </template>
@@ -64,7 +64,7 @@
     <span v-if="gameSlot.counterPick && !game" class="game-status">
       <template v-if="!supportedYear.finished">
         Warning!
-        <b-popover title="Warning!">
+        <b-popover title="Warning!" teleport-to="body">
           <template #target>
             <font-awesome-icon color="white" size="lg" icon="exclamation-triangle" />
           </template>
