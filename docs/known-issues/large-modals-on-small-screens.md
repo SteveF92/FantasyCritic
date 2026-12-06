@@ -29,6 +29,9 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
 - **Back closes a full screen modal** (Steve, 2026-12-06). It looks like a page, and Back used to leave the page under
   it. While one is open it has a history entry of its own, which the router never sees (`modalHistory.ts`,
   `useCloseOnBack`). Only a modal that opened full screen: on a wider window Back still leaves the page.
+- **A shared modal, on trial** (Steve, 2026-12-06): `generic/responsiveModal` is full screen below `md`, with a back arrow
+  on the left there in place of the X, and Back closes it. League Options and Purchase Game use it. If it stays, the
+  others move to it as 10d and 10e reach them.
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while

@@ -4,6 +4,7 @@ import { faCircle as regCircle, faCopy as regCopy, faSquare as regSquare } from 
 import {
   fa1,
   faArchive,
+  faArrowLeft,
   faArrowRightArrowLeft,
   faArrowRotateLeft,
   faAtom,
@@ -196,6 +197,7 @@ library.add(
   faCalendar,
   faTrash,
   faReceipt,
+  faArrowLeft,
   faArrowRightArrowLeft,
   faHandshake,
   faScroll,

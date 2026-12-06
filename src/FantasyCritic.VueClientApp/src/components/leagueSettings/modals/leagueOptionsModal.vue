@@ -1,5 +1,5 @@
 <template>
-  <b-modal :id="`leagueOptionsModal_${optionsKey}`" v-model="open" title="League Options" size="xl" fullscreen="md" no-footer>
+  <responsiveModal :id="`leagueOptionsModal_${optionsKey}`" title="League Options" size="xl" no-footer>
     <div class="options">
       <div class="options-columns">
         <div class="options-column">
@@ -172,28 +172,24 @@
         </b-collapse>
       </section>
     </div>
-  </b-modal>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, type PropType } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
 import { LeagueDraftViewModel, LeagueViewModel, LeagueYearSettingsResponse, SupportedYearViewModel } from '@/api/clients';
 import { formatLongDate } from '@/globalFunctions';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatScore, formatYesNo, selectTextFromPossibleOptions } from '@/utilities/formatters';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
-import { useCloseOnBack } from '@/composables/useCloseOnBack';
 
 export default defineComponent({
-  setup() {
-    const open = ref(false);
-    useCloseOnBack(open);
-    return { open };
-  },
   components: {
-    MasterGameTagBadge
+    MasterGameTagBadge,
+    ResponsiveModal
   },
   props: {
     leagueYearOptions: { type: Object as PropType<LeagueYearSettingsResponse>, required: true },

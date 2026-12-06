@@ -1,5 +1,5 @@
 <template>
-  <b-modal id="royalePurchaseGameForm" v-model="open" size="lg" fullscreen="md" title="Purchase Game" no-footer @show="initialize">
+  <responsiveModal id="royalePurchaseGameForm" size="lg" title="Purchase Game" no-footer @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
     <p>
       You can purchase up to 15 games, provided you have the money. You currently have
@@ -51,11 +51,11 @@
       </ul>
     </div>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ submit.errorInfo }}</b-alert>
-  </b-modal>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, type PropType } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 
 import {
   royaleClient,
@@ -67,10 +67,10 @@ import {
 } from '@/api/clients';
 import type { RoyaleGamePurchase } from '@/types/vueTypes';
 import { formatCurrency } from '@/utilities/formatters';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import PossibleRoyaleMasterGamesTable from '@/components/royale/possibleRoyaleMasterGamesTable.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
-import { useCloseOnBack } from '@/composables/useCloseOnBack';
 import { useRequest } from '@/composables/useRequest';
 
 interface RoyalePurchaseGameFormData {
@@ -91,12 +91,9 @@ export default defineComponent({
       { value: RoyalePossibleMasterGamesReleaseFilter.ConfirmedReleaseInQuarter, text: 'Games with Confirmed Release in Quarter' }
     ];
 
-    const open = ref(false);
-    useCloseOnBack(open);
-
-    return { open, releaseFilterOptions, search: useRequest(), submit: useRequest() };
+    return { releaseFilterOptions, search: useRequest(), submit: useRequest() };
   },
-  components: { PossibleRoyaleMasterGamesTable, GameSearchBox, MasterGameSummary },
+  components: { PossibleRoyaleMasterGamesTable, GameSearchBox, MasterGameSummary, ResponsiveModal },
   props: {
     userRoyalePublisher: { type: Object as PropType<RoyalePublisherViewModel>, required: true }
   },
