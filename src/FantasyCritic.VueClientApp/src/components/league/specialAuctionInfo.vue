@@ -5,7 +5,7 @@
         Special Auction in progress for:
         <masterGamePopover :master-game="specialAuction.masterGameYear"></masterGamePopover>
         <div>
-          Bids will process for this game only on: <time :datetime="specialAuction.scheduledEndTime">{{ formatDateTimeAt(specialAuction.scheduledEndTime) }}</time>
+          Bids will process <em>for this game only</em> on: <time :datetime="specialAuction.scheduledEndTime">{{ formatDateTimeAt(specialAuction.scheduledEndTime) }}</time>
         </div>
         <countdown :end-time="specialAuction.scheduledEndTime" @finish="endTimeElapsed">
           <template #default="{ timeRemaining }">
