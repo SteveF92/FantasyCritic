@@ -2,9 +2,9 @@
   <div>
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
-    <div class="mb-2">
+    <div class="button-row mb-2">
       <b-button variant="info" size="sm" :disabled="load.isBusy" @click="refresh">Refresh</b-button>
-      <span v-if="lastRefreshedAt" class="ms-2">refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
+      <span v-if="lastRefreshedAt">refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
     </div>
 
     <b-table v-if="monitor" :items="services" :fields="fields" striped bordered responsive small>

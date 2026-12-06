@@ -9,7 +9,7 @@
       <div v-if="!playStarted">
         <h3>Invite Links</h3>
         <label class="form-label">This is the easiest way to invite players. Just send one link to anyone you want to invite.</label>
-        <div v-for="inviteLink in inviteLinks" :key="inviteLink.inviteID" class="invite-link">
+        <div v-for="inviteLink in inviteLinks" :key="inviteLink.inviteID" class="button-row invite-link">
           <input type="text" class="form-control" :value="inviteLink.fullInviteLink" readonly aria-label="Invite link" />
           <b-button variant="info" size="sm" @click="copyInviteLink(inviteLink)">Copy</b-button>
           <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="deleteInviteLink(inviteLink)">Delete</b-button>
@@ -148,6 +148,6 @@ export default defineComponent({
   margin-bottom: 10px;
 }
 .invite-link {
-  display: flex;
+  flex-wrap: nowrap;
 }
 </style>

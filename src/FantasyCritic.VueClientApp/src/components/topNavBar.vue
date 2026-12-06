@@ -78,7 +78,7 @@
             <b-dropdown-item href="/Account/Logout">Log Off</b-dropdown-item>
           </b-nav-item-dropdown>
           <template v-else>
-            <li class="d-flex">
+            <li class="d-flex mb-2 mb-md-0 me-md-2">
               <b-button variant="info" href="/Account/Login" class="flex-grow-1">
                 <span>Log In</span>
                 <font-awesome-icon class="topnav-button-icon ms-1" icon="sign-in-alt" />

@@ -18,7 +18,7 @@
 
     <div class="standings-header">
       <h2>Standings</h2>
-      <nav v-if="allQuarters && selectedYear" class="quarter-selection" aria-label="Quarter">
+      <nav v-if="allQuarters && selectedYear" class="button-row quarter-selection" aria-label="Quarter">
         <b-dropdown class="btn-group" :text="selectedYear.toString()">
           <b-dropdown-item v-for="y in years" :key="y" :active="selectedYear === y" @click="selectYear(y)">
             {{ y }}

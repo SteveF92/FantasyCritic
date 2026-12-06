@@ -8,7 +8,7 @@
     </div>
 
     <div v-if="!requiredLeagueYear.settings.hasSpecialSlots">
-      <div class="watchlist-flex-area">
+      <div class="button-row watchlist-flex-area">
         <b-button variant="secondary" class="show-top-button" @click="getTopGames">Top Available Games</b-button>
         <b-dropdown class="btn-group" text="My Other Watchlists">
           <b-dropdown-item v-for="publisher in otherPublishers" :key="publisher.publisherID" @click="getOtherPublisher(publisher)">
@@ -19,7 +19,7 @@
       </div>
     </div>
     <div v-else>
-      <div class="watchlist-flex-area">
+      <div class="button-row watchlist-flex-area">
         <h5>Top Available by Slot</h5>
         <b-dropdown class="btn-group" text="My Other Watchlists">
           <b-dropdown-item v-for="publisher in otherPublishers" :key="publisher.publisherID" @click="getOtherPublisher(publisher)">
@@ -363,7 +363,6 @@ export default defineComponent({
 }
 
 .watchlist-flex-area {
-  display: flex;
   justify-content: space-between;
   align-items: end;
   margin-bottom: 10px;

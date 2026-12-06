@@ -36,7 +36,7 @@
       <input id="announcementLinkLabel" v-model="form.linkLabel" type="text" class="form-control" maxlength="255" />
     </div>
   </div>
-  <div>
+  <div class="button-row">
     <b-button v-if="isEditing" variant="primary" :disabled="!formIsValid || submit.isBusy" @click="saveEdit">Save changes</b-button>
     <b-button v-else variant="success" :disabled="!formIsValid || submit.isBusy" @click="createAnnouncement">Post announcement</b-button>
     <b-button v-if="isEditing" variant="secondary" :disabled="submit.isBusy" @click="clearForm">Cancel</b-button>
@@ -53,8 +53,10 @@
       <b-link v-if="row.item.linkAddress" :href="row.item.linkAddress" target="_blank" rel="noopener">{{ row.item.linkLabel || row.item.linkAddress }}</b-link>
     </template>
     <template #cell(actions)="row">
-      <b-button variant="primary" size="sm" class="me-1" :disabled="submit.isBusy" @click="startEdit(row.item)">Edit</b-button>
-      <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="confirmDelete(row.item)">Delete</b-button>
+      <div class="button-row">
+        <b-button variant="primary" size="sm" :disabled="submit.isBusy" @click="startEdit(row.item)">Edit</b-button>
+        <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="confirmDelete(row.item)">Delete</b-button>
+      </div>
     </template>
   </b-table>
 </template>

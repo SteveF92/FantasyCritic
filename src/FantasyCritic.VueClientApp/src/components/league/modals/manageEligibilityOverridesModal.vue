@@ -35,7 +35,7 @@
       <possibleMasterGamesTable v-if="!overrideMasterGame && possibleMasterGames.length > 0" v-model="overrideMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
     </div>
     <label v-if="overrideMasterGame" class="form-label">Selected Game: {{ overrideMasterGame.gameName }}</label>
-    <div v-if="overrideMasterGame" class="eligibility-set-buttons">
+    <div v-if="overrideMasterGame" class="button-row justify-content-around">
       <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="setEligibility(overrideMasterGame, false)">Ban Game</b-button>
       <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setEligibility(overrideMasterGame, true)">Allow Game</b-button>
     </div>
@@ -141,9 +141,5 @@ export default defineComponent({
 <style scoped>
 .select-cell {
   text-align: center;
-}
-.eligibility-set-buttons {
-  display: flex;
-  justify-content: space-around;
 }
 </style>

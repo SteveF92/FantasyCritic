@@ -63,8 +63,8 @@
 
     <div v-if="inviteCode && !league.userIsInLeague && !playStarted" class="alert alert-secondary">
       You have been invited to join this league.
-      <b-button v-if="isAuth" variant="primary" class="mx-2" :disabled="submit.isBusy" @click="joinWithInviteLink()">Join League</b-button>
-      <template v-else>
+      <b-button v-if="isAuth" variant="primary" class="ms-2" :disabled="submit.isBusy" @click="joinWithInviteLink()">Join League</b-button>
+      <span v-else class="button-row d-inline-flex ms-2">
         <b-button variant="info" href="/Account/Login">
           <span>Log In</span>
           <font-awesome-icon class="topnav-button-icon" icon="sign-in-alt" />
@@ -73,14 +73,14 @@
           <span>Sign Up</span>
           <font-awesome-icon class="topnav-button-icon" icon="user-plus" />
         </b-button>
-      </template>
+      </span>
     </div>
 
     <div v-if="league.outstandingInvite" class="alert alert-info">
       You have been invited to join this league. Do you wish to join?
-      <div class="btn-toolbar">
-        <b-button variant="primary" class="mx-2" :disabled="submit.isBusy" @click="acceptInvite">Join</b-button>
-        <b-button variant="secondary" class="mx-2" :disabled="submit.isBusy" @click="declineInvite">Decline</b-button>
+      <div class="button-row">
+        <b-button variant="primary" :disabled="submit.isBusy" @click="acceptInvite">Join</b-button>
+        <b-button variant="secondary" :disabled="submit.isBusy" @click="declineInvite">Decline</b-button>
       </div>
     </div>
 
@@ -115,7 +115,7 @@
 
     <div v-if="leagueYear.userIsActive && !userPublisher" class="alert alert-info">
       <p>You need to create your publisher for this year.</p>
-      <b-button v-b-modal="'create-publisher'" variant="primary" class="mx-2">Create Publisher</b-button>
+      <b-button v-b-modal="'create-publisher'" variant="primary">Create Publisher</b-button>
       <createPublisherForm></createPublisherForm>
     </div>
 
@@ -502,6 +502,7 @@ export default defineComponent({
 .selector-area {
   display: flex;
   align-items: flex-start;
+  gap: 0.5rem;
 }
 
 .year-selector {

@@ -3,7 +3,7 @@
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <p>Send one of these links to anyone you want to invite to the group.</p>
-    <div v-for="(link, index) in activeLinks" :key="link.inviteID" class="invite-link">
+    <div v-for="(link, index) in activeLinks" :key="link.inviteID" class="button-row invite-link">
       <input type="text" class="form-control" :value="inviteLinkUrl(link.inviteCode)" :aria-label="`Invite Link ${index + 1}`" readonly />
       <b-button variant="info" size="sm" class="position-relative" @click="copyInviteLink(link)">
         Copy
@@ -84,8 +84,7 @@ export default defineComponent({
 </script>
 <style scoped>
 .invite-link {
-  display: flex;
-  gap: 8px;
+  flex-wrap: nowrap;
   margin-bottom: 8px;
 }
 .create-button {

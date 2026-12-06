@@ -27,11 +27,11 @@
         <multiselect v-model="selectedStatuses" :options="statusOptions" key-field="value" label-field="label" placeholder="All statuses" @update:model-value="changeFilter" size="sm"></multiselect>
       </div>
     </div>
-    <div class="mb-2">
+    <div class="button-row mb-2">
       <b-button variant="info" size="sm" :disabled="load.isBusy" @click="refresh">Refresh</b-button>
       <b-button variant="secondary" size="sm" :disabled="load.isBusy || page === 1" @click="newerPage">Newer</b-button>
       <b-button variant="secondary" size="sm" :disabled="load.isBusy || !mayHaveOlderPage" @click="olderPage">Older</b-button>
-      <span v-if="lastRefreshedAt" class="ms-2">Page {{ page }} &middot; refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
+      <span v-if="lastRefreshedAt">Page {{ page }} &middot; refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
     </div>
 
     <p v-if="jobs && !jobs.length">{{ hasFilters ? 'No jobs match these filters.' : 'No jobs yet.' }}</p>
@@ -99,9 +99,11 @@
         </div>
       </template>
       <template #cell(actions)="row">
-        <b-button v-if="isCancellable(row.item)" variant="danger" size="sm" :disabled="load.isBusy || cancel.isBusy" @click="cancelJob(row.item)">Cancel</b-button>
-        <b-button variant="secondary" size="sm" @click="row.toggleExpansion()">{{ row.expansionShowing ? 'Hide' : 'Details' }}</b-button>
-        <b-button v-if="row.item.logsUrl" variant="info" size="sm" :href="row.item.logsUrl" target="_blank" rel="noopener">Logs</b-button>
+        <div class="button-row">
+          <b-button v-if="isCancellable(row.item)" variant="danger" size="sm" :disabled="load.isBusy || cancel.isBusy" @click="cancelJob(row.item)">Cancel</b-button>
+          <b-button variant="secondary" size="sm" @click="row.toggleExpansion()">{{ row.expansionShowing ? 'Hide' : 'Details' }}</b-button>
+          <b-button v-if="row.item.logsUrl" variant="info" size="sm" :href="row.item.logsUrl" target="_blank" rel="noopener">Logs</b-button>
+        </div>
       </template>
       <template #row-expansion="row">
         <dl class="row mx-0 mb-0">

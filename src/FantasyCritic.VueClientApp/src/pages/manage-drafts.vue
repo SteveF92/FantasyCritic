@@ -36,7 +36,7 @@
                 <dd>{{ draft.counterPicksMustBeFromThisDraft ? 'Yes' : 'No' }}</dd>
               </div>
             </dl>
-            <div class="mt-2">
+            <div class="button-row mt-2">
               <b-button v-if="editingDraftId === null" size="sm" variant="info" @click="startEdit(draft)">Edit</b-button>
               <b-button
                 v-if="editingDraftId === null && deletingDraftId === null && draft.draftNumber > 1 && draft.playStatus === 'NotStartedDraft'"
@@ -54,8 +54,10 @@
                   <strong>{{ draft.name }}</strong
                   >? This cannot be undone.
                 </p>
-                <b-button size="sm" variant="danger" :disabled="remove.isBusy" @click="submitDelete(draft)">Confirm Delete</b-button>
-                <b-button size="sm" variant="secondary" class="ms-2" :disabled="remove.isBusy" @click="cancelDelete()">Cancel</b-button>
+                <div class="button-row">
+                  <b-button size="sm" variant="danger" :disabled="remove.isBusy" @click="submitDelete(draft)">Confirm Delete</b-button>
+                  <b-button size="sm" variant="secondary" :disabled="remove.isBusy" @click="cancelDelete()">Cancel</b-button>
+                </div>
               </div>
             </div>
           </div>
@@ -115,8 +117,10 @@
                 </b-form-checkbox>
               </div>
               <div v-if="editDraftProblem" class="alert alert-warning">{{ editDraftProblem }}</div>
-              <b-button type="submit" size="sm" variant="primary" :disabled="!meta.valid || !!editDraftProblem || edit.isBusy">Save</b-button>
-              <b-button size="sm" variant="secondary" class="ms-2" :disabled="edit.isBusy" @click="cancelEdit()">Cancel</b-button>
+              <div class="button-row">
+                <b-button type="submit" size="sm" variant="primary" :disabled="!meta.valid || !!editDraftProblem || edit.isBusy">Save</b-button>
+                <b-button size="sm" variant="secondary" :disabled="edit.isBusy" @click="cancelEdit()">Cancel</b-button>
+              </div>
             </form>
           </ValidationForm>
         </b-card>

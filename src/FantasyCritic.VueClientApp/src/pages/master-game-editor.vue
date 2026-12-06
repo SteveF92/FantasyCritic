@@ -1,9 +1,11 @@
 <template>
   <div>
     <h1>Edit Master Game</h1>
-    <b-button variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">View master change game requests</b-button>
-    <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
-    <b-button variant="info" size="sm" @click="generateSQL()">Generate SQL</b-button>
+    <div class="button-row">
+      <b-button variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">View master change game requests</b-button>
+      <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
+      <b-button variant="info" size="sm" @click="generateSQL()">Generate SQL</b-button>
+    </div>
   </div>
   <hr />
   <b-alert v-if="edited" variant="success" :model-value="true">Master Game edited successfully!</b-alert>
@@ -47,9 +49,11 @@
               <dateInput id="releaseDate" v-model="form.releaseDate" />
             </div>
 
-            <b-button variant="info" size="sm" @click="propagateDate">Propagate Date</b-button>
-            <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
-            <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
+            <div class="button-row mb-3">
+              <b-button variant="info" size="sm" @click="propagateDate">Propagate Date</b-button>
+              <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
+              <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
+            </div>
 
             <div class="mb-3">
               <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>

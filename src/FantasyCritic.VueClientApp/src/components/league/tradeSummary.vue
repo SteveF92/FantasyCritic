@@ -89,8 +89,10 @@
           <div v-if="trade.status === 'Proposed' && isCounterParty" class="alert alert-info">
             This trade is waiting for your approval.
             <div>Trade will expire on {{ formatDateTimeAt(trade.willExpireTimestamp) }}.</div>
-            <b-button variant="success" :disabled="submit.isBusy" @click="acceptTrade">Accept</b-button>
-            <b-button variant="danger" :disabled="submit.isBusy" @click="rejectTrade">Reject</b-button>
+            <div class="button-row">
+              <b-button variant="success" :disabled="submit.isBusy" @click="acceptTrade">Accept</b-button>
+              <b-button variant="danger" :disabled="submit.isBusy" @click="rejectTrade">Reject</b-button>
+            </div>
           </div>
           <div v-if="trade.status === 'Accepted' && isCounterParty" class="alert alert-info">
             You accepted this trade, but you are free to change your mind.
@@ -126,8 +128,10 @@
               <div class="mb-3">
                 <input v-model="comment" type="text" class="form-control" aria-label="Comment" placeholder="Enter a comment (Optional)" />
               </div>
-              <b-button variant="success" :disabled="submit.isBusy" @click="vote(true)">Vote Approve</b-button>
-              <b-button variant="danger" :disabled="submit.isBusy" @click="vote(false)">Vote Reject</b-button>
+              <div class="button-row">
+                <b-button variant="success" :disabled="submit.isBusy" @click="vote(true)">Vote Approve</b-button>
+                <b-button variant="danger" :disabled="submit.isBusy" @click="vote(false)">Vote Reject</b-button>
+              </div>
             </div>
 
             <div v-if="requiredLeague.isManager && !trade.error" class="alert alert-warning">
@@ -137,8 +141,10 @@
               </p>
               <p>You should, however, weigh your league's votes when making your decision.</p>
 
-              <b-button variant="success" :disabled="submit.isBusy" @click="executeTrade">Execute Trade</b-button>
-              <b-button variant="danger" :disabled="submit.isBusy" @click="managerRejectTrade">Reject Trade</b-button>
+              <div class="button-row">
+                <b-button variant="success" :disabled="submit.isBusy" @click="executeTrade">Execute Trade</b-button>
+                <b-button variant="danger" :disabled="submit.isBusy" @click="managerRejectTrade">Reject Trade</b-button>
+              </div>
             </div>
           </div>
 

@@ -35,8 +35,8 @@
 
     <div v-if="conferenceInviteCode && !requiredConference.userIsInConference" class="alert alert-secondary">
       You have been invited to join this conference.
-      <b-button v-if="isAuth" variant="primary" class="mx-2" :disabled="submit.isBusy" @click="joinWithInviteLink()">Join Conference</b-button>
-      <template v-else>
+      <b-button v-if="isAuth" variant="primary" class="ms-2" :disabled="submit.isBusy" @click="joinWithInviteLink()">Join Conference</b-button>
+      <span v-else class="button-row d-inline-flex ms-2">
         <b-button variant="info" href="/Account/Login">
           <span>Log In</span>
           <font-awesome-icon class="topnav-button-icon" icon="sign-in-alt" />
@@ -45,7 +45,7 @@
           <span>Sign Up</span>
           <font-awesome-icon class="topnav-button-icon" icon="user-plus" />
         </b-button>
-      </template>
+      </span>
     </div>
 
     <div v-if="requiredConference.userIsInConference && !conferenceYear.userIsInAtLeastOneLeague" class="alert alert-warning">

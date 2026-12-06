@@ -127,8 +127,12 @@ svg {
   margin-right: 4px;
 }
 
-.btn:not(.nav-link) {
-  margin-right: 5px;
+// Buttons side by side. The gap is Bootstrap's between modal footer buttons, so rows in a body and a footer match.
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .bg-primary,

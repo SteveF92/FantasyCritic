@@ -1,5 +1,5 @@
 <template>
-  <nav v-if="royaleYearQuarterOptions && selectedYear" class="quarter-selection" aria-label="Quarter">
+  <nav v-if="royaleYearQuarterOptions && selectedYear" class="button-row quarter-selection" aria-label="Quarter">
     <b-dropdown class="btn-group" :text="selectedYear.toString()">
       <b-dropdown-item v-for="year in years" :key="year" :active="selectedYear === year" @click="selectYear(year)">
         {{ year }}
@@ -28,14 +28,16 @@
     </div>
     <div v-if="!isAuth" class="alert alert-success">
       Sign up or log in to start playing now!
-      <b-button variant="info" href="/Account/Login">
-        <span>Log In</span>
-        <font-awesome-icon icon="sign-in-alt" />
-      </b-button>
-      <b-button variant="primary" href="/Account/Register">
-        <span>Sign Up</span>
-        <font-awesome-icon icon="user-plus" />
-      </b-button>
+      <span class="button-row d-inline-flex ms-2">
+        <b-button variant="info" href="/Account/Login">
+          <span>Log In</span>
+          <font-awesome-icon icon="sign-in-alt" />
+        </b-button>
+        <b-button variant="primary" href="/Account/Register">
+          <span>Sign Up</span>
+          <font-awesome-icon icon="user-plus" />
+        </b-button>
+      </span>
     </div>
   </template>
 

@@ -4,8 +4,10 @@
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
     <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
 
-    <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" class="show-top-button" @click="getTopGames">Show Top Available Games</b-button>
-    <b-button variant="secondary" class="show-top-button" @click="getQueuedGames">Show My Watchlist</b-button>
+    <div class="button-row show-top-buttons">
+      <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" @click="getTopGames">Show Top Available Games</b-button>
+      <b-button variant="secondary" @click="getQueuedGames">Show My Watchlist</b-button>
+    </div>
 
     <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
       <h5>Top Available by Slot</h5>
@@ -263,7 +265,7 @@ export default defineComponent({
   margin-top: 8px;
 }
 
-.show-top-button {
+.show-top-buttons {
   margin-bottom: 10px;
 }
 

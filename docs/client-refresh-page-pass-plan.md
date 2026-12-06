@@ -223,6 +223,12 @@ their family.
   compare's `axe.md`. From family 2 on, the UI tests assert it: `RouteSmokeTests` runs
   `Accessibility.ExpectNoViolationsAsync` (the compare's WCAG A and AA rules) on the paths in its `Accessible`
   list, at desktop and phone sizes, and a family adds its pages there when it closes. Welcome was first.
+- **Buttons side by side sit in a `.button-row`** (2026-12-05): the class in `_site.scss` spaces them 0.5rem apart,
+  Bootstrap's gap between modal footer buttons, and puts the same space between lines when they wrap. Buttons have
+  no margin of their own any more. Alignment comes from `justify-content-*` on the row; a lone button after text
+  takes `ms-2`, and buttons that follow text in a sentence go in a `span.button-row.d-inline-flex.ms-2`. Settled
+  outside the page pass: [button-spacing-plan.md](button-spacing-plan.md). Every step of that plan is done, checked
+  with a screenshot compare, but the full UI suite hasn't run on it yet.
 
 ### To settle with the first family that meets them
 
@@ -230,8 +236,6 @@ their family.
   boxes have an `<h3>Error!</h3>` heading. League Options (family 7) heads its groups with `h3`s at 1.25rem.
 - **`fake-link`.** 60 `fake-link` items, nearly all in `leagueActions`. It goes when the items become real buttons
   (`.link-button` where they should still look like links).
-- **`.btn`'s global 5px right margin** (2026-12-05): buttons that wrap touch, and centred or right-aligned ones sit
-  off. Left for later, outside the page pass: [known-issues/button-spacing.md](known-issues/button-spacing.md).
 - **Popovers that only open on hover** (2026-12-03): about 50 icons and badges whose popovers a keyboard can't
   reach. Left for later, outside the page pass: [known-issues/hover-only-popovers.md](known-issues/hover-only-popovers.md).
 - **Outline buttons without borders** (2026-12-03): the site's buttons have no border, so an outline button is white

@@ -2,9 +2,8 @@
   <h1>Recent Master Game Changes</h1>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
-  <div class="mb-3">
+  <div class="button-row mb-3">
     <b-button
-      class="me-2"
       :variant="mode === RecentMasterGameChangeMode.All ? 'primary' : 'secondary'"
       :aria-pressed="mode === RecentMasterGameChangeMode.All"
       :disabled="load.isBusy"
@@ -12,7 +11,6 @@
       All
     </b-button>
     <b-button
-      class="me-2"
       :variant="mode === RecentMasterGameChangeMode.NewGames ? 'primary' : 'secondary'"
       :aria-pressed="mode === RecentMasterGameChangeMode.NewGames"
       :disabled="load.isBusy"

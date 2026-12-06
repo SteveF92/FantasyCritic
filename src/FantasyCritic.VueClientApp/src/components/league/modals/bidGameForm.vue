@@ -16,9 +16,11 @@
     <template v-if="!specialAuction">
       <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
 
-      <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" class="show-top-button" @click="getTopGames">Show Top Available Games</b-button>
-      <b-button variant="secondary" class="show-top-button" @click="getQueuedGames">Show My Watchlist</b-button>
-      <b-button variant="secondary" class="show-top-button" @click="getThisWeeksPublicBids" v-if="requiredLeagueYear.publicBiddingGames">Show This Week's Bids</b-button>
+      <div class="button-row show-top-buttons">
+        <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" @click="getTopGames">Show Top Available Games</b-button>
+        <b-button variant="secondary" @click="getQueuedGames">Show My Watchlist</b-button>
+        <b-button variant="secondary" @click="getThisWeeksPublicBids" v-if="requiredLeagueYear.publicBiddingGames">Show This Week's Bids</b-button>
+      </div>
 
       <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
         <h5>Top Available by Slot</h5>
@@ -344,7 +346,7 @@ export default defineComponent({
   margin-top: 20px;
 }
 
-.show-top-button {
+.show-top-buttons {
   margin-bottom: 10px;
 }
 </style>

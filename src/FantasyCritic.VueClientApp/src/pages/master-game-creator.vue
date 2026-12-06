@@ -1,14 +1,18 @@
 <template>
   <div>
     <h1>Create Master Game</h1>
-    <b-button variant="info" :to="{ name: 'activeMasterGameRequests' }">View master game requests</b-button>
-    <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
+    <div class="button-row">
+      <b-button variant="info" :to="{ name: 'activeMasterGameRequests' }">View master game requests</b-button>
+      <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
+    </div>
   </div>
   <hr />
   <div v-if="createdGame" class="alert alert-success">
     Master Game created: {{ createdGame.masterGameID }}
-    <b-button variant="info" size="sm" @click="copyMasterGameID">Copy</b-button>
-    <b-button variant="warning" :to="{ name: 'masterGameEditor', params: { mastergameid: createdGame.masterGameID } }">Edit Master Game</b-button>
+    <span class="button-row d-inline-flex ms-2">
+      <b-button variant="info" size="sm" @click="copyMasterGameID">Copy</b-button>
+      <b-button variant="warning" :to="{ name: 'masterGameEditor', params: { mastergameid: createdGame.masterGameID } }">Edit Master Game</b-button>
+    </span>
   </div>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="parse.errorInfo" variant="danger" :model-value="true">{{ parse.errorInfo }}</b-alert>
@@ -78,9 +82,11 @@
             <dateInput id="releaseDate" v-model="releaseDate" />
           </div>
 
-          <b-button variant="info" size="sm" @click="propagateDate">Propagate Date</b-button>
-          <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
-          <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
+          <div class="button-row mb-3">
+            <b-button variant="info" size="sm" @click="propagateDate">Propagate Date</b-button>
+            <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
+            <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
+          </div>
 
           <div class="mb-3">
             <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>

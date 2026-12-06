@@ -1,7 +1,7 @@
 <template>
   <b-alert v-if="errorInfo" variant="danger" :model-value="true">{{ errorInfo }}</b-alert>
   <template v-else-if="publisher && leagueYear">
-    <div v-if="isPlusUser" class="cover-art-mode-options">
+    <div v-if="isPlusUser" class="button-row justify-content-end cover-art-mode-options">
       <b-button v-if="userIsPublisher" v-show="coverArtMode" variant="secondary" size="sm" @click="sharePublisher">
         <font-awesome-icon icon="share-alt" size="lg" />
         <span>Share</span>
@@ -85,7 +85,7 @@
         </p>
       </div>
 
-      <div class="table-options">
+      <div class="button-row justify-content-end table-options">
         <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && userIsPublisher && !moveMode" variant="info" @click="enterMoveMode">Move Games</b-button>
         <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && moveMode" variant="secondary" :disabled="confirmingPositions" @click="cancelMoveMode">Cancel Movement</b-button>
         <b-button v-if="!sortOrderMode && leagueYear.settings.hasSpecialSlots && moveMode" variant="success" :disabled="confirmingPositions" @click="confirmPositions">Confirm Positions</b-button>
@@ -395,10 +395,6 @@ export default defineComponent({
 .cover-art-mode-options {
   margin-top: 10px;
   margin-bottom: 10px;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 5px;
 }
 
 .cover-art-mode-options label {
@@ -406,11 +402,7 @@ export default defineComponent({
 }
 
 .table-options {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
   margin-bottom: 10px;
-  gap: 5px;
 }
 
 .toggle {

@@ -8,7 +8,7 @@
 
     <h1>{{ league.leagueName }} History ({{ year }})</h1>
     <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }"><span aria-hidden="true">←</span> Back to League</router-link>
-    <div v-if="canDownloadYearExports" class="history-download-actions">
+    <div v-if="canDownloadYearExports" class="button-row history-download-actions">
       <b-button variant="info" @click="exportHistoryToCsv">
         <font-awesome-icon icon="download" />
         Download History (CSV)
@@ -190,10 +190,6 @@ export default defineComponent({
 
 <style scoped>
 .history-download-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
 }

@@ -4,7 +4,7 @@
 
   <div v-if="processDateInternal && selectedYear && selectedMonth" class="header-area">
     <h2>For Week Ending {{ formatDateLong(processDateInternal) }}</h2>
-    <div>
+    <div class="button-row">
       <b-dropdown class="btn-group" id="year-dropdown" :text="selectedYear.toString()">
         <b-dropdown-item v-for="year in years" :key="year" :active="selectedYear === year" @click="selectedYear = year">
           {{ year }}
