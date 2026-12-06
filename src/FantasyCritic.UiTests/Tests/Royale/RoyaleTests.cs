@@ -93,6 +93,36 @@ public sealed class RoyaleTests : UiTestBase
     }
 
     /// <summary>
+    /// Below md the modal is full screen: its header stays in view while the list scrolls under it. A purchase made
+    /// straight from the list it opens with puts focus back on the game's Select button.
+    /// </summary>
+    [Test]
+    public async Task PurchaseAGameOnAPhone()
+    {
+        var user = await NewUserAsync();
+        var (publisherID, _, game) = await NewRoyalePublisherAsync(user);
+        var page = await NewSignedInPageAsync(user, $"/royale-publisher/{publisherID}", new ViewportSize { Width = 375, Height = 812 });
+        var gameName = game.MasterGame.GameName;
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Purchase a Game" }).ClickAsync();
+        var purchase = Ui.Dialog(page, "Purchase Game");
+        var close = purchase.GetByRole(AriaRole.Button, new() { Name = "Close", Exact = true });
+        var selectButtons = purchase.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Select ") });
+        await Expect(selectButtons.First).ToBeVisibleAsync();
+        await selectButtons.Last.ScrollIntoViewIfNeededAsync();
+        await Expect(close).ToBeInViewportAsync();
+
+        var select = purchase.GetByRole(AriaRole.Button, new() { Name = $"Select {gameName}", Exact = true }).First;
+        await select.ClickAsync();
+        var selectedGame = purchase.GetByRole(AriaRole.Region);
+        await selectedGame.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Purchase Game for ") }).ClickAsync();
+        await Expect(page.GetByText($"{gameName} was purchased for $")).ToBeVisibleAsync();
+        await Expect(selectedGame).ToBeHiddenAsync();
+        await Expect(select).ToBeFocusedAsync();
+        await Expect(close).ToBeInViewportAsync();
+    }
+
+    /// <summary>
     /// A month of points history, which the charts need and the local database doesn't have.
     /// </summary>
     private static JsonArray Statistics(int year) =>
