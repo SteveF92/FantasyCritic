@@ -510,6 +510,12 @@ Including the SignalR draft updates.
 - **The tab title** changes from the league's name to "League" when a standings link jumps to a publisher: the
   router's title hook runs on every navigation, a hash's included (it did with the old `router-link`s too).
 
+Checked together with 10a (2026-12-05): the League, Draft and PostDraft UI tests passed (49), after the manager's
+message test found the message by its text instead of its old alert role. The compare against 78f2530a6 showed
+only the expected changes on the League captures (the publishers' tables at the column's width, Start Drafting!
+without its indent, the Followers gap), with Steve's rounded buttons and `.button-row` on the other pages it caught;
+axe is clean on every League page capture, the rest being 10d's and 10e's modals.
+
 #### 10c. Visual changes
 
 Steve's ideas for the page's look, once 10a and 10b have done what was planned. To fill in when it's reached.
