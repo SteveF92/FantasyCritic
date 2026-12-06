@@ -43,7 +43,8 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
   fixed parts puts the class on its own parts, as `sidebarLayout` does, and they move instead of `main`. The page doesn't
   slide for someone who asked for less motion, after an iOS edge swipe (tried only by faking its flag), or when a link in
   the modal leaves for another page. Not tried on a real phone: the League page is long, so check that it's smooth there.
-- **Make a Bid** (`bidGameForm`) is done (2026-12-06), checked in the browser at 375 and 1280 wide.
+- **Make a Bid** (`bidGameForm`) and **Make a Counter Pick Bid** (`bidCounterPickForm`) are done (2026-12-06), checked in
+  the browser at 375 and 1280 wide.
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while
@@ -65,14 +66,14 @@ page has a long unbroken word in a name or "Unannounced" for a date; then it scr
 
 ## Where
 
-Counted 2026-12-06: 28 `lg` or `xl` modals besides the three above, all in `src/FantasyCritic.VueClientApp/src/components`.
+Counted 2026-12-06: 27 `lg` or `xl` modals besides the four above, all in `src/FantasyCritic.VueClientApp/src/components`.
 
 | Kind | Modals |
 |---|---|
 | A game search or results table | `playerDraftGameForm`, `playerDraftCounterPickForm`, `managerDraftGameForm`, `managerClaimGameForm`, `managerAssociateGameForm`, `specialAuctionsModal`, `manageEligibilityOverridesModal`, `manageTagOverridesModal`, `gameQueueForm` (`xl`) |
 | Lists to read or manage | `activeTradesModal` (`xl`), `currentBidsForm`, `draftScheduleModal` |
 | Long forms | `proposeTradeForm`, `managerEditPublishersForm`, `editAutoDraftForm`, `managerSetAutoDraftForm`, `managerMessageModal` |
-| Short forms and confirmations | `bidCounterPickForm`, `dropGameForm`, `superDropGameForm`, `removeGameForm`, `transferManagerModal` |
+| Short forms and confirmations | `dropGameForm`, `superDropGameForm`, `removeGameForm`, `transferManagerModal` |
 | Conference (family 11) | `addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`, `conferenceManagerMessageForm`, `invitePlayers`, `renewLeagueForNewYear` |
 
 All but Conference's are in `league/modals/` (10d and 10e). Bid, Watchlist (`gameQueueForm`) and the two draft game forms share 10d's game search.

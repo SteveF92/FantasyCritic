@@ -1044,6 +1044,11 @@ Done, one at a time:
   modals get too. It's on `responsiveModal`, the list one level and the chosen game the next, as Purchase Game; a
   special auction's has only the second. Checked in the browser at 375 and 1280 with a real bid, and with full slots, a
   flex slot, a minimum bid, an early access game and two special auctions stubbed. No UI tests or compare yet.
+- **`bidCounterPickForm`** (2026-12-06), with `possibleCounterPicksTable`, which Player Draft's counter pick form gets
+  too. It chooses from that table in place of a dropdown of names, in Make a Bid's two steps, and closes after a bid, as
+  it did. `responsiveModal` has a `hide()` for that. Checked in the browser at 375 and 1280: a bid the server refused,
+  and with a placed bid, an unlinked game, full slots, closed bidding, an empty list and a failed load stubbed. No UI
+  tests or compare yet.
 
 Notes:
 
@@ -1058,11 +1063,11 @@ Notes:
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
   Built here from the three player modals; Manager Draft adopts it in 10e.
-- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `bidCounterPickForm`,
+- **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3):
   `currentBidsForm`, `dropGameForm`, `superDropGameForm`, `gameQueueForm`, `playerDraftCounterPickForm`.
-- **vee-validate without a `ValidationForm`** (item 10): `bidCounterPickForm` and `currentBidsForm`, which decide with
-  their own checks. `bidGameForm` has `useValidationForm()` and takes its limits from the league and the budget.
-- **Unlabelled** (item 11): the auto draft select (axe `select-name`), `bidCounterPickForm`'s select (axe),
+- **vee-validate without a `ValidationForm`** (item 10): `currentBidsForm`, which decides with its own checks. The two
+  bid forms have `useValidationForm()` and take their limits from the league and the budget.
+- **Unlabelled** (item 11): the auto draft select (axe `select-name`),
   `proposeTradeForm`'s game selects, `gameQueueForm`'s notes, `specialAuctionsModal`'s end time.
 - **Duplicate ids** (item 14): `publisherName` (`createPublisherForm`, and 10e's `createPublisherForUserForm`),
   `newPublisherName` (`changePublisherNameForm`, and 10e's `managerEditPublishersForm`), `draftUnlistedGame`
@@ -1071,8 +1076,6 @@ Notes:
   ([Patterns](#patterns)).
 - **Modal submit buttons** with no form: `createPublisherForm`, the change name, icon and slogan forms,
   `editAutoDraftForm`, `gameQueueForm`.
-- **`BidTests.PlaceACounterPickBid`** fails since phase C because the calendar caught up with it: the server
-  refuses the first game in the list once the counter pick deadline has passed. Pick a game it accepts.
 
 #### 10e. Manager modals
 
@@ -1372,3 +1375,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Every league modal with a game list | The Select buttons' column had no heading, and every button was named "Select" | Headed Action; each button is named with its game, as Purchase Game's |
 | 10d | League page: the phone bar's popovers | A tap opened one that stayed over the modal it opened, and closing the modal opened it again, since focus went back to the button (Steve) | Only for a mouse over the item, closing when it's pressed. Not on the click: `v-b-modal` adds its listener again on every render, so a render during the click loses it |
 | 10d | Every full screen modal | It slid in over a page that stayed where it was (Steve) | The page slides off to the left with it, and back when it closes ([large modals](known-issues/large-modals-on-small-screens.md)) |
+| 10d | Make a Counter Pick Bid | The game was chosen from an unlabelled dropdown of names (axe `select-name`), with no release date, hype or owner (item 11) | The draft's counter picks table, then the chosen game's summary and its owner with the bid's form, in the same two steps and shared modal as Make a Bid |
+| 10d | Make a Counter Pick Bid | Place Counter Pick Bid sent an empty, negative or over-budget amount, or one below the league's minimum; Enter did nothing (items 8 and 10) | As Make a Bid: a form that Enter submits, an amount that starts at the minimum bid, and a message when it's outside the limits |
+| 10d | Make a Counter Pick Bid | While the games loaded, or with none to pick, the dropdown was just empty (item 7) | A spinner, then "No games are available for counter picks.", as the draft's form says |
+| 10d | Counter picks tables | An unlinked game's release date wasn't bold like the others | Bold |

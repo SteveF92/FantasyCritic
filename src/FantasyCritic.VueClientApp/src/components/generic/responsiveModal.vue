@@ -51,6 +51,9 @@ export default defineComponent({
     }
   },
   methods: {
+    hide(): void {
+      this.open = false;
+    },
     // For a modal to call with whatever takes it a level deeper, or back. Full screen, its contents slide, a deeper level
     // starts at its top, and going back returns to where the level was scrolled. Resolves once the contents have changed.
     async slideForward(change: () => void): Promise<void> {

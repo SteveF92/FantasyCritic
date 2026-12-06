@@ -89,10 +89,8 @@ public sealed class BidTests : PostDraftTestBase
 
         await Ui.ClickSidebarActionAsync(page, "Place Counter Pick Bid");
         var dialog = Ui.Dialog(page, "Make a Counter Pick Bid");
-        var target = dialog.GetByRole(AriaRole.Combobox);
-        await Expect(target.Locator("option").First).ToBeAttachedAsync();
-        var gameName = (await target.Locator("option").First.TextContentAsync())!.Trim();
-        await target.SelectOptionAsync(new SelectOptionValue { Index = 0 });
+        var gameName = (await dialog.Locator("tbody tr").First.GetByRole(AriaRole.Cell).First.InnerTextAsync()).Trim();
+        await SelectGameRowAsync(dialog, gameName);
         await dialog.GetByLabel("Bid Amount").FillAsync("2");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Place Counter Pick Bid" }).ClickAsync();
 
