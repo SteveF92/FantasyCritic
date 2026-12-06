@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, RouteLocationRaw, RouterScrollBehavior } from 'vue-router';
+import { createRouter, createWebHistory, RouteLocationRaw, RouterScrollBehavior, START_LOCATION } from 'vue-router';
 import { handleHotUpdate, routes } from 'vue-router/auto-routes';
 
 import { useAuthStore } from '@/store/authStore';
@@ -87,8 +87,9 @@ router.beforeEach(async function (toRoute, fromRoute): Promise<RouteLocationRaw 
   return false;
 });
 
-router.afterEach((toRoute, _fromRoute, failure) => {
-  if (failure) {
+router.afterEach((toRoute, fromRoute, failure) => {
+  // A jump within the page (a hash or a query) keeps the title the page set for itself, such as the league's name.
+  if (failure || (fromRoute !== START_LOCATION && toRoute.path === fromRoute.path)) {
     return;
   }
 
