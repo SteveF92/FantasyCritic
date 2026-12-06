@@ -1,23 +1,29 @@
 <template>
-  <div :id="'publisher-' + publisher.publisherID" class="player-summary bg-secondary" :class="{ 'publisher-is-next': publisher.nextToDraft }">
+  <section :id="'publisher-' + publisher.publisherID" class="player-summary bg-secondary" :class="{ 'publisher-is-next': publisher.nextToDraft }">
     <div class="publisher-player-names">
       <div class="publisher-name-and-icon">
         <span v-if="publisher.publisherIcon && iconIsValid" class="publisher-icon">
           {{ publisher.publisherIcon }}
         </span>
         <div>
-          <div class="publisher-name">
+          <h2 class="publisher-name">
             {{ publisher.publisherName }}
-          </div>
+          </h2>
           <div v-if="publisher.publisherSlogan" class="publisher-slogan">"{{ publisher.publisherSlogan }}"</div>
           <router-link v-show="!renderingSnapshot" :to="{ name: 'publisher', params: { publisherid: publisher.publisherID } }">
             <font-awesome-icon icon="info-circle" />
             Details
+            <span class="visually-hidden">{{ publisher.publisherName }}</span>
           </router-link>
         </div>
       </div>
       <div class="player-name">
-        Player: {{ publisher.playerName }}
+        <dl class="label-value-list mb-0">
+          <div>
+            <dt>Player:</dt>
+            <dd>{{ publisher.playerName }}</dd>
+          </div>
+        </dl>
         <div v-show="!renderingSnapshot">
           <b-button v-if="userIsPublisher && isPlusUser" variant="secondary" size="sm" @click="sharePublisher">
             <font-awesome-icon icon="share-alt" size="lg" />
@@ -27,70 +33,68 @@
       </div>
     </div>
     <div class="publisher-stats-container">
-      <div class="publisher-stats">
-        <span class="publisher-stat">
-          <span class="stat-value">{{ formatCurrency(publisher.budget, 0) }}</span>
-          <span class="stat-label">Budget</span>
-        </span>
-        <span class="publisher-stat">
-          <span class="stat-value">{{ publisher.gamesReleased }}</span>
-          <span class="stat-label">Released</span>
-        </span>
-        <span class="publisher-stat">
-          <span class="stat-value">{{ publisher.gamesWillRelease }}</span>
-          <span class="stat-label">Expecting</span>
-        </span>
-      </div>
-      <div v-if="hasAnyDrops" class="publisher-stats publisher-stats-drops">
-        <span class="drops-remaining-label">Available Drops</span>
-        <span v-if="publisher.willReleaseDroppableGames !== 0" class="publisher-stat">
-          <span class="stat-value">{{ dropStatus(publisher.willReleaseGamesDropped, publisher.willReleaseDroppableGames) }}</span>
-          <span class="stat-label">Will Release</span>
-        </span>
-        <span v-if="publisher.willNotReleaseDroppableGames !== 0" class="publisher-stat">
-          <span class="stat-value">{{ dropStatus(publisher.willNotReleaseGamesDropped, publisher.willNotReleaseDroppableGames) }}</span>
-          <span class="stat-label">Won't Release</span>
-        </span>
-        <span v-if="publisher.unrestrictedReleaseStatusDroppableGames !== 0" class="publisher-stat">
-          <span class="stat-value">{{ dropStatus(publisher.unrestrictedReleaseStatusGamesDropped, publisher.unrestrictedReleaseStatusDroppableGames) }}</span>
-          <span class="stat-label">Any Unreleased</span>
-        </span>
-        <span v-if="publisher.superDropsAvailable !== 0" class="publisher-stat">
-          <span class="stat-value">{{ publisher.superDropsAvailable }}</span>
-          <span class="stat-label">Super Drops</span>
-        </span>
+      <dl class="publisher-stats">
+        <div class="publisher-stat">
+          <dt class="stat-label">Budget</dt>
+          <dd class="stat-value">{{ formatCurrency(publisher.budget, 0) }}</dd>
+        </div>
+        <div class="publisher-stat">
+          <dt class="stat-label">Released</dt>
+          <dd class="stat-value">{{ publisher.gamesReleased }}</dd>
+        </div>
+        <div class="publisher-stat">
+          <dt class="stat-label">Expecting</dt>
+          <dd class="stat-value">{{ publisher.gamesWillRelease }}</dd>
+        </div>
+      </dl>
+      <div v-if="hasAnyDrops" class="publisher-stats-drops">
+        <div class="drops-remaining-label">Available Drops</div>
+        <dl class="publisher-stats">
+          <div v-if="publisher.willReleaseDroppableGames !== 0" class="publisher-stat">
+            <dt class="stat-label">Will Release</dt>
+            <dd class="stat-value">{{ dropStatus(publisher.willReleaseGamesDropped, publisher.willReleaseDroppableGames) }}</dd>
+          </div>
+          <div v-if="publisher.willNotReleaseDroppableGames !== 0" class="publisher-stat">
+            <dt class="stat-label">Won't Release</dt>
+            <dd class="stat-value">{{ dropStatus(publisher.willNotReleaseGamesDropped, publisher.willNotReleaseDroppableGames) }}</dd>
+          </div>
+          <div v-if="publisher.unrestrictedReleaseStatusDroppableGames !== 0" class="publisher-stat">
+            <dt class="stat-label">Any Unreleased</dt>
+            <dd class="stat-value">{{ dropStatus(publisher.unrestrictedReleaseStatusGamesDropped, publisher.unrestrictedReleaseStatusDroppableGames) }}</dd>
+          </div>
+          <div v-if="publisher.superDropsAvailable !== 0" class="publisher-stat">
+            <dt class="stat-label">Super Drops</dt>
+            <dd class="stat-value">{{ publisher.superDropsAvailable }}</dd>
+          </div>
+        </dl>
       </div>
     </div>
     <table class="table table-striped">
       <thead>
         <tr class="bg-secondary">
-          <th scope="col" class="game-column">Game</th>
+          <th scope="col">Game</th>
           <th scope="col" class="score-column">Critic</th>
           <th scope="col" class="score-column">Points</th>
         </tr>
       </thead>
       <tbody>
-        <minimalPlayerGameSlotRow v-for="gameSlot in gameSlots" :key="gameSlot.overallSlotNumber" :minimal="true" :game-slot="gameSlot"></minimalPlayerGameSlotRow>
+        <minimalPlayerGameSlotRow v-for="gameSlot in gameSlots" :key="gameSlot.overallSlotNumber" :game-slot="gameSlot"></minimalPlayerGameSlotRow>
         <tr class="minimal-game-row">
-          <td class="total-description">
+          <th scope="row" class="total-description">
             <span v-if="!showProjections" class="total-description-text">
               Total Fantasy Points
               <font-awesome-icon v-if="showRoundingWarning" v-b-popover.hover.focus="roundingWarning" color="white" size="lg" icon="exclamation-triangle" />
             </span>
             <span v-else class="total-description-text">Projected Fantasy Points</span>
+          </th>
+          <td v-if="!showProjections" class="total-column bg-success" colspan="2">{{ formatScore(publisher.totalFantasyPoints, decimalsToShow) }}</td>
+          <td v-else class="total-column bg-info" colspan="2">
+            <em>~{{ formatScore(publisher.totalProjectedPoints, decimalsToShow) }}</em>
           </td>
-          <template v-if="!showProjections">
-            <td class="total-column bg-success" colspan="2">{{ formatScore(publisher.totalFantasyPoints, decimalsToShow) }}</td>
-          </template>
-          <template v-else>
-            <td class="total-column bg-info" colspan="2">
-              <em>~{{ formatScore(publisher.totalProjectedPoints, decimalsToShow) }}</em>
-            </td>
-          </template>
         </tr>
       </tbody>
     </table>
-  </div>
+  </section>
 </template>
 
 <script lang="ts">
@@ -225,10 +229,6 @@ export default defineComponent({
   padding: 0;
 }
 
-.publisher-is-next table thead tr.table-primary th {
-  background-color: #ed9d2b;
-}
-
 .player-summary table {
   margin-bottom: 0;
 }
@@ -247,8 +247,10 @@ export default defineComponent({
 }
 
 .publisher-name {
+  margin: 0;
   font-weight: bold;
   font-size: 1.3em;
+  line-height: inherit;
   color: white;
   word-break: break-word;
 }
@@ -266,8 +268,6 @@ export default defineComponent({
 
 .publisher-stats-container {
   margin-top: 3px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   background-color: rgba(0, 0, 0, 0.25);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -277,13 +277,14 @@ export default defineComponent({
   display: flex;
   flex-wrap: wrap;
   justify-content: space-around;
+  margin: 0;
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
 .publisher-stats-drops {
-  margin-top: 0;
-  flex-wrap: wrap;
+  padding-top: 4px;
+  padding-bottom: 4px;
   background-color: rgba(0, 0, 0, 0.2);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -300,6 +301,10 @@ export default defineComponent({
   font-weight: bold;
 }
 
+.publisher-stats-drops .publisher-stats {
+  padding: 0;
+}
+
 .publisher-stats-drops .publisher-stat {
   padding: 0px 4px;
   min-width: 80px;
@@ -309,9 +314,10 @@ export default defineComponent({
   max-width: 100px;
 }
 
+/* The label comes first for a screen reader, the value first on screen. */
 .publisher-stat {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
   flex: 1;
   min-width: 60px;
@@ -330,6 +336,7 @@ export default defineComponent({
 }
 
 .stat-label {
+  font-weight: normal;
   font-size: 9px;
   color: rgba(255, 255, 255, 0.6);
   text-transform: uppercase;
@@ -341,6 +348,7 @@ export default defineComponent({
 }
 
 .stat-value {
+  margin: 0;
   font-size: 12px;
   font-weight: bold;
   color: white;
@@ -364,9 +372,14 @@ export default defineComponent({
   padding: 5px;
 }
 
-.player-summary table tbody :deep(td) {
+.player-summary table tbody :deep(td),
+.player-summary table tbody th {
   height: 35px;
   padding: 5px;
+}
+
+.player-summary table tbody th {
+  border: 1px solid var(--bs-border-color);
 }
 
 .score-column {
