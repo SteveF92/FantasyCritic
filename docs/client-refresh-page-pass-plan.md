@@ -252,6 +252,26 @@ their family.
 - **Floats beside a responsive table** (Current Bids' checkbox) keep the global `.table-responsive { width: 100% }`
   rule. It goes when that doesn't float. The royale group standings' quarter picker sits in a row with its heading
   now.
+- **Large modals on small screens** (Steve, 2026-12-05; settled by 10d's first game modal). The League page has
+  26 `lg` and `xl` modals, which on a phone are a full-width box over a page that scrolls.
+  - **Full screen below a breakpoint** for a modal with a game search, a results table or a long form: BModal's
+    `fullscreen` takes a breakpoint and gives Bootstrap's `modal-fullscreen-{bp}-down`, so the header and footer
+    stay put while the body scrolls. Set on each such modal, not in `BApp`'s defaults: a short confirmation, or one
+    opened over another (cancelling a bid), stays a box. `sm` or `md` is decided on the first.
+  - **A drawer from the right** (`BOffcanvas placement="end"`) may suit a panel you'd read beside the page: League
+    Options, the eligibility and tag overrides, Draft Schedule, Active Trades, My Current Bids and Drops. Each is a
+    conversion: an offcanvas has no `ok-title`, `ok-disabled` or `@ok`, so the footer becomes a slot with its own
+    buttons, and the trigger changes. `@show` still fires, so the `initialize` and `clearData` hooks keep working.
+  - **No drawers from the bottom.** Bootstrap's is a fixed-height panel with no drag or snap points, worse on a
+    phone than full screen. And no component that switches between a modal and a drawer by width: that's two code
+    paths for every dialog.
+  - **Some may be pages rather than dialogs**, Watchlist and League Options among them. Decided as each is reached.
+  - **Earlier families:** Royale's Purchase Game (family 6) is the only modal done so far that justifies full
+    screen: a search, a results table, then the chosen game. It goes back once 10d settles the breakpoint. League
+    Options (family 7, `xl`) is read-only sections that wrap on a phone, so it's a drawer candidate rather than
+    full screen. The rest are short forms and confirmations: Royale's name, icon, slogan, sell, budget, invite
+    links, Create Publisher and Create Royale Group, and the Admin Console's Grant Super Drops. Conference's
+    modals (family 11, four of them `lg`) decide when it's reached.
 
 ## Families
 
@@ -518,7 +538,61 @@ axe is clean on every League page capture, the rest being 10d's and 10e's modals
 
 #### 10c. Visual changes
 
-Steve's ideas for the page's look, once 10a and 10b have done what was planned. To fill in when it's reached.
+Steve's ideas for the page's look, once 10a and 10b have done what was planned (Steve, 2026-12-05). The page looks
+fine on a desktop and fair at best below that:
+
+- **The actions aren't a real sidebar.** They're the `col-xl-3 col-lg-4 col-md-12` column, so below 992px they
+  stack above everything, and a manager scrolls past their publisher and about 40 links before reaching the
+  standings.
+- **Empty space beside the publishers.** From 992 to 1199px the publishers go one per row (`col-xl-6 col-lg-12`)
+  beside the actions, so in a large league the actions end long before the publishers do, leaving an empty column.
+- **The interesting links are buried.** All-Time Stats and View Royale Group get little attention up top, and the
+  rest sits in one long list of options that reads as bland.
+- **Large modals on phones.** See [Patterns](#to-settle-with-the-first-family-that-meets-them).
+
+A sidebar comes first: one that hides, and starts hidden on small screens, would open the door to a better menu.
+Nuxt UI's Sidebar is the behaviour Steve likes; BVN has no sidebar and we're not changing libraries, so it's built
+from BVN's offcanvas and our own CSS. Three steps, each committed and reviewed alone:
+
+1. **A responsive offcanvas.** `leagueActions`' list goes in a `<b-offcanvas responsive="lg" placement="start">`.
+   In BVN 1.2.3 a responsive offcanvas renders in place from its breakpoint up (no teleport, backdrop or focus
+   trap) and is a normal drawer below it, so the desktop looks as it does now and smaller screens open it with a
+   button.
+   - The modals stay outside the offcanvas. `leagueActions` renders them beside its list, so only the list moves.
+   - An action in the open drawer closes the drawer before its modal opens, or two overlays fight over focus.
+   - On a phone during a draft, Draft Game can't be hidden in a drawer. It needs a button where it's seen, probably
+     in `draftStatusHeader`.
+   - The drawer's toggle button needs a name: `STEVEWRITES`.
+   - The UI tests and captures at phone widths open the drawer before clicking an action.
+2. **Collapsible on the desktop.** A sidebar layout in `components/generic/`: an aside beside the content, a toggle
+   button, and the collapsed state kept in localStorage. Collapsed, it slides fully away (Nuxt's default
+   `offcanvas` mode), not to an icon rail, which would need an icon for each of the 40 actions.
+   - Collapsed, the publishers take the full width and should go two to a row, which answers the empty space.
+     Their columns are set by the screen's width today (`col-lg-12` means one per row at 992 to 1199px even with
+     the room), so they need to follow the space they have: a grid that fits as many as the width allows, or a
+     container query.
+3. **Sticky.** While the sidebar is beside the publishers (`lg` up), it stays in view as the page scrolls past
+   them.
+   - `position: sticky` with a small `top` on an element inside the column, not on the column: a flex row stretches
+     its columns to its height, which leaves a sticky element nowhere to move (or the column gets
+     `align-self: flex-start`). The top nav isn't fixed, so nothing needs to clear it.
+   - `max-height: calc(100vh - <top>)` and `overflow-y: auto`, so a manager's list, taller than most screens,
+     scrolls on its own; otherwise its end is only reachable at the page's end.
+   - Nothing above the page sets `overflow` now, which would stop sticky; keep it that way.
+   - The catch: two scrollbars side by side can feel fiddly. Collapsing groups by default (below) helps the list
+     fit.
+
+**The sidebar's contents get redesigned once we see it working.** Ideas to start from, none decided:
+
+- A "right now" area: one or two prominent buttons chosen by the year's state (Draft Game on your turn, Make a
+  Bid and Watchlist in season, View Trades when one is proposed). The store already knows the state
+  (`userIsNextInDraft`, `biddingAllowed`, `tradesAllowed`).
+- Manager actions collapsed by default (`BCollapse` groups): they're used rarely and make up most of the list.
+- History, All-Time Stats and Royale given more weight, perhaps as one League / History / All-Time Stats area
+  with Royale beside it.
+- Icons for the groups.
+
+Any new heading or button text there is `STEVEWRITES`.
 
 #### 10d. Player modals
 
@@ -535,6 +609,8 @@ Steve's ideas for the page's look, once 10a and 10b have done what was planned. 
 
 Notes:
 
+- **Small screens** ([Patterns](#to-settle-with-the-first-family-that-meets-them)): the first game modal settles
+  full screen and its breakpoint; each modal here and in 10e is then full screen, a drawer or a box.
 - `possibleMasterGamesTable` has a scoped `.fake-link` rule; check it's still used.
 - **The rest of the game search** (step 7). Bid, Watchlist (`gameQueueForm`), Manager Draft and Player Draft
   repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
