@@ -1148,6 +1148,10 @@ Done, one at a time:
 - **`createPublisherForUserForm`** (2026-12-06), as `createPublisherForm`. The sidebar only offers it while a player has no
   publisher, as it does Remove a Publisher. Checked in the browser at 1280, and at 375 with a publisher really created and a
   failed request stubbed.
+- **`managerEditPublishersForm`** (2026-12-06). The drop counts are in two columns (Steve), and only the types the league
+  limits, since the server refuses a change to an unlimited one or a count over a limit of 0. A count can go below 0: in
+  the production snapshot, four publishers have one, which gives them more drops. Checked in the browser at 375 and 1280
+  with a real edit and a real refusal, and with a third drop type stubbed.
 
 Notes:
 
@@ -1164,7 +1168,7 @@ Notes:
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
   `disconnectPlayerModal`,
-  `managerEditPublishersForm`, `managerMessageModal`, `managerSetAutoDraftForm`, `reassignPublisherModal`,
+  `managerMessageModal`, `managerSetAutoDraftForm`, `reassignPublisherModal`,
   `removePlayerModal`, `removePublisherModal`, `underReviewModal`.
 
 ### 11. Conference
@@ -1511,3 +1515,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | League sidebar | Create Publisher For User showed when every player had a publisher, and opened an empty dropdown | Hidden then |
 | 10e | Create Publisher For User | Enter did nothing; a name over 100 characters was only refused by the database | Enter submits; the field stops there |
 | 10e | Create Publisher For User | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Edit Publishers | The four drop counts were a long column, in another order than elsewhere, and there for types the league doesn't allow or doesn't limit, where every change was refused | Two columns, in the usual order, with only the types that can be changed |
+| 10e | Edit Publishers | An empty or out of range number, or no change at all, was only refused once sent; Enter did nothing; a refusal stayed up under the next publisher chosen (items 8 and 9) | Said under the field, with the button disabled; Enter submits; choosing a publisher clears it |
+| 10e | Edit Publishers | On a phone, a box over the page | The shared modal, full screen on a phone |
