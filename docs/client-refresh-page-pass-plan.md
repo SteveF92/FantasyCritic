@@ -1097,6 +1097,11 @@ Done, one at a time:
   Checked in the browser at 375 and 1280 with a draft's two counter picks, one of an unlisted game and the last of them
   ending the draft, and with a warning, a refusal, a failed request, a failed load and an empty list stubbed. No UI tests
   or compare yet.
+- **`specialAuctionsModal`** (2026-12-06), a manager's. The auctions and the search are one step, the chosen game and its
+  end time the next. Not `leagueGameSearch`, whose lists are a publisher's: a manager may not have one. Cancelling asks
+  first, as Pending Bids and Pending Drops do. Checked in the browser at 375 and 1280 with a real auction created and
+  cancelled and two end times refused, and with an ended auction, an ineligible game, a game releasing today, a refused
+  cancel, and failed and empty searches stubbed. No UI tests or compare yet.
 
 Notes:
 
@@ -1112,7 +1117,6 @@ Notes:
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
   It's `leagueGameSearch` (2026-12-06), which Make a Bid, Watchlist and Player Draft use, and
   Manager Draft in 10e.
-- **Unlabelled** (item 11): `specialAuctionsModal`'s end time.
 
 #### 10e. Manager modals
 
@@ -1473,3 +1477,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Select Counter Pick | Who owns the game was shown only for an unlisted one, and on a phone the list doesn't say | Shown for every game |
 | 10d | Select Counter Pick | A refusal a league manager can override was an error like any other | A warning that says so, as in Select Draft Game |
 | 10d | Every checkbox | Unchecking one set its value to undefined, so a request left it out. In Manage Drafts, "Require counter picks to be made on games taken during this draft" was then saved as checked, the server's default (Steve) | `BApp`'s defaults give `BFormCheckbox` an unchecked value of false, and the server has no default |
+| 10d | Manage Special Auctions | The chosen game came up under the list of auctions and the search; on a phone, a box over the page, its table scrolling sideways | A step of its own; the shared modal, full screen on a phone, with the auctions as cards |
+| 10d | Manage Special Auctions | Cancel ended the auction for everyone at one click, from the End Time column | It asks first, and has a column of its own |
+| 10d | Manage Special Auctions | A search that found nothing said nothing | "No games were found." |
+| 10d | Manage Special Auctions | The end time's label wasn't tied to it (item 11), and "Active Special Auctions" was a `<label>` (item 12); Enter didn't create the auction; several reasons for a refusal ran together on one line | Labelled; a heading; a form; a line each |

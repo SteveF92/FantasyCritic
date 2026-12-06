@@ -104,9 +104,9 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         await Ui.ClickSidebarActionAsync(page, "Special Auctions");
         var dialog = Ui.Dialog(page, "Manage Special Auctions");
         await SearchAndPickAsync(dialog, game.GameName);
-        await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" })).ToBeVisibleAsync();
+        await Expect(dialog.GetByRole(AriaRole.Region, new() { Name = "Selected Game" })).ToBeVisibleAsync();
         var endTime = PinnedStart.Plus(Duration.FromDays(2)).ToDateTimeOffset().ToLocalTime();
-        await dialog.Locator("input[type=datetime-local]").FillAsync(endTime.ToString("yyyy-MM-dd'T'HH:mm"));
+        await dialog.GetByLabel("Auction End Time (In your local time zone)").FillAsync(endTime.ToString("yyyy-MM-dd'T'HH:mm"));
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Create Special Auction" }).ClickAsync();
         await Expect(page.GetByText($"Special auction created for: {game.GameName}")).ToBeVisibleAsync();
         await Expect(dialog).ToBeHiddenAsync();
@@ -117,6 +117,7 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         Assert.That((await league.GetLeagueYearAsync()).ActiveSpecialAuctions.Select(a => a.MasterGameYear.GameName), Does.Contain(game.GameName));
 
         await auction.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await ConfirmAsync(page, "Are you sure you want to cancel the special auction for");
         await Expect(page.GetByText($"Cancelled special auction for: {game.GameName}")).ToBeVisibleAsync();
         await Expect(auction).ToHaveCountAsync(0);
     }
