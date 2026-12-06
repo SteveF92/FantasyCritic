@@ -453,7 +453,11 @@ export default defineComponent({
       }
 
       console.log('Connecting SignalR');
-      const connection = new signalR.HubConnectionBuilder().withUrl('/updatehub').withAutomaticReconnect().configureLogging(signalR.LogLevel.Error).build();
+      // Keeps trying for as long as the page is open. The default gives up after 42 seconds, and the page would stop updating.
+      const reconnectPolicy: signalR.IRetryPolicy = {
+        nextRetryDelayInMilliseconds: ({ previousRetryCount }) => (previousRetryCount === 0 ? 0 : previousRetryCount === 1 ? 2000 : 10000)
+      };
+      const connection = new signalR.HubConnectionBuilder().withUrl('/updatehub').withAutomaticReconnect(reconnectPolicy).configureLogging(signalR.LogLevel.Error).build();
       this.hub.connection = connection;
 
       connection.on('RefreshLeagueYear', async () => {
@@ -468,10 +472,16 @@ export default defineComponent({
         console.log('Reconnecting SignalR');
       });
 
-      // A reconnect gets a new connection ID, which the server's group for the league doesn't know.
-      connection.onreconnected(() => this.subscribeToLeague(connection));
+      // A reconnect gets a new connection ID, which the server's group for the league doesn't know. Once it does, the
+      // refresh gets whatever was drafted in the meantime.
+      connection.onreconnected(async () => {
+        await this.subscribeToLeague(connection);
+        if (this.hub.connection === connection && this.leagueYear) {
+          await this.refreshLeagueYear();
+        }
+      });
 
-      // Automatic reconnecting gave up. A connection the page stopped, or replaced, stays closed.
+      // The server closed it and said not to reconnect. A connection the page stopped, or replaced, stays closed.
       connection.onclose(async () => {
         if (this.hub.connection === connection) {
           await this.startHubConnection();

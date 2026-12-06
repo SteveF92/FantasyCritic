@@ -1465,3 +1465,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Select Draft Game | The manager was told to use "Select Next Game" under "Manager Actions", which are gone | "Draft Game for Next Player" in the sidebar |
 | 10d | Select Draft Game | A second click as the modal closed could try to draft the game again | The button stays disabled |
 | 10d | League | An older refresh that finished last replaced a newer one, in a draft especially | The newest is kept |
+| 10d | League page: live draft updates | After a lost connection came back, the page didn't show what was drafted in the meantime, or whose turn it was, until the next pick; after 42 seconds without one it stopped trying, and never updated again | It refreshes once it's back, and keeps trying every 10 seconds for as long as the page is open |
