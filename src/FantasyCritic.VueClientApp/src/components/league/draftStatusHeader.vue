@@ -14,7 +14,7 @@
   <template v-if="activeDraft?.draftIsActive && nextPublisherUp">
     <div v-if="userIsNextInDraft" class="alert alert-success draft-header">
       <div>
-        <div v-if="activeDraft.draftingCounterPicks">It's time to draft counter picks!</div>
+        <div v-if="activeDraft.draftingCounterPicks">It's time to draft Counter Picks!</div>
         <div v-else>The draft is currently in progress!</div>
         <div><strong>It is your turn to draft!</strong></div>
         <div v-if="skippedPicksMessage" class="mt-1">{{ skippedPicksMessage }}</div>
@@ -32,7 +32,7 @@
         <strong>{{ nextPublisherUp.publisherName }}</strong>
       </div>
       <div v-if="skippedPicksMessage" class="mt-1">{{ skippedPicksMessage }}</div>
-      <div v-if="isManager">To select the next player's game for them, Select 'Select Next Game' under 'Draft Management' in the sidebar!</div>
+      <div v-if="isManager">To select the next player's game for them, select 'Draft Game for Next Player' under 'Draft Management' in the sidebar!</div>
     </div>
   </template>
 </template>
