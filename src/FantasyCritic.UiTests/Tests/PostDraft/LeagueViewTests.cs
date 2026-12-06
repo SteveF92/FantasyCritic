@@ -68,6 +68,22 @@ public sealed class LeagueViewTests : PostDraftTestBase
     {
         var (league, _) = await NewDraftedLeagueAsync();
         var player = league.Publishers[1];
+        var games = await AvailableGamesAsync(league, player, 2);
+        var (bannedGame, retaggedGame) = (games[0], games[1]);
+        await league.Manager.LeagueManager.SetGameEligibilityOverrideAsync(new EligibilityOverrideRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            MasterGameID = bannedGame.MasterGameID,
+            Eligible = false
+        });
+        await league.Manager.LeagueManager.SetGameTagOverrideAsync(new TagOverrideRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            MasterGameID = retaggedGame.MasterGameID,
+            Tags = ["Remaster"]
+        });
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
         await Ui.ClickSidebarActionAsync(page, "League Options");
@@ -81,13 +97,13 @@ public sealed class LeagueViewTests : PostDraftTestBase
 
         await Ui.ClickSidebarActionAsync(page, "Eligibility Overrides");
         var eligibility = Ui.Dialog(page, "Eligibility Overrides");
-        await Expect(eligibility.GetByRole(AriaRole.Columnheader, new() { Name = "Eligible?" })).ToBeVisibleAsync();
+        await Expect(eligibility.GetByRole(AriaRole.Row).Filter(new() { HasText = bannedGame.GameName }).GetByRole(AriaRole.Cell).Last).ToHaveTextAsync("No");
         await eligibility.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(eligibility).ToBeHiddenAsync();
 
         await Ui.ClickSidebarActionAsync(page, "Tag Overrides");
         var tags = Ui.Dialog(page, "Tag Overrides");
-        await Expect(tags.GetByRole(AriaRole.Columnheader, new() { Name = "Tags" })).ToBeVisibleAsync();
+        await Expect(tags.GetByRole(AriaRole.Row).Filter(new() { HasText = retaggedGame.GameName }).GetByRole(AriaRole.Cell).Last).ToHaveTextAsync("Remaster");
         await tags.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(tags).ToBeHiddenAsync();
     }

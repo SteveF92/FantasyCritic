@@ -51,7 +51,8 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
   (`proposeTradeForm`), **Active Trades** (`activeTradesModal`), **Edit Auto Draft** (`editAutoDraftForm`),
   **Select Draft Game** (`playerDraftGameForm`), **Select Counter Pick** (`playerDraftCounterPickForm`) and **Manage
   Special Auctions** (`specialAuctionsModal`). The
-  publisher forms (create, and change name, icon and slogan) are too, small boxes on a large window like Pending Drops.
+  publisher forms (create, and change name, icon and slogan) are too, and so are Eligibility Overrides and Tag Overrides,
+  small boxes on a large window like Pending Drops.
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while

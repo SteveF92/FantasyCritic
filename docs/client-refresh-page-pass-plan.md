@@ -1102,6 +1102,9 @@ Done, one at a time:
   first, as Pending Bids and Pending Drops do. Checked in the browser at 375 and 1280 with a real auction created and
   cancelled and two end times refused, and with an ended auction, an ineligible game, a game releasing today, a refused
   cancel, and failed and empty searches stubbed. No UI tests or compare yet.
+- **`eligibilityOverridesModal`** and **`tagOverridesModal`** (2026-12-06), together (Steve). Checked in the browser at 375
+  with a league's real overrides, and at 375 and 1280 with several tags on a game, and at 1280 with none, stubbed. No UI
+  tests or compare yet. That's every modal on the list.
 
 Notes:
 
@@ -1481,3 +1484,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Manage Special Auctions | Cancel ended the auction for everyone at one click, from the End Time column | It asks first, and has a column of its own |
 | 10d | Manage Special Auctions | A search that found nothing said nothing | "No games were found." |
 | 10d | Manage Special Auctions | The end time's label wasn't tied to it (item 11), and "Active Special Auctions" was a `<label>` (item 12); Enter didn't create the auction; several reasons for a refusal ran together on one line | Labelled; a heading; a form; a line each |
+| 10d | Eligibility Overrides, Tag Overrides | With no overrides, only a table's headings; game names were plain text; on a phone, a box over the page | A notice; they open the game's popover, as elsewhere; the shared modal, full screen on a phone |
+| 10d | Tag Overrides | A game's tags touched each other | A gap between them |
