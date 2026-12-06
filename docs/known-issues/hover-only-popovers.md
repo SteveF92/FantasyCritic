@@ -36,7 +36,7 @@ Counted 2026-12-03. Find them with `v-b-popover` and `<template #target>` in `sr
 | `components/league/modals/bidGameForm.vue` | 2 | Conditional drop, and allowing an ineligible game |
 | `components/league/possibleMasterGamesTable.vue` | 2 | Likely to be ineligible, and last chance to bid |
 | `pages/critics-royale.vue` | 2 | Reigning and previous champion crowns |
-| `pages/league.vue` | 2 | One Shot mode, and the copy-ID icon |
+| `pages/league.vue` | 1 | One Shot mode |
 | `components/league/gameTables/playerGameTable.vue` | 1 | Projected Points |
 | `components/league/gameTables/minimalPlayerGameTable.vue` | 1 | The rounding warning |
 | `components/league/leagueYearStandings.vue` | 1 | The reigning champion crown |
@@ -48,10 +48,11 @@ They come in three kinds:
 
 1. **Explanations:** a paragraph or more about what an icon or badge means (most of them).
 2. **Names:** the popover is just the icon's meaning in a few words ("Reigning Champion", "One Shot League").
-3. **A control's name:** the archive buttons on Home, the lock buttons in Assign Players and the copy-ID icons on the
-   League and Conference pages. The archive and lock buttons are named for screen readers already (`aria-label`), but
-   their popovers hang on the icon inside the button, so focusing the button doesn't open them. The copy-ID icons
-   aren't buttons at all, which the page pass already lists under the League page (10b) and the Conference pages.
+3. **A control's name:** the archive buttons on Home, the lock buttons in Assign Players and the copy-ID icon on the
+   Conference page. The archive and lock buttons are named for screen readers already (`aria-label`), but their
+   popovers hang on the icon inside the button, so focusing the button doesn't open them. The Conference copy-ID icon
+   isn't a button at all, which the page pass already lists under the Conference pages. The League page's became a
+   named button in 10b, with its popover on the button, so focus opens it.
 
 The tag badges and the master game popover had the same problem and were fixed in family 1 of the page pass
 (`masterGameTagBadge`, `masterGamePopover`).

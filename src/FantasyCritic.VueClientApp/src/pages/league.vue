@@ -9,16 +9,19 @@
   <div v-if="league && leagueYear">
     <div class="league-header-flex">
       <div class="league-name">
-        <h1>
-          {{ leagueYear.settings.leagueYearName || league.leagueName }}
-          <font-awesome-layers v-if="oneShotMode" v-b-popover.hover.focus.right="oneShotText">
-            <font-awesome-icon icon="square" :style="{ color: '#d6993a' }" />
-            <font-awesome-icon icon="1" size="xs" :style="{ color: 'white' }" />
-          </font-awesome-layers>
-          <span @click="copyLeagueID">
-            <font-awesome-icon v-b-popover.hover.focus="'Copy League ID to Clipboard'" :icon="['far', 'copy']" size="xs" class="fake-link" />
-          </span>
-        </h1>
+        <div class="league-title">
+          <h1>
+            {{ leagueYear.settings.leagueYearName || league.leagueName }}
+            <font-awesome-layers v-if="oneShotMode" v-b-popover.hover.focus.right="oneShotText">
+              <font-awesome-icon icon="square" :style="{ color: '#d6993a' }" />
+              <font-awesome-icon icon="1" size="xs" :style="{ color: 'white' }" />
+            </font-awesome-layers>
+          </h1>
+          <button v-b-popover.hover.focus="'Copy League ID to Clipboard'" type="button" class="font-awesome-button copy-id-button" @click="copyLeagueID">
+            <font-awesome-icon :icon="['far', 'copy']" size="xs" />
+            <span class="visually-hidden">Copy League ID to Clipboard</span>
+          </button>
+        </div>
         <h4 v-if="leagueYear.settings.leagueYearName" class="league-year-name">{{ league.leagueName }}</h4>
         <div class="league-extra-links">
           <router-link v-if="league.years.length > 2" :to="{ name: 'leagueAllTimeStats', params: { leagueid: league.leagueID } }">All-Time League Stats</router-link>
@@ -507,6 +510,30 @@ export default defineComponent({
 
 .year-selector {
   width: 100px;
+}
+
+/* The heading and its copy button share a line, so the button follows the name's last word when it wraps, as it did
+   inside the heading. The heading's size is set here so the space and the icon between them match it. */
+.league-title {
+  margin-bottom: 0.5rem;
+  font-size: calc(1.375rem + 1.5vw);
+  line-height: 1.2;
+}
+
+@media (min-width: 1200px) {
+  .league-title {
+    font-size: 2.5rem;
+  }
+}
+
+.league-title h1 {
+  display: inline;
+  font-size: inherit;
+}
+
+.copy-id-button {
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .league-name {

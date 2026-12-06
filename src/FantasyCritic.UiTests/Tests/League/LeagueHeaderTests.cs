@@ -143,9 +143,7 @@ public sealed class LeagueHeaderTests : UiTestBase
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
         await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        var leagueName = (await league.GetLeagueYearAsync()).League.LeagueName;
-
-        await Ui.Heading(page, leagueName, 1).Locator("svg").Last.ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Copy League ID to Clipboard" }).ClickAsync();
 
         await Expect(page.GetByText("League ID copied to clipboard.")).ToBeVisibleAsync();
         Assert.That(await page.EvaluateAsync<string>("() => navigator.clipboard.readText()"), Is.EqualTo(league.LeagueID.ToString()));
