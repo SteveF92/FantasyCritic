@@ -1086,6 +1086,13 @@ Done, one at a time:
   now: inside the page's "You need to create your publisher" notice, it was removed halfway through closing. Each was
   really used in the browser at 375, with a failed create and a failed auto draft stubbed; at 1280 only the name, icon
   and auto draft forms were looked at. No UI tests or compare yet.
+- **`playerDraftGameForm`** (2026-12-06), in Make a Bid's two steps, with `leagueGameSearch`, which has an `after-results`
+  slot for the unlisted game. That's a second step too. No line above the button, as in the drop forms: the bid forms have
+  one above their fields (Steve asked). It scrolls to what went wrong, which is under the button and off a phone's screen.
+  A pick refreshes the page itself, as well as through SignalR, so the store now ignores a league year that arrives after a
+  newer one. Checked in the browser at 375 and 1280 with a whole draft's standard games, one of them unlisted, and a real
+  refusal, and with an overridable warning, an ineligible slot, a failed request and an empty search stubbed. No UI tests
+  or compare yet.
 
 Notes:
 
@@ -1099,11 +1106,10 @@ Notes:
   repeat more than the search box: the Top Available and Watchlist buttons, the slot badges, the spinner, the
   results heading and table, "No games were found", and an identical `fetchGames`. They differ in which sources
   they offer, what choosing a game does (Watchlist adds it at once), and the unlisted game on the draft forms.
-  It's `leagueGameSearch` (2026-12-06), which Make a Bid and Watchlist use; Player Draft adopts it when it's reached, and
+  It's `leagueGameSearch` (2026-12-06), which Make a Bid, Watchlist and Player Draft use, and
   Manager Draft in 10e.
 - **Result errors lists** under an "Error!" heading are raw `alert-danger` divs (item 3): `playerDraftCounterPickForm`.
 - **Unlabelled** (item 11): `specialAuctionsModal`'s end time.
-- **Duplicate ids** (item 14): `draftUnlistedGame` (`playerDraftGameForm`, and 10e's `managerDraftGameForm`).
 
 #### 10e. Manager modals
 
@@ -1128,7 +1134,7 @@ Notes:
   "Selected Game" lines in the override and associate modals.
 - **Add Publisher Game** (`managerClaimGameForm`): its Counter Pick checkbox sits below and left of its label;
   the label comes first, and both are in a `<span>` inside the `form-check` (phase C, dark modals).
-- **Manager Draft** adopts 10d's game search, and its `draftUnlistedGame` id is the duplicate of Player Draft's.
+- **Manager Draft** adopts 10d's game search, with its `after-results` slot for the unlisted game, as Player Draft does.
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
   `createPublisherForUserForm`, `disconnectPlayerModal`, `invitePlayerForm`, `manageActivePlayersForm`,
@@ -1453,3 +1459,9 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Edit Auto Draft | The select had no label (item 11); the toast named the mode by its code ("StandardGamesOnly", "All") | Labelled; the toast has the option's own words |
 | 10d | Edit Auto Draft | On a phone, the button was below the explanation, off the screen | The explanation is under the button |
 | 10d | Create Publisher, Change Publisher Name, Icon and Slogan, Edit Auto Draft | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10d | Select Draft Game | The chosen game came up under the search, and couldn't be changed without searching again; on a phone, a box over the page | A step of its own, with a way back to the list; the shared modal, full screen on a phone |
+| 10d | Select Draft Game | The custom game name had no label (item 11) and took a name of spaces, or one too long to save | Labelled; blank disables the button, and it stops at 150 |
+| 10d | Select Draft Game | The ineligible slot question was under the button, which could be pressed again without answering it | Above the button, which is disabled until it's answered |
+| 10d | Select Draft Game | The manager was told to use "Select Next Game" under "Manager Actions", which are gone | "Draft Game for Next Player" in the sidebar |
+| 10d | Select Draft Game | A second click as the modal closed could try to draft the game again | The button stays disabled |
+| 10d | League | An older refresh that finished last replaced a newer one, in a draft especially | The newest is kept |

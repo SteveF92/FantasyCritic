@@ -1,274 +1,209 @@
 <template>
-  <b-modal id="player-draft-game-form" ref="playerDraftGameFormRef" size="lg" title="Select Draft Game" no-footer @show="initialize">
-    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
-
-    <div class="button-row show-top-buttons">
-      <b-button v-if="!requiredLeagueYear.settings.hasSpecialSlots" variant="secondary" @click="getTopGames">Show Top Available Games</b-button>
-      <b-button variant="secondary" @click="getQueuedGames">Show My Watchlist</b-button>
-    </div>
-
-    <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
-      <h5>Top Available by Slot</h5>
-      <span class="search-tags">
-        <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" all-slots :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
-        <searchSlotTypeBadge
-          :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-          :selected="selectedSlotKey === 'regular'"
-          @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
-        <searchSlotTypeBadge
-          v-for="(specialSlot, index) in requiredLeagueYear.slotInfo.specialSlots"
-          :key="index"
-          :game-slot="specialSlot"
-          :selected="selectedSlotKey === `special-${index}`"
-          @click="getGamesForSlot(specialSlot, `special-${index}`)"></searchSlotTypeBadge>
-      </span>
-    </div>
-
-    <loadingSpinner v-show="search.isBusy" />
-
-    <div v-if="!draftMasterGame && searchMode && possibleMasterGames.length > 0" class="search-results">
-      <h3>{{ searchHeading }}</h3>
-      <possibleMasterGamesTable v-model="draftMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
-    </div>
-
-    <div v-show="(searchMode && !draftMasterGame) || showingUnlistedField" class="alert" :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
-      <div v-if="!showingUnlistedField">
-        <span v-show="possibleMasterGames.length > 0">Don't see the game you are looking for?</span>
-        <span v-show="possibleMasterGames.length === 0">No games were found.</span>
-        <b-button variant="primary" size="sm" class="unlisted-button" @click="showUnlistedField">Select unlisted game</b-button>
-      </div>
-
-      <div v-if="showingUnlistedField">
-        <h4>Custom Game Name</h4>
-        <div class="input-group game-search-input">
-          <input id="draftUnlistedGame" v-model="draftUnlistedGameName" name="draftUnlistedGame" type="text" class="form-control" />
+  <responsiveModal
+    id="player-draft-game-form"
+    ref="modal"
+    v-slot="{ isFullScreen }"
+    size="lg"
+    title="Select Draft Game"
+    no-footer
+    :on-back="chosenGame || enteringUnlistedGame ? backToGames : null"
+    @show="initialize">
+    <leagueGameSearch v-show="!chosenGame && !enteringUnlistedGame" ref="gameSearch" my-watchlist @select="chooseGame">
+      <template #after-results="{ searchedName, anyFound }">
+        <div class="button-row mt-3">
+          <span v-if="anyFound">Don't see the game you are looking for?</span>
+          <b-button id="player-draft-select-unlisted" variant="secondary" @click="chooseUnlistedGame(searchedName)">Select unlisted game</b-button>
         </div>
-        <div>Enter the full name of the game you want.</div>
-        <div v-show="!isManager">Your league manager can link this custom game with a "master game" later.</div>
-        <div v-show="isManager">You as league manager can link this custom game with a "master game" later.</div>
-      </div>
-    </div>
+      </template>
+    </leagueGameSearch>
 
-    <div v-if="draftMasterGame || draftUnlistedGameName">
-      <h3 v-show="draftMasterGame" class="selected-game">Selected Game:</h3>
-      <masterGameSummary v-if="draftMasterGame" :master-game="draftMasterGame"></masterGameSummary>
-      <b-button v-if="formIsValid" variant="primary" class="w-100 mt-2" :disabled="submit.isBusy" @click="addGame">Draft Game</b-button>
-      <div v-if="draftResult && !draftResult.success" class="alert draft-error" :class="{ 'alert-danger': !draftResult.showAsWarning, 'alert-warning': draftResult.showAsWarning }">
-        <hr />
-        <h3 v-if="draftResult.showAsWarning" class="alert-heading">Warning!</h3>
-        <h3 v-else class="alert-heading">Error!</h3>
-        <ul>
+    <section v-if="chosenGame || enteringUnlistedGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
+      <b-button v-if="!isFullScreen" variant="secondary" class="mb-3" @click="backToGames">Go Back</b-button>
+      <masterGameSummary v-if="chosenGame" :master-game="chosenGame"></masterGameSummary>
+
+      <form :class="{ 'mt-3': chosenGame }" @submit.prevent="draftGame">
+        <div v-if="enteringUnlistedGame" class="mb-3">
+          <label for="player-draft-unlisted-name" class="form-label">Custom Game Name</label>
+          <input id="player-draft-unlisted-name" ref="unlistedName" v-model="unlistedGameName" type="text" maxlength="150" class="form-control" aria-describedby="player-draft-unlisted-hint" />
+          <div id="player-draft-unlisted-hint" class="mt-2">
+            <p class="mb-1">Enter the full name of the game you want.</p>
+            <p class="mb-0">{{ isManager ? 'You as league manager' : 'Your league manager' }} can link this custom game with a "master game" later.</p>
+          </div>
+        </div>
+
+        <!-- Above the button, since it has a question to answer before drafting the game. -->
+        <template v-if="draftResult?.noEligibleSpaceError">
+          <b-alert variant="warning" :model-value="true">
+            <p class="fs-5 mb-2">Warning!</p>
+            <ul class="mb-0">
+              <li v-for="error in draftResult.errors" :key="error">{{ error }}</li>
+            </ul>
+            <p class="mt-2 mb-0">This game is going to end up in an ineligible slot.</p>
+          </b-alert>
+          <b-form-checkbox v-model="allowIneligibleSlot" class="mb-3">Do you want to draft this game anyway?</b-form-checkbox>
+        </template>
+
+        <b-button type="submit" variant="primary" class="w-100" :disabled="!canDraftGame">Draft Game</b-button>
+      </form>
+
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+      <b-alert v-if="draftResult && !draftResult.noEligibleSpaceError" :variant="draftResult.showAsWarning ? 'warning' : 'danger'" :model-value="true" class="mt-3">
+        <p class="fs-5 mb-2">{{ draftResult.showAsWarning ? 'Warning!' : 'Error!' }}</p>
+        <ul class="mb-0">
           <li v-for="error in draftResult.errors" :key="error">{{ error }}</li>
         </ul>
-
-        <div v-if="draftResult.overridable" class="form-check">
-          <span>
-            <label v-show="!isManager" class="form-check-label">Your league manager can override these warnings.</label>
-            <label v-show="isManager" class="form-check-label">
-              <span>You as league manager can override these warnings.</span>
-              <span>Use the "Select Next Game" button under "Manager Actions".</span>
-            </label>
-          </span>
-        </div>
-
-        <div v-if="draftResult.noEligibleSpaceError" class="form-check">
-          <div>This game is going to end up in an ineligible slot.</div>
-          <span>
-            <label for="playerDraftAllowIneligibleSlot" class="form-label">Do you want to draft this game anyway?</label>
-            <input id="playerDraftAllowIneligibleSlot" v-model="allowIneligibleSlot" class="form-check-input override-checkbox" type="checkbox" />
-          </span>
-        </div>
-      </div>
-    </div>
-  </b-modal>
+        <p v-if="draftResult.overridable && isManager" class="mt-2 mb-0">You as league manager can override these warnings. Use the "Draft Game for Next Player" button in the sidebar.</p>
+        <p v-else-if="draftResult.overridable" class="mt-2 mb-0">Your league manager can override these warnings.</p>
+      </b-alert>
+    </section>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { mapState } from 'pinia';
-import { BModal } from 'bootstrap-vue-next';
+import { mapActions, mapState } from 'pinia';
 
-import {
-  leagueClient,
-  type DraftGameRequest,
-  type MasterGameYearViewModel,
-  type PlayerClaimResultViewModel,
-  type PossibleMasterGameYearViewModel,
-  type PublisherSingleSlotRequirementsViewModel
-} from '@/api/clients';
+import { leagueClient, type DraftGameRequest, type MasterGameYearViewModel, type PlayerClaimResultViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { makeToast } from '@/utilities/toast';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import SearchSlotTypeBadge from '@/components/league/gameTables/searchSlotTypeBadge.vue';
-import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
-import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import LeagueGameSearch from '@/components/league/leagueGameSearch.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useRequest } from '@/composables/useRequest';
 
-type SearchMode = 'search' | 'topAvailable' | 'watchlist' | null;
-
-interface PlayerDraftGameForm {
-  searchGameName: string;
-  draftUnlistedGameName: string;
-  draftMasterGame: MasterGameYearViewModel | null;
-  draftResult: PlayerClaimResultViewModel | null;
-  possibleMasterGames: PossibleMasterGameYearViewModel[];
-  showingUnlistedField: boolean;
-  searchMode: SearchMode;
-  selectedSlotKey: string | null;
+interface PlayerDraftGameFormData {
+  // One or the other once there's a game to draft, on the form's second step.
+  chosenGame: MasterGameYearViewModel | null;
+  enteringUnlistedGame: boolean;
+  unlistedGameName: string;
   allowIneligibleSlot: boolean;
+  // What was wrong with the pick.
+  draftResult: PlayerClaimResultViewModel | null;
+  // So a second click as the modal closes doesn't try to draft it again.
+  drafted: boolean;
 }
 
 export default defineComponent({
   setup() {
-    return { search: useRequest(), submit: useRequest() };
+    return { submit: useRequest() };
   },
   components: {
-    PossibleMasterGamesTable,
+    LeagueGameSearch,
     MasterGameSummary,
-    SearchSlotTypeBadge,
-    GameSearchBox,
-    LoadingSpinner
+    ResponsiveModal
   },
-  data(): PlayerDraftGameForm {
+  data(): PlayerDraftGameFormData {
     return {
-      searchGameName: '',
-      draftUnlistedGameName: '',
-      draftMasterGame: null,
+      chosenGame: null,
+      enteringUnlistedGame: false,
+      unlistedGameName: '',
+      allowIneligibleSlot: false,
       draftResult: null,
-      possibleMasterGames: [],
-      searchMode: null,
-      showingUnlistedField: false,
-      selectedSlotKey: null,
-      allowIneligibleSlot: false
+      drafted: false
     };
   },
   computed: {
-    ...mapState(useLeagueStore, ['requiredLeagueYear', 'requiredUserPublisher', 'isManager']),
-    searchHeading(): string {
-      switch (this.searchMode) {
-        case 'search':
-          return 'Search Results';
-        case 'topAvailable':
-          return 'Top Available Games';
-        case 'watchlist':
-          return 'Watchlist';
-        default:
-          return '';
-      }
+    ...mapState(useLeagueStore, ['requiredUserPublisher', 'isManager']),
+    gameName(): string {
+      return this.chosenGame?.gameName ?? this.unlistedGameName.trim();
     },
-    formIsValid(): boolean {
-      return !!this.draftUnlistedGameName || !!this.draftMasterGame;
+    canDraftGame(): boolean {
+      const ineligibleSlotAllowed = !this.draftResult?.noEligibleSpaceError || this.allowIneligibleSlot;
+      return this.gameName.length > 0 && ineligibleSlotAllowed && !this.submit.isBusy && !this.drafted;
     }
   },
   methods: {
+    ...mapActions(useLeagueStore, ['notifyAction']),
     async initialize(): Promise<void> {
-      this.submit.reset();
-      this.clearData();
-      await this.getTopGames();
+      this.chosenGame = null;
+      this.enteringUnlistedGame = false;
+      this.clearPick();
+      await this.getGameSearch().start();
     },
-    async searchGame(): Promise<void> {
-      await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
+    async chooseGame(game: MasterGameYearViewModel): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.clearPick();
+        this.chosenGame = game;
+      });
+      (this.$refs.selectedGame as HTMLElement | undefined)?.focus();
     },
-    async getTopGames(): Promise<void> {
-      await this.fetchGames('topAvailable', null, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID, null)
-      );
+    async chooseUnlistedGame(searchedName: string): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.clearPick();
+        this.unlistedGameName = searchedName;
+        this.enteringUnlistedGame = true;
+      });
+      (this.$refs.unlistedName as HTMLInputElement | undefined)?.focus();
     },
-    async getQueuedGames(): Promise<void> {
-      await this.fetchGames('watchlist', null, () => leagueClient.currentQueuedGameYears(this.requiredUserPublisher.publisherID, null));
-    },
-    async getGamesForSlot(slotInfo: PublisherSingleSlotRequirementsViewModel, slotKey: string): Promise<void> {
-      const slotJSON = JSON.stringify(slotInfo);
-      const base64Slot = btoa(slotJSON);
-      await this.fetchGames('topAvailable', slotKey, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID, base64Slot)
-      );
-    },
-    async fetchGames(searchMode: SearchMode, slotKeyToSelect: string | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
-      this.clearDataExceptSearch();
-      this.selectedSlotKey = slotKeyToSelect;
+    async backToGames(): Promise<void> {
+      const game = this.chosenGame;
+      await this.getModal().slideBack(() => {
+        this.chosenGame = null;
+        this.enteringUnlistedGame = false;
+      });
 
-      const result = await this.search.makeRequest(searchAction, 'Failed to search for games.');
-      if (!result.ok) {
+      if (game) {
+        this.getGameSearch().focusGame(game.masterGameID);
+      } else {
+        document.getElementById('player-draft-select-unlisted')?.focus();
+      }
+    },
+    getGameSearch(): InstanceType<typeof LeagueGameSearch> {
+      return this.$refs.gameSearch as InstanceType<typeof LeagueGameSearch>;
+    },
+    getModal(): InstanceType<typeof ResponsiveModal> {
+      return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
+    },
+    async draftGame(): Promise<void> {
+      if (!this.canDraftGame) {
         return;
       }
 
-      this.possibleMasterGames = result.value;
-      this.searchMode = searchMode;
-    },
-    showUnlistedField(): void {
-      this.showingUnlistedField = true;
-      this.draftUnlistedGameName = this.searchGameName;
-    },
-    async addGame(): Promise<void> {
-      const gameName = this.draftMasterGame?.gameName ?? this.draftUnlistedGameName;
       const request: DraftGameRequest = {
         publisherID: this.requiredUserPublisher.publisherID,
-        gameName: gameName,
+        gameName: this.gameName,
         counterPick: false,
-        masterGameID: this.draftMasterGame?.masterGameID,
+        masterGameID: this.chosenGame?.masterGameID,
         allowIneligibleSlot: this.allowIneligibleSlot
       };
 
-      if (!this.allowIneligibleSlot) {
-        //If the allow ineligible checkbox is selected, setting draftResult to null would hide it, so let's leave it up for the duration of the request in that case.
+      // The question about an ineligible slot stays up, with its answer, until there's a result.
+      if (!this.draftResult?.noEligibleSpaceError) {
         this.draftResult = null;
       }
       const result = await this.submit.makeRequest(() => leagueClient.draftGame(request), 'Failed to draft game.');
       if (!result.ok) {
+        await this.showProblem();
         return;
       }
 
-      if (result.value.success) {
-        (this.$refs.playerDraftGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        makeToast('You have drafted: ' + gameName);
+      if (!result.value.success) {
+        this.draftResult = result.value;
+        await this.showProblem();
         return;
       }
 
-      this.draftResult = result.value;
+      this.drafted = true;
+      this.getModal().hide();
+      await this.notifyAction('You have drafted: ' + request.gameName);
     },
-    clearDataExceptSearch(): void {
-      this.draftUnlistedGameName = '';
-      this.draftMasterGame = null;
-      this.draftResult = null;
-      this.possibleMasterGames = [];
-      this.searchMode = null;
-      this.selectedSlotKey = null;
-      this.showingUnlistedField = false;
+    // On a phone, the button is near the bottom of the screen and what went wrong would be below it.
+    async showProblem(): Promise<void> {
+      await this.$nextTick();
+      (this.$refs.selectedGame as HTMLElement | undefined)?.scrollIntoView({ block: 'end' });
+    },
+    clearPick(): void {
+      this.submit.reset();
+      this.unlistedGameName = '';
       this.allowIneligibleSlot = false;
-    },
-    clearData(): void {
-      this.clearDataExceptSearch();
-      this.searchGameName = '';
-    },
-    newGameSelected(): void {
       this.draftResult = null;
-      this.allowIneligibleSlot = false;
+      this.drafted = false;
     }
   }
 });
 </script>
 
 <style scoped>
-.draft-error {
-  margin-top: 10px;
-}
-.game-search-input {
-  margin-bottom: 15px;
-}
-.override-checkbox {
-  margin-left: 10px;
-  margin-top: 8px;
-}
-
-.show-top-buttons {
-  margin-bottom: 10px;
-}
-
-.unlisted-button {
-  margin-left: 10px;
+.selected-game:focus {
+  outline: none;
 }
 </style>

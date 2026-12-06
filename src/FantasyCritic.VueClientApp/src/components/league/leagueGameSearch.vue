@@ -45,6 +45,7 @@
           @update:model-value="$emit('select', $event)"></possibleMasterGamesTable>
       </template>
       <b-alert v-else variant="info" :model-value="true">No games were found.</b-alert>
+      <slot name="after-results" :searched-name="searchGameName.trim()" :any-found="possibleMasterGames.length > 0"></slot>
     </template>
   </div>
 </template>
