@@ -22,6 +22,9 @@ the size tells you nothing about how a modal looks on a tablet or a phone.
   modals are already square with no header or footer border, so the only visible change is the size.
 - **It's set on each modal**, next to its `size`, not in `BApp`'s defaults: a short confirmation, or a modal
   opened over another, stays a box.
+- **The page behind holds still** (2026-12-06). Dragging on a modal's header or empty space scrolled the page under it.
+  `html` had `overflow-y: scroll`, which kept the `overflow: hidden` that bootstrap-vue-next puts on the body from
+  reaching the page. It has `scrollbar-gutter: stable` instead, for every modal and the League page's phone sheet.
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while

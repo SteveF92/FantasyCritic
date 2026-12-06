@@ -1,6 +1,8 @@
+/* Keeps the scrollbar's space on a short page. Not overflow-y: scroll, which would stop an open modal's overflow: hidden on
+   the body from holding the page still. */
 html {
   min-width: 375px;
-  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 /* From lg up a link to a spot on the page, or a scroll to bring one into view, stops below the top nav, which stays
