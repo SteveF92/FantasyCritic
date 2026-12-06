@@ -24,7 +24,7 @@ public sealed class LeagueHeaderTests : UiTestBase
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
         const string message = "Draft is on Friday, bring snacks.";
 
-        await Ui.ClickSidebarActionAsync(page, "Post new Message to League");
+        await Ui.ClickSidebarActionAsync(page, "Post League Message");
         var dialog = Ui.Dialog(page, "Post New Message to League");
         await Expect(dialog).ToBeVisibleAsync();
         await dialog.GetByRole(AriaRole.Textbox).FillAsync(message);
@@ -53,7 +53,7 @@ public sealed class LeagueHeaderTests : UiTestBase
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
         var originalName = (await league.GetLeagueYearAsync()).League.LeagueName;
 
-        await Ui.ClickSidebarActionAsync(page, "Change General League Options");
+        await Ui.ClickSidebarActionAsync(page, "General League Options");
         var dialog = Ui.Dialog(page, "Change League Options");
         var name = dialog.Locator("#newLeagueName");
         await Expect(name).ToHaveValueAsync(originalName);

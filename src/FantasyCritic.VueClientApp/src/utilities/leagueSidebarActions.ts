@@ -255,8 +255,8 @@ function getChangeYearSpecificOptionsAction(leagueYear: LeagueYearViewModel): Si
   return {
     key: 'change-year-specific-options',
     icon: { fontAwesome: 'sliders' },
-    text: 'Change Year-Specific Options',
-    hoverText: 'Change Year-Specific Options',
+    text: 'Year-Specific Options',
+    hoverText: 'Year-Specific Options',
     action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year } } }
   };
 }
@@ -369,8 +369,8 @@ function getChangeGeneralLeagueOptionsAction(): SidebarAction {
   return {
     key: 'change-general-league-options',
     icon: { fontAwesome: 'gears' },
-    text: 'Change General League Options',
-    hoverText: 'Change General League Options',
+    text: 'General League Options',
+    hoverText: 'General League Options',
     action: { modalId: 'change-league-options-form' }
   };
 }
@@ -399,8 +399,8 @@ function getPostMessageAction(): SidebarAction {
   return {
     key: 'post-message',
     icon: { fontAwesome: 'message' },
-    text: 'Post new Message to League',
-    hoverText: 'Post new Message to League',
+    text: 'Post League Message',
+    hoverText: 'Post League Message',
     action: { modalId: 'manager-message-modal' }
   };
 }
