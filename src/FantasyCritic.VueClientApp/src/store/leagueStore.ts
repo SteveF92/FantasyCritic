@@ -150,6 +150,12 @@ export const useLeagueStore = defineStore('league', {
       const today = DateTime.local().startOf('day');
       return scheduled.diff(today, 'days').days <= 7;
     },
+    pendingDraftIsToday(): boolean {
+      if (!this.pendingDraft?.scheduledDate) return false;
+      const scheduled = DateTime.fromISO(this.pendingDraft.scheduledDate).startOf('day');
+      const today = DateTime.local().startOf('day');
+      return scheduled.hasSame(today, 'day');
+    },
     pendingDraftIsOverdue(): boolean {
       if (!this.pendingDraft?.scheduledDate) return false;
       const scheduled = DateTime.fromISO(this.pendingDraft.scheduledDate).startOf('day');

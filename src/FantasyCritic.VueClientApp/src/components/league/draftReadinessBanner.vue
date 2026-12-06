@@ -47,9 +47,11 @@
 
         <!-- Imminent / scheduled line — shown inside the banner regardless of ready/not-ready -->
         <p v-if="showImminentLine" class="mt-2">
-          <em v-if="pendingDraft.draftOrderSet && scheduledDateDisplay && !pendingDraftIsOverdue">Scheduled for {{ scheduledDateDisplay }} — draft order is set.</em>
-          <em v-else-if="pendingDraft.draftOrderSet">Draft order is set.</em>
-          <em v-else-if="scheduledDateDisplay && !pendingDraftIsOverdue">Scheduled for {{ scheduledDateDisplay }}.</em>
+          <template v-if="pendingDraft.draftOrderSet && pendingDraftIsToday">Scheduled for <em>today</em>. The draft order is set.</template>
+          <template v-else-if="!pendingDraft.draftOrderSet && pendingDraftIsToday">Scheduled for <em>today</em>.</template>
+          <template v-else-if="pendingDraft.draftOrderSet && scheduledDateDisplay && !pendingDraftIsOverdue">Scheduled for {{ scheduledDateDisplay }}. The draft order is set.</template>
+          <template v-else-if="pendingDraft.draftOrderSet">Draft order is set.</template>
+          <template v-else-if="scheduledDateDisplay && !pendingDraftIsOverdue">Scheduled for {{ scheduledDateDisplay }}.</template>
         </p>
       </div>
 
@@ -95,6 +97,7 @@ export default defineComponent({
       'activeDraft',
       'isManager',
       'pendingDraftIsFirst',
+      'pendingDraftIsToday',
       'pendingDraftIsOverdue',
       'pendingDraftIsImminent',
       'pendingDraftCalloutVisible'
