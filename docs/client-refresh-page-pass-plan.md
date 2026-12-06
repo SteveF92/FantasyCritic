@@ -1033,6 +1033,12 @@ Composition, Drafts, Eligibility and Bidding (what a publisher can hold and how 
 Trade and Other Options. In a modal with less than 600px of room it's one column in the same order. A long
 value wraps as text after its label instead of moving to a line of its own.
 
+That led to the shared modal, `generic/responsiveModal`, which Purchase Game uses too; what it does is in
+[known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md). Tested 2026-12-06: all 192
+UI tests pass, two of them new (`GoBackThroughPurchaseGameOnAPhone`, `LeagueOptionsOnAPhone`). The screenshot compare
+against `921d1e323` changes only League Options, Purchase Game, the `lg` and `xl` modals at 800 (now 720px) and the edges
+of two Admin Console modals. axe is clean on both modals. Not tried on a real phone.
+
 Notes:
 
 - **The shared modal** (Steve, 2026-12-06): each modal moves to `generic/responsiveModal` as it's reached, and one that's
