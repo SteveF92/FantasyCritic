@@ -93,6 +93,19 @@ describe('refreshLeagueYear', () => {
   });
 });
 
+describe('playersWithoutPublishers', () => {
+  it('is the players who have joined and have no publisher', () => {
+    const joined = { userID: 'joined' };
+    const players = [
+      { user: { userID: 'has-publisher' }, publisher: { publisherID: 'first' } },
+      { user: joined, publisher: null },
+      { user: null, publisher: null, inviteID: 'invited' },
+      { user: null, publisher: { publisherID: 'no-player' } }
+    ];
+    expect(storeWith({ players }).playersWithoutPublishers).toEqual([joined]);
+  });
+});
+
 describe('counterPickBiddingAllowed', () => {
   const semiPublicCounterPicks = { pickupSystem: 'SemiPublicBiddingSemiPublicCounterPicks' };
 

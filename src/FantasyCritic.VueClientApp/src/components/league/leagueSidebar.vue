@@ -79,7 +79,7 @@
       </sidebarActionGroup>
       <sidebarActionGroup text="Player Management" :icon="{ fontAwesome: 'users' }">
         <sidebarItem v-if="playStarted" :action="actions.invitePlayer()" />
-        <sidebarItem v-if="!playStarted" :action="actions.createPublisherForUser()" />
+        <sidebarItem v-if="!playStarted && playersWithoutPublishers.length > 0" :action="actions.createPublisherForUser()" />
         <sidebarItem v-if="playStarted && !activeDraft && hasPendingOrActiveDraft" :action="actions.managerSetAutoDraft()" />
         <sidebarItem v-if="!yearIsFinished" :action="actions.editPublishers()" />
         <template v-if="postDraftEditable">
@@ -141,6 +141,7 @@ export default defineComponent({
       'requiredLeague',
       'requiredLeagueYear',
       'publishers',
+      'playersWithoutPublishers',
       'userPublisher',
       'isManager',
       'activeDraft',

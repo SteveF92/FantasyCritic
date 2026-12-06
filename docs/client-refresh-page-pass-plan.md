@@ -1145,6 +1145,9 @@ Done, one at a time:
 - **`manageActivePlayersForm`** (2026-12-06), the same table, on the shared modal. Conference's `manageActivePlayers` is a
   copy of the old one, for family 11. Checked in the browser with a player really made inactive at 1280 and active again at
   375, and a real refusal.
+- **`createPublisherForUserForm`** (2026-12-06), as `createPublisherForm`. The sidebar only offers it while a player has no
+  publisher, as it does Remove a Publisher. Checked in the browser at 1280, and at 375 with a publisher really created and a
+  failed request stubbed.
 
 Notes:
 
@@ -1160,7 +1163,7 @@ Notes:
 - **Manager Draft** adopts 10d's game search, with its `after-results` slot for the unlisted game, as Player Draft does.
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
-  `createPublisherForUserForm`, `disconnectPlayerModal`,
+  `disconnectPlayerModal`,
   `managerEditPublishersForm`, `managerMessageModal`, `managerSetAutoDraftForm`, `reassignPublisherModal`,
   `removePlayerModal`, `removePublisherModal`, `underReviewModal`.
 
@@ -1505,3 +1508,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Invite a Player | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Manage Active Players | Only the small checkbox could be clicked; Enter did nothing; Set Active Players could be pressed with nothing changed | The player's name checks it too, in taller rows with the site's checkboxes; Enter submits; disabled until something changes |
 | 10e | Manage Active Players | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | League sidebar | Create Publisher For User showed when every player had a publisher, and opened an empty dropdown | Hidden then |
+| 10e | Create Publisher For User | Enter did nothing; a name over 100 characters was only refused by the database | Enter submits; the field stops there |
+| 10e | Create Publisher For User | On a phone, a box over the page | The shared modal, full screen on a phone |
