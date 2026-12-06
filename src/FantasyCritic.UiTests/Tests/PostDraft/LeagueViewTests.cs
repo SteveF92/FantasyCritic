@@ -41,7 +41,7 @@ public sealed class LeagueViewTests : PostDraftTestBase
         var player = league.Publishers[1];
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.SidebarAction(page, "See League Options").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "League Options");
         var options = Ui.Dialog(page, "League Options");
         await Expect(options.Locator("dl > div").Filter(new() { HasText = "Total Standard Games" })).ToContainTextAsync("4");
         await Expect(options.GetByText("Tiebreak System:")).ToBeHiddenAsync();
@@ -50,13 +50,13 @@ public sealed class LeagueViewTests : PostDraftTestBase
         await options.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(options).ToBeHiddenAsync();
 
-        await Ui.SidebarAction(page, "See Eligibility Overrides").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Eligibility Overrides");
         var eligibility = Ui.Dialog(page, "Eligibility Overrides");
         await Expect(eligibility.GetByRole(AriaRole.Columnheader, new() { Name = "Eligible?" })).ToBeVisibleAsync();
         await eligibility.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(eligibility).ToBeHiddenAsync();
 
-        await Ui.SidebarAction(page, "See Tag Overrides").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Tag Overrides");
         var tags = Ui.Dialog(page, "Tag Overrides");
         await Expect(tags.GetByRole(AriaRole.Columnheader, new() { Name = "Tags" })).ToBeVisibleAsync();
         await tags.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();

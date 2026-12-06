@@ -26,7 +26,7 @@ public sealed class DraftControlTests : DraftTestBase
         var player = league.Publishers.Single(publisher => publisher.DraftPosition == 2);
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Set Auto Draft").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Set Auto Draft");
         var dialog = Ui.Dialog(page, "Edit Auto Draft");
         var mode = dialog.GetByRole(AriaRole.Combobox);
         var watchlistOnly = dialog.GetByRole(AriaRole.Checkbox, new() { Name = "Only Auto Draft from Watchlist" });
@@ -47,7 +47,7 @@ public sealed class DraftControlTests : DraftTestBase
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.GetByText("Auto draft set to StandardGamesOnly")).ToBeVisibleAsync();
 
-        await Ui.SidebarAction(page, "Set Auto Draft").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Set Auto Draft");
         await Expect(mode).ToHaveValueAsync("StandardGamesOnly");
         var publisher = (await league.GetLeagueYearAsync()).Publishers.Single(p => p.PublisherID == player.PublisherID);
         Assert.That(publisher.AutoDraftMode, Is.EqualTo("StandardGamesOnly"));
@@ -60,7 +60,7 @@ public sealed class DraftControlTests : DraftTestBase
         var player = league.Publishers.Single(publisher => publisher.DraftPosition == 2);
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Edit Player Auto Draft").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Edit Player Auto Draft");
         var dialog = Ui.Dialog(page, "Edit Auto Draft");
         var playerMode = dialog.Locator($"label:text-is(\"{player.PublisherName}\") ~ select");
         await Expect(playerMode).ToHaveValueAsync("Off");
@@ -83,7 +83,7 @@ public sealed class DraftControlTests : DraftTestBase
         // Draft for whoever is next.
         var next = await NextUpAsync(league);
         var game = await DraftableGameNameAsync(league, next);
-        await Ui.SidebarAction(page, "Draft Game for Next Player").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Draft Game for Next Player");
         var draftDialog = Ui.Dialog(page, "Select Draft Game");
         await Expect(draftDialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
         await SelectGameRowAsync(draftDialog, game);
@@ -92,20 +92,20 @@ public sealed class DraftControlTests : DraftTestBase
         await Expect(page.GetByText(game).First).ToBeVisibleAsync();
 
         // Pause, then undo that pick.
-        // This sidebar item holds a "Pause Draft" span and a hidden "Resume Draft" one.
-        await page.GetByText("Pause Draft", new() { Exact = true }).ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Pause Draft");
         await Expect(warning).ToContainTextAsync("Do you wish to pause the draft?");
         await warning.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
         await Expect(page.GetByText("Draft has been paused.", new() { Exact = true })).ToBeVisibleAsync();
-        await Expect(page.GetByText("The draft has been paused. You can undo games that have been drafted.")).ToBeVisibleAsync();
+        var pausedBanner = page.GetByText("The draft has been paused. You can undo games that have been drafted.");
+        await Expect(pausedBanner).ToBeVisibleAsync();
 
-        await Ui.SidebarAction(page, "Undo Last Drafted Game").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Undo Last Drafted Game");
         await warning.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
         await Expect(page.GetByText("Last action was undone.")).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Table).GetByText(game)).ToHaveCountAsync(0);
 
         // Skipping needs the confirmation typed.
-        await Ui.SidebarAction(page, "Skip Current Pick").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Skip Current Pick");
         var skipOK = warning.GetByRole(AriaRole.Button, new() { Name = "OK" });
         await Expect(skipOK).ToBeDisabledAsync();
         await warning.GetByRole(AriaRole.Textbox).FillAsync("SKIP TURN");
@@ -113,14 +113,14 @@ public sealed class DraftControlTests : DraftTestBase
         await skipOK.ClickAsync();
         await Expect(page.GetByText("Turn was skipped.")).ToBeVisibleAsync();
 
-        // The paused draft banner's button, which comes before the sidebar's.
-        await Ui.ButtonElement(page.Locator("body"), "Resume Draft").First.ClickAsync();
+        // The paused draft banner's button, rather than the sidebar's.
+        await pausedBanner.GetByRole(AriaRole.Button, new() { Name = "Resume Draft", Exact = true }).ClickAsync();
         await Expect(warning).ToContainTextAsync("Do you wish to unpause the draft?");
         await warning.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
         await Expect(page.GetByText("Draft has been un-paused.")).ToBeVisibleAsync();
 
         // Resetting needs its confirmation typed too, and puts the league back before the draft.
-        await Ui.SidebarAction(page, "Reset Draft").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Reset Draft");
         var resetOK = warning.GetByRole(AriaRole.Button, new() { Name = "OK" });
         await Expect(resetOK).ToBeDisabledAsync();
         await warning.GetByRole(AriaRole.Textbox).FillAsync("RESET DRAFT");

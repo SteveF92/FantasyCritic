@@ -20,7 +20,7 @@ public sealed class DraftOrderTests : DraftTestBase
         var second = league.Publishers.Single(publisher => publisher.DraftPosition == 2);
         var page = await NewSignedInPageAsync(managerUserID, $"/league/{league.LeagueID}/{league.Year}");
 
-        await Ui.SidebarAction(page, "Edit Draft Order").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Edit Draft Order");
         var dialog = Ui.Dialog(page, "Set Draft Order");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Manually" }).ClickAsync();
         var items = dialog.GetByRole(AriaRole.Listitem);
@@ -49,7 +49,7 @@ public sealed class DraftOrderTests : DraftTestBase
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
         var page = await NewSignedInPageAsync(managerUserID, $"/league/{league.LeagueID}/{league.Year}");
 
-        await Ui.SidebarAction(page, "Edit Draft Order").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Edit Draft Order");
         var dialog = Ui.Dialog(page, "Set Draft Order");
         await page.RunAndWaitForRequestAsync(
             () => dialog.GetByRole(AriaRole.Button, new() { Name = "Randomly" }).ClickAsync(),

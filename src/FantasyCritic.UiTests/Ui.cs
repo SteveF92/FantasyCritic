@@ -62,11 +62,44 @@ public static class Ui
     public static ILocator Dialog(IPage page, string title) => page.GetByRole(AriaRole.Dialog, new() { Name = title });
 
     /// <summary>
-    /// A league page sidebar action: the button or link in the list item with exactly this text. Some share their
-    /// text with buttons elsewhere on the page (Draft Game, Resume Draft), so it is found through its list item.
+    /// Clicks a League page sidebar action, the button or link with exactly this name, opening the sidebar and the
+    /// group it's in first if they're closed. Some actions share their text with buttons elsewhere on the page (Draft
+    /// Game), so it's found within the sidebar: what the sidebar's toggle controls. Desktop widths only, where the
+    /// toggle shows; on a phone the sidebar is a sheet.
     /// </summary>
-    public static ILocator SidebarAction(IPage page, string text) =>
-        page.Locator("li").Filter(new() { HasTextRegex = new Regex($"^\\s*{Regex.Escape(text)}\\s*$"), Visible = true }).Locator("button, a");
+    public static async Task ClickSidebarActionAsync(IPage page, string text)
+    {
+        var toggle = page.GetByRole(AriaRole.Button, new() { Name = "Hide Sidebar", Exact = true })
+            .Or(page.GetByRole(AriaRole.Button, new() { Name = "Show Sidebar", Exact = true }))
+            .Filter(new() { Visible = true });
+        var sidebarID = await toggle.GetAttributeAsync("aria-controls") ?? throw new InvalidOperationException("The sidebar's toggle controls nothing.");
+        var sidebar = page.Locator($"[id='{sidebarID}']");
+
+        // Hidden too, since a closed group keeps its items in the page.
+        var action = sidebar.GetByRole(AriaRole.Button, new() { Name = text, Exact = true, IncludeHidden = true })
+            .Or(sidebar.GetByRole(AriaRole.Link, new() { Name = text, Exact = true, IncludeHidden = true }));
+        await Assertions.Expect(action).ToHaveCountAsync(1);
+
+        // The closed things around it, innermost first: a group, or the collapsed sidebar itself.
+        while (await action.EvaluateAsync<string?>(
+                   """
+                   element => {
+                     for (let around = element.parentElement; around; around = around.parentElement) {
+                       const openers = around.id ? [...document.querySelectorAll(`[aria-controls="${around.id}"][aria-expanded="false"]`)] : [];
+                       if (openers.some(opener => opener.checkVisibility())) {
+                         return around.id;
+                       }
+                     }
+                     return null;
+                   }
+                   """) is { } closedID)
+        {
+            await page.Locator($"[aria-controls='{closedID}'][aria-expanded='false']").Filter(new() { Visible = true }).ClickAsync();
+            await Assertions.Expect(page.Locator($"[aria-controls='{closedID}'][aria-expanded='false']").Filter(new() { Visible = true })).ToHaveCountAsync(0);
+        }
+
+        await action.ClickAsync();
+    }
 
     /// <summary>
     /// A button by its exact text.

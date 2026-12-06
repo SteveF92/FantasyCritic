@@ -20,7 +20,7 @@ public sealed class BidTests : PostDraftTestBase
         var game = (await AvailableGamesAsync(league, player, 1)).Single();
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Make a Bid").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Place Bid");
         var dialog = Ui.Dialog(page, "Make a Bid");
         await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
         await SelectGameRowAsync(dialog, game.GameName);
@@ -33,7 +33,7 @@ public sealed class BidTests : PostDraftTestBase
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
 
-        await Ui.SidebarAction(page, "My Current Bids").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "My Current Bids");
         var bids = Ui.Dialog(page, "My Current Bids");
         await Expect(bids.GetByRole(AriaRole.Row).Filter(new() { HasText = game.GameName })).ToContainTextAsync("$5");
     }
@@ -48,7 +48,7 @@ public sealed class BidTests : PostDraftTestBase
         await LeaguePickupActions.PlaceBidAsync(player, games[1].MasterGameID, 4, counterPick: false);
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.SidebarAction(page, "My Current Bids").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "My Current Bids");
         var dialog = Ui.Dialog(page, "My Current Bids");
         var rows = dialog.Locator("tbody tr");
         await Expect(rows).ToHaveCountAsync(2);
@@ -63,7 +63,7 @@ public sealed class BidTests : PostDraftTestBase
         await Expect(page.GetByText("Bid priority has been changed.")).ToBeVisibleAsync();
 
         await page.ReloadAsync();
-        await Ui.SidebarAction(page, "My Current Bids").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "My Current Bids");
         await Expect(rows.First).ToContainTextAsync(games[1].GameName);
 
         // Edit the first bid's amount.
@@ -87,7 +87,7 @@ public sealed class BidTests : PostDraftTestBase
         var player = league.Publishers[1];
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Make a Counter Pick Bid").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Place Counter Pick Bid");
         var dialog = Ui.Dialog(page, "Make a Counter Pick Bid");
         var target = dialog.GetByRole(AriaRole.Combobox);
         await Expect(target.Locator("option").First).ToBeAttachedAsync();

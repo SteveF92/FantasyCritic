@@ -54,7 +54,7 @@ public sealed class DraftingTests : DraftTestBase
 
         // The second pick comes straight from the top available list.
         var secondGame = await DraftableGameNameAsync(league, secondUp);
-        await Ui.SidebarAction(secondPage, "Draft Game").ClickAsync();
+        await Ui.ClickSidebarActionAsync(secondPage, "Draft Game");
         var secondDialog = Ui.Dialog(secondPage, "Select Draft Game");
         await Expect(secondDialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
         await SelectGameRowAsync(secondDialog, secondGame);
@@ -79,7 +79,7 @@ public sealed class DraftingTests : DraftTestBase
         var page = await NewSignedInPageAsync(await UserIDOfAsync(next), LeaguePath(league));
         await Expect(page.GetByText("It's time to draft counter picks!")).ToBeVisibleAsync();
 
-        await Ui.SidebarAction(page, "Draft Counter Pick").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Draft Counter Pick");
         var dialog = Ui.Dialog(page, "Select Counter Pick");
         await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Available Counter Picks" })).ToBeVisibleAsync();
         var firstOption = dialog.GetByRole(AriaRole.Row).Filter(new() { Has = page.GetByRole(AriaRole.Button, new() { Name = "Select" }) }).First;

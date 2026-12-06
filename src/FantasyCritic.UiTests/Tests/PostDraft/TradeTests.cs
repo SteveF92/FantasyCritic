@@ -27,7 +27,7 @@ public sealed class TradeTests : PostDraftTestBase
     private async Task<IPage> ProposeAsync(LeagueFixture league, Trade trade)
     {
         var page = await NewSignedInPageAsync(await UserIDOfAsync(trade.Proposer), LeaguePath(league));
-        await Ui.SidebarAction(page, "Propose a Trade").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Propose a Trade");
         var dialog = Ui.Dialog(page, "Propose Trade");
         var selects = dialog.GetByRole(AriaRole.Combobox);
         await selects.First.SelectOptionAsync(new SelectOptionValue { Label = trade.CounterParty.PublisherName });

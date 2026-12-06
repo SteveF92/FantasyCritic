@@ -21,7 +21,7 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         var player = league.Publishers[1];
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Edit Publishers").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Edit Publishers");
         var dialog = Ui.Dialog(page, "Edit Publishers");
         await dialog.GetByRole(AriaRole.Combobox).SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
         await Expect(dialog.Locator("#newPublisherName")).ToHaveValueAsync(player.PublisherName);
@@ -47,7 +47,7 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         var playerName = (await player.Session.Account.CurrentUserAsync()).DisplayName;
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Disconnect a Player").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Disconnect a Player");
         var disconnect = Ui.Dialog(page, "Disconnect a Player");
         await Ui.SelectOptionContainingAsync(disconnect.GetByRole(AriaRole.Combobox), player.PublisherName);
         await disconnect.GetByRole(AriaRole.Button, new() { Name = "Disconnect Player" }).ClickAsync();
@@ -59,7 +59,7 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         await LeagueTestHelpers.InviteAndAcceptAsync(league.Manager, replacement.Session, league.LeagueID);
         await page.ReloadAsync();
 
-        await Ui.SidebarAction(page, "Reassign a Publisher").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Reassign a Publisher");
         var reassign = Ui.Dialog(page, "Reassign a Publisher");
         await Ui.SelectOptionContainingAsync(reassign.GetByRole(AriaRole.Combobox).First, player.PublisherName);
         await reassign.GetByRole(AriaRole.Combobox).Nth(1).SelectOptionAsync(new SelectOptionValue { Label = replacement.DisplayName });
@@ -79,16 +79,18 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         var (league, managerUserID) = await NewDraftedLeagueAsync();
         var newManager = await league.Publishers[1].Session.Account.CurrentUserAsync();
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
-        await Expect(Ui.Heading(page, "Manage League")).ToBeVisibleAsync();
+        // Only the manager has the sidebar's League Management group.
+        var leagueManagement = page.GetByRole(AriaRole.Button, new() { Name = "League Management", Exact = true });
+        await Expect(leagueManagement).ToBeVisibleAsync();
 
-        await Ui.SidebarAction(page, "Promote new League Manager").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Promote new League Manager");
         var dialog = Ui.Dialog(page, "Transfer Manager");
         await dialog.GetByRole(AriaRole.Combobox).SelectOptionAsync(new SelectOptionValue { Label = newManager.DisplayName });
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Transfer League Manager" }).ClickAsync();
 
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.GetByText("You have transferred league manager status.")).ToBeVisibleAsync();
-        await Expect(Ui.Heading(page, "Manage League")).ToHaveCountAsync(0);
+        await Expect(leagueManagement).ToHaveCountAsync(0);
         Assert.That((await league.GetLeagueYearAsync()).League.LeagueManager.UserID, Is.EqualTo(newManager.UserID));
     }
 
@@ -99,7 +101,7 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         var game = (await AvailableGamesAsync(league, league.Publishers[0], 1)).Single();
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Special Auctions").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Special Auctions");
         var dialog = Ui.Dialog(page, "Manage Special Auctions");
         await SearchAndPickAsync(dialog, game.GameName);
         await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" })).ToBeVisibleAsync();
@@ -109,7 +111,7 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         await Expect(page.GetByText($"Special auction created for: {game.GameName}")).ToBeVisibleAsync();
         await Expect(dialog).ToBeHiddenAsync();
 
-        await Ui.SidebarAction(page, "Special Auctions").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Special Auctions");
         var auction = dialog.GetByRole(AriaRole.Row).Filter(new() { HasText = game.GameName });
         await Expect(auction.GetByRole(AriaRole.Button, new() { Name = "Cancel" })).ToBeVisibleAsync();
         Assert.That((await league.GetLeagueYearAsync()).ActiveSpecialAuctions.Select(a => a.MasterGameYear.GameName), Does.Contain(game.GameName));

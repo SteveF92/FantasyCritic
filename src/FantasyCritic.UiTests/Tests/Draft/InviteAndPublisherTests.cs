@@ -33,7 +33,7 @@ public sealed class InviteAndPublisherTests : UiTestBase
         var leaguePath = $"/league/{leagueID}/{year}";
 
         var managerPage = await NewSignedInPageAsync(manager, leaguePath);
-        await Ui.SidebarAction(managerPage, "Invite a Player").ClickAsync();
+        await Ui.ClickSidebarActionAsync(managerPage, "Invite a Player");
         var dialog = Ui.Dialog(managerPage, "Invite a Player");
         var send = dialog.GetByRole(AriaRole.Button, new() { Name = "Send Invite" });
         await Expect(send).ToBeDisabledAsync();
@@ -62,7 +62,7 @@ public sealed class InviteAndPublisherTests : UiTestBase
         var invitee = await NewUserAsync();
 
         var managerPage = await NewSignedInPageAsync(manager, $"/league/{leagueID}/{year}");
-        await Ui.SidebarAction(managerPage, "Invite a Player").ClickAsync();
+        await Ui.ClickSidebarActionAsync(managerPage, "Invite a Player");
         var dialog = Ui.Dialog(managerPage, "Invite a Player");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Create Invite Link" }).ClickAsync();
         var link = dialog.Locator("input[readonly]");
@@ -92,7 +92,7 @@ public sealed class InviteAndPublisherTests : UiTestBase
         await Expect(page.GetByText("UI First Publisher created.")).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Table).GetByText("UI First Publisher")).ToBeVisibleAsync();
 
-        await Ui.SidebarAction(page, "Change Publisher Name").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Change Publisher Name");
         var rename = Ui.Dialog(page, "Change Publisher Name");
         await rename.Locator("#newPublisherName").FillAsync("UI Renamed Publisher");
         await rename.GetByRole(AriaRole.Button, new() { Name = "Change Name" }).ClickAsync();
