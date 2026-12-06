@@ -1,0 +1,53 @@
+# Large modals on small screens
+
+Raised 2026-12-05 at the start of 10c of the client refresh's page pass. Started 2026-12-06 with Royale's Purchase
+Game; the rest is left for later. The page pass plan's "Large modals on small screens" bullet, under "To settle with
+the first family that meets them", has the ideas for what each kind of modal could become.
+
+## The problem
+
+On a phone, an `lg` or `xl` modal is a full-width box over a page that scrolls. A modal with a game search or a
+results table is long, so its header (and its footer, with the OK button) scrolls away while you work through the
+results.
+
+`size="lg"` only applies from `lg` (992px) up. Below that, every `lg` and `xl` modal is Bootstrap's 500px box, so
+the size tells you nothing about how a modal looks on a tablet or a phone.
+
+## Settled so far
+
+- **`fullscreen="md"`** (2026-12-06, Steve). BModal's `fullscreen` takes a breakpoint and adds Bootstrap's
+  `modal-fullscreen-md-down`. Below 768px the dialog fills the screen and `.modal-body` scrolls under a fixed
+  header and footer. Phones held either way round are full screen, and tablets keep the 500px box. The site's
+  modals are already square with no header or footer border, so the only visible change is the size.
+- **It's set on each modal**, next to its `size`, not in `BApp`'s defaults: a short confirmation, or a modal
+  opened over another, stays a box.
+- **Royale's Purchase Game** (`royalePurchaseGameForm`) is the only one done, in `8c6668f31`. Checked in the
+  browser at 375, 800 and 1600 wide. Not yet run through the screenshot compare or the UI tests.
+
+## The screenshot compare can't capture one
+
+`ScreenshotTestBase.CaptureModalAsync` makes the viewport tall enough to hold the `.modal-content` box. A
+full-screen modal's box is always exactly the viewport's height, and its body scrolls inside it, so at 375 the
+compare captures only the part of the body that's on screen.
+
+## Focus after a purchase
+
+On Purchase Game at 375 wide, one scripted purchase made within a second of opening the modal left focus on the
+dialog instead of the row's Select button. A second purchase at the same width, and one at 1600, focused the Select
+button. Not seen again.
+
+## Where
+
+Counted 2026-12-06: 30 `lg` or `xl` modals besides Purchase Game, all in `src/FantasyCritic.VueClientApp/src/components`.
+
+| Kind | Modals |
+|---|---|
+| A game search or results table | `bidGameForm`, `playerDraftGameForm`, `playerDraftCounterPickForm`, `managerDraftGameForm`, `managerClaimGameForm`, `managerAssociateGameForm`, `specialAuctionsModal`, `manageEligibilityOverridesModal`, `manageTagOverridesModal`, `gameQueueForm` (`xl`) |
+| Lists to read or manage | `activeTradesModal` (`xl`), `currentBidsForm`, `draftScheduleModal`, `leagueOptionsModal` (`xl`) |
+| Long forms | `proposeTradeForm`, `managerEditPublishersForm`, `editAutoDraftForm`, `managerSetAutoDraftForm`, `managerMessageModal` |
+| Short forms and confirmations | `bidCounterPickForm`, `dropGameForm`, `superDropGameForm`, `removeGameForm`, `transferManagerModal` |
+| Conference (family 11) | `addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`, `conferenceManagerMessageForm`, `invitePlayers`, `renewLeagueForNewYear` |
+
+All but League Options and Conference's are in `league/modals/` (10d and 10e). League Options is in
+`leagueSettings/modals/`. Bid, Watchlist (`gameQueueForm`) and the two draft game forms share 10d's game search.
+The other families' modals are short forms and confirmations.
