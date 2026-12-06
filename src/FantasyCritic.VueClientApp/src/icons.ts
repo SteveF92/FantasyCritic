@@ -19,6 +19,7 @@ import {
   faCartShopping,
   faCheck,
   faChessKing,
+  faChevronDown,
   faCircleNotch,
   faCog,
   faCrosshairs,
@@ -142,7 +143,8 @@ library.add(
   faGlobe,
   faChessKing,
   faXmark,
-  faDownload
+  faDownload,
+  faChevronDown
 );
 
 export { FontAwesomeIcon, FontAwesomeLayers, FontAwesomeLayersText };
