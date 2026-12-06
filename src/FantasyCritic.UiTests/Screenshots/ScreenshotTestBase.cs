@@ -279,6 +279,7 @@ public abstract partial class ScreenshotTestBase : UiTestBase
     private static async Task<Dictionary<string, ModalOpener>> FindModalsAsync(IPage page)
     {
         var found = new Dictionary<string, ModalOpener>();
+        await ExpandDisclosuresAsync(page);
         foreach (var id in await VisibleOpenersAsync(page))
         {
             found.TryAdd(id, new ModalOpener(id, -1));
@@ -290,25 +291,86 @@ public abstract partial class ScreenshotTestBase : UiTestBase
         {
             await toggles.Nth(toggle).ClickAsync();
             await page.WaitForTimeoutAsync(150);
+            await ExpandDisclosuresAsync(page);
             foreach (var id in await VisibleOpenersAsync(page))
             {
                 found.TryAdd(id, new ModalOpener(id, toggle));
             }
 
-            await page.Keyboard.PressAsync("Escape");
-            await page.WaitForTimeoutAsync(150);
+            await CloseToggledAsync(page, toggles.Nth(toggle));
         }
 
         return found;
+    }
+
+    /// <summary>
+    /// Escape closes a menu at once, but a drawer (the League page's sheet below lg) only once focus is inside it, which
+    /// it moves there only when it's finished opening. So while the toggle still says it's expanded, Escape again.
+    /// </summary>
+    private static async Task CloseToggledAsync(IPage page, ILocator toggle)
+    {
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            await page.Keyboard.PressAsync("Escape");
+            await page.WaitForTimeoutAsync(150);
+            if (await toggle.GetAttributeAsync("aria-expanded") != "true")
+            {
+                return;
+            }
+        }
+
+        throw new InvalidOperationException("A toggle's menu or drawer didn't close on Escape.");
+    }
+
+    /// <summary>
+    /// Opens every closed disclosure in view, such as the League sidebar's groups, so the modal openers inside it show:
+    /// a button that says it's collapsed and controls something that isn't a dialog, a drawer or a menu. Rounds, for
+    /// groups inside groups. The site's header is left alone, so the phone's nav stays closed.
+    /// </summary>
+    /// <remarks>
+    /// Vue ignores an event stamped no later than its handler was attached, and the stamp is Date.now, which the
+    /// pinned clock holds still. So once a handler further up has stamped a click (the sidebar's capture-phase one),
+    /// the button's own handler skips it. The click is sent already stamped as late as can be.
+    /// </remarks>
+    private static async Task ExpandDisclosuresAsync(IPage page)
+    {
+        for (var round = 0; round < 5; round++)
+        {
+            var opened = await page.EvaluateAsync<int>("""
+                () => {
+                  let opened = 0;
+                  for (const button of document.querySelectorAll('button[aria-expanded="false"][aria-controls]:not([aria-haspopup])')) {
+                    if (button.closest('header') || !button.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+                    const controlled = document.getElementById(button.getAttribute('aria-controls'));
+                    if (!controlled || controlled.getAttribute('role') === 'dialog' || controlled.classList.contains('modal')
+                      || [...controlled.classList].some(name => name.startsWith('offcanvas'))) continue;
+                    const click = new MouseEvent('click', { bubbles: true, cancelable: true, view: window });
+                    click._vts = Number.MAX_SAFE_INTEGER;
+                    button.dispatchEvent(click);
+                    opened++;
+                  }
+                  return opened;
+                }
+                """);
+            if (opened == 0)
+            {
+                return;
+            }
+
+            await page.WaitForTimeoutAsync(400);
+        }
     }
 
     private static async Task<IReadOnlyList<string>> VisibleOpenersAsync(IPage page)
     {
         var ids = await page.EvaluateAsync<string[]>("""
             () => {
+              // A drawer is a dialog too while it's not in place, but it's opened as a toggle, not captured as a modal.
               const isDialog = id => {
                 const element = document.getElementById(id);
-                return element !== null && (element.getAttribute('role') === 'dialog' || element.classList.contains('modal'));
+                return element !== null
+                  && (element.getAttribute('role') === 'dialog' || element.classList.contains('modal'))
+                  && ![...element.classList].some(name => name.startsWith('offcanvas'));
               };
               const ids = [];
               for (const opener of document.querySelectorAll('[aria-controls]')) {
@@ -328,8 +390,11 @@ public abstract partial class ScreenshotTestBase : UiTestBase
         if (opener.Toggle >= 0)
         {
             await page.Locator(Toggles).Nth(opener.Toggle).ClickAsync();
+            await page.WaitForTimeoutAsync(150);
         }
 
+        // A drawer's contents start afresh each time it opens, its groups closed again.
+        await ExpandDisclosuresAsync(page);
         await page.Locator($"[aria-controls~='{opener.ModalID}']").Filter(new LocatorFilterOptions { Visible = true }).First.ClickAsync();
         return page.Locator($"[id='{opener.ModalID}']");
     }
