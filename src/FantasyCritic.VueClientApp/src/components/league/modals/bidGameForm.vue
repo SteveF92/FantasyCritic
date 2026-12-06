@@ -23,10 +23,9 @@
       <template v-if="requiredLeagueYear.settings.hasSpecialSlots">
         <p :id="`${formID}-slots`" class="form-label fw-bold">Top Available by Slot</p>
         <div class="search-tags" role="group" :aria-labelledby="`${formID}-slots`">
-          <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" name="ALL" :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
+          <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" all-slots :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
           <searchSlotTypeBadge
             :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-            name="REG"
             :selected="selectedSlotKey === 'regular'"
             @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
           <searchSlotTypeBadge

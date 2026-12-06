@@ -1,11 +1,9 @@
 <template>
   <button type="button" class="highlight-area" :class="{ highlight: selected }" :aria-pressed="selected">
-    <span v-if="name" class="badge tag-badge regular-slot-badge search-tag">
-      <template v-if="name === 'REG'">
-        <span aria-hidden="true">REG</span>
-        <span class="visually-hidden">Regular Slot</span>
-      </template>
-      <template v-else>{{ name }}</template>
+    <span v-if="allSlots" class="badge tag-badge regular-slot-badge search-tag">ALL</span>
+    <span v-else-if="gameSlot.requiredTags.length === 0" class="badge tag-badge regular-slot-badge search-tag">
+      <span aria-hidden="true">REG</span>
+      <span class="visually-hidden">Regular Slot</span>
     </span>
     <masterGameTagBadge v-else-if="gameSlot.requiredTags.length === 1" :tag-name="gameSlot.requiredTags[0]" short no-popover class="search-tag"></masterGameTagBadge>
     <span v-else class="badge tag-badge search-tag" :style="getMultiBadgeColor(gameSlot.requiredTags)">
@@ -31,7 +29,8 @@ export default defineComponent({
   },
   props: {
     gameSlot: { type: Object as PropType<PublisherSingleSlotRequirementsViewModel>, required: true },
-    name: { type: String as PropType<'ALL' | 'REG' | null>, default: null },
+    // The requirements are those of every slot together, which look like a regular slot's: neither has required tags.
+    allSlots: { type: Boolean, default: false },
     selected: { type: Boolean, default: false }
   },
   computed: {

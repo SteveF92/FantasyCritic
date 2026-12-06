@@ -29,10 +29,9 @@
         </b-dropdown>
       </div>
       <span class="search-tags">
-        <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" name="ALL" :selected="searchMode === 'topAvailable' && !selectedSlot" @click="getTopGames"></searchSlotTypeBadge>
+        <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" all-slots :selected="searchMode === 'topAvailable' && !selectedSlot" @click="getTopGames"></searchSlotTypeBadge>
         <searchSlotTypeBadge
           :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-          name="REG"
           :selected="selectedSlot === requiredLeagueYear.slotInfo.regularSlot"
           @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot)"></searchSlotTypeBadge>
         <searchSlotTypeBadge

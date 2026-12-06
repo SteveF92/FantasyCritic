@@ -12,10 +12,9 @@
     <div v-if="requiredLeagueYear.settings.hasSpecialSlots">
       <h5>Top Available by Slot</h5>
       <span class="search-tags">
-        <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" name="ALL" :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
+        <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" all-slots :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
         <searchSlotTypeBadge
           :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-          name="REG"
           :selected="selectedSlotKey === 'regular'"
           @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
         <searchSlotTypeBadge
