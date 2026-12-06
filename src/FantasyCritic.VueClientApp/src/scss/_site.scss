@@ -23,6 +23,14 @@ body {
   margin-bottom: 20px;
 }
 
+/* A sidebar runs down to the footer, as does its handle bar on a phone, on a short page too; its content keeps the
+   space instead. */
+.main-content:has(.sidebar-layout) {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
 h1,
 h2,
 h3,

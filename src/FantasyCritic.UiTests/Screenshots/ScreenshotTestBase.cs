@@ -34,7 +34,7 @@ public abstract partial class ScreenshotTestBase : UiTestBase
 
     private static readonly int[] AxeWidths = [1600, 375];
 
-    private const string Toggles = "[aria-haspopup='menu']:visible, [aria-haspopup='true']:visible";
+    private const string Toggles = "[aria-haspopup='menu']:visible, [aria-haspopup='true']:visible, [aria-haspopup='dialog']:visible";
 
     private readonly ConcurrentDictionary<IBrowserContext, ConcurrentDictionary<IRequest, bool>> _inFlight = new();
 
@@ -274,7 +274,7 @@ public abstract partial class ScreenshotTestBase : UiTestBase
 
     /// <summary>
     /// The modals the page can open, found through the aria-controls that v-b-modal sets on whatever opens one, including
-    /// items in dropdown menus. Keyed by modal id, in page order.
+    /// items in dropdown menus and drawers (the League page's actions below lg). Keyed by modal id, in page order.
     /// </summary>
     private static async Task<Dictionary<string, ModalOpener>> FindModalsAsync(IPage page)
     {
