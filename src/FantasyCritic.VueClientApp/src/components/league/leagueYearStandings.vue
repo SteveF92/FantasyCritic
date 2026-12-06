@@ -15,11 +15,11 @@
           <a :href="`#${data.item.publisher.publisherID}`">{{ data.item.publisher.publisherName }}</a>
           <template v-if="hasPendingOrActiveDraft">
             <template v-if="data.item.publisher.autoDraftMode === 'All'">
-              <font-awesome-icon v-b-popover="'User is set to Auto Draft, Counter Picks included.'" icon="robot" class="publisher-badge badge text-bg-danger" />
+              <font-awesome-icon v-b-popover="'User is set to Auto Draft, Counter Picks included.'" icon="robot" class="publisher-badge badge text-bg-warning" />
               <span class="visually-hidden">Auto Draft</span>
             </template>
             <template v-else-if="data.item.publisher.autoDraftMode === 'StandardGamesOnly'">
-              <font-awesome-icon v-b-popover="'User is set to Auto Draft, except for Counter Picks.'" icon="robot" class="publisher-badge badge text-bg-warning" />
+              <font-awesome-icon v-b-popover="'User is set to Auto Draft, except for Counter Picks.'" icon="robot" class="publisher-badge badge text-bg-info" />
               <span class="visually-hidden">Auto Draft (No CPKs)</span>
             </template>
           </template>
