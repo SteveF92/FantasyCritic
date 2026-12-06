@@ -62,12 +62,12 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         await Ui.ClickSidebarActionAsync(page, "Reassign a Publisher");
         var reassign = Ui.Dialog(page, "Reassign a Publisher");
         await Ui.SelectOptionContainingAsync(reassign.GetByRole(AriaRole.Combobox).First, player.PublisherName);
-        await reassign.GetByRole(AriaRole.Combobox).Nth(1).SelectOptionAsync(new SelectOptionValue { Label = replacement.DisplayName });
         var confirm = reassign.GetByRole(AriaRole.Button, new() { Name = "Reassign Publisher", Exact = true });
         await Expect(confirm).ToBeDisabledAsync();
-        await reassign.GetByRole(AriaRole.Textbox).FillAsync("Reassign Publisher");
+        await reassign.GetByRole(AriaRole.Combobox).Nth(1).SelectOptionAsync(new SelectOptionValue { Label = replacement.DisplayName });
         await Expect(confirm).ToBeEnabledAsync();
         await confirm.ClickAsync();
+        await Expect(reassign).ToBeHiddenAsync();
         await Expect(page.GetByText("Publisher has been reassigned.")).ToBeVisibleAsync();
 
         Assert.That((await PublisherAsync(league, player)).PlayerName, Is.EqualTo(replacement.DisplayName));
