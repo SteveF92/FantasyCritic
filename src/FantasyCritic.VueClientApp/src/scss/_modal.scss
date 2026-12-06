@@ -82,10 +82,16 @@
   }
 }
 
-/* slideTransition's animation. Only the element that slides is pictured: without this the browser would fade the whole page
-   as well. */
-:root[data-slide] {
-  view-transition-name: none;
+/* slideTransition's animation. The rest of the page, the modal's header included, is shown as it is, where the browser would
+   fade from the old to the new. It isn't left out with view-transition-name: none, since Chrome then loses the header when
+   the page behind the modal is scrolled. */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-group(slide) {
