@@ -1035,6 +1035,8 @@ value wraps as text after its label instead of moving to a line of its own.
 
 Notes:
 
+- **The shared modal** (Steve, 2026-12-06): each modal moves to `generic/responsiveModal` as it's reached, and one that's
+  a step deep once a game is chosen passes `on-back`, as Royale's Purchase Game does.
 - **Small screens** ([Patterns](#to-settle-with-the-first-family-that-meets-them)): decide each `lg` and `xl` modal
   here as it's reached: full screen (`fullscreen="md"`, as Royale's Purchase Game), a drawer, a page or a box. The list
   by kind is in [known-issues/large-modals-on-small-screens.md](known-issues/large-modals-on-small-screens.md), with the

@@ -1,5 +1,5 @@
 <template>
-  <responsiveModal id="royalePurchaseGameForm" size="lg" title="Purchase Game" no-footer @show="initialize">
+  <responsiveModal id="royalePurchaseGameForm" v-slot="{ isFullScreen }" size="lg" title="Purchase Game" no-footer :on-back="purchaseRoyaleGame ? backToGames : null" @show="initialize">
     <b-alert v-if="search.errorInfo" variant="danger" :model-value="true" class="purchase-error">{{ search.errorInfo }}</b-alert>
     <p>
       You can purchase up to 15 games, provided you have the money. You currently have
@@ -35,7 +35,7 @@
     </div>
 
     <section v-if="purchaseRoyaleGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
-      <b-button variant="secondary" class="mb-3" @click="backToGames">Go Back</b-button>
+      <b-button v-if="!isFullScreen" variant="secondary" class="mb-3" @click="backToGames">Go Back</b-button>
       <masterGameSummary :master-game="purchaseRoyaleGame.masterGame"></masterGameSummary>
       <b-button v-if="formIsValid" variant="primary" class="w-100 mt-2" :disabled="anyIsBusy" @click="addGame"> Purchase Game for {{ formatCurrency(purchaseRoyaleGame.cost) }} </b-button>
       <b-alert v-else variant="warning" :model-value="true">
