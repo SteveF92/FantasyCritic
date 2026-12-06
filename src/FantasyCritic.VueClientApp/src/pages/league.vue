@@ -1,10 +1,8 @@
 <template>
-  <div v-if="forbidden">
-    <div class="alert alert-danger" role="alert">You do not have permission to view this league.</div>
-  </div>
-  <div v-if="hasError" class="alert alert-danger" role="alert">
+  <div v-if="forbidden" class="alert alert-danger">You do not have permission to view this league.</div>
+  <b-alert v-if="hasError" variant="danger" :model-value="true">
     Something went wrong with this league. Contact us on Discord or via email for support. Please include the league ID in your message (Linking the URL will do).
-  </div>
+  </b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="league && leagueYear">
     <div class="league-header-flex">
@@ -13,7 +11,7 @@
           <h1>
             {{ leagueYear.settings.leagueYearName || league.leagueName }}
             <font-awesome-layers v-if="oneShotMode" v-b-popover.hover.focus.right="oneShotText">
-              <font-awesome-icon icon="square" :style="{ color: '#d6993a' }" />
+              <font-awesome-icon icon="square" class="text-primary" />
               <font-awesome-icon icon="1" size="xs" :style="{ color: 'white' }" />
             </font-awesome-layers>
           </h1>
@@ -22,7 +20,7 @@
             <span class="visually-hidden">Copy League ID to Clipboard</span>
           </button>
         </div>
-        <h4 v-if="leagueYear.settings.leagueYearName" class="league-year-name">{{ league.leagueName }}</h4>
+        <p v-if="leagueYear.settings.leagueYearName" class="league-year-name">{{ league.leagueName }}</p>
         <div class="league-extra-links">
           <router-link v-if="league.years.length > 2" :to="{ name: 'leagueAllTimeStats', params: { leagueid: league.leagueID } }">All-Time League Stats</router-link>
           <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
@@ -33,33 +31,40 @@
       <div class="selector-area">
         <div v-if="!league.userIsInLeague && isAuth">
           <b-button v-if="!league.userIsFollowingLeague" variant="primary" :disabled="submit.isBusy" @click="followLeague">Follow</b-button>
-          <b-button v-if="league.userIsFollowingLeague" variant="secondary" :disabled="submit.isBusy" @click="unfollowLeague">Unfollow</b-button>
+          <b-button v-else variant="secondary" :disabled="submit.isBusy" @click="unfollowLeague">Unfollow</b-button>
         </div>
-        <b-form-select v-model="selectedYear" :options="league.years" class="year-selector" @update:model-value="changeLeagueYear" />
+        <label for="leagueYearSelector" class="visually-hidden">Year</label>
+        <b-form-select id="leagueYearSelector" v-model="selectedYear" :options="league.years" class="year-selector" @update:model-value="changeLeagueYear" />
       </div>
     </div>
-    <div v-if="league.conferenceID">
-      Part of Conference:
-      <router-link :to="{ name: 'conference', params: { conferenceid: league.conferenceID, year: year } }" class="conference-link">{{ league.conferenceName }}</router-link>
-    </div>
+    <dl v-if="league.conferenceID" class="label-value-list conference-line">
+      <div>
+        <dt>Part of Conference:</dt>
+        <dd>
+          <router-link :to="{ name: 'conference', params: { conferenceid: league.conferenceID, year: year } }" class="conference-link">{{ league.conferenceName }}</router-link>
+        </dd>
+      </div>
+    </dl>
     <hr />
 
-    <div class="league-manager-info">
-      <h4>League Manager:</h4>
-      <span class="league-manager-info-item">{{ league.leagueManager.displayName }}</span>
-    </div>
+    <dl class="label-value-list league-details">
+      <div class="league-manager-line">
+        <dt>League Manager:</dt>
+        <dd>{{ league.leagueManager.displayName }}</dd>
+      </div>
+      <div class="followers-line">
+        <dt>Followers:</dt>
+        <dd>{{ league.numberOfFollowers }}</dd>
+      </div>
+    </dl>
 
-    <div>
-      <label class="form-label">Followers:</label>
-      {{ league.numberOfFollowers }}
-    </div>
-
-    <b-alert v-if="mostRecentManagerMessage" :model-value="true" dismissible @close="dismissRecentManagerMessage">
-      <h5>Manager's Message ({{ formatDateTime(mostRecentManagerMessage.timestamp) }})</h5>
+    <div v-if="mostRecentManagerMessage" class="alert alert-info alert-dismissible">
+      <p class="manager-message-title">Manager's Message ({{ formatDateTime(mostRecentManagerMessage.timestamp) }})</p>
       <div class="preserve-whitespace">{{ mostRecentManagerMessage.messageText }}</div>
-    </b-alert>
+      <button type="button" class="btn-close" aria-label="Close" :disabled="submit.isBusy" @click="dismissRecentManagerMessage"></button>
+    </div>
 
-    <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite || inviteCode)" class="alert alert-warning" role="info">You are viewing a private league.</div>
+    <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite || inviteCode)" class="alert alert-warning">You are viewing a private league.</div>
 
     <draftCompleteModal ref="draftCompleteModalRef"></draftCompleteModal>
     <startDraftModal @draftStarted="startDraft"></startDraftModal>
@@ -89,30 +94,26 @@
 
     <b-alert v-if="leagueYear.userIsActive && hasProposedTrade" :model-value="true">
       Someone has proposed a trade with you.
-      <b-button v-b-modal="'active-trades-modal'" variant="success">View Trades</b-button>
+      <b-button v-b-modal="'active-trades-modal'" variant="success" class="ms-2">View Trades</b-button>
     </b-alert>
     <b-alert v-if="(leagueYear.userIsActive || isManager) && hasActiveTrade" :model-value="true">
       There are active trades under consideration.
-      <b-button v-b-modal="'active-trades-modal'" variant="success">View Trades</b-button>
+      <b-button v-b-modal="'active-trades-modal'" variant="success" class="ms-2">View Trades</b-button>
     </b-alert>
     <specialAuctionInfo
       v-for="activeSpecialAuction in leagueYear.activeSpecialAuctions"
       :key="activeSpecialAuction.masterGameYear.masterGameID"
       :special-auction="activeSpecialAuction"></specialAuctionInfo>
-    <div v-if="playStarted && leagueYear.supportedYear.finished">
-      <div v-if="leagueYear.underReview" class="alert alert-danger" role="alert">
-        This league has been set to "under review", which allows the league manager to make changes after the year is over.
-      </div>
+    <template v-if="playStarted && leagueYear.supportedYear.finished">
+      <div v-if="leagueYear.underReview" class="alert alert-danger">This league has been set to "under review", which allows the league manager to make changes after the year is over.</div>
 
-      <div v-if="topPublisher" class="alert alert-success" role="alert">
+      <div v-if="topPublisher" class="alert alert-success">
         This year is finished! The winner is
         <strong>{{ topPublisher.publisherName }}</strong
         >!
       </div>
-    </div>
-    <div v-if="!leagueYear.userIsActive && league.userIsInLeague && !isManager">
-      <div class="alert alert-warning" role="alert">You are set to inactive for this year.</div>
-    </div>
+    </template>
+    <div v-if="!leagueYear.userIsActive && league.userIsInLeague && !isManager" class="alert alert-warning">You are set to inactive for this year.</div>
 
     <draftReadinessBanner></draftReadinessBanner>
 
@@ -141,10 +142,10 @@
           <template v-if="biddingAllowed">
             <bidCountdowns v-if="showPublicRevealCountdown" mode="NextPublic" @publicBidRevealTimeElapsed="refreshLeagueYear"></bidCountdowns>
             <bidCountdowns v-else mode="NextBid"></bidCountdowns>
-            <div v-if="leagueYear.publicBiddingGames">
+            <section v-if="leagueYear.publicBiddingGames">
               <h2>This week's bids</h2>
               <activeBids />
-            </div>
+            </section>
           </template>
         </div>
         <leagueGameSummary class="mt-4"></leagueGameSummary>
@@ -487,13 +488,45 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.league-manager-info {
-  display: flex;
-  flex-direction: row;
+.conference-line,
+.league-details {
+  margin-bottom: 0;
 }
-.league-manager-info-item {
-  padding-left: 5px;
+
+.conference-line dt {
+  font-weight: normal;
+}
+
+/* The label is an h4's size, as it was when it was a heading. */
+.league-manager-line {
+  gap: 5px;
+}
+
+.league-manager-line dt {
+  margin-bottom: 0.5rem;
+  font-size: calc(1.275rem + 0.3vw);
+  line-height: 1.2;
+}
+
+@media (min-width: 1200px) {
+  .league-manager-line dt {
+    font-size: 1.5rem;
+  }
+}
+
+.league-manager-line dd {
   padding-top: 3px;
+}
+
+.followers-line dt {
+  margin-bottom: 0.5rem;
+}
+
+/* An h5's look, as it had. */
+.manager-message-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
 
 .league-header-flex {
@@ -542,9 +575,19 @@ export default defineComponent({
   word-wrap: break-word;
 }
 
+/* An h4's look, as it had. */
 .league-year-name {
   margin-top: -5px;
   margin-bottom: 5px;
+  font-size: calc(1.275rem + 0.3vw);
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+@media (min-width: 1200px) {
+  .league-year-name {
+    font-size: 1.5rem;
+  }
 }
 
 .league-extra-links {
