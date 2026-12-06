@@ -1142,6 +1142,9 @@ Done, one at a time:
   that asks for an email address or a display name, whichever is chosen. Checked in the browser at 375 with links really
   created and deleted, real invites by email and by name and a real refusal, and with a failed load and the clipboard
   stubbed; at 1280 with two links, and in a year already started.
+- **`manageActivePlayersForm`** (2026-12-06), the same table, on the shared modal. Conference's `manageActivePlayers` is a
+  copy of the old one, for family 11. Checked in the browser with a player really made inactive at 1280 and active again at
+  375, and a real refusal.
 
 Notes:
 
@@ -1157,7 +1160,7 @@ Notes:
 - **Manager Draft** adopts 10d's game search, with its `after-results` slot for the unlisted game, as Player Draft does.
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
-  `createPublisherForUserForm`, `disconnectPlayerModal`, `manageActivePlayersForm`,
+  `createPublisherForUserForm`, `disconnectPlayerModal`,
   `managerEditPublishersForm`, `managerMessageModal`, `managerSetAutoDraftForm`, `reassignPublisherModal`,
   `removePlayerModal`, `removePublisherModal`, `underReviewModal`.
 
@@ -1500,3 +1503,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Invite a Player | Create Invite Link was there with two links, where the server refuses a third | Hidden until one is deleted |
 | 10e | Invite a Player | The link boxes and the Copy and Delete buttons didn't say which link (item 11); the instruction was a `<label>` (item 12); Enter did nothing; errors were at the top, away from what failed | Each is numbered, as Royale's; a paragraph; Enter sends the invite; each error is under its own part |
 | 10e | Invite a Player | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Manage Active Players | Only the small checkbox could be clicked; Enter did nothing; Set Active Players could be pressed with nothing changed | The player's name checks it too, in taller rows with the site's checkboxes; Enter submits; disabled until something changes |
+| 10e | Manage Active Players | On a phone, a box over the page | The shared modal, full screen on a phone |
