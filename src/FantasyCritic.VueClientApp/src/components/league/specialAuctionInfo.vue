@@ -4,7 +4,9 @@
       <div>
         Special Auction in progress for:
         <masterGamePopover :master-game="specialAuction.masterGameYear"></masterGamePopover>
-        <div>Bids will process for this game only on: {{ formatDateTimeAt(specialAuction.scheduledEndTime) }}</div>
+        <div>
+          Bids will process for this game only on: <time :datetime="specialAuction.scheduledEndTime">{{ formatDateTimeAt(specialAuction.scheduledEndTime) }}</time>
+        </div>
         <countdown :end-time="specialAuction.scheduledEndTime" @finish="endTimeElapsed">
           <template #default="{ timeRemaining }">
             <div>Time Remaining: {{ timeRemaining }}</div>
@@ -17,7 +19,9 @@
       </b-button>
     </div>
     <template v-else>
-      <div>Auction closed at: {{ formatDateTime(specialAuction.scheduledEndTime) }}</div>
+      <div>
+        Auction closed at: <time :datetime="specialAuction.scheduledEndTime">{{ formatDateTime(specialAuction.scheduledEndTime) }}</time>
+      </div>
       <p class="auction-status mb-2">This auction is now locked, and will process shortly.</p>
       <p>On a good day, bids process within 10 minutes. If it's been more than 20 minutes, contact us on Discord.</p>
     </template>
