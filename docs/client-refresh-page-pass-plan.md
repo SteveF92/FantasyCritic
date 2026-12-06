@@ -1392,3 +1392,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Make a Bid, Make a Counter Pick Bid | With a budget below the league's minimum bid, the button was disabled with no reason | The amount's message shows as the form opens |
 | 10d | Every game name on a phone | Its popover opened beside it, so a long name's was mostly off the screen (Steve) | Below the name, or above it where there's more room, 8px from the screen's edges |
 | 10d | Game names in a modal | The modal kept the focus, so the popover's links couldn't be reached by keyboard, and Escape closed the modal and left the popover over the page | The popover is part of the modal: focus goes into it, Escape closes it first, and it goes when the modal does |
+| 10d | Every page on a phone: toasts | At the top, over a full screen modal's header, its way back and its first notice (Steve) | At the bottom, above the League page's bar |
