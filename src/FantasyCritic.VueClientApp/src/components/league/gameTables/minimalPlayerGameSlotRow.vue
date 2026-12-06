@@ -5,13 +5,11 @@
     </td>
     <td class="score-column">
       <template v-if="scoreColumnMode === 'RealScore'">{{ formatScore(game?.criticScore, decimalsToShow) }}</template>
-      <template v-if="scoreColumnMode === 'Empty'"></template>
     </td>
-
     <td class="score-column" :class="{ 'projected-text': showProjectedScore }">
       <template v-if="scoreColumnMode === 'RealScore'">{{ formatScore(game?.fantasyPoints, decimalsToShow) }}</template>
-      <template v-if="scoreColumnMode === 'ProjectedPoints'">~{{ formatScore(gameSlot.projectedFantasyPoints, decimalsToShow) }}</template>
-      <template v-if="scoreColumnMode === 'Empty'">{{ emptySlotScore }}</template>
+      <template v-else-if="scoreColumnMode === 'ProjectedPoints'">~{{ formatScore(gameSlot.projectedFantasyPoints, decimalsToShow) }}</template>
+      <template v-else>{{ emptySlotScore }}</template>
     </td>
   </tr>
 </template>
@@ -69,10 +67,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-tr {
-  height: 40px;
-}
-
 .minimal-game-row {
   height: 35px;
 }
@@ -87,17 +81,5 @@ tr {
   font-weight: bold;
   height: 20px;
   line-height: 20px;
-}
-
-.game-name-column {
-  display: inline-flex;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.game-status {
-  color: #b1b1b1;
-  font-style: italic;
-  margin-left: auto;
 }
 </style>
