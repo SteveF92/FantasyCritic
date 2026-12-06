@@ -808,3 +808,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10a | League page: special auctions | Each auction was a `b-alert` of fixed copy: announced as the page loaded, and a Tab stop (item 3) | A plain alert |
 | 10a | League page: special auctions, locked | "This auction is now locked, and will process shortly." was an h3, the text after it bare | A bold 20px line, as the bid countdown's, with the text in a paragraph under it |
 | 10a | League page: special auctions | Every auction's Place Bid button had the same name | Each also names its game, as hidden text |
+| 10a | League page: this week's bids | "There are no games being bid upon this week." and the hidden counter pick warning were `role="alert"`, though they describe the week's state (item 3) | Plain alerts |
+| 10a | League page: this week's bids | A screen reader read a counter pick bid's badge as "CPK" | "Counter Pick Bid", its popover's title, as the slot badges do; the warning's own badge is hidden from screen readers, since its sentence says it |

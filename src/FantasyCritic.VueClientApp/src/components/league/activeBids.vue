@@ -1,38 +1,35 @@
 <template>
-  <div>
-    <div v-if="games && games.length > 0">
-      <b-table v-model:sort-by="sortBy" :items="games" :fields="gamesFields" bordered striped responsive small>
-        <template #cell(masterGame.gameName)="data">
-          <span class="game-name-column">
-            <span v-if="data.item.counterPick" v-b-popover.hover.focus="counterPickText" class="badge tag-badge counter-pick-badge">CPK</span>
-            <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
-            <b-popover v-if="data.item.eligibilityErrors && data.item.eligibilityErrors.length > 0" title="This bid will fail!">
-              <template #target>
-                <font-awesome-icon class="bid-will-fail" color="white" icon="exclamation-triangle" />
-              </template>
-              <p>This bid will fail for the below reasons:</p>
-              <h5>Errors</h5>
-              <ul>
-                <li v-for="error in data.item.eligibilityErrors" :key="error">{{ error }}</li>
-              </ul>
-            </b-popover>
-          </span>
-        </template>
-        <template #cell(masterGame.maximumReleaseDate)="data">
-          {{ getReleaseDate(data.item.masterGame) }}
-        </template>
-      </b-table>
-    </div>
-    <div v-else-if="!anyHiddenCounterPickBids">
-      <div class="alert alert-info" role="alert">There are no games being bid upon this week.</div>
-    </div>
-    <div v-if="anyHiddenCounterPickBids" class="alert alert-warning hidden-counter-pick-alert" role="alert">
-      <span class="badge tag-badge counter-pick-badge">CPK</span>
-      <span>
-        <strong>At least one game has a counter pick bid placed upon it.</strong>
-        You are free to place additional counter pick bids until they process. The names of the games with counter pick bids placed will not be revealed until bids process.
+  <b-table v-if="games.length > 0" v-model:sort-by="sortBy" :items="games" :fields="gamesFields" bordered striped responsive small>
+    <template #cell(masterGame.gameName)="data">
+      <span class="game-name-column">
+        <span v-if="data.item.counterPick" v-b-popover.hover.focus="counterPickText" class="badge tag-badge counter-pick-badge">
+          <span aria-hidden="true">CPK</span>
+          <span class="visually-hidden">{{ counterPickText.title }}</span>
+        </span>
+        <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+        <b-popover v-if="data.item.eligibilityErrors && data.item.eligibilityErrors.length > 0" title="This bid will fail!">
+          <template #target>
+            <font-awesome-icon class="bid-will-fail" color="white" icon="exclamation-triangle" />
+          </template>
+          <p>This bid will fail for the below reasons:</p>
+          <h5>Errors</h5>
+          <ul>
+            <li v-for="error in data.item.eligibilityErrors" :key="error">{{ error }}</li>
+          </ul>
+        </b-popover>
       </span>
-    </div>
+    </template>
+    <template #cell(masterGame.maximumReleaseDate)="data">
+      {{ getReleaseDate(data.item.masterGame) }}
+    </template>
+  </b-table>
+  <div v-else-if="!anyHiddenCounterPickBids" class="alert alert-info">There are no games being bid upon this week.</div>
+  <div v-if="anyHiddenCounterPickBids" class="alert alert-warning hidden-counter-pick-alert">
+    <span class="badge tag-badge counter-pick-badge" aria-hidden="true">CPK</span>
+    <span>
+      <strong>At least one game has a counter pick bid placed upon it.</strong>
+      You are free to place additional counter pick bids until they process. The names of the games with counter pick bids placed will not be revealed until bids process.
+    </span>
   </div>
 </template>
 
