@@ -5,7 +5,7 @@
     <ul role="list" class="games">
       <li v-for="game in games" :key="game.publisherGameID" class="game">
         <masterGamePopover v-if="game.masterGame" :master-game="game.masterGame" hide-image>
-          <tradeGameCover :game="game"></tradeGameCover>
+          <tradeGameCover :master-game="game.masterGame" :counter-pick="game.counterPick"></tradeGameCover>
         </masterGamePopover>
         <button type="button" class="remove-button" :aria-label="`Remove ${game.gameName}`" @click="removeGame(game)">
           <font-awesome-icon icon="times" class="me-0" />

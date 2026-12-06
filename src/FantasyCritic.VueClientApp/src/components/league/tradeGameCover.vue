@@ -1,26 +1,27 @@
 <template>
   <span class="trade-game-cover">
-    <img v-if="coverArtLink" :src="coverArtLink" alt="" class="cover" />
+    <img v-if="coverArtLink" :src="coverArtLink" alt="" loading="lazy" class="cover" />
     <span v-else class="cover no-cover"><font-awesome-icon icon="gamepad" size="2x" class="me-0" /></span>
-    <span class="name">{{ game.gameName }}</span>
-    <span v-if="game.counterPick" class="name">(Counter Pick)</span>
+    <span class="name">{{ masterGame.gameName }}</span>
+    <span v-if="counterPick" class="name">(Counter Pick)</span>
   </span>
 </template>
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
-import type { PublisherGameViewModel } from '@/api/clients';
+import type { MasterGameYearViewModel } from '@/api/clients';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
 
 // A game's cover over its name. All phrasing content, to go in a button.
 export default defineComponent({
   props: {
-    game: { type: Object as PropType<PublisherGameViewModel>, required: true }
+    masterGame: { type: Object as PropType<MasterGameYearViewModel>, required: true },
+    counterPick: { type: Boolean, required: true }
   },
   computed: {
     coverArtLink(): string | null {
-      return this.game.masterGame ? getGGCoverArtLinkForGame(this.game.masterGame, 165) : null;
+      return getGGCoverArtLinkForGame(this.masterGame, 165);
     }
   }
 });

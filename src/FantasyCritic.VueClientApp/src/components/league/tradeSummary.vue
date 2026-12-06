@@ -2,39 +2,21 @@
   <collapseCard :default-visible="defaultVisible">
     <template #header>{{ header }}</template>
     <template #body>
-      <div class="row">
-        <div class="col-md-6">
-          <h3>{{ trade.proposerPublisherName }}</h3>
-          <dl class="label-value-list">
-            <div>
-              <dt>Player:</dt>
-              <dd>{{ trade.proposerDisplayName }}</dd>
-            </div>
+      <div class="trade-sides">
+        <div v-for="side in sides" :key="side.publisherID" class="trade-side">
+          <h3>{{ side.publisherName }}</h3>
+          <dl>
+            <dt class="d-inline">Player:</dt>
+            <dd class="d-inline ms-1">{{ side.displayName }}</dd>
           </dl>
           <h4>{{ receivesVerbiage }}</h4>
-          <ul class="trade-items">
-            <li v-for="game in trade.counterPartySendGames" :key="game.masterGameYear.masterGameID" class="component-row">
-              <masterGamePopover :master-game="game.masterGameYear"></masterGamePopover>
-              <template v-if="game.counterPick">(Counter Pick)</template>
+          <ul role="list" class="trade-items">
+            <li v-for="game in side.receivedGames" :key="game.masterGameYear.masterGameID" class="trade-game">
+              <masterGamePopover :master-game="game.masterGameYear" hide-image>
+                <tradeGameCover :master-game="game.masterGameYear" :counter-pick="game.counterPick"></tradeGameCover>
+              </masterGamePopover>
             </li>
-            <li v-if="trade.counterPartyBudgetSendAmount" class="component-row">${{ trade.counterPartyBudgetSendAmount }} of budget</li>
-          </ul>
-        </div>
-        <div class="col-md-6">
-          <h3>{{ trade.counterPartyPublisherName }}</h3>
-          <dl class="label-value-list">
-            <div>
-              <dt>Player:</dt>
-              <dd>{{ trade.counterPartyDisplayName }}</dd>
-            </div>
-          </dl>
-          <h4>{{ receivesVerbiage }}</h4>
-          <ul class="trade-items">
-            <li v-for="game in trade.proposerSendGames" :key="game.masterGameYear.masterGameID" class="component-row">
-              <masterGamePopover :master-game="game.masterGameYear"></masterGamePopover>
-              <template v-if="game.counterPick">(Counter Pick)</template>
-            </li>
-            <li v-if="trade.proposerBudgetSendAmount" class="component-row">${{ trade.proposerBudgetSendAmount }} of budget</li>
+            <li v-if="side.receivedBudget" class="component-row">${{ side.receivedBudget }} of budget</li>
           </ul>
         </div>
       </div>
@@ -178,14 +160,31 @@ import { defineComponent, type PropType } from 'vue';
 import { mapActions, mapState } from 'pinia';
 import type { TableField } from 'bootstrap-vue-next';
 
-import { leagueClient, leagueManagerClient, type BasicTradeRequest, type TradeViewModel, type TradeVoteRequest, type TradeVoteViewModel } from '@/api/clients';
+import {
+  leagueClient,
+  leagueManagerClient,
+  type BasicTradeRequest,
+  type MasterGameYearWithCounterPickViewModel,
+  type TradeViewModel,
+  type TradeVoteRequest,
+  type TradeVoteViewModel
+} from '@/api/clients';
 import { except, formatLongDateTime, startCase } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatApprovedRejected, formatDateTimeAt } from '@/utilities/formatters';
 import CollapseCard from '@/components/generic/collapseCard.vue';
+import TradeGameCover from '@/components/league/tradeGameCover.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import { useRequest } from '@/composables/useRequest';
+
+interface TradeSide {
+  publisherID: string;
+  publisherName: string;
+  displayName: string;
+  receivedGames: MasterGameYearWithCounterPickViewModel[];
+  receivedBudget: number;
+}
 
 export default defineComponent({
   setup() {
@@ -199,7 +198,8 @@ export default defineComponent({
   },
   components: {
     MasterGamePopover,
-    CollapseCard
+    CollapseCard,
+    TradeGameCover
   },
   props: {
     trade: { type: Object as PropType<TradeViewModel>, required: true },
@@ -213,6 +213,24 @@ export default defineComponent({
   computed: {
     ...mapState(useAuthStore, ['userInfo']),
     ...mapState(useLeagueStore, ['requiredLeagueYear', 'userPublisher', 'requiredLeague']),
+    sides(): TradeSide[] {
+      return [
+        {
+          publisherID: this.trade.proposerPublisherID,
+          publisherName: this.trade.proposerPublisherName,
+          displayName: this.trade.proposerDisplayName,
+          receivedGames: this.trade.counterPartySendGames,
+          receivedBudget: this.trade.counterPartyBudgetSendAmount
+        },
+        {
+          publisherID: this.trade.counterPartyPublisherID,
+          publisherName: this.trade.counterPartyPublisherName,
+          displayName: this.trade.counterPartyDisplayName,
+          receivedGames: this.trade.proposerSendGames,
+          receivedBudget: this.trade.proposerBudgetSendAmount
+        }
+      ];
+    },
     receivesVerbiage(): string {
       if (this.tradeIsActive) {
         return 'Receives';
@@ -336,14 +354,46 @@ export default defineComponent({
   border-radius: 10px;
 }
 
-.trade-items,
-.action-log {
-  list-style: disc inside;
-  padding-left: 0;
+/* Each side's parts are in rows the two share, so they line up when a name wraps on one side only. */
+.trade-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.trade-side {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.trade-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade-game {
+  width: 7rem;
+}
+
+.trade-game :deep(.link-button) {
+  width: 100%;
 }
 
 .action-log {
+  list-style: disc inside;
   margin-bottom: 0;
+  padding-left: 0;
 }
 
 .action-log li,

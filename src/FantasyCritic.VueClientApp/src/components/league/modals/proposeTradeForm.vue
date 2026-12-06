@@ -50,7 +50,7 @@
       <ul role="list" class="available-games">
         <li v-for="game in getAvailableGames(addingTo)" :key="game.publisherGameID">
           <button type="button" class="game-button" @click="addGame(game)">
-            <tradeGameCover :game="game"></tradeGameCover>
+            <tradeGameCover v-if="game.masterGame" :master-game="game.masterGame" :counter-pick="game.counterPick"></tradeGameCover>
           </button>
         </li>
       </ul>

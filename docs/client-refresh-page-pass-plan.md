@@ -1075,6 +1075,11 @@ Done, one at a time:
 - **`proposeTradeForm`** (2026-12-06). Each side of the trade is its games' covers (Steve), side by side on a phone too, and
   a game is added from a grid of its publisher's covers, on a step of its own. With `tradeSide` and `tradeGameCover`.
   Checked in the browser at 375 and 1280 with a real trade and a real refusal. No UI tests or compare yet.
+- **`activeTradesModal`** (2026-12-06), with `tradeSummary`, which League History uses too. What each side receives is
+  covers (Steve), side by side on a phone again, as in Propose Trade: family 9 had stacked them when they were names. Not
+  `unmount-lazy`, which takes the whole dialog out of the page, and the next click to open it was lost. Checked in the
+  browser at 375 and 1280, on both, with a real trade rescinded, and with a failed one, a budget and a counter pick
+  stubbed. No UI tests or compare yet.
 
 Notes:
 
@@ -1436,3 +1441,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Propose Trade | A budget more than the publisher has, or below 0, was only refused once sent; a message of spaces too (item 8) | Said under the field, with the button disabled; a message of spaces is none |
 | 10d | Propose Trade | The game selects and budgets had no labels (item 11); the remove buttons were dark grey on grey; a warning stayed up once it was put right | Labelled; white on black; it goes, or gives way to the next |
 | 10d | Propose Trade | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10d | Active Trades, League History: trades | What each side receives was a list of names in grey boxes | Covers with names under them, which open the game's popover; they aren't fetched until the trade is open |
+| 10d | Active Trades | A failed action's error and an unsent comment were still there when it was opened again (item 2); "There are no active trades" was announced as an alert (item 3) | It starts afresh each time; a plain notice |
+| 10d | Active Trades | On a phone, a box over the page | The shared modal, full screen on a phone |
