@@ -1472,3 +1472,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Select Counter Pick | The chosen game came up under the list, off a phone's screen; on a phone, a box over the page | A step of its own; the shared modal, full screen on a phone |
 | 10d | Select Counter Pick | Who owns the game was shown only for an unlisted one, and on a phone the list doesn't say | Shown for every game |
 | 10d | Select Counter Pick | A refusal a league manager can override was an error like any other | A warning that says so, as in Select Draft Game |
+| 10d | Every checkbox | Unchecking one set its value to undefined, so a request left it out. In Manage Drafts, "Require counter picks to be made on games taken during this draft" was then saved as checked, the server's default (Steve) | `BApp`'s defaults give `BFormCheckbox` an unchecked value of false, and the server has no default |
