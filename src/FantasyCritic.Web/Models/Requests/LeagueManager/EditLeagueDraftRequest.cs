@@ -10,7 +10,7 @@ public record EditLeagueDraftRequest(
     LocalDate? ScheduledDate,
     int GamesToDraft,
     int CounterPicksToDraft,
-    bool CounterPicksMustBeFromThisDraft = true)
+    bool CounterPicksMustBeFromThisDraft)
 {
     public EditLeagueDraftParameters ToDomain()
     {

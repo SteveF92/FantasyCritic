@@ -13,7 +13,7 @@ public record CreateLeagueDraftRequest(
     int AdditionalStandardGames,
     int AdditionalCounterPicks,
     List<SpecialGameSlotViewModel> NewSpecialGameSlots,
-    bool CounterPicksMustBeFromThisDraft = true)
+    bool CounterPicksMustBeFromThisDraft)
 {
     public Result IsValid()
     {
