@@ -1,31 +1,33 @@
 <template>
-  <b-alert variant="secondary" :model-value="true">
+  <div class="alert alert-secondary">
     <div v-if="!isLocked" class="active-layout">
       <div>
         Special Auction in progress for:
         <masterGamePopover :master-game="specialAuction.masterGameYear"></masterGamePopover>
-        <div>Bids will process for this game only on: {{ formatDateTimeAt(scheduledEndTime) }}</div>
+        <div>Bids will process for this game only on: {{ formatDateTimeAt(specialAuction.scheduledEndTime) }}</div>
         <countdown :end-time="specialAuction.scheduledEndTime" @finish="endTimeElapsed">
           <template #default="{ timeRemaining }">
-            <span class="countdown">Time Remaining: {{ timeRemaining }}</span>
+            <div>Time Remaining: {{ timeRemaining }}</div>
           </template>
         </countdown>
       </div>
-      <b-button v-if="userPublisher" v-b-modal="modalId" variant="primary" class="bid-button">Place Bid</b-button>
+      <b-button v-if="userPublisher" v-b-modal="modalId" variant="primary">
+        Place Bid
+        <span class="visually-hidden">{{ specialAuction.masterGameYear.gameName }}</span>
+      </b-button>
     </div>
-    <div v-else>
-      <div>Auction closed at: {{ formatDateTime(scheduledEndTime) }}</div>
-      <h3>This auction is now locked, and will process shortly.</h3>
-      On a good day, bids process within 10 minutes. If it's been more than 20 minutes, contact us on Discord.
-    </div>
+    <template v-else>
+      <div>Auction closed at: {{ formatDateTime(specialAuction.scheduledEndTime) }}</div>
+      <p class="auction-status mb-2">This auction is now locked, and will process shortly.</p>
+      <p>On a good day, bids process within 10 minutes. If it's been more than 20 minutes, contact us on Discord.</p>
+    </template>
     <bidGameForm v-if="userPublisher" :special-auction="specialAuction" :modal-id="modalId"></bidGameForm>
-  </b-alert>
+  </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
-import { DateTime } from 'luxon';
 
 import type { SpecialAuctionViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
@@ -54,9 +56,6 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeague', 'userPublisher']),
-    scheduledEndTime(): string {
-      return DateTime.fromISO(this.specialAuction.scheduledEndTime).toFormat('yyyy-MM-dd HH:mm:ss');
-    },
     isLocked(): boolean {
       return this.specialAuction.isLocked || this.specialAuction.processed || this.forceLocked;
     },
@@ -75,13 +74,14 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.countdown {
-  font-weight: bold;
-}
 .active-layout {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
   align-items: center;
+}
+
+.auction-status {
+  font-size: 20px;
 }
 </style>
