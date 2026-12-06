@@ -1,5 +1,5 @@
 <template>
-  <responsiveModal id="super-drop-game-form" ref="modal" size="lg" title="Super Drop a Game" no-footer @show="clearData">
+  <responsiveModal id="super-drop-game-form" ref="modal" size="lg" title="Super Drop a Game" no-footer :on-back="onBack" @show="clearData">
     <div class="alert alert-info">
       <p>Super drops work differently from normal drops. You can drop any game you wish, and drops happen immediately, rather than having to wait until Saturday.</p>
       <p class="mb-0">
@@ -10,7 +10,7 @@
     </div>
 
     <div v-if="requiredUserPublisher.games.length === 0" class="alert alert-info">No games were found.</div>
-    <form v-else @submit.prevent="dropGame">
+    <form v-else @submit.prevent="confirmDrop">
       <div class="mb-3">
         <label for="game-to-super-drop" class="form-label">Game</label>
         <b-form-select id="game-to-super-drop" v-model="gameToDropID" @update:model-value="clearResult">
@@ -32,6 +32,13 @@
         <li v-for="error in dropResult.errors" :key="error">{{ error }}</li>
       </ul>
     </b-alert>
+
+    <b-modal id="confirm-super-drop-modal" v-model="confirmingDrop" aria-labelledby="confirm-super-drop-question" @ok="dropGame">
+      <p id="confirm-super-drop-question">
+        STEVEWRITES
+        <strong>{{ gameToDrop?.gameName }}</strong>
+      </p>
+    </b-modal>
   </responsiveModal>
 </template>
 
@@ -43,10 +50,12 @@ import { leagueClient, type DropGameRequestRequest, type DropGameResultViewModel
 import { useLeagueStore } from '@/store/leagueStore';
 import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
+import type { ModalBackHandler } from '@/composables/useModalBack';
 import { useRequest } from '@/composables/useRequest';
 
 interface SuperDropGameFormData {
   gameToDropID: string | null;
+  confirmingDrop: boolean;
   dropResult: DropGameResultViewModel | null;
 }
 
@@ -61,6 +70,7 @@ export default defineComponent({
   data(): SuperDropGameFormData {
     return {
       gameToDropID: null,
+      confirmingDrop: false,
       dropResult: null
     };
   },
@@ -69,12 +79,24 @@ export default defineComponent({
     gameToDrop(): PublisherGameViewModel | undefined {
       return this.requiredUserPublisher.games.find((x) => x.publisherGameID === this.gameToDropID);
     },
+    // What Back does on a phone, besides closing the modal.
+    onBack(): ModalBackHandler | null {
+      return this.confirmingDrop ? this.closeConfirmation : null;
+    },
     canDropGame(): boolean {
       return !!this.gameToDrop && this.requiredUserPublisher.superDropsAvailable > 0 && !this.submit.isBusy;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
+    confirmDrop(): void {
+      if (this.canDropGame) {
+        this.confirmingDrop = true;
+      }
+    },
+    closeConfirmation(): void {
+      this.confirmingDrop = false;
+    },
     async dropGame(): Promise<void> {
       const gameToDrop = this.gameToDrop;
       if (!gameToDrop || !this.canDropGame) {

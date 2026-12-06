@@ -1060,7 +1060,8 @@ Done, one at a time:
 - **`dropGameForm`** (2026-12-06). One step, with its dropdown: the games are the player's own few. Checked in the browser
   at 375 and 1280 with a real request and a real refusal, and with a failed request and nothing to drop stubbed. No UI
   tests or compare yet.
-- **`superDropGameForm`** (2026-12-06). As Drop a Game. Checked in the browser at 375 and 1280 with two real super drops,
+- **`superDropGameForm`** (2026-12-06). As Drop a Game, with a confirmation box like Pending Bids' (Steve), whose question
+  Steve writes. Checked in the browser at 375 and 1280 with two real super drops,
   one of them a counter pick, and a real refusal, and with a failed request and no games stubbed. That also put **Use a
   Super Drop** on screen in the sidebar for the first time. No UI tests or compare yet, and neither covers it.
 
@@ -1406,3 +1407,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10d | Super Drop a Game | A counter pick looked like any other game in the dropdown | "(Counter Pick)" after its name, as in Propose a Trade |
 | 10d | Super Drop a Game | As Drop a Game: a refusal stayed up under the next game chosen, the button only appeared once a game was chosen, and there was nothing to check before dropping it (items 7, 8 and 9) | As Drop a Game; the button is also disabled with no super drops left |
 | 10d | Super Drop a Game | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10d | Super Drop a Game | One click dropped the game at once, for good (Steve) | A confirmation box first, as cancelling a bid has; Back on a phone closes it |
