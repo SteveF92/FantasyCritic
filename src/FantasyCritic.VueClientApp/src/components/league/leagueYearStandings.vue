@@ -14,16 +14,14 @@
         <span v-if="data.item.publisher">
           <a :href="`#${data.item.publisher.publisherID}`">{{ data.item.publisher.publisherName }}</a>
           <template v-if="hasPendingOrActiveDraft">
-            <font-awesome-icon
-              v-if="data.item.publisher.autoDraftMode === 'All'"
-              icon="robot"
-              class="publisher-badge badge text-bg-danger"
-              v-b-popover="'User is set to Auto Draft, Counter Picks included.'" />
-            <font-awesome-icon
-              v-if="data.item.publisher.autoDraftMode === 'StandardGamesOnly'"
-              icon="robot"
-              class="publisher-badge badge text-bg-warning"
-              v-b-popover="'User is set to Auto Draft, except for Counter Picks.'" />
+            <template v-if="data.item.publisher.autoDraftMode === 'All'">
+              <font-awesome-icon v-b-popover="'User is set to Auto Draft, Counter Picks included.'" icon="robot" class="publisher-badge badge text-bg-danger" />
+              <span class="visually-hidden">Auto Draft</span>
+            </template>
+            <template v-else-if="data.item.publisher.autoDraftMode === 'StandardGamesOnly'">
+              <font-awesome-icon v-b-popover="'User is set to Auto Draft, except for Counter Picks.'" icon="robot" class="publisher-badge badge text-bg-warning" />
+              <span class="visually-hidden">Auto Draft (No CPKs)</span>
+            </template>
           </template>
         </span>
         <span v-if="data.item.user && !data.item.publisher">&lt;Not Created&gt;</span>
