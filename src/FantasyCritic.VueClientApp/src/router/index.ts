@@ -26,7 +26,10 @@ const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
     return { left: 0, top: 0 };
   }
 
-  const anchor: ScrollToOptions & { el: string } = { el: to.hash, behavior: 'smooth' };
+  // The router scrolls the window itself, which ignores the page's scroll padding, so it's applied here: below the top
+  // nav where it stays at the window's top.
+  const topNavHeight = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const anchor: ScrollToOptions & { el: string } = { el: to.hash, top: topNavHeight, behavior: 'smooth' };
   if (!to.meta.delayScroll || to.path === from.path) {
     return anchor;
   }

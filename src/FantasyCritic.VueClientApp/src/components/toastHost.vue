@@ -1,5 +1,5 @@
 <template>
-  <div class="toast-container position-fixed top-0 end-0 p-3">
+  <div class="toast-container toast-host position-fixed end-0 p-3">
     <b-toast
       v-for="toast in toasts"
       :key="toast.id"
@@ -39,6 +39,17 @@ export default defineComponent({
 </script>
 
 <style scoped>
+/* At the window's top right, below the top nav from lg up, where the nav stays there and the user's menu is. */
+.toast-host {
+  top: 0;
+}
+
+@media (min-width: 992px) {
+  .toast-host {
+    top: var(--top-nav-height, 0px);
+  }
+}
+
 .toast-close:hover {
   color: black;
 }

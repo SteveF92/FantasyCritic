@@ -1,5 +1,5 @@
 <template>
-  <header>
+  <header ref="header">
     <b-navbar toggleable="md" variant="dark" class="main-nav">
       <b-navbar-brand :to="{ name: 'welcome' }">
         <img class="logo" :src="isPlusUser ? '/images/horizontal-logo-plus.svg' : '/images/horizontal-logo.svg'" alt="Fantasy Critic" />
@@ -104,13 +104,40 @@ import { mapState } from 'pinia';
 import { useAuthStore } from '@/store/authStore';
 
 export default defineComponent({
+  setup() {
+    // What watches the nav's height. Not reactive: nothing renders from it.
+    const watchers: { headerResize: ResizeObserver | null } = { headerResize: null };
+    return { watchers };
+  },
   computed: {
     ...mapState(useAuthStore, ['isPlusUser', 'userInfoLoaded', 'isAuth', 'userInfo'])
+  },
+  // From lg up the nav stays at the window's top. Its height, as --top-nav-height on the page, is how far what else
+  // sticks to the top, and what a link scrolls to, stays below it.
+  mounted() {
+    this.watchers.headerResize = new ResizeObserver((entries) => {
+      document.documentElement.style.setProperty('--top-nav-height', `${entries[0].borderBoxSize[0].blockSize}px`);
+    });
+    this.watchers.headerResize.observe(this.$refs.header as HTMLElement);
+  },
+  beforeUnmount() {
+    this.watchers.headerResize?.disconnect();
   }
 });
 </script>
 
 <style scoped>
+/* Stays at the window's top where the sidebar sits beside the page, so the page scrolls under it. On smaller screens
+   it scrolls away, leaving the room to the page. Bootstrap's sticky-top layer: over the page and its dropdowns' menus,
+   under the sheet, modals, popovers, tooltips and toasts. */
+@media (min-width: 992px) {
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+  }
+}
+
 .main-nav {
   padding-top: 0;
   padding-bottom: 0;

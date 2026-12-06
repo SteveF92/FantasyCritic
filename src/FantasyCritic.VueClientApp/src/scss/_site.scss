@@ -3,6 +3,14 @@ html {
   overflow-y: scroll;
 }
 
+/* From lg up a link to a spot on the page, or a scroll to bring one into view, stops below the top nav, which stays
+   at the window's top there. The router's scrolling reads this too. */
+@media (min-width: 992px) {
+  html {
+    scroll-padding-top: var(--top-nav-height, 0px);
+  }
+}
+
 body {
   background-color: black;
   color: white;
