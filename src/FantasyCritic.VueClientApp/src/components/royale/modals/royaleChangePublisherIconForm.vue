@@ -4,7 +4,7 @@
     <div v-show="!newPublisherIcon || !iconIsValid" class="alert alert-info">
       <p>Your icon must be a single character, ideally an emoji.</p>
       <p>
-        On mobile your keyboard probably has emoji built in, on desktop you can go to:
+        Most devices have native emoji input these days, but if yours doesn't, you can go to:
         <a href="https://emojipedia.org/" target="_blank">
           Emojipedia
           <font-awesome-icon icon="external-link-alt" size="sm" />
