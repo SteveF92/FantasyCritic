@@ -63,6 +63,16 @@ import SidebarIcon from '@/components/generic/sidebarIcon.vue';
 
 // How far, in pixels, a swipe moves up or down before it opens or closes the drawer.
 const swipeThreshold = 40;
+
+// Where the sidebar starts open if the user hasn't opened or collapsed it before. Narrower than this, the open sidebar
+// takes too much of the page.
+const startsOpenQuery = '(min-width: 1200px)';
+
+function getStartsCollapsed(storageKey: string): boolean {
+  const saved = localStorage.getItem(storageKey);
+  return saved === null ? !window.matchMedia(startsOpenQuery).matches : saved === 'true';
+}
+
 export default defineComponent({
   components: {
     SidebarActionButton,
@@ -93,7 +103,7 @@ export default defineComponent({
     return {
       drawerOpen: false,
       inPlace: false,
-      collapsed: localStorage.getItem(this.collapsedStorageKey) === 'true',
+      collapsed: getStartsCollapsed(this.collapsedStorageKey),
       barAway: false
     };
   },

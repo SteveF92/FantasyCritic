@@ -973,6 +973,13 @@ steps 4 on added as Steve saw each one working. Done 2026-12-06; its tests and w
     once the footer's edge is in, back 400px up; a window taller than the page keeps it; a bar button opens its modal
     and a swipe up still opens the sheet.
 
+12. **Where the sidebar starts** (Steve, 2026-12-06). Until the user has opened or collapsed it, it starts open if the
+    window is large enough, and as the rail if not. After that, the state saved in localStorage decides at every width.
+
+    Done (2026-12-06): large enough is 1200px (`xl`), so from 992 to 1199px it starts as the rail, where it used to
+    start open. Only the toggle, or a group clicked in the rail, saves anything. It's decided as the page loads, so
+    resizing the window doesn't open or collapse it.
+
 ##### 10c's close
 
 Done (Steve, 2026-12-06): the sidebar and the phone's bar are finished, and Royale's Purchase Game proved full screen
