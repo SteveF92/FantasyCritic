@@ -342,6 +342,8 @@ public abstract partial class ScreenshotTestBase : UiTestBase
 
     /// <summary>
     /// Opens the modal, captures its content box (making the viewport tall enough to hold it), and closes it again.
+    /// A full-screen modal's box is the viewport's height, its body scrolling inside it, so the viewport also grows by
+    /// however far the body scrolls, which shows the whole body.
     /// </summary>
     private async Task<byte[]?> CaptureModalAsync(IPage page, ViewportSize viewport, Func<Task<ILocator>> open, string path, Func<ILocator, Task>? whileOpen = null)
     {
@@ -351,7 +353,9 @@ public abstract partial class ScreenshotTestBase : UiTestBase
         await SettleAsync(page);
 
         var box = await content.BoundingBoxAsync() ?? throw new InvalidOperationException($"A modal on {path} has no box.");
-        var neededHeight = (int)Math.Ceiling(box.Y + box.Height + 40);
+        var bodyOverflow = await content.EvaluateAsync<double>(
+            "content => { const body = content.querySelector('.modal-body'); return body ? body.scrollHeight - body.clientHeight : 0; }");
+        var neededHeight = (int)Math.Ceiling(box.Y + box.Height + bodyOverflow + 40);
         if (neededHeight > viewport.Height)
         {
             await page.SetViewportSizeAsync(viewport.Width, neededHeight);
