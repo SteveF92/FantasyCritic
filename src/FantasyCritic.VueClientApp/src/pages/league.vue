@@ -219,7 +219,9 @@ interface LeagueData {
 export default defineComponent({
   setup() {
     const oneShotText = "This is a 'one shot' league, meaning there are no bids or drops. The draft is final.";
-    return { oneShotText, submit: useRequest() };
+    // Not reactive: the page only swaps it, and Vue mustn't proxy the connection.
+    const hub: { connection: signalR.HubConnection | null } = { connection: null };
+    return { oneShotText, hub, submit: useRequest() };
   },
   components: {
     LeagueGameSummary,
@@ -334,6 +336,9 @@ export default defineComponent({
   async created() {
     await this.initializePage();
   },
+  async beforeUnmount() {
+    await this.stopHubConnection();
+  },
   methods: {
     formatDateTime,
     ...mapActions(useLeagueStore, ['refreshLeagueYear']),
@@ -435,32 +440,53 @@ export default defineComponent({
       }
     },
     async startHubConnection(): Promise<void> {
+      await this.stopHubConnection();
       if (!this.leagueYear || !this.activeDraft) {
         return;
       }
 
       console.log('Connecting SignalR');
-      let hubConnection = new signalR.HubConnectionBuilder().withUrl('/updatehub').withAutomaticReconnect().configureLogging(signalR.LogLevel.Error).build();
+      const connection = new signalR.HubConnectionBuilder().withUrl('/updatehub').withAutomaticReconnect().configureLogging(signalR.LogLevel.Error).build();
+      this.hub.connection = connection;
 
-      await hubConnection.start().catch((err) => console.error(err.toString()));
-
-      hubConnection.invoke('Subscribe', this.leagueid, this.year).catch((err) => console.error(err.toString()));
-
-      hubConnection.on('RefreshLeagueYear', async () => {
+      connection.on('RefreshLeagueYear', async () => {
         await this.refreshLeagueYear();
       });
 
-      hubConnection.onreconnecting(() => {
-        console.log('Reconnecting SignalR');
-      });
-
-      hubConnection.on('DraftFinished', () => {
+      connection.on('DraftFinished', () => {
         (this.$refs.draftCompleteModalRef as InstanceType<typeof DraftCompleteModal> | undefined)?.show();
       });
 
-      hubConnection.onclose(async () => {
-        await this.startHubConnection();
+      connection.onreconnecting(() => {
+        console.log('Reconnecting SignalR');
       });
+
+      // A reconnect gets a new connection ID, which the server's group for the league doesn't know.
+      connection.onreconnected(() => this.subscribeToLeague(connection));
+
+      // Automatic reconnecting gave up. A connection the page stopped, or replaced, stays closed.
+      connection.onclose(async () => {
+        if (this.hub.connection === connection) {
+          await this.startHubConnection();
+        }
+      });
+
+      try {
+        await connection.start();
+      } catch (err) {
+        console.error(String(err));
+        return;
+      }
+
+      await this.subscribeToLeague(connection);
+    },
+    async subscribeToLeague(connection: signalR.HubConnection): Promise<void> {
+      await connection.invoke('Subscribe', this.leagueid, this.year).catch((err) => console.error(String(err)));
+    },
+    async stopHubConnection(): Promise<void> {
+      const connection = this.hub.connection;
+      this.hub.connection = null;
+      await connection?.stop();
     },
     async copyLeagueID(): Promise<void> {
       await navigator.clipboard.writeText(this.leagueid);
