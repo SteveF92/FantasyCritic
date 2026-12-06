@@ -1,217 +1,226 @@
 <template>
-  <div>
-    <div class="league-actions bg-secondary">
-      <div v-if="userPublisher">
-        <div class="publisher-section">
-          <div v-if="userPublisher.publisherIcon && iconIsValid" class="publisher-icon">
-            {{ userPublisher.publisherIcon }}
-          </div>
-          <div class="publisher-name-section">
-            <h2 class="publisher-name">{{ userPublisher.publisherName }}</h2>
-            <h5>{{ userPublisher.playerName }}</h5>
-          </div>
+  <div class="league-actions bg-secondary">
+    <div v-if="userPublisher">
+      <div class="publisher-section">
+        <div v-if="userPublisher.publisherIcon && iconIsValid" class="publisher-icon">
+          {{ userPublisher.publisherIcon }}
         </div>
-        <hr />
-      </div>
-      <div>
-        <h4>Public Actions</h4>
-        <ul class="actions-list">
-          <li class="fake-link action">
-            <router-link :to="{ name: 'leagueHistory', params: { leagueid: requiredLeague.leagueID, year: requiredLeagueYear.year } }">See League History</router-link>
-          </li>
-          <li v-b-modal="`leagueOptionsModal_${requiredLeague.leagueID}-${requiredLeagueYear.year}`" class="fake-link action">See League Options</li>
-          <li v-b-modal="'eligibility-overrides-modal'" class="fake-link action">See Eligibility Overrides</li>
-          <li v-b-modal="'tag-overrides-modal'" class="fake-link action">See Tag Overrides</li>
-          <li v-if="requiredLeagueYear.drafts.length >= 2" v-b-modal="'draft-schedule-modal'" class="fake-link action">See Draft Schedule</li>
-        </ul>
-      </div>
-      <div v-if="userPublisher">
-        <h4>Player Actions</h4>
-        <ul class="actions-list">
-          <li>
-            <strong>Publisher Details</strong>
-            <ul class="actions-list">
-              <li class="fake-link action">
-                <router-link :to="{ name: 'publisher', params: { publisherid: userPublisher.publisherID } }">
-                  <template v-if="requiredLeagueYear.settings.hasSpecialSlots && !yearIsFinished">My Publisher Details / Move Games</template>
-                  <template v-else>My Publisher Details</template>
-                </router-link>
-              </li>
-              <li v-b-modal="'change-publisher-name-form'" class="fake-link action">Change Publisher Name</li>
-              <li v-if="isPlusUser" v-b-modal="'change-publisher-icon-form'" class="fake-link action">Change Publisher Icon</li>
-              <li v-if="isPlusUser" v-b-modal="'change-publisher-slogan-form'" class="fake-link action">Change Publisher Slogan</li>
-            </ul>
-          </li>
-          <template v-if="!yearIsFinished">
-            <li v-if="hasPendingOrActiveDraft">
-              <strong>Draft Actions</strong>
-              <ul class="actions-list">
-                <li v-show="activeDraft?.draftIsActive && !activeDraft?.draftingCounterPicks && userIsNextInDraft" v-b-modal="'player-draft-game-form'" class="fake-link action">Draft Game</li>
-                <li v-show="activeDraft?.draftIsActive && activeDraft?.draftingCounterPicks && userIsNextInDraft" v-b-modal="'player-draft-counter-pick-form'" class="fake-link action">
-                  Draft Counter Pick
-                </li>
-                <li v-b-modal="'edit-auto-draft-form'" class="fake-link action">Set Auto Draft</li>
-              </ul>
-            </li>
-            <li>
-              <strong>Game Actions</strong>
-              <ul class="actions-list">
-                <li v-b-modal="'gameQueueForm'" class="fake-link action">Watchlist</li>
-                <li v-if="biddingAllowed" v-b-modal="'bid-game-form'" class="fake-link action">Make a Bid</li>
-                <li v-if="biddingAllowed" v-b-modal="'bid-counter-pick-form'" class="fake-link action">Make a Counter Pick Bid</li>
-                <li v-if="biddingAllowed" v-b-modal="'current-bids-form'" class="fake-link action">My Current Bids</li>
-                <li v-if="tradesAllowed" v-b-modal="'propose-trade-form'" class="fake-link action">Propose a Trade</li>
-                <li v-if="tradesAllowed" v-b-modal="'active-trades-modal'" class="fake-link action">Active Trades</li>
-                <li v-if="dropsAllowed" v-b-modal="'drop-game-form'" class="fake-link action">Drop a Game</li>
-                <li v-if="dropsAllowed && userPublisher.superDropsAvailable > 0" v-b-modal="'super-drop-game-form'" class="fake-link action">Use a Super Drop</li>
-                <li v-if="dropsAllowed" v-b-modal="'current-drops-form'" class="fake-link action">My Pending Drops</li>
-              </ul>
-            </li>
-          </template>
-        </ul>
-      </div>
-
-      <div v-if="requiredLeague.isManager">
-        <div v-if="activeDraft?.draftIsActive || activeDraft?.draftIsPaused">
-          <h4>Draft Management</h4>
-          <ul class="actions-list">
-            <li v-show="!activeDraft?.draftingCounterPicks && activeDraft?.draftIsActive" v-b-modal="'manager-draft-game-form'" class="fake-link action">Draft Game for Next Player</li>
-            <li v-show="activeDraft?.draftingCounterPicks && activeDraft?.draftIsActive" v-b-modal="'manager-draft-counter-pick-form'" class="fake-link action">Draft Game for Next Player</li>
-            <li v-b-modal="'set-pause-modal'" class="fake-link action">
-              <span v-show="activeDraft?.draftIsActive">Pause Draft</span>
-              <span v-show="activeDraft?.draftIsPaused">Resume Draft</span>
-            </li>
-            <li v-b-modal="'reset-draft-modal'" class="fake-link action">Reset Draft</li>
-            <li v-show="activeDraft?.draftIsPaused" v-b-modal="'undo-last-draft-action-modal'" class="fake-link action">Undo Last Drafted Game</li>
-            <li v-show="!activeDraft?.draftIsPaused">
-              Undo Last Drafted Game
-              <br />
-              <span class="action-note">(Pause Draft First)</span>
-            </li>
-            <li v-show="activeDraft?.draftIsPaused" v-b-modal="'skip-current-draft-pick-modal'" class="fake-link action">Skip Current Pick</li>
-            <li v-show="!activeDraft?.draftIsPaused">
-              Skip Current Pick
-              <br />
-              <span class="action-note">(Pause Draft First)</span>
-            </li>
-          </ul>
+        <div class="publisher-name-section">
+          <h2 class="publisher-name">{{ userPublisher.publisherName }}</h2>
+          <p class="player-name">{{ userPublisher.playerName }}</p>
         </div>
-        <h4>Manage League</h4>
-        <ul class="actions-list">
-          <li>
-            <strong>League Management</strong>
-            <ul class="actions-list">
-              <li v-b-modal="'manager-message-modal'" class="fake-link action">Post new Message to League</li>
-              <li v-b-modal="'change-league-options-form'" class="fake-link action">Change General League Options</li>
-              <li v-if="!yearIsFinished" class="fake-link action">
-                <router-link :to="{ name: 'editLeague', params: { leagueid: requiredLeague.leagueID, year: requiredLeagueYear.year } }">Change Year-Specific Options</router-link>
-              </li>
-              <li v-if="!yearIsFinished" class="fake-link action">
-                <router-link :to="{ name: 'manageDrafts', params: { leagueid: requiredLeague.leagueID, year: requiredLeagueYear.year } }">Manage Drafts</router-link>
-              </li>
-              <li v-if="readyToSetDraftOrder" v-b-modal="'edit-draft-order-form'" class="fake-link action">Edit Draft Order</li>
-              <li v-if="postDraftPlayable" v-b-modal="'special-auctions-modal'" class="fake-link action">Special Auctions</li>
-              <li v-b-modal="'transfer-manager-modal'" class="fake-link action">Promote new League Manager</li>
-              <li v-if="firstDraftFinished && yearIsFinished" v-b-modal="'under-review-modal'" class="fake-link action">
-                {{ requiredLeagueYear.underReview ? 'Disable Editing Finished Year' : 'Enable Editing Finished Year' }}
-              </li>
-              <li v-b-modal="'add-new-league-year-form'" class="fake-link action">Start New Year</li>
-            </ul>
-          </li>
-          <li>
-            <strong>Player Management</strong>
-            <ul class="actions-list">
-              <li v-b-modal="'invite-player-form'" class="fake-link action">Invite a Player</li>
-              <li v-if="!playStarted" v-b-modal="'manage-active-players-form'" class="fake-link action">Manage Active Players</li>
-              <li v-if="!playStarted" v-b-modal="'create-publisher-for-user-form'" class="fake-link action">Create Publisher For User</li>
-              <li v-if="hasPendingOrActiveDraft" v-b-modal="'manager-set-auto-draft-form'" class="fake-link action">Edit Player Auto Draft</li>
-              <li v-if="!yearIsFinished" v-b-modal="'manager-edit-publishers-form'" class="fake-link action">Edit Publishers</li>
-              <li v-if="postDraftEditable" v-b-modal="'manager-claim-game-form'" class="fake-link action">Add Publisher Game</li>
-              <li v-if="postDraftEditable" v-b-modal="'remove-game-form'" class="fake-link action">Remove Publisher Game</li>
-              <li v-if="!yearIsFinished && !draftIsActiveOrPaused" v-b-modal="'reassign-publisher-modal'" class="fake-link action">Reassign a Publisher</li>
-              <li v-if="!yearIsFinished && !draftIsActiveOrPaused" v-b-modal="'disconnect-player-modal'" class="fake-link action">Disconnect a Player</li>
-              <li v-if="!yearIsFinished && !draftIsActiveOrPaused && hasPublisherWithNoPlayer" v-b-modal="'remove-publisher-modal'" class="fake-link action">Remove a Publisher</li>
-              <li v-b-modal="'remove-player-modal'" class="fake-link action">Remove a Player From the League</li>
-            </ul>
-          </li>
-          <li v-if="!yearIsFinished || postDraftEditable">
-            <strong>Override Actions</strong>
-            <ul class="actions-list">
-              <li v-if="postDraftEditable" v-b-modal="'manager-associate-game-form'" class="fake-link action">Associate Unlinked Game</li>
-              <li v-if="postDraftEditable" v-b-modal="'manually-score-game-form'" class="fake-link action">Score a Game Manually</li>
-              <li v-if="!yearIsFinished" v-b-modal="'manually-set-will-not-release-form'" class="fake-link action">Override "Will not Release"</li>
-              <li v-if="!yearIsFinished" v-b-modal="'manage-eligibility-overrides-modal'" class="fake-link action">Override Game Eligibility</li>
-              <li v-if="!yearIsFinished" v-b-modal="'manage-tag-overrides-modal'" class="fake-link action">Override Game Tags</li>
-            </ul>
-          </li>
-        </ul>
       </div>
+      <hr />
     </div>
     <div>
-      <leagueOptionsModal
-        :league="requiredLeague"
-        :league-year-options="requiredLeagueYear.settings"
-        :drafts="requiredLeagueYear.drafts"
-        :super-drop-point-cutoff="requiredLeagueYear.superDropPointCutoff"
-        :possible-league-options="possibleLeagueOptions"
-        :supported-year="requiredSupportedYear"></leagueOptionsModal>
-      <eligibilityOverridesModal></eligibilityOverridesModal>
-      <tagOverridesModal></tagOverridesModal>
-      <draftScheduleModal></draftScheduleModal>
+      <h2 class="actions-heading">Public Actions</h2>
+      <ul class="actions-list">
+        <li>
+          <router-link :to="{ name: 'leagueHistory', params: { leagueid: requiredLeague.leagueID, year: requiredLeagueYear.year } }">See League History</router-link>
+        </li>
+        <li><button v-b-modal="`leagueOptionsModal_${requiredLeague.leagueID}-${requiredLeagueYear.year}`" type="button" class="link-button">See League Options</button></li>
+        <li><button v-b-modal="'eligibility-overrides-modal'" type="button" class="link-button">See Eligibility Overrides</button></li>
+        <li><button v-b-modal="'tag-overrides-modal'" type="button" class="link-button">See Tag Overrides</button></li>
+        <li v-if="requiredLeagueYear.drafts.length >= 2"><button v-b-modal="'draft-schedule-modal'" type="button" class="link-button">See Draft Schedule</button></li>
+      </ul>
+    </div>
+    <div v-if="userPublisher">
+      <h2 class="actions-heading">Player Actions</h2>
+      <ul class="actions-list">
+        <li>
+          <strong>Publisher Details</strong>
+          <ul class="actions-list">
+            <li>
+              <router-link :to="{ name: 'publisher', params: { publisherid: userPublisher.publisherID } }">
+                <template v-if="requiredLeagueYear.settings.hasSpecialSlots && !yearIsFinished">My Publisher Details / Move Games</template>
+                <template v-else>My Publisher Details</template>
+              </router-link>
+            </li>
+            <li><button v-b-modal="'change-publisher-name-form'" type="button" class="link-button">Change Publisher Name</button></li>
+            <li v-if="isPlusUser"><button v-b-modal="'change-publisher-icon-form'" type="button" class="link-button">Change Publisher Icon</button></li>
+            <li v-if="isPlusUser"><button v-b-modal="'change-publisher-slogan-form'" type="button" class="link-button">Change Publisher Slogan</button></li>
+          </ul>
+        </li>
+        <template v-if="!yearIsFinished">
+          <li v-if="hasPendingOrActiveDraft">
+            <strong>Draft Actions</strong>
+            <ul class="actions-list">
+              <li v-if="activeDraft?.draftIsActive && !activeDraft?.draftingCounterPicks && userIsNextInDraft">
+                <button v-b-modal="'player-draft-game-form'" type="button" class="link-button">Draft Game</button>
+              </li>
+              <li v-if="activeDraft?.draftIsActive && activeDraft?.draftingCounterPicks && userIsNextInDraft">
+                <button v-b-modal="'player-draft-counter-pick-form'" type="button" class="link-button">Draft Counter Pick</button>
+              </li>
+              <li><button v-b-modal="'edit-auto-draft-form'" type="button" class="link-button">Set Auto Draft</button></li>
+            </ul>
+          </li>
+          <li>
+            <strong>Game Actions</strong>
+            <ul class="actions-list">
+              <li><button v-b-modal="'gameQueueForm'" type="button" class="link-button">Watchlist</button></li>
+              <li v-if="biddingAllowed"><button v-b-modal="'bid-game-form'" type="button" class="link-button">Make a Bid</button></li>
+              <li v-if="biddingAllowed"><button v-b-modal="'bid-counter-pick-form'" type="button" class="link-button">Make a Counter Pick Bid</button></li>
+              <li v-if="biddingAllowed"><button v-b-modal="'current-bids-form'" type="button" class="link-button">My Current Bids</button></li>
+              <li v-if="tradesAllowed"><button v-b-modal="'propose-trade-form'" type="button" class="link-button">Propose a Trade</button></li>
+              <li v-if="tradesAllowed"><button v-b-modal="'active-trades-modal'" type="button" class="link-button">Active Trades</button></li>
+              <li v-if="dropsAllowed"><button v-b-modal="'drop-game-form'" type="button" class="link-button">Drop a Game</button></li>
+              <li v-if="dropsAllowed && userPublisher.superDropsAvailable > 0">
+                <button v-b-modal="'super-drop-game-form'" type="button" class="link-button">Use a Super Drop</button>
+              </li>
+              <li v-if="dropsAllowed"><button v-b-modal="'current-drops-form'" type="button" class="link-button">My Pending Drops</button></li>
+            </ul>
+          </li>
+        </template>
+      </ul>
+    </div>
 
-      <template v-if="userPublisher">
-        <playerDraftGameForm></playerDraftGameForm>
-        <playerDraftCounterPickForm></playerDraftCounterPickForm>
-
-        <bidGameForm modal-id="bid-game-form"></bidGameForm>
-        <bidCounterPickForm></bidCounterPickForm>
-        <currentBidsForm></currentBidsForm>
-
-        <proposeTradeForm></proposeTradeForm>
-
-        <dropGameForm></dropGameForm>
-        <superDropGameForm></superDropGameForm>
-        <currentDropsForm></currentDropsForm>
-        <gameQueueForm></gameQueueForm>
-
-        <changePublisherNameForm></changePublisherNameForm>
-        <changePublisherIconForm></changePublisherIconForm>
-        <changePublisherSloganForm></changePublisherSloganForm>
-        <editAutoDraftForm></editAutoDraftForm>
-      </template>
-
-      <activeTradesModal></activeTradesModal>
-      <addNewLeagueYearForm></addNewLeagueYearForm>
-      <invitePlayerForm></invitePlayerForm>
-      <manageActivePlayersForm></manageActivePlayersForm>
-      <createPublisherForUserForm></createPublisherForUserForm>
-      <editDraftOrderForm></editDraftOrderForm>
-      <managerDraftGameForm></managerDraftGameForm>
-      <managerDraftCounterPickForm></managerDraftCounterPickForm>
-      <undoLastDraftActionModal></undoLastDraftActionModal>
-      <skipCurrentDraftPickModal></skipCurrentDraftPickModal>
-      <setPauseModal></setPauseModal>
-      <resetDraftModal></resetDraftModal>
-      <managerClaimGameForm></managerClaimGameForm>
-      <managerAssociateGameForm></managerAssociateGameForm>
-      <managerEditPublishersForm></managerEditPublishersForm>
-      <managerSetAutoDraftForm></managerSetAutoDraftForm>
-      <removeGameForm></removeGameForm>
-      <manuallyScoreGameForm></manuallyScoreGameForm>
-      <manuallySetWillNotReleaseForm></manuallySetWillNotReleaseForm>
-      <changeLeagueOptionsForm></changeLeagueOptionsForm>
-      <manageEligibilityOverridesModal></manageEligibilityOverridesModal>
-      <manageTagOverridesModal></manageTagOverridesModal>
-      <reassignPublisherModal></reassignPublisherModal>
-      <disconnectPlayerModal></disconnectPlayerModal>
-      <removePublisherModal></removePublisherModal>
-      <removePlayerModal></removePlayerModal>
-      <transferManagerModal></transferManagerModal>
-      <managerMessageModal></managerMessageModal>
-      <specialAuctionsModal></specialAuctionsModal>
-      <underReviewModal></underReviewModal>
+    <div v-if="requiredLeague.isManager">
+      <div v-if="activeDraft?.draftIsActive || activeDraft?.draftIsPaused">
+        <h2 class="actions-heading">Draft Management</h2>
+        <ul class="actions-list">
+          <li v-if="activeDraft?.draftIsActive">
+            <button v-if="activeDraft?.draftingCounterPicks" v-b-modal="'manager-draft-counter-pick-form'" type="button" class="link-button">Draft Game for Next Player</button>
+            <button v-else v-b-modal="'manager-draft-game-form'" type="button" class="link-button">Draft Game for Next Player</button>
+          </li>
+          <li>
+            <button v-b-modal="'set-pause-modal'" type="button" class="link-button">
+              <template v-if="activeDraft?.draftIsPaused">Resume Draft</template>
+              <template v-else>Pause Draft</template>
+            </button>
+          </li>
+          <li><button v-b-modal="'reset-draft-modal'" type="button" class="link-button">Reset Draft</button></li>
+          <li v-if="activeDraft?.draftIsPaused"><button v-b-modal="'undo-last-draft-action-modal'" type="button" class="link-button">Undo Last Drafted Game</button></li>
+          <li v-else>
+            Undo Last Drafted Game
+            <span class="action-note">(Pause Draft First)</span>
+          </li>
+          <li v-if="activeDraft?.draftIsPaused"><button v-b-modal="'skip-current-draft-pick-modal'" type="button" class="link-button">Skip Current Pick</button></li>
+          <li v-else>
+            Skip Current Pick
+            <span class="action-note">(Pause Draft First)</span>
+          </li>
+        </ul>
+      </div>
+      <h2 class="actions-heading">Manage League</h2>
+      <ul class="actions-list">
+        <li>
+          <strong>League Management</strong>
+          <ul class="actions-list">
+            <li><button v-b-modal="'manager-message-modal'" type="button" class="link-button">Post new Message to League</button></li>
+            <li><button v-b-modal="'change-league-options-form'" type="button" class="link-button">Change General League Options</button></li>
+            <li v-if="!yearIsFinished">
+              <router-link :to="{ name: 'editLeague', params: { leagueid: requiredLeague.leagueID, year: requiredLeagueYear.year } }">Change Year-Specific Options</router-link>
+            </li>
+            <li v-if="!yearIsFinished">
+              <router-link :to="{ name: 'manageDrafts', params: { leagueid: requiredLeague.leagueID, year: requiredLeagueYear.year } }">Manage Drafts</router-link>
+            </li>
+            <li v-if="readyToSetDraftOrder"><button v-b-modal="'edit-draft-order-form'" type="button" class="link-button">Edit Draft Order</button></li>
+            <li v-if="postDraftPlayable"><button v-b-modal="'special-auctions-modal'" type="button" class="link-button">Special Auctions</button></li>
+            <li><button v-b-modal="'transfer-manager-modal'" type="button" class="link-button">Promote new League Manager</button></li>
+            <li v-if="firstDraftFinished && yearIsFinished">
+              <button v-b-modal="'under-review-modal'" type="button" class="link-button">
+                {{ requiredLeagueYear.underReview ? 'Disable Editing Finished Year' : 'Enable Editing Finished Year' }}
+              </button>
+            </li>
+            <li><button v-b-modal="'add-new-league-year-form'" type="button" class="link-button">Start New Year</button></li>
+          </ul>
+        </li>
+        <li>
+          <strong>Player Management</strong>
+          <ul class="actions-list">
+            <li><button v-b-modal="'invite-player-form'" type="button" class="link-button">Invite a Player</button></li>
+            <li v-if="!playStarted"><button v-b-modal="'manage-active-players-form'" type="button" class="link-button">Manage Active Players</button></li>
+            <li v-if="!playStarted"><button v-b-modal="'create-publisher-for-user-form'" type="button" class="link-button">Create Publisher For User</button></li>
+            <li v-if="hasPendingOrActiveDraft"><button v-b-modal="'manager-set-auto-draft-form'" type="button" class="link-button">Edit Player Auto Draft</button></li>
+            <li v-if="!yearIsFinished"><button v-b-modal="'manager-edit-publishers-form'" type="button" class="link-button">Edit Publishers</button></li>
+            <li v-if="postDraftEditable"><button v-b-modal="'manager-claim-game-form'" type="button" class="link-button">Add Publisher Game</button></li>
+            <li v-if="postDraftEditable"><button v-b-modal="'remove-game-form'" type="button" class="link-button">Remove Publisher Game</button></li>
+            <li v-if="!yearIsFinished && !draftIsActiveOrPaused"><button v-b-modal="'reassign-publisher-modal'" type="button" class="link-button">Reassign a Publisher</button></li>
+            <li v-if="!yearIsFinished && !draftIsActiveOrPaused"><button v-b-modal="'disconnect-player-modal'" type="button" class="link-button">Disconnect a Player</button></li>
+            <li v-if="!yearIsFinished && !draftIsActiveOrPaused && hasPublisherWithNoPlayer">
+              <button v-b-modal="'remove-publisher-modal'" type="button" class="link-button">Remove a Publisher</button>
+            </li>
+            <li><button v-b-modal="'remove-player-modal'" type="button" class="link-button">Remove a Player From the League</button></li>
+          </ul>
+        </li>
+        <li v-if="!yearIsFinished || postDraftEditable">
+          <strong>Override Actions</strong>
+          <ul class="actions-list">
+            <li v-if="postDraftEditable"><button v-b-modal="'manager-associate-game-form'" type="button" class="link-button">Associate Unlinked Game</button></li>
+            <li v-if="postDraftEditable"><button v-b-modal="'manually-score-game-form'" type="button" class="link-button">Score a Game Manually</button></li>
+            <li v-if="!yearIsFinished"><button v-b-modal="'manually-set-will-not-release-form'" type="button" class="link-button">Override "Will not Release"</button></li>
+            <li v-if="!yearIsFinished"><button v-b-modal="'manage-eligibility-overrides-modal'" type="button" class="link-button">Override Game Eligibility</button></li>
+            <li v-if="!yearIsFinished"><button v-b-modal="'manage-tag-overrides-modal'" type="button" class="link-button">Override Game Tags</button></li>
+          </ul>
+        </li>
+      </ul>
     </div>
   </div>
+
+  <leagueOptionsModal
+    :league="requiredLeague"
+    :league-year-options="requiredLeagueYear.settings"
+    :drafts="requiredLeagueYear.drafts"
+    :super-drop-point-cutoff="requiredLeagueYear.superDropPointCutoff"
+    :possible-league-options="possibleLeagueOptions"
+    :supported-year="requiredSupportedYear"></leagueOptionsModal>
+  <eligibilityOverridesModal></eligibilityOverridesModal>
+  <tagOverridesModal></tagOverridesModal>
+  <draftScheduleModal></draftScheduleModal>
+  <activeTradesModal></activeTradesModal>
+
+  <template v-if="userPublisher">
+    <playerDraftGameForm></playerDraftGameForm>
+    <playerDraftCounterPickForm></playerDraftCounterPickForm>
+
+    <bidGameForm modal-id="bid-game-form"></bidGameForm>
+    <bidCounterPickForm></bidCounterPickForm>
+    <currentBidsForm></currentBidsForm>
+
+    <proposeTradeForm></proposeTradeForm>
+
+    <dropGameForm></dropGameForm>
+    <superDropGameForm></superDropGameForm>
+    <currentDropsForm></currentDropsForm>
+    <gameQueueForm></gameQueueForm>
+
+    <changePublisherNameForm></changePublisherNameForm>
+    <changePublisherIconForm></changePublisherIconForm>
+    <changePublisherSloganForm></changePublisherSloganForm>
+    <editAutoDraftForm></editAutoDraftForm>
+  </template>
+
+  <template v-if="requiredLeague.isManager">
+    <addNewLeagueYearForm></addNewLeagueYearForm>
+    <invitePlayerForm></invitePlayerForm>
+    <manageActivePlayersForm></manageActivePlayersForm>
+    <createPublisherForUserForm></createPublisherForUserForm>
+    <editDraftOrderForm></editDraftOrderForm>
+    <managerDraftGameForm></managerDraftGameForm>
+    <managerDraftCounterPickForm></managerDraftCounterPickForm>
+    <undoLastDraftActionModal></undoLastDraftActionModal>
+    <skipCurrentDraftPickModal></skipCurrentDraftPickModal>
+    <setPauseModal></setPauseModal>
+    <resetDraftModal></resetDraftModal>
+    <managerClaimGameForm></managerClaimGameForm>
+    <managerAssociateGameForm></managerAssociateGameForm>
+    <managerEditPublishersForm></managerEditPublishersForm>
+    <managerSetAutoDraftForm></managerSetAutoDraftForm>
+    <removeGameForm></removeGameForm>
+    <manuallyScoreGameForm></manuallyScoreGameForm>
+    <manuallySetWillNotReleaseForm></manuallySetWillNotReleaseForm>
+    <changeLeagueOptionsForm></changeLeagueOptionsForm>
+    <manageEligibilityOverridesModal></manageEligibilityOverridesModal>
+    <manageTagOverridesModal></manageTagOverridesModal>
+    <reassignPublisherModal></reassignPublisherModal>
+    <disconnectPlayerModal></disconnectPlayerModal>
+    <removePublisherModal></removePublisherModal>
+    <removePlayerModal></removePlayerModal>
+    <transferManagerModal></transferManagerModal>
+    <managerMessageModal></managerMessageModal>
+    <specialAuctionsModal></specialAuctionsModal>
+    <underReviewModal></underReviewModal>
+  </template>
 </template>
 
 <script lang="ts">
@@ -357,9 +366,7 @@ export default defineComponent({
 
 <style scoped>
 .league-actions {
-  border: 2px;
-  border-color: #d6993a;
-  border-style: solid;
+  border: 2px solid var(--bs-primary);
   padding-left: 5px;
   padding-right: 5px;
 }
@@ -379,6 +386,24 @@ export default defineComponent({
   padding: 5px;
 }
 
+/* An h4's look and an h5's, which these were. */
+.actions-heading {
+  font-size: calc(1.275rem + 0.3vw);
+}
+
+@media (min-width: 1200px) {
+  .actions-heading {
+    font-size: 1.5rem;
+  }
+}
+
+.player-name {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
 .publisher-name-section {
   margin-top: 10px;
   margin-left: 10px;
@@ -390,6 +415,7 @@ export default defineComponent({
 }
 
 .action-note {
+  display: block;
   padding-left: 15px;
 }
 </style>

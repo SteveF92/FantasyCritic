@@ -177,6 +177,11 @@ their family.
 - **A button that looks like a link is a `.link-button`** (Steve, 2026-12-04): a `<button type="button">` with the
   class from `_site.scss`, no box and the link colours. Not `fake-link`, which on a button keeps the browser's box,
   nor `btn-link`, which the site's `.btn` rules make bold and uppercase. `masterGamePopover`'s trigger was first.
+  It underlines on hover, as links do (2026-12-05).
+- **A list of actions is a list of buttons and links** (2026-12-05): each `<li>` holds a `.link-button` that opens
+  its modal (`v-b-modal` on the button) or a `router-link` that goes somewhere, never a clickable `li` with
+  `fake-link`. The League page's sidebar was first; Master Game Creator's "(Settings)" and
+  `possibleMasterGamesTable`'s scoped rule are the last `fake-link`s.
 - **Choosing a game from a list** (Steve, 2026-12-04): the list's last column is headed Action, and each row's
   button reads Select with the game's name as hidden text ("Select Convallaria"); the game name keeps its popover,
   as everywhere. Choosing hides the search and the list and shows the game's `masterGameSummary`, the action's
@@ -238,8 +243,6 @@ their family.
 
 - **Heading levels in modals.** The title is an `h5`, but bodies start at `h1`, `h3` or `h4`. 14 result error
   boxes have an `<h3>Error!</h3>` heading. League Options (family 7) heads its groups with `h3`s at 1.25rem.
-- **`fake-link`.** 60 `fake-link` items, nearly all in `leagueActions`. It goes when the items become real buttons
-  (`.link-button` where they should still look like links).
 - **Popovers that only open on hover** (2026-12-03): about 50 icons and badges whose popovers a keyboard can't
   reach. Left for later, outside the page pass: [known-issues/hover-only-popovers.md](known-issues/hover-only-popovers.md).
 - **Outline buttons without borders** (2026-12-03): the site's buttons have no border, so an outline button is white
@@ -818,3 +821,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10a | League and Publisher game tables: an empty counter pick's Warning! | Light grey (`#b1b1b1`) italic at 13px: 7.4:1, so it passed, but it read as borderline (Steve) | The table's white, still italic |
 | 10a | League page: a failing bid's, and a Flex slot's, popovers; Royale Publisher: an ineligible game's | Rendered in place, so they took the text around them: the Flex slot's the badge's outline and 13px, Royale's the italic of "Ineligible" | At the end of the page, as the others are |
 | 10a | League page: publishers' game tables | Each publisher's card was a bare `div`, its name a `div`, so a screen reader couldn't jump between publishers; the player and the stats were loose text; every link read "Details"; the total was a plain cell; each row carried a stray `minimal="true"` | A section headed by the publisher's name (an `h2`, at its old size); "Player:" and the stats are description lists (label first for a screen reader, the value still on top on screen); each Details link also names its publisher, as hidden text; the total's label is a row header, as on the Publisher page. Looks the same: the Player line is 1px narrower |
+| 10b | League page: the sidebar | Its 48 modal actions were list items that opened their modals on a click: no keyboard, no Tab stop, and a screen reader heard text, not buttons (item 13). Its group headings were h4s under an h2, the player's name an h5 | Buttons that look as the items did (`.link-button`), in the same list items; the group headings are h2s at an h4's size, the player's name a paragraph at an h5's. Looks the same |
+| 10b | Every `.link-button`: the sidebar, game names, Royale's advertising budget | Changed colour on hover but didn't underline, as links do (the sidebar's old items did) | Underlined on hover |
+| 10b | League page, for anyone but the manager | All 29 manager modals were rendered, hidden, on every visit (53 modals in all) | Only the manager's page renders them: 24 for a player |

@@ -36,7 +36,8 @@ public sealed class DraftingTests : DraftTestBase
 
         // The first pick searches for its game.
         var firstGame = await DraftableGameNameAsync(league, firstUp);
-        await Ui.ButtonElement(firstPage.Locator("body"), "Draft Game").ClickAsync();
+        // The your-turn banner's button, which comes before the sidebar's.
+        await Ui.ButtonElement(firstPage.Locator("body"), "Draft Game").First.ClickAsync();
         var dialog = Ui.Dialog(firstPage, "Select Draft Game");
         await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
         await dialog.GetByLabel("Game Name", new() { Exact = true }).FillAsync(firstGame);

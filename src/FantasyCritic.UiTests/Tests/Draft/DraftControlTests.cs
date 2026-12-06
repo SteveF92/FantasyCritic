@@ -113,7 +113,8 @@ public sealed class DraftControlTests : DraftTestBase
         await skipOK.ClickAsync();
         await Expect(page.GetByText("Turn was skipped.")).ToBeVisibleAsync();
 
-        await Ui.ButtonElement(page.Locator("body"), "Resume Draft").ClickAsync();
+        // The paused draft banner's button, which comes before the sidebar's.
+        await Ui.ButtonElement(page.Locator("body"), "Resume Draft").First.ClickAsync();
         await Expect(warning).ToContainTextAsync("Do you wish to unpause the draft?");
         await warning.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
         await Expect(page.GetByText("Draft has been un-paused.")).ToBeVisibleAsync();

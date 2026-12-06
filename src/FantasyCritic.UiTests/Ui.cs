@@ -62,14 +62,14 @@ public static class Ui
     public static ILocator Dialog(IPage page, string title) => page.GetByRole(AriaRole.Dialog, new() { Name = title });
 
     /// <summary>
-    /// A league page sidebar action: a list item that opens a modal. bootstrap-vue gives it the button role and
-    /// bootstrap-vue-next may not, and some share their text with real buttons, so it is found as the list item.
+    /// A league page sidebar action: the button or link in the list item with exactly this text. Some share their
+    /// text with buttons elsewhere on the page (Draft Game, Resume Draft), so it is found through its list item.
     /// </summary>
     public static ILocator SidebarAction(IPage page, string text) =>
-        page.Locator("li").Filter(new() { HasTextRegex = new Regex($"^\\s*{Regex.Escape(text)}\\s*$"), Visible = true });
+        page.Locator("li").Filter(new() { HasTextRegex = new Regex($"^\\s*{Regex.Escape(text)}\\s*$"), Visible = true }).Locator("button, a");
 
     /// <summary>
-    /// A real button, as opposed to a sidebar action with the same text.
+    /// A button by its exact text.
     /// </summary>
     public static ILocator ButtonElement(ILocator scope, string text) =>
         scope.Locator("button").Filter(new() { HasTextRegex = new Regex($"^\\s*{Regex.Escape(text)}\\s*$") });
