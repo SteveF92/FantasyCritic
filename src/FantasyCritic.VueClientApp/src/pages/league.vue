@@ -23,7 +23,7 @@
         <div class="league-extra-links">
           <router-link v-if="league.years.length > 2" :to="{ name: 'leagueAllTimeStats', params: { leagueid: league.leagueID } }">All-Time League Stats</router-link>
           <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
-          <a v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isManager" href="#" @click.prevent="enableRoyale">Enable Royale</a>
+          <button v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isManager" type="button" class="link-button" :disabled="submit.isBusy" @click="enableRoyale">Enable Royale</button>
         </div>
       </div>
 

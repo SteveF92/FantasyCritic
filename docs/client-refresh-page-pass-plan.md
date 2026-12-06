@@ -177,7 +177,8 @@ their family.
 - **A button that looks like a link is a `.link-button`** (Steve, 2026-12-04): a `<button type="button">` with the
   class from `_site.scss`, no box and the link colours. Not `fake-link`, which on a button keeps the browser's box,
   nor `btn-link`, which the site's `.btn` rules make bold and uppercase. `masterGamePopover`'s trigger was first.
-  It underlines on hover, as links do (2026-12-05).
+  It underlines on hover, as links do, and fades when disabled, as buttons do (2026-12-05). A click that creates
+  something and then goes to it is a button, not a link, even though it ends on a new page (Enable Royale).
 - **A list of actions is a list of buttons and links** (2026-12-05): each `<li>` holds a `.link-button` that opens
   its modal (`v-b-modal` on the button) or a `router-link` that goes somewhere, never a clickable `li` with
   `fake-link`. The League page's sidebar was first; Master Game Creator's "(Settings)" and
@@ -824,3 +825,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10b | League page: the sidebar | Its 48 modal actions were list items that opened their modals on a click: no keyboard, no Tab stop, and a screen reader heard text, not buttons (item 13). Its group headings were h4s under an h2, the player's name an h5 | Buttons that look as the items did (`.link-button`), in the same list items; the group headings are h2s at an h4's size, the player's name a paragraph at an h5's. Looks the same |
 | 10b | Every `.link-button`: the sidebar, game names, Royale's advertising budget | Changed colour on hover but didn't underline, as links do (the sidebar's old items did) | Underlined on hover |
 | 10b | League page, for anyone but the manager | All 29 manager modals were rendered, hidden, on every visit (53 modals in all) | Only the manager's page renders them: 24 for a player |
+| 10b | League page: Enable Royale | A link to `#` that created the league's Royale group and then went to it, so a double click could send twice, and it offered "open in new tab" for the same page (items 4 and 13) | A `.link-button`, disabled while its request runs; it looks the same. Disabled link-buttons fade to 0.65, like disabled buttons |

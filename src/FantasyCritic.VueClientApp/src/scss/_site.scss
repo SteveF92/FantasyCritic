@@ -73,6 +73,12 @@ button.btn:not(.nav-link) {
   text-decoration: underline;
 }
 
+.link-button:disabled {
+  opacity: 0.65;
+  color: var(--bs-link-color);
+  text-decoration: none;
+}
+
 .fake-link {
   cursor: pointer !important;
 }
