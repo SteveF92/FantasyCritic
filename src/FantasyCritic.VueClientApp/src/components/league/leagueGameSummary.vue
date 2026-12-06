@@ -11,9 +11,11 @@
         <toggleSwitch id="showProjectionsToggle" v-model="editableShowProjections" :labels="{ checked: 'On', unchecked: 'Off' }" />
       </div>
     </div>
-    <div class="row">
-      <div v-for="publisher in publishers" :id="publisher.publisherID" :key="publisher.publisherID" class="col-xl-6 col-lg-12">
-        <minimalPlayerGameTable :publisher="publisher" :league-year="requiredLeagueYear"></minimalPlayerGameTable>
+    <div class="publishers-space">
+      <div class="publishers">
+        <div v-for="publisher in publishers" :id="publisher.publisherID" :key="publisher.publisherID">
+          <minimalPlayerGameTable :publisher="publisher" :league-year="requiredLeagueYear"></minimalPlayerGameTable>
+        </div>
       </div>
     </div>
   </div>
@@ -66,5 +68,22 @@ export default defineComponent({
 .single-toggle-section {
   display: flex;
   gap: 3px;
+}
+
+/* Two to a row once there's the room two had beside the sidebar at 1200px, whatever the sidebar is doing. */
+.publishers-space {
+  container-type: inline-size;
+}
+
+.publishers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.5rem;
+}
+
+@container (min-width: 700px) {
+  .publishers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>
