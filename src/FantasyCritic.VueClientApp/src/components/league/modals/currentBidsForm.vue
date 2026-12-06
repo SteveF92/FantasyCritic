@@ -2,11 +2,14 @@
   <responsiveModal id="current-bids-form" ref="modal" v-slot="{ isFullScreen }" size="lg" title="Pending Bids" no-footer :on-back="onBack" @show="initialize">
     <div v-show="!bidBeingEdited">
       <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-      <div v-if="currentBids.length === 0" class="alert alert-info">STEVEWRITES</div>
+      <div v-if="currentBids.length === 0" class="alert alert-info">You do not have any pending bids.</div>
 
       <template v-else>
         <div v-if="currentBids.length > 1" class="priority-row">
-          <p v-if="settingPriority" class="mb-0">Drag and drop to change order.</p>
+          <p class="mb-0 drag-hint" v-if="settingPriority">
+            <font-awesome-icon icon="bars" />
+            Drag and drop to change order.
+          </p>
           <b-form-checkbox v-model="settingPriority" class="ms-auto text-nowrap">Change Priorities</b-form-checkbox>
         </div>
 

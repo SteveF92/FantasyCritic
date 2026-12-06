@@ -194,12 +194,6 @@ export default defineComponent({
   margin-bottom: 10px;
 }
 
-.drag-hint {
-  margin: 0;
-  align-self: center;
-  font-weight: bold;
-}
-
 .tag-drag-list {
   border-radius: 10px;
   padding: 5px;
