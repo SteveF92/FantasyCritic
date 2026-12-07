@@ -1,5 +1,5 @@
 <template>
-  <responsiveModal id="disconnect-player-modal" ref="modal" title="Disconnect a Player" no-footer :on-back="confirming ? closeConfirmation : null" @show="clearData">
+  <responsiveModal id="disconnect-player-modal" ref="modal" title="Disconnect a Player" no-footer @show="clearData">
     <p>You can use this option to remove a player from the league.</p>
     <ul>
       <li>The player is marked inactive this year and can no longer act for the publisher.</li>
@@ -10,29 +10,25 @@
     </ul>
     <p>If you chose to, you can transfer the publisher to a new player using the "Reassign a Publisher" option.</p>
 
-    <form @submit.prevent="confirmDisconnect">
+    <form @submit.prevent="disconnectPlayer">
       <div class="mb-3">
         <label for="publisherToDisconnect" class="form-label">Publisher</label>
-        <b-form-select id="publisherToDisconnect" v-model="publisherID" :disabled="submit.isBusy" @update:model-value="submit.reset()">
+        <b-form-select id="publisherToDisconnect" v-model="publisherID" :disabled="submit.isBusy" @update:model-value="clearConfirmation">
           <option v-for="publisher in disconnectablePublishers" :key="publisher.publisherID" :value="publisher.publisherID">{{ publisher.publisherName }} ({{ publisher.playerName }})</option>
         </b-form-select>
       </div>
 
       <div class="alert alert-warning">STEVEWRITES</div>
 
+      <div v-if="publisherToDisconnect" class="mb-3">
+        <label for="disconnectConfirmation" class="form-label">If you are sure you want to do this, please type "Disconnect Player" below.</label>
+        <input id="disconnectConfirmation" v-model="disconnectConfirmation" type="text" autocomplete="off" class="form-control" />
+      </div>
       <b-button type="submit" variant="danger" class="w-100" :disabled="!canDisconnect">Disconnect Player</b-button>
     </form>
     <div ref="errors">
       <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
     </div>
-
-    <b-modal id="confirm-disconnect-player-modal" v-model="confirming" aria-labelledby="confirm-disconnect-player-question" @ok="disconnectPlayer">
-      <p id="confirm-disconnect-player-question">
-        STEVEWRITES
-        <strong>{{ publisherToDisconnect?.playerName }}</strong>
-        <strong>{{ publisherToDisconnect?.publisherName }}</strong>
-      </p>
-    </b-modal>
   </responsiveModal>
 </template>
 
@@ -47,7 +43,7 @@ import { useRequest } from '@/composables/useRequest';
 
 interface DisconnectPlayerModalData {
   publisherID: string | null;
-  confirming: boolean;
+  disconnectConfirmation: string;
 }
 
 export default defineComponent({
@@ -60,7 +56,7 @@ export default defineComponent({
   data(): DisconnectPlayerModalData {
     return {
       publisherID: null,
-      confirming: false
+      disconnectConfirmation: ''
     };
   },
   computed: {
@@ -69,19 +65,11 @@ export default defineComponent({
       return this.disconnectablePublishers.find((x) => x.publisherID === this.publisherID) ?? null;
     },
     canDisconnect(): boolean {
-      return !!this.publisherToDisconnect && !this.submit.isBusy;
+      return !!this.publisherToDisconnect && this.disconnectConfirmation.trim() === 'Disconnect Player' && !this.submit.isBusy;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
-    confirmDisconnect(): void {
-      if (this.canDisconnect) {
-        this.confirming = true;
-      }
-    },
-    closeConfirmation(): void {
-      this.confirming = false;
-    },
     async disconnectPlayer(): Promise<void> {
       const publisher = this.publisherToDisconnect;
       if (!publisher || !this.canDisconnect) {
@@ -103,9 +91,13 @@ export default defineComponent({
       (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
       await this.notifyAction(`${publisher.playerName} has been disconnected from ${publisher.publisherName}.`);
     },
+    clearConfirmation(): void {
+      this.disconnectConfirmation = '';
+      this.submit.reset();
+    },
     clearData(): void {
       this.publisherID = null;
-      this.submit.reset();
+      this.clearConfirmation();
     }
   }
 });
