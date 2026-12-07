@@ -146,9 +146,14 @@ p a:not(.btn) {
   text-decoration: underline;
 }
 
-// The <header> a page opens with: its h1 and what belongs with it, over an <hr>'s line. A page whose header is a design of
-// its own (a logo, a framed box, the hero) goes without.
+// The <header> a page opens with, over an <hr>'s line: its h1, and any controls at the other end of the row, or under
+// it where they don't fit. A page whose header is a design of its own (a logo, a framed box, the hero) goes without.
 .page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   margin-bottom: bs.$hr-margin-y;
   padding-bottom: bs.$hr-margin-y;
   border-bottom: bs.$hr-border-width solid bs.$hr-border-color;

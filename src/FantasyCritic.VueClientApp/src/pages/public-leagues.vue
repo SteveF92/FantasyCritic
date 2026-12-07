@@ -1,11 +1,11 @@
 <template>
-  <div class="league-header">
-    <h1 class="header">Public Leagues</h1>
+  <header class="page-header">
+    <h1>Public Leagues</h1>
     <div class="year-selector">
       <label for="public-leagues-year" class="visually-hidden">Year</label>
       <b-form-select id="public-leagues-year" v-model="selectedYear" :options="supportedYears" value-field="year" text-field="year" @update:model-value="fetchPublicLeaguesForYear" />
     </div>
-  </div>
+  </header>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <div v-if="publicLeagues.length > 0">
     <b-form-group class="mb-3">
@@ -118,17 +118,9 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.header {
-  max-width: 80%;
-}
 .not-started-icon {
   margin-left: 8px;
   color: #888;
-}
-.league-header {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
 }
 .year-selector {
   width: 100px;
