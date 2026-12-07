@@ -6,7 +6,7 @@ follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
 Under way (2026-12-06): families 1 to 9 are done, and the League page through 10d. 10e, the manager
-modals, is under way.
+modals, has the five draft confirmations left, for Steve.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -129,9 +129,9 @@ their family.
 - **A `b-alert` that comes and goes is `v-if` with `:model-value="true"`** (2026-12-04), never toggled through
   `:model-value`: bootstrap-vue-next 1.2.3's BAlert stays shown when its model-value goes false within about 150ms
   of going true, and never hides with `no-fade`. The tag warnings in `leagueTagSelector` and
-  `specialGameSlotSelector` were first. Three still toggle it:
-  `changeLeagueOptionsForm`'s Discord warning (10e), Conference History's empty message (11), and Master Game Change
-  Request's OpenCritic warning (family 4, done), which typing can toggle quickly.
+  `specialGameSlotSelector` were first. Two still toggle it:
+  Conference History's empty message (11), and Master Game Change Request's OpenCritic warning (family 4, done), which
+  typing can toggle quickly.
 - **A line between boxes or sections is `.topic-break`** (Steve, 2026-12-04): on the element that starts the next
   part, it draws an `<hr>`'s line in the gap above it, from the `$hr-*` variables in `_bootstrap-overrides.scss`.
   Where the parts are elements of their own (wells, sections, a field's block), their edges already mark the break,
@@ -1216,15 +1216,17 @@ Done, one at a time:
   375 and 1280 with a finished year stubbed and a real refusal: the seeded database has no finished year with a league in it.
   That's every league modal.
 
-Notes:
+Left, for Steve (2026-12-06): the five draft confirmations, `setPauseModal`, `undoLastDraftActionModal`,
+`skipCurrentDraftPickModal`, `resetDraftModal` and `startDraftModal`. They're alike, so one answer does for all:
 
-- **Small screens:** case by case, as in 10d.
-- **Unlabelled** (item 11): the confirmation boxes in `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`,
-  whose instruction is a paragraph above them.
-- **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
-- **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
-  `managerMessageModal`, `managerSetAutoDraftForm`,
-  `underReviewModal`.
+- **Their shape.** Each is a small box titled "Warning!" with Cancel and OK, which closes before its request finishes, so an
+  error is a toast. The others here name the action in the title and on the button, and stay open until it's done.
+- **Skip's typed confirmation.** "SKIP TURN" has to be typed, though Undo Last Drafted Game takes a skip back. Reset's
+  "RESET DRAFT" loses every pick.
+- **Either way:** the two typed boxes have no label (item 11; axe `label` on Reset's), and Enter does nothing in them.
+
+The UI tests and the screenshot compare (against `06d645550`) haven't been run on 10e. `ManagerRosterTests`,
+`DraftControlTests` and `ManagerPlayerTests` are updated for it, and build.
 
 ### 11. Conference
 

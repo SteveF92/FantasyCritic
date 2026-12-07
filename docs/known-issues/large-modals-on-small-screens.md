@@ -54,6 +54,10 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
   publisher forms (create, and change name, icon and slogan) are too, and so are Eligibility Overrides and Tag Overrides,
   small boxes on a large window like Pending Drops. Of the manager's, **Edit Publishers**
   (`managerEditPublishersForm`) is, and so is **Transfer Manager** (`transferManagerModal`), now a small box on a large window.
+  So are the rest of the manager's (2026-12-06): the ones that search for a game (`managerDraftGameForm`,
+  `managerClaimGameForm`, `managerAssociateGameForm`, `manageEligibilityOverridesModal`, `manageTagOverridesModal`),
+  `managerDraftCounterPickForm`, `managerSetAutoDraftForm`, `managerMessageModal`, `draftScheduleModal` (cards on a phone) and
+  `removeGameForm` (now a small box on a large window).
 - **League Options** (`leagueOptionsModal`) is done (2026-12-06), checked in the browser at 375, 800 and 1100 wide.
 - **Royale's Purchase Game** (`royalePurchaseGameForm`) was the first, in `8c6668f31`. Checked in the
   browser at 375, 800 and 1600 wide, by `RoyaleTests.PurchaseAGameOnAPhone` (at 375 the header stays in view while
@@ -75,15 +79,7 @@ page has a long unbroken word in a name or "Unannounced" for a date; then it scr
 
 ## Where
 
-Counted 2026-12-06: 15 `lg` or `xl` modals besides the sixteen above, all in `src/FantasyCritic.VueClientApp/src/components`.
-
-| Kind | Modals |
-|---|---|
-| A game search or results table | `managerDraftGameForm`, `managerClaimGameForm`, `managerAssociateGameForm`, `manageEligibilityOverridesModal`, `manageTagOverridesModal` |
-| Lists to read or manage | `draftScheduleModal` |
-| Long forms | `managerSetAutoDraftForm`, `managerMessageModal` |
-| Short forms and confirmations | `removeGameForm` |
-| Conference (family 11) | `addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`, `conferenceManagerMessageForm`, `invitePlayers`, `renewLeagueForNewYear` |
-
-All but Conference's are in `league/modals/` (10d and 10e). Manager Draft is to share Make a Bid's game search.
-The other families' modals are short forms and confirmations.
+Left (2026-12-06), in `src/FantasyCritic.VueClientApp/src/components/conference/modals/`, for family 11:
+`addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`, `conferenceManagerMessageModal`, `invitePlayers` and
+`renewLeagueForNewYear`. The League page has no `lg` or `xl` modal left to do, and the other families' modals are short
+forms and confirmations.
