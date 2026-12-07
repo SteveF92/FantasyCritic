@@ -72,6 +72,7 @@ export const useConferenceStore = defineStore('conference', {
       try {
         const conferenceYear = await conferenceClient.getConferenceYear(conferencePageParams.conferenceID, conferencePageParams.year);
         if (isLatest()) {
+          this.hasError = false;
           this.conferenceYear = conferenceYear;
           document.title = conferenceYear.conference.conferenceName + ' - Fantasy Critic';
         }

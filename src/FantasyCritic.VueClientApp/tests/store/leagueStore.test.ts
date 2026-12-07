@@ -93,6 +93,37 @@ describe('refreshLeagueYear', () => {
   });
 });
 
+describe('league year errors', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('clears the error from a failed refresh when a later one works', async () => {
+    const answer = leagueYear({ league: { leagueName: 'League' } }) as unknown as LeagueYearViewModel;
+    vi.spyOn(leagueClient, 'getLeagueYear').mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(answer);
+    const store = storeWith();
+
+    await store.refreshLeagueYear();
+    expect(store.hasError).toBe(true);
+
+    await store.refreshLeagueYear();
+    expect(store.hasError).toBe(false);
+  });
+
+  it('ignores an answer for a league that has been left', async () => {
+    let resolve: (value: LeagueYearViewModel) => void = () => {};
+    vi.spyOn(leagueClient, 'getLeagueYear').mockImplementation(() => new Promise((x) => (resolve = x)));
+    const store = storeWith();
+    const refresh = store.refreshLeagueYear();
+
+    store.clearLeagueStoreData();
+    resolve(leagueYear({ league: { leagueName: 'Left' } }) as unknown as LeagueYearViewModel);
+    await refresh;
+
+    expect(store.leagueYear).toBeNull();
+  });
+});
+
 describe('playersWithoutPublishers', () => {
   it('is the players who have joined and have no publisher', () => {
     const joined = { userID: 'joined' };

@@ -275,6 +275,8 @@ export const useLeagueStore = defineStore('league', {
       }
     },
     clearLeagueStoreData() {
+      // An answer still to come is for the league being left.
+      lastLeagueYearAnswered = lastLeagueYearRequest;
       this.hasError = false;
       this.forbidden = false;
       this.inviteCode = undefined;
@@ -300,6 +302,11 @@ export const useLeagueStore = defineStore('league', {
         const leagueYear = await leagueClient.getLeagueYear(leaguePageParams.leagueID, leaguePageParams.year, leaguePageParams.inviteCode);
         if (isNews()) {
           lastLeagueYearAnswered = requestID;
+          if (this.leagueYear) {
+            // An earlier refresh may have failed. On a first load, an error is another request's.
+            this.hasError = false;
+            this.forbidden = false;
+          }
           this.leagueYear = leagueYear;
           document.title = leagueYear.league.leagueName + ' - Fantasy Critic';
         }
