@@ -153,12 +153,15 @@ p a:not(.btn) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: 0.5rem;
   margin-bottom: bs.$hr-margin-y;
   padding-bottom: bs.$hr-margin-y;
   border-bottom: bs.$hr-border-width solid bs.$hr-border-color;
+  // A league or conference's name can be one long word.
+  overflow-wrap: anywhere;
 
-  h1 {
+  h1,
+  .title-with-button {
     margin-bottom: 0;
   }
 }

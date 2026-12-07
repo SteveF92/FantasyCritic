@@ -9,34 +9,29 @@
       Your Fantasy Critic Plus membership has expired. In order to continue acting as conference manager, you must resubscribe to Fantasy Critic Plus. The only conference action you can take while not
       a Fantasy Critic Plus member is to pass the conference manager role to another player in your conference.
     </div>
-    <div class="conference-header-flex">
-      <div class="conference-name">
-        <div class="title-with-button">
-          <h1>{{ requiredConference.conferenceName }}</h1>
-          {{ ' ' }}
-          <button v-b-popover.hover.focus="'Copy Conference ID to Clipboard'" type="button" class="font-awesome-button" @click="copyConferenceID">
-            <font-awesome-icon :icon="['far', 'copy']" size="xs" />
-            <span class="visually-hidden">Copy Conference ID to Clipboard</span>
-          </button>
-        </div>
-        <div class="conference-extra-links">
-          <router-link v-if="conferenceYear.managerMessages.length > 0" :to="{ name: 'conferenceHistory', params: { conferenceid: requiredConference.conferenceID, year: conferenceYear.year } }">
-            Conference History
-          </router-link>
-          <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
-          <button v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isConferenceManager" type="button" class="link-button" :disabled="submit.isBusy" @click="enableRoyale">
-            Enable Royale
-          </button>
-        </div>
+    <header class="page-header">
+      <div class="title-with-button">
+        <h1>{{ requiredConference.conferenceName }}</h1>
+        {{ ' ' }}
+        <button v-b-popover.hover.focus="'Copy Conference ID to Clipboard'" type="button" class="font-awesome-button" @click="copyConferenceID">
+          <font-awesome-icon :icon="['far', 'copy']" size="xs" />
+          <span class="visually-hidden">Copy Conference ID to Clipboard</span>
+        </button>
       </div>
 
-      <div class="selector-area">
+      <div>
         <label for="conferenceYearSelector" class="visually-hidden">Year</label>
         <b-form-select id="conferenceYearSelector" v-model="selectedYear" :options="requiredConference.years" class="year-selector" @update:model-value="changeConferenceYear" />
       </div>
-    </div>
 
-    <hr />
+      <div v-if="conferenceYear.managerMessages.length > 0 || royaleGroupLink || canEnableRoyale" class="conference-extra-links">
+        <router-link v-if="conferenceYear.managerMessages.length > 0" :to="{ name: 'conferenceHistory', params: { conferenceid: requiredConference.conferenceID, year: conferenceYear.year } }">
+          Conference History
+        </router-link>
+        <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
+        <button v-else-if="canEnableRoyale" type="button" class="link-button" :disabled="submit.isBusy" @click="enableRoyale">Enable Royale</button>
+      </div>
+    </header>
 
     <div v-if="conferenceInviteCode && !requiredConference.userIsInConference" class="alert alert-secondary">
       You have been invited to join this conference.
@@ -241,6 +236,9 @@ export default defineComponent({
       }
       return { name: 'royaleGroup', params: { groupid: group.groupID } };
     },
+    canEnableRoyale(): boolean {
+      return this.isConferenceManager && !!this.royaleGroupData && !this.royaleGroupData.hasRoyaleGroup;
+    },
     mostRecentManagerMessage(): ManagerMessageViewModel | null {
       if (this.requiredConferenceYear.managerMessages.length === 0) {
         return null;
@@ -349,31 +347,14 @@ export default defineComponent({
   flex-wrap: wrap;
 }
 
+/* A row of its own under the title and the year. */
 .conference-extra-links {
   display: flex;
   gap: 15px;
-  margin-top: 2px;
-  margin-bottom: 10px;
-}
-
-.conference-header-flex {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.selector-area {
-  display: flex;
-  align-items: flex-start;
+  width: 100%;
 }
 
 .year-selector {
   width: 100px;
-}
-
-.conference-name {
-  display: block;
-  max-width: 100%;
-  word-wrap: break-word;
 }
 </style>
