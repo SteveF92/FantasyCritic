@@ -1,122 +1,109 @@
 <template>
-  <b-modal id="manager-associate-game-form" ref="managerAssociateGameFormRef" size="lg" title="Associate Publisher Game" no-footer @show="clearData">
-    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="alert alert-info">This form allows you to link a game that currently says "Not Linked to Master Game" with the correct master game.</div>
-    <div class="mb-3">
-      <label for="associatePublisher" class="form-label">Publisher</label>
-      <b-form-select id="associatePublisher" v-model="associatePublisher" @update:model-value="publisherSelected()">
-        <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
-          {{ publisher.publisherName }}
-        </option>
-      </b-form-select>
-      <div v-if="associatePublisher">
-        <label for="associatePublisherGame" class="form-label">Game</label>
-        <b-form-select id="associatePublisherGame" v-model="associatePublisherGame" @update:model-value="newGameSelected()">
-          <option v-for="publisherGame in associatePublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
-            {{ publisherGame.gameName }}
-          </option>
-        </b-form-select>
-      </div>
+  <responsiveModal
+    id="manager-associate-game-form"
+    ref="modal"
+    v-slot="{ isFullScreen }"
+    size="lg"
+    title="Associate Publisher Game"
+    no-footer
+    :on-back="chosenGame ? backToGames : null"
+    @show="clearData">
+    <div v-show="!chosenGame">
+      <p>This form allows you to link a game that currently says "Not Linked to Master Game" with the correct master game.</p>
+      <publisherGameSelects v-model="choice" @update:model-value="choosePublisherGame"></publisherGameSelects>
+
+      <template v-if="choice.game">
+        <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
+        <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+        <loadingSpinner v-if="search.isBusy" />
+        <template v-if="possibleMasterGames">
+          <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" ref="gamesTable" :possible-games="possibleMasterGames" @update:model-value="chooseGame"></possibleMasterGamesTable>
+          <b-alert v-else variant="info" :model-value="true">No games were found.</b-alert>
+        </template>
+      </template>
     </div>
 
-    <div class="mb-3">
-      <gameSearchBox v-model="searchGameName" :busy="anyIsBusy" @search="searchGame" />
-      <possibleMasterGamesTable
-        v-if="possibleMasterGames.length > 0"
-        v-model="associateMasterGame"
-        :possible-games="possibleMasterGames"
-        @update:model-value="newGameSelected"></possibleMasterGamesTable>
+    <section v-if="chosenGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
+      <b-button v-if="!isFullScreen" variant="secondary" class="mb-3" @click="backToGames">Go Back</b-button>
+      <masterGameSummary :master-game="chosenGame"></masterGameSummary>
 
-      <label v-if="associateMasterGame" class="form-label">Selected Game: {{ associateMasterGame.gameName }}</label>
-    </div>
-
-    <form v-if="associateMasterGame" method="post" role="form" @submit.prevent="associateGame">
-      <div>
-        <input type="submit" class="btn btn-primary w-100 mt-2" value="Associate game" :disabled="!associatePublisherGame || anyIsBusy" />
-      </div>
-
-      <div v-if="associateResult && !associateResult.success" class="alert associate-error" :class="{ 'alert-danger': !associateResult.overridable, 'alert-warning': associateResult.overridable }">
-        <h3 v-if="associateResult.overridable" class="alert-heading">Warning!</h3>
-        <h3 v-else class="alert-heading">Error!</h3>
-        <ul>
-          <li v-for="error in associateResult.errors" :key="error">{{ error }}</li>
-        </ul>
-
-        <div v-if="associateResult.overridable" class="form-check">
-          <span>
-            <label for="associateOverride" class="form-label">Do you want to override these warnings?</label>
-            <input id="associateOverride" v-model="associateOverride" class="form-check-input override-checkbox" type="checkbox" />
-          </span>
-        </div>
-      </div>
-    </form>
-  </b-modal>
+      <form class="mt-3" @submit.prevent="associateGame">
+        <managerClaimSubmit :claim="claim" button-text="Associate game"></managerClaimSubmit>
+      </form>
+    </section>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
-import {
-  leagueClient,
-  leagueManagerClient,
-  type AssociateGameRequest,
-  type ManagerClaimResultViewModel,
-  type MasterGameYearViewModel,
-  type PossibleMasterGameYearViewModel,
-  type PublisherGameViewModel,
-  type PublisherViewModel
-} from '@/api/clients';
+import { leagueClient, leagueManagerClient, type AssociateGameRequest, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import type { PublisherGameChoice } from '@/types/publisherGameChoice';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import ManagerClaimSubmit from '@/components/league/managerClaimSubmit.vue';
 import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
+import PublisherGameSelects from '@/components/league/publisherGameSelects.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
+import { useManagerClaim } from '@/composables/useManagerClaim';
 import { useRequest } from '@/composables/useRequest';
 
 interface ManagerAssociateGameFormData {
+  // The game to link.
+  choice: PublisherGameChoice;
   searchGameName: string;
-  associatePublisher: PublisherViewModel | null;
-  associatePublisherGame: PublisherGameViewModel | null;
-  associateMasterGame: MasterGameYearViewModel | null;
-  associateOverride: boolean;
-  associateResult: ManagerClaimResultViewModel | null;
-  possibleMasterGames: PossibleMasterGameYearViewModel[];
+  // Null until there's been a search.
+  possibleMasterGames: PossibleMasterGameYearViewModel[] | null;
+  // The master game to link it to.
+  chosenGame: MasterGameYearViewModel | null;
 }
 
 export default defineComponent({
   setup() {
-    return { search: useRequest(), submit: useRequest() };
+    return { search: useRequest(), claim: useManagerClaim() };
   },
   components: {
+    GameSearchBox,
+    LoadingSpinner,
+    ManagerClaimSubmit,
+    MasterGameSummary,
     PossibleMasterGamesTable,
-    GameSearchBox
-  },
-  computed: {
-    ...mapState(useLeagueStore, ['requiredLeagueYear']),
-    anyIsBusy(): boolean {
-      return this.search.isBusy || this.submit.isBusy;
-    }
+    PublisherGameSelects,
+    ResponsiveModal
   },
   data(): ManagerAssociateGameFormData {
     return {
+      choice: { publisher: null, game: null },
       searchGameName: '',
-      associatePublisher: null,
-      associatePublisherGame: null,
-      associateMasterGame: null,
-      associateOverride: false,
-      associateResult: null,
-      possibleMasterGames: []
+      possibleMasterGames: null,
+      chosenGame: null
     };
+  },
+  computed: {
+    ...mapState(useLeagueStore, ['requiredLeagueYear'])
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
+    clearData(): void {
+      this.choice = { publisher: null, game: null };
+      this.chosenGame = null;
+      this.choosePublisherGame(this.choice);
+      this.claim.reset();
+    },
+    // The master game usually has the name the unlinked one was given.
+    choosePublisherGame(choice: PublisherGameChoice): void {
+      this.searchGameName = choice.game?.gameName ?? '';
+      this.possibleMasterGames = null;
+      this.search.reset();
+    },
     async searchGame(): Promise<void> {
-      this.possibleMasterGames = [];
-      this.associateResult = null;
+      this.possibleMasterGames = null;
 
       const result = await this.search.makeRequest(
-        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID),
+        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.leagueID),
         'Something went wrong when searching.'
       );
       if (!result.ok) {
@@ -125,11 +112,31 @@ export default defineComponent({
 
       this.possibleMasterGames = result.value;
     },
+    async chooseGame(game: MasterGameYearViewModel): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.claim.reset();
+        this.chosenGame = game;
+      });
+      (this.$refs.selectedGame as HTMLElement | undefined)?.focus();
+    },
+    async backToGames(): Promise<void> {
+      const game = this.chosenGame;
+      if (!game) {
+        return;
+      }
+
+      await this.getModal().slideBack(() => {
+        this.chosenGame = null;
+      });
+      (this.$refs.gamesTable as InstanceType<typeof PossibleMasterGamesTable> | undefined)?.focusGame(game.masterGameID);
+    },
+    getModal(): InstanceType<typeof ResponsiveModal> {
+      return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
+    },
     async associateGame(): Promise<void> {
-      const publisher = this.associatePublisher;
-      const publisherGame = this.associatePublisherGame;
-      const masterGame = this.associateMasterGame;
-      if (!publisher || !publisherGame || !masterGame) {
+      const { publisher, game: publisherGame } = this.choice;
+      const masterGame = this.chosenGame;
+      if (!publisher || !publisherGame || !masterGame || !this.claim.canSend) {
         return;
       }
 
@@ -137,55 +144,23 @@ export default defineComponent({
         publisherID: publisher.publisherID,
         publisherGameID: publisherGame.publisherGameID,
         masterGameID: masterGame.masterGameID,
-        managerOverride: this.associateOverride
+        managerOverride: this.claim.managerOverride
       };
 
-      if (!this.associateOverride) {
-        //If the override box is checked, setting associateResult to null would hide it, so it stays up for the duration of the request in that case.
-        this.associateResult = null;
-      }
-      const result = await this.submit.makeRequest(() => leagueManagerClient.managerAssociateGame(request), 'Something went wrong when associating the game.');
-      if (!result.ok) {
+      const associated = await this.claim.send(() => leagueManagerClient.managerAssociateGame(request), 'Something went wrong when associating the game.');
+      if (!associated) {
         return;
       }
 
-      if (result.value.success) {
-        (this.$refs.managerAssociateGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(masterGame.gameName + ' successfully associated.');
-        return;
-      }
-
-      this.associateResult = result.value;
-    },
-    clearData(): void {
-      this.searchGameName = '';
-      this.associatePublisher = null;
-      this.associatePublisherGame = null;
-      this.associateMasterGame = null;
-      this.associateOverride = false;
-      this.associateResult = null;
-      this.possibleMasterGames = [];
-      this.search.reset();
-      this.submit.reset();
-    },
-    publisherSelected(): void {
-      this.associatePublisherGame = null;
-      this.newGameSelected();
-    },
-    newGameSelected(): void {
-      this.associateResult = null;
-      this.associateOverride = false;
+      this.getModal().hide();
+      await this.notifyAction(`${masterGame.gameName} successfully associated.`);
     }
   }
 });
 </script>
 
 <style scoped>
-.associate-error {
-  margin-top: 10px;
-}
-.override-checkbox {
-  margin-left: 10px;
-  margin-top: 8px;
+.selected-game:focus {
+  outline: none;
 }
 </style>

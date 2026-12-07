@@ -65,7 +65,7 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await associate.GetByRole(AriaRole.Combobox).First.SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
         await associate.GetByRole(AriaRole.Combobox).Nth(1).SelectOptionAsync(new SelectOptionValue { Label = unlisted });
         await SearchAndPickAsync(associate, masterGame.GameName);
-        await Expect(associate.GetByText($"Selected Game: {masterGame.GameName}")).ToBeVisibleAsync();
+        await Expect(associate.GetByRole(AriaRole.Region, new() { Name = "Selected Game" })).ToContainTextAsync(masterGame.GameName);
         await associate.GetByRole(AriaRole.Button, new() { Name = "Associate game" }).ClickAsync();
         await Expect(associate).ToBeHiddenAsync();
         await Expect(page.GetByText($"{masterGame.GameName} successfully associated.")).ToBeVisibleAsync();

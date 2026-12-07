@@ -1177,6 +1177,9 @@ Done, one at a time:
   slot) are `useManagerClaim` and `managerClaimSubmit`, which the other forms that give a publisher a game get too. Checked in
   the browser at 1280 with a real refusal, and at 375 with a released game really added over its warnings and an unlisted one
   added, and with an ineligible slot and a failed request stubbed.
+- **`managerAssociateGameForm`** (2026-12-06), in the same two steps: the game to link and the search, then the master game. The
+  publisher and game dropdowns are `publisherGameSelects`, which the next three use too. Checked in the browser at 375 with a
+  game really linked.
 
 Notes:
 
@@ -1559,3 +1562,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Add Publisher Game | An override ticked for one publisher stayed ticked when another was chosen, or Counter Pick was changed; the button could be pressed again without answering | Changing either asks again; the button waits for a yes |
 | 10e | Add Publisher Game | The checkboxes sat below and left of their labels; a custom name over 150 characters was only refused by the database | The site's checkboxes; the field stops there |
 | 10e | Add Publisher Game | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Associate Publisher Game | The search was there before there was a game to link, and Associate game did nothing until one was chosen; the master game was only a name | The search comes with the game, whose name it starts with; the master game is a second step, with its cover and details |
+| 10e | Associate Publisher Game | On a phone, a box over the page | The shared modal, full screen on a phone |
