@@ -1211,6 +1211,7 @@ Done, one at a time:
   really made public at 375 and private again at 1280, and a failed request stubbed.
 - **`addNewLeagueYearForm`** (2026-12-06), the same. Checked in the browser at 375 with the years and the new one stubbed: no seeded
   league is missing a year that's open. It goes on to Edit League, and Back from there is the league.
+- **`managerMessageModal`** (2026-12-06), the same. Checked in the browser at 375 with a message really posted.
 
 Notes:
 
@@ -1619,3 +1620,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Change League Options | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Start New Year | Its text was in a blue box; Enter did nothing; a refusal stayed up under the next year chosen (item 9) | Plain text; Enter submits; choosing a year clears it |
 | 10e | Start New Year | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Post New Message to League | Once ticked, "Show message to users not in league?" stayed ticked for the next message | Cleared each time it opens |
+| 10e | Post New Message to League | On a phone, a box over the page | The shared modal, full screen on a phone |
