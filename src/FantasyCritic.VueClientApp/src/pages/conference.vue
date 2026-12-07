@@ -1,33 +1,38 @@
 <template>
-  <div v-if="hasError" class="alert alert-danger" role="alert">
+  <b-alert v-if="hasError" variant="danger" :model-value="true">
     Something went wrong with this conference. Contact us on Discord or via email for support. Please include the conference ID in your message (Linking the URL will do).
-  </div>
+  </b-alert>
 
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="conferenceYear">
-    <div v-if="isConferenceManager && !isPlusUser" class="alert alert-danger" role="alert">
+    <div v-if="isConferenceManager && !isPlusUser" class="alert alert-danger">
       Your Fantasy Critic Plus membership has expired. In order to continue acting as conference manager, you must resubscribe to Fantasy Critic Plus. The only conference action you can take while not
       a Fantasy Critic Plus member is to pass the conference manager role to another player in your conference.
     </div>
     <div class="conference-header-flex">
       <div class="conference-name">
-        <h1>
-          {{ requiredConference.conferenceName }}
-          <span @click="copyConferenceID">
-            <font-awesome-icon v-b-popover.hover.focus="'Copy Conference ID to Clipboard'" :icon="['far', 'copy']" size="xs" class="fake-link" />
-          </span>
-        </h1>
+        <div class="title-with-button">
+          <h1>{{ requiredConference.conferenceName }}</h1>
+          {{ ' ' }}
+          <button v-b-popover.hover.focus="'Copy Conference ID to Clipboard'" type="button" class="font-awesome-button" @click="copyConferenceID">
+            <font-awesome-icon :icon="['far', 'copy']" size="xs" />
+            <span class="visually-hidden">Copy Conference ID to Clipboard</span>
+          </button>
+        </div>
         <div class="conference-extra-links">
           <router-link v-if="conferenceYear.managerMessages.length > 0" :to="{ name: 'conferenceHistory', params: { conferenceid: requiredConference.conferenceID, year: conferenceYear.year } }">
             Conference History
           </router-link>
           <router-link v-if="royaleGroupLink" :to="royaleGroupLink">View Royale Group</router-link>
-          <a v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isConferenceManager" href="#" @click.prevent="enableRoyale">Enable Royale</a>
+          <button v-else-if="royaleGroupData && !royaleGroupData.hasRoyaleGroup && isConferenceManager" type="button" class="link-button" :disabled="submit.isBusy" @click="enableRoyale">
+            Enable Royale
+          </button>
         </div>
       </div>
 
       <div class="selector-area">
-        <b-form-select v-model="selectedYear" :options="requiredConference.years" class="year-selector" @update:model-value="changeConferenceYear" />
+        <label for="conferenceYearSelector" class="visually-hidden">Year</label>
+        <b-form-select id="conferenceYearSelector" v-model="selectedYear" :options="requiredConference.years" class="year-selector" @update:model-value="changeConferenceYear" />
       </div>
     </div>
 
@@ -81,29 +86,30 @@
       </div>
     </template>
 
-    <template v-if="numberOfLeaguesFinishedDrafting > 0 && numberOfLeaguesFinishedDrafting !== conferenceYear.leagueYears.length">
-      <div class="alert alert-success">
-        There are currently {{ numberOfLeaguesStartedDrafting }} leagues drafting, and {{ numberOfLeaguesNotStartedDrafting }} that still need to start their drafts.
-      </div>
-    </template>
+    <div v-if="numberOfLeaguesFinishedDrafting > 0 && numberOfLeaguesFinishedDrafting !== conferenceYear.leagueYears.length" class="alert alert-success">
+      There are currently {{ numberOfLeaguesStartedDrafting }} leagues drafting, and {{ numberOfLeaguesNotStartedDrafting }} that still need to start their drafts.
+    </div>
 
     <div class="conference-manager-section">
-      <div class="conference-manager-info">
-        <h4>Conference Manager:</h4>
-        <span class="conference-manager-info-item">{{ requiredConference.conferenceManager.displayName }}</span>
-      </div>
+      <dl class="label-value-list mb-0">
+        <div class="manager-line">
+          <dt>Conference Manager:</dt>
+          <dd>{{ requiredConference.conferenceManager.displayName }}</dd>
+        </div>
+      </dl>
 
       <ConferenceManagerActions v-if="isConferenceManager"></ConferenceManagerActions>
     </div>
 
-    <b-alert v-if="mostRecentManagerMessage" :model-value="true" dismissible @close="dismissRecentManagerMessage">
-      <h5>Manager's Message ({{ formatDateTime(mostRecentManagerMessage.timestamp) }})</h5>
+    <div v-if="mostRecentManagerMessage" class="alert alert-info alert-dismissible">
+      <p class="manager-message-title">Manager's Message ({{ formatDateTime(mostRecentManagerMessage.timestamp) }})</p>
       <div class="preserve-whitespace">{{ mostRecentManagerMessage.messageText }}</div>
-    </b-alert>
+      <button type="button" class="btn-close" aria-label="Close" :disabled="submit.isBusy" @click="dismissRecentManagerMessage"></button>
+    </div>
 
     <b-table :items="sortedLeagueYears" :fields="leagueYearFields" bordered small responsive striped>
       <template #cell(leagueName)="data">
-        <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: year } }" class="league-link">
+        <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: year } }">
           {{ data.item.leagueName }}
         </router-link>
         {{ ' ' }}
@@ -117,7 +123,7 @@
       <template #cell(leagueManager)="data">{{ data.item.leagueManager.displayName }}</template>
     </b-table>
 
-    <conferenceYearStandings></conferenceYearStandings>
+    <ConferenceYearStandings></ConferenceYearStandings>
   </div>
 </template>
 
@@ -336,16 +342,6 @@ export default defineComponent({
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-}
-
-.conference-manager-info {
-  display: flex;
-  flex-direction: row;
-}
-
-.conference-manager-info-item {
-  padding-left: 5px;
-  padding-top: 3px;
 }
 
 .conference-extra-links {

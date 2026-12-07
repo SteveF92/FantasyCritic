@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <section>
     <h2>Standings</h2>
 
     <b-table
@@ -13,7 +13,7 @@
       responsive
       striped>
       <template #cell(leagueName)="data">
-        <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: data.item.year } }" class="league-link">
+        <router-link :to="{ name: 'league', params: { leagueid: data.item.leagueID, year: data.item.year } }">
           {{ data.item.leagueName }}
         </router-link>
       </template>
@@ -36,7 +36,7 @@
         <span v-if="playStarted" class="standings-position">{{ ordinal_suffix_of(data.item.leagueRanking) }}</span>
       </template>
     </b-table>
-  </div>
+  </section>
 </template>
 
 <script lang="ts">
@@ -142,7 +142,7 @@ const sortValuesByKey: Partial<Record<string, (standing: ConferenceYearStandingV
 </script>
 
 <style scoped>
-div :deep(tr.table-success td) {
+section :deep(tr.table-success td) {
   font-weight: bolder;
 }
 </style>

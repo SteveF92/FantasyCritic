@@ -14,7 +14,7 @@
       <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
       <div class="league-header-flex">
         <div class="league-name">
-          <div class="league-title">
+          <div class="title-with-button">
             <h1>
               {{ leagueYear.settings.leagueYearName || league.leagueName }}
               <font-awesome-layers v-if="oneShotMode" v-b-popover.hover.focus.right="oneShotText">
@@ -22,7 +22,7 @@
                 <font-awesome-icon icon="1" size="xs" :style="{ color: 'white' }" />
               </font-awesome-layers>
             </h1>
-            <button v-b-popover.hover.focus="'Copy League ID to Clipboard'" type="button" class="font-awesome-button copy-id-button" @click="copyLeagueID">
+            <button v-b-popover.hover.focus="'Copy League ID to Clipboard'" type="button" class="font-awesome-button" @click="copyLeagueID">
               <font-awesome-icon :icon="['far', 'copy']" size="xs" />
               <span class="visually-hidden">Copy League ID to Clipboard</span>
             </button>
@@ -50,7 +50,7 @@
       <hr />
 
       <dl class="label-value-list league-details">
-        <div class="league-manager-line">
+        <div class="manager-line">
           <dt>League Manager:</dt>
           <dd>{{ league.leagueManager.displayName }}</dd>
         </div>
@@ -539,36 +539,8 @@ export default defineComponent({
   font-weight: normal;
 }
 
-/* The label is an h4's size, as it was when it was a heading. */
-.league-manager-line {
-  gap: 5px;
-}
-
-.league-manager-line dt {
-  margin-bottom: 0.5rem;
-  font-size: calc(1.275rem + 0.3vw);
-  line-height: 1.2;
-}
-
-@media (min-width: 1200px) {
-  .league-manager-line dt {
-    font-size: 1.5rem;
-  }
-}
-
-.league-manager-line dd {
-  padding-top: 3px;
-}
-
 .followers-line dt {
   margin-bottom: 0.5rem;
-}
-
-/* An h5's look, as it had. */
-.manager-message-title {
-  margin-bottom: 0.5rem;
-  font-size: 1.25rem;
-  line-height: 1.2;
 }
 
 .league-header-flex {
@@ -585,30 +557,6 @@ export default defineComponent({
 
 .year-selector {
   width: 100px;
-}
-
-/* The heading and its copy button share a line, so the button follows the name's last word when it wraps, as it did
-   inside the heading. The heading's size is set here so the space and the icon between them match it. */
-.league-title {
-  margin-bottom: 0.5rem;
-  font-size: calc(1.375rem + 1.5vw);
-  line-height: 1.2;
-}
-
-@media (min-width: 1200px) {
-  .league-title {
-    font-size: 2.5rem;
-  }
-}
-
-.league-title h1 {
-  display: inline;
-  font-size: inherit;
-}
-
-.copy-id-button {
-  font-size: inherit;
-  line-height: inherit;
 }
 
 .league-name {

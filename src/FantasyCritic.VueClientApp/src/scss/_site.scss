@@ -141,6 +141,32 @@ button.btn:not(.nav-link) {
   dd {
     margin-bottom: 0;
   }
+
+  // Who manages a league or conference, its label the size of an h4.
+  .manager-line {
+    gap: 5px;
+
+    dt {
+      margin-bottom: 0.5rem;
+      font-size: calc(1.275rem + 0.3vw);
+      line-height: 1.2;
+
+      @media (min-width: 1200px) {
+        font-size: 1.5rem;
+      }
+    }
+
+    dd {
+      padding-top: 3px;
+    }
+  }
+}
+
+// The title of a manager's message at the top of a league or conference, the size of an h5.
+.manager-message-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
 
 // A table whose rows become cards on a phone, where its columns don't fit: each cell a line, its data-label the heading it
@@ -292,6 +318,28 @@ svg {
   border: none;
   background: none;
   color: inherit;
+}
+
+// A page's h1 and an icon button share a line, so the button follows the name's last word when it wraps, without being part
+// of the heading. The heading's size is set here so the space and the icon between them match it.
+.title-with-button {
+  margin-bottom: 0.5rem;
+  font-size: calc(1.375rem + 1.5vw);
+  line-height: 1.2;
+
+  @media (min-width: 1200px) {
+    font-size: 2.5rem;
+  }
+
+  h1 {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .font-awesome-button {
+    font-size: inherit;
+    line-height: inherit;
+  }
 }
 
 .drag-hint {
