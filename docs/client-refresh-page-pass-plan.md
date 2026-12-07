@@ -1255,8 +1255,9 @@ That's every file in the family. Its UI tests and compare (against `e9500ed4e`) 
 
 - **Locked leagues** (2026-12-06, Steve): the server refuses to change one, which it was meant to and never did
   (`ConferenceLockTests`).
-- **For Steve:** moving someone who is in two of the conference's leagues moves their publisher from the other one too, even from a
-  locked league. With a publisher in each, the save fails with "Something went wrong when re-assigning users." instead.
+- **Someone in two of the conference's leagues** isn't supported by Assign Players, and stays that way (Steve, 2026-12-06): the
+  conference sorts it out by hand. Moving them moves their publisher from the other league too, even from a locked one, or with a
+  publisher in each, fails with "Something went wrong when re-assigning users."
 
 ### 12. Admin pages
 
