@@ -1,11 +1,13 @@
-// The site's URLs were camelCase (/leagueHistory/...) until they moved to kebab-case (/league-history/...).
-// Returns the kebab-case form of an old URL's first segment, or null when that segment has no capital letters.
-export function kebabCaseFirstSegment(path: string): string | null {
+// The site's URLs were camelCase (/leagueHistory/...) until they moved to kebab-case (/league-history/...), and worked in
+// any case (/leaguehistory/...). Returns an old URL with its first segment as it is now, from the first segments of the
+// site's routes, or null when none of them is its new name.
+export function getKebabCasePath(path: string, routeSegments: string[]): string | null {
   const match = /^\/([^/]+)(.*)$/.exec(path);
-  if (!match || !/[A-Z]/.test(match[1])) {
+  if (!match) {
     return null;
   }
 
-  const firstSegment = match[1].replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-  return `/${firstSegment}${match[2]}`;
+  const oldSegment = match[1].toLowerCase();
+  const newSegment = routeSegments.find((x) => x.includes('-') && x.replaceAll('-', '') === oldSegment);
+  return newSegment ? `/${newSegment}${match[2]}` : null;
 }

@@ -6,7 +6,7 @@ import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useLeagueStore } from '@/store/leagueStore';
 import { pinia } from '@/store/pinia';
 import { usePublisherStore } from '@/store/publisherStore';
-import { kebabCaseFirstSegment } from '@/utilities/kebabCasePath';
+import { getKebabCasePath } from '@/utilities/kebabCasePath';
 import { createWebHistoryWithModals, removeAllModalHistoryEntries } from '@/utilities/modalHistory';
 
 export function parseNumberParam(numberParam: string | string[]): number {
@@ -53,7 +53,8 @@ if (import.meta.hot) {
 
 router.beforeEach(async function (toRoute, fromRoute): Promise<RouteLocationRaw | boolean> {
   if (toRoute.name === 'notFound') {
-    const kebabCasePath = kebabCaseFirstSegment(toRoute.path);
+    const routeSegments = router.getRoutes().map((x) => x.path.split('/')[1]);
+    const kebabCasePath = getKebabCasePath(toRoute.path, routeSegments);
     if (kebabCasePath && router.resolve(kebabCasePath).name !== 'notFound') {
       return { path: kebabCasePath, query: toRoute.query, hash: toRoute.hash };
     }
