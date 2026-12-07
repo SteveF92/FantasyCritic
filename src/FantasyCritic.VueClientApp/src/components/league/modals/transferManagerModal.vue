@@ -1,40 +1,45 @@
 <template>
-  <b-modal id="transfer-manager-modal" ref="transferManagerModalRef" size="lg" title="Transfer Manager" no-footer @show="clearData">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="alert alert-warning">Warning! If you promote a new player to be League Manager, you will no longer be League Manager! There can only be one!</div>
-    <div class="mb-3">
-      <label for="newManager" class="form-label">New Manager</label>
-      <b-form-select id="newManager" v-model="newManager">
-        <option v-for="user in players" :key="user.userID" :value="user">
-          {{ user.displayName }}
-        </option>
-      </b-form-select>
-      <b-button variant="danger" class="mt-3" :disabled="!newManager || submit.isBusy" @click="promoteNewManager">Transfer League Manager</b-button>
-    </div>
-  </b-modal>
+  <responsiveModal id="transfer-manager-modal" ref="modal" title="Transfer Manager" no-footer @show="clearData">
+    <form @submit.prevent="promoteNewManager">
+      <div class="mb-3">
+        <label for="newManager" class="form-label">New Manager</label>
+        <b-form-select id="newManager" v-model="newManagerUserID" :disabled="submit.isBusy" @update:model-value="submit.reset()">
+          <option v-for="user in players" :key="user.userID" :value="user.userID">
+            {{ user.displayName }}
+          </option>
+        </b-form-select>
+      </div>
+      <div class="alert alert-warning">Warning! If you promote a new player to be League Manager, you will no longer be League Manager! There can only be one!</div>
+      <b-button type="submit" variant="danger" class="w-100" :disabled="!canTransfer">Transfer League Manager</b-button>
+    </form>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type PlayerViewModel, type PromoteNewLeagueManagerRequest } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface TransferManagerModalData {
-  newManager: PlayerViewModel | null;
+  newManagerUserID: string | null;
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
   setup() {
     return { submit: useRequest() };
   },
   data(): TransferManagerModalData {
     return {
-      newManager: null
+      newManagerUserID: null
     };
   },
   computed: {
@@ -42,18 +47,21 @@ export default defineComponent({
     ...mapState(useLeagueStore, ['requiredLeague']),
     players(): PlayerViewModel[] {
       return (this.requiredLeague.players ?? []).filter((x) => x.userID !== this.userInfo?.userID);
+    },
+    canTransfer(): boolean {
+      return !!this.newManagerUserID && !this.submit.isBusy;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     async promoteNewManager(): Promise<void> {
-      if (!this.newManager) {
+      if (!this.newManagerUserID || !this.canTransfer) {
         return;
       }
 
       const request: PromoteNewLeagueManagerRequest = {
         leagueID: this.requiredLeague.leagueID,
-        newManagerUserID: this.newManager.userID
+        newManagerUserID: this.newManagerUserID
       };
 
       const result = await this.submit.makeRequest(() => leagueManagerClient.promoteNewLeagueManager(request), 'Something went wrong when transferring league manager status.');
@@ -61,11 +69,11 @@ export default defineComponent({
         return;
       }
 
-      (this.$refs.transferManagerModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
       await this.notifyAction('You have transferred league manager status.');
     },
     clearData(): void {
-      this.newManager = null;
+      this.newManagerUserID = null;
       this.submit.reset();
     }
   }

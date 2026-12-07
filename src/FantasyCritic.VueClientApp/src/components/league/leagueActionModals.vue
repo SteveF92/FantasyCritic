@@ -12,6 +12,8 @@
   <activeTradesModal></activeTradesModal>
   <!-- Not only while there's no publisher, or creating one would cut off the modal as it closes. -->
   <createPublisherForm></createPublisherForm>
+  <!-- Not only for the manager, for the same reason: using it makes someone else the manager. -->
+  <transferManagerModal></transferManagerModal>
 
   <template v-if="userPublisher">
     <playerDraftGameForm></playerDraftGameForm>
@@ -60,7 +62,6 @@
     <disconnectPlayerModal></disconnectPlayerModal>
     <removePublisherModal></removePublisherModal>
     <removePlayerModal></removePlayerModal>
-    <transferManagerModal></transferManagerModal>
     <managerMessageModal></managerMessageModal>
     <specialAuctionsModal></specialAuctionsModal>
     <underReviewModal></underReviewModal>

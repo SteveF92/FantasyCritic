@@ -74,7 +74,7 @@
           <sidebarItem v-if="readyToSetDraftOrder" :action="actions.editDraftOrder()" />
         </template>
         <sidebarItem v-if="postDraftPlayable" :action="actions.specialAuctions()" />
-        <sidebarItem :action="actions.promoteManager()" />
+        <sidebarItem v-if="hasOtherPlayers" :action="actions.promoteManager()" />
         <sidebarItem v-if="firstDraftFinished && yearIsFinished" :action="actions.setUnderReview(requiredLeagueYear)" />
       </sidebarActionGroup>
       <sidebarActionGroup text="Player Management" :icon="{ fontAwesome: 'users' }">

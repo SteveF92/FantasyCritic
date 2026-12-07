@@ -1161,12 +1161,17 @@ Done, one at a time:
   hides it when there's no one to disconnect. Checked in the browser at 1280, and at 375 with a player really disconnected,
   then given the publisher back, and a failed request stubbed.
 - **`removePublisherModal`** (2026-12-06), laid out the same way. Its typed confirmation is only asked for once the draft
-  has started (Steve), as its warning is. It's only in the sidebar once a player has been disconnected. Checked in the browser at 1280 with a publisher really removed before a
-  draft, and at 375 after one with a failed request stubbed. No UI test covers it.
+  has started (Steve), as its warning is. It's only in the sidebar once a player has been disconnected.
+  Checked in the browser at 1280 with a publisher really removed before a draft, and at 375 after one with a failed
+  request stubbed. No UI test covers it.
 - **`removePlayerModal`** (2026-12-06), laid out the same way, with no warning or confirmation: inviting the player again
   undoes it. It lists players with a publisher too, whom the server refuses to remove (Steve): a manager looking for one
   finds them, and the refusal says what to use instead. The sidebar hides it while the manager is the only player. Checked
   in the browser at 375 with a player really removed and a real refusal, and at 1280. No UI test covers it.
+- **`transferManagerModal`** (2026-12-06), laid out the same way, its warning in Steve's words as it was. It isn't only there
+  for the manager any more, or using it would cut it off as it closes, as Create Publisher was. Checked in the browser with
+  a league really transferred at 375 and back at 1280, and a failed request stubbed. That's every player and publisher
+  modal.
 
 Notes:
 
@@ -1544,3 +1549,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | League sidebar | Remove a Player From the League showed while the manager was the only player, and opened an empty dropdown | Hidden then |
 | 10e | Remove a Player From the League | Its text was all in a blue box; Enter did nothing; a refusal stayed up under the next player chosen (item 9) | Plain text; Enter submits; choosing a player clears it |
 | 10e | Remove a Player From the League | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | League sidebar | Promote new League Manager showed while the manager was the only player, and opened an empty dropdown | Hidden then |
+| 10e | Transfer Manager | Once used, it vanished partway through closing, with the manager's other modals; Enter did nothing | It closes; Enter submits |
+| 10e | Transfer Manager | A wide box for one dropdown, the warning above it; on a phone, a box over the page | A small one, the warning above the button; the shared modal, full screen on a phone |
