@@ -32,8 +32,7 @@ export const useAuthStore = defineStore('auth', {
         return false;
       }
       const allowedRoles = ['Admin', 'ActionRunner', 'FactChecker', 'JobManager'];
-      const intersection = [...new Set(state.userInfo.roles).intersection(new Set(allowedRoles))];
-      return intersection.length > 0;
+      return state.userInfo.roles.some((x) => allowedRoles.includes(x));
     },
     isBetaTester: (state) => state.userInfo?.roles.includes('BetaTester') ?? false,
     isPlusUser: (state) => state.userInfo?.roles.includes('PlusUser') ?? false,
