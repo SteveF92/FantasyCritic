@@ -222,6 +222,10 @@ export default defineComponent({
       this.filter = '';
       this.totalRows = this.masterGames.length;
       this.currentPage = 1;
+    },
+    filterOn() {
+      // Nor when the filter function's answers do.
+      this.onFiltered(this.masterGames.filter(this.filterGames));
     }
   },
   created() {
