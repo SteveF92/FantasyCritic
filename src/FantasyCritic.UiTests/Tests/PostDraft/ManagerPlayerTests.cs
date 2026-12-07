@@ -51,6 +51,7 @@ public sealed class ManagerPlayerTests : PostDraftTestBase
         var disconnect = Ui.Dialog(page, "Disconnect a Player");
         await Ui.SelectOptionContainingAsync(disconnect.GetByRole(AriaRole.Combobox), player.PublisherName);
         await disconnect.GetByRole(AriaRole.Button, new() { Name = "Disconnect Player" }).ClickAsync();
+        await page.Locator("#confirm-disconnect-player-modal").GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
         await Expect(disconnect).ToBeHiddenAsync();
         await Expect(page.GetByText($"{playerName} has been disconnected from {player.PublisherName}.")).ToBeVisibleAsync();
 

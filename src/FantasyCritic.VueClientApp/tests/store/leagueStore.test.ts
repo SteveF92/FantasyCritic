@@ -106,6 +106,14 @@ describe('playersWithoutPublishers', () => {
   });
 });
 
+describe('disconnectablePublishers', () => {
+  it("is the publishers with a player, other than the manager's", () => {
+    const player = { publisherID: 'player', userID: 'player' };
+    const publishers = [{ publisherID: 'manager', userID: 'manager' }, player, { publisherID: 'no-player', userID: null }];
+    expect(storeWith({ publishers, league: { leagueManager: { userID: 'manager' } } }).disconnectablePublishers).toEqual([player]);
+  });
+});
+
 describe('counterPickBiddingAllowed', () => {
   const semiPublicCounterPicks = { pickupSystem: 'SemiPublicBiddingSemiPublicCounterPicks' };
 

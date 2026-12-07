@@ -88,7 +88,7 @@
         </template>
         <template v-if="!yearIsFinished && !activeDraft">
           <sidebarItem :action="actions.reassignPublisher()" />
-          <sidebarItem :action="actions.disconnectPlayer()" />
+          <sidebarItem v-if="disconnectablePublishers.length > 0" :action="actions.disconnectPlayer()" />
           <sidebarItem v-if="hasPublisherWithNoPlayer" :action="actions.removePublisher()" />
         </template>
         <sidebarItem :action="actions.removePlayer()" />
@@ -142,6 +142,7 @@ export default defineComponent({
       'requiredLeagueYear',
       'publishers',
       'playersWithoutPublishers',
+      'disconnectablePublishers',
       'userPublisher',
       'isManager',
       'activeDraft',

@@ -106,6 +106,8 @@ export const useLeagueStore = defineStore('league', {
     nextPublisherUp: (state): PublisherViewModel | null => state.leagueYear?.publishers?.find((x) => x.nextToDraft) ?? null,
     // Publishers with no user stay in the standings, but can't win.
     publishersThatCanWin: (state): PublisherViewModel[] => (state.leagueYear?.publishers ?? []).filter((x) => !!x.userID),
+    // Everyone's but the manager's, who has to transfer the league first.
+    disconnectablePublishers: (state): PublisherViewModel[] => (state.leagueYear?.publishers ?? []).filter((x) => !!x.userID && x.userID !== state.leagueYear?.league.leagueManager.userID),
     // The server picks it, so ties break the same way as the recorded winner.
     topPublisher: (state): PublisherViewModel | null => (state.leagueYear?.publishers ?? []).find((x) => x.publisherID === state.leagueYear?.winningPublisherID) ?? null,
     currentBids: (state): PickupBidViewModel[] => state.leagueYear?.privatePublisherData?.myActiveBids ?? [],
