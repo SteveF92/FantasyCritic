@@ -5,12 +5,12 @@
     role="list"
     class="list-group assigned-players"
     :group="dragGroup"
-    :disabled="locked || useDropdowns"
+    :disabled="locked || disabled || useDropdowns"
     :animation="150"
     :delay="150"
     :delay-on-touch-only="true"
     @update:model-value="$emit('update:players', $event)">
-    <li v-for="player in players" :key="player.entryID" :data-user-id="player.userID" class="list-group-item" :class="{ draggable: !locked && !useDropdowns }">
+    <li v-for="player in players" :key="player.entryID" :data-user-id="player.userID" class="list-group-item" :class="{ draggable: !locked && !disabled && !useDropdowns }">
       <template v-if="useDropdowns && !locked">
         <label :for="selectID(player)" class="player-name">{{ player.displayName }}</label>
         <b-form-select :id="selectID(player)" :model-value="leagueId" :disabled="disabled" class="league-select" @update:model-value="movePlayer(player, $event)">
