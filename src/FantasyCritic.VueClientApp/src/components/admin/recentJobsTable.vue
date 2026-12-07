@@ -54,7 +54,7 @@
 
     <loadingSpinner v-if="!jobs && load.isBusy"></loadingSpinner>
     <p v-else-if="jobs && !jobs.length">{{ hasFilters ? 'No jobs match these filters.' : 'No jobs yet.' }}</p>
-    <b-table v-else-if="jobs" :items="jobs" :fields="fields" primary-key="jobID" :tbody-tr-class="rowClass" table-class="card-table" striped bordered responsive small>
+    <b-table v-else-if="jobs" :items="jobs" :fields="fields" primary-key="jobID" :tbody-tr-class="rowClass" striped bordered responsive small>
       <template #cell(type)="row">
         <div class="row-filter-cell">
           {{ jobTypeDisplayName(row.item.type) }}
@@ -112,13 +112,13 @@
       <template #cell(createdAt)="row">{{ formatTimestamp(row.item.createdAt) }}</template>
       <template #cell(duration)="row">{{ duration(row.item) }}</template>
       <template #cell(detail)="row">
-        <div v-if="detailSummary(row.item) || isRunningSuspiciouslyLong(row.item)" class="d-flex">
+        <div class="d-flex">
           <font-awesome-icon v-if="isRunningSuspiciouslyLong(row.item)" icon="exclamation-triangle" class="text-warning me-1 mt-1" title="Running for over an hour. The worker may have died." />
           <span class="job-detail-summary" :title="detailSummary(row.item)">{{ detailSummary(row.item) }}</span>
         </div>
       </template>
       <template #cell(actions)="row">
-        <div class="job-buttons button-row">
+        <div class="button-row">
           <b-button v-if="isCancellable(row.item)" variant="danger" size="sm" class="position-relative" :disabled="load.isBusy || cancel.isBusy" @click="cancelJob(row.item)">
             Cancel
             <span class="visually-hidden">{{ jobName(row.item) }}</span>
@@ -298,12 +298,12 @@ function readSavedFilters(): Partial<SavedFilters> | null {
 export default defineComponent({
   setup() {
     const fields: TableField<FantasyCriticJobViewModel>[] = [
-      { key: 'type', label: 'Job', thClass: 'bg-primary', tdClass: 'card-table-title' },
-      { key: 'status', label: 'Status', thClass: 'bg-primary', tdAttr: { 'data-label': 'Status' } },
-      { key: 'requestedBy', label: 'Requested by', thClass: 'bg-primary', tdAttr: { 'data-label': 'Requested by' } },
-      { key: 'createdAt', label: 'Queued', thClass: 'bg-primary', tdClass: 'text-nowrap', tdAttr: { 'data-label': 'Queued' } },
-      { key: 'duration', label: 'Duration', thClass: 'bg-primary', tdAttr: { 'data-label': 'Duration' } },
-      { key: 'detail', label: 'Detail', thClass: 'bg-primary', tdAttr: { 'data-label': 'Detail' } },
+      { key: 'type', label: 'Job', thClass: 'bg-primary' },
+      { key: 'status', label: 'Status', thClass: 'bg-primary' },
+      { key: 'requestedBy', label: 'Requested by', thClass: 'bg-primary' },
+      { key: 'createdAt', label: 'Queued', thClass: 'bg-primary', tdClass: 'text-nowrap' },
+      { key: 'duration', label: 'Duration', thClass: 'bg-primary' },
+      { key: 'detail', label: 'Detail', thClass: 'bg-primary' },
       { key: 'actions', label: 'Action', thClass: 'bg-primary' }
     ];
 
@@ -615,34 +615,6 @@ div :deep(tr.highlighted-job > td:first-child) {
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-}
-
-/*Beside a table's other columns there's room for one button's width. As a card, they share its width.*/
-.job-buttons.button-row {
-  flex-wrap: wrap;
-}
-
-/*On a phone, each job is a card (card-table in _site.scss).*/
-@media (max-width: 767.98px) {
-  /*A job that hasn't started has no duration, and most have no detail.*/
-  div :deep(td[data-label]:empty) {
-    display: none;
-  }
-
-  /*An open job's details continue its card.*/
-  div :deep(tr:has(+ tr.d-none + tr.job-details)) {
-    margin-bottom: 0;
-    border-bottom: 0;
-  }
-
-  div :deep(tr:has(+ tr.d-none + tr.job-details) > td:not(:last-child)) {
-    border-bottom: 1px solid var(--bs-border-color);
-  }
-
-  div :deep(.card-table > tbody > tr.job-details > td) {
-    display: block;
-    text-align: left;
-  }
 }
 
 .job-error {
