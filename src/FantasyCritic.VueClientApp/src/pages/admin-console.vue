@@ -19,20 +19,20 @@
             <b-badge v-if="masterGameChangeRequestCount" variant="danger" class="ms-1">{{ masterGameChangeRequestCount }}</b-badge>
           </b-button>
           <b-button size="sm" variant="info" :to="{ name: 'masterGameCreator' }">Add new</b-button>
-          <b-button size="sm" variant="warning" @click="showMergeMasterGame = true">Merge</b-button>
+          <b-button size="sm" variant="warning" :aria-expanded="showMergeMasterGame" aria-controls="mergeMasterGameForm" @click="showMergeMasterGame = !showMergeMasterGame">Merge</b-button>
           <b-button size="sm" variant="info" :to="{ name: 'pendingMasterGameUpdates' }">Pending Discord updates</b-button>
         </div>
-        <div v-show="showMergeMasterGame" class="mt-2">
+        <form v-show="showMergeMasterGame" id="mergeMasterGameForm" class="mt-2" @submit.prevent="mergeMasterGame">
           <div class="mb-3">
             <label for="removeMasterGameID" class="form-label">Master Game ID (To Remove)</label>
-            <input id="removeMasterGameID" v-model="removeMasterGameID" type="text" class="form-control form-control-sm" />
+            <input id="removeMasterGameID" v-model="removeMasterGameID" type="text" autocomplete="off" class="form-control form-control-sm" />
           </div>
           <div class="mb-3">
             <label for="mergeIntoMasterGameID" class="form-label">Master Game ID (To Merge Into)</label>
-            <input id="mergeIntoMasterGameID" v-model="mergeIntoMasterGameID" type="text" class="form-control form-control-sm" />
+            <input id="mergeIntoMasterGameID" v-model="mergeIntoMasterGameID" type="text" autocomplete="off" class="form-control form-control-sm" />
           </div>
-          <b-button variant="danger" size="sm" :disabled="action.isBusy || !removeMasterGameID.trim() || !mergeIntoMasterGameID.trim()" @click="mergeMasterGame">Merge Games</b-button>
-        </div>
+          <b-button type="submit" variant="danger" size="sm" :disabled="!canMergeMasterGame">Merge Games</b-button>
+        </form>
       </section>
 
       <section v-if="isAdmin" class="mb-3">
@@ -59,29 +59,30 @@
 
       <section v-if="isActionRunner" class="mb-3">
         <h2>Action Processing</h2>
-        <div v-if="bidTimes" class="mb-2">
+        <b-alert v-if="loadBidTimes.errorInfo" variant="danger" :model-value="true">{{ loadBidTimes.errorInfo }}</b-alert>
+        <div class="d-flex align-items-center gap-2 mb-2">
           <toggleSwitch
             id="actionProcessingModeToggle"
             v-model="actionProcessingModeSwitch"
-            class="toggle align-middle"
+            class="mb-0"
             :disabled="action.isBusy"
             :labels="{ checked: 'On', unchecked: 'Off' }"
             :height="24"
             @change="changeActionProcessingMode" />
-          <label for="actionProcessingModeToggle" class="d-inline ms-2 align-middle fw-normal">Action processing mode</label>
+          <label for="actionProcessingModeToggle" class="fw-normal">Action processing mode</label>
         </div>
 
         <b-alert v-if="loadAutomatedActionProcessing.errorInfo" variant="danger" :model-value="true">{{ loadAutomatedActionProcessing.errorInfo }}</b-alert>
-        <div v-if="automatedActionProcessingLoaded" class="mb-2">
+        <div v-if="automatedActionProcessingLoaded" class="d-flex align-items-center gap-2 mb-2">
           <toggleSwitch
             id="automatedActionProcessingToggle"
             v-model="automatedActionProcessingSwitch"
-            class="toggle align-middle"
+            class="mb-0"
             :disabled="action.isBusy"
             :labels="{ checked: 'On', unchecked: 'Off' }"
             :height="24"
             @change="changeAutomatedActionProcessing" />
-          <label for="automatedActionProcessingToggle" class="d-inline ms-2 align-middle fw-normal">Automated action processing</label>
+          <label for="automatedActionProcessingToggle" class="fw-normal">Automated action processing</label>
         </div>
         <div class="button-row">
           <b-button size="sm" variant="info" :to="{ name: 'actionProcessingDryRunResults' }">Dry Run</b-button>
@@ -100,7 +101,9 @@
           <b-button size="sm" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Snapshot Database', () => actionRunnerClient.snapshotDatabase())"> Snapshot Database </b-button>
           <b-button size="sm" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Archive Database', () => actionRunnerClient.archiveDatabase())"> Archive Database </b-button>
         </div>
-        <b-table v-if="recentSnapshots" :items="recentSnapshots" class="mt-2" striped bordered responsive small></b-table>
+        <b-table v-if="recentSnapshots" :items="recentSnapshots" :fields="snapshotFields" class="mt-2" striped bordered responsive small>
+          <template #cell(creationTime)="row">{{ formatSnapshotTime(row.item.creationTime) }}</template>
+        </b-table>
       </section>
 
       <section v-if="isAdmin" class="mb-3">
@@ -114,7 +117,15 @@
       <section v-if="isAdmin || isActionRunner" class="mb-3">
         <h2>Other Actions</h2>
         <div class="button-row">
-          <b-button v-if="isAdmin" size="sm" variant="info" @click="showRecentConfirmationEmail = true">Resend Confirmation Email</b-button>
+          <b-button
+            v-if="isAdmin"
+            size="sm"
+            variant="info"
+            :aria-expanded="showResendConfirmationEmail"
+            aria-controls="resendConfirmationEmailForm"
+            @click="showResendConfirmationEmail = !showResendConfirmationEmail">
+            Resend Confirmation Email
+          </b-button>
 
           <!-- bootstrap-vue-next gives a b-dropdown-item-button role="menu", as if each were a menu of its own. -->
           <b-dropdown v-if="isDevelopment && isAdmin" text="Discord Test Pushes" size="sm" variant="danger" class="btn-group" :disabled="action.isBusy">
@@ -176,13 +187,13 @@
             </template>
           </b-dropdown>
         </div>
-        <div v-show="showRecentConfirmationEmail" class="mt-2">
+        <form v-if="isAdmin" v-show="showResendConfirmationEmail" id="resendConfirmationEmailForm" class="mt-2" @submit.prevent="resendConfirmationEmail">
           <div class="mb-3">
             <label for="resendConfirmationUserID" class="form-label">User ID</label>
-            <input id="resendConfirmationUserID" v-model="resendConfirmationUserID" type="text" class="form-control form-control-sm" />
+            <input id="resendConfirmationUserID" v-model="resendConfirmationUserID" type="text" autocomplete="off" class="form-control form-control-sm" />
           </div>
-          <b-button variant="info" size="sm" :disabled="action.isBusy || !resendConfirmationUserID.trim()" @click="resendConfirmationEmail">Send Confirmation</b-button>
-        </div>
+          <b-button type="submit" variant="info" size="sm" :disabled="!canResendConfirmationEmail">Send Confirmation</b-button>
+        </form>
       </section>
 
       <section v-if="isAdmin">
@@ -268,7 +279,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
+import type { BModal, TableField } from 'bootstrap-vue-next';
+import { DateTime } from 'luxon';
 
 import {
   actionRunnerClient,
@@ -302,7 +314,7 @@ interface AdminConsoleData {
   jobAttempted: string;
   lastQueuedJob: FantasyCriticJobViewModel | null;
   recentSnapshots: DatabaseSnapshotInfoViewModel[] | null;
-  showRecentConfirmationEmail: boolean;
+  showResendConfirmationEmail: boolean;
   showMergeMasterGame: boolean;
   removeMasterGameID: string;
   mergeIntoMasterGameID: string;
@@ -316,16 +328,25 @@ interface AdminConsoleData {
 
 export default defineComponent({
   setup() {
+    const snapshotFields: TableField<DatabaseSnapshotInfoViewModel>[] = [
+      { key: 'snapshotName', label: 'Snapshot Name', thClass: 'bg-primary', tdClass: 'text-break' },
+      { key: 'creationTime', label: 'Creation Time', thClass: 'bg-primary' },
+      { key: 'percent', label: 'Percent', thClass: 'bg-primary' },
+      { key: 'status', label: 'Status', thClass: 'bg-primary' }
+    ];
+
     //The template calls the clients directly. Returned from setup, so Vue does not try to make the singletons reactive.
     return {
       confirm: useConfirm(),
+      loadBidTimes: useRequest(),
       loadAutomatedActionProcessing: useRequest(),
       loadBuildInfo: useRequest(),
       action: useRequest(),
       actionRunnerClient,
       adminClient,
       factCheckerClient,
-      isDevelopment: import.meta.env.DEV
+      isDevelopment: import.meta.env.DEV,
+      snapshotFields
     };
   },
   components: {
@@ -338,7 +359,7 @@ export default defineComponent({
       jobAttempted: '',
       lastQueuedJob: null,
       recentSnapshots: null,
-      showRecentConfirmationEmail: false,
+      showResendConfirmationEmail: false,
       showMergeMasterGame: false,
       removeMasterGameID: '',
       mergeIntoMasterGameID: '',
@@ -367,6 +388,12 @@ export default defineComponent({
     hasRightColumn(): boolean {
       return this.isJobManager || this.isAdmin;
     },
+    canMergeMasterGame(): boolean {
+      return !!this.removeMasterGameID.trim() && !!this.mergeIntoMasterGameID.trim() && !this.action.isBusy;
+    },
+    canResendConfirmationEmail(): boolean {
+      return !!this.resendConfirmationUserID.trim() && !this.action.isBusy;
+    },
     superDropsConfirmed(): boolean {
       return this.superDropConfirmation === 'I want to grant super drops';
     },
@@ -382,7 +409,7 @@ export default defineComponent({
     bidTimes: {
       immediate: true,
       handler() {
-        this.syncActionProcessingModeSwitch();
+        this.actionProcessingModeSwitch = this.bidTimes.actionProcessingMode;
       }
     }
   },
@@ -455,25 +482,27 @@ export default defineComponent({
 
       return this.action.makeRequest(call, 'Something went wrong.');
     },
-    syncActionProcessingModeSwitch(): void {
-      this.actionProcessingModeSwitch = this.bidTimes.actionProcessingMode;
-    },
     async changeActionProcessingMode(enabled: boolean): Promise<void> {
       const label = enabled ? 'Turn on action processing mode' : 'Turn off action processing mode';
       const call = enabled ? () => actionRunnerClient.turnOnActionProcessingMode() : () => actionRunnerClient.turnOffActionProcessingMode();
-      await this.runAction(label, call);
+      const succeeded = await this.runAction(label, call);
+      if (!succeeded) {
+        this.actionProcessingModeSwitch = !enabled;
+      }
 
-      //The server is the truth. If the request failed, this also puts the switch back where it was.
+      //The server is the truth: new bid times set the switch.
       const interLeagueStore = useInterLeagueStore();
-      await interLeagueStore.refreshBasicData();
-      this.syncActionProcessingModeSwitch();
+      await this.loadBidTimes.makeRequest(() => interLeagueStore.refreshBasicData(), 'Something went wrong when fetching action processing mode status.');
     },
     async changeAutomatedActionProcessing(enabled: boolean): Promise<void> {
       const label = enabled ? 'Turn on automated action processing' : 'Turn off automated action processing';
       const call = enabled ? () => actionRunnerClient.turnOnAutomatedActionProcessing() : () => actionRunnerClient.turnOffAutomatedActionProcessing();
-      await this.runAction(label, call);
+      const succeeded = await this.runAction(label, call);
+      if (!succeeded) {
+        this.automatedActionProcessingSwitch = !enabled;
+      }
 
-      //As with the mode switch, the server is the truth. If the request failed, this also puts the switch back where it was.
+      //As with the mode switch, the server is the truth.
       await this.fetchAutomatedActionProcessing();
     },
     //Turning the worker off only stops it pulling new jobs. The service monitor shows it Draining, then Off.
@@ -512,12 +541,20 @@ export default defineComponent({
       await this.enqueueJob('Grant Super Drops', () => adminClient.grantSuperDrops());
     },
     async mergeMasterGame(): Promise<void> {
+      if (!this.canMergeMasterGame) {
+        return;
+      }
+
       const request: MergeGameRequest = {
         removeMasterGameID: this.removeMasterGameID.trim(),
         mergeIntoMasterGameID: this.mergeIntoMasterGameID.trim()
       };
 
-      await this.runAction('Merge Master Games', () => factCheckerClient.mergeMasterGame(request));
+      const succeeded = await this.runAction('Merge Master Games', () => factCheckerClient.mergeMasterGame(request));
+      if (succeeded) {
+        this.removeMasterGameID = '';
+        this.mergeIntoMasterGameID = '';
+      }
     },
     async getRecentDatabaseSnapshots(): Promise<void> {
       const result = await this.runActionWithResult('Getting snapshots', () => actionRunnerClient.getRecentDatabaseSnapshots());
@@ -525,12 +562,23 @@ export default defineComponent({
         this.recentSnapshots = result.value;
       }
     },
+    //The server sends Eastern time without a zone, so it's shown without one.
+    formatSnapshotTime(creationTime: string): string {
+      return DateTime.fromISO(creationTime).toLocaleString(DateTime.DATETIME_SHORT);
+    },
     async resendConfirmationEmail(): Promise<void> {
+      if (!this.canResendConfirmationEmail) {
+        return;
+      }
+
       const request: AdminResendConfirmationEmail = {
         userID: this.resendConfirmationUserID.trim()
       };
 
-      await this.runAction('Resend Confirmation Email', () => adminClient.resendConfirmationEmail(request));
+      const succeeded = await this.runAction('Resend Confirmation Email', () => adminClient.resendConfirmationEmail(request));
+      if (succeeded) {
+        this.resendConfirmationUserID = '';
+      }
     }
   }
 });
