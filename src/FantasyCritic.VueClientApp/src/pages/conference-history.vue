@@ -4,7 +4,7 @@
   </b-alert>
   <template v-else-if="conferenceYear && conference">
     <h1>Conference History: {{ conference.conferenceName }} (Year {{ year }})</h1>
-    <router-link :to="{ name: 'conference', params: { conferenceid, year } }">Back to Conference</router-link>
+    <router-link :to="{ name: 'conference', params: { conferenceid, year } }"><span aria-hidden="true">←</span> Back to Conference</router-link>
     <hr />
     <section v-if="conferenceYear.managerMessages.length > 0">
       <h2>Manager's Messages</h2>
@@ -17,10 +17,10 @@
         <h3 class="message-time">{{ formatDateTime(message.timestamp) }}</h3>
         <div class="preserve-whitespace">{{ message.messageText }}</div>
       </div>
-      <hr />
     </section>
     <div v-else class="alert alert-info">Conference Manager Messages would show up here, but there are none to show.</div>
   </template>
+  <loadingSpinner v-else />
 </template>
 
 <script lang="ts">
@@ -31,6 +31,7 @@ import type { RouteLocationNormalized } from 'vue-router';
 import { conferenceClient, type DeleteConferenceManagerMessageRequest, type ManagerMessageViewModel } from '@/api/clients';
 import { useConferenceStore, type ConferencePageParams } from '@/store/conferenceStore';
 import { formatDateTime } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
@@ -52,6 +53,9 @@ definePage({
 });
 
 export default defineComponent({
+  components: {
+    LoadingSpinner
+  },
   setup() {
     return { submit: useRequest() };
   },
