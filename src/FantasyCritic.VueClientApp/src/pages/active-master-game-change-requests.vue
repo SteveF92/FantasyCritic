@@ -1,9 +1,8 @@
 <template>
-  <div>
+  <header class="page-header">
     <h1>Active Master Game Change Requests</h1>
     <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
-  </div>
-  <hr />
+  </header>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="link.errorInfo" variant="danger" :model-value="true">{{ link.errorInfo }}</b-alert>
   <b-alert v-if="successMessage" variant="success" :model-value="true">{{ successMessage }}</b-alert>

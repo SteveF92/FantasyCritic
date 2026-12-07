@@ -1,9 +1,8 @@
 <template>
-  <div>
+  <header class="page-header">
     <h1>Pending Discord Game Updates</h1>
     <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
-  </div>
-  <hr />
+  </header>
   <p>These are the messages that are planned to be sent with the next cache refresh. If you don't want one to go out, you can delete it here.</p>
   <b-alert v-if="remove.errorInfo" variant="danger" :model-value="true">{{ remove.errorInfo }}</b-alert>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>

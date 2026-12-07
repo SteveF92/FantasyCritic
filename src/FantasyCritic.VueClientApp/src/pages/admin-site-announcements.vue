@@ -1,9 +1,8 @@
 <template>
-  <div>
+  <header class="page-header">
     <h1>Site announcements</h1>
     <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
-  </div>
-  <hr />
+  </header>
 
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <b-alert v-else-if="submit.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>

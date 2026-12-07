@@ -1,13 +1,12 @@
 <template>
-  <div>
+  <header class="page-header">
     <h1>Edit Master Game</h1>
     <div class="button-row">
       <b-button variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">View master game change requests</b-button>
       <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
       <b-button variant="info" size="sm" @click="generateSQL()">Generate SQL</b-button>
     </div>
-  </div>
-  <hr />
+  </header>
   <b-alert v-if="edited" variant="success" :model-value="true">Master Game edited successfully!</b-alert>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <section v-if="generatedSQL">

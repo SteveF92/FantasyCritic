@@ -1,12 +1,11 @@
 <template>
-  <div>
+  <header class="page-header">
     <h1>Create Master Game</h1>
     <div class="button-row">
       <b-button variant="info" :to="{ name: 'activeMasterGameRequests' }">View master game requests</b-button>
       <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
     </div>
-  </div>
-  <hr />
+  </header>
   <div v-if="createdGame" class="alert alert-success" role="alert">
     Master Game created: {{ createdGame.masterGameID }}
     <span class="button-row d-inline-flex ms-2">

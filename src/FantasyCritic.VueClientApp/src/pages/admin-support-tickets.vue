@@ -1,9 +1,8 @@
 <template>
-  <div>
+  <header class="page-header">
     <h1>Support tickets</h1>
     <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
-  </div>
-  <hr />
+  </header>
 
   <b-alert v-if="search.isBusy || open.isBusy || close.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
   <b-alert v-else-if="jobAttempted" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>

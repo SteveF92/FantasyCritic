@@ -6,19 +6,22 @@
   <template v-else-if="league && leagueYear && leagueActions && leagueActionSets && historicalTrades">
     <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
 
-    <h1>{{ league.leagueName }} History ({{ year }})</h1>
-    <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }"><span aria-hidden="true">←</span> Back to League</router-link>
-    <div v-if="canDownloadYearExports" class="button-row history-download-actions">
-      <b-button variant="info" @click="exportHistoryToCsv">
-        <font-awesome-icon icon="download" />
-        Download History (CSV)
-      </b-button>
-      <b-button variant="info" @click="downloadYearAllDataJson">
-        <font-awesome-icon icon="download" />
-        Download All Data (JSON)
-      </b-button>
-    </div>
-    <hr />
+    <header class="page-header">
+      <div>
+        <h1>{{ league.leagueName }} History ({{ year }})</h1>
+        <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }"><span aria-hidden="true">←</span> Back to League</router-link>
+      </div>
+      <div v-if="canDownloadYearExports" class="button-row">
+        <b-button variant="info" @click="exportHistoryToCsv">
+          <font-awesome-icon icon="download" />
+          Download History (CSV)
+        </b-button>
+        <b-button variant="info" @click="downloadYearAllDataJson">
+          <font-awesome-icon icon="download" />
+          Download All Data (JSON)
+        </b-button>
+      </div>
+    </header>
     <section v-if="leagueYear.managerMessages.length > 0">
       <h2>Manager's Messages</h2>
       <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
@@ -189,11 +192,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.history-download-actions {
-  margin-top: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
 .history-table {
   margin-left: 15px;
   margin-right: 15px;

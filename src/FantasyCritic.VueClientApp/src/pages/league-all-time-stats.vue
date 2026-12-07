@@ -4,14 +4,13 @@
   <template v-else-if="leagueAllTimeStats && league">
     <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
 
-    <h1>{{ league.leagueName }} All Time Stats</h1>
-    <div v-if="canDownloadFullLeagueArchive" class="my-2">
-      <b-button variant="info" @click="downloadFullLeagueArchive">
+    <header class="page-header">
+      <h1>{{ league.leagueName }} All Time Stats</h1>
+      <b-button v-if="canDownloadFullLeagueArchive" variant="info" @click="downloadFullLeagueArchive">
         <font-awesome-icon icon="download" />
         Download full league data (ZIP)
       </b-button>
-    </div>
-    <hr />
+    </header>
     <template v-if="league.years.length > 2">
       <section>
         <h2>Player Stats</h2>
