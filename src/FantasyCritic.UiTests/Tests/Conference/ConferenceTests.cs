@@ -156,27 +156,56 @@ public sealed class ConferenceTests : UiTestBase
 
         // Drag the unassigned player into the new league.
         var assign = await ManagerActionAsync(page, "Assign Players to Leagues / Lock In Leagues", "Assign Players");
-        var unassigned = assign.GetByRole(AriaRole.Heading, new() { Name = "Unassigned Players" }).Locator("xpath=following-sibling::div[1]");
-        var leagueHeader = assign.GetByRole(AriaRole.Heading, new() { Name = leagueName });
-        var leagueList = leagueHeader.Locator("xpath=following-sibling::div[1]");
+        var unassigned = assign.GetByRole(AriaRole.Region, new() { Name = "Unassigned Players" }).GetByRole(AriaRole.List);
+        var leagueList = assign.GetByRole(AriaRole.Region, new() { Name = leagueName }).GetByRole(AriaRole.List);
+        var submit = assign.GetByRole(AriaRole.Button, new() { Name = "Assign Players to Leagues" });
+        await Expect(submit).ToBeDisabledAsync();
         await Expect(unassigned).ToContainTextAsync(assignee.DisplayName);
         await Ui.DragAsync(page, unassigned.GetByText(assignee.DisplayName, new() { Exact = true }), leagueList);
         await Expect(leagueList).ToContainTextAsync(assignee.DisplayName);
         await Expect(unassigned).Not.ToContainTextAsync(assignee.DisplayName);
-        await SubmitAsync(page, assign.GetByRole(AriaRole.Button, new() { Name = "Assign Players to Leagues" }), "AssignLeaguePlayers", "Player Assignments have been updated.");
+        await SubmitAsync(page, submit, "AssignLeaguePlayers", "Player Assignments have been updated.");
 
         var leagueID = Guid.Parse((await LeagueTable(page).GetByRole(AriaRole.Link, new() { Name = leagueName }).GetAttributeAsync("href"))!.Split('/')[2]);
         var leagueYear = await assignee.Session.League.GetLeagueYearAsync(leagueID, conference.Year, null);
         Assert.That(leagueYear.Players.Select(player => player.User?.UserID), Does.Contain(assignee.UserID));
 
-        // Locking turns the league's list into a plain one; unlocking turns it back.
+        // A locked league's players stay put until it's unlocked.
         var lockRequest = new Regex("/api/Conference/SetConferenceLeagueLockStatus$", RegexOptions.IgnoreCase);
         var assignAgain = await ManagerActionAsync(page, "Assign Players to Leagues / Lock In Leagues", "Assign Players");
-        var header = assignAgain.GetByRole(AriaRole.Heading, new() { Name = leagueName });
-        await page.RunAndWaitForRequestAsync(() => header.Locator("svg").First.ClickAsync(), lockRequest);
-        await Expect(header.Locator("xpath=following-sibling::ol[1]")).ToContainTextAsync(assignee.DisplayName);
-        await page.RunAndWaitForRequestAsync(() => header.Locator("svg").First.ClickAsync(), lockRequest);
-        await Expect(header.Locator("xpath=following-sibling::ol[1]")).ToHaveCountAsync(0);
+        var unassignedAgain = assignAgain.GetByRole(AriaRole.Region, new() { Name = "Unassigned Players" }).GetByRole(AriaRole.List);
+        var leagueListAgain = assignAgain.GetByRole(AriaRole.Region, new() { Name = leagueName }).GetByRole(AriaRole.List);
+        var lockLeague = assignAgain.GetByRole(AriaRole.Button, new() { Name = $"Lock {leagueName}", Exact = true });
+        var unlockLeague = assignAgain.GetByRole(AriaRole.Button, new() { Name = $"Unlock {leagueName}", Exact = true });
+        await page.RunAndWaitForRequestAsync(() => lockLeague.ClickAsync(), lockRequest);
+        await Expect(unlockLeague).ToBeEnabledAsync();
+        await Ui.DragAsync(page, leagueListAgain.GetByText(assignee.DisplayName, new() { Exact = true }), unassignedAgain);
+        await Expect(leagueListAgain).ToContainTextAsync(assignee.DisplayName);
+        await page.RunAndWaitForRequestAsync(() => unlockLeague.ClickAsync(), lockRequest);
+        await Expect(lockLeague).ToBeEnabledAsync();
+        await Ui.DragAsync(page, leagueListAgain.GetByText(assignee.DisplayName, new() { Exact = true }), unassignedAgain);
+        await Expect(unassignedAgain).ToContainTextAsync(assignee.DisplayName);
+    }
+
+    /// <summary>
+    /// On a phone each player has a dropdown of the leagues in place of dragging.
+    /// </summary>
+    [Test]
+    public async Task AssignPlayersOnAPhone()
+    {
+        var conference = await NewConferenceAsync(players: 2);
+        var (assigned, other) = (conference.Players[0], conference.Players[1]);
+        var page = await NewSignedInPageAsync(conference.Manager, conference.Path, new ViewportSize { Width = 375, Height = 812 });
+
+        var assign = await ManagerActionAsync(page, "Assign Players to Leagues / Lock In Leagues", "Assign Players");
+        var unassigned = assign.GetByRole(AriaRole.Region, new() { Name = "Unassigned Players" });
+        var league = assign.GetByRole(AriaRole.Region, new() { Name = conference.PrimaryLeagueName });
+        await unassigned.GetByLabel(assigned.DisplayName, new() { Exact = true }).SelectOptionAsync(new SelectOptionValue { Label = conference.PrimaryLeagueName });
+        await Expect(league.GetByLabel(assigned.DisplayName, new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(unassigned.GetByLabel(assigned.DisplayName, new() { Exact = true })).ToHaveCountAsync(0);
+        await Expect(unassigned.GetByLabel(other.DisplayName, new() { Exact = true })).ToBeFocusedAsync();
+        await SubmitAsync(page, assign.GetByRole(AriaRole.Button, new() { Name = "Assign Players to Leagues" }), "AssignLeaguePlayers", "Player Assignments have been updated.");
+        await Expect(page.GetByText("3 active players, 1 of which has not been assigned to a league.")).ToBeVisibleAsync();
     }
 
     [Test]
