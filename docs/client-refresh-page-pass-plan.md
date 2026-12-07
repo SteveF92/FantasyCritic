@@ -1156,16 +1156,19 @@ Done, one at a time:
   text. No typed confirmation any more (Steve): the same form undoes it. Checked in the
   browser at 1280 with no inactive players, and at 375 with a publisher really reassigned and reassigned back, and a failed
   request stubbed.
-- **`disconnectPlayerModal`** (2026-12-06), laid out the same way (Steve): plain text, the choice, then one warning, which he
-  is to write. "Disconnect Player" has to be typed (Steve): it's rare, and what it deletes doesn't come back. The sidebar
+- **`disconnectPlayerModal`** (2026-12-06), laid out the same way (Steve): plain text, the choice, then one warning, in his
+  words. "Disconnect Player" has to be typed (Steve): it's rare, and what it deletes doesn't come back. The sidebar
   hides it when there's no one to disconnect. Checked in the browser at 1280, and at 375 with a player really disconnected,
   then given the publisher back, and a failed request stubbed.
+- **`removePublisherModal`** (2026-12-06), laid out the same way, with the typed confirmation it had. It's only in the
+  sidebar once a player has been disconnected. Checked in the browser at 1280 with a publisher really removed before a
+  draft, and at 375 after one with a failed request stubbed. No UI test covers it.
 
 Notes:
 
 - **Small screens:** case by case, as in 10d.
 - **Unlabelled** (item 11): `manageTagOverridesModal`'s tag selector (`masterGameTagSelector` takes an `id`); the
-  confirmation boxes in `removePublisherModal`,
+  confirmation boxes in
   `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`, whose instruction is an alert above them;
   `managerSetAutoDraftForm`'s three selects (axe `select-name`).
 - **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint), the
@@ -1176,7 +1179,7 @@ Notes:
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
   `managerMessageModal`, `managerSetAutoDraftForm`,
-  `removePlayerModal`, `removePublisherModal`, `underReviewModal`.
+  `removePlayerModal`, `underReviewModal`.
 
 ### 11. Conference
 
@@ -1529,6 +1532,8 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Reassign a Publisher | It stayed open once the publisher was reassigned; it asked for "Reassign Publisher" to be typed, though the same form undoes it (Steve); Enter did nothing | It closes; just the button; Enter submits |
 | 10e | Reassign a Publisher | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Disconnect a Player | One click deleted the player's bids, drops and watchlist, and rejected their trades, for good | "Disconnect Player" has to be typed first |
-| 10e | Disconnect a Player | All of its text was in one orange warning; Enter did nothing | Plain text, with one warning above the button, for Steve to write; Enter submits |
+| 10e | Disconnect a Player | All of its text was in one orange warning; Enter did nothing | Plain text, with one warning above the button; Enter submits |
 | 10e | Disconnect a Player | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | League sidebar | Disconnect a Player showed when only the manager had a publisher, or no one did, and opened an empty dropdown | Hidden then |
+| 10e | Remove a Publisher | The typed confirmation had no label (item 11), and stayed when another publisher was chosen (item 9); its instruction was a second orange warning; Enter did nothing | Labelled by its instruction; cleared; one warning, above it; Enter submits |
+| 10e | Remove a Publisher | On a phone, a box over the page | The shared modal, full screen on a phone |

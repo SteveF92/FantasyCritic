@@ -1,53 +1,56 @@
 <template>
-  <b-modal id="remove-publisher-modal" ref="removePublisherModalRef" title="Remove a Publisher" @show="clearData">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+  <responsiveModal id="remove-publisher-modal" ref="modal" title="Remove a Publisher" no-footer @show="clearData">
+    <p>Only a publisher with no player can be removed. To remove a player's publisher, use "Disconnect a Player" first.</p>
 
-    <div class="alert alert-info">Only a publisher with no player can be removed. To remove a player's publisher, use "Disconnect a Player" first.</div>
+    <form @submit.prevent="removePublisher">
+      <div class="mb-3">
+        <label for="publisherToRemove" class="form-label">Publisher</label>
+        <b-form-select id="publisherToRemove" v-model="publisherID" :disabled="submit.isBusy" @update:model-value="clearConfirmation">
+          <option v-for="publisher in removablePublishers" :key="publisher.publisherID" :value="publisher.publisherID">{{ publisher.publisherName }}</option>
+        </b-form-select>
+      </div>
 
-    <div v-if="playStarted" class="alert alert-warning">
-      Removing a publisher affects the competitive balance of your league. If you remove the publisher, all of the games owned by it that haven't released yet become available for bidding. This should
-      not be done lightly, as it is not reversible. A publisher with no player connected to it is already effectively "frozen", that player cannot participate any longer.
+      <div v-if="playStarted" class="alert alert-warning">
+        Removing a publisher affects the competitive balance of your league. If you remove the publisher, all of the games owned by it that haven't released yet become available for bidding. This
+        should not be done lightly, as it is not reversible. A publisher with no player connected to it is already effectively "frozen", that player cannot participate any longer.
+      </div>
+
+      <div v-if="publisherToRemove" class="mb-3">
+        <label for="removeConfirmation" class="form-label">If you are sure you want to do this, please type "I acknowledge the implications for my league." below.</label>
+        <input id="removeConfirmation" v-model="removeConfirmation" type="text" autocomplete="off" class="form-control" />
+      </div>
+      <b-button type="submit" variant="danger" class="w-100" :disabled="!canRemove">Remove Publisher</b-button>
+    </form>
+    <div ref="errors">
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
     </div>
-
-    <div class="mb-3">
-      <label for="publisherToRemove" class="form-label">Publisher</label>
-      <b-form-select id="publisherToRemove" v-model="publisherToRemove">
-        <option v-for="publisher in removablePublishers" :key="publisher.publisherID" :value="publisher">{{ publisher.publisherName }}</option>
-      </b-form-select>
-    </div>
-
-    <div v-if="publisherToRemove">
-      <div class="alert alert-warning">If you are sure you want do this, please type "I acknowledge the implications for my league." below.</div>
-      <input v-model="removeConfirmation" type="text" class="form-control" />
-    </div>
-
-    <template #footer>
-      <input type="submit" class="btn btn-danger" value="Remove Publisher" :disabled="!readyToRemove || submit.isBusy" @click="removePublisher" />
-    </template>
-  </b-modal>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type PublisherViewModel, type RemovePublisherRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface RemovePublisherModalData {
-  publisherToRemove: PublisherViewModel | null;
+  publisherID: string | null;
   removeConfirmation: string;
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
   setup() {
     return { submit: useRequest() };
   },
   data(): RemovePublisherModalData {
     return {
-      publisherToRemove: null,
+      publisherID: null,
       removeConfirmation: ''
     };
   },
@@ -56,15 +59,18 @@ export default defineComponent({
     removablePublishers(): PublisherViewModel[] {
       return this.requiredLeagueYear.publishers.filter((x) => !x.userID);
     },
-    readyToRemove(): boolean {
-      return !!this.publisherToRemove && this.removeConfirmation === 'I acknowledge the implications for my league.';
+    publisherToRemove(): PublisherViewModel | null {
+      return this.removablePublishers.find((x) => x.publisherID === this.publisherID) ?? null;
+    },
+    canRemove(): boolean {
+      return !!this.publisherToRemove && this.removeConfirmation.trim() === 'I acknowledge the implications for my league.' && !this.submit.isBusy;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     async removePublisher(): Promise<void> {
       const publisher = this.publisherToRemove;
-      if (!publisher) {
+      if (!publisher || !this.canRemove) {
         return;
       }
 
@@ -74,16 +80,22 @@ export default defineComponent({
 
       const result = await this.submit.makeRequest(() => leagueManagerClient.removePublisher(request), 'Something went wrong when removing the publisher.');
       if (!result.ok) {
+        // On a phone, the button is at the bottom of the screen and the error would be below it.
+        await this.$nextTick();
+        (this.$refs.errors as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
         return;
       }
 
-      (this.$refs.removePublisherModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
       await this.notifyAction(`${publisher.publisherName} has been removed from the league.`);
     },
-    clearData(): void {
-      this.publisherToRemove = null;
+    clearConfirmation(): void {
       this.removeConfirmation = '';
       this.submit.reset();
+    },
+    clearData(): void {
+      this.publisherID = null;
+      this.clearConfirmation();
     }
   }
 });
