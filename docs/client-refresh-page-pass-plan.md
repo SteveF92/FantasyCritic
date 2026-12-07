@@ -1325,14 +1325,14 @@ and what belongs with it, and the class draws the `<hr>`'s line under the whole 
 as `.topic-break`, beside it in `_bootstrap-overrides.scss`. A page whose header is a design of its own goes without the
 class, so nothing has to opt out.
 
-The shapes, each with the page that settles it. The last three rows are Claude's suggestions, for Steve to decide
+The shapes, each with the page that settles it. The last two rows are Claude's suggestions, for Steve to decide
 when we reach them:
 
 | Shape | Settled on | Then | Pages |
 |---|---|---|---|
 | `h1`, then `<hr>` | Contact (done) | Looks the same, without the `<hr>` | All done: About, Community, Create Conference, Create League, Discord Bot, FAQ, Master Game Change Request, Master Game Request, Site Updates, Top Bids and Drops |
 | `h1` with no line | How to Play (done) | Gains the line; text that introduces the page goes below it | All done: Action Processing Dry Run Results, Admin Console, Advanced Game Stats, Game Changes, Most Desired Reviews, Not Found |
-| `h1` beside a year select | Public Leagues (done, for Steve to review) | The line under both. `.page-header` lays them out: the title and its controls at either end of a row, centred on each other, the controls under the title where they don't fit. Each page's own copy of that layout goes | Conference, League, Master Games |
+| `h1` beside a year select | Public Leagues (done) | The line under both. `.page-header` lays them out: the title and its controls at either end of a row, centred on each other, the controls under the title where they don't fit. Anything else under the title is a full-width row of the header, after the controls, so they stay centred on the title. Each page's own copy of that layout goes | Done: Conference, Master Games. Left: League |
 | `h1`, then buttons or links | Master Game Creator | Buttons go right of the title, wrapping under it on a phone; a back link stays under the title, above the line | Active Master Game Requests, Active Master Game Change Requests, Site Announcements, Support Tickets, Master Game Editor, Pending Discord Game Updates, League All Time Stats, League History, Conference History, Edit League, Manage Drafts, Master Game (in its column beside the cover art) |
 | A header of its own | Fantasy Critic Plus | No `page-header`, no line | Critics Royale, Home, Publisher, Royale Group, Royale Group Quarter, Royale History, Royale Publisher, Welcome |
 
@@ -1724,3 +1724,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 12 | The four master game pages | Buttons with the same name on every row, under headings with no text; h3s under the h1; blank while they loaded; "View master change game requests" and "GeneratedSQL" | Each names its request; headed Action; h2s, a little larger; spinners; "View master game change requests" and "Generated SQL" |
 | 13 | How to Play, Not Found, Admin Console, Advanced Game Stats, Recent Master Game Changes, Most Desired Reviews, Action Processing Dry Run Results | No line under the title, as most pages have | The line, from `.page-header`; How to Play's intro sits between two lines, as About's does |
 | 13 | Public Leagues | No line under the title; the year select touched the top nav | The line, under both; the select centred on the title, so 5px lower on a desktop |
+| 13 | Master Games, Conference | The year select touched the top nav; the space above the line was 24px or 26px, 16px on other pages | The select centred on the title, 5px lower on a desktop; the line 16px below the header on both |
+| 13 | Conference, where the year select doesn't fit beside the name | The links (Conference History, View Royale Group, Enable Royale) came between the name and the select | The select, then the links |
