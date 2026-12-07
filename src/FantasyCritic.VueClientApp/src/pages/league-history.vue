@@ -11,16 +11,6 @@
         <h1>{{ league.leagueName }} History ({{ year }})</h1>
         <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }"><span aria-hidden="true">←</span> Back to League</router-link>
       </div>
-      <div v-if="canDownloadYearExports" class="button-row">
-        <b-button variant="info" @click="exportHistoryToCsv">
-          <font-awesome-icon icon="download" />
-          Download History (CSV)
-        </b-button>
-        <b-button variant="info" @click="downloadYearAllDataJson">
-          <font-awesome-icon icon="download" />
-          Download All Data (JSON)
-        </b-button>
-      </div>
     </header>
     <section v-if="leagueYear.managerMessages.length > 0">
       <h2>Manager's Messages</h2>
@@ -37,7 +27,13 @@
     </section>
 
     <section v-if="leagueActionSets.length > 0">
-      <h2 class="mb-3">Detailed Bid/Drop Results</h2>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="mb-0">Detailed Bid/Drop Results</h2>
+        <b-button v-if="canDownloadYearExports" variant="info" size="sm" @click="exportHistoryToCsv">
+          <font-awesome-icon icon="download" />
+          Download History (CSV)
+        </b-button>
+      </div>
       <div v-for="leagueActionSet in leagueActionSets" :key="leagueActionSet.processSetID" class="history-table">
         <collapseCard>
           <template #header>
@@ -74,6 +70,11 @@
         </b-table>
       </div>
     </section>
+
+    <b-button v-if="canDownloadYearExports" variant="info" @click="downloadYearAllDataJson">
+      <font-awesome-icon icon="download" />
+      Download All Data (JSON)
+    </b-button>
   </template>
   <loadingSpinner v-else />
 </template>

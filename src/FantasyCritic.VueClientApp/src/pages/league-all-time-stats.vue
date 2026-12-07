@@ -6,10 +6,6 @@
 
     <header class="page-header">
       <h1>{{ league.leagueName }} All Time Stats</h1>
-      <b-button v-if="canDownloadFullLeagueArchive" variant="info" @click="downloadFullLeagueArchive">
-        <font-awesome-icon icon="download" />
-        Download full league data (ZIP)
-      </b-button>
     </header>
     <template v-if="league.years.length > 2">
       <section>
@@ -68,6 +64,11 @@
       </section>
     </template>
     <div v-else class="alert alert-warning">This page is not available until you have completed at least two years of playing!</div>
+
+    <b-button v-if="canDownloadFullLeagueArchive" variant="info" @click="downloadFullLeagueArchive">
+      <font-awesome-icon icon="download" />
+      Download full league data (ZIP)
+    </b-button>
   </template>
   <loadingSpinner v-else />
 </template>

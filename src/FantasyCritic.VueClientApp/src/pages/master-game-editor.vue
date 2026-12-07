@@ -4,26 +4,26 @@
     <div class="button-row">
       <b-button variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">View master game change requests</b-button>
       <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
-      <b-button variant="info" size="sm" @click="generateSQL()">Generate SQL</b-button>
     </div>
   </header>
   <b-alert v-if="edited" variant="success" :model-value="true">Master Game edited successfully!</b-alert>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-  <section v-if="generatedSQL">
-    <h2>Generated SQL</h2>
-    <div class="row">
-      <div class="col-xl-8 col-lg-10 col-md-12 text-well">
-        <div class="mb-3">
-          <label for="generatedSQL" class="form-label">Generated SQL</label>
-          <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control" />
-        </div>
-      </div>
-    </div>
-  </section>
   <loadingSpinner v-if="!masterGame && load.isBusy"></loadingSpinner>
   <template v-if="masterGame && form">
     <h2>{{ masterGame.gameName }}</h2>
     <router-link class="text-primary" :to="{ name: 'mastergame', params: { mastergameid: masterGame.masterGameID } }"><strong>View full details</strong></router-link>
+    <b-button variant="info" size="sm" class="ms-2" @click="generateSQL()">Generate SQL</b-button>
+    <section v-if="generatedSQL" class="my-3">
+      <h2>Generated SQL</h2>
+      <div class="row">
+        <div class="col-xl-8 col-lg-10 col-md-12 text-well">
+          <div class="mb-3">
+            <label for="generatedSQL" class="form-label">Generated SQL</label>
+            <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control" />
+          </div>
+        </div>
+      </div>
+    </section>
     <section v-if="changeRequest" class="text-well">
       <h2>Request Note</h2>
       <p>{{ changeRequest.requestNote }}</p>
