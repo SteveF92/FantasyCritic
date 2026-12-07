@@ -1,13 +1,12 @@
 <template>
-  <div class="header-flex">
+  <header class="page-header">
     <h1>Master Games List</h1>
 
-    <div class="selector-area">
+    <div>
       <label for="master-games-year" class="visually-hidden">Year</label>
       <b-form-select id="master-games-year" v-model="selectedYear" :options="selectableYears" class="year-selector" @update:model-value="changeYear" />
     </div>
-  </div>
-  <hr />
+  </header>
   <b-alert v-if="loadLeagues.errorInfo" variant="danger" :model-value="true">{{ loadLeagues.errorInfo }}</b-alert>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <nav aria-label="Master Games">
@@ -222,17 +221,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.header-flex {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.selector-area {
-  display: flex;
-  align-items: flex-start;
-}
-
 .year-selector {
   width: 100px;
 }
