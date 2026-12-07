@@ -67,12 +67,6 @@ tr.table-warning td {
   box-shadow: none;
 }
 
-// A responsive table's wrapper scrolls, so beside a float it narrows to the space left (Current Bids, Royale group
-// standings). Full width puts it below the float instead, as Bootstrap 4's did.
-.table-responsive {
-  width: 100%;
-}
-
 // bootstrap-vue-next puts hidden sort text in every sortable heading. It's absolutely positioned, so a scrolling
 // table doesn't clip it, and a heading past the right edge makes the whole page wider on a phone.
 .table-responsive .visually-hidden {
