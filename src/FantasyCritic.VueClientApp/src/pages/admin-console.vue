@@ -135,7 +135,8 @@
             <b-dropdown-item-button role="menuitem" @click="runAction('Send Spoof Released Update', () => adminClient.sendSpoofReleasedUpdate())">Spoof Released Update</b-dropdown-item-button>
           </b-dropdown>
 
-          <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="btn-group" :disabled="action.isBusy">
+          <!-- The padding keeps its top, which opens upwards, out from under the sticky nav. -->
+          <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="btn-group" :disabled="action.isBusy" :boundary-padding="{ top: 64 }">
             <template v-if="isActionRunner">
               <b-dropdown-header>Bids and auctions</b-dropdown-header>
               <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Process Special Auctions', () => actionRunnerClient.processSpecialAuctions())"
