@@ -1185,6 +1185,10 @@ Done, one at a time:
 - **`manuallyScoreGameForm`** (2026-12-06), the same. Any number is still allowed: in the production snapshot the scores managers
   gave run from -99 to 999. Checked in the browser at 375 with a score really given and removed.
 - **`manuallySetWillNotReleaseForm`** (2026-12-06), the same. Checked in the browser at 1280 with a game really set and cleared.
+- **`manageEligibilityOverridesModal`** (2026-12-06), as Special Auctions: the overrides and the search are one step, the chosen
+  game the next, and it goes back to the overrides once one is set. Its special slots warning is above the buttons. The search
+  is `masterGameNameSearch`, pulled out of Add Publisher Game, Associate Publisher Game and Special Auctions first. Checked in
+  the browser at 375 with a game really banned and reset and special slots stubbed, and at 1280 with a failed request stubbed.
 
 Notes:
 
@@ -1575,3 +1579,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Manually Score Publisher Game | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Manually Set Will Not Release | Choosing another publisher kept the first one's game; its text was in a blue box; Enter did nothing | Choosing a publisher clears the game; plain text; Enter submits |
 | 10e | Manually Set Will Not Release | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Manage Eligibility Overrides | The chosen game was only a name, under the search; its warning came before there was a game; errors were at the top | A second step, with its cover and details, and the warning above its buttons; each error is beside what failed |
+| 10e | Manage Eligibility Overrides | The overridden games had no details, and every Reset button had the same name (item 11) | Each has its popover, as in Eligibility Overrides; Reset says which game |
+| 10e | Manage Eligibility Overrides | On a phone, a box over the page | The shared modal, full screen on a phone |

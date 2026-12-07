@@ -108,7 +108,7 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await Ui.ClickSidebarActionAsync(page, "Override Game Eligibility");
         var eligibility = Ui.Dialog(page, "Manage Eligibility Overrides");
         await SearchAndPickAsync(eligibility, other);
-        await Expect(eligibility.GetByText($"Selected Game: {other}")).ToBeVisibleAsync();
+        await Expect(eligibility.GetByRole(AriaRole.Region, new() { Name = "Selected Game" })).ToContainTextAsync(other);
         await eligibility.GetByRole(AriaRole.Button, new() { Name = "Ban Game" }).ClickAsync();
         await Expect(page.GetByText($"{other} was marked as ineligible.")).ToBeVisibleAsync();
         var banned = eligibility.Locator("tbody tr").Filter(new() { HasText = other }).First;
