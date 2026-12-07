@@ -1320,31 +1320,23 @@ the `<hr>`s that draw it today go (Steve, 2026-12-05). An `<hr>` there isn't a b
 started; a screen reader announces "separator" after every page's heading. One rule for every page also makes each
 page have exactly one real heading for it to sit under.
 
-Where the rule goes is to settle when the family starts:
+Started 2026-12-06 with Contact and How to Play. The rule: a page opens with `<header class="page-header">`, its `h1`
+and what belongs with it, and the class draws the `<hr>`'s line under the whole block, from the same `$hr-*` variables
+as `.topic-break`, beside it in `_bootstrap-overrides.scss`. A page whose header is a design of its own goes without the
+class, so nothing has to opt out.
 
-- **On every `h1`.** Closest to "always", but it splits the heading from what sits under it, and draws lines
-  inside the pages that lay out a header of their own (below).
-- **On the `h1`, with those header layouts opting out through one class.** Quick, but it brings the exceptions
-  back.
-- **On a `<header>` wrapping each page's heading block**: the `h1` with any back link or buttons, the line under
-  the whole block. The pages with header layouts already have the wrapper. Claude's suggestion.
+The shapes, each with the page that settles it. The last three rows are Claude's suggestions, for Steve to decide
+when we reach them:
 
-The pages as of 2026-12-05; families 8 to 12 may change them:
+| Shape | Settled on | Then | Pages |
+|---|---|---|---|
+| `h1`, then `<hr>` | Contact (done) | Looks the same, without the `<hr>` | About, Community, Create Conference, Create League, Discord Bot, FAQ, Master Game Change Request, Master Game Request, Site Updates, Top Bids and Drops |
+| `h1` with no line | How to Play (done) | Gains the line; text that introduces the page goes below it | Action Processing Dry Run Results, Admin Console, Advanced Game Stats, Game Changes, Most Desired Reviews, Not Found |
+| `h1` beside a year select | Public Leagues | The line under both; the layout League, Conference and Master Games each have a copy of moves into `.page-header` | Conference, League, Master Games |
+| `h1`, then buttons or links | Master Game Creator | Buttons go right of the title, wrapping under it on a phone; a back link stays under the title, above the line | Active Master Game Requests, Active Master Game Change Requests, Site Announcements, Support Tickets, Master Game Editor, Pending Discord Game Updates, League All Time Stats, League History, Conference History, Edit League, Manage Drafts, Master Game (in its column beside the cover art) |
+| A header of its own | Fantasy Critic Plus | No `page-header`, no line | Critics Royale, Home, Publisher, Royale Group, Royale Group Quarter, Royale History, Royale Publisher, Welcome |
 
-- **`h1` then `<hr>`** (11): About, Community, Contact, Create Conference, Create League, Discord Bot, FAQ, Master
-  Game Change Request, Master Game Request, Site Updates, Top Bids and Drops. The same look, without the `<hr>`.
-- **`h1`, then buttons or a back link, then `<hr>`** (10): Active Master Game Requests, Active Master Game Change
-  Requests, Site Announcements, Support Tickets, Master Game Creator, Master Game Editor, Pending Discord Game
-  Updates, Conference History, Edit League, Manage Drafts. On the `h1`, the line moves above the buttons or link.
-- **`h1` with no `<hr>`** (9): Action Processing Dry Run Results, Admin Console, Advanced Game Stats, Game Changes,
-  How to Play (its `<hr>` comes after the intro well), League All Time Stats, League History, Most Desired Reviews,
-  Not Found. Each gains a line.
-- **A header layout of its own** (16): League and Conference (name beside links in a flex row), Master Games and
-  Public Leagues (beside a year select), Master Game (in a column beside the cover art), Publisher (two `h1`s, one
-  per layout), Royale Publisher, Royale Group, Royale Group Quarter and Royale History (in the grey
-  `publisher-header` boxes), Critics Royale (two `h1`s: the logo from 1000px, the text below), Fantasy Critic Plus
-  (a logo, `mb-0`), Home (in the welcome well) and Welcome (the hero, over the background).
-- **The account pages** are Razor. Check whether they load the same stylesheet before the rule lands.
+The account pages are Razor with their own stylesheet (`identity.css`), so the rule doesn't reach them.
 
 Screenshot compare unfiltered, since every page changes.
 
@@ -1730,3 +1722,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 12 | Master Game Creator | "(Settings)" couldn't be reached with a keyboard (item 13); Copy gave no sign that it had worked | A button; a toast |
 | 12 | Master Game Creator, Master Game Editor | The tag box had no label (item 11), under a Tags heading; the form was narrower than the page | Labelled as the other fields are; the page column's width |
 | 12 | The four master game pages | Buttons with the same name on every row, under headings with no text; h3s under the h1; blank while they loaded; "View master change game requests" and "GeneratedSQL" | Each names its request; headed Action; h2s, a little larger; spinners; "View master game change requests" and "Generated SQL" |
+| 13 | How to Play | No line under the title, as most pages have | The line, from `.page-header`; the intro sits between two lines, as About's does |
