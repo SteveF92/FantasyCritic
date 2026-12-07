@@ -1195,6 +1195,9 @@ Done, one at a time:
 - **`managerSetAutoDraftForm`** (2026-12-06), as Edit Auto Draft: the form, then what its choices mean. On a phone each
   publisher's name, mode and checkbox are stacked. Checked in the browser at 375 and 1280 with a real change and a failed
   request stubbed.
+- **`managerDraftGameForm`** (2026-12-06), as Player Draft, with `leagueGameSearch`, which takes the publisher to search for. It
+  drafts for whoever was next when it opened: if they pick for themself meanwhile, the server refuses the manager's pick.
+  Checked in the browser at 375 and 1280 with a real pick, and an unlisted one really refused that way.
 
 Notes:
 
@@ -1590,3 +1593,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Manage Tag Overrides | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Edit Player Auto Draft | The modes had no labels (axe `select-name`), and each checkbox was "Only from Watchlist" (item 11); Enter did nothing | Labelled by the publisher's name; each checkbox says whose it is; Enter submits |
 | 10e | Edit Player Auto Draft | On a phone, the name, mode and checkbox squeezed onto one line, in a box over the page | Stacked, in the shared modal, full screen on a phone |
+| 10e | Manager's Select Draft Game | If the player picked for themself while it was open, the manager's pick went to whoever was next then | It's for the publisher it opened for, or it's refused |
+| 10e | Manager's Select Draft Game | The search, its results, the game and the result were one long column; its text was in a blue box, and two lines of it were labels (item 12); the custom name had no label (item 11) | Player Draft's two steps; plain text; labelled |
+| 10e | Manager's Select Draft Game | On a phone, a box over the page | The shared modal, full screen on a phone |

@@ -72,8 +72,8 @@ interface LeagueGameSearchData {
   selectedOtherPublisher: LeaguePublisherViewModel | null;
 }
 
-// Finds a game for the user's publisher to bid on, draft or watch: by name, the top available ones, or from the lists its
-// props turn on. It loads nothing until start() is called, since a closed modal still renders what's in it.
+// Finds a game for a publisher to bid on, draft or watch: by name, the top available ones, or from the lists its props turn
+// on. It loads nothing until start() is called, since a closed modal still renders what's in it.
 export default defineComponent({
   setup() {
     return { slotsLabelID: `league-game-search-${useId()}-slots`, search: useRequest() };
@@ -85,6 +85,8 @@ export default defineComponent({
     SearchSlotTypeBadge
   },
   props: {
+    // Whose game it'll be, if not the user's own publisher. The watchlists are always the user's.
+    publisherId: { type: String as PropType<string | null>, default: null },
     myWatchlist: { type: Boolean, default: false },
     publicBids: { type: Boolean, default: false },
     // The user's watchlists in their other leagues.
@@ -112,6 +114,9 @@ export default defineComponent({
     ...mapState(useLeagueStore, ['requiredLeagueYear', 'requiredUserPublisher']),
     otherPublishers(): LeaguePublisherViewModel[] {
       return this.requiredLeagueYear.allPublishersForUser.filter((x) => x.publisherID !== this.requiredUserPublisher.publisherID);
+    },
+    publisherIDToSearchFor(): string {
+      return this.publisherId ?? this.requiredUserPublisher.publisherID;
     },
     hasSourceButtons(): boolean {
       return (
@@ -150,9 +155,7 @@ export default defineComponent({
       await this.fetchGames('search', null, () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID));
     },
     async getTopGames(): Promise<void> {
-      await this.fetchGames('topAvailable', null, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID, null)
-      );
+      await this.fetchGames('topAvailable', null, () => leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.publisherIDToSearchFor, null));
     },
     async getQueuedGames(): Promise<void> {
       await this.fetchGames('watchlist', null, () => leagueClient.currentQueuedGameYears(this.requiredUserPublisher.publisherID, null));
@@ -170,7 +173,7 @@ export default defineComponent({
       const slotJSON = JSON.stringify(slotInfo);
       const base64Slot = btoa(slotJSON);
       await this.fetchGames('topAvailable', slotKey, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID, base64Slot)
+        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.publisherIDToSearchFor, base64Slot)
       );
     },
     async fetchGames(searchMode: SearchMode, slotKeyToSelect: string | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
