@@ -7,13 +7,13 @@
         <masterGamePopover v-if="game.masterGame" :master-game="game.masterGame" hide-image>
           <tradeGameCover :master-game="game.masterGame" :counter-pick="game.counterPick"></tradeGameCover>
         </masterGamePopover>
-        <button type="button" class="remove-button" :aria-label="`Remove ${game.gameName}`" @click="removeGame(game)">
+        <button type="button" class="remove-button" :aria-label="`Remove ${game.gameName}`" :disabled="disabled" @click="removeGame(game)">
           <font-awesome-icon icon="times" class="me-0" />
         </button>
       </li>
     </ul>
 
-    <b-button :id="`${baseID}-add`" variant="secondary" class="w-100 mb-3" :disabled="!canAddGame" @click="$emit('add')">Add Game</b-button>
+    <b-button :id="`${baseID}-add`" variant="secondary" class="w-100 mb-3" :disabled="disabled || !canAddGame" @click="$emit('add')">Add Game</b-button>
 
     <label :for="`${baseID}-budget`" class="form-label">Budget (Current Budget: {{ formatCurrency(currentBudget, 0) }})</label>
     <ValidationField v-slot="{ errors }" :model-value="budget" :name="`${baseID}-budget`" label="Budget" :rules="`integer|min_value:0|max_value:${currentBudget}`" validate-on-mount>
@@ -45,7 +45,9 @@ export default defineComponent({
     heading: { type: String, required: true },
     games: { type: Array as PropType<PublisherGameViewModel[]>, required: true },
     canAddGame: { type: Boolean, required: true },
-    currentBudget: { type: Number, required: true }
+    currentBudget: { type: Number, required: true },
+    // While the trade is being proposed.
+    disabled: { type: Boolean, default: false }
   },
   emits: {
     'update:modelValue': (_value: number | '') => true,

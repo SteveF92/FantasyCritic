@@ -3,7 +3,7 @@
     <form v-show="!addingTo" @submit.prevent="proposeTrade">
       <div class="mb-3">
         <label for="trade-counter-party" class="form-label">Publisher to trade with</label>
-        <b-form-select id="trade-counter-party" v-model="counterPartyID" @update:model-value="clearReceived">
+        <b-form-select id="trade-counter-party" v-model="counterPartyID" :disabled="submit.isBusy" @update:model-value="clearReceived">
           <option v-for="publisher in otherPublishers" :key="publisher.publisherID" :value="publisher.publisherID">
             {{ publisher.publisherName }}
           </option>
@@ -19,6 +19,7 @@
             :games="offeredGames"
             :can-add-game="getAvailableGames('offer').length > 0"
             :current-budget="requiredUserPublisher.budget"
+            :disabled="submit.isBusy"
             @add="startAddingTo('offer')"
             @remove="removeGame('offer', $event)"></tradeSide>
           <tradeSide
@@ -28,6 +29,7 @@
             :games="receivedGames"
             :can-add-game="getAvailableGames('receive').length > 0"
             :current-budget="counterParty.budget"
+            :disabled="submit.isBusy"
             @add="startAddingTo('receive')"
             @remove="removeGame('receive', $event)"></tradeSide>
         </div>
