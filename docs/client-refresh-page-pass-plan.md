@@ -1207,6 +1207,8 @@ Done, one at a time:
   stubbed, and dragged at 375 with the mouse and with simulated touches. Not tried with a finger.
 - **`draftScheduleModal`** (2026-12-06), as Eligibility Overrides, its table cards on a phone. Checked in the browser at 375 and 1280
   with two drafts.
+- **`changeLeagueOptionsForm`** (2026-12-06), a form on the shared modal, its text as it was. Checked in the browser with a league
+  really made public at 375 and private again at 1280, and a failed request stubbed.
 
 Notes:
 
@@ -1611,3 +1613,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Set Draft Order | Its text was all labels (item 12) | Paragraphs |
 | 10e | Set Draft Order | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Draft Schedule | An OK button that only closed it; on a phone, a table wider than the box over the page | No footer, as the overrides; cards, in the shared modal, full screen on a phone |
+| 10e | Change League Options | Change Settings could be pressed with nothing changed; a name over 150 characters was only refused by the database; Enter did nothing; the error was at the top, off the screen | Disabled until something changes; the field stops there; Enter submits; under the button, and scrolled to |
+| 10e | Change League Options | On a phone, a box over the page | The shared modal, full screen on a phone |
