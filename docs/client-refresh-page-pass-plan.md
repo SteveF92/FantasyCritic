@@ -6,7 +6,7 @@ follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
 Under way (2026-12-06): families 1 to 9 are done, and the League page through 10e, whose UI tests and
-screenshot compare haven't been run. Families 11 and 12 are done but for theirs.
+screenshot compare haven't been run. Families 11, 12 and 13 are done but for theirs.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -134,8 +134,13 @@ their family.
 - **A line between boxes or sections is `.topic-break`** (Steve, 2026-12-04): on the element that starts the next
   part, it draws an `<hr>`'s line in the gap above it, from the `$hr-*` variables in `_bootstrap-overrides.scss`.
   Where the parts are elements of their own (wells, sections, a field's block), their edges already mark the break,
-  so a screen reader needn't be told of a separator as well. The `<hr>` under each page's `h1` stays until
-  [family 13](#13-page-headers). Create League was first.
+  so a screen reader needn't be told of a separator as well. The line under a page's title is
+  `.page-header`'s. Create League was first.
+- **A page opens with `<header class="page-header">`** (Steve, 2026-12-06), which draws the line under it, from
+  `_bootstrap-overrides.scss`. In it, the `h1`, then any controls (a year select, buttons), which sit at the other end
+  of the row, or under the title where they don't fit. A back link or a second name goes in a `<div>` with the `h1`;
+  other lines are full-width rows after the controls. Text that introduces the page goes below the header. A page whose
+  header is a design of its own goes without the class. Contact was first; [family 13](#13-page-headers) has them all.
 - **Table defaults** (`bordered`, `striped`, `responsive`) stay on each `b-table`: putting them in App.vue's
   defaults would need opt-outs on about 13 of the 53.
 - **Buttons are rounded now (Steve, 2026-12-05)**. A button bigger than it needs to be can be smaller, case by case, as long as it stays
@@ -1320,21 +1325,20 @@ the `<hr>`s that draw it today go (Steve, 2026-12-05). An `<hr>` there isn't a b
 started; a screen reader announces "separator" after every page's heading. One rule for every page also makes each
 page have exactly one real heading for it to sit under.
 
-Started 2026-12-06 with Contact and How to Play, then the other static pages. The rule: a page opens with `<header class="page-header">`, its `h1`
+Every page is done (2026-12-06), starting with Contact and How to Play. The rule: a page opens with `<header class="page-header">`, its `h1`
 and what belongs with it, and the class draws the `<hr>`'s line under the whole block, from the same `$hr-*` variables
 as `.topic-break`, beside it in `_bootstrap-overrides.scss`. A page whose header is a design of its own goes without the
 class, so nothing has to opt out.
 
-The shapes, each with the page that settles it. The last two rows are Claude's suggestions, for Steve to decide
-when we reach them:
+The shapes, each with the page that settled it:
 
 | Shape | Settled on | Then | Pages |
 |---|---|---|---|
 | `h1`, then `<hr>` | Contact (done) | Looks the same, without the `<hr>` | All done: About, Community, Create Conference, Create League, Discord Bot, FAQ, Master Game Change Request, Master Game Request, Site Updates, Top Bids and Drops |
 | `h1` with no line | How to Play (done) | Gains the line; text that introduces the page goes below it | All done: Action Processing Dry Run Results, Admin Console, Advanced Game Stats, Game Changes, Most Desired Reviews, Not Found |
 | `h1` beside a year select | Public Leagues (done) | The line under both. `.page-header` lays them out: the title and its controls at either end of a row, centred on each other, the controls under the title where they don't fit. Anything else under the title is a full-width row of the header, after the controls, so they stay centred on the title. A second name (League's) is part of the title's block instead, or on a phone the controls would come between the two. Each page's own copy of that layout goes | All done: Conference, League, Master Games |
-| `h1`, then buttons or links | Master Game Creator | Buttons go right of the title, wrapping under it on a phone; a back link stays under the title, above the line | Active Master Game Requests, Active Master Game Change Requests, Site Announcements, Support Tickets, Master Game Editor, Pending Discord Game Updates, League All Time Stats, League History, Conference History, Edit League, Manage Drafts, Master Game (in its column beside the cover art) |
-| A header of its own | Fantasy Critic Plus | No `page-header`, no line | Critics Royale, Home, Publisher, Royale Group, Royale Group Quarter, Royale History, Royale Publisher, Welcome |
+| `h1`, then buttons or links | Master Game Creator (done) | Buttons go right of the title, wrapping under it on a phone; a back link stays under the title, in a block with it, above the line | All done: Active Master Game Requests, Active Master Game Change Requests, Site Announcements, Support Tickets, Master Game Editor, Pending Discord Game Updates, League All Time Stats, League History, Conference History, Edit League, Manage Drafts, Master Game (in its column beside the cover art) |
+| A header of its own | Fantasy Critic Plus | No `page-header`, no line; nothing to change | Critics Royale, Home, Publisher, Royale Group, Royale Group Quarter, Royale History, Royale Publisher, Welcome |
 
 The account pages are Razor with their own stylesheet (`identity.css`), so the rule doesn't reach them.
 
@@ -1727,3 +1731,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 13 | Master Games, Conference | The year select touched the top nav; the space above the line was 24px or 26px, 16px on other pages | The select centred on the title, 5px lower on a desktop; the line 16px below the header on both |
 | 13 | Conference, where the year select doesn't fit beside the name | The links (Conference History, View Royale Group, Enable Royale) came between the name and the select | The select, then the links |
 | 13 | League | The Follow button and year select at the top of the title's row; the space above the line was 24px where the league has no conference | Centred on the title, or on the two names where the year has its own; 16px, as on other pages. A league in a conference with one name otherwise looks the same |
+| 13 | The seven admin pages with an Admin Console button, League History, League All Time Stats | Their buttons on a row of their own between the title and the line | Right of the title, under it on a phone |
