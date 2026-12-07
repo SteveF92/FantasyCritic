@@ -4,7 +4,7 @@
     <div>Check your email account for an email from us.</div>
     <span>
       If you are having issues, check out our
-      <a href="/faq#technical" target="_blank">FAQ</a>
+      <a href="/faq#general" target="_blank">FAQ</a>
       page.
     </span>
   </div>
