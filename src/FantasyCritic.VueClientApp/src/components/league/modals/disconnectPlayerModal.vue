@@ -8,7 +8,7 @@
       <li>If the player had any games on their publisher's watch list, they will be cleared.</li>
       <li>If this is a multi draft league, the publisher will be skipped in any future drafts.</li>
     </ul>
-    <p>If you chose to, you can transfer the publisher to a new player using the "Reassign a Publisher" option.</p>
+    <p>If you choose to, you can transfer the publisher to a new player using the "Reassign a Publisher" option.</p>
 
     <form @submit.prevent="disconnectPlayer">
       <div class="mb-3">
@@ -18,7 +18,10 @@
         </b-form-select>
       </div>
 
-      <div class="alert alert-warning">STEVEWRITES</div>
+      <div class="alert alert-warning">
+        This action is not easily reversible. You could re-assign the player back to the publisher, but all of the data listed above (bids, drops, trades, and watchlist) will be gone forever. You
+        should only do this if you are absolutely sure.
+      </div>
 
       <div v-if="publisherToDisconnect" class="mb-3">
         <label for="disconnectConfirmation" class="form-label">If you are sure you want to do this, please type "Disconnect Player" below.</label>
