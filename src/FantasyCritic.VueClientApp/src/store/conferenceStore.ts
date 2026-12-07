@@ -15,6 +15,9 @@ interface ConferenceStoreState {
   conferenceInviteCode?: string;
 }
 
+// Changing years quickly can have one year's request finish after the next one's. Not reactive: nothing renders from it.
+let latestConferenceYearRequest = 0;
+
 export const useConferenceStore = defineStore('conference', {
   state: (): ConferenceStoreState => ({ hasError: false, conferenceYear: null, conferenceInviteCode: undefined }),
   getters: {
@@ -57,12 +60,19 @@ export const useConferenceStore = defineStore('conference', {
       }
     },
     async _fetchConferenceYear(conferencePageParams: ConferencePageParams): Promise<void> {
+      const requestID = ++latestConferenceYearRequest;
+      const isLatest = () => requestID === latestConferenceYearRequest;
+
       try {
         const conferenceYear = await conferenceClient.getConferenceYear(conferencePageParams.conferenceID, conferencePageParams.year);
-        this.conferenceYear = conferenceYear;
-        document.title = conferenceYear.conference.conferenceName + ' - Fantasy Critic';
+        if (isLatest()) {
+          this.conferenceYear = conferenceYear;
+          document.title = conferenceYear.conference.conferenceName + ' - Fantasy Critic';
+        }
       } catch {
-        this.hasError = true;
+        if (isLatest()) {
+          this.hasError = true;
+        }
       }
     }
   }
