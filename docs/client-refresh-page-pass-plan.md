@@ -5,8 +5,8 @@ own plan because it's the longest step, and because each family will settle thin
 follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
-Under way (2026-12-06): families 1 to 9 are done, and the League page through 10d. 10e, the manager
-modals, has the five draft confirmations left, for Steve.
+Under way (2026-12-06): families 1 to 9 are done, and the League page through 10e, whose UI tests and
+screenshot compare haven't been run.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -1215,18 +1215,15 @@ Done, one at a time:
 - **`underReviewModal`** (2026-12-06), the same, with its time limit as the one warning, above the button. Checked in the browser at
   375 and 1280 with a finished year stubbed and a real refusal: the seeded database has no finished year with a league in it.
   That's every league modal.
-
-Left, for Steve (2026-12-06): the five draft confirmations, `setPauseModal`, `undoLastDraftActionModal`,
-`skipCurrentDraftPickModal`, `resetDraftModal` and `startDraftModal`. They're alike, so one answer does for all:
-
-- **Their shape.** Each is a small box titled "Warning!" with Cancel and OK, which closes before its request finishes, so an
-  error is a toast. The others here name the action in the title and on the button, and stay open until it's done.
-- **Skip's typed confirmation.** "SKIP TURN" has to be typed, though Undo Last Drafted Game takes a skip back. Reset's
-  "RESET DRAFT" loses every pick.
-- **Either way:** the two typed boxes have no label (item 11; axe `label` on Reset's), and Enter does nothing in them.
+- **`setPauseModal`, `undoLastDraftActionModal`, `skipCurrentDraftPickModal`, `resetDraftModal`, `startDraftModal`** (2026-12-06), the
+  draft's confirmations (Steve): each names its action in its title and on its button, and stays open until it's done. Skip is
+  just the button, since Undo Last Drafted Game takes a skip back, except for one that ends the draft, after which the server
+  refuses both Undo and Reset. Reset keeps "RESET DRAFT", as it loses every pick. Checked in the browser with a draft really
+  paused, skipped and undone at 1280, and reset, started, resumed and ended by a skip at 375, with a real refusal. That's every
+  modal in 10e.
 
 The UI tests and the screenshot compare (against `06d645550`) haven't been run on 10e. `ManagerRosterTests`,
-`DraftControlTests` and `ManagerPlayerTests` are updated for it, and build.
+`DraftControlTests`, `DraftingTests` and `ManagerPlayerTests` are updated for it, and build.
 
 ### 11. Conference
 
@@ -1629,3 +1626,8 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Post New Message to League | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Mark Under Review | Once used, it changed to the other choice, title and all, as it closed | It stays as it was until it's gone |
 | 10e | Mark Under Review | All of its text was in an orange or blue box; the button was yellow or grey, in a footer; on a phone, a box over the page | Plain text, with the time limit as a warning above the button; the site's orange; the shared modal, full screen on a phone |
+| 10e | Pause, Undo, Skip and Reset Draft | Each was titled "Warning!" with an OK button, and closed before it was done, so a refusal was a red toast | The action's name on both; it stays open until it's done, with a refusal under the button |
+| 10e | Start Draft | The same, with a refusal at the top of the page | The same |
+| 10e | Skip Current Pick | "SKIP TURN" had to be typed, though Undo takes a skip back; a space before the 's in whose turn it is | Just the button; no space |
+| 10e | Reset Draft | The box to type in had no label (axe `label`); Enter did nothing | Labelled by its instruction; Enter submits |
+| 10e | Pause, Undo, Skip, Reset and Start Draft | On a phone, a box over the page | The shared modal, full screen on a phone |
