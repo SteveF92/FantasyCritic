@@ -59,3 +59,35 @@ describe('publisherStore move errors', () => {
     expect(store.moveGameError).toBe('');
   });
 });
+
+describe('publisherStore confirming positions', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.restoreAllMocks();
+  });
+
+  it("sends every slot after a cancel, even when nothing has moved since", () => {
+    const store = storeWithPublisher();
+    store.editableGameSlots = [{ slotNumber: 0, publisherGame: { publisherGameID: 'game' } }, { slotNumber: 1 }] as typeof store.editableGameSlots;
+    store.cleanGameSlots = store.editableGameSlots;
+    store.enterMoveMode();
+    store.cancelMoveMode();
+
+    store.enterMoveMode();
+
+    expect(store.desiredPositions).toEqual({ 0: 'game', 1: null });
+  });
+
+  it('leaves the page alone when the user has gone to another publisher', async () => {
+    const store = storeWithPublisher();
+    vi.spyOn(leagueClient, 'reorderPublisherGames').mockImplementation(async () => {
+      store.clearPublisherStoreData();
+    });
+    const reload = vi.spyOn(leagueClient, 'getLeagueYearForPublisher');
+
+    await store.confirmPositions();
+
+    expect(reload).not.toHaveBeenCalled();
+    expect(store.publisher).toBeNull();
+  });
+});

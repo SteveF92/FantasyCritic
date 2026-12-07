@@ -33,11 +33,13 @@ public sealed class NavigationTests : UiTestBase
         await Expect(Ui.Heading(page, "Woops!")).ToBeVisibleAsync();
     }
 
-    [Test]
-    public async Task OldCamelCaseUrlGoesToItsKebabCaseUrl()
+    // The old router took a URL in any case.
+    [TestCase("/publicLeagues")]
+    [TestCase("/publicleagues")]
+    public async Task OldCamelCaseUrlGoesToItsKebabCaseUrl(string path)
     {
         var page = await NewPageAsync();
-        await page.GotoAsync("/publicLeagues?from=bookmark");
+        await page.GotoAsync($"{path}?from=bookmark");
 
         await Expect(page).ToHaveURLAsync(new Regex("/public-leagues\\?from=bookmark$"));
         await Expect(Ui.Heading(page, "Public Leagues")).ToBeVisibleAsync();
@@ -70,6 +72,21 @@ public sealed class NavigationTests : UiTestBase
         await page.GoForwardAsync();
         await Expect(page).ToHaveURLAsync(new Regex("/faq$"));
         await Expect(Ui.Heading(page, "Frequently Asked Questions")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task BackFromALinkWithinThePageGoesBackToTheLinks()
+    {
+        var page = await NewPageAsync();
+        await page.GotoAsync("/faq");
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "Winning", Exact = true });
+        await link.ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex("/faq#"));
+        await Expect(link).Not.ToBeInViewportAsync();
+
+        await page.GoBackAsync();
+        await Expect(page).ToHaveURLAsync(new Regex("/faq$"));
+        await Expect(link).ToBeInViewportAsync();
     }
 
     [Test]

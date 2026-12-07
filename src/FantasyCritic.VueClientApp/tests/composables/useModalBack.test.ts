@@ -8,7 +8,7 @@ let history: ModalHistoryEntry[] = [];
 
 vi.mock('@/utilities/modalHistory', () => ({
   addModalHistoryEntry: (goBack: ModalHistoryEntry['goBack']) => {
-    const entry = { key: String(history.length), goBack };
+    const entry = { key: history.length, goBack };
     history.push(entry);
     return entry;
   },
