@@ -1,6 +1,7 @@
 <template>
-  <h1>Contact</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Contact</h1>
+  </header>
   <section>
     <h2>Adding new Games/Corrections</h2>
     <div class="text-well">

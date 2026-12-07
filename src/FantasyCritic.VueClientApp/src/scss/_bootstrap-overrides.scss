@@ -146,6 +146,18 @@ p a:not(.btn) {
   text-decoration: underline;
 }
 
+// The <header> a page opens with: its h1 and what belongs with it, over an <hr>'s line. A page whose header is a design of
+// its own (a logo, a framed box, the hero) goes without.
+.page-header {
+  margin-bottom: bs.$hr-margin-y;
+  padding-bottom: bs.$hr-margin-y;
+  border-bottom: bs.$hr-border-width solid bs.$hr-border-color;
+
+  h1 {
+    margin-bottom: 0;
+  }
+}
+
 // An <hr>'s line, in the gap above the element that starts a new topic: for a box or section that is its own
 // element, whose edges already mark the break, so a screen reader isn't told of a separator as well.
 .topic-break {
