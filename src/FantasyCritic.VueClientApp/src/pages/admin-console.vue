@@ -24,7 +24,8 @@
           <b-button size="sm" variant="warning" :aria-expanded="showMergeMasterGame" aria-controls="mergeMasterGameForm" @click="showMergeMasterGame = !showMergeMasterGame">Merge</b-button>
           <b-button size="sm" variant="info" :to="{ name: 'pendingMasterGameUpdates' }">Pending Discord updates</b-button>
         </div>
-        <form v-show="showMergeMasterGame" id="mergeMasterGameForm" class="mt-2" @submit.prevent="mergeMasterGame">
+        <!-- No submit button, so Enter doesn't merge: it can't be undone. -->
+        <form v-show="showMergeMasterGame" id="mergeMasterGameForm" class="mt-2" @submit.prevent>
           <div class="mb-3">
             <label for="removeMasterGameID" class="form-label">Master Game ID (To Remove)</label>
             <input id="removeMasterGameID" v-model="removeMasterGameID" type="text" autocomplete="off" class="form-control form-control-sm" />
@@ -33,7 +34,7 @@
             <label for="mergeIntoMasterGameID" class="form-label">Master Game ID (To Merge Into)</label>
             <input id="mergeIntoMasterGameID" v-model="mergeIntoMasterGameID" type="text" autocomplete="off" class="form-control form-control-sm" />
           </div>
-          <b-button type="submit" variant="danger" size="sm" :disabled="!canMergeMasterGame">Merge Games</b-button>
+          <b-button variant="danger" size="sm" :disabled="!canMergeMasterGame" @click="mergeMasterGame">Merge Games</b-button>
         </form>
       </section>
 
