@@ -7,7 +7,7 @@
     </div>
   </div>
   <hr />
-  <div v-if="createdGame" class="alert alert-success">
+  <div v-if="createdGame" class="alert alert-success" role="alert">
     Master Game created: {{ createdGame.masterGameID }}
     <span class="button-row d-inline-flex ms-2">
       <b-button variant="info" size="sm" @click="copyMasterGameID">Copy</b-button>
@@ -15,9 +15,7 @@
     </span>
   </div>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-  <b-alert v-if="parse.errorInfo" variant="danger" :model-value="true">{{ parse.errorInfo }}</b-alert>
-  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-  <div v-if="openCriticLink || steamID || ggLink">
+  <section v-if="openCriticLink || steamID || ggLink">
     <h2>Links</h2>
     <ul>
       <li>
@@ -43,96 +41,94 @@
       </li>
     </ul>
     <hr />
-  </div>
-  <div v-if="request?.requestNote" class="row">
-    <div class="col-lg-10 col-md-12 offset-lg-1 text-well">
-      <h2>Request Note</h2>
-      <p>{{ request.requestNote }}</p>
-    </div>
-  </div>
-  <div v-if="requestingPlayerLeagues.length > 0" class="row">
-    <div class="col-lg-10 col-md-12 offset-lg-1 text-well">
-      <h3>League Options for Requesting Player</h3>
-      <ul>
-        <li v-for="(league, index) in requestingPlayerLeagues" :key="league.key">
-          League {{ index + 1 }}
-          <router-link :to="{ name: 'league', params: { leagueid: league.options.leagueID, year: league.options.year } }" class="league-link">(Link)</router-link>
-          <template v-if="league.supportedYear">
-            <span v-b-modal="`leagueOptionsModal_${league.key}`" class="fake-link action">(Settings)</span>
-            <leagueOptionsModal :league-year-options="league.options" :supported-year="league.supportedYear"></leagueOptionsModal>
-          </template>
-        </li>
-      </ul>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-lg-10 col-md-12 offset-lg-1 text-well">
-      <ValidationForm v-slot="{ meta }" as="">
-        <form @submit.prevent="createMasterGame">
-          <div class="mb-3">
-            <label for="gameName" class="form-label">Game Name</label>
-            <ValidationField v-slot="{ errors }" :model-value="gameName" name="Game Name" rules="required">
-              <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control" aria-describedby="gameName-error" />
-              <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
-            </ValidationField>
-          </div>
+  </section>
+  <section v-if="request?.requestNote" class="text-well mb-3">
+    <h2>Request Note</h2>
+    <p>{{ request.requestNote }}</p>
+  </section>
+  <section v-if="requestingPlayerLeagues.length > 0" class="text-well mb-3">
+    <h2>League Options for Requesting Player</h2>
+    <ul>
+      <li v-for="(league, index) in requestingPlayerLeagues" :key="league.key">
+        League {{ index + 1 }}
+        <router-link :to="{ name: 'league', params: { leagueid: league.options.leagueID, year: league.options.year } }" class="league-link">(Link)</router-link>
+        <template v-if="league.supportedYear">
+          <button v-b-modal="`leagueOptionsModal_${league.key}`" type="button" class="link-button">(Settings)</button>
+          <leagueOptionsModal :league-year-options="league.options" :supported-year="league.supportedYear"></leagueOptionsModal>
+        </template>
+      </li>
+    </ul>
+  </section>
+  <div class="text-well">
+    <ValidationForm v-slot="{ meta }" as="">
+      <form @submit.prevent="createMasterGame">
+        <div class="mb-3">
+          <label for="gameName" class="form-label">Game Name</label>
+          <ValidationField v-slot="{ errors }" :model-value="gameName" name="Game Name" rules="required">
+            <input id="gameName" v-model="gameName" name="Game Name" type="text" class="form-control" aria-describedby="gameName-error" />
+            <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
+          </ValidationField>
+        </div>
 
-          <div class="mb-3">
-            <label for="releaseDate" class="form-label">Release Date</label>
-            <dateInput id="releaseDate" v-model="releaseDate" />
-          </div>
+        <div class="mb-3">
+          <label for="releaseDate" class="form-label">Release Date</label>
+          <dateInput id="releaseDate" v-model="releaseDate" />
+        </div>
 
-          <div class="button-row mb-3">
-            <b-button variant="info" size="sm" @click="propagateDate">Propagate Date</b-button>
-            <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
-            <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
-          </div>
+        <div class="button-row mb-3">
+          <b-button variant="info" size="sm" @click="propagateDate">Propagate Date</b-button>
+          <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
+          <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
+        </div>
+        <b-alert v-if="parse.errorInfo" variant="danger" :model-value="true">{{ parse.errorInfo }}</b-alert>
 
-          <div class="mb-3">
-            <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
-            <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control" />
-          </div>
-          <div class="mb-3">
-            <label for="minimumReleaseDate" class="form-label">Minimum Release Date</label>
-            <dateInput id="minimumReleaseDate" v-model="minimumReleaseDate" />
-          </div>
-          <div class="mb-3">
-            <label for="maximumReleaseDate" class="form-label">Maximum Release Date</label>
-            <dateInput id="maximumReleaseDate" v-model="maximumReleaseDate" />
-          </div>
-          <div class="mb-3">
-            <label for="earlyAccessReleaseDate" class="form-label">Early Access Release Date</label>
-            <dateInput id="earlyAccessReleaseDate" v-model="earlyAccessReleaseDate" />
-          </div>
-          <div class="mb-3">
-            <label for="internationalReleaseDate" class="form-label">International Release Date</label>
-            <dateInput id="internationalReleaseDate" v-model="internationalReleaseDate" />
-          </div>
+        <div class="mb-3">
+          <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
+          <input id="estimatedReleaseDate" v-model="estimatedReleaseDate" name="estimatedReleaseDate" class="form-control" />
+        </div>
+        <div class="mb-3">
+          <label for="minimumReleaseDate" class="form-label">Minimum Release Date</label>
+          <dateInput id="minimumReleaseDate" v-model="minimumReleaseDate" />
+        </div>
+        <div class="mb-3">
+          <label for="maximumReleaseDate" class="form-label">Maximum Release Date</label>
+          <dateInput id="maximumReleaseDate" v-model="maximumReleaseDate" />
+        </div>
+        <div class="mb-3">
+          <label for="earlyAccessReleaseDate" class="form-label">Early Access Release Date</label>
+          <dateInput id="earlyAccessReleaseDate" v-model="earlyAccessReleaseDate" />
+        </div>
+        <div class="mb-3">
+          <label for="internationalReleaseDate" class="form-label">International Release Date</label>
+          <dateInput id="internationalReleaseDate" v-model="internationalReleaseDate" />
+        </div>
 
-          <div class="mb-3">
-            <label for="openCriticID" class="form-label">OpenCritic ID</label>
-            <input id="openCriticID" v-model="openCriticID" name="openCriticID" type="number" class="form-control" />
-          </div>
+        <div class="mb-3">
+          <label for="openCriticID" class="form-label">OpenCritic ID</label>
+          <input id="openCriticID" v-model="openCriticID" name="openCriticID" type="number" class="form-control" />
+        </div>
 
-          <div class="mb-3">
-            <label for="ggToken" class="form-label">GG| Token</label>
-            <input id="ggToken" v-model="ggToken" name="ggToken" class="form-control" />
-          </div>
+        <div class="mb-3">
+          <label for="ggToken" class="form-label">GG| Token</label>
+          <input id="ggToken" v-model="ggToken" name="ggToken" class="form-control" />
+        </div>
 
-          <h3>Tags</h3>
-          <masterGameTagSelector v-model="tags" include-system></masterGameTagSelector>
+        <div class="mb-3">
+          <label for="tags" class="form-label">Tags</label>
+          <masterGameTagSelector id="tags" v-model="tags" include-system></masterGameTagSelector>
+        </div>
 
-          <div class="mb-3">
-            <label for="notes" class="form-label">Other Notes</label>
-            <input id="notes" v-model="notes" name="notes" class="form-control" />
-          </div>
+        <div class="mb-3">
+          <label for="notes" class="form-label">Other Notes</label>
+          <input id="notes" v-model="notes" name="notes" class="form-control" />
+        </div>
 
-          <div class="mb-3">
-            <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy" />
-          </div>
-        </form>
-      </ValidationForm>
-    </div>
+        <div class="mb-3">
+          <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy || alreadyCreated" />
+        </div>
+        <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+      </form>
+    </ValidationForm>
   </div>
 </template>
 
@@ -152,6 +148,7 @@ import {
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { getGGLinkForGame } from '@/utilities/ggLinks';
 import { openCriticLink } from '@/utilities/openCriticLinks';
+import { makeToast } from '@/utilities/toast';
 import DateInput from '@/components/generic/dateInput.vue';
 import LeagueOptionsModal from '@/components/leagueSettings/modals/leagueOptionsModal.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
@@ -174,6 +171,7 @@ interface RequestingPlayerLeague {
 
 interface MasterGameCreatorData {
   createdGame: MasterGameViewModel | null;
+  lastCreateRequest: CreateMasterGameRequest | null;
   request: MasterGameRequestViewModel | null;
   //A number input's value: '' when empty.
   openCriticID: number | '';
@@ -201,6 +199,7 @@ export default defineComponent({
   data(): MasterGameCreatorData {
     return {
       createdGame: null,
+      lastCreateRequest: null,
       request: null,
       openCriticID: '',
       ggToken: '',
@@ -229,6 +228,31 @@ export default defineComponent({
     ggLink(): string | undefined {
       return getGGLinkForGame({ ggToken: this.ggToken }) ?? undefined;
     },
+    createRequest(): CreateMasterGameRequest {
+      const ggToken = this.ggToken.trim();
+      return {
+        gameName: this.gameName,
+        estimatedReleaseDate: this.estimatedReleaseDate,
+        minimumReleaseDate: this.minimumReleaseDate ?? undefined,
+        maximumReleaseDate: this.maximumReleaseDate ?? undefined,
+        earlyAccessReleaseDate: this.earlyAccessReleaseDate ?? undefined,
+        internationalReleaseDate: this.internationalReleaseDate ?? undefined,
+        releaseDate: this.releaseDate ?? undefined,
+        openCriticID: this.openCriticID === '' ? undefined : this.openCriticID,
+        ggToken: ggToken || undefined,
+        tags: this.tags.map((x) => x.name),
+        notes: this.notes,
+        //The server's defaults for a new game.
+        syncWithExternalAPIs: true,
+        useSimpleEligibility: false,
+        delayContention: false,
+        showNote: false
+      };
+    },
+    //The form keeps its values once the game is created, so it can't be sent again until one of them changes.
+    alreadyCreated(): boolean {
+      return !!this.lastCreateRequest && JSON.stringify(this.createRequest) === JSON.stringify(this.lastCreateRequest);
+    },
     requestingPlayerLeagues(): RequestingPlayerLeague[] {
       if (!this.request) {
         return [];
@@ -247,29 +271,16 @@ export default defineComponent({
   },
   methods: {
     async createMasterGame(): Promise<void> {
-      const ggToken = this.ggToken.trim();
-      const request: CreateMasterGameRequest = {
-        gameName: this.gameName,
-        estimatedReleaseDate: this.estimatedReleaseDate,
-        minimumReleaseDate: this.minimumReleaseDate ?? undefined,
-        maximumReleaseDate: this.maximumReleaseDate ?? undefined,
-        earlyAccessReleaseDate: this.earlyAccessReleaseDate ?? undefined,
-        internationalReleaseDate: this.internationalReleaseDate ?? undefined,
-        releaseDate: this.releaseDate ?? undefined,
-        openCriticID: this.openCriticID === '' ? undefined : this.openCriticID,
-        ggToken: ggToken || undefined,
-        tags: this.tags.map((x) => x.name),
-        notes: this.notes,
-        //The server's defaults for a new game.
-        syncWithExternalAPIs: true,
-        useSimpleEligibility: false,
-        delayContention: false,
-        showNote: false
-      };
+      if (this.alreadyCreated) {
+        return;
+      }
 
+      this.createdGame = null;
+      const request = this.createRequest;
       const result = await this.submit.makeRequest(() => factCheckerClient.createMasterGame(request), 'Something went wrong when creating the master game.');
       if (result.ok) {
         this.createdGame = result.value;
+        this.lastCreateRequest = request;
         window.scroll({
           top: 0,
           left: 0,
@@ -283,6 +294,7 @@ export default defineComponent({
       }
 
       await navigator.clipboard.writeText(this.createdGame.masterGameID);
+      makeToast('Master Game ID copied to clipboard.');
     },
     async parseEstimatedReleaseDate(): Promise<void> {
       if (this.releaseDate || !this.estimatedReleaseDate) {
@@ -335,27 +347,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.select-cell {
-  text-align: center;
-}
-
-.eligibility-explanation {
-  margin-bottom: 50px;
-  max-width: 1300px;
-}
-
-.eligibility-section {
-  margin-bottom: 30px;
-}
-
-.eligibility-description {
-  margin-top: 25px;
-}
-
-.checkbox-label {
-  padding-left: 25px;
-}
-
 label {
   font-size: 18px;
 }
