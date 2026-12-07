@@ -257,29 +257,26 @@
     </div>
   </div>
 
-  <b-modal
-    id="grantSuperDropsModal"
-    ref="grantSuperDropsModalRef"
-    title="Grant Super Drops"
-    :ok-disabled="!superDropsConfirmed"
-    ok-variant="danger"
-    ok-title="Queue job"
-    @ok="grantSuperDrops"
-    @hidden="superDropConfirmation = ''">
+  <responsiveModal id="grantSuperDropsModal" ref="grantSuperDropsModalRef" title="Grant Super Drops" no-footer @show="superDropConfirmation = ''">
     <p>This queues a job that grants super drops to every eligible publisher that has not already received them.</p>
-    <p>
-      If you are sure, type
-      <strong>I want to grant super drops</strong>
-      into the box below and click the button.
-    </p>
-    <input v-model="superDropConfirmation" type="text" class="form-control" />
-  </b-modal>
+    <form @submit.prevent="grantSuperDrops">
+      <div class="mb-3">
+        <label for="superDropConfirmation" class="form-label fw-normal">
+          If you are sure, type
+          <strong>I want to grant super drops</strong>
+          into the box below and click the button.
+        </label>
+        <input id="superDropConfirmation" v-model="superDropConfirmation" type="text" autocomplete="off" class="form-control" />
+      </div>
+      <b-button type="submit" variant="danger" class="w-100" :disabled="!canGrantSuperDrops">Queue job</b-button>
+    </form>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
-import type { BModal, TableField } from 'bootstrap-vue-next';
+import type { TableField } from 'bootstrap-vue-next';
 import { DateTime } from 'luxon';
 
 import {
@@ -299,6 +296,7 @@ import { useConfirm } from '@/utilities/confirm';
 import { formatDateTime } from '@/utilities/formatters';
 import RecentJobsTable from '@/components/admin/recentJobsTable.vue';
 import ServiceMonitor from '@/components/admin/serviceMonitor.vue';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import ToggleSwitch from '@/components/generic/toggleSwitch.vue';
 import { useRequest, type RequestResult } from '@/composables/useRequest';
 
@@ -351,6 +349,7 @@ export default defineComponent({
   },
   components: {
     RecentJobsTable,
+    ResponsiveModal,
     ServiceMonitor,
     ToggleSwitch
   },
@@ -394,8 +393,8 @@ export default defineComponent({
     canResendConfirmationEmail(): boolean {
       return !!this.resendConfirmationUserID.trim() && !this.action.isBusy;
     },
-    superDropsConfirmed(): boolean {
-      return this.superDropConfirmation === 'I want to grant super drops';
+    canGrantSuperDrops(): boolean {
+      return this.superDropConfirmation.trim() === 'I want to grant super drops' && !this.action.isBusy;
     },
     gitRefName(): string | null {
       if (!this.buildInfo || !this.buildInfo.gitRef) {
@@ -531,13 +530,18 @@ export default defineComponent({
       await (this.$refs.serviceMonitor as InstanceType<typeof ServiceMonitor> | undefined)?.refresh();
     },
     showGrantSuperDrops(): void {
-      (this.$refs.grantSuperDropsModalRef as InstanceType<typeof BModal> | undefined)?.show();
+      this.grantSuperDropsModal()?.show();
+    },
+    grantSuperDropsModal(): InstanceType<typeof ResponsiveModal> | undefined {
+      return this.$refs.grantSuperDropsModalRef as InstanceType<typeof ResponsiveModal> | undefined;
     },
     async grantSuperDrops(): Promise<void> {
-      if (!this.superDropsConfirmed) {
+      if (!this.canGrantSuperDrops) {
         return;
       }
 
+      //As with the other jobs, whether it was queued is in the banner at the top of the page.
+      this.grantSuperDropsModal()?.hide();
       await this.enqueueJob('Grant Super Drops', () => adminClient.grantSuperDrops());
     },
     async mergeMasterGame(): Promise<void> {

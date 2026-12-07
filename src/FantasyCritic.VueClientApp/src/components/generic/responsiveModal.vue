@@ -51,6 +51,9 @@ export default defineComponent({
     }
   },
   methods: {
+    show(): void {
+      this.open = true;
+    },
     hide(): void {
       this.open = false;
     },
