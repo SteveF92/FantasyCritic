@@ -69,7 +69,7 @@
       <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite || inviteCode)" class="alert alert-warning">You are viewing a private league.</div>
 
       <draftCompleteModal ref="draftCompleteModalRef"></draftCompleteModal>
-      <startDraftModal @draftStarted="startDraft"></startDraftModal>
+      <startDraftModal @draftStarted="onDraftStarted"></startDraftModal>
 
       <div v-if="inviteCode && !league.userIsInLeague && !playStarted" class="alert alert-secondary">
         You have been invited to join this league.
@@ -157,7 +157,7 @@ import { mapActions, mapState } from 'pinia';
 import type { RouteLocationNormalized } from 'vue-router';
 import * as signalR from '@microsoft/signalr';
 
-import { leagueClient, leagueManagerClient, royaleGroupClient } from '@/api/clients';
+import { leagueClient, royaleGroupClient } from '@/api/clients';
 import type {
   AcceptInviteRequest,
   CreateLeagueTiedRoyaleGroupRequest,
@@ -166,8 +166,7 @@ import type {
   FollowLeagueRequest,
   JoinWithInviteLinkRequest,
   ManagerMessageViewModel,
-  RoyaleGroupStatusViewModel,
-  StartDraftRequest
+  RoyaleGroupStatusViewModel
 } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
@@ -404,16 +403,9 @@ export default defineComponent({
         await this.refreshLeagueYear();
       }
     },
-    async startDraft(): Promise<void> {
-      const request: StartDraftRequest = {
-        leagueID: this.requiredLeagueYear.leagueID,
-        year: this.requiredLeagueYear.year
-      };
-      const result = await this.submit.makeRequest(() => leagueManagerClient.startDraft(request), 'Failed to start draft.');
-      if (result.ok) {
-        await this.refreshLeagueYear();
-        await this.startHubConnection();
-      }
+    async onDraftStarted(): Promise<void> {
+      await this.refreshLeagueYear();
+      await this.startHubConnection();
     },
     async followLeague(): Promise<void> {
       const model: FollowLeagueRequest = {
