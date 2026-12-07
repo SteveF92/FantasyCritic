@@ -6,7 +6,7 @@ follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
 Under way (2026-12-06): families 1 to 9 are done, and the League page through 10e, whose UI tests and
-screenshot compare haven't been run. Family 11 has started, with its two pages and every modal but Assign Players.
+screenshot compare haven't been run. Family 11 has started, which is done but for its UI tests and compare.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -282,7 +282,7 @@ their family.
     screen: a search, a results table, then the chosen game. It went first, and is full screen below `md`. League
     Options (family 7, `xl`) is too, since 10d (Steve, 2026-12-06). The rest are short forms and confirmations: Royale's name, icon, slogan, sell, budget, invite
     links, Create Publisher and Create Royale Group, and the Admin Console's Grant Super Drops. Conference's
-    are on the shared modal, all but Assign Players (family 11).
+    are on the shared modal too (family 11).
 
 ## Families
 
@@ -1229,8 +1229,6 @@ The UI tests and the screenshot compare (against `06d645550`) haven't been run o
 Pages: `conference`, `conference-history`. Components: `conference/` (`conferenceManagerActions`,
 `conferenceYearStandings`) and its ten modals. Captured as `conference-manager`.
 
-- **Assign Players' drag list** is the last colour-contrast failure in the app (4 elements).
-- **A modal submit button** with no form: `assignPlayers`.
 - **For Steve:** the pages load through the conference store, outside `useRequest`.
 - UI tests today: `ConferenceTests`.
 
@@ -1248,6 +1246,15 @@ Done so far:
   Checked in the browser on a new conference with all but the two year modals really used, at 375 or 1280, and real
   refusals from Invite/Remove Players, Edit Conference Settings and Promote; the year modals with their data and answers stubbed, since the
   seeded database has one open year.
+- **`assignPlayers`** (2026-12-06), with `assignedPlayerList`. Dragging stays on a large window, and on a phone each player has
+  a dropdown of the leagues (Steve). On a touch screen wide enough to drag, a row is picked up by holding it, so the modal can
+  still be scrolled. Locking still saves at once, and moves wait for the button. Checked in the browser at 1280 with a real
+  mouse drag, locked leagues refusing players both ways and a real save, and at 375 with a real save. Not tried with a finger.
+
+That's every file in the family. Its UI tests and compare (against `e9500ed4e`) haven't been run.
+
+- **For Steve:** the server doesn't stop a change to a league locked this year, only the form does. `AssignLeaguePlayers` collects
+  the locked leagues from earlier years alone.
 
 ### 12. Admin pages
 
@@ -1656,3 +1663,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 11 | Reassign League Manager | All of its text was in an orange box; it offered the league's own manager as the new one | What it does as plain text, what it costs as a warning above the button; everyone but the league's manager |
 | 11 | Promote New Conference Manager | Vanished instead of closing, since using it took away the manager's modals | Closes as the others do |
 | 11 | Conference page: Manager Actions | Offered Add New Conference Year with no year to start, and the two changes of manager with no one to choose | Each only when it can be used |
+| 11 | Assign Players | The unassigned players were a full-width list of tall rows above the leagues, so a drag to the last leagues was a long one; an empty league had almost nowhere to drop a player | They stay in view beside a grid of the leagues, in short rows, each list with its count; an empty league has room |
+| 11 | Assign Players, on a phone | Dragging was the only way to move a player, and dragging on a name moved the player instead of scrolling | A dropdown of the leagues on each player |
+| 11 | Assign Players | The buttons were at the end of the lists, and worked with nothing changed; the rows' text was too faint (the app's last contrast failure); obvious typo: "allows you assign" | Always in view, and disabled until something has changed; the site's list rows; "allows you to assign" |

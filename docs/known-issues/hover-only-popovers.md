@@ -28,7 +28,7 @@ Counted 2026-12-03. Find them with `v-b-popover` and `<template #target>` in `sr
 | `components/league/gameTables/slotTypeBadge.vue` | 4 | The REG, DRP, CPK and FLX slot badges |
 | `pages/conference.vue` | 3 | The primary league, your league and drafting icons |
 | `components/home/leagueTable.vue` | 4 | One Shot and Multi Draft icons, and the archive buttons |
-| `components/conference/modals/assignPlayers.vue` | 3 | The lock and unlock buttons, and the draft-started lock |
+| `components/conference/modals/assignPlayers.vue` | 1 | The draft-started lock, which a screen reader is told |
 | `pages/royale-publisher.vue` | 3 | Hidden games and actions, and "What does this mean?" on an ineligible game |
 | `components/league/activeBids.vue` | 2 | The CPK badge, and "This bid will fail!" |
 | `components/games/masterGameDetails.vue` | 2 | Minimum and Maximum Release Date |
