@@ -258,20 +258,7 @@
     </div>
   </div>
 
-  <responsiveModal id="grantSuperDropsModal" ref="grantSuperDropsModalRef" title="Grant Super Drops" no-footer @show="superDropConfirmation = ''">
-    <p>This queues a job that grants super drops to every eligible publisher that has not already received them.</p>
-    <form @submit.prevent="grantSuperDrops">
-      <div class="mb-3">
-        <label for="superDropConfirmation" class="form-label fw-normal">
-          If you are sure, type
-          <strong>I want to grant super drops</strong>
-          into the box below and click the button.
-        </label>
-        <input id="superDropConfirmation" v-model="superDropConfirmation" type="text" autocomplete="off" class="form-control" />
-      </div>
-      <b-button type="submit" variant="danger" class="w-100" :disabled="!canGrantSuperDrops">Queue job</b-button>
-    </form>
-  </responsiveModal>
+  <grantSuperDropsModal ref="grantSuperDropsModal" @confirmed="grantSuperDrops"></grantSuperDropsModal>
 </template>
 
 <script lang="ts">
@@ -295,9 +282,9 @@ import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useConfirm } from '@/utilities/confirm';
 import { formatDateTime } from '@/utilities/formatters';
+import GrantSuperDropsModal from '@/components/admin/modals/grantSuperDropsModal.vue';
 import RecentJobsTable from '@/components/admin/recentJobsTable.vue';
 import ServiceMonitor from '@/components/admin/serviceMonitor.vue';
-import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import ToggleSwitch from '@/components/generic/toggleSwitch.vue';
 import { useRequest, type RequestResult } from '@/composables/useRequest';
 
@@ -318,7 +305,6 @@ interface AdminConsoleData {
   removeMasterGameID: string;
   mergeIntoMasterGameID: string;
   resendConfirmationUserID: string;
-  superDropConfirmation: string;
   actionProcessingModeSwitch: boolean;
   automatedActionProcessingSwitch: boolean;
   automatedActionProcessingLoaded: boolean;
@@ -349,8 +335,8 @@ export default defineComponent({
     };
   },
   components: {
+    GrantSuperDropsModal,
     RecentJobsTable,
-    ResponsiveModal,
     ServiceMonitor,
     ToggleSwitch
   },
@@ -364,7 +350,6 @@ export default defineComponent({
       removeMasterGameID: '',
       mergeIntoMasterGameID: '',
       resendConfirmationUserID: '',
-      superDropConfirmation: '',
       actionProcessingModeSwitch: false,
       automatedActionProcessingSwitch: false,
       automatedActionProcessingLoaded: false,
@@ -393,9 +378,6 @@ export default defineComponent({
     },
     canResendConfirmationEmail(): boolean {
       return !!this.resendConfirmationUserID.trim() && !this.action.isBusy;
-    },
-    canGrantSuperDrops(): boolean {
-      return this.superDropConfirmation.trim() === 'I want to grant super drops' && !this.action.isBusy;
     },
     gitRefName(): string | null {
       if (!this.buildInfo || !this.buildInfo.gitRef) {
@@ -531,18 +513,9 @@ export default defineComponent({
       await (this.$refs.serviceMonitor as InstanceType<typeof ServiceMonitor> | undefined)?.refresh();
     },
     showGrantSuperDrops(): void {
-      this.grantSuperDropsModal()?.show();
-    },
-    grantSuperDropsModal(): InstanceType<typeof ResponsiveModal> | undefined {
-      return this.$refs.grantSuperDropsModalRef as InstanceType<typeof ResponsiveModal> | undefined;
+      (this.$refs.grantSuperDropsModal as InstanceType<typeof GrantSuperDropsModal> | undefined)?.show();
     },
     async grantSuperDrops(): Promise<void> {
-      if (!this.canGrantSuperDrops) {
-        return;
-      }
-
-      //As with the other jobs, whether it was queued is in the banner at the top of the page.
-      this.grantSuperDropsModal()?.hide();
       await this.enqueueJob('Grant Super Drops', () => adminClient.grantSuperDrops());
     },
     async mergeMasterGame(): Promise<void> {
