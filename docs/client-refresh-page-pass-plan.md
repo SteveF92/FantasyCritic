@@ -1212,6 +1212,9 @@ Done, one at a time:
 - **`addNewLeagueYearForm`** (2026-12-06), the same. Checked in the browser at 375 with the years and the new one stubbed: no seeded
   league is missing a year that's open. It goes on to Edit League, and Back from there is the league.
 - **`managerMessageModal`** (2026-12-06), the same. Checked in the browser at 375 with a message really posted.
+- **`underReviewModal`** (2026-12-06), the same, with its time limit as the one warning, above the button. Checked in the browser at
+  375 and 1280 with a finished year stubbed and a real refusal: the seeded database has no finished year with a league in it.
+  That's every league modal.
 
 Notes:
 
@@ -1622,3 +1625,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Start New Year | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Post New Message to League | Once ticked, "Show message to users not in league?" stayed ticked for the next message | Cleared each time it opens |
 | 10e | Post New Message to League | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Mark Under Review | Once used, it changed to the other choice, title and all, as it closed | It stays as it was until it's gone |
+| 10e | Mark Under Review | All of its text was in an orange or blue box; the button was yellow or grey, in a footer; on a phone, a box over the page | Plain text, with the time limit as a warning above the button; the site's orange; the shared modal, full screen on a phone |
