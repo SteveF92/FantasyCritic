@@ -1,6 +1,7 @@
 <template>
-  <h1>Master Game Correction Request</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Master Game Correction Request</h1>
+  </header>
   <b-alert v-if="successMessage" variant="success" :model-value="true">{{ successMessage }}</b-alert>
   <b-alert v-if="loadGame.errorInfo" variant="danger" :model-value="true">{{ loadGame.errorInfo }}</b-alert>
   <b-alert v-if="loadRequests.errorInfo" variant="danger" :model-value="true">{{ loadRequests.errorInfo }}</b-alert>

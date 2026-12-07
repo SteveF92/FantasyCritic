@@ -1,6 +1,7 @@
 <template>
-  <h1>Create a Conference</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Create a Conference</h1>
+  </header>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
     Unfortunately, conferences cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.

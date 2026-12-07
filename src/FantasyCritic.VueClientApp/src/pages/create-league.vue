@@ -1,6 +1,7 @@
 <template>
-  <h1>Create a League</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Create a League</h1>
+  </header>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
     Unfortunately, leagues cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.

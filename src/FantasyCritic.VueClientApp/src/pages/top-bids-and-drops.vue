@@ -1,6 +1,7 @@
 <template>
-  <h1>Top Bids and Drops</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Top Bids and Drops</h1>
+  </header>
 
   <div v-if="processDateInternal && selectedYear && selectedMonth" class="header-area">
     <h2>For Week Ending {{ formatDateLong(processDateInternal) }}</h2>
