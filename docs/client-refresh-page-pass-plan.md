@@ -1265,6 +1265,13 @@ Done, one at a time:
   **`action-processing-dry-run-results`** (2026-12-06), together (Steve): bugs, names and headings, with their layouts as they
   were. Checked in the browser at 1200, Support Tickets at 375 too: the dry run with the seeded database's bids and drops, the
   pending updates only loaded, and the other two with searches, tickets and announcements stubbed, refused and failing.
+- **`active-master-game-requests`**, **`active-master-game-change-requests`**, **`master-game-creator`** and
+  **`master-game-editor`** (2026-12-06), together. Someone else works through these requests too, so how they work stays the
+  same (Steve), including where Assign Game and Respond open their forms: above and below the list, with no jump to them.
+  Checked in the browser at 1200 with the seeded requests, and every action stubbed, refused and worked. That's every page.
+
+The UI tests and the screenshot compare (against `e9500ed4e`) haven't been run on family 12, and its pages aren't in
+`RouteSmokeTests`' accessibility scan yet.
 
 Left for later:
 
@@ -1273,13 +1280,14 @@ Left for later:
 
 Notes:
 
-- **Master Game Creator and Editor** nest `lg-10` blocks inside the page column (step 6).
-- **Master Game Creator's "(Settings)"** is a `span` with `v-b-modal` and `fake-link` (item 13).
+- **Master Game Creator and Editor** nest `lg-10` blocks inside the page column (step 6). Fixed.
+- **Master Game Creator's "(Settings)"** is a `span` with `v-b-modal` and `fake-link` (item 13). Fixed: what's left of
+  `fake-link` is Conference's copy-ID icon, in family 11.
 - **Unlabelled** (item 11): the Admin Console's confirmation box (Grant Super Drops, axe `label`), and an
   autocomplete on Master Game Editor (axe `label`), which is `masterGameTagSelector`'s `multiselect`; Master
   Game Creator's is the same, under the same `<h3>Tags</h3>`. The Recent Jobs filters' two `multiselect`s have
   only their placeholders, which go once a choice is made. `multiselect` and `masterGameTagSelector` take an
-  `id` for a `<label for>` to point at. Fixed on the Admin Console and the Recent Jobs filters.
+  `id` for a `<label for>` to point at. Fixed.
 - **The Admin Console's table** breaks `scrollable-region-focusable` at 375px. Fixed: Services' rows are cards there.
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
   announces a menu with no name: the Admin Console's Other Jobs and the year menus. An attribute passed to it wins,
@@ -1676,3 +1684,11 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 12 | Site Updates, Home: announcements | A link saved with an address but no label never showed, though Site Announcements listed it | Shown by its address, as there |
 | 12 | Action Processing Dry Run | A failed game's name was the link orange on the row's red, about 3:1; each table ended in a rule | White; a margin |
 | 12 | Support Tickets, Site Announcements, Pending Discord Game Updates, Action Processing Dry Run | Buttons with the same name on every row or section (item 11), in a column with no heading; Pending Discord Game Updates' headings were h3s under the h1, and its notices and the dry run's were announced (item 3); blank while the first three loaded | Each names its row or section; headed Action; h2s, a little larger; plain alerts; spinners |
+| 12 | Master Game Creator | Once a game was created, Submit could send it again, which the server refused with an error | Disabled until something changes (Steve) |
+| 12 | Master Game Creator, Master Game Editor | An error from Submit or Parse Estimated was at the top of a long form, off the screen, so the button seemed to do nothing | Beside the button |
+| 12 | Master Game Editor | Another game in the URL kept the old game until the new one loaded, or for good if it failed, and kept Minor Edit ticked, so the next edit wouldn't go to Discord (items 6 and 9); leaving the page loaded the game again | Cleared first; it loads only when the game changes |
+| 12 | Master Game Editor | Open to anyone signed in, though only a fact checker's requests work there | For the admin pages' roles, as the others are |
+| 12 | Master Game Requests, Change Requests | A refusal stayed up under the next request chosen (item 9); choosing another while one was being sent reported the wrong one, or dropped the new choice; a refused response to a change request showed above the list, its form below it | Cleared; not until it's sent; beside the form |
+| 12 | Master Game Creator | "(Settings)" couldn't be reached with a keyboard (item 13); Copy gave no sign that it had worked | A button; a toast |
+| 12 | Master Game Creator, Master Game Editor | The tag box had no label (item 11), under a Tags heading; the form was narrower than the page | Labelled as the other fields are; the page column's width |
+| 12 | The four master game pages | Buttons with the same name on every row, under headings with no text; h3s under the h1; blank while they loaded; "View master change game requests" and "GeneratedSQL" | Each names its request; headed Action; h2s, a little larger; spinners; "View master game change requests" and "Generated SQL" |
