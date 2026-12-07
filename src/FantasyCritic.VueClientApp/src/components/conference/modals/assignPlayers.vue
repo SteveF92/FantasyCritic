@@ -152,6 +152,12 @@ export default defineComponent({
       return this.leagues.find((x) => x.leagueID === leagueID)?.players ?? this.unassignedPlayers;
     },
     async setLockStatus(league: LeagueAssignment, locked: boolean): Promise<void> {
+      // The server refuses changes to a locked league, so what's been moved is saved before it's locked.
+      const savesFirst = locked && this.hasChanges;
+      if (savesFirst && !(await this.saveAssignments())) {
+        return;
+      }
+
       const request: SetConferenceLeagueLockStatusRequest = {
         conferenceID: this.requiredConference.conferenceID,
         year: this.requiredConferenceYear.year,
@@ -162,26 +168,37 @@ export default defineComponent({
       const result = await this.submit.makeRequest(() => conferenceClient.setConferenceLeagueLockStatus(request), 'Something went wrong when changing the lock status.');
       if (result.ok) {
         league.locked = locked;
+      }
+
+      if (savesFirst) {
+        await this.notifyAssignmentsSaved();
+      } else if (result.ok) {
         await this.refreshConferenceYear();
       }
     },
     async submitAssignments(): Promise<void> {
-      if (!this.canSubmit) {
-        return;
-      }
-
-      const request: AssignLeaguePlayersRequest = {
-        conferenceID: this.requiredConference.conferenceID,
-        year: this.requiredConferenceYear.year,
-        leagueAssignments: this.getAssignments()
-      };
-
-      const result = await this.submit.makeRequest(() => conferenceClient.assignLeaguePlayers(request), 'Something went wrong when assigning the players.');
-      if (!result.ok) {
+      if (!this.canSubmit || !(await this.saveAssignments())) {
         return;
       }
 
       (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
+      await this.notifyAssignmentsSaved();
+    },
+    async saveAssignments(): Promise<boolean> {
+      const leagueAssignments = this.getAssignments();
+      const request: AssignLeaguePlayersRequest = {
+        conferenceID: this.requiredConference.conferenceID,
+        year: this.requiredConferenceYear.year,
+        leagueAssignments
+      };
+
+      const result = await this.submit.makeRequest(() => conferenceClient.assignLeaguePlayers(request), 'Something went wrong when assigning the players.');
+      if (result.ok) {
+        this.savedAssignments = leagueAssignments;
+      }
+      return result.ok;
+    },
+    async notifyAssignmentsSaved(): Promise<void> {
       await this.notifyAction('Player Assignments have been updated.');
     }
   }

@@ -185,6 +185,13 @@ public sealed class ConferenceTests : UiTestBase
         await Expect(lockLeague).ToBeEnabledAsync();
         await Ui.DragAsync(page, leagueListAgain.GetByText(assignee.DisplayName, new() { Exact = true }), unassignedAgain);
         await Expect(unassignedAgain).ToContainTextAsync(assignee.DisplayName);
+
+        // Locking the league saves the move first.
+        await SubmitAsync(page, lockLeague, "AssignLeaguePlayers", "Player Assignments have been updated.");
+        await Expect(unlockLeague).ToBeEnabledAsync();
+        await Expect(assignAgain.GetByRole(AriaRole.Button, new() { Name = "Assign Players to Leagues" })).ToBeDisabledAsync();
+        var lockedLeagueYear = await conference.Manager.Session.League.GetLeagueYearAsync(leagueID, conference.Year, null);
+        Assert.That(lockedLeagueYear.Players.Select(player => player.User?.UserID), Does.Not.Contain(assignee.UserID));
     }
 
     /// <summary>
