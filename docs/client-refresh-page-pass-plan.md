@@ -135,7 +135,8 @@ their family.
   part, it draws an `<hr>`'s line in the gap above it, from the `$hr-*` variables in `_bootstrap-overrides.scss`.
   Where the parts are elements of their own (wells, sections, a field's block), their edges already mark the break,
   so a screen reader needn't be told of a separator as well. The line under a page's title is
-  `.page-header`'s. Create League was first.
+  `.page-header`'s. Create League was first. The static pages followed (2026-12-06), and on a `.row` the line stops at
+  its columns' content.
 - **A page opens with `<header class="page-header">`** (Steve, 2026-12-06), which draws the line under it, from
   `_bootstrap-overrides.scss`. In it, the `h1`, then any controls (a year select, buttons), which sit at the other end
   of the row, or under the title where they don't fit. A back link or a second name goes in a `<div>` with the `h1`;
@@ -1732,3 +1733,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 13 | Conference, where the year select doesn't fit beside the name | The links (Conference History, View Royale Group, Enable Royale) came between the name and the select | The select, then the links |
 | 13 | League | The Follow button and year select at the top of the title's row; the space above the line was 24px where the league has no conference | Centred on the title, or on the two names where the year has its own; 16px, as on other pages. A league in a conference with one name otherwise looks the same |
 | 13 | The seven admin pages with an Admin Console button, League History, League All Time Stats | Their buttons on a row of their own between the title and the line | Right of the title, under it on a phone |
+| 13 | About | With no Patreon donors to list, or while they loaded, two lines one under the other | One; each line belongs to the section below it |
+| 13 | Discord Bot: the commands | 20px between each line and its command's heading | 16px, as at every other line; the static pages' other lines look the same |
