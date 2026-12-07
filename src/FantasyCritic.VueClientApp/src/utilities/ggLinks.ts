@@ -17,7 +17,7 @@ export function getGGLinkForGame(masterGame: GGGame): string | null {
 }
 
 export function getGGCoverArtLinkForGame(masterGame: GGGame, width: number): string | null {
-  if (!masterGame.ggCoverArtFileName) {
+  if (!masterGame.ggToken || !masterGame.ggCoverArtFileName) {
     return null;
   }
 
