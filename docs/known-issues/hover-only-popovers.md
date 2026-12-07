@@ -26,7 +26,7 @@ Counted 2026-12-03. Find them with `v-b-popover` and `<template #target>` in `sr
 |---|---|---|
 | `components/league/gameTables/gameNameColumn.vue` | 15 | A game's status icons: unlinked, will not release, early access, delay in contention, counter picked, drop blocked, notes, needs an OpenCritic page or more reviews, manually scored, ineligible, invalid or empty counter pick |
 | `components/league/gameTables/slotTypeBadge.vue` | 4 | The REG, DRP, CPK and FLX slot badges |
-| `pages/conference.vue` | 4 | The copy-ID icon, and the primary league, your league and drafting icons |
+| `pages/conference.vue` | 3 | The primary league, your league and drafting icons |
 | `components/home/leagueTable.vue` | 4 | One Shot and Multi Draft icons, and the archive buttons |
 | `components/conference/modals/assignPlayers.vue` | 3 | The lock and unlock buttons, and the draft-started lock |
 | `pages/royale-publisher.vue` | 3 | Hidden games and actions, and "What does this mean?" on an ineligible game |

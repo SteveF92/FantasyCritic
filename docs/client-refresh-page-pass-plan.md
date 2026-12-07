@@ -6,7 +6,7 @@ follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
 Under way (2026-12-06): families 1 to 9 are done, and the League page through 10e, whose UI tests and
-screenshot compare haven't been run.
+screenshot compare haven't been run. Family 11 has started, with the Conference page.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -1231,15 +1231,19 @@ Pages: `conference`, `conference-history`. Components: `conference/` (`conferenc
 `conferenceYearStandings`) and its ten modals. Captured as `conference-manager`.
 
 - **Assign Players' drag list** is the last colour-contrast failure in the app (4 elements).
-- **The Enable Royale link and the copy-ID icon**, as on the League page (items 4 and 13).
-- **The year selector** has no label (item 11, axe `select-name`).
 - **`<label>` for prose** (item 12): `invitePlayers`.
-- **The store's load error** (`hasError`) is a raw div on both pages (item 3). Conference History's "Conference
+- **The store's load error** (`hasError`) is a raw div on Conference History (item 3), and its "Conference
   Manager Messages would show up here" is a `b-alert` of fixed copy.
 - **Modal submit buttons** with no form: `addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`,
   `conferenceManagerMessageModal`, `editConferenceSettings`, `manageActivePlayers`, `renewLeagueForNewYear`.
 - **For Steve:** the pages load through the conference store, outside `useRequest`.
 - UI tests today: `ConferenceTests`.
+
+Done so far:
+
+- **`conference`** (2026-12-06), with `conferenceYearStandings` and the Manager Actions button. It has the League page's
+  header and notices; the styles they share are in `_site.scss` (`title-with-button`, `manager-line`,
+  `manager-message-title`). The actions stay a dropdown: ten of them, all the manager's, don't need a sidebar.
 
 ### 12. Admin pages
 
@@ -1631,3 +1635,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Skip Current Pick | "SKIP TURN" had to be typed, though Undo takes a skip back; a space before the 's in whose turn it is | Just the button; no space |
 | 10e | Reset Draft | The box to type in had no label (axe `label`); Enter did nothing | Labelled by its instruction; Enter submits |
 | 10e | Pause, Undo, Skip, Reset and Start Draft | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 11 | Conference page: the copy-ID icon and Enable Royale | As the League page's were: a clickable icon inside the `h1`, and a link to `#` that a double click could send twice (items 4 and 13) | As the League page's are: a button beside the heading, named "Copy Conference ID to Clipboard", and a `.link-button` disabled while its request runs. Looks the same |
+| 11 | Conference page: the header and notices | The year select had no name (axe `select-name`); "Conference Manager:" was an h4 holding a value; the expired Plus notice was `role="alert"` of fixed copy, and the manager's message a `b-alert` with an h5 (items 3, 11 and 12) | A hidden "Year" label; a description list; plain alerts, the message's close button disabled while it dismisses; the load error a `b-alert`. Looks the same |
+| 11 | Conference page and Conference History | Changing years quickly could show the first year's conference under the second, if its answer came last (item 5) | Only the latest request's answer counts |
+| 11 | Conference page: Manager Actions | On a phone it touched the box or table below it; on a wider screen it sat 8px in from the column's edge | A gap below it, and level with the edge |
