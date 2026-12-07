@@ -1200,6 +1200,8 @@ Done, one at a time:
   Checked in the browser at 375 and 1280 with a real pick, and an unlisted one really refused that way.
 - **`managerDraftCounterPickForm`** (2026-12-06), the same, as Player Draft's counter picks. Checked in the browser at 375 with a
   draft's two counter picks, one of an unlisted game and the last ending the draft, and with an overridable warning stubbed.
+- **`draftCompleteModal`** (2026-12-06), still a small box. Its message about the next draft is only for when there is one.
+  Seen in the browser as a draft ended, for a league with one draft.
 
 Notes:
 
@@ -1601,3 +1603,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Manager's Select Counter Pick | A dropdown of names; if the player picked for themself while it was open, the manager's pick went to whoever was next then | The table and second step of the player's Select Counter Pick; refused then |
 | 10e | Manager's Select Counter Pick | The question about overriding came after the button, under an "Error!" | Above the button, under a "Warning!" |
 | 10e | Manager's Select Counter Pick | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Draft Complete! | After the last of several drafts, it talked about the next draft | What a league with one draft gets |
