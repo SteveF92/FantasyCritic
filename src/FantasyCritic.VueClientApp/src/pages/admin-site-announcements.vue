@@ -54,7 +54,7 @@
 
   <section class="mt-5">
     <h2>Posted announcements</h2>
-    <b-button variant="info" class="mb-3" :disabled="load.isBusy" @click="refreshAnnouncements">Refresh</b-button>
+    <b-button variant="info" class="mb-3" :disabled="load.isBusy || submit.isBusy" @click="refreshAnnouncements">Refresh</b-button>
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <loadingSpinner v-if="!announcements && load.isBusy"></loadingSpinner>
     <p v-else-if="announcements && !announcements.length" class="text-body-secondary">No announcements have been posted yet.</p>
@@ -215,6 +215,7 @@ export default defineComponent({
         linkLabel: this.form.linkLabel
       };
 
+      this.jobAttempted = '';
       const result = await this.submit.makeRequest(() => adminClient.createSiteAnnouncement(request), 'Something went wrong when creating the site announcement.');
       if (result.ok) {
         this.jobAttempted = 'Create site announcement';
@@ -259,6 +260,7 @@ export default defineComponent({
         announcementID: announcement.id
       };
 
+      this.jobAttempted = '';
       const result = await this.submit.makeRequest(() => adminClient.deleteSiteAnnouncement(request), 'Something went wrong when deleting the site announcement.');
       if (result.ok) {
         this.jobAttempted = 'Delete site announcement';
