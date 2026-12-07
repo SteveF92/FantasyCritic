@@ -12,7 +12,7 @@
       :aria-label="modelValue.length > 1 ? `Draft ${index + 1}` : undefined">
       <div v-if="modelValue.length > 1" class="mb-3">
         <label :for="`draftName-${index}`" class="form-label">Draft Name</label>
-        <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" class="form-control" />
+        <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" @change="restoreBlankDraftName(index)" class="form-control" />
       </div>
 
       <div class="mb-3">
@@ -81,7 +81,7 @@
 import { defineComponent, type PropType } from 'vue';
 
 import type { DraftSettingsRequest } from '@/api/clients';
-import { getDefaultDraft, type GameMode } from '@/utilities/leagueCreationPresets';
+import { getDefaultDraft, getDefaultDraftName, type GameMode } from '@/utilities/leagueCreationPresets';
 import { counterPicksToDraftLimit } from '@/utilities/leagueSettingsValidation';
 
 export default defineComponent({
@@ -117,6 +117,9 @@ export default defineComponent({
     updateDraftName(indexToUpdate: number, event: Event): void {
       const name = (event.target as HTMLInputElement).value;
       this.computedModelValue = this.computedModelValue.map((draft, index) => (index === indexToUpdate ? { ...draft, name } : draft));
+    },
+    restoreBlankDraftName(indexToUpdate: number): void {
+      this.computedModelValue = this.computedModelValue.map((draft, index) => (index === indexToUpdate && !draft.name?.trim() ? { ...draft, name: getDefaultDraftName(index) } : draft));
     },
     updateDraftScheduledDate(indexToUpdate: number, event: Event): void {
       const scheduledDate = (event.target as HTMLInputElement).value || undefined;
