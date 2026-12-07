@@ -134,7 +134,7 @@
       <template v-else>This publisher has not bought any games yet.</template>
     </div>
 
-    <sellRoyaleGameModal :publisher-game="gameToModify" @gameSold="gameSold"></sellRoyaleGameModal>
+    <sellRoyaleGameModal :publisher-game="gameToModify" @gameSold="gameSold" @saleFailed="fetchPublisher"></sellRoyaleGameModal>
     <royaleSetAdvertisingBudgetForm :publisher-game="gameToModify" @budgetSet="fetchPublisher"></royaleSetAdvertisingBudgetForm>
   </div>
   <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>

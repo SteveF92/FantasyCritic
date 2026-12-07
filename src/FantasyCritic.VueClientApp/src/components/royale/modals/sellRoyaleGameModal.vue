@@ -54,7 +54,8 @@ export default defineComponent({
     publisherGame: { type: Object as PropType<OwnRoyalePublisherGame | null>, default: null }
   },
   emits: {
-    gameSold: (_soldMessage: string) => true
+    gameSold: (_soldMessage: string) => true,
+    saleFailed: () => true
   },
   methods: {
     formatCurrency,
@@ -76,6 +77,8 @@ export default defineComponent({
       };
       const result = await this.submit.makeRequest(() => royaleClient.sellGame(request), 'Something went wrong when selling the game.');
       if (!result.ok) {
+        // It may be the refund that changed, as when the regret window ends. The next try needs the new one.
+        this.$emit('saleFailed');
         return;
       }
 
