@@ -1198,6 +1198,8 @@ Done, one at a time:
 - **`managerDraftGameForm`** (2026-12-06), as Player Draft, with `leagueGameSearch`, which takes the publisher to search for. It
   drafts for whoever was next when it opened: if they pick for themself meanwhile, the server refuses the manager's pick.
   Checked in the browser at 375 and 1280 with a real pick, and an unlisted one really refused that way.
+- **`managerDraftCounterPickForm`** (2026-12-06), the same, as Player Draft's counter picks. Checked in the browser at 375 with a
+  draft's two counter picks, one of an unlisted game and the last ending the draft, and with an overridable warning stubbed.
 
 Notes:
 
@@ -1596,3 +1598,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Manager's Select Draft Game | If the player picked for themself while it was open, the manager's pick went to whoever was next then | It's for the publisher it opened for, or it's refused |
 | 10e | Manager's Select Draft Game | The search, its results, the game and the result were one long column; its text was in a blue box, and two lines of it were labels (item 12); the custom name had no label (item 11) | Player Draft's two steps; plain text; labelled |
 | 10e | Manager's Select Draft Game | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Manager's Select Counter Pick | A dropdown of names; if the player picked for themself while it was open, the manager's pick went to whoever was next then | The table and second step of the player's Select Counter Pick; refused then |
+| 10e | Manager's Select Counter Pick | The question about overriding came after the button, under an "Error!" | Above the button, under a "Warning!" |
+| 10e | Manager's Select Counter Pick | On a phone, a box over the page | The shared modal, full screen on a phone |
