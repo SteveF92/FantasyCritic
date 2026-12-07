@@ -18,6 +18,8 @@ public sealed class RouteSmokeTests : UiTestBase
 {
     private static readonly ViewportSize Desktop = new() { Width = 1280, Height = 900 };
     private static readonly ViewportSize Phone = new() { Width = 375, Height = 812 };
+    private static readonly Guid LocalAdminUserID = Guid.Empty;
+    private const string ConferenceName = "UI Smoke Conference";
 
     /// <summary>
     /// The paths the page pass has finished, without their query. A family adds its pages here when it closes.
@@ -30,12 +32,14 @@ public sealed class RouteSmokeTests : UiTestBase
         "/home",
         "/critics-royale",
         "/create-league", "/create-conference",
+        "/admin-console", "/admin-support-tickets", "/admin-site-announcements", "/active-master-game-requests", "/active-master-game-change-requests",
+        "/pending-master-game-updates", "/master-game-creator", "/action-processing-dry-run-results",
     ];
 
     /// <summary>
     /// The finished pages whose path ends in an ID.
     /// </summary>
-    private static readonly string[] AccessiblePrefixes = ["/master-game/", "/publisher/", "/royale-publisher/", "/royale-history/", "/royale-group/", "/edit-league/", "/manage-drafts/", "/league-history/", "/league-all-time-stats/"];
+    private static readonly string[] AccessiblePrefixes = ["/master-game/", "/publisher/", "/royale-publisher/", "/royale-history/", "/royale-group/", "/edit-league/", "/manage-drafts/", "/league-history/", "/league-all-time-stats/", "/league/", "/conference/", "/conference-history/", "/master-game-editor/"];
 
     private LeagueFixture _league = null!;
     private Guid _managerUserID;
@@ -49,6 +53,8 @@ public sealed class RouteSmokeTests : UiTestBase
     private string _royaleGroupName = null!;
     private int _royaleYear;
     private int _royaleQuarter;
+    private Guid _conferenceManagerUserID;
+    private Guid _conferenceID;
 
     [OneTimeSetUp]
     public async Task CreateLeague()
@@ -86,6 +92,13 @@ public sealed class RouteSmokeTests : UiTestBase
         _royaleGroupName = "UI Smoke Group";
         var group = await _league.Manager.RoyaleGroup.CreateManualRoyaleGroupAsync(new CreateManualRoyaleGroupRequest { GroupName = _royaleGroupName });
         _royaleGroupID = group.GroupID;
+
+        // A conference with one player besides its manager.
+        var conferenceManager = await NewPlusUserAsync();
+        var conferencePlayer = await NewUserAsync();
+        _conferenceManagerUserID = conferenceManager.UserID;
+        _conferenceID = await ConferenceFixtureBuilder.CreateAsync(conferenceManager.Session, LeagueScenarios.TwoPlayerSmall, _league.Year, ConferenceName, "UI Smoke Primary League");
+        await ConferenceFixtureBuilder.InviteAndJoinAsync(conferenceManager.Session, conferencePlayer.Session, _conferenceID);
     }
 
     [OneTimeTearDown]
@@ -213,6 +226,53 @@ public sealed class RouteSmokeTests : UiTestBase
         };
 
         var page = await NewSignedInPageAsync(_managerUserID, path, phone ? Phone : Desktop);
+
+        await Expect(Ui.Heading(page, heading)).ToBeVisibleAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await ExpectAccessibleIfFinishedAsync(page, path);
+    }
+
+    [Test]
+    public async Task ConferencePageRenders([Values("conference", "conference-history")] string name, [Values] bool phone)
+    {
+        var path = $"/{name}/{_conferenceID}/{_league.Year}";
+        var heading = name == "conference" ? ConferenceName : $"Conference History: {ConferenceName} (Year {_league.Year})";
+        var page = await NewSignedInPageAsync(_conferenceManagerUserID, path, phone ? Phone : Desktop);
+
+        await Expect(Ui.Heading(page, heading)).ToBeVisibleAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await ExpectAccessibleIfFinishedAsync(page, path);
+    }
+
+    public static IEnumerable<TestCaseData> AdminPages()
+    {
+        var pages = new (string Name, string Heading)[]
+        {
+            ("admin-console", "Admin Console"),
+            ("admin-support-tickets", "Support tickets"),
+            ("admin-site-announcements", "Site announcements"),
+            ("active-master-game-requests", "Active Master Game Requests"),
+            ("active-master-game-change-requests", "Active Master Game Change Requests"),
+            ("pending-master-game-updates", "Pending Discord Game Updates"),
+            ("master-game-creator", "Create Master Game"),
+            ("master-game-editor", "Edit Master Game"),
+            ("action-processing-dry-run-results", "Action Processing Dry Run Results"),
+        };
+
+        foreach (var (name, heading) in pages)
+        {
+            foreach (var phone in new[] { false, true })
+            {
+                yield return new TestCaseData(name, heading, phone).SetArgDisplayNames(name, phone ? "phone" : "desktop");
+            }
+        }
+    }
+
+    [TestCaseSource(nameof(AdminPages))]
+    public async Task AdminPageRenders(string name, string heading, bool phone)
+    {
+        var path = name == "master-game-editor" ? $"/{name}/{_masterGameID}" : $"/{name}";
+        var page = await NewSignedInPageAsync(LocalAdminUserID, path, phone ? Phone : Desktop);
 
         await Expect(Ui.Heading(page, heading)).ToBeVisibleAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);

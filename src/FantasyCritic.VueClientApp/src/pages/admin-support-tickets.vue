@@ -97,7 +97,8 @@
     <b-button variant="info" class="mb-3" :disabled="load.isBusy" @click="getActiveSupportTickets">Refresh</b-button>
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <loadingSpinner v-if="!activeSupportTickets && load.isBusy"></loadingSpinner>
-    <b-table v-if="activeSupportTickets" :items="activeSupportTickets" :fields="activeSupportTicketFields" primary-key="supportTicketID" show-empty striped bordered responsive>
+    <p v-if="activeSupportTickets?.length === 0">There are no records to show</p>
+    <b-table v-else-if="activeSupportTickets" :items="activeSupportTickets" :fields="activeSupportTicketFields" primary-key="supportTicketID" striped bordered responsive>
       <template #cell(emailAddress)="row">{{ row.item.user.emailAddress }}</template>
       <template #cell(openedAt)="row">{{ formatDateTime(row.item.openedAt) }}</template>
       <template #cell(actions)="row">
