@@ -1,5 +1,7 @@
 <template>
-  <h1>How to Play</h1>
+  <header class="page-header">
+    <h1>How to Play</h1>
+  </header>
   <div class="text-well">
     <p>The goal of Fantasy Critic is to assemble the best roster of games released in a single year. Basically, you want to pick games you think will review well.</p>
     <p>Here's a more detailed breakdown:</p>
