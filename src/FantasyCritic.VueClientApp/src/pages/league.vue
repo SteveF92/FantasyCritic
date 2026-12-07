@@ -213,6 +213,8 @@ definePage({
 interface LeagueData {
   selectedYear: number | null;
   royaleGroupData: RoyaleGroupStatusViewModel | null;
+  // The message a visitor has closed. A player's is kept on the server.
+  closedMessageID: string | null;
 }
 
 export default defineComponent({
@@ -245,7 +247,8 @@ export default defineComponent({
   data(): LeagueData {
     return {
       selectedYear: null,
-      royaleGroupData: null
+      royaleGroupData: null,
+      closedMessageID: null
     };
   },
   computed: {
@@ -277,7 +280,7 @@ export default defineComponent({
       }
 
       let mostRecentMessage = this.leagueYear.managerMessages[this.leagueYear.managerMessages.length - 1];
-      if (mostRecentMessage.isDismissed) {
+      if (mostRecentMessage.isDismissed || mostRecentMessage.messageID === this.closedMessageID) {
         return null;
       }
 
@@ -429,6 +432,12 @@ export default defineComponent({
       if (!this.mostRecentManagerMessage) {
         return;
       }
+
+      if (!this.isAuth) {
+        this.closedMessageID = this.mostRecentManagerMessage.messageID;
+        return;
+      }
+
       const model: DismissManagerMessageRequest = {
         messageID: this.mostRecentManagerMessage.messageID
       };

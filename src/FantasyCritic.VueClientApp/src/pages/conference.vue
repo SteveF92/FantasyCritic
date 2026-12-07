@@ -172,6 +172,8 @@ definePage({
 interface ConferenceData {
   selectedYear: number | null;
   royaleGroupData: RoyaleGroupStatusViewModel | null;
+  // The message a visitor has closed. A player's is kept on the server.
+  closedMessageID: string | null;
 }
 
 export default defineComponent({
@@ -194,7 +196,8 @@ export default defineComponent({
   data(): ConferenceData {
     return {
       selectedYear: null,
-      royaleGroupData: null
+      royaleGroupData: null,
+      closedMessageID: null
     };
   },
   computed: {
@@ -245,7 +248,7 @@ export default defineComponent({
       }
 
       const mostRecentMessage = this.requiredConferenceYear.managerMessages[this.requiredConferenceYear.managerMessages.length - 1];
-      if (mostRecentMessage.isDismissed) {
+      if (mostRecentMessage.isDismissed || mostRecentMessage.messageID === this.closedMessageID) {
         return null;
       }
 
@@ -307,6 +310,12 @@ export default defineComponent({
       if (!this.mostRecentManagerMessage) {
         return;
       }
+
+      if (!this.isAuth) {
+        this.closedMessageID = this.mostRecentManagerMessage.messageID;
+        return;
+      }
+
       const request: DismissConferenceManagerMessageRequest = {
         messageID: this.mostRecentManagerMessage.messageID
       };
