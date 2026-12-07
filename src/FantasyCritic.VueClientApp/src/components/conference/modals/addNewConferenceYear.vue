@@ -1,33 +1,31 @@
 <template>
-  <b-modal id="addNewConferenceYear" ref="addNewConferenceYearRef" title="Add New Conference Year" size="lg" @show="initialize">
+  <responsiveModal id="addNewConferenceYear" ref="modal" title="Add New Conference Year" no-footer @show="initialize">
+    <p>Starting a new year will not impact your current year. You will always be able to access all years of your conference, and starting a new year does not end your current year.</p>
+    <p>Starting the new year will renew your Primary League, and you will be able to choose your settings which will then be applied to any other leagues you renew.</p>
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="alert alert-info">
-      <p>Starting a new year will not impact your current year. You will always be able to access all years of your conference, and starting a new year does not end your current year.</p>
-      <p>Starting the new year will renew your Primary League, and you will be able to choose your settings which will then be applied to any other leagues you renew.</p>
-    </div>
-    <div class="mb-3">
-      <label for="selectedYear" class="form-label">New Year to Play</label>
-      <b-form-select id="selectedYear" v-model="selectedYear">
-        <template #first>
-          <option :value="null">Select a Year</option>
-        </template>
-        <option v-for="possibleYear in availableYears" :key="possibleYear" :value="possibleYear">{{ possibleYear }}</option>
-      </b-form-select>
-    </div>
-    <template #footer>
-      <input type="submit" class="btn btn-primary" value="Add New Conference Year" :disabled="!selectedYear || submit.isBusy" @click="addNewYear" />
-    </template>
-  </b-modal>
+    <form @submit.prevent="addNewYear">
+      <div class="mb-3">
+        <label for="selectedYear" class="form-label">New Year to Play</label>
+        <b-form-select id="selectedYear" v-model="selectedYear" :disabled="submit.isBusy" @update:model-value="submit.reset()">
+          <template #first>
+            <option :value="null">Select a Year</option>
+          </template>
+          <option v-for="possibleYear in availableYears" :key="possibleYear" :value="possibleYear">{{ possibleYear }}</option>
+        </b-form-select>
+      </div>
+      <b-button type="submit" variant="primary" class="w-100" :disabled="!canAddYear">Add New Conference Year</b-button>
+    </form>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { conferenceClient, type NewConferenceYearRequest } from '@/api/clients';
 import { useConferenceStore } from '@/store/conferenceStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface AddNewConferenceYearData {
@@ -36,11 +34,17 @@ interface AddNewConferenceYearData {
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
   setup() {
     return { load: useRequest(), submit: useRequest() };
   },
   computed: {
-    ...mapState(useConferenceStore, ['requiredConference'])
+    ...mapState(useConferenceStore, ['requiredConference']),
+    canAddYear(): boolean {
+      return !!this.selectedYear && !this.submit.isBusy;
+    }
   },
   data(): AddNewConferenceYearData {
     return {
@@ -50,17 +54,18 @@ export default defineComponent({
   },
   methods: {
     async initialize(): Promise<void> {
+      this.availableYears = [];
       this.selectedYear = null;
       this.submit.reset();
 
-      const result = await this.load.makeRequest(() => conferenceClient.availableYears(this.requiredConference.conferenceID), 'Failed to load the years you can start.');
+      const result = await this.load.makeRequest(() => conferenceClient.availableYears(this.requiredConference.conferenceID), 'Something went wrong when fetching the years you can start.');
       if (!result.ok) {
         return;
       }
       this.availableYears = result.value;
     },
     async addNewYear(): Promise<void> {
-      if (!this.selectedYear) {
+      if (!this.selectedYear || !this.canAddYear) {
         return;
       }
 
@@ -75,7 +80,7 @@ export default defineComponent({
         return;
       }
 
-      (this.$refs.addNewConferenceYearRef as InstanceType<typeof BModal> | undefined)?.hide();
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
       await this.$router.push({ name: 'editLeague', params: { leagueid: primaryLeagueID, year: request.year }, query: { freshSettings: 'true' } });
     }
   }
