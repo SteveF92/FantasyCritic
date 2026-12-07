@@ -1248,13 +1248,15 @@ Done so far:
   seeded database has one open year.
 - **`assignPlayers`** (2026-12-06), with `assignedPlayerList`. Dragging stays on a large window, and on a phone each player has
   a dropdown of the leagues (Steve). On a touch screen wide enough to drag, a row is picked up by holding it, so the modal can
-  still be scrolled. Locking still saves at once, and moves wait for the button. Checked in the browser at 1280 with a real
+  still be scrolled. Locking still saves at once, with any moves first, and otherwise moves wait for the button. Checked in the browser at 1280 with a real
   mouse drag, locked leagues refusing players both ways and a real save, and at 375 with a real save. Not tried with a finger.
 
 That's every file in the family. Its UI tests and compare (against `e9500ed4e`) haven't been run.
 
-- **For Steve:** the server doesn't stop a change to a league locked this year, only the form does. `AssignLeaguePlayers` collects
-  the locked leagues from earlier years alone.
+- **Locked leagues** (2026-12-06, Steve): the server refuses to change one, which it was meant to and never did
+  (`ConferenceLockTests`).
+- **For Steve:** moving someone who is in two of the conference's leagues moves their publisher from the other one too, even from a
+  locked league. With a publisher in each, the save fails with "Something went wrong when re-assigning users." instead.
 
 ### 12. Admin pages
 
@@ -1666,3 +1668,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 11 | Assign Players | The unassigned players were a full-width list of tall rows above the leagues, so a drag to the last leagues was a long one; an empty league had almost nowhere to drop a player | They stay in view beside a grid of the leagues, in short rows, each list with its count; an empty league has room |
 | 11 | Assign Players, on a phone | Dragging was the only way to move a player, and dragging on a name moved the player instead of scrolling | A dropdown of the leagues on each player |
 | 11 | Assign Players | The buttons were at the end of the lists, and worked with nothing changed; the rows' text was too faint (the app's last contrast failure); obvious typo: "allows you assign" | Always in view, and disabled until something has changed; the site's list rows; "allows you to assign" |
+| 11 | Assign Players | The server never refused a change to a locked league, though it has a message for it: only the form kept them apart, so one opened before the lock could still change it | Refused, naming the league; locking a league in the form saves what's been moved first |
