@@ -272,8 +272,8 @@ public sealed class ScreenshotTests : ScreenshotTestBase
     private static async Task OtherJobAsync(IPage page, string job)
     {
         await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Other Jobs" }).ClickAsync();
-        // bootstrap-vue-next 1.2.3 gives each b-dropdown-item-button role="menu" instead of "menuitem", and a menu is named
-        // only by a label, so the item has no role and name to find it by.
+        // Not by role and name: in a base build from before the page gave its items role="menuitem", each has
+        // bootstrap-vue-next 1.2.3's role="menu", and a menu is named only by a label.
         await page.Locator(".dropdown-menu.show button.dropdown-item").GetByText(job, new LocatorGetByTextOptions { Exact = true }).ClickAsync();
     }
 }

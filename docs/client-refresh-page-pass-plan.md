@@ -6,7 +6,7 @@ follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
 Under way (2026-12-06): families 1 to 9 are done, and the League page through 10e, whose UI tests and
-screenshot compare haven't been run. Family 11 has started, which is done but for its UI tests and compare.
+screenshot compare haven't been run. Families 11 and 12 are done but for theirs.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -187,7 +187,7 @@ their family.
 - **A list of actions is a list of buttons and links** (2026-12-05): each `<li>` holds a `.link-button` that opens
   its modal (`v-b-modal` on the button) or a `router-link` that goes somewhere, never a clickable `li` with
   `fake-link`. The League page's old sidebar was first (10c has since replaced it with `generic/sidebarItem`
-  buttons and links); Master Game Creator's "(Settings)" is the last `fake-link`.
+  buttons and links). Nothing uses `fake-link` since families 11 and 12, though its rules are still in `_site.scss`.
 - **Choosing a game from a list** (Steve, 2026-12-04): the list's last column is headed Action, and each row's
   button reads Select with the game's name as hidden text ("Select Convallaria"); the game name keeps its popover,
   as everywhere. Choosing hides the search and the list and shows the game's `masterGameSummary`, the action's
@@ -281,8 +281,8 @@ their family.
   - **Earlier families:** Royale's Purchase Game (family 6) is the only modal done so far that justifies full
     screen: a search, a results table, then the chosen game. It went first, and is full screen below `md`. League
     Options (family 7, `xl`) is too, since 10d (Steve, 2026-12-06). The rest are short forms and confirmations: Royale's name, icon, slogan, sell, budget, invite
-    links, Create Publisher and Create Royale Group, and the Admin Console's Grant Super Drops. Conference's
-    are on the shared modal too (family 11).
+    links, Create Publisher and Create Royale Group. Conference's (family 11) and the Admin Console's Grant Super
+    Drops (family 12) are on the shared modal too.
 
 ## Families
 
@@ -1265,19 +1265,53 @@ Pages: `admin-console` (with `admin/recentJobsTable` and `admin/serviceMonitor`)
 `admin-site-announcements`, `active-master-game-requests`, `active-master-game-change-requests`,
 `pending-master-game-updates`, `master-game-creator`, `master-game-editor`, `action-processing-dry-run-results`.
 
-- **Master Game Creator and Editor** nest `lg-10` blocks inside the page column (step 6).
-- **Master Game Creator's "(Settings)"** is a `span` with `v-b-modal` and `fake-link` (item 13).
+Done on its own branch, `admin-pages`, beside family 11, and merged once both had every file done (Steve, 2026-12-06).
+
+Done, one at a time:
+
+- **`admin-console`** (2026-12-06), with its Grant Super Drops modal, which closes as the job is queued, as the other jobs'
+  confirmations do: the page's banner says what became of it. Checked in the browser at 375 and 1400 with every action
+  stubbed: merges, both switches and their refreshes, refused and failing, the snapshots and a queued job.
+- **`recentJobsTable`** (2026-12-06). It was cards on a phone for a commit, until Steve saw it: jobs are scanned down their
+  columns, which cards lose, and he's the only one who uses the page. So it scrolls sideways, below about 1400px. Checked
+  in the browser at 375 and 1400 with a queued, a stuck, a failed and a cancelled job, and failed loads, stubbed.
+- **`serviceMonitor`** (2026-12-06). Each service is a card on a phone, the first `b-table` that's a `.card-table`: its fields'
+  `tdAttr` gives the `data-label`s. Its details are a description list, but not a `.label-value-list`:
+  in a column that narrow, the labels wrapped beside their values. Checked in the browser at 375 and 1400 with every
+  service's log links, a draining worker and a failed refresh stubbed. That's all of the Admin Console.
+- **`admin-support-tickets`**, **`admin-site-announcements`**, **`pending-master-game-updates`** and
+  **`action-processing-dry-run-results`** (2026-12-06), together (Steve): bugs, names and headings, with their layouts as they
+  were. Checked in the browser at 1200, Support Tickets at 375 too: the dry run with the seeded database's bids and drops, the
+  pending updates only loaded, and the other two with searches, tickets and announcements stubbed, refused and failing.
+- **`active-master-game-requests`**, **`active-master-game-change-requests`**, **`master-game-creator`** and
+  **`master-game-editor`** (2026-12-06), together. Someone else works through these requests too, so how they work stays the
+  same (Steve), including where Assign Game and Respond open their forms: above and below the list, with no jump to them.
+  Checked in the browser at 1200 with the seeded requests, and every action stubbed, refused and worked. That's every page.
+
+The UI tests and the screenshot compare (against `e9500ed4e`) haven't been run on family 12, and its pages aren't in
+`RouteSmokeTests`' accessibility scan yet.
+
+Left for later:
+
+- The banner is at the top of the page, so on a phone, or scrolled down to Other Jobs, a failure can go unseen.
+- Closing a modal opened from a menu leaves the focus on the page, not on the menu's button.
+
+Notes:
+
+- **Master Game Creator and Editor** nest `lg-10` blocks inside the page column (step 6). Fixed.
+- **Master Game Creator's "(Settings)"** is a `span` with `v-b-modal` and `fake-link` (item 13). Fixed.
 - **Unlabelled** (item 11): the Admin Console's confirmation box (Grant Super Drops, axe `label`), and an
   autocomplete on Master Game Editor (axe `label`), which is `masterGameTagSelector`'s `multiselect`; Master
   Game Creator's is the same, under the same `<h3>Tags</h3>`. The Recent Jobs filters' two `multiselect`s have
   only their placeholders, which go once a choice is made. `multiselect` and `masterGameTagSelector` take an
-  `id` for a `<label for>` to point at.
-- **The Admin Console's table** breaks `scrollable-region-focusable` at 375px.
+  `id` for a `<label for>` to point at. Fixed.
+- **The Admin Console's table** breaks `scrollable-region-focusable` at 375px. Fixed: Services' rows are cards there.
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
-  announces a menu with no name: the Admin Console's Other Jobs and the year menus. The library's; work around it
-  or leave it.
-- The admin pages' one banner for "the last thing you did" follows step 7's convention for it.
-- **Uncaught load** (item 1): `interLeagueStore.refreshBasicData`, which the Admin Console calls.
+  announces a menu with no name: the Admin Console's Other Jobs and the year menus. An attribute passed to it wins,
+  so `role="menuitem"` on each item fixes it. Done on the Admin Console.
+- The admin pages' one banner for "the last thing you did" follows step 7's convention for it. On Support Tickets and Site
+  Announcements, it's cleared as the next thing starts, and an error that isn't that thing's no longer hides it.
+- **Uncaught load** (item 1): `interLeagueStore.refreshBasicData`, which the Admin Console calls. Fixed.
 
 ### 13. Page headers
 
@@ -1670,3 +1704,29 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 11 | Assign Players, on a phone | Dragging was the only way to move a player, and dragging on a name moved the player instead of scrolling | A dropdown of the leagues on each player |
 | 11 | Assign Players | The buttons were at the end of the lists, and worked with nothing changed; the rows' text was too faint (the app's last contrast failure); obvious typo: "allows you assign" | Always in view, and disabled until something has changed; the site's list rows; "allows you to assign" |
 | 11 | Assign Players | The server never refused a change to a locked league, though it has a message for it: only the form kept them apart, so one opened before the lock could still change it | Refused, naming the league; locking a league in the form saves what's been moved first |
+| 12 | Admin Console | Its ten group headings were h4s under the h1; the local build note was announced as the page loaded (item 3); each item in the two menus was a menu of its own to a screen reader (the library's `role="menu"`) | h2s in sections, at an h4's size; a plain alert; menu items. Looks the same |
+| 12 | Admin Console: Merge, Resend Confirmation Email | Their buttons opened the fields but never closed them; Enter did nothing; the IDs stayed after it worked, ready to send again | The button opens and closes a form; Enter submits; cleared once it works |
+| 12 | Admin Console: Action Processing | The refresh after changing action processing mode wasn't caught (item 1), and a switch whose refresh failed could show the wrong state; the switches' labels sat lower than the switches | An alert above the switch, which shows what the change did; lined up |
+| 12 | Admin Console: Show Snapshots | No orange headings, and creation times as the server sent them ("2026-12-06T04:00:12.345") | The other tables' headings; "12/6/2026, 4:00 AM" |
+| 12 | Admin Console: Grant Super Drops | The confirmation box had no label (axe `label`); Enter did nothing; on a phone, a box over the page | Labelled by its instruction; Enter submits; the shared modal, full screen on a phone |
+| 12 | Admin Console: Other Jobs | The top of the menu opened under the sticky nav; its headings were Bootstrap's grey for a white menu, 3.3:1 | It stops below the nav and scrolls; Bootstrap's grey for a dark one |
+| 12 | Recent Jobs | At 1400px a "CancelledInProgress" or a long-running job made the table too wide, cutting off its buttons | "Cancelled In Progress", as in the filter; it and "so far" wrap |
+| 12 | Recent Jobs | The filters' multiselects had no labels (item 11); every Cancel, Details and Logs button had the same name, in a column with no heading | Labelled, hidden, with the words beside them; each names its job; headed Action |
+| 12 | Recent Jobs | If another page or filter failed to load, the old jobs stayed under it (item 6); blank until the first load | They go, and only the error shows, though a failed Refresh still keeps them; a spinner |
+| 12 | Services | On a phone, a table that scrolled sideways, which a keyboard couldn't (axe `scrollable-region-focusable`) | Each service a card |
+| 12 | Services | Blank for the 3 seconds it waits for a service that doesn't answer; every service's log links had the same names | A spinner; each names its service |
+| 12 | Support Tickets | A chosen user stayed chosen through the next search, shown only by their ID, so a ticket could be opened for the wrong one; after opening one, the user and issue stayed, ready to send again | A new search clears them, the notice names them, and opening a ticket clears both |
+| 12 | Support Tickets, Site Announcements | After one request failed, a later one that worked said nothing, as any error hid the success message: a search's, or the list's after a ticket was opened or an announcement posted | It shows; on Support Tickets each error is beside its own button |
+| 12 | Support Tickets | Search could be sent blank; a failed search left the last one's results up (items 6 and 8); Close ticket's form opened below the table, off the screen | Disabled; cleared; it takes the focus |
+| 12 | Support Tickets | A user with no leagues had a table of headings alone, as did having no active tickets (item 7); "Open league" had a column with no heading | No table; b-table's own message; the league's name is the link |
+| 12 | Site Updates, Home: announcements | A link saved with an address but no label never showed, though Site Announcements listed it | Shown by its address, as there |
+| 12 | Action Processing Dry Run | A failed game's name was the link orange on the row's red, about 3:1; each table ended in a rule | White; a margin |
+| 12 | Support Tickets, Site Announcements, Pending Discord Game Updates, Action Processing Dry Run | Buttons with the same name on every row or section (item 11), in a column with no heading; Pending Discord Game Updates' headings were h3s under the h1, and its notices and the dry run's were announced (item 3); blank while the first three loaded | Each names its row or section; headed Action; h2s, a little larger; plain alerts; spinners |
+| 12 | Master Game Creator | Once a game was created, Submit could send it again, which the server refused with an error | Disabled until something changes (Steve) |
+| 12 | Master Game Creator, Master Game Editor | An error from Submit or Parse Estimated was at the top of a long form, off the screen, so the button seemed to do nothing | Beside the button |
+| 12 | Master Game Editor | Another game in the URL kept the old game until the new one loaded, or for good if it failed, and kept Minor Edit ticked, so the next edit wouldn't go to Discord (items 6 and 9); leaving the page loaded the game again | Cleared first; it loads only when the game changes |
+| 12 | Master Game Editor | Open to anyone signed in, though only a fact checker's requests work there | For the admin pages' roles, as the others are |
+| 12 | Master Game Requests, Change Requests | A refusal stayed up under the next request chosen (item 9); choosing another while one was being sent reported the wrong one, or dropped the new choice; a refused response to a change request showed above the list, its form below it | Cleared; not until it's sent; beside the form |
+| 12 | Master Game Creator | "(Settings)" couldn't be reached with a keyboard (item 13); Copy gave no sign that it had worked | A button; a toast |
+| 12 | Master Game Creator, Master Game Editor | The tag box had no label (item 11), under a Tags heading; the form was narrower than the page | Labelled as the other fields are; the page column's width |
+| 12 | The four master game pages | Buttons with the same name on every row, under headings with no text; h3s under the h1; blank while they loaded; "View master change game requests" and "GeneratedSQL" | Each names its request; headed Action; h2s, a little larger; spinners; "View master game change requests" and "Generated SQL" |

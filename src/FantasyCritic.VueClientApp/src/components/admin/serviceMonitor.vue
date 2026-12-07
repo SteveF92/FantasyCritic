@@ -7,7 +7,8 @@
       <span v-if="lastRefreshedAt">refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
     </div>
 
-    <b-table v-if="monitor" :items="services" :fields="fields" striped bordered responsive small>
+    <loadingSpinner v-if="!monitor && load.isBusy"></loadingSpinner>
+    <b-table v-else-if="monitor" :items="services" :fields="fields" table-class="card-table" striped bordered responsive small>
       <template #cell(state)="row">
         <b-badge :variant="stateVariant(row.item.state)">
           <font-awesome-icon v-if="row.item.state === 'Draining'" icon="circle-notch" spin class="me-1" />
@@ -15,15 +16,22 @@
         </b-badge>
       </template>
       <template #cell(details)="row">
-        <div v-for="detail in row.item.details" :key="detail.label" class="small">
-          <strong>{{ detail.label }}:</strong>
-          {{ detailValue(detail) }}
-        </div>
+        <dl v-if="row.item.details.length" class="service-details small mb-0 text-start">
+          <div v-for="detail in row.item.details" :key="detail.label">
+            <dt>{{ detail.label }}:</dt>
+            <!-- The space between them, which Vue would drop. -->
+            {{ ' ' }}
+            <dd>{{ detailValue(detail) }}</dd>
+          </div>
+        </dl>
       </template>
       <template #cell(logLinks)="row">
-        <b-button v-for="link in row.item.logLinks" :key="link.label" :variant="logLinkVariant(link)" size="sm" class="me-1 mb-1" :href="link.url" target="_blank" rel="noopener">
-          {{ link.label }}
-        </b-button>
+        <div v-if="row.item.logLinks.length" class="log-links button-row">
+          <b-button v-for="link in row.item.logLinks" :key="link.label" :variant="logLinkVariant(link)" size="sm" class="position-relative" :href="link.url" target="_blank" rel="noopener">
+            {{ link.label }}
+            <span class="visually-hidden">{{ row.item.name }}</span>
+          </b-button>
+        </div>
       </template>
     </b-table>
   </div>
@@ -35,6 +43,7 @@ import type { ColorVariant, TableField } from 'bootstrap-vue-next';
 import { DateTime } from 'luxon';
 
 import { adminClient, type LogLinkViewModel, type ServiceHealthDetailViewModel, type ServiceHealthViewModel, type ServiceMonitorViewModel } from '@/api/clients';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface ServiceRow {
@@ -72,13 +81,14 @@ function toRow(service: ServiceHealthViewModel, state: string): ServiceRow {
 }
 
 export default defineComponent({
+  components: { LoadingSpinner },
   setup() {
     const fields: TableField<ServiceRow>[] = [
-      { key: 'name', label: 'Service', thClass: 'bg-primary' },
-      { key: 'state', label: 'State', thClass: 'bg-primary' },
-      { key: 'description', label: 'Description', thClass: 'bg-primary' },
+      { key: 'name', label: 'Service', thClass: 'bg-primary', tdClass: 'card-table-title' },
+      { key: 'state', label: 'State', thClass: 'bg-primary', tdAttr: { 'data-label': 'State' } },
+      { key: 'description', label: 'Description', thClass: 'bg-primary', tdAttr: { 'data-label': 'Description' } },
       { key: 'details', label: 'Details', thClass: 'bg-primary' },
-      { key: 'logLinks', label: 'Logs', thClass: 'bg-primary' }
+      { key: 'logLinks', label: 'Logs', thClass: 'bg-primary', tdAttr: { 'data-label': 'Logs' } }
     ];
 
     return { DateTime, fields, load: useRequest() };
@@ -132,3 +142,23 @@ export default defineComponent({
   }
 });
 </script>
+
+<style scoped>
+/*Not a label-value-list, whose labels wrap in a column of their own: this one is too narrow for that.*/
+.service-details dt,
+.service-details dd {
+  display: inline;
+}
+
+/*The worker has five.*/
+.log-links.button-row {
+  flex-wrap: wrap;
+}
+
+/*On a phone, each service is a card (card-table in _site.scss). One that can't be reached has no details.*/
+@media (max-width: 767.98px) {
+  div :deep(td:empty) {
+    display: none;
+  }
+}
+</style>

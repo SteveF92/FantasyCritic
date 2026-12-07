@@ -3,7 +3,7 @@
     <div class="site-announcement-title">{{ announcement.title }}</div>
     <time v-if="announcement.postedAt" :datetime="announcement.postedAt" class="site-announcement-date">{{ postedAt }}</time>
     <p class="site-announcement-body mb-1">{{ announcement.body }}</p>
-    <b-link v-if="announcement.linkAddress && announcement.linkLabel" :href="announcement.linkAddress" class="site-announcement-link">{{ announcement.linkLabel }}</b-link>
+    <b-link v-if="announcement.linkAddress" :href="announcement.linkAddress" class="site-announcement-link">{{ announcement.linkLabel || announcement.linkAddress }}</b-link>
   </article>
 </template>
 
@@ -58,6 +58,8 @@ export default defineComponent({
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
+  /* Without a label, it's the address. */
+  overflow-wrap: anywhere;
 }
 
 .site-announcement .site-announcement-link:hover,

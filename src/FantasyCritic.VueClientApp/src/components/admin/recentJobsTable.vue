@@ -12,7 +12,16 @@
         </select>
       </div>
       <div class="col-sm-9 mb-1">
-        <multiselect v-model="selectedJobTypes" :options="jobTypeOptions" key-field="value" label-field="label" placeholder="All job types" @update:model-value="changeFilter" size="sm"></multiselect>
+        <label for="jobTypes" class="visually-hidden">Job types</label>
+        <multiselect
+          id="jobTypes"
+          v-model="selectedJobTypes"
+          :options="jobTypeOptions"
+          key-field="value"
+          label-field="label"
+          placeholder="All job types"
+          @update:model-value="changeFilter"
+          size="sm"></multiselect>
       </div>
     </div>
     <div class="row gx-2 align-items-end">
@@ -24,17 +33,27 @@
         </select>
       </div>
       <div class="col-sm-9 mb-1">
-        <multiselect v-model="selectedStatuses" :options="statusOptions" key-field="value" label-field="label" placeholder="All statuses" @update:model-value="changeFilter" size="sm"></multiselect>
+        <label for="statuses" class="visually-hidden">Statuses</label>
+        <multiselect
+          id="statuses"
+          v-model="selectedStatuses"
+          :options="statusOptions"
+          key-field="value"
+          label-field="label"
+          placeholder="All statuses"
+          @update:model-value="changeFilter"
+          size="sm"></multiselect>
       </div>
     </div>
     <div class="button-row mb-2">
       <b-button variant="info" size="sm" :disabled="load.isBusy" @click="refresh">Refresh</b-button>
       <b-button variant="secondary" size="sm" :disabled="load.isBusy || page === 1" @click="newerPage">Newer</b-button>
       <b-button variant="secondary" size="sm" :disabled="load.isBusy || !mayHaveOlderPage" @click="olderPage">Older</b-button>
-      <span v-if="lastRefreshedAt">Page {{ page }} &middot; refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
+      <span v-if="jobs && lastRefreshedAt">Page {{ page }} &middot; refreshed {{ lastRefreshedAt.toLocaleString(DateTime.TIME_WITH_SECONDS) }}</span>
     </div>
 
-    <p v-if="jobs && !jobs.length">{{ hasFilters ? 'No jobs match these filters.' : 'No jobs yet.' }}</p>
+    <loadingSpinner v-if="!jobs && load.isBusy"></loadingSpinner>
+    <p v-else-if="jobs && !jobs.length">{{ hasFilters ? 'No jobs match these filters.' : 'No jobs yet.' }}</p>
     <b-table v-else-if="jobs" :items="jobs" :fields="fields" primary-key="jobID" :tbody-tr-class="rowClass" striped bordered responsive small>
       <template #cell(type)="row">
         <div class="row-filter-cell">
@@ -63,9 +82,9 @@
       </template>
       <template #cell(status)="row">
         <div class="row-filter-cell">
-          <b-badge :variant="statusVariant(row.item.status)">
+          <b-badge :variant="statusVariant(row.item.status)" :class="{ 'text-wrap': row.item.status !== 'Running' }">
             <font-awesome-icon v-if="row.item.status === 'Running'" icon="circle-notch" spin class="me-1" />
-            {{ row.item.status }}
+            {{ spaceOutWords(row.item.status) }}
           </b-badge>
           <span class="row-filters">
             <button
@@ -100,9 +119,18 @@
       </template>
       <template #cell(actions)="row">
         <div class="button-row">
-          <b-button v-if="isCancellable(row.item)" variant="danger" size="sm" :disabled="load.isBusy || cancel.isBusy" @click="cancelJob(row.item)">Cancel</b-button>
-          <b-button variant="secondary" size="sm" @click="row.toggleExpansion()">{{ row.expansionShowing ? 'Hide' : 'Details' }}</b-button>
-          <b-button v-if="row.item.logsUrl" variant="info" size="sm" :href="row.item.logsUrl" target="_blank" rel="noopener">Logs</b-button>
+          <b-button v-if="isCancellable(row.item)" variant="danger" size="sm" class="position-relative" :disabled="load.isBusy || cancel.isBusy" @click="cancelJob(row.item)">
+            Cancel
+            <span class="visually-hidden">{{ jobName(row.item) }}</span>
+          </b-button>
+          <b-button variant="secondary" size="sm" class="position-relative" @click="row.toggleExpansion()">
+            {{ row.expansionShowing ? 'Hide' : 'Details' }}
+            <span class="visually-hidden">{{ jobName(row.item) }}</span>
+          </b-button>
+          <b-button v-if="row.item.logsUrl" variant="info" size="sm" class="position-relative" :href="row.item.logsUrl" target="_blank" rel="noopener">
+            Logs
+            <span class="visually-hidden">{{ jobName(row.item) }}</span>
+          </b-button>
         </div>
       </template>
       <template #row-expansion="row">
@@ -159,6 +187,7 @@ import { DateTime, type Duration } from 'luxon';
 import { jobManagerClient, type FantasyCriticJobViewModel } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
 import { makeToast } from '@/utilities/toast';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import Multiselect from '@/components/generic/multiselect.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -273,14 +302,14 @@ export default defineComponent({
       { key: 'status', label: 'Status', thClass: 'bg-primary' },
       { key: 'requestedBy', label: 'Requested by', thClass: 'bg-primary' },
       { key: 'createdAt', label: 'Queued', thClass: 'bg-primary', tdClass: 'text-nowrap' },
-      { key: 'duration', label: 'Duration', thClass: 'bg-primary', tdClass: 'text-nowrap' },
+      { key: 'duration', label: 'Duration', thClass: 'bg-primary' },
       { key: 'detail', label: 'Detail', thClass: 'bg-primary' },
-      { key: 'actions', label: '', thClass: 'bg-primary' }
+      { key: 'actions', label: 'Action', thClass: 'bg-primary' }
     ];
 
     return { confirm: useConfirm(), load: useRequest(), cancel: useRequest(), DateTime, fields, jobTypeOptions, statusOptions };
   },
-  components: { Multiselect },
+  components: { LoadingSpinner, Multiselect },
   data(): RecentJobsTableData {
     return {
       jobs: null,
@@ -343,7 +372,7 @@ export default defineComponent({
         this.selectedStatuses = [];
       }
 
-      await this.refresh();
+      await this.loadSelection();
     },
     //Filters are remembered per browser, so a type hidden today is still hidden tomorrow. Every refresh saves them, since every filter change refreshes.
     saveFilters(): void {
@@ -397,15 +426,22 @@ export default defineComponent({
     },
     async changeFilter(): Promise<void> {
       this.page = 1;
-      await this.refresh();
+      await this.loadSelection();
     },
     async newerPage(): Promise<void> {
       this.page = Math.max(this.page - 1, 1);
-      await this.refresh();
+      await this.loadSelection();
     },
     async olderPage(): Promise<void> {
       this.page += 1;
+      await this.loadSelection();
+    },
+    //For a new page or filter. If it fails, the jobs on screen belong to the old one, unlike a failed Refresh, which keeps them.
+    async loadSelection(): Promise<void> {
       await this.refresh();
+      if (this.load.errorInfo) {
+        this.jobs = null;
+      }
     },
     async cancelJob(job: FantasyCriticJobViewModel): Promise<void> {
       const confirmed = await this.confirm(`Cancel the ${this.jobTypeDisplayName(job.type)} job queued ${this.formatTimestamp(job.createdAt)}?`, {
@@ -421,6 +457,10 @@ export default defineComponent({
       // Refreshes even when the cancel fails: it usually fails because the job has already finished
       await this.cancel.makeRequest(() => jobManagerClient.cancelJob({ jobID: job.jobID }), 'Something went wrong when cancelling the job.');
       await this.refresh();
+    },
+    //Tells one job's buttons from the next's for a screen reader.
+    jobName(job: FantasyCriticJobViewModel): string {
+      return `${this.jobTypeDisplayName(job.type)} ${this.formatTimestamp(job.createdAt)}`;
     },
     jobTypeDisplayName(jobType: string): string {
       return spaceOutWords(jobType);
@@ -455,16 +495,17 @@ export default defineComponent({
 
       return `${this.formatDuration(this.lastRefreshedAt.diff(started))} so far`;
     },
+    //The spaces don't break, so in a narrow column only "so far" wraps.
     formatDuration(luxonDuration: Duration): string {
       const totalSeconds = Math.max(Math.floor(luxonDuration.as('seconds')), 0);
       const hours = Math.floor(totalSeconds / 3600);
       const minutes = Math.floor((totalSeconds % 3600) / 60);
       const seconds = totalSeconds % 60;
       if (hours > 0) {
-        return `${hours}h ${minutes}m ${seconds}s`;
+        return `${hours}h\u00a0${minutes}m\u00a0${seconds}s`;
       }
       if (minutes > 0) {
-        return `${minutes}m ${seconds}s`;
+        return `${minutes}m\u00a0${seconds}s`;
       }
       return `${seconds}s`;
     },
@@ -561,14 +602,14 @@ div :deep(tr:has(+ tr.d-none + tr.job-details) > td) {
 }
 
 div :deep(tr.highlighted-job > td:first-child) {
-  box-shadow: inset 4px 0 0 #d6993a;
+  box-shadow: inset 4px 0 0 var(--bs-primary);
 }
 
 /*Up to three lines at a bounded width, so an exception message says something before it is cut off without widening the table.
   The minimum stops an open detail row from squeezing it to a few characters.*/
 .job-detail-summary {
   display: -webkit-box;
-  min-width: 10rem;
+  min-width: 8rem;
   max-width: 14rem;
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -578,7 +619,7 @@ div :deep(tr.highlighted-job > td:first-child) {
 
 .job-error {
   padding: 0.5rem;
-  border-left: 4px solid #aa1e1e;
+  border-left: 4px solid var(--bs-danger);
   background-color: rgba(0, 0, 0, 0.4);
 }
 
