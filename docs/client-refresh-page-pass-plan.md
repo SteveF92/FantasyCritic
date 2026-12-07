@@ -1189,16 +1189,16 @@ Done, one at a time:
   game the next, and it goes back to the overrides once one is set. Its special slots warning is above the buttons. The search
   is `masterGameNameSearch`, pulled out of Add Publisher Game, Associate Publisher Game and Special Auctions first. Checked in
   the browser at 375 with a game really banned and reset and special slots stubbed, and at 1280 with a failed request stubbed.
+- **`manageTagOverridesModal`** (2026-12-06), the same. The tags start empty, as they did: **for Steve**, they could start with the
+  game's own, since an override replaces them all. Checked in the browser at 375 with a game's tags really overridden and
+  reset. That's every game modal.
 
 Notes:
 
 - **Small screens:** case by case, as in 10d.
-- **Unlabelled** (item 11): `manageTagOverridesModal`'s tag selector (`masterGameTagSelector` takes an `id`); the
-  confirmation boxes in
-  `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`, whose instruction is an alert above them;
-  `managerSetAutoDraftForm`'s three selects (axe `select-name`).
-- **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint), the
-  "Selected Game" lines in the override and associate modals.
+- **Unlabelled** (item 11): the confirmation boxes in `resetDraftModal` (axe `label`) and `skipCurrentDraftPickModal`,
+  whose instruction is a paragraph above them; `managerSetAutoDraftForm`'s three selects (axe `select-name`).
+- **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint).
 - **Manager Draft** adopts 10d's game search, with its `after-results` slot for the unlisted game, as Player Draft does.
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
@@ -1582,3 +1582,6 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Manage Eligibility Overrides | The chosen game was only a name, under the search; its warning came before there was a game; errors were at the top | A second step, with its cover and details, and the warning above its buttons; each error is beside what failed |
 | 10e | Manage Eligibility Overrides | The overridden games had no details, and every Reset button had the same name (item 11) | Each has its popover, as in Eligibility Overrides; Reset says which game |
 | 10e | Manage Eligibility Overrides | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Manage Tag Overrides | The chosen game was only a name, so its own tags weren't in sight; the tag box had no label (item 11); Set Tags could be pressed with none | A second step, with its cover, details and tags; labelled Tags; disabled until there's a tag |
+| 10e | Manage Tag Overrides | The overridden games had no details, and every Reset button had the same name (item 11) | Each has its popover, as in Tag Overrides; Reset says which game |
+| 10e | Manage Tag Overrides | On a phone, a box over the page | The shared modal, full screen on a phone |

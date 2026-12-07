@@ -1,154 +1,191 @@
 <template>
-  <b-modal id="manage-tag-overrides-modal" size="lg" title="Manage Tag Overrides" no-footer @show="initialize">
-    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="alert alert-info">This option will allow you to override the tags of a game to whatever you want, if you disagree with how the site has classified something.</div>
-    <div v-if="requiredLeagueYear.tagOverrides.length > 0">
-      <table class="table table-bordered table-striped">
+  <responsiveModal
+    id="manage-tag-overrides-modal"
+    ref="modal"
+    v-slot="{ isFullScreen }"
+    size="lg"
+    title="Manage Tag Overrides"
+    no-footer
+    :on-back="chosenGame ? backToOverrides : null"
+    @show="initialize">
+    <div v-show="!chosenGame" ref="overrides" tabindex="-1" class="step">
+      <p>This option will allow you to override the tags of a game to whatever you want, if you disagree with how the site has classified something.</p>
+
+      <b-alert v-if="resetRequest.errorInfo" variant="danger" :model-value="true">{{ resetRequest.errorInfo }}</b-alert>
+      <table v-if="requiredLeagueYear.tagOverrides.length > 0" class="table table-bordered table-striped">
         <thead>
           <tr class="bg-primary">
-            <th scope="col" class="game-column">Game</th>
+            <th scope="col">Game</th>
             <th scope="col">Tags</th>
             <th scope="col">Reset?</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="tagOverride in requiredLeagueYear.tagOverrides" :key="tagOverride.masterGame.masterGameID">
-            <td>{{ tagOverride.masterGame.gameName }}</td>
             <td>
-              <span v-for="tag in tagOverride.tags" :key="tag">
-                <masterGameTagBadge :tag-name="tag"></masterGameTagBadge>
-              </span>
+              <masterGamePopover :master-game="tagOverride.masterGame"></masterGamePopover>
             </td>
-            <td class="select-cell">
-              <b-button variant="danger" :disabled="submit.isBusy" @click="resetTags(tagOverride)">Reset</b-button>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                <masterGameTagBadge v-for="tag in tagOverride.tags" :key="tag" :tag-name="tag"></masterGameTagBadge>
+              </div>
+            </td>
+            <td>
+              <b-button variant="danger" size="sm" class="position-relative" :disabled="resetRequest.isBusy" @click="resetTags(tagOverride)">
+                Reset
+                <span class="visually-hidden">{{ tagOverride.masterGame.gameName }}</span>
+              </b-button>
             </td>
           </tr>
         </tbody>
       </table>
-      <hr />
+
+      <masterGameNameSearch ref="gameSearch" @select="chooseGame"></masterGameNameSearch>
     </div>
-    <div class="mb-3">
-      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
-      <possibleMasterGamesTable v-if="!overrideMasterGame && possibleMasterGames.length > 0" v-model="overrideMasterGame" :possible-games="possibleMasterGames"></possibleMasterGamesTable>
-    </div>
-    <label v-if="overrideMasterGame" class="form-label">Selected Game: {{ overrideMasterGame.gameName }}</label>
-    <div v-if="overrideMasterGame">
-      <masterGameTagSelector v-model="chosenTags"></masterGameTagSelector>
-      <b-button variant="info" class="set-tags-button" size="sm" :disabled="submit.isBusy" @click="setTags(overrideMasterGame)">Set Tags</b-button>
-    </div>
-  </b-modal>
+
+    <section v-if="chosenGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="step">
+      <b-button v-if="!isFullScreen" variant="secondary" class="mb-3" @click="backToOverrides">Go Back</b-button>
+      <masterGameSummary :master-game="chosenGame"></masterGameSummary>
+
+      <form class="mt-3" @submit.prevent="setTags">
+        <div class="mb-3">
+          <label for="override-tags" class="form-label">Tags</label>
+          <masterGameTagSelector id="override-tags" v-model="chosenTags"></masterGameTagSelector>
+        </div>
+        <b-button type="submit" variant="primary" class="w-100" :disabled="!canSetTags">Set Tags</b-button>
+      </form>
+      <div ref="errors">
+        <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+      </div>
+    </section>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
 
-import {
-  leagueClient,
-  leagueManagerClient,
-  type MasterGameTagViewModel,
-  type MasterGameYearViewModel,
-  type PossibleMasterGameYearViewModel,
-  type TagOverrideRequest,
-  type TagOverrideViewModel
-} from '@/api/clients';
+import { leagueManagerClient, type MasterGameTagViewModel, type MasterGameYearViewModel, type TagOverrideRequest, type TagOverrideViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
-import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import MasterGameNameSearch from '@/components/league/masterGameNameSearch.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
+import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface ManageTagOverridesModalData {
-  searchGameName: string;
-  overrideMasterGame: MasterGameYearViewModel | null;
-  possibleMasterGames: PossibleMasterGameYearViewModel[];
+  chosenGame: MasterGameYearViewModel | null;
   chosenTags: MasterGameTagViewModel[];
 }
 
 export default defineComponent({
   setup() {
-    return { search: useRequest(), submit: useRequest() };
+    return { submit: useRequest(), resetRequest: useRequest() };
   },
   components: {
-    PossibleMasterGamesTable,
+    MasterGameNameSearch,
+    MasterGamePopover,
+    MasterGameSummary,
     MasterGameTagBadge,
     MasterGameTagSelector,
-    GameSearchBox
+    ResponsiveModal
   },
   data(): ManageTagOverridesModalData {
     return {
-      searchGameName: '',
-      overrideMasterGame: null,
-      possibleMasterGames: [],
+      chosenGame: null,
       chosenTags: []
     };
   },
   computed: {
-    ...mapState(useLeagueStore, ['requiredLeagueYear'])
+    ...mapState(useLeagueStore, ['requiredLeagueYear']),
+    // With no tags, the server takes the override away instead.
+    canSetTags(): boolean {
+      return this.chosenTags.length > 0 && !this.submit.isBusy;
+    }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     initialize(): void {
-      this.searchGameName = '';
-      this.overrideMasterGame = null;
-      this.possibleMasterGames = [];
-      this.chosenTags = [];
-      this.search.reset();
+      this.chosenGame = null;
       this.submit.reset();
+      this.resetRequest.reset();
+      this.getGameSearch().start();
+    },
+    async chooseGame(game: MasterGameYearViewModel): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.submit.reset();
+        this.resetRequest.reset();
+        this.chosenTags = [];
+        this.chosenGame = game;
+      });
+      (this.$refs.selectedGame as HTMLElement | undefined)?.focus();
+    },
+    async backToOverrides(): Promise<void> {
+      const game = this.chosenGame;
+      if (!game) {
+        return;
+      }
+
+      await this.getModal().slideBack(() => {
+        this.chosenGame = null;
+      });
+      this.getGameSearch().focusGame(game.masterGameID);
+    },
+    getGameSearch(): InstanceType<typeof MasterGameNameSearch> {
+      return this.$refs.gameSearch as InstanceType<typeof MasterGameNameSearch>;
+    },
+    getModal(): InstanceType<typeof ResponsiveModal> {
+      return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
     },
     async resetTags(tagOverride: TagOverrideViewModel): Promise<void> {
       const request: TagOverrideRequest = {
-        leagueID: this.requiredLeagueYear.league.leagueID,
+        leagueID: this.requiredLeagueYear.leagueID,
         year: this.requiredLeagueYear.year,
         masterGameID: tagOverride.masterGame.masterGameID,
         tags: []
       };
 
-      const result = await this.submit.makeRequest(() => leagueManagerClient.setGameTagOverride(request), 'Something went wrong when resetting the tags.');
+      const result = await this.resetRequest.makeRequest(() => leagueManagerClient.setGameTagOverride(request), 'Something went wrong when resetting the tags.');
       if (result.ok) {
         await this.notifyAction(`${tagOverride.masterGame.gameName} had its tags reset.`);
       }
     },
-    async searchGame(): Promise<void> {
-      this.overrideMasterGame = null;
-      this.possibleMasterGames = [];
-
-      const result = await this.search.makeRequest(
-        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID),
-        'Something went wrong when searching.'
-      );
-      if (!result.ok) {
+    async setTags(): Promise<void> {
+      const game = this.chosenGame;
+      if (!game || !this.canSetTags) {
         return;
       }
 
-      this.possibleMasterGames = result.value;
-    },
-    async setTags(masterGame: MasterGameYearViewModel): Promise<void> {
       const request: TagOverrideRequest = {
-        leagueID: this.requiredLeagueYear.league.leagueID,
+        leagueID: this.requiredLeagueYear.leagueID,
         year: this.requiredLeagueYear.year,
-        masterGameID: masterGame.masterGameID,
+        masterGameID: game.masterGameID,
         tags: this.chosenTags.map((x) => x.name)
       };
 
       const result = await this.submit.makeRequest(() => leagueManagerClient.setGameTagOverride(request), 'Something went wrong when setting the tags.');
-      if (result.ok) {
-        this.initialize();
-        await this.notifyAction(`${masterGame.gameName} had its tags overridden.`);
+      if (!result.ok) {
+        // On a phone, the button is near the bottom of the screen and the error would be below it.
+        await this.$nextTick();
+        (this.$refs.errors as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
+        return;
       }
+
+      // Back to the overrides, where the new one will be.
+      await this.getModal().slideBack(this.initialize);
+      const overrides = this.$refs.overrides as HTMLElement | undefined;
+      overrides?.focus();
+      overrides?.scrollIntoView();
+      await this.notifyAction(`${game.gameName} had its tags overridden.`);
     }
   }
 });
 </script>
 
 <style scoped>
-.select-cell {
-  text-align: center;
-}
-.set-tags-button {
-  margin-top: 10px;
-  width: 100%;
+.step:focus {
+  outline: none;
 }
 </style>
