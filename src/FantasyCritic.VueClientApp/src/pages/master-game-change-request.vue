@@ -76,7 +76,7 @@
           <input id="ggLink" v-model="ggLink" name="ggLink" class="form-control" />
         </div>
 
-        <b-alert variant="warning" :model-value="invalidOpenCriticRequest">
+        <b-alert v-if="invalidOpenCriticRequest" variant="warning" :model-value="true">
           If you are requesting an OpenCritic link, please include the link here. It is possible that OpenCritic may not have created a page yet if this game was recently released or is a lesser known
           title.
         </b-alert>
