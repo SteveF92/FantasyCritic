@@ -1,6 +1,6 @@
 <template>
   <div>
-    <b-dropdown id="conference-manager-actions" text="Manager Actions" class="btn-group m-md-2">
+    <b-dropdown id="conference-manager-actions" text="Manager Actions">
       <b-dropdown-item v-b-modal="'invitePlayers'">Invite/Remove Players</b-dropdown-item>
       <b-dropdown-item v-b-modal="'addLeagueToConference'">Add League to Conference</b-dropdown-item>
       <b-dropdown-item v-b-modal="'assignPlayers'">Assign Players to Leagues / Lock In Leagues</b-dropdown-item>

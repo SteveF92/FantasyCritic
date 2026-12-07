@@ -98,7 +98,7 @@
         </div>
       </dl>
 
-      <ConferenceManagerActions v-if="isConferenceManager"></ConferenceManagerActions>
+      <ConferenceManagerActions v-if="isConferenceManager" class="mb-2"></ConferenceManagerActions>
     </div>
 
     <div v-if="mostRecentManagerMessage" class="alert alert-info alert-dismissible">
