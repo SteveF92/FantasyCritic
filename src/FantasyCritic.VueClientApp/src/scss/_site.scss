@@ -323,7 +323,6 @@ svg {
 // A page's h1 and an icon button share a line, so the button follows the name's last word when it wraps, without being part
 // of the heading. The heading's size is set here so the space and the icon between them match it.
 .title-with-button {
-  margin-bottom: 0.5rem;
   font-size: calc(1.375rem + 1.5vw);
   line-height: 1.2;
 

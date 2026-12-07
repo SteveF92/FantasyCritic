@@ -12,8 +12,8 @@
         <leagueBottomBar></leagueBottomBar>
       </template>
       <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-      <div class="league-header-flex">
-        <div class="league-name">
+      <header class="page-header">
+        <div>
           <div class="title-with-button">
             <h1>
               {{ leagueYear.settings.leagueYearName || league.leagueName }}
@@ -38,16 +38,16 @@
           <label for="leagueYearSelector" class="visually-hidden">Year</label>
           <b-form-select id="leagueYearSelector" v-model="selectedYear" :options="league.years" class="year-selector" @update:model-value="changeLeagueYear" />
         </div>
-      </div>
-      <dl v-if="league.conferenceID" class="label-value-list conference-line">
-        <div>
-          <dt>Part of Conference:</dt>
-          <dd>
-            <router-link :to="{ name: 'conference', params: { conferenceid: league.conferenceID, year: year } }" class="conference-link">{{ league.conferenceName }}</router-link>
-          </dd>
-        </div>
-      </dl>
-      <hr />
+
+        <dl v-if="league.conferenceID" class="label-value-list conference-line">
+          <div>
+            <dt>Part of Conference:</dt>
+            <dd>
+              <router-link :to="{ name: 'conference', params: { conferenceid: league.conferenceID, year: year } }">{{ league.conferenceName }}</router-link>
+            </dd>
+          </div>
+        </dl>
+      </header>
 
       <dl class="label-value-list league-details">
         <div class="manager-line">
@@ -535,6 +535,11 @@ export default defineComponent({
   margin-bottom: 0;
 }
 
+/* A row of its own under the title and the year. */
+.conference-line {
+  width: 100%;
+}
+
 .conference-line dt {
   font-weight: normal;
 }
@@ -543,15 +548,8 @@ export default defineComponent({
   margin-bottom: 0.5rem;
 }
 
-.league-header-flex {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
 .selector-area {
   display: flex;
-  align-items: flex-start;
   gap: 0.5rem;
 }
 
@@ -559,16 +557,10 @@ export default defineComponent({
   width: 100px;
 }
 
-.league-name {
-  display: block;
-  max-width: 100%;
-  word-wrap: break-word;
-}
-
 /* An h4's look, as it had. */
 .league-year-name {
-  margin-top: -5px;
-  margin-bottom: 5px;
+  margin-top: 3px;
+  margin-bottom: 0;
   font-size: calc(1.275rem + 0.3vw);
   font-weight: bold;
   line-height: 1.2;

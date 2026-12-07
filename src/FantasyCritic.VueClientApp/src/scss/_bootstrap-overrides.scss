@@ -160,8 +160,7 @@ p a:not(.btn) {
   // A league or conference's name can be one long word.
   overflow-wrap: anywhere;
 
-  h1,
-  .title-with-button {
+  h1 {
     margin-bottom: 0;
   }
 }
