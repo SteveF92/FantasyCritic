@@ -31,7 +31,8 @@ public static class Ui
     public static async Task DragAsync(IPage page, ILocator source, ILocator target)
     {
         // Mouse coordinates are the viewport's, so a list further down a scrolling modal has to be scrolled to first.
-        await source.ScrollIntoViewIfNeededAsync();
+        // Hovering scrolls to it, and waits for it to stop moving if the modal is still sliding in.
+        await source.HoverAsync();
         var from = await source.BoundingBoxAsync() ?? throw new InvalidOperationException("The drag source isn't visible.");
         var to = await target.BoundingBoxAsync() ?? throw new InvalidOperationException("The drop target isn't visible.");
 
@@ -39,6 +40,11 @@ public static class Ui
         await page.Mouse.DownAsync();
         await page.Mouse.MoveAsync(from.X + (from.Width / 2), from.Y + (from.Height / 2) - 5, new() { Steps = 5 });
         await page.Mouse.MoveAsync(to.X + (to.Width / 2), to.Y + 2, new() { Steps = 20 });
+
+        // Sortable ignores the mouse for 30ms after it reorders a list on the way, so it needs another move after that to
+        // see where the mouse ended up.
+        await page.WaitForTimeoutAsync(100);
+        await page.Mouse.MoveAsync(to.X + (to.Width / 2) + 1, to.Y + 3);
         await page.Mouse.UpAsync();
     }
 
