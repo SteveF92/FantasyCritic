@@ -2,6 +2,8 @@
   <responsiveModal id="remove-publisher-modal" ref="modal" title="Remove a Publisher" no-footer @show="clearData">
     <p>Only a publisher with no player can be removed. To remove a player's publisher, use "Disconnect a Player" first.</p>
 
+    <p>A publisher with no player connected to it is already effectively "frozen", that player cannot participate any longer.</p>
+
     <form @submit.prevent="removePublisher">
       <div class="mb-3">
         <label for="publisherToRemove" class="form-label">Publisher</label>
@@ -12,10 +14,10 @@
 
       <div v-if="playStarted" class="alert alert-warning">
         Removing a publisher affects the competitive balance of your league. If you remove the publisher, all of the games owned by it that haven't released yet become available for bidding. This
-        should not be done lightly, as it is not reversible. A publisher with no player connected to it is already effectively "frozen", that player cannot participate any longer.
+        should not be done lightly, as it is not reversible.
       </div>
 
-      <div v-if="publisherToRemove" class="mb-3">
+      <div v-if="publisherToRemove && playStarted" class="mb-3">
         <label for="removeConfirmation" class="form-label">If you are sure you want to do this, please type "I acknowledge the implications for my league." below.</label>
         <input id="removeConfirmation" v-model="removeConfirmation" type="text" autocomplete="off" class="form-control" />
       </div>
@@ -63,7 +65,8 @@ export default defineComponent({
       return this.removablePublishers.find((x) => x.publisherID === this.publisherID) ?? null;
     },
     canRemove(): boolean {
-      return !!this.publisherToRemove && this.removeConfirmation.trim() === 'I acknowledge the implications for my league.' && !this.submit.isBusy;
+      const confirmedOrDoesntHaveTo = this.removeConfirmation.trim() === 'I acknowledge the implications for my league.' || !this.playStarted;
+      return !!this.publisherToRemove && confirmedOrDoesntHaveTo && !this.submit.isBusy;
     }
   },
   methods: {
