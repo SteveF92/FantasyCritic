@@ -91,7 +91,7 @@
           <sidebarItem v-if="disconnectablePublishers.length > 0" :action="actions.disconnectPlayer()" />
           <sidebarItem v-if="hasPublisherWithNoPlayer" :action="actions.removePublisher()" />
         </template>
-        <sidebarItem :action="actions.removePlayer()" />
+        <sidebarItem v-if="hasOtherPlayers" :action="actions.removePlayer()" />
       </sidebarActionGroup>
       <sidebarActionGroup v-if="!yearIsFinished || postDraftEditable" text="Override Actions" :icon="{ fontAwesome: 'screwdriver-wrench' }">
         <template v-if="postDraftEditable">
@@ -161,6 +161,9 @@ export default defineComponent({
       'postDraftEditable',
       'canStartNewYear'
     ]),
+    hasOtherPlayers(): boolean {
+      return (this.requiredLeague.players ?? []).some((x) => x.userID !== this.requiredLeague.leagueManager.userID);
+    },
     hasPublisherWithNoPlayer(): boolean {
       return (this.publishers ?? []).some((x) => !x.userID);
     }

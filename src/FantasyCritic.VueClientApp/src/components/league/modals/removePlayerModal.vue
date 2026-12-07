@@ -1,62 +1,70 @@
 <template>
-  <b-modal id="remove-player-modal" ref="removePlayerModalRef" title="Remove a Player From the League" @show="clearData">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+  <responsiveModal id="remove-player-modal" ref="modal" title="Remove a Player From the League" no-footer @show="clearData">
+    <p>This option will let you remove a player from the league, provided they have no publishers, either in the current year, or in previous years.</p>
+    <ul>
+      <li>If you are starting a new year, and there is a player who doesn't wish to return, use "Manage Active Players".</li>
+      <li>If you are in the middle of a year and need to remove a player, use "Disconnect a Player".</li>
+    </ul>
+    <p>This particular feature is most useful for situations such as a player not showing up to the draft. If they never played at all, they can be removed here.</p>
 
-    <div class="alert alert-info">
-      This option will let you remove a player from the league, provided they have no publishers, either in the current year, or in previous years.
-      <ul>
-        <li>If you are starting a new year, and there is a player who doesn't wish to return, use "Manage Active Players".</li>
-        <li>If you are in the middle of a year and need to remove a player, use "Disconnect a Player".</li>
-      </ul>
-      <p>This particular feature is most useful for situations such as a player not showing up to the draft. If they never played at all, they can be removed here.</p>
+    <form @submit.prevent="removePlayer">
+      <div class="mb-3">
+        <label for="playerToRemove" class="form-label">Player</label>
+        <b-form-select id="playerToRemove" v-model="userID" :disabled="submit.isBusy" @update:model-value="submit.reset()">
+          <option v-for="player in otherPlayers" :key="player.userID" :value="player.userID">{{ player.displayName }}</option>
+        </b-form-select>
+      </div>
+      <b-button type="submit" variant="danger" class="w-100" :disabled="!canRemove">Remove Player</b-button>
+    </form>
+    <div ref="errors">
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
     </div>
-
-    <div class="mb-3">
-      <label for="playerToRemove" class="form-label">Player</label>
-      <b-form-select id="playerToRemove" v-model="playerToRemove">
-        <option v-for="player in removablePlayers" :key="player.userID" :value="player">{{ player.displayName }}</option>
-      </b-form-select>
-    </div>
-
-    <template #footer>
-      <input type="submit" class="btn btn-danger" value="Remove Player" :disabled="!playerToRemove || submit.isBusy" @click="removePlayer" />
-    </template>
-  </b-modal>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type PlayerViewModel, type RemovePlayerFromLeagueRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface RemovePlayerModalData {
-  playerToRemove: PlayerViewModel | null;
+  userID: string | null;
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
   setup() {
     return { submit: useRequest() };
   },
   data(): RemovePlayerModalData {
     return {
-      playerToRemove: null
+      userID: null
     };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeague']),
-    removablePlayers(): PlayerViewModel[] {
+    // Players with a publisher too, though the server refuses to remove them: its answer tells the manager what to use instead.
+    otherPlayers(): PlayerViewModel[] {
       return (this.requiredLeague.players ?? []).filter((x) => x.userID !== this.requiredLeague.leagueManager.userID);
+    },
+    playerToRemove(): PlayerViewModel | null {
+      return this.otherPlayers.find((x) => x.userID === this.userID) ?? null;
+    },
+    canRemove(): boolean {
+      return !!this.playerToRemove && !this.submit.isBusy;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     async removePlayer(): Promise<void> {
       const player = this.playerToRemove;
-      if (!player) {
+      if (!player || !this.canRemove) {
         return;
       }
 
@@ -67,14 +75,17 @@ export default defineComponent({
 
       const result = await this.submit.makeRequest(() => leagueManagerClient.removePlayerFromLeague(request), 'Something went wrong when removing the player.');
       if (!result.ok) {
+        // On a phone, the button is near the bottom of the screen and the error would be below it.
+        await this.$nextTick();
+        (this.$refs.errors as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
         return;
       }
 
-      (this.$refs.removePlayerModalRef as InstanceType<typeof BModal> | undefined)?.hide();
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
       await this.notifyAction(`${player.displayName} has been removed from the league.`);
     },
     clearData(): void {
-      this.playerToRemove = null;
+      this.userID = null;
       this.submit.reset();
     }
   }

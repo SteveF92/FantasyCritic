@@ -1160,9 +1160,13 @@ Done, one at a time:
   words. "Disconnect Player" has to be typed (Steve): it's rare, and what it deletes doesn't come back. The sidebar
   hides it when there's no one to disconnect. Checked in the browser at 1280, and at 375 with a player really disconnected,
   then given the publisher back, and a failed request stubbed.
-- **`removePublisherModal`** (2026-12-06), laid out the same way, with the typed confirmation it had. It's only in the
-  sidebar once a player has been disconnected. Checked in the browser at 1280 with a publisher really removed before a
+- **`removePublisherModal`** (2026-12-06), laid out the same way. Its typed confirmation is only asked for once the draft
+  has started (Steve), as its warning is. It's only in the sidebar once a player has been disconnected. Checked in the browser at 1280 with a publisher really removed before a
   draft, and at 375 after one with a failed request stubbed. No UI test covers it.
+- **`removePlayerModal`** (2026-12-06), laid out the same way, with no warning or confirmation: inviting the player again
+  undoes it. It lists players with a publisher too, whom the server refuses to remove (Steve): a manager looking for one
+  finds them, and the refusal says what to use instead. The sidebar hides it while the manager is the only player. Checked
+  in the browser at 375 with a player really removed and a real refusal, and at 1280. No UI test covers it.
 
 Notes:
 
@@ -1179,7 +1183,7 @@ Notes:
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
   `managerMessageModal`, `managerSetAutoDraftForm`,
-  `removePlayerModal`, `underReviewModal`.
+  `underReviewModal`.
 
 ### 11. Conference
 
@@ -1535,5 +1539,8 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Disconnect a Player | All of its text was in one orange warning; Enter did nothing | Plain text, with one warning above the button; Enter submits |
 | 10e | Disconnect a Player | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | League sidebar | Disconnect a Player showed when only the manager had a publisher, or no one did, and opened an empty dropdown | Hidden then |
-| 10e | Remove a Publisher | The typed confirmation had no label (item 11), and stayed when another publisher was chosen (item 9); its instruction was a second orange warning; Enter did nothing | Labelled by its instruction; cleared; one warning, above it; Enter submits |
+| 10e | Remove a Publisher | The typed confirmation had no label (item 11), and stayed when another publisher was chosen (item 9); its instruction was a second orange warning; Enter did nothing | Labelled by its instruction; cleared; one warning, above it; only asked for once the draft has started (Steve); Enter submits |
 | 10e | Remove a Publisher | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | League sidebar | Remove a Player From the League showed while the manager was the only player, and opened an empty dropdown | Hidden then |
+| 10e | Remove a Player From the League | Its text was all in a blue box; Enter did nothing; a refusal stayed up under the next player chosen (item 9) | Plain text; Enter submits; choosing a player clears it |
+| 10e | Remove a Player From the League | On a phone, a box over the page | The shared modal, full screen on a phone |
