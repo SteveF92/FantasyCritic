@@ -120,8 +120,7 @@
             <li><a href="#game-news-settings">Configure Game News Announcements</a></li>
             <li><a href="#set-weekly-releases-message">Set Up Weekly Releases Message</a></li>
           </ul>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="league">See League Information</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -139,8 +138,7 @@
               and the number of games they have.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="league-options">See League Options</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -155,8 +153,7 @@
             </div>
             <p>Displays the options chosen for that league year, including the number of picks and counter picks, settings related to bids and drops, banned tags, and more.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="link-to-league">Get a Link to the League</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -171,8 +168,7 @@
             </div>
             <p>Provides a link to the league's page on the Fantasy Critic site.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="conference">See Conference Information</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -190,8 +186,7 @@
               current scores and their projected scores.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="link-to-conference">Get a Link to the Conference</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -206,8 +201,7 @@
             </div>
             <p>Provides a link to the conference's page on the Fantasy Critic site.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="publisher">See Publisher Information</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -231,8 +225,7 @@
             </div>
             <p>Shows details on the publisher given their publisher name or player name. This will include their picks, counter picks, current score, remaining budget, and remaining drop details.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="game">Search for a Game</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -255,8 +248,7 @@
               leagues in your conference for the returned games as well.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="game-news">View Upcoming or Recent League Releases</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -283,8 +275,7 @@
               DMing the bot will require that your Discord account be linked to your Fantasy Critic account.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="public-bids">View Public Bids for the Current Week</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -299,8 +290,7 @@
             </div>
             <p>Displays the current public bids for that week. This only applies to leagues that aren't using Secret Bidding, and only during the Public Bidding window.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="special-auctions">View Current Special Auctions</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -315,8 +305,7 @@
             </div>
             <p>Displays the currently running special auctions, if there are any.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="trending">View Trending Bids and Drops</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -345,8 +334,7 @@
             </div>
             <p>Displays trending bids, drops, and counter picks for the most recent bid/drop processing day.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="top-available-games">View Top Available Games for Your Publisher</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -358,8 +346,7 @@
               You must have your Discord account linked to your Fantasy Critic account to use this command.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="set-league">Set Up a League in your Channel</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -383,8 +370,7 @@
               If your league is private, the user setting up the league will need to have their Discord account connected to their Fantasy Critic account on the website.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="remove-league">Remove the League in your Channel</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -392,8 +378,7 @@
             </p>
             <p>Allows you to remove your league from a Discord channel.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="set-conference">Set Up a Conference in your Channel</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -417,8 +402,7 @@
             </div>
             <p>Allows you to connect your conference to a Discord channel.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="set-conference-news">Enable/Disable Conference League News</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -446,8 +430,7 @@
               before you can use this command.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="remove-conference">Remove the Conference in your Channel</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -455,8 +438,7 @@
             </p>
             <p>Allows you to remove your conference from a Discord channel.</p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="set-bid-alert-role">Set a Role to Alert for Bid Information</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -474,8 +456,7 @@
               Bidding). You'll need to create a role in your Discord with the relevant channel members assigned to it.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="set-bot-admin-role">Set a Bot Admin Role</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -494,8 +475,7 @@
               on managing conferences in Discord channels as there are no administrative functions besides setting and removing the conference from the channel.
             </p>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="game-news-settings">Configure Game News Announcements</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -593,8 +573,7 @@
               </ul>
             </span>
           </section>
-          <hr />
-          <section class="discord-command-explanation">
+          <section class="topic-break">
             <h4 id="set-weekly-releases-message">Set Up Weekly Releases Message</h4>
             <p>
               <span class="command-label">Command:</span>
@@ -622,8 +601,7 @@
               before you can use this command.
             </p>
           </section>
-          <hr />
-          <section>
+          <section class="topic-break">
             <h4>And more to come!</h4>
             <p>This bot will see continued development moving forward. Got an idea for a feature? Give us a shout in the official Fantasy Critic Discord.</p>
           </section>
@@ -631,44 +609,46 @@
       </collapseCard>
     </div>
   </section>
-  <hr />
-  <section>
+  <section class="topic-break">
     <h2>Unofficial Discord Bots</h2>
     <div class="text-well">
       <p><em>Note! These bots are here for historical purposes. Please use the official bot above!</em></p>
-      <h3>fantasy-critic-bot</h3>
-      <div class="mb-4">
-        <a href="https://github.com/rarDevelopment/fantasy-critic-bot" target="_blank">
-          <font-awesome-icon :icon="['fab', 'github']" size="lg" class="github-icon" fixed-width />
-          GitHub
-        </a>
-      </div>
-      <p>
-        Bot created by
-        <a href="https://github.com/rarDevelopment" target="_blank">Robert (rardk64)</a>
-        with additional development by me (Steve Fallon). The bot would send automatic updates for:
-      </p>
-      <ul>
-        <li>Game releases</li>
-        <li>Game score changes</li>
-        <li>Game release date changes</li>
-        <li>Public bids</li>
-        <li>Trade proposals</li>
-      </ul>
-      <p>This was also the first Fantasy Critic bot to use Discord's slash commands feature, and working on this together is what led us to decide to take on the task of making the official bot.</p>
-      <hr />
-      <h3>fcbot</h3>
-      <div class="mb-4">
-        <a href="https://github.com/drcatdoctor/fcbot" target="_blank">
-          <font-awesome-icon :icon="['fab', 'github']" size="lg" class="github-icon" fixed-width />
-          GitHub
-        </a>
-      </div>
-      <p>
-        The original Fantasy Critic Bot, created by
-        <a href="https://github.com/drcatdoctor" target="_blank">drcat.</a>
-        This bot has not been updated in a while and does not function anymore. However, it's an essential part of Fantasy Critic's history and was the root inspiration for the other bots.
-      </p>
+      <section>
+        <h3>fantasy-critic-bot</h3>
+        <div class="mb-4">
+          <a href="https://github.com/rarDevelopment/fantasy-critic-bot" target="_blank">
+            <font-awesome-icon :icon="['fab', 'github']" size="lg" class="github-icon" fixed-width />
+            GitHub
+          </a>
+        </div>
+        <p>
+          Bot created by
+          <a href="https://github.com/rarDevelopment" target="_blank">Robert (rardk64)</a>
+          with additional development by me (Steve Fallon). The bot would send automatic updates for:
+        </p>
+        <ul>
+          <li>Game releases</li>
+          <li>Game score changes</li>
+          <li>Game release date changes</li>
+          <li>Public bids</li>
+          <li>Trade proposals</li>
+        </ul>
+        <p>This was also the first Fantasy Critic bot to use Discord's slash commands feature, and working on this together is what led us to decide to take on the task of making the official bot.</p>
+      </section>
+      <section class="topic-break">
+        <h3>fcbot</h3>
+        <div class="mb-4">
+          <a href="https://github.com/drcatdoctor/fcbot" target="_blank">
+            <font-awesome-icon :icon="['fab', 'github']" size="lg" class="github-icon" fixed-width />
+            GitHub
+          </a>
+        </div>
+        <p>
+          The original Fantasy Critic Bot, created by
+          <a href="https://github.com/drcatdoctor" target="_blank">drcat.</a>
+          This bot has not been updated in a while and does not function anymore. However, it's an essential part of Fantasy Critic's history and was the root inspiration for the other bots.
+        </p>
+      </section>
     </div>
   </section>
 </template>
@@ -730,11 +710,6 @@ export default defineComponent({
 
 .param-label {
   font-weight: bold;
-}
-
-.discord-command-explanation {
-  margin-top: 20px;
-  margin-bottom: 10px;
 }
 
 .parameter-explanation {

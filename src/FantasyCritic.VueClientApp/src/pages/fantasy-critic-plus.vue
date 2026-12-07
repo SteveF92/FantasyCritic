@@ -25,8 +25,7 @@
           <b-img src="/images/plus-publisher-example.png" fluid alt="Publisher Example"></b-img>
         </div>
       </section>
-      <hr />
-      <section class="row">
+      <section class="row topic-break">
         <div class="col-xl-6">
           <h3>Conferences</h3>
           <p>
@@ -40,8 +39,7 @@
           </p>
         </div>
       </section>
-      <hr />
-      <section class="row">
+      <section class="row topic-break">
         <div class="col-xl-6">
           <h3>Cover Art View</h3>
           <p>Plus users can view any publisher in a more visual way, as shown below. There's also a share button to easily share the image to social media.</p>
@@ -50,8 +48,7 @@
           <b-img src="/images/plus-cover-art-view-example.png" fluid alt="Cover Art View Example"></b-img>
         </div>
       </section>
-      <hr />
-      <section class="row">
+      <section class="row topic-break">
         <div class="col-xl-6">
           <h3>Advanced Searching Features</h3>
           <p>
@@ -64,8 +61,7 @@
           <b-img src="/images/master-game-searching-example.png" fluid alt="Master Game Searching Example"></b-img>
         </div>
       </section>
-      <hr />
-      <section class="row">
+      <section class="row topic-break">
         <div class="col-xl-6">
           <h3>Extra League Views</h3>
           <p>In addition to being able to see "upcoming games" for a given league or across all their publishers (on the home page), plus users can also see "recent games" in the same fashion.</p>
@@ -80,8 +76,7 @@
         </div>
       </section>
     </section>
-    <hr />
-    <section>
+    <section class="topic-break">
       <h2>Okay, that sounds good. What else?</h2>
       <p>
         The list of features will continue to grow over time, and we are interested in your input on what should be added. In general, features will be "quality of life" features. We'll never, for

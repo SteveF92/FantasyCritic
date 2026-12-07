@@ -33,9 +33,7 @@
       </p>
     </section>
 
-    <hr />
-
-    <section class="row">
+    <section class="row topic-break">
       <div class="col-xl-6">
         <h2>Hype Factor</h2>
         <p>
@@ -62,9 +60,7 @@
       </div>
     </section>
 
-    <hr />
-
-    <section class="row">
+    <section class="row topic-break">
       <div class="col-xl-6">
         <h2>2026 Draft Guide</h2>
         <p>
@@ -82,9 +78,7 @@
       </div>
     </section>
 
-    <hr />
-
-    <section>
+    <section class="topic-break">
       <h2>Your creations!</h2>
       <p>Have you made something Fantasy Critic related that you think deserves a spot here? Send me a message and maybe I'll add it.</p>
     </section>

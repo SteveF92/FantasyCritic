@@ -19,9 +19,7 @@
     </ul>
   </section>
 
-  <hr />
-
-  <section>
+  <section class="topic-break">
     <h2 id="general">General</h2>
     <collapseCard>
       <template #header>Something about the site is broken!</template>

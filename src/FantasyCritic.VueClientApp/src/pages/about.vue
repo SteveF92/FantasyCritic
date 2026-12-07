@@ -43,8 +43,7 @@
           >.
         </p>
       </div>
-      <hr />
-      <section>
+      <section class="topic-break">
         <h2>A little history</h2>
         <div class="text-well">
           <h3>The beginnings</h3>
@@ -96,8 +95,7 @@
           </p>
         </div>
       </section>
-      <hr />
-      <section>
+      <section class="topic-break">
         <h2 id="privacy">Privacy Policy</h2>
         <div class="text-well">
           <p>
@@ -119,8 +117,7 @@
           <p>Fantasy Critic is not intended to be used by anyone under the age of 13, in compliance with the Children's Online Privacy Protection Act.</p>
         </div>
       </section>
-      <hr />
-      <section>
+      <section class="topic-break">
         <h2>Technical Credits</h2>
         <div class="text-well">
           <h3>Software Packages</h3>
@@ -185,9 +182,8 @@
         </div>
       </section>
 
-      <hr />
-      <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-      <section v-else-if="donors.length > 0">
+      <b-alert v-if="load.errorInfo" variant="danger" :model-value="true" class="topic-break">{{ load.errorInfo }}</b-alert>
+      <section v-else-if="donors.length > 0" class="topic-break">
         <h2>Patreon Donors</h2>
         <div class="text-well">
           <p>The following people are supporting us at the "Fantasy Critic Donor" tier on Patreon, and we thank them greatly for that:</p>
@@ -196,14 +192,13 @@
           </ul>
         </div>
       </section>
-      <hr />
     </div>
   </div>
 
   <section>
     <div class="row">
       <div class="col-lg-10 offset-lg-1">
-        <h2>A few statistics...</h2>
+        <h2 class="topic-break">A few statistics...</h2>
       </div>
     </div>
     <div class="row bg-secondary">

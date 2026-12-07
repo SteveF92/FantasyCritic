@@ -6,8 +6,7 @@
     <p>The goal of Fantasy Critic is to assemble the best roster of games released in a single year. Basically, you want to pick games you think will review well.</p>
     <p>Here's a more detailed breakdown:</p>
   </div>
-  <hr />
-  <ol class="row list-unstyled mb-0" role="list">
+  <ol class="row list-unstyled mb-0 topic-break" role="list">
     <li class="col-xl-3 col-lg-6 how-step">
       <div class="how-step-header">
         <span class="fs-1 fw-bold" aria-hidden="true">1</span>
@@ -41,8 +40,7 @@
       <p>Find out what critics are thinking of your games and how your rankings change.</p>
     </li>
   </ol>
-  <hr />
-  <section>
+  <section class="topic-break">
     <h2>Create a League</h2>
     <div class="text-well">
       <p>Rally your friends and start a fantasy critic league of your own.</p>
@@ -60,9 +58,7 @@
       </ul>
     </div>
   </section>
-  <hr />
-
-  <section>
+  <section class="topic-break">
     <h2>Plan your draft</h2>
     <div class="text-well">
       <p>
@@ -91,9 +87,7 @@
       </p>
     </div>
   </section>
-  <hr />
-
-  <section>
+  <section class="topic-break">
     <h2>Draft your games</h2>
     <div class="text-well">
       <p>
@@ -106,9 +100,7 @@
       </p>
     </div>
   </section>
-  <hr />
-
-  <section>
+  <section class="topic-break">
     <h2>Watch the releases</h2>
     <div class="text-well">
       <p>Throughout the year, check in on your game’s release dates!</p>
@@ -123,9 +115,7 @@
       <p>What do you win? Well, that's up to you and your league. Creative prizes are encouraged!</p>
     </div>
   </section>
-  <hr />
-
-  <section>
+  <section class="topic-break">
     <p>
       If you have any more questions, check out our
       <router-link :to="{ name: 'faq' }">FAQ</router-link>

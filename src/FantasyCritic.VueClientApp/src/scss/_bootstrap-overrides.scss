@@ -180,4 +180,10 @@ p a:not(.btn) {
     border-top: bs.$hr-border-width solid bs.$hr-border-color;
     opacity: bs.$hr-opacity;
   }
+
+  // A row reaches half a gutter past its columns' content on each side; the line doesn't.
+  &.row::before {
+    left: calc(var(--bs-gutter-x) * 0.5);
+    right: calc(var(--bs-gutter-x) * 0.5);
+  }
 }
