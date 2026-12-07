@@ -1182,6 +1182,8 @@ Done, one at a time:
   game really linked.
 - **`removeGameForm`** (2026-12-06), a form on the shared modal, and a small box on a large window. Checked in the browser at 1280
   with a game really removed and a failed request stubbed.
+- **`manuallyScoreGameForm`** (2026-12-06), the same. Any number is still allowed: in the production snapshot the scores managers
+  gave run from -99 to 999. Checked in the browser at 375 with a score really given and removed.
 
 Notes:
 
@@ -1568,3 +1570,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Associate Publisher Game | On a phone, a box over the page | The shared modal, full screen on a phone |
 | 10e | Remove Publisher Game | Choosing another publisher kept the first one's game, which Remove Game then asked to remove from the second; Enter did nothing | Choosing a publisher clears the game; Enter submits |
 | 10e | Remove Publisher Game | A wide box for two dropdowns; on a phone, a box over the page | A small one; the shared modal, full screen on a phone |
+| 10e | Manually Score Publisher Game | Choosing another publisher kept the first one's game and score; its checkbox sat below and left of its label; Enter did nothing | Choosing a publisher clears them; the site's checkbox; Enter submits |
+| 10e | Manually Score Publisher Game | On a phone, a box over the page | The shared modal, full screen on a phone |
