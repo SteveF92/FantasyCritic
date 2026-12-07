@@ -1261,6 +1261,10 @@ Done, one at a time:
   `tdAttr` gives the `data-label`s. Its details are a description list, but not a `.label-value-list`:
   in a column that narrow, the labels wrapped beside their values. Checked in the browser at 375 and 1400 with every
   service's log links, a draining worker and a failed refresh stubbed. That's all of the Admin Console.
+- **`admin-support-tickets`**, **`admin-site-announcements`**, **`pending-master-game-updates`** and
+  **`action-processing-dry-run-results`** (2026-12-06), together (Steve): bugs, names and headings, with their layouts as they
+  were. Checked in the browser at 1200, Support Tickets at 375 too: the dry run with the seeded database's bids and drops, the
+  pending updates only loaded, and the other two with searches, tickets and announcements stubbed, refused and failing.
 
 Left for later:
 
@@ -1280,7 +1284,8 @@ Notes:
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
   announces a menu with no name: the Admin Console's Other Jobs and the year menus. An attribute passed to it wins,
   so `role="menuitem"` on each item fixes it. Done on the Admin Console.
-- The admin pages' one banner for "the last thing you did" follows step 7's convention for it.
+- The admin pages' one banner for "the last thing you did" follows step 7's convention for it. On Support Tickets and Site
+  Announcements, it's cleared as the next thing starts, and an error that isn't that thing's no longer hides it.
 - **Uncaught load** (item 1): `interLeagueStore.refreshBasicData`, which the Admin Console calls. Fixed.
 
 ### 13. Page headers
@@ -1664,3 +1669,10 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 12 | Recent Jobs | If another page or filter failed to load, the old jobs stayed under it (item 6); blank until the first load | They go, and only the error shows, though a failed Refresh still keeps them; a spinner |
 | 12 | Services | On a phone, a table that scrolled sideways, which a keyboard couldn't (axe `scrollable-region-focusable`) | Each service a card |
 | 12 | Services | Blank for the 3 seconds it waits for a service that doesn't answer; every service's log links had the same names | A spinner; each names its service |
+| 12 | Support Tickets | A chosen user stayed chosen through the next search, shown only by their ID, so a ticket could be opened for the wrong one; after opening one, the user and issue stayed, ready to send again | A new search clears them, the notice names them, and opening a ticket clears both |
+| 12 | Support Tickets, Site Announcements | After one request failed, a later one that worked said nothing, as any error hid the success message: a search's, or the list's after a ticket was opened or an announcement posted | It shows; on Support Tickets each error is beside its own button |
+| 12 | Support Tickets | Search could be sent blank; a failed search left the last one's results up (items 6 and 8); Close ticket's form opened below the table, off the screen | Disabled; cleared; it takes the focus |
+| 12 | Support Tickets | A user with no leagues had a table of headings alone, as did having no active tickets (item 7); "Open league" had a column with no heading | No table; b-table's own message; the league's name is the link |
+| 12 | Site Updates, Home: announcements | A link saved with an address but no label never showed, though Site Announcements listed it | Shown by its address, as there |
+| 12 | Action Processing Dry Run | A failed game's name was the link orange on the row's red, about 3:1; each table ended in a rule | White; a margin |
+| 12 | Support Tickets, Site Announcements, Pending Discord Game Updates, Action Processing Dry Run | Buttons with the same name on every row or section (item 11), in a column with no heading; Pending Discord Game Updates' headings were h3s under the h1, and its notices and the dry run's were announced (item 3); blank while the first three loaded | Each names its row or section; headed Action; h2s, a little larger; plain alerts; spinners |
