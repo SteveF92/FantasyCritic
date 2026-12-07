@@ -6,9 +6,9 @@
   <b-alert v-else-if="jobAttempted" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
   <div class="row">
-    <div :class="hasRightColumn ? 'col-lg-4 col-md-12' : 'col-12'">
-      <div v-if="isFactChecker" class="mb-3">
-        <h4>Master Games</h4>
+    <div :class="hasRightColumn ? 'col-lg-4' : 'col-12'">
+      <section v-if="isFactChecker" class="mb-3">
+        <h2>Master Games</h2>
         <div class="button-row">
           <b-button size="sm" variant="info" :to="{ name: 'activeMasterGameRequests' }">
             Requests
@@ -33,10 +33,10 @@
           </div>
           <b-button variant="danger" size="sm" :disabled="action.isBusy || !removeMasterGameID.trim() || !mergeIntoMasterGameID.trim()" @click="mergeMasterGame">Merge Games</b-button>
         </div>
-      </div>
+      </section>
 
-      <div v-if="isAdmin" class="mb-3">
-        <h4>Site Management</h4>
+      <section v-if="isAdmin" class="mb-3">
+        <h2>Site Management</h2>
         <div class="button-row">
           <b-button size="sm" variant="info" :to="{ name: 'adminSupportTickets' }">
             Support tickets
@@ -44,10 +44,10 @@
           </b-button>
           <b-button size="sm" variant="info" :to="{ name: 'adminSiteAnnouncements' }">Site announcements</b-button>
         </div>
-      </div>
+      </section>
 
-      <div v-if="isFactChecker" class="mb-3">
-        <h4>Data Refresh Jobs</h4>
+      <section v-if="isFactChecker" class="mb-3">
+        <h2>Data Refresh Jobs</h2>
         <div class="button-row">
           <b-button size="sm" variant="info" :disabled="action.isBusy" @click="enqueueJob('Full Refresh', () => factCheckerClient.fullDataRefresh())">Full Refresh</b-button>
           <b-button size="sm" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh Critic Scores', () => factCheckerClient.refreshCriticInfo())"> Critic Scores </b-button>
@@ -55,10 +55,10 @@
           <b-button size="sm" variant="info" :disabled="action.isBusy" @click="enqueueJob('Update Fantasy Points', () => factCheckerClient.updateFantasyPoints())"> Fantasy Points </b-button>
           <b-button size="sm" variant="info" :disabled="action.isBusy" @click="enqueueJob('Refresh Caches', () => factCheckerClient.refreshCaches())">Caches</b-button>
         </div>
-      </div>
+      </section>
 
-      <div v-if="isActionRunner" class="mb-3">
-        <h4>Action Processing</h4>
+      <section v-if="isActionRunner" class="mb-3">
+        <h2>Action Processing</h2>
         <div v-if="bidTimes" class="mb-2">
           <toggleSwitch
             id="actionProcessingModeToggle"
@@ -91,73 +91,86 @@
           </b-button>
           <b-button size="sm" variant="danger" :disabled="action.isBusy" @click="enqueueJob('Process Actions', () => actionRunnerClient.processActions())">Process Actions</b-button>
         </div>
-      </div>
+      </section>
 
-      <div v-if="isActionRunner" class="mb-3">
-        <h4>Database</h4>
+      <section v-if="isActionRunner" class="mb-3">
+        <h2>Database</h2>
         <div class="button-row">
           <b-button size="sm" variant="info" :disabled="action.isBusy" @click="getRecentDatabaseSnapshots">Show Snapshots</b-button>
           <b-button size="sm" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Snapshot Database', () => actionRunnerClient.snapshotDatabase())"> Snapshot Database </b-button>
           <b-button size="sm" variant="warning" :disabled="action.isBusy" @click="enqueueJob('Archive Database', () => actionRunnerClient.archiveDatabase())"> Archive Database </b-button>
         </div>
         <b-table v-if="recentSnapshots" :items="recentSnapshots" class="mt-2" striped bordered responsive small></b-table>
-      </div>
+      </section>
 
-      <div v-if="isAdmin" class="mb-3">
-        <h4>Worker</h4>
+      <section v-if="isAdmin" class="mb-3">
+        <h2>Worker</h2>
         <div class="button-row">
           <b-button size="sm" variant="danger" :disabled="action.isBusy" @click="turnOffWorker">Turn Off Worker</b-button>
           <b-button size="sm" variant="info" :disabled="action.isBusy" @click="turnOnWorker">Turn On Worker</b-button>
         </div>
-      </div>
+      </section>
 
-      <div v-if="isAdmin || isActionRunner" class="mb-3">
-        <h4>Other Actions</h4>
+      <section v-if="isAdmin || isActionRunner" class="mb-3">
+        <h2>Other Actions</h2>
         <div class="button-row">
           <b-button v-if="isAdmin" size="sm" variant="info" @click="showRecentConfirmationEmail = true">Resend Confirmation Email</b-button>
 
+          <!-- bootstrap-vue-next gives a b-dropdown-item-button role="menu", as if each were a menu of its own. -->
           <b-dropdown v-if="isDevelopment && isAdmin" text="Discord Test Pushes" size="sm" variant="danger" class="btn-group" :disabled="action.isBusy">
-            <b-dropdown-item-button @click="runAction('Send Spoof Score Update', () => adminClient.sendSpoofScoreUpdate())">Spoof Score Update</b-dropdown-item-button>
-            <b-dropdown-item-button @click="runAction('Send Spoof Edit Update', () => adminClient.sendSpoofEditUpdate())">Spoof Edit Update</b-dropdown-item-button>
-            <b-dropdown-item-button @click="runAction('Send Spoof NewGame Update', () => adminClient.sendSpoofNewUpdate())">Spoof NewGame Update</b-dropdown-item-button>
-            <b-dropdown-item-button @click="runAction('Send Spoof Released Update', () => adminClient.sendSpoofReleasedUpdate())">Spoof Released Update</b-dropdown-item-button>
+            <b-dropdown-item-button role="menuitem" @click="runAction('Send Spoof Score Update', () => adminClient.sendSpoofScoreUpdate())">Spoof Score Update</b-dropdown-item-button>
+            <b-dropdown-item-button role="menuitem" @click="runAction('Send Spoof Edit Update', () => adminClient.sendSpoofEditUpdate())">Spoof Edit Update</b-dropdown-item-button>
+            <b-dropdown-item-button role="menuitem" @click="runAction('Send Spoof NewGame Update', () => adminClient.sendSpoofNewUpdate())">Spoof NewGame Update</b-dropdown-item-button>
+            <b-dropdown-item-button role="menuitem" @click="runAction('Send Spoof Released Update', () => adminClient.sendSpoofReleasedUpdate())">Spoof Released Update</b-dropdown-item-button>
           </b-dropdown>
 
           <b-dropdown text="Other Jobs" size="sm" variant="secondary" class="btn-group" :disabled="action.isBusy">
             <template v-if="isActionRunner">
               <b-dropdown-header>Bids and auctions</b-dropdown-header>
-              <b-dropdown-item-button @click="confirmOtherJob('Process Special Auctions', () => actionRunnerClient.processSpecialAuctions())">Process Special Auctions</b-dropdown-item-button>
-              <b-dropdown-item-button @click="confirmOtherJob('Update Top Bids And Drops', () => actionRunnerClient.updateTopBidsAndDrops())">Update Top Bids And Drops</b-dropdown-item-button>
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Process Special Auctions', () => actionRunnerClient.processSpecialAuctions())"
+                >Process Special Auctions</b-dropdown-item-button
+              >
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Update Top Bids And Drops', () => actionRunnerClient.updateTopBidsAndDrops())"
+                >Update Top Bids And Drops</b-dropdown-item-button
+              >
             </template>
             <template v-if="isAdmin">
               <b-dropdown-header>Notifications</b-dropdown-header>
-              <b-dropdown-item-button @click="confirmOtherJob('Send Public Bidding Emails', () => adminClient.sendPublicBiddingEmails())">Send Public Bidding Emails</b-dropdown-item-button>
-              <b-dropdown-item-button @click="confirmOtherJob('Push Public Bidding Messages', () => adminClient.pushPublicBiddingDiscordMessages())">
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Send Public Bidding Emails', () => adminClient.sendPublicBiddingEmails())"
+                >Send Public Bidding Emails</b-dropdown-item-button
+              >
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Push Public Bidding Messages', () => adminClient.pushPublicBiddingDiscordMessages())">
                 Push Public Bidding Messages
               </b-dropdown-item-button>
-              <b-dropdown-item-button @click="confirmOtherJob('Send Releasing This Week Update', () => adminClient.sendReleasingThisWeekUpdate())">
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Send Releasing This Week Update', () => adminClient.sendReleasingThisWeekUpdate())">
                 Send Releasing This Week Update
               </b-dropdown-item-button>
 
               <b-dropdown-header>League maintenance</b-dropdown-header>
-              <b-dropdown-item-button @click="confirmOtherJob('Make Slots Consistent', () => adminClient.makePublisherSlotsConsistent())">Make Slots Consistent</b-dropdown-item-button>
-              <b-dropdown-item-button @click="showGrantSuperDrops()">Grant Super Drops</b-dropdown-item-button>
-              <b-dropdown-item-button @click="confirmOtherJob('Expire Trades', () => adminClient.expireTrades())">Expire Trades</b-dropdown-item-button>
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Make Slots Consistent', () => adminClient.makePublisherSlotsConsistent())">Make Slots Consistent</b-dropdown-item-button>
+              <b-dropdown-item-button role="menuitem" @click="showGrantSuperDrops()">Grant Super Drops</b-dropdown-item-button>
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Expire Trades', () => adminClient.expireTrades())">Expire Trades</b-dropdown-item-button>
 
               <b-dropdown-header>Year end</b-dropdown-header>
-              <b-dropdown-item-button @click="confirmOtherJob('End Of Year Rollover', () => adminClient.endOfYearRollover())">End Of Year Rollover</b-dropdown-item-button>
-              <b-dropdown-item-button @click="confirmOtherJob('Send Final Year Standings', () => adminClient.sendFinalYearStandings())">Send Final Year Standings</b-dropdown-item-button>
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('End Of Year Rollover', () => adminClient.endOfYearRollover())">End Of Year Rollover</b-dropdown-item-button>
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Send Final Year Standings', () => adminClient.sendFinalYearStandings())"
+                >Send Final Year Standings</b-dropdown-item-button
+              >
 
               <b-dropdown-header>Winners and Royale</b-dropdown-header>
-              <b-dropdown-item-button @click="confirmOtherJob('Recalculate Last Season Winners', () => adminClient.recalculateWinners())">Recalculate Last Season Winners</b-dropdown-item-button>
-              <b-dropdown-item-button @click="confirmOtherJob('Recalculate Royale Winners', () => adminClient.recalculateRoyaleWinners())">Recalculate Royale Winners</b-dropdown-item-button>
-              <b-dropdown-item-button @click="confirmOtherJob('Recompute Rules Based Royale Groups', () => adminClient.recomputeRulesBasedRoyaleGroups())">
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Recalculate Last Season Winners', () => adminClient.recalculateWinners())"
+                >Recalculate Last Season Winners</b-dropdown-item-button
+              >
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Recalculate Royale Winners', () => adminClient.recalculateRoyaleWinners())"
+                >Recalculate Royale Winners</b-dropdown-item-button
+              >
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Recompute Rules Based Royale Groups', () => adminClient.recomputeRulesBasedRoyaleGroups())">
                 Recompute Rules Based Royale Groups
               </b-dropdown-item-button>
 
               <b-dropdown-header>Scheduled data</b-dropdown-header>
-              <b-dropdown-item-button @click="confirmOtherJob('Refresh Patreon', () => adminClient.refreshPatreonInfo())">Refresh Patreon</b-dropdown-item-button>
-              <b-dropdown-item-button @click="confirmOtherJob('Update Daily Publisher Statistics', () => adminClient.updateDailyPublisherStatistics())">
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Refresh Patreon', () => adminClient.refreshPatreonInfo())">Refresh Patreon</b-dropdown-item-button>
+              <b-dropdown-item-button role="menuitem" @click="confirmOtherJob('Update Daily Publisher Statistics', () => adminClient.updateDailyPublisherStatistics())">
                 Update Daily Publisher Statistics
               </b-dropdown-item-button>
             </template>
@@ -170,17 +183,17 @@
           </div>
           <b-button variant="info" size="sm" :disabled="action.isBusy || !resendConfirmationUserID.trim()" @click="resendConfirmationEmail">Send Confirmation</b-button>
         </div>
-      </div>
+      </section>
 
-      <div v-if="isAdmin">
-        <h4>Build</h4>
+      <section v-if="isAdmin">
+        <h2>Build</h2>
         <b-alert v-if="loadBuildInfo.errorInfo" variant="danger" :model-value="true">Could not load build info: {{ loadBuildInfo.errorInfo }}</b-alert>
         <div v-else-if="buildInfo">
-          <b-alert v-if="buildInfo.isLocalBuild" variant="info" :model-value="true">No release file found, so this is a local build. Deployed instances get one from the deploy pipeline.</b-alert>
+          <div v-if="buildInfo.isLocalBuild" class="alert alert-info">No release file found, so this is a local build. Deployed instances get one from the deploy pipeline.</div>
           <table class="table table-sm table-bordered w-auto">
             <tbody>
               <tr v-if="buildInfo.commitHash">
-                <th>Commit</th>
+                <th scope="row">Commit</th>
                 <td>
                   <a v-if="buildInfo.commitUrl" :href="buildInfo.commitUrl" target="_blank" rel="noopener">{{ buildInfo.shortCommitHash }}</a>
                   <span v-else>{{ buildInfo.shortCommitHash }}</span>
@@ -188,48 +201,48 @@
                 </td>
               </tr>
               <tr v-if="buildInfo.commitDate">
-                <th>Commit date</th>
+                <th scope="row">Commit date</th>
                 <td>{{ formatDateTime(buildInfo.commitDate) }}</td>
               </tr>
               <tr v-if="buildInfo.deployedAt">
-                <th>Deployed</th>
+                <th scope="row">Deployed</th>
                 <td>{{ formatDateTime(buildInfo.deployedAt) }}</td>
               </tr>
               <tr>
-                <th>Running since</th>
+                <th scope="row">Running since</th>
                 <td>{{ formatDateTime(buildInfo.processStartedAt) }}</td>
               </tr>
               <tr v-if="buildInfo.builtAt">
-                <th>Built</th>
+                <th scope="row">Built</th>
                 <td>{{ formatDateTime(buildInfo.builtAt) }}</td>
               </tr>
               <tr v-if="buildInfo.releaseID">
-                <th>Release</th>
+                <th scope="row">Release</th>
                 <td>
                   {{ buildInfo.releaseID }}
                   <span v-if="buildInfo.deployedEnvironment">({{ buildInfo.deployedEnvironment }})</span>
                 </td>
               </tr>
               <tr v-if="buildInfo.buildRunUrl">
-                <th>Build log</th>
+                <th scope="row">Build log</th>
                 <td><a :href="buildInfo.buildRunUrl" target="_blank" rel="noopener">GitHub Actions run</a></td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div v-if="hasRightColumn" class="col-lg-8 col-md-12">
-      <div v-if="isAdmin" class="mb-3">
-        <h4>Services</h4>
+    <div v-if="hasRightColumn" class="col-lg-8">
+      <section v-if="isAdmin" class="mb-3">
+        <h2>Services</h2>
         <service-monitor ref="serviceMonitor"></service-monitor>
-      </div>
+      </section>
 
-      <div v-if="isJobManager" class="mb-3">
-        <h4>Recent Jobs</h4>
+      <section v-if="isJobManager" class="mb-3">
+        <h2>Recent Jobs</h2>
         <recent-jobs-table ref="jobsTable"></recent-jobs-table>
-      </div>
+      </section>
     </div>
   </div>
 
@@ -350,7 +363,7 @@ export default defineComponent({
     supportTicketCount(): number | undefined {
       return this.adminTaskCounts.supportTicketCount;
     },
-    //Jobs are for job managers and build info is for admins. Anyone else gets the buttons at full width.
+    //Jobs are for job managers and services are for admins. Anyone else gets the buttons at full width.
     hasRightColumn(): boolean {
       return this.isJobManager || this.isAdmin;
     },
@@ -522,3 +535,10 @@ export default defineComponent({
   }
 });
 </script>
+
+<style scoped>
+/* An h4's size: there are ten of these, most of them over a row or two of small buttons. */
+h2 {
+  font-size: min(calc(1.275rem + 0.3vw), 1.5rem);
+}
+</style>
