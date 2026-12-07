@@ -5,7 +5,10 @@
     <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite)" class="alert alert-warning">You are viewing a private league.</div>
 
     <header class="page-header">
-      <h1>{{ league.leagueName }} All Time Stats</h1>
+      <div>
+        <h1>{{ league.leagueName }} All Time Stats</h1>
+        <router-link :to="{ name: 'league', params: { leagueid: league.leagueID, year: league.activeYear } }"><span aria-hidden="true">←</span> Back to League</router-link>
+      </div>
     </header>
     <template v-if="league.years.length > 2">
       <section>

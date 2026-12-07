@@ -1738,7 +1738,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 13 | League | The Follow button and year select at the top of the title's row; the space above the line was 24px where the league has no conference | Centred on the title, or on the two names where the year has its own; 16px, as on other pages. A league in a conference with one name otherwise looks the same |
 | 13 | The seven admin pages with an Admin Console button | The button, and on two pages a button to the requests, on a row of their own between the title and the line | Links under the title, "← Back to Admin Console" first, as the league pages' back links are |
 | 13 | League History | Both downloads in the header; the CSV, which has only the bid and drop results, was offered when there were none | The CSV beside Detailed Bid/Drop Results, the JSON at the end of the page |
-| 13 | League All Time Stats | The ZIP download in the header | At the end of the page, also where there are no stats yet |
+| 13 | League All Time Stats | The ZIP download in the header; no way back to the league | At the end of the page, also where there are no stats yet; "← Back to League", to its active year, as Home's links are |
 | 13 | Master Game Editor | Generate SQL among the header's navigation, its result above the game's name | Beside View full details, its result under it |
 | 13 | Edit League, Manage Drafts | A screen reader read out the back link's arrow | Hidden from it, as on the other pages |
 | 13 | About | With no Patreon donors to list, or while they loaded, two lines one under the other | One; each line belongs to the section below it |
