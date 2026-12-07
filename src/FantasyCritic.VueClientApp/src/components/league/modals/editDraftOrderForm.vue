@@ -1,60 +1,55 @@
 <template>
-  <b-modal id="edit-draft-order-form" ref="editDraftOrderFormRef" title="Set Draft Order" no-footer @show="clearData">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <label class="form-label">How do you want to set the draft order?</label>
-    <div v-if="isFirstDraft && hasPreviousYear" class="order-options-list">
-      <label class="form-label">Recommended:</label>
-      <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseStandings')">Inverse of Last Year's Results</b-button>
-      <label class="form-label">Other Options:</label>
-      <b-button variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
-      <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
-    </div>
-    <div v-else-if="isFirstDraft" class="order-options-list">
-      <label class="form-label">Recommended:</label>
-      <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
-      <label class="form-label">Other Options:</label>
-      <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
-    </div>
-    <div v-else class="order-options-list">
-      <label class="form-label">Recommended:</label>
-      <b-button variant="success" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseProjectedPoints')">Inverse of Current Projected Points</b-button>
-      <label class="form-label">Other Options:</label>
-      <b-button v-if="hasPreviousYear" variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('InverseStandings')">Inverse of Last Year's Results</b-button>
-      <b-button variant="secondary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Random')">Randomly</b-button>
-      <b-button variant="warning" size="sm" @click="showManualSettings = true">Manually</b-button>
+  <responsiveModal id="edit-draft-order-form" ref="modal" v-slot="{ isFullScreen }" title="Set Draft Order" no-footer :on-back="settingManually ? backToOptions : null" @show="clearData">
+    <div v-if="!settingManually" class="order-options">
+      <p>How do you want to set the draft order?</p>
+      <p class="fw-bold">Recommended:</p>
+      <b-button variant="success" :disabled="submit.isBusy" @click="setDraftOrder(recommendedOption.type)">{{ recommendedOption.text }}</b-button>
+      <p class="fw-bold mt-2">Other Options:</p>
+      <b-button v-for="option in otherOptions" :key="option.type" variant="secondary" :disabled="submit.isBusy" @click="setDraftOrder(option.type)">{{ option.text }}</b-button>
+      <b-button id="set-draft-order-manually" variant="secondary" :disabled="submit.isBusy" @click="setManually">Manually</b-button>
     </div>
 
-    <div v-show="showManualSettings">
-      <label class="form-label">Drag and drop to change order.</label>
-      <div class="fluid container draft-order-editor bg-secondary">
-        <VueDraggable v-model="desiredDraftOrder" tag="ul" class="list-group" :animation="150" handle=".handle">
-          <li v-for="(publisher, index) in desiredDraftOrder" :key="publisher.publisherID" class="draft-order-item">
-            <font-awesome-icon icon="bars" class="handle" />
-            <span class="badge">{{ index + 1 }}</span>
-            {{ publisher.publisherName }} ({{ publisher.playerName }})
-          </li>
-        </VueDraggable>
-      </div>
+    <section v-else ref="manualOrder" tabindex="-1" aria-label="Manually" class="manual-order">
+      <b-button v-if="!isFullScreen" variant="secondary" class="mb-3" @click="backToOptions">Go Back</b-button>
+      <p>
+        <font-awesome-icon icon="bars" />
+        Drag and drop to change order.
+      </p>
+      <VueDraggable v-model="desiredDraftOrder" tag="ol" class="list-group mb-3" :animation="150" handle=".handle">
+        <li v-for="(publisher, index) in desiredDraftOrder" :key="publisher.publisherID" class="list-group-item">
+          <font-awesome-icon icon="bars" size="lg" class="handle" />
+          <span class="badge bg-secondary">{{ index + 1 }}</span>
+          <span>{{ publisher.publisherName }} ({{ publisher.playerName }})</span>
+        </li>
+      </VueDraggable>
+      <b-button variant="primary" class="w-100" :disabled="submit.isBusy" @click="setDraftOrder('Manual')">Confirm Draft Order</b-button>
+    </section>
 
-      <b-button class="confirm-button" variant="primary" size="sm" :disabled="submit.isBusy" @click="setDraftOrder('Manual')">Confirm Draft Order</b-button>
+    <div ref="errors">
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
     </div>
-  </b-modal>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 import { VueDraggable } from 'vue-draggable-plus';
 
 import { leagueManagerClient, type DraftOrderRequest, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
-type DraftOrderType = 'Random' | 'Manual' | 'InverseStandings' | 'InverseProjectedPoints';
+type AutomaticDraftOrderType = 'Random' | 'InverseStandings' | 'InverseProjectedPoints';
+
+interface DraftOrderOption {
+  type: AutomaticDraftOrderType;
+  text: string;
+}
 
 interface EditDraftOrderFormData {
-  showManualSettings: boolean;
+  settingManually: boolean;
   desiredDraftOrder: PublisherViewModel[];
 }
 
@@ -63,26 +58,64 @@ export default defineComponent({
     return { submit: useRequest() };
   },
   components: {
+    ResponsiveModal,
     VueDraggable
   },
   data(): EditDraftOrderFormData {
     return {
-      showManualSettings: false,
+      settingManually: false,
       desiredDraftOrder: []
     };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeague', 'requiredLeagueYear', 'pendingDraft']),
-    hasPreviousYear(): boolean {
-      return this.requiredLeague.years.includes(this.requiredLeagueYear.year - 1);
+    // What sets the order by itself, the recommended one first.
+    automaticOptions(): DraftOrderOption[] {
+      const isFirstDraft = (this.pendingDraft?.draftNumber ?? 1) === 1;
+      const hasPreviousYear = this.requiredLeague.years.includes(this.requiredLeagueYear.year - 1);
+
+      const options: DraftOrderOption[] = [];
+      if (!isFirstDraft) {
+        options.push({ type: 'InverseProjectedPoints', text: 'Inverse of Current Projected Points' });
+      }
+      if (hasPreviousYear) {
+        options.push({ type: 'InverseStandings', text: "Inverse of Last Year's Results" });
+      }
+      options.push({ type: 'Random', text: 'Randomly' });
+      return options;
     },
-    isFirstDraft(): boolean {
-      return (this.pendingDraft?.draftNumber ?? 1) === 1;
+    recommendedOption(): DraftOrderOption {
+      return this.automaticOptions[0];
+    },
+    otherOptions(): DraftOrderOption[] {
+      return this.automaticOptions.slice(1);
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
-    async setDraftOrder(draftOrderType: DraftOrderType): Promise<void> {
+    clearData(): void {
+      this.settingManually = false;
+      this.submit.reset();
+    },
+    async setManually(): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.submit.reset();
+        this.desiredDraftOrder = [...this.requiredLeagueYear.publishers];
+        this.settingManually = true;
+      });
+      (this.$refs.manualOrder as HTMLElement | undefined)?.focus();
+    },
+    async backToOptions(): Promise<void> {
+      await this.getModal().slideBack(() => {
+        this.submit.reset();
+        this.settingManually = false;
+      });
+      document.getElementById('set-draft-order-manually')?.focus();
+    },
+    getModal(): InstanceType<typeof ResponsiveModal> {
+      return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
+    },
+    async setDraftOrder(draftOrderType: AutomaticDraftOrderType | 'Manual'): Promise<void> {
       if (!this.pendingDraft) {
         throw new Error("Can't set draft order if there is no pending draft.");
       }
@@ -98,55 +131,43 @@ export default defineComponent({
 
       const result = await this.submit.makeRequest(() => leagueManagerClient.setDraftOrder(request), 'Something went wrong when setting draft order.');
       if (!result.ok) {
+        // With many publishers, the button is at the bottom of the screen and the error would be below it.
+        await this.$nextTick();
+        (this.$refs.errors as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
         return;
       }
 
-      (this.$refs.editDraftOrderFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      this.getModal().hide();
       await this.notifyAction('Draft order has been changed.');
-    },
-    clearData(): void {
-      this.desiredDraftOrder = this.requiredLeagueYear.publishers;
-      this.showManualSettings = false;
-      this.submit.reset();
     }
   }
 });
 </script>
 
 <style scoped>
-.draft-order-editor {
-  border-radius: 5px;
-  padding-left: 20px;
-  padding-right: 20px;
-  padding-top: 5px;
-  padding-bottom: 5px;
+.order-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.list-group {
-  min-height: 20px;
+.order-options p {
+  margin-bottom: 0;
 }
 
-.draft-order-item {
-  position: relative;
-  display: block;
-  padding: 10px 15px;
-  margin-bottom: -1px;
-  background-color: #5b6977 !important;
-  border: 1px solid #ddd;
+.manual-order:focus {
+  outline: none;
+}
+
+.list-group-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .handle {
-  cursor: pointer;
-}
-
-.order-options-list {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.confirm-button {
-  float: right;
-  margin-top: 10px;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
 }
 </style>
