@@ -23,7 +23,7 @@
           aria-describedby="leagueYearName-hint" />
         <p id="leagueYearName-hint">If set, this name will be displayed instead of the league name for this specific year only.</p>
       </div>
-      <leagueYearSettings v-model="leagueYearSettings" :year="year" edit-mode :fresh-settings="freshSettings" :is-multi-draft="isMultiDraft" :game-mode="gameMode" :league-id="leagueid">
+      <leagueYearSettings v-model="leagueYearSettings" :year="year" edit-mode :fresh-settings="false" :is-multi-draft="isMultiDraft" :game-mode="gameMode" :league-id="leagueid">
         <template v-if="!isMultiDraft && firstDraft && !oneShotMode" #draft-settings>
           <DraftCreationSettings
             v-model="firstDraftAsList"
@@ -84,7 +84,6 @@ interface EditLeagueData {
   leagueYearName: string | null;
   leagueYear: LeagueYearViewModel | null;
   firstDraft: DraftSettingsRequest | null;
-  freshSettings: boolean;
 }
 
 export default defineComponent({
@@ -106,8 +105,7 @@ export default defineComponent({
       leagueYearSettings: null,
       leagueYearName: null,
       leagueYear: null,
-      firstDraft: null,
-      freshSettings: !!this.$route.query.freshSettings
+      firstDraft: null
     };
   },
   computed: {

@@ -79,7 +79,7 @@ export default defineComponent({
       }
 
       (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
-      await this.$router.push({ name: 'editLeague', params: { leagueid: request.leagueID, year: request.year }, query: { freshSettings: 'true' } });
+      await this.$router.push({ name: 'editLeague', params: { leagueid: request.leagueID, year: request.year } });
     }
   }
 });

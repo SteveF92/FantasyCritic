@@ -57,6 +57,28 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.Locator("#willNotReleaseDroppableGames")).ToHaveValueAsync("2");
     }
 
+    /// <summary>
+    /// The query is the one Start New Year used to open the page with, which had each change to the number of games replace
+    /// last year's special slots with a preset's.
+    /// </summary>
+    [Test]
+    public async Task ChangingTheNumberOfGamesKeepsTheSpecialSlots()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(SlotTestHelpers.Scenario("OneSpecialSlot", 4, 1, [["Remake"]]));
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}?freshSettings=true");
+
+        await page.Locator("#standardGames").FillAsync("10");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" }).ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
+
+        var settings = (await league.GetLeagueYearAsync()).Settings;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.StandardGames, Is.EqualTo(10));
+            Assert.That(settings.SpecialGameSlots.Select(slot => string.Join(",", slot.RequiredTags)), Is.EqualTo(new[] { "Remake" }));
+        }
+    }
+
     [Test]
     public async Task InvalidSettingsBlockConfirmingThem()
     {
