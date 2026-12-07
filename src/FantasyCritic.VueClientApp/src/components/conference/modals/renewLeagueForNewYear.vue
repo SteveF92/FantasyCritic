@@ -5,7 +5,7 @@
 
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <loadingSpinner v-else-if="!renewableLeagues" />
-    <div v-else-if="renewableLeagues.length === 0" class="alert alert-info mb-0">STEVEWRITES</div>
+    <div v-else-if="renewableLeagues.length === 0" class="alert alert-info mb-0">Every league in this conference is already renewed for {{ requiredConferenceYear.year }}.</div>
     <form v-else @submit.prevent="renewLeague">
       <div class="mb-3">
         <label for="renewLeague" class="form-label">League</label>
