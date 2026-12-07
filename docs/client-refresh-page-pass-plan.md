@@ -5,8 +5,8 @@ own plan because it's the longest step, and because each family will settle thin
 follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
-Under way (2026-12-06): families 1 to 9 are done, and the League page through 10e, whose UI tests and
-screenshot compare haven't been run. Families 11, 12 and 13 are done but for theirs.
+Done (2026-12-07): every family. The closing UI tests and screenshot compare for 10e and families 11 to 13 were run together, in
+the [final review](vue3-final-review.md).
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -1230,8 +1230,8 @@ Done, one at a time:
   paused, skipped and undone at 1280, and reset, started, resumed and ended by a skip at 375, with a real refusal. That's every
   modal in 10e.
 
-The UI tests and the screenshot compare (against `06d645550`) haven't been run on 10e. `ManagerRosterTests`,
-`DraftControlTests`, `DraftingTests` and `ManagerPlayerTests` are updated for it, and build.
+`ManagerRosterTests`, `DraftControlTests`, `DraftingTests` and `ManagerPlayerTests` are updated for it. Tested 2026-12-07, in the
+[final review](vue3-final-review.md).
 
 ### 11. Conference
 
@@ -1260,7 +1260,7 @@ Done so far:
   still be scrolled. Locking still saves at once, with any moves first, and otherwise moves wait for the button. Checked in the browser at 1280 with a real
   mouse drag, locked leagues refusing players both ways and a real save, and at 375 with a real save. Not tried with a finger.
 
-That's every file in the family. Its UI tests and compare (against `e9500ed4e`) haven't been run.
+That's every file in the family. Tested 2026-12-07, in the [final review](vue3-final-review.md).
 
 - **Locked leagues** (2026-12-06, Steve): the server refuses to change one, which it was meant to and never did
   (`ConferenceLockTests`).
@@ -1297,8 +1297,7 @@ Done, one at a time:
   same (Steve), including where Assign Game and Respond open their forms: above and below the list, with no jump to them.
   Checked in the browser at 1200 with the seeded requests, and every action stubbed, refused and worked. That's every page.
 
-The UI tests and the screenshot compare (against `e9500ed4e`) haven't been run on family 12, and its pages aren't in
-`RouteSmokeTests`' accessibility scan yet.
+Tested 2026-12-07, in the [final review](vue3-final-review.md). `RouteSmokeTests` asserts a clean axe scan on every page.
 
 Left for later:
 
