@@ -6,7 +6,7 @@
           <span aria-hidden="true">{{ tag.shortName }}</span>
           <span class="visually-hidden">{{ tag.readableName }}</span>
         </template>
-        <template v-else>{{ tag.readableName }}</template>
+        <template v-else>{{ label ?? tag.readableName }}</template>
       </span>
       <button v-if="remove" type="button" class="tag-remove" :aria-label="`Remove ${tag.readableName}`" @click="remove">&times;</button>
     </span>
@@ -46,6 +46,8 @@ export default defineComponent({
   props: {
     tagName: { type: String, required: true },
     short: { type: Boolean },
+    //Shown in place of the tag's full name.
+    label: { type: String },
     noPopover: { type: Boolean },
     remove: { type: Function as PropType<() => void> }
   },

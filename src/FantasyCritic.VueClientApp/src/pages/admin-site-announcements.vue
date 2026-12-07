@@ -11,9 +11,18 @@
 
   <section>
     <h2>{{ isEditing ? 'Edit announcement' : 'New announcement' }}</h2>
-    <div class="mb-3">
-      <label class="form-label" for="announcementTitle">Title</label>
-      <input id="announcementTitle" ref="title" v-model="form.title" type="text" class="form-control" maxlength="255" />
+    <div class="row gx-2">
+      <div class="mb-3 col-md-8">
+        <label class="form-label" for="announcementTitle">Title</label>
+        <input id="announcementTitle" ref="title" v-model="form.title" type="text" class="form-control" maxlength="255" />
+      </div>
+      <div class="mb-3 col-md-4">
+        <label class="form-label" for="announcementTitleTag">Tag (optional)</label>
+        <select id="announcementTitleTag" v-model="form.titleTag" class="form-select">
+          <option value=""></option>
+          <option v-for="tag in interLeagueStore.allTags" :key="tag.name" :value="tag.name">{{ tag.readableName }}</option>
+        </select>
+      </div>
     </div>
     <div class="mb-3">
       <label class="form-label" for="announcementBody">Body</label>
@@ -75,6 +84,7 @@ import type { TableField } from 'bootstrap-vue-next';
 import { DateTime } from 'luxon';
 
 import { adminClient, type CreateSiteAnnouncementRequest, type DeleteSiteAnnouncementRequest, type EditSiteAnnouncementRequest, type SiteAnnouncementViewModel } from '@/api/clients';
+import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useConfirm } from '@/utilities/confirm';
 import { formatDateTime } from '@/utilities/formatters';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
@@ -90,6 +100,8 @@ definePage({
 
 interface AnnouncementForm {
   title: string;
+  //The name of the tag whose badge is drawn around its word in the title. Empty when not set.
+  titleTag: string;
   body: string;
   //The datetime-local input's value, in the browser's zone. Empty when not set.
   postedAt: string;
@@ -107,6 +119,7 @@ interface AdminSiteAnnouncementsData {
 function emptyForm(): AnnouncementForm {
   return {
     title: '',
+    titleTag: '',
     body: '',
     postedAt: '',
     linkAddress: '',
@@ -126,7 +139,7 @@ export default defineComponent({
       { key: 'actions', label: 'Action', thClass: 'bg-primary' }
     ];
 
-    return { confirm: useConfirm(), announcementFields, load: useRequest(), submit: useRequest() };
+    return { confirm: useConfirm(), interLeagueStore: useInterLeagueStore(), announcementFields, load: useRequest(), submit: useRequest() };
   },
   data(): AdminSiteAnnouncementsData {
     return {
@@ -161,6 +174,7 @@ export default defineComponent({
       this.editingAnnouncementID = announcement.id;
       this.form = {
         title: announcement.title,
+        titleTag: announcement.titleTag ?? '',
         body: announcement.body,
         postedAt: DateTime.fromISO(announcement.postedAt).toFormat("yyyy-MM-dd'T'HH:mm"),
         linkAddress: announcement.linkAddress ?? '',
@@ -193,6 +207,7 @@ export default defineComponent({
 
       const request: CreateSiteAnnouncementRequest = {
         title: this.form.title,
+        titleTag: this.form.titleTag,
         body: this.form.body,
         postedAt: this.form.postedAt ? new Date(this.form.postedAt).toISOString() : undefined,
         linkAddress: this.form.linkAddress,
@@ -214,6 +229,7 @@ export default defineComponent({
       const request: EditSiteAnnouncementRequest = {
         announcementID: this.editingAnnouncementID,
         title: this.form.title,
+        titleTag: this.form.titleTag,
         body: this.form.body,
         postedAt: new Date(this.form.postedAt).toISOString(),
         linkAddress: this.form.linkAddress,

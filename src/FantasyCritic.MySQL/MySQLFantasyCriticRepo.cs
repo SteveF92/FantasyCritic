@@ -3263,8 +3263,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     public async Task CreateSiteAnnouncement(SiteAnnouncement announcement)
     {
         const string sql =
-            "INSERT INTO tbl_meta_siteannouncements(ID,Title,Body,PostedAt,LinkAddress,LinkLabel) " +
-            "VALUES (@ID,@Title,@Body,@PostedAt,@LinkAddress,@LinkLabel);";
+            "INSERT INTO tbl_meta_siteannouncements(ID,Title,TitleTag,Body,PostedAt,LinkAddress,LinkLabel) " +
+            "VALUES (@ID,@Title,@TitleTag,@Body,@PostedAt,@LinkAddress,@LinkLabel);";
 
         var entity = new SiteAnnouncementEntity(announcement);
 
@@ -3275,7 +3275,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     public async Task EditSiteAnnouncement(SiteAnnouncement announcement)
     {
         const string sql =
-            "UPDATE tbl_meta_siteannouncements SET Title = @Title, Body = @Body, PostedAt = @PostedAt, " +
+            "UPDATE tbl_meta_siteannouncements SET Title = @Title, TitleTag = @TitleTag, Body = @Body, PostedAt = @PostedAt, " +
             "LinkAddress = @LinkAddress, LinkLabel = @LinkLabel WHERE ID = @ID;";
 
         var entity = new SiteAnnouncementEntity(announcement);

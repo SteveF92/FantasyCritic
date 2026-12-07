@@ -6,6 +6,7 @@ public class SiteAnnouncementViewModel
     {
         Id = announcement.Id.ToString();
         Title = announcement.Title;
+        TitleTag = announcement.TitleTag;
         Body = announcement.Body;
         PostedAt = announcement.PostedAt;
         LinkAddress = announcement.LinkAddress;
@@ -14,6 +15,7 @@ public class SiteAnnouncementViewModel
 
     public string Id { get; }
     public string Title { get; }
+    public string? TitleTag { get; }
     public string Body { get; }
     public Instant PostedAt { get; }
     public string? LinkAddress { get; }
