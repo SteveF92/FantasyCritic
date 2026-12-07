@@ -44,7 +44,7 @@
   <b-tabs v-else pills class="top-bids-and-drops-tabs">
     <b-tab title="Top Bids" title-item-class="tab-header">
       <b-table :items="topBids" :fields="standardBidFields" v-model:sort-by="standardSortBy" bordered striped responsive>
-        <template #cell(masterGameYear)="data">
+        <template #cell(masterGameYear.gameName)="data">
           <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
         </template>
         <template #cell(totalStandardBidAmount)="data">
@@ -54,7 +54,7 @@
     </b-tab>
     <b-tab title="Top Counter Picks" title-item-class="tab-header">
       <b-table :items="topCounterPicks" :fields="counterPickFields" v-model:sort-by="counterPickSortBy" bordered striped responsive>
-        <template #cell(masterGameYear)="data">
+        <template #cell(masterGameYear.gameName)="data">
           <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
         </template>
         <template #cell(totalCounterPickBidAmount)="data">
@@ -64,7 +64,7 @@
     </b-tab>
     <b-tab title="Top Drops" title-item-class="tab-header">
       <b-table :items="topDrops" :fields="dropFields" v-model:sort-by="dropSortBy" bordered striped responsive>
-        <template #cell(masterGameYear)="data">
+        <template #cell(masterGameYear.gameName)="data">
           <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
         </template>
       </b-table>
@@ -108,21 +108,21 @@ interface TopBidsAndDropsData {
 export default defineComponent({
   setup() {
     const standardBidFields: TableField<TopBidsAndDropsGameViewModel>[] = [
-      { key: 'masterGameYear', label: 'Game', sortable: true, thClass: 'bg-primary' },
+      { key: 'masterGameYear.gameName', label: 'Game', sortable: true, thClass: 'bg-primary' },
       { key: 'totalStandardBidCount', label: 'Number of Bids', sortable: true, thClass: 'bg-primary' },
       { key: 'successfulStandardBids', label: 'Number Successful', sortable: true, thClass: 'bg-primary' },
       { key: 'failedStandardBids', label: 'Number Failed', sortable: true, thClass: 'bg-primary' },
       { key: 'totalStandardBidAmount', label: 'Total Bid $', sortable: true, thClass: 'bg-primary' }
     ];
     const counterPickFields: TableField<TopBidsAndDropsGameViewModel>[] = [
-      { key: 'masterGameYear', label: 'Game', sortable: true, thClass: 'bg-primary' },
+      { key: 'masterGameYear.gameName', label: 'Game', sortable: true, thClass: 'bg-primary' },
       { key: 'totalCounterPickBidCount', label: 'Number of Bids', sortable: true, thClass: 'bg-primary' },
       { key: 'successfulCounterPickBids', label: 'Number Successful', sortable: true, thClass: 'bg-primary' },
       { key: 'failedCounterPickBids', label: 'Number Failed', sortable: true, thClass: 'bg-primary' },
       { key: 'totalCounterPickBidAmount', label: 'Total Bid $', sortable: true, thClass: 'bg-primary' }
     ];
     const dropFields: TableField<TopBidsAndDropsGameViewModel>[] = [
-      { key: 'masterGameYear', label: 'Game', sortable: true, thClass: 'bg-primary' },
+      { key: 'masterGameYear.gameName', label: 'Game', sortable: true, thClass: 'bg-primary' },
       { key: 'totalDropCount', label: 'Total Attempted Drops', sortable: true, thClass: 'bg-primary' },
       { key: 'successfulDrops', label: 'Successful Drops', sortable: true, thClass: 'bg-primary' },
       { key: 'failedDrops', label: 'Failed Drops', sortable: true, thClass: 'bg-primary' }

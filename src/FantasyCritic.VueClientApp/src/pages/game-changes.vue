@@ -32,7 +32,7 @@
     <template #cell(masterGame.gameName)="data">
       <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
     </template>
-    <template #cell(timestamp)="data">
+    <template #cell(change.timestamp)="data">
       {{ formatDateLong(data.item.change.timestamp) }}
     </template>
     <template #cell(description)="data">
@@ -84,7 +84,7 @@ export default defineComponent({
       const fields: TableField<CompleteMasterGameChangeViewModel>[] = [
         { key: 'masterGame.gameName', label: 'Name', sortable: true, thClass: 'bg-primary' },
         {
-          key: 'timestamp',
+          key: 'change.timestamp',
           label: this.mode === RecentMasterGameChangeMode.NewGames ? 'Date Added' : 'Date of Change',
           sortable: true,
           thClass: 'bg-primary'

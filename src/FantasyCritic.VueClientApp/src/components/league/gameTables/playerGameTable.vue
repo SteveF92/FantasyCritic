@@ -43,7 +43,7 @@
       </template>
     </template>
 
-    <template #cell(publisherGame.masterGame.criticScore)="data">
+    <template #cell(publisherGame.criticScore)="data">
       <template v-if="data.item.publisherGame">
         {{ formatScore(data.item.publisherGame.criticScore, 2) }}
       </template>
@@ -126,7 +126,7 @@ export default defineComponent({
         { key: 'publisherGame.masterGame.maximumReleaseDate', label: 'Release Date', sortable: this.sortOrderMode, thClass: ['bg-primary', 'btable-player-table-header', 'release-date-column'] },
         { key: 'publisherGame.timestamp', sortable: this.sortOrderMode, thClass: ['bg-primary', 'btable-player-table-header', 'acquired-column'] },
         {
-          key: 'publisherGame.masterGame.criticScore',
+          key: 'publisherGame.criticScore',
           label: 'Critic Score',
           sortable: this.sortOrderMode,
           thClass: ['bg-primary', 'btable-player-table-header'],
