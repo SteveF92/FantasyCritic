@@ -129,8 +129,7 @@ their family.
 - **A `b-alert` that comes and goes is `v-if` with `:model-value="true"`** (2026-12-04), never toggled through
   `:model-value`: bootstrap-vue-next 1.2.3's BAlert stays shown when its model-value goes false within about 150ms
   of going true, and never hides with `no-fade`. The tag warnings in `leagueTagSelector` and
-  `specialGameSlotSelector` were first. One still toggles it: Master Game Change Request's OpenCritic warning
-  (family 4, done), which typing can toggle quickly.
+  `specialGameSlotSelector` were first, and Master Game Change Request's OpenCritic warning the last.
 - **A line between boxes or sections is `.topic-break`** (Steve, 2026-12-04): on the element that starts the next
   part, it draws an `<hr>`'s line in the gap above it, from the `$hr-*` variables in `_bootstrap-overrides.scss`.
   Where the parts are elements of their own (wells, sections, a field's block), their edges already mark the break,
@@ -269,7 +268,7 @@ their family.
   text until hovered. Home's quick actions are filled now. Fixed outside the page pass: `_site.scss` no longer
   takes the border off buttons, so every button has Bootstrap's border.
 - **Floats beside a responsive table** needed the global `.table-responsive { width: 100% }` rule. The last, Pending
-  Bids' checkbox, is in a row above the table now, as the royale group standings' quarter picker is, so the rule can go.
+  Bids' checkbox, is in a row above the table now, as the royale group standings' quarter picker is, so the rule is gone.
 - **Large modals on small screens** (Steve, 2026-12-05). The League page has 26 `lg` and `xl` modals, which on a
   phone are a full-width box over a page that scrolls. Started 2026-12-06 with Royale's Purchase Game, which settled
   the breakpoint: `fullscreen="md"`, set on each modal. What's done and what's left is in
@@ -1318,7 +1317,8 @@ Notes:
 - **The Admin Console's table** breaks `scrollable-region-focusable` at 375px. Fixed: Services' rows are cards there.
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
   announces a menu with no name: the Admin Console's Other Jobs and the year menus. An attribute passed to it wins,
-  so `role="menuitem"` on each item fixes it. Done on the Admin Console.
+  so `role="menuitem"` on each item fixes it. Done on the Admin Console and in the game search's My Other Watchlists,
+  the only two that use it.
 - The admin pages' one banner for "the last thing you did" follows step 7's convention for it. On Support Tickets and Site
   Announcements, it's cleared as the next thing starts, and an error that isn't that thing's no longer hides it.
 - **Uncaught load** (item 1): `interLeagueStore.refreshBasicData`, which the Admin Console calls. Fixed.

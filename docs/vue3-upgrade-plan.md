@@ -4,7 +4,9 @@
 > site. This replaces Phase 8 of the [deployment roadmap](deployment-modernization-roadmap.md),
 > which planned a second Vue 3 site on `new.fantasycritic.games`.
 
-Started October 2026.
+Started October 2026. The flip, the UI swap and the TypeScript conversion are done, on `vue3-migration`, and so is the
+[second pass](client-refresh-plan.md) after them (December 2026). What follows is the plan as it was written; it was not
+shipped on the compat build, which is gone.
 
 ---
 
