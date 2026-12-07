@@ -1257,6 +1257,9 @@ Done, one at a time:
 - **`recentJobsTable`** (2026-12-06). A card for each job on a phone, the first `b-table` that's a `.card-table`: its fields'
   `tdAttr` gives the `data-label`s, and an open job's details continue its card. Checked in the browser at 375 and 1400 with a
   queued, a stuck, a failed and a cancelled job, and failed loads, stubbed. Below about 1400px it still scrolls sideways.
+- **`serviceMonitor`** (2026-12-06), as `recentJobsTable`. Its details are a description list, but not a `.label-value-list`:
+  in a column that narrow, the labels wrapped beside their values. Checked in the browser at 375 and 1400 with every
+  service's log links, a draining worker and a failed refresh stubbed. That's all of the Admin Console.
 
 Left for later:
 
@@ -1272,7 +1275,7 @@ Notes:
   Game Creator's is the same, under the same `<h3>Tags</h3>`. The Recent Jobs filters' two `multiselect`s have
   only their placeholders, which go once a choice is made. `multiselect` and `masterGameTagSelector` take an
   `id` for a `<label for>` to point at. Fixed on the Admin Console and the Recent Jobs filters.
-- **The Admin Console's table** breaks `scrollable-region-focusable` at 375px.
+- **The Admin Console's table** breaks `scrollable-region-focusable` at 375px. Fixed: Services' rows are cards there.
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
   announces a menu with no name: the Admin Console's Other Jobs and the year menus. An attribute passed to it wins,
   so `role="menuitem"` on each item fixes it. Done on the Admin Console.
@@ -1659,3 +1662,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 12 | Recent Jobs | At 1400px a "CancelledInProgress" or a long-running job made the table too wide, cutting off its buttons | "Cancelled In Progress", as in the filter; it and "so far" wrap |
 | 12 | Recent Jobs | The filters' multiselects had no labels (item 11); every Cancel, Details and Logs button had the same name, in a column with no heading | Labelled, hidden, with the words beside them; each names its job; headed Action |
 | 12 | Recent Jobs | If another page or filter failed to load, the old jobs stayed under it (item 6); blank until the first load | They go, and only the error shows, though a failed Refresh still keeps them; a spinner |
+| 12 | Services | On a phone, a table that scrolled sideways, which a keyboard couldn't (axe `scrollable-region-focusable`) | Each service a card |
+| 12 | Services | Blank for the 3 seconds it waits for a service that doesn't answer; every service's log links had the same names | A spinner; each names its service |
