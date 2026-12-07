@@ -1184,6 +1184,7 @@ Done, one at a time:
   with a game really removed and a failed request stubbed.
 - **`manuallyScoreGameForm`** (2026-12-06), the same. Any number is still allowed: in the production snapshot the scores managers
   gave run from -99 to 999. Checked in the browser at 375 with a score really given and removed.
+- **`manuallySetWillNotReleaseForm`** (2026-12-06), the same. Checked in the browser at 1280 with a game really set and cleared.
 
 Notes:
 
@@ -1572,3 +1573,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Remove Publisher Game | A wide box for two dropdowns; on a phone, a box over the page | A small one; the shared modal, full screen on a phone |
 | 10e | Manually Score Publisher Game | Choosing another publisher kept the first one's game and score; its checkbox sat below and left of its label; Enter did nothing | Choosing a publisher clears them; the site's checkbox; Enter submits |
 | 10e | Manually Score Publisher Game | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Manually Set Will Not Release | Choosing another publisher kept the first one's game; its text was in a blue box; Enter did nothing | Choosing a publisher clears the game; plain text; Enter submits |
+| 10e | Manually Set Will Not Release | On a phone, a box over the page | The shared modal, full screen on a phone |
