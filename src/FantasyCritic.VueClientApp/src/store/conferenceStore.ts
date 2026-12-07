@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 
 import { conferenceClient, type ConferenceViewModel, type ConferenceYearViewModel } from '@/api/clients';
+import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { makeToast } from '@/utilities/toast';
 
 export interface ConferencePageParams {
@@ -35,7 +36,12 @@ export const useConferenceStore = defineStore('conference', {
     },
     conference: (state): ConferenceViewModel | undefined => state.conferenceYear?.conference,
     isConferenceManager: (state): boolean => state.conferenceYear?.conference.isManager ?? false,
-    playStarted: (state): boolean => state.conferenceYear?.leagueYears.some((x) => x.draftFinished) ?? false
+    playStarted: (state): boolean => state.conferenceYear?.leagueYears.some((x) => x.draftFinished) ?? false,
+    // A year open for play that the conference hasn't started.
+    canStartNewYear(state): boolean {
+      const years = state.conferenceYear?.conference.years ?? [];
+      return useInterLeagueStore().supportedYears.some((x) => x.openForCreation && !years.includes(x.year));
+    }
   },
   actions: {
     async initializeConferencePage(conferencePageParams: ConferencePageParams): Promise<void> {

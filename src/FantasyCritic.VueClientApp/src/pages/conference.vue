@@ -124,6 +124,9 @@
     </b-table>
 
     <ConferenceYearStandings></ConferenceYearStandings>
+
+    <!-- Not only for the manager, or using it, which makes someone else the manager, would cut it off as it closes. -->
+    <PromoteNewConferenceManager></PromoteNewConferenceManager>
   </div>
 </template>
 
@@ -149,6 +152,7 @@ import { formatDateTime } from '@/utilities/formatters';
 import { makeToast } from '@/utilities/toast';
 import ConferenceManagerActions from '@/components/conference/conferenceManagerActions.vue';
 import ConferenceYearStandings from '@/components/conference/conferenceYearStandings.vue';
+import PromoteNewConferenceManager from '@/components/conference/modals/promoteNewConferenceManager.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
@@ -178,7 +182,8 @@ interface ConferenceData {
 export default defineComponent({
   components: {
     ConferenceManagerActions,
-    ConferenceYearStandings
+    ConferenceYearStandings,
+    PromoteNewConferenceManager
   },
   setup() {
     const leagueYearFields: TableField<ConferenceLeagueYearViewModel>[] = [
