@@ -1,23 +1,26 @@
 <template>
-  <div v-if="hasError" class="alert alert-danger" role="alert">
+  <b-alert v-if="hasError" variant="danger" :model-value="true">
     Something went wrong with this conference. Contact us on Discord or via email for support. Please include the conference ID in your message (Linking the URL will do).
-  </div>
-  <div v-if="conferenceYear && conference">
+  </b-alert>
+  <template v-else-if="conferenceYear && conference">
     <h1>Conference History: {{ conference.conferenceName }} (Year {{ year }})</h1>
     <router-link :to="{ name: 'conference', params: { conferenceid, year } }">Back to Conference</router-link>
     <hr />
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div v-if="conferenceYear.managerMessages.length > 0">
+    <section v-if="conferenceYear.managerMessages.length > 0">
       <h2>Manager's Messages</h2>
+      <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
       <div v-for="message in conferenceYear.managerMessages" :key="message.messageID" class="alert alert-info">
-        <b-button v-if="conference.isManager" class="delete-button" variant="warning" :disabled="submit.isBusy" @click="deleteMessage(message)">Delete</b-button>
-        <h5>{{ formatDateTime(message.timestamp) }}</h5>
+        <b-button v-if="conference.isManager" class="delete-button" variant="warning" :disabled="submit.isBusy" @click="deleteMessage(message)">
+          Delete
+          <span class="visually-hidden">{{ formatDateTime(message.timestamp) }}</span>
+        </b-button>
+        <h3 class="message-time">{{ formatDateTime(message.timestamp) }}</h3>
         <div class="preserve-whitespace">{{ message.messageText }}</div>
       </div>
       <hr />
-    </div>
-    <b-alert :model-value="conferenceYear.managerMessages.length === 0">Conference Manager Messages would show up here, but there are none to show.</b-alert>
-  </div>
+    </section>
+    <div v-else class="alert alert-info">Conference Manager Messages would show up here, but there are none to show.</div>
+  </template>
 </template>
 
 <script lang="ts">
@@ -99,5 +102,9 @@ export default defineComponent({
 <style scoped>
 .delete-button {
   float: right;
+}
+
+.message-time {
+  font-size: 1.25rem;
 }
 </style>
