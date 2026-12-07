@@ -1,5 +1,7 @@
 <template>
-  <h1>Advanced Game Stats</h1>
+  <header class="page-header">
+    <h1>Advanced Game Stats</h1>
+  </header>
 
   <nav aria-label="Advanced game stats">
     <ul class="advanced-stats-nav" role="list">

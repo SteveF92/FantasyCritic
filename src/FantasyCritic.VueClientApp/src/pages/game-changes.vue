@@ -1,5 +1,7 @@
 <template>
-  <h1>Recent Master Game Changes</h1>
+  <header class="page-header">
+    <h1>Recent Master Game Changes</h1>
+  </header>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
   <div class="button-row mb-3">

@@ -1,5 +1,7 @@
 <template>
-  <h1>Most Desired Reviews</h1>
+  <header class="page-header">
+    <h1>Most Desired Reviews</h1>
+  </header>
   <p>These are the games that have the most interest in seeing more reviews written for them.</p>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 

@@ -1,5 +1,7 @@
 <template>
-  <h1>Admin Console</h1>
+  <header class="page-header">
+    <h1>Admin Console</h1>
+  </header>
   <b-alert v-if="action.errorInfo" variant="danger" :model-value="true">'{{ jobAttempted }}' failed: {{ action.errorInfo }}</b-alert>
   <b-alert v-else-if="action.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
   <b-alert v-else-if="jobAttempted && lastQueuedJob" variant="success" :model-value="true">'{{ jobAttempted }}' queued.</b-alert>

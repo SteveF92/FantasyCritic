@@ -1,5 +1,7 @@
 <template>
-  <h1>Action Processing Dry Run Results</h1>
+  <header class="page-header">
+    <h1>Action Processing Dry Run Results</h1>
+  </header>
 
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <template v-else-if="dryRunResults">
