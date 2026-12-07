@@ -26,14 +26,17 @@
       </div>
 
       <div class="col-xl-6 col-lg-12">
-        <h1>{{ masterGame.gameName }}</h1>
-        <div>
-          <router-link class="text-primary" :to="{ name: 'masterGameChangeRequest', query: { mastergameid: masterGame.masterGameID } }"><strong>Suggest a correction</strong></router-link>
-        </div>
-        <div v-if="isFactChecker">
-          <router-link class="text-primary" :to="{ name: 'masterGameEditor', params: { mastergameid: masterGame.masterGameID } }"><strong>Edit Master Game</strong></router-link>
-        </div>
-        <hr />
+        <header class="page-header">
+          <div>
+            <h1>{{ masterGame.gameName }}</h1>
+            <div>
+              <router-link class="text-primary" :to="{ name: 'masterGameChangeRequest', query: { mastergameid: masterGame.masterGameID } }"><strong>Suggest a correction</strong></router-link>
+            </div>
+            <div v-if="isFactChecker">
+              <router-link class="text-primary" :to="{ name: 'masterGameEditor', params: { mastergameid: masterGame.masterGameID } }"><strong>Edit Master Game</strong></router-link>
+            </div>
+          </div>
+        </header>
 
         <section class="text-well">
           <h2>Details</h2>

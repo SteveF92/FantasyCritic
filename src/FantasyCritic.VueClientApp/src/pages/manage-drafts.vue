@@ -3,9 +3,12 @@
   <b-alert v-if="successMessage" variant="success" :model-value="true" dismissible @close="successMessage = null">{{ successMessage }}</b-alert>
 
   <div v-if="leagueYear">
-    <h1>Manage Drafts — {{ leagueYear.settings.leagueYearName || leagueYear.league.leagueName }} {{ year }}</h1>
-    <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }">← Back to League</router-link>
-    <hr />
+    <header class="page-header">
+      <div>
+        <h1>Manage Drafts — {{ leagueYear.settings.leagueYearName || leagueYear.league.leagueName }} {{ year }}</h1>
+        <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }">← Back to League</router-link>
+      </div>
+    </header>
 
     <div v-if="!isManager" class="alert alert-danger">You do not have permission to manage drafts for this league.</div>
 

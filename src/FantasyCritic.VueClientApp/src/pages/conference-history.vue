@@ -3,9 +3,12 @@
     Something went wrong with this conference. Contact us on Discord or via email for support. Please include the conference ID in your message (Linking the URL will do).
   </b-alert>
   <template v-else-if="conferenceYear && conference">
-    <h1>Conference History: {{ conference.conferenceName }} (Year {{ year }})</h1>
-    <router-link :to="{ name: 'conference', params: { conferenceid, year } }"><span aria-hidden="true">←</span> Back to Conference</router-link>
-    <hr />
+    <header class="page-header">
+      <div>
+        <h1>Conference History: {{ conference.conferenceName }} (Year {{ year }})</h1>
+        <router-link :to="{ name: 'conference', params: { conferenceid, year } }"><span aria-hidden="true">←</span> Back to Conference</router-link>
+      </div>
+    </header>
     <section v-if="conferenceYear.managerMessages.length > 0">
       <h2>Manager's Messages</h2>
       <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
