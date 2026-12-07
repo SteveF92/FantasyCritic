@@ -1,31 +1,38 @@
 <template>
-  <b-modal id="reset-draft-modal" title="Warning!" :ok-disabled="!resetConfirmed" @ok="resetDraft" @hidden="clearData">
+  <responsiveModal id="reset-draft-modal" ref="modal" title="Reset Draft" no-footer @show="clearData">
     <p>Are you sure you want to reset the draft? Any games that have been drafted will be reset, and you will be able to change players/draft order/game settings again.</p>
 
-    <p>
-      If you are sure, type
-      <strong>RESET DRAFT</strong>
-      into the box below and click the OK button.
-    </p>
-
-    <input v-model="resetConfirmation" type="text" class="form-control" />
-  </b-modal>
+    <form @submit.prevent="resetDraft">
+      <div class="mb-3">
+        <label for="resetConfirmation" class="form-label">If you are sure, type "RESET DRAFT" into the box below.</label>
+        <input id="resetConfirmation" v-model="resetConfirmation" type="text" autocomplete="off" class="form-control" />
+      </div>
+      <b-button type="submit" variant="danger" class="w-100" :disabled="!canReset">Reset Draft</b-button>
+    </form>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { mapState } from 'pinia';
+import { mapActions, mapState } from 'pinia';
 
 import { leagueManagerClient, type ResetDraftRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import { getApiErrorMessage } from '@/utilities/apiError';
-import { makeToast } from '@/utilities/toast';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import { useRequest } from '@/composables/useRequest';
 
 interface ResetDraftModalData {
   resetConfirmation: string;
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
+  setup() {
+    return { submit: useRequest() };
+  },
   data(): ResetDraftModalData {
     return {
       resetConfirmation: ''
@@ -33,13 +40,14 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear', 'activeDraft']),
-    resetConfirmed(): boolean {
-      return this.resetConfirmation.toUpperCase() === 'RESET DRAFT';
+    canReset(): boolean {
+      return this.resetConfirmation.trim().toUpperCase() === 'RESET DRAFT' && !this.submit.isBusy;
     }
   },
   methods: {
+    ...mapActions(useLeagueStore, ['notifyAction']),
     async resetDraft(): Promise<void> {
-      if (!this.activeDraft) {
+      if (!this.activeDraft || !this.canReset) {
         return;
       }
 
@@ -49,15 +57,17 @@ export default defineComponent({
         draftID: this.activeDraft.draftID
       };
 
-      try {
-        await leagueManagerClient.resetDraft(request);
-        makeToast('Draft has been reset.');
-      } catch (error) {
-        makeToast(getApiErrorMessage(error, 'Something went wrong when resetting the draft.'), 'danger');
+      const result = await this.submit.makeRequest(() => leagueManagerClient.resetDraft(request), 'Something went wrong when resetting the draft.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
+      await this.notifyAction('Draft has been reset.');
     },
     clearData(): void {
       this.resetConfirmation = '';
+      this.submit.reset();
     }
   }
 });
