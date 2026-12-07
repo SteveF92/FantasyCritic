@@ -23,9 +23,9 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await Ui.ClickSidebarActionAsync(page, "Add Publisher Game");
         var add = Ui.Dialog(page, "Add Publisher Game");
         await SearchAndPickAsync(add, game.GameName);
-        await Expect(add.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" })).ToBeVisibleAsync();
+        await Expect(add.GetByRole(AriaRole.Region, new() { Name = "Selected Game" })).ToContainTextAsync(game.GameName);
         await add.GetByRole(AriaRole.Combobox).SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
-        await add.GetByRole(AriaRole.Button, new() { Name = "Add game to publisher" }).ClickAsync();
+        await add.GetByRole(AriaRole.Button, new() { Name = "Add Game to Publisher" }).ClickAsync();
         await Expect(add).ToBeHiddenAsync();
         await Expect(page.GetByText($"{game.GameName} added to {player.PublisherName}")).ToBeVisibleAsync();
         Assert.That((await PublisherAsync(league, player)).Games.Select(g => g.GameName), Does.Contain(game.GameName));
@@ -54,10 +54,10 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await add.GetByLabel("Game Name", new() { Exact = true }).FillAsync("zzz no such game zzz");
         await add.GetByRole(AriaRole.Button, new() { Name = "Search Game" }).ClickAsync();
         // The search is fuzzy, so it finds something anyway; the unlisted option is offered either way.
-        await add.GetByRole(AriaRole.Button, new() { Name = "Select unlisted game." }).ClickAsync();
+        await add.GetByRole(AriaRole.Button, new() { Name = "Select unlisted game" }).ClickAsync();
         await add.Locator("#claimUnlistedGame").FillAsync(unlisted);
         await add.GetByRole(AriaRole.Combobox).SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
-        await add.GetByRole(AriaRole.Button, new() { Name = "Add game to publisher" }).ClickAsync();
+        await add.GetByRole(AriaRole.Button, new() { Name = "Add Game to Publisher" }).ClickAsync();
         await Expect(page.GetByText($"{unlisted} added to {player.PublisherName}")).ToBeVisibleAsync();
 
         await Ui.ClickSidebarActionAsync(page, "Associate Unlinked Game");

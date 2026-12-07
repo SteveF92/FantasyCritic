@@ -1172,6 +1172,11 @@ Done, one at a time:
   for the manager any more, or using it would cut it off as it closes, as Create Publisher was. Checked in the browser with
   a league really transferred at 375 and back at 1280, and a failed request stubbed. That's every player and publisher
   modal.
+- **`managerClaimGameForm`** (2026-12-06), in Player Draft's two steps, with an unlisted game as one way to the second. Not
+  `leagueGameSearch`, for Special Auctions' reason. The server's two questions (override the warnings, or use an ineligible
+  slot) are `useManagerClaim` and `managerClaimSubmit`, which the other forms that give a publisher a game get too. Checked in
+  the browser at 1280 with a real refusal, and at 375 with a released game really added over its warnings and an unlisted one
+  added, and with an ineligible slot and a failed request stubbed.
 
 Notes:
 
@@ -1182,8 +1187,6 @@ Notes:
   `managerSetAutoDraftForm`'s three selects (axe `select-name`).
 - **`<label>` for prose** (item 12): `editDraftOrderForm` (and its "Drag and drop" hint), the
   "Selected Game" lines in the override and associate modals.
-- **Add Publisher Game** (`managerClaimGameForm`): its Counter Pick checkbox sits below and left of its label;
-  the label comes first, and both are in a `<span>` inside the `form-check` (phase C, dark modals).
 - **Manager Draft** adopts 10d's game search, with its `after-results` slot for the unlisted game, as Player Draft does.
 - **Fixed copy:** `changeLeagueOptionsForm`'s info alert is a `b-alert` (item 3).
 - **Modal submit buttons** with no form: `addNewLeagueYearForm`, `changeLeagueOptionsForm`,
@@ -1552,3 +1555,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | League sidebar | Promote new League Manager showed while the manager was the only player, and opened an empty dropdown | Hidden then |
 | 10e | Transfer Manager | Once used, it vanished partway through closing, with the manager's other modals; Enter did nothing | It closes; Enter submits |
 | 10e | Transfer Manager | A wide box for one dropdown, the warning above it; on a phone, a box over the page | A small one, the warning above the button; the shared modal, full screen on a phone |
+| 10e | Add Publisher Game | The search, its results, the game, the publisher and the result were one long column, with two kinds of error at the top, off the screen | Two steps, the list then the game, as Player Draft; what went wrong is under the button |
+| 10e | Add Publisher Game | An override ticked for one publisher stayed ticked when another was chosen, or Counter Pick was changed; the button could be pressed again without answering | Changing either asks again; the button waits for a yes |
+| 10e | Add Publisher Game | The checkboxes sat below and left of their labels; a custom name over 150 characters was only refused by the database | The site's checkboxes; the field stops there |
+| 10e | Add Publisher Game | On a phone, a box over the page | The shared modal, full screen on a phone |

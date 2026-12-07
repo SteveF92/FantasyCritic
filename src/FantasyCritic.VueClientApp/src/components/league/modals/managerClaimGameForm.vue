@@ -1,156 +1,147 @@
 <template>
-  <b-modal id="manager-claim-game-form" ref="managerClaimGameFormRef" size="lg" title="Add Publisher Game" no-footer @show="initialize">
-    <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be adding games to player's rosters.</div>
-    <div class="mb-3">
-      <gameSearchBox v-model="searchGameName" :busy="anyIsBusy" @search="searchGame" />
-      <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" v-model="claimMasterGame" :possible-games="possibleMasterGames" @update:model-value="newGameSelected"></possibleMasterGamesTable>
+  <responsiveModal
+    id="manager-claim-game-form"
+    ref="modal"
+    v-slot="{ isFullScreen }"
+    size="lg"
+    title="Add Publisher Game"
+    no-footer
+    :on-back="chosenGame || enteringUnlistedGame ? backToGames : null"
+    @show="initialize">
+    <div v-show="!chosenGame && !enteringUnlistedGame">
+      <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be adding games to player's rosters.</div>
 
-      <div v-show="searched && !claimMasterGame" class="alert" :class="{ 'alert-info': possibleMasterGames.length > 0, 'alert-warning': possibleMasterGames.length === 0 }">
-        <div class="row">
-          <span v-show="possibleMasterGames.length > 0" class="col-12 col-md-7">Don't see the game you are looking for?</span>
-          <span v-show="possibleMasterGames.length === 0" class="col-12 col-md-7">No games were found.</span>
-          <b-button variant="primary" size="sm" class="col-12 col-md-5" @click="showUnlistedField">Select unlisted game.</b-button>
+      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
+      <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
+      <loadingSpinner v-if="search.isBusy" />
+      <template v-if="possibleMasterGames">
+        <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" ref="gamesTable" :possible-games="possibleMasterGames" @update:model-value="chooseGame"></possibleMasterGamesTable>
+        <b-alert v-else variant="info" :model-value="true">No games were found.</b-alert>
+        <div class="button-row mt-3">
+          <span v-if="possibleMasterGames.length > 0">Don't see the game you are looking for?</span>
+          <b-button id="claim-select-unlisted" variant="secondary" @click="chooseUnlistedGame">Select unlisted game</b-button>
         </div>
-
-        <div v-if="showingUnlistedField">
-          <label for="claimUnlistedGame" class="form-label">Custom Game Name</label>
-          <div class="input-group game-search-input">
-            <input id="claimUnlistedGame" v-model="claimUnlistedGame" name="claimUnlistedGame" type="text" class="form-control" />
-          </div>
-          <div>Enter the full name of the game you want.</div>
-          <div>You as league manager can link this custom game with a "master game" later.</div>
-        </div>
-      </div>
-
-      <div v-if="claimMasterGame">
-        <h3 class="selected-game">Selected Game:</h3>
-        <masterGameSummary :master-game="claimMasterGame"></masterGameSummary>
-      </div>
+      </template>
     </div>
-    <form method="post" role="form" @submit.prevent="addGame">
-      <div class="mb-3">
-        <label for="claimPublisher" class="form-label">Publisher</label>
-        <b-form-select id="claimPublisher" v-model="claimPublisher">
-          <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
-            {{ publisher.publisherName }}
-          </option>
-        </b-form-select>
-      </div>
-      <div class="form-check">
-        <span>
-          <label for="claimCounterPick" class="form-check-label">Counter Pick</label>
-          <input id="claimCounterPick" v-model="claimCounterPick" class="form-check-input override-checkbox" type="checkbox" />
-        </span>
-      </div>
-      <div>
-        <input v-if="formIsValid" type="submit" class="btn btn-primary w-100 mt-2" value="Add game to publisher" :disabled="anyIsBusy" />
-      </div>
-      <div v-if="claimResult && !claimResult.success" class="alert claim-error" :class="{ 'alert-danger': !claimResult.showAsWarning, 'alert-warning': claimResult.showAsWarning }">
-        <h3 v-if="claimResult.showAsWarning" class="alert-heading">Warning!</h3>
-        <h3 v-else class="alert-heading">Error!</h3>
-        <ul>
-          <li v-for="error in claimResult.errors" :key="error">{{ error }}</li>
-        </ul>
 
-        <div v-if="claimResult.overridable" class="form-check">
-          <span>
-            <label for="claimOverride" class="form-label">Do you want to override these warnings?</label>
-            <input id="claimOverride" v-model="claimOverride" class="form-check-input override-checkbox" type="checkbox" />
-          </span>
-        </div>
+    <section v-if="chosenGame || enteringUnlistedGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
+      <b-button v-if="!isFullScreen" variant="secondary" class="mb-3" @click="backToGames">Go Back</b-button>
+      <masterGameSummary v-if="chosenGame" :master-game="chosenGame"></masterGameSummary>
 
-        <div v-if="claimResult.noEligibleSpaceError" class="form-check">
-          <div>This game is going to end up in an ineligible slot.</div>
-          <span>
-            <label for="claimAllowIneligibleSlot" class="form-label">Do you want to add this game anyway?</label>
-            <input id="claimAllowIneligibleSlot" v-model="allowIneligibleSlot" class="form-check-input override-checkbox" type="checkbox" />
-          </span>
+      <form :class="{ 'mt-3': chosenGame }" @submit.prevent="addGame">
+        <div v-if="enteringUnlistedGame" class="mb-3">
+          <label for="claimUnlistedGame" class="form-label">Custom Game Name</label>
+          <input
+            id="claimUnlistedGame"
+            ref="unlistedName"
+            v-model="unlistedGameName"
+            type="text"
+            maxlength="150"
+            class="form-control"
+            aria-describedby="claimUnlistedGame-hint"
+            :disabled="claim.submit.isBusy"
+            @input="claim.reset()" />
+          <div id="claimUnlistedGame-hint" class="mt-2">
+            <p class="mb-1">Enter the full name of the game you want.</p>
+            <p class="mb-0">You as league manager can link this custom game with a "master game" later.</p>
+          </div>
         </div>
-      </div>
-    </form>
-  </b-modal>
+        <div class="mb-3">
+          <label for="claimPublisher" class="form-label">Publisher</label>
+          <b-form-select id="claimPublisher" v-model="publisherID" :disabled="claim.submit.isBusy" @update:model-value="claim.reset()">
+            <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher.publisherID">
+              {{ publisher.publisherName }}
+            </option>
+          </b-form-select>
+        </div>
+        <b-form-checkbox v-model="counterPick" class="mb-3" :disabled="claim.submit.isBusy" @update:model-value="claim.reset()">Counter Pick</b-form-checkbox>
+
+        <managerClaimSubmit :claim="claim" button-text="Add Game to Publisher" :disabled="!isFilledIn" ineligible-slot-question="Do you want to add this game anyway?"></managerClaimSubmit>
+      </form>
+    </section>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
-import {
-  leagueClient,
-  leagueManagerClient,
-  type ClaimGameRequest,
-  type ManagerClaimResultViewModel,
-  type MasterGameYearViewModel,
-  type PossibleMasterGameYearViewModel,
-  type PublisherViewModel
-} from '@/api/clients';
+import { leagueClient, leagueManagerClient, type ClaimGameRequest, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import ManagerClaimSubmit from '@/components/league/managerClaimSubmit.vue';
 import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
 import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
+import { useManagerClaim } from '@/composables/useManagerClaim';
 import { useRequest } from '@/composables/useRequest';
 
 interface ManagerClaimGameFormData {
   searchGameName: string;
-  claimUnlistedGame: string;
-  claimPublisher: PublisherViewModel | null;
-  claimMasterGame: MasterGameYearViewModel | null;
-  claimResult: ManagerClaimResultViewModel | null;
-  claimOverride: boolean;
-  claimCounterPick: boolean;
-  possibleMasterGames: PossibleMasterGameYearViewModel[];
-  searched: boolean;
-  showingUnlistedField: boolean;
-  allowIneligibleSlot: boolean;
+  // Null until there's been a search.
+  possibleMasterGames: PossibleMasterGameYearViewModel[] | null;
+  // One or the other once there's a game to add, on the form's second step.
+  chosenGame: MasterGameYearViewModel | null;
+  enteringUnlistedGame: boolean;
+  unlistedGameName: string;
+  // These stay when another game is chosen.
+  publisherID: string | null;
+  counterPick: boolean;
 }
 
 export default defineComponent({
   setup() {
-    return { search: useRequest(), submit: useRequest() };
+    return { search: useRequest(), claim: useManagerClaim() };
   },
   components: {
-    PossibleMasterGamesTable,
+    GameSearchBox,
+    LoadingSpinner,
+    ManagerClaimSubmit,
     MasterGameSummary,
-    GameSearchBox
+    PossibleMasterGamesTable,
+    ResponsiveModal
   },
   data(): ManagerClaimGameFormData {
     return {
       searchGameName: '',
-      claimUnlistedGame: '',
-      claimPublisher: null,
-      claimMasterGame: null,
-      claimResult: null,
-      claimOverride: false,
-      claimCounterPick: false,
-      possibleMasterGames: [],
-      searched: false,
-      showingUnlistedField: false,
-      allowIneligibleSlot: false
+      possibleMasterGames: null,
+      chosenGame: null,
+      enteringUnlistedGame: false,
+      unlistedGameName: '',
+      publisherID: null,
+      counterPick: false
     };
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear']),
-    anyIsBusy(): boolean {
-      return this.search.isBusy || this.submit.isBusy;
+    publisher(): PublisherViewModel | null {
+      return this.requiredLeagueYear.publishers.find((x) => x.publisherID === this.publisherID) ?? null;
     },
-    formIsValid(): boolean {
-      return (!!this.claimUnlistedGame || !!this.claimMasterGame) && !!this.claimPublisher;
+    gameName(): string {
+      return this.chosenGame?.gameName ?? this.unlistedGameName.trim();
+    },
+    isFilledIn(): boolean {
+      return this.gameName.length > 0 && !!this.publisher;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     initialize(): void {
-      this.clearDataExceptSearch();
       this.searchGameName = '';
+      this.possibleMasterGames = null;
+      this.chosenGame = null;
+      this.enteringUnlistedGame = false;
+      this.publisherID = null;
+      this.counterPick = false;
+      this.search.reset();
+      this.claim.reset();
     },
     async searchGame(): Promise<void> {
-      this.clearDataExceptSearch();
+      this.possibleMasterGames = null;
 
       const result = await this.search.makeRequest(
-        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID),
+        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.leagueID),
         'Something went wrong when searching.'
       );
       if (!result.ok) {
@@ -158,79 +149,67 @@ export default defineComponent({
       }
 
       this.possibleMasterGames = result.value;
-      this.searched = true;
+    },
+    async chooseGame(game: MasterGameYearViewModel): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.claim.reset();
+        this.chosenGame = game;
+      });
+      (this.$refs.selectedGame as HTMLElement | undefined)?.focus();
+    },
+    async chooseUnlistedGame(): Promise<void> {
+      await this.getModal().slideForward(() => {
+        this.claim.reset();
+        this.unlistedGameName = this.searchGameName.trim();
+        this.enteringUnlistedGame = true;
+      });
+      (this.$refs.unlistedName as HTMLInputElement | undefined)?.focus();
+    },
+    async backToGames(): Promise<void> {
+      const game = this.chosenGame;
+      await this.getModal().slideBack(() => {
+        this.chosenGame = null;
+        this.enteringUnlistedGame = false;
+      });
+
+      if (game) {
+        (this.$refs.gamesTable as InstanceType<typeof PossibleMasterGamesTable> | undefined)?.focusGame(game.masterGameID);
+      } else {
+        document.getElementById('claim-select-unlisted')?.focus();
+      }
+    },
+    getModal(): InstanceType<typeof ResponsiveModal> {
+      return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
     },
     async addGame(): Promise<void> {
-      const publisher = this.claimPublisher;
-      if (!publisher) {
+      const publisher = this.publisher;
+      if (!publisher || !this.isFilledIn || !this.claim.canSend) {
         return;
       }
 
-      const gameName = this.claimMasterGame?.gameName ?? this.claimUnlistedGame;
       const request: ClaimGameRequest = {
         publisherID: publisher.publisherID,
-        gameName: gameName,
-        counterPick: this.claimCounterPick,
-        masterGameID: this.claimMasterGame?.masterGameID,
-        managerOverride: this.claimOverride,
-        allowIneligibleSlot: this.allowIneligibleSlot
+        gameName: this.gameName,
+        counterPick: this.counterPick,
+        masterGameID: this.chosenGame?.masterGameID,
+        managerOverride: this.claim.managerOverride,
+        allowIneligibleSlot: this.claim.allowIneligibleSlot
       };
 
-      if (!(this.claimOverride || this.allowIneligibleSlot)) {
-        //If either of the override checkboxes are checked, setting claimResult to null would hide them, so let's leave it up for the duration of the request in that case.
-        this.claimResult = null;
-      }
-      const result = await this.submit.makeRequest(() => leagueManagerClient.managerClaimGame(request), 'Something went wrong when adding the game.');
-      if (!result.ok) {
+      const added = await this.claim.send(() => leagueManagerClient.managerClaimGame(request), 'Something went wrong when adding the game.');
+      if (!added) {
         return;
       }
 
-      if (result.value.success) {
-        (this.$refs.managerClaimGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction(gameName + ' added to ' + publisher.publisherName);
-        return;
-      }
-
-      this.claimResult = result.value;
-    },
-    showUnlistedField(): void {
-      this.showingUnlistedField = true;
-      this.claimUnlistedGame = this.searchGameName;
-    },
-    clearDataExceptSearch(): void {
-      this.claimUnlistedGame = '';
-      this.claimMasterGame = null;
-      this.claimResult = null;
-      this.claimOverride = false;
-      this.possibleMasterGames = [];
-      this.searched = false;
-      this.showingUnlistedField = false;
-      this.claimCounterPick = false;
-      this.claimPublisher = null;
-      this.allowIneligibleSlot = false;
-      this.search.reset();
-      this.submit.reset();
-    },
-    newGameSelected(): void {
-      this.claimResult = null;
-      this.claimOverride = false;
-      this.allowIneligibleSlot = false;
+      this.getModal().hide();
+      await this.notifyAction(`${request.gameName} added to ${publisher.publisherName}`);
     }
   }
 });
 </script>
 
 <style scoped>
-.claim-error {
-  margin-top: 10px;
-}
-.game-search-input {
-  margin-bottom: 15px;
-}
-.override-checkbox {
-  margin-left: 10px;
-  margin-top: 8px;
-  width: 1.25rem;
-  height: 1.25rem;
+.selected-game:focus {
+  outline: none;
 }
 </style>
