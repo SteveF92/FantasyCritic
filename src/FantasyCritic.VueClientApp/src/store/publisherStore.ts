@@ -88,12 +88,21 @@ export const usePublisherStore = defineStore('publisher', {
         slotStates: this.desiredPositions as ReorderPublisherGamesRequest['slotStates']
       };
 
+      // False once the user has gone to another publisher.
+      const isCurrent = () => this.publisher?.publisherID === request.publisherID;
+
       this.moveGameError = '';
       try {
         await leagueClient.reorderPublisherGames(request);
       } catch (error) {
-        this.cancelMoveMode();
-        this.moveGameError = getApiErrorMessage(error);
+        if (isCurrent()) {
+          this.cancelMoveMode();
+          this.moveGameError = getApiErrorMessage(error);
+        }
+      }
+
+      if (!isCurrent()) {
+        return;
       }
 
       this._completeMoveMode();
@@ -105,10 +114,14 @@ export const usePublisherStore = defineStore('publisher', {
           throw new Error(`Publisher ${request.publisherID} not found`);
         }
 
-        this._initializeInternal(publisher, leagueYear);
-        this._setDesiredPositions();
+        if (isCurrent()) {
+          this._initializeInternal(publisher, leagueYear);
+          this._setDesiredPositions();
+        }
       } catch (error) {
-        this.moveGameError = getApiErrorMessage(error, 'Something went wrong when reloading this publisher.');
+        if (isCurrent()) {
+          this.moveGameError = getApiErrorMessage(error, 'Something went wrong when reloading this publisher.');
+        }
       }
     },
     clearPublisherStoreData() {
@@ -124,6 +137,8 @@ export const usePublisherStore = defineStore('publisher', {
     },
     enterMoveMode() {
       this.moveMode = true;
+      // Cancelling empties them, and the server needs every slot's even if nothing is moved.
+      this._setDesiredPositions();
     },
     cancelMoveMode() {
       this.moveMode = false;
