@@ -1,7 +1,9 @@
 <template>
   <header class="page-header">
-    <h1>Active Master Game Change Requests</h1>
-    <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
+    <div>
+      <h1>Active Master Game Change Requests</h1>
+      <router-link :to="{ name: 'adminConsole' }"><span aria-hidden="true">←</span> Back to Admin Console</router-link>
+    </div>
   </header>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="link.errorInfo" variant="danger" :model-value="true">{{ link.errorInfo }}</b-alert>

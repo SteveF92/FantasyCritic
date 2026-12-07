@@ -1,9 +1,11 @@
 <template>
   <header class="page-header">
-    <h1>Create Master Game</h1>
-    <div class="button-row">
-      <b-button variant="info" :to="{ name: 'activeMasterGameRequests' }">View master game requests</b-button>
-      <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
+    <div>
+      <h1>Create Master Game</h1>
+      <div class="d-flex flex-wrap column-gap-3">
+        <router-link :to="{ name: 'adminConsole' }"><span aria-hidden="true">←</span> Back to Admin Console</router-link>
+        <router-link :to="{ name: 'activeMasterGameRequests' }">View master game requests</router-link>
+      </div>
     </div>
   </header>
   <div v-if="createdGame" class="alert alert-success" role="alert">

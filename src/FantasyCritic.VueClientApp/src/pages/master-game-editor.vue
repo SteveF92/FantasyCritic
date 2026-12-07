@@ -1,9 +1,11 @@
 <template>
   <header class="page-header">
-    <h1>Edit Master Game</h1>
-    <div class="button-row">
-      <b-button variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">View master game change requests</b-button>
-      <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
+    <div>
+      <h1>Edit Master Game</h1>
+      <div class="d-flex flex-wrap column-gap-3">
+        <router-link :to="{ name: 'adminConsole' }"><span aria-hidden="true">←</span> Back to Admin Console</router-link>
+        <router-link :to="{ name: 'activeMasterGameChangeRequests' }">View master game change requests</router-link>
+      </div>
     </div>
   </header>
   <b-alert v-if="edited" variant="success" :model-value="true">Master Game edited successfully!</b-alert>

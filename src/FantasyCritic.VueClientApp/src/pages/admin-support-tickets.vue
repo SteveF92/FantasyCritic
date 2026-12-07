@@ -1,7 +1,9 @@
 <template>
   <header class="page-header">
-    <h1>Support tickets</h1>
-    <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
+    <div>
+      <h1>Support tickets</h1>
+      <router-link :to="{ name: 'adminConsole' }"><span aria-hidden="true">←</span> Back to Admin Console</router-link>
+    </div>
   </header>
 
   <b-alert v-if="search.isBusy || open.isBusy || close.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>

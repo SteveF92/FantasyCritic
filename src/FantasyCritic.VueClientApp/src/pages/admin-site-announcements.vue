@@ -1,7 +1,9 @@
 <template>
   <header class="page-header">
-    <h1>Site announcements</h1>
-    <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
+    <div>
+      <h1>Site announcements</h1>
+      <router-link :to="{ name: 'adminConsole' }"><span aria-hidden="true">←</span> Back to Admin Console</router-link>
+    </div>
   </header>
 
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
