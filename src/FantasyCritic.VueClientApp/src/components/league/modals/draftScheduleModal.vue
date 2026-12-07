@@ -1,24 +1,39 @@
 <template>
-  <b-modal id="draft-schedule-modal" title="Draft Schedule" ok-only size="lg">
-    <b-table :items="requiredLeagueYear.drafts" :fields="fields" striped bordered>
-      <template #cell(playStatus)="data">
-        <b-badge :variant="statusVariant(data.item)">{{ statusLabel(data.item) }}</b-badge>
-      </template>
-      <template #cell(scheduledDate)="data">
-        {{ data.value || '—' }}
-      </template>
-      <template #cell(gamesAndCPKs)="data">{{ data.item.gamesToDraft }} / {{ data.item.counterPicksToDraft }}</template>
-    </b-table>
-  </b-modal>
+  <responsiveModal id="draft-schedule-modal" size="lg" title="Draft Schedule" no-footer>
+    <table class="table table-bordered table-striped card-table">
+      <thead>
+        <tr class="bg-primary">
+          <th scope="col">#</th>
+          <th scope="col">Name</th>
+          <th scope="col">Scheduled Date</th>
+          <th scope="col">Games / CPKs</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="draft in requiredLeagueYear.drafts" :key="draft.draftID">
+          <!-- The cards on a phone are in order, under their names. -->
+          <td class="d-none d-md-table-cell">{{ draft.draftNumber }}</td>
+          <td class="card-table-title">{{ draft.name }}</td>
+          <td data-label="Scheduled Date">{{ draft.scheduledDate || '—' }}</td>
+          <td data-label="Games / CPKs">{{ draft.gamesToDraft }} / {{ draft.counterPicksToDraft }}</td>
+          <td data-label="Status">
+            <b-badge :variant="statusVariant(draft)">{{ statusLabel(draft) }}</b-badge>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
-import type { ColorVariant, TableField } from 'bootstrap-vue-next';
+import type { ColorVariant } from 'bootstrap-vue-next';
 
 import type { LeagueDraftViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 
 const statusLabels: Record<string, string> = {
   NotStartedDraft: 'Not Started',
@@ -35,16 +50,8 @@ const statusVariants: Record<string, ColorVariant> = {
 };
 
 export default defineComponent({
-  setup() {
-    const fields: TableField<LeagueDraftViewModel>[] = [
-      { key: 'draftNumber', label: '#' },
-      { key: 'name', label: 'Name' },
-      { key: 'scheduledDate', label: 'Scheduled Date' },
-      { key: 'gamesAndCPKs', label: 'Games / CPKs' },
-      { key: 'playStatus', label: 'Status' }
-    ];
-
-    return { fields };
+  components: {
+    ResponsiveModal
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear'])

@@ -1205,6 +1205,8 @@ Done, one at a time:
 - **`editDraftOrderForm`** (2026-12-06). The same choices, and Manually is a second step, where the order is dragged as Pending
   Bids' is. Checked in the browser at 1280 with the order really dragged and saved, really set at random and a failed request
   stubbed, and dragged at 375 with the mouse and with simulated touches. Not tried with a finger.
+- **`draftScheduleModal`** (2026-12-06), as Eligibility Overrides, its table cards on a phone. Checked in the browser at 375 and 1280
+  with two drafts.
 
 Notes:
 
@@ -1608,3 +1610,4 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Set Draft Order | Manually opened the list under the other choices, which stayed; its button was yellow, as a warning; the error was at the top | A second step; grey, as the other options; under the buttons |
 | 10e | Set Draft Order | Its text was all labels (item 12) | Paragraphs |
 | 10e | Set Draft Order | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Draft Schedule | An OK button that only closed it; on a phone, a table wider than the box over the page | No footer, as the overrides; cards, in the shared modal, full screen on a phone |
