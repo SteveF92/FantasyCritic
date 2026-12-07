@@ -1209,6 +1209,8 @@ Done, one at a time:
   with two drafts.
 - **`changeLeagueOptionsForm`** (2026-12-06), a form on the shared modal, its text as it was. Checked in the browser with a league
   really made public at 375 and private again at 1280, and a failed request stubbed.
+- **`addNewLeagueYearForm`** (2026-12-06), the same. Checked in the browser at 375 with the years and the new one stubbed: no seeded
+  league is missing a year that's open. It goes on to Edit League, and Back from there is the league.
 
 Notes:
 
@@ -1615,3 +1617,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Draft Schedule | An OK button that only closed it; on a phone, a table wider than the box over the page | No footer, as the overrides; cards, in the shared modal, full screen on a phone |
 | 10e | Change League Options | Change Settings could be pressed with nothing changed; a name over 150 characters was only refused by the database; Enter did nothing; the error was at the top, off the screen | Disabled until something changes; the field stops there; Enter submits; under the button, and scrolled to |
 | 10e | Change League Options | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Start New Year | Its text was in a blue box; Enter did nothing; a refusal stayed up under the next year chosen (item 9) | Plain text; Enter submits; choosing a year clears it |
+| 10e | Start New Year | On a phone, a box over the page | The shared modal, full screen on a phone |

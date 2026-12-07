@@ -1,32 +1,30 @@
 <template>
-  <b-modal id="add-new-league-year-form" ref="addNewLeagueYearFormRef" title="Start New Year" @show="initialize">
+  <responsiveModal id="add-new-league-year-form" ref="modal" title="Start New Year" no-footer @show="initialize">
+    <p>Starting a new year will not impact your current year. You will always be able to access all years of your league, and starting a new year does not end your current year.</p>
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="alert alert-info">
-      Starting a new year will not impact your current year. You will always be able to access all years of your league, and starting a new year does not end your current year.
-    </div>
-    <div class="mb-3">
-      <label for="selectedYear" class="form-label">New Year to Play</label>
-      <b-form-select id="selectedYear" v-model="selectedYear">
-        <template #first>
-          <option :value="null">Select a Year</option>
-        </template>
-        <option v-for="possibleYear in availableYears" :key="possibleYear" :value="possibleYear">{{ possibleYear }}</option>
-      </b-form-select>
-    </div>
-    <template #footer>
-      <input type="submit" class="btn btn-primary" value="Start New Year" :disabled="!selectedYear || submit.isBusy" @click="addNewLeagueYear" />
-    </template>
-  </b-modal>
+    <form @submit.prevent="addNewLeagueYear">
+      <div class="mb-3">
+        <label for="selectedYear" class="form-label">New Year to Play</label>
+        <b-form-select id="selectedYear" v-model="selectedYear" :disabled="submit.isBusy" @update:model-value="submit.reset()">
+          <template #first>
+            <option :value="null">Select a Year</option>
+          </template>
+          <option v-for="possibleYear in availableYears" :key="possibleYear" :value="possibleYear">{{ possibleYear }}</option>
+        </b-form-select>
+      </div>
+      <b-button type="submit" variant="primary" class="w-100" :disabled="!canStartYear">Start New Year</b-button>
+    </form>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
 
 import { leagueManagerClient, type NewLeagueYearRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface AddNewLeagueYearFormData {
@@ -35,11 +33,17 @@ interface AddNewLeagueYearFormData {
 }
 
 export default defineComponent({
+  components: {
+    ResponsiveModal
+  },
   setup() {
     return { load: useRequest(), submit: useRequest() };
   },
   computed: {
-    ...mapState(useLeagueStore, ['requiredLeague'])
+    ...mapState(useLeagueStore, ['requiredLeague']),
+    canStartYear(): boolean {
+      return !!this.selectedYear && !this.submit.isBusy;
+    }
   },
   data(): AddNewLeagueYearFormData {
     return {
@@ -49,6 +53,7 @@ export default defineComponent({
   },
   methods: {
     async initialize(): Promise<void> {
+      this.availableYears = [];
       this.selectedYear = null;
       this.submit.reset();
 
@@ -59,7 +64,7 @@ export default defineComponent({
       this.availableYears = result.value;
     },
     async addNewLeagueYear(): Promise<void> {
-      if (!this.selectedYear) {
+      if (!this.selectedYear || !this.canStartYear) {
         return;
       }
 
@@ -73,7 +78,7 @@ export default defineComponent({
         return;
       }
 
-      (this.$refs.addNewLeagueYearFormRef as InstanceType<typeof BModal> | undefined)?.hide();
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
       await this.$router.push({ name: 'editLeague', params: { leagueid: request.leagueID, year: request.year }, query: { freshSettings: 'true' } });
     }
   }
