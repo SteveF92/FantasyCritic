@@ -82,7 +82,7 @@ export default defineComponent({
     },
     async cancelDrop(): Promise<void> {
       const drop = this.dropToCancel;
-      if (!drop) {
+      if (!drop || this.submit.isBusy) {
         return;
       }
 

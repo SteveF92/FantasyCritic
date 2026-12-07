@@ -323,7 +323,7 @@ export default defineComponent({
     },
     async cancelBid(): Promise<void> {
       const bid = this.bidToCancel;
-      if (!bid) {
+      if (!bid || this.submit.isBusy) {
         return;
       }
 

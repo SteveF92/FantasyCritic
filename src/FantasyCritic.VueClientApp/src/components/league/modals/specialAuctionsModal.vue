@@ -203,7 +203,7 @@ export default defineComponent({
     },
     async cancelAuction(): Promise<void> {
       const auction = this.auctionToCancel;
-      if (!auction) {
+      if (!auction || this.cancel.isBusy) {
         return;
       }
 
