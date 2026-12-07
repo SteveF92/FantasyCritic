@@ -1254,6 +1254,9 @@ Done, one at a time:
 - **`admin-console`** (2026-12-06), with its Grant Super Drops modal, which closes as the job is queued, as the other jobs'
   confirmations do: the page's banner says what became of it. Checked in the browser at 375 and 1400 with every action
   stubbed: merges, both switches and their refreshes, refused and failing, the snapshots and a queued job.
+- **`recentJobsTable`** (2026-12-06). A card for each job on a phone, the first `b-table` that's a `.card-table`: its fields'
+  `tdAttr` gives the `data-label`s, and an open job's details continue its card. Checked in the browser at 375 and 1400 with a
+  queued, a stuck, a failed and a cancelled job, and failed loads, stubbed. Below about 1400px it still scrolls sideways.
 
 Left for later:
 
@@ -1268,7 +1271,7 @@ Notes:
   autocomplete on Master Game Editor (axe `label`), which is `masterGameTagSelector`'s `multiselect`; Master
   Game Creator's is the same, under the same `<h3>Tags</h3>`. The Recent Jobs filters' two `multiselect`s have
   only their placeholders, which go once a choice is made. `multiselect` and `masterGameTagSelector` take an
-  `id` for a `<label for>` to point at.
+  `id` for a `<label for>` to point at. Fixed on the Admin Console and the Recent Jobs filters.
 - **The Admin Console's table** breaks `scrollable-region-focusable` at 375px.
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
   announces a menu with no name: the Admin Console's Other Jobs and the year menus. An attribute passed to it wins,
@@ -1652,3 +1655,7 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 12 | Admin Console: Show Snapshots | No orange headings, and creation times as the server sent them ("2026-12-06T04:00:12.345") | The other tables' headings; "12/6/2026, 4:00 AM" |
 | 12 | Admin Console: Grant Super Drops | The confirmation box had no label (axe `label`); Enter did nothing; on a phone, a box over the page | Labelled by its instruction; Enter submits; the shared modal, full screen on a phone |
 | 12 | Admin Console: Other Jobs | The top of the menu opened under the sticky nav; its headings were Bootstrap's grey for a white menu, 3.3:1 | It stops below the nav and scrolls; Bootstrap's grey for a dark one |
+| 12 | Recent Jobs | On a phone, a table of seven columns with three in view and its buttons off the screen | Each job a card |
+| 12 | Recent Jobs | At 1400px a "CancelledInProgress" or a long-running job made the table too wide, cutting off its buttons | "Cancelled In Progress", as in the filter; it and "so far" wrap |
+| 12 | Recent Jobs | The filters' multiselects had no labels (item 11); every Cancel, Details and Logs button had the same name, in a column with no heading | Labelled, hidden, with the words beside them; each names its job; headed Action |
+| 12 | Recent Jobs | If another page or filter failed to load, the old jobs stayed under it (item 6); blank until the first load | They go, and only the error shows, though a failed Refresh still keeps them; a spinner |
