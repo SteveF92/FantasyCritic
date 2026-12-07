@@ -1192,6 +1192,9 @@ Done, one at a time:
 - **`manageTagOverridesModal`** (2026-12-06), the same. The tags start empty, as they did: **for Steve**, they could start with the
   game's own, since an override replaces them all. Checked in the browser at 375 with a game's tags really overridden and
   reset. That's every game modal.
+- **`managerSetAutoDraftForm`** (2026-12-06), as Edit Auto Draft: the form, then what its choices mean. On a phone each
+  publisher's name, mode and checkbox are stacked. Checked in the browser at 375 and 1280 with a real change and a failed
+  request stubbed.
 
 Notes:
 
@@ -1585,3 +1588,5 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Manage Tag Overrides | The chosen game was only a name, so its own tags weren't in sight; the tag box had no label (item 11); Set Tags could be pressed with none | A second step, with its cover, details and tags; labelled Tags; disabled until there's a tag |
 | 10e | Manage Tag Overrides | The overridden games had no details, and every Reset button had the same name (item 11) | Each has its popover, as in Tag Overrides; Reset says which game |
 | 10e | Manage Tag Overrides | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 10e | Edit Player Auto Draft | The modes had no labels (axe `select-name`), and each checkbox was "Only from Watchlist" (item 11); Enter did nothing | Labelled by the publisher's name; each checkbox says whose it is; Enter submits |
+| 10e | Edit Player Auto Draft | On a phone, the name, mode and checkbox squeezed onto one line, in a box over the page | Stacked, in the shared modal, full screen on a phone |

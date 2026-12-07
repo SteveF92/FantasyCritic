@@ -62,7 +62,7 @@ public sealed class DraftControlTests : DraftTestBase
 
         await Ui.ClickSidebarActionAsync(page, "Edit Player Auto Draft");
         var dialog = Ui.Dialog(page, "Edit Auto Draft");
-        var playerMode = dialog.Locator($"label:text-is(\"{player.PublisherName}\") ~ select");
+        var playerMode = dialog.GetByLabel(player.PublisherName, new() { Exact = true });
         await Expect(playerMode).ToHaveValueAsync("Off");
         await playerMode.SelectOptionAsync(new SelectOptionValue { Label = All });
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Set Auto Draft" }).ClickAsync();
