@@ -1247,6 +1247,21 @@ Pages: `admin-console` (with `admin/recentJobsTable` and `admin/serviceMonitor`)
 `admin-site-announcements`, `active-master-game-requests`, `active-master-game-change-requests`,
 `pending-master-game-updates`, `master-game-creator`, `master-game-editor`, `action-processing-dry-run-results`.
 
+On its own branch, `admin-pages`, in a worktree beside family 11 (Steve, 2026-12-06).
+
+Done, one at a time:
+
+- **`admin-console`** (2026-12-06), with its Grant Super Drops modal, which closes as the job is queued, as the other jobs'
+  confirmations do: the page's banner says what became of it. Checked in the browser at 375 and 1400 with every action
+  stubbed: merges, both switches and their refreshes, refused and failing, the snapshots and a queued job.
+
+Left for later:
+
+- The banner is at the top of the page, so on a phone, or scrolled down to Other Jobs, a failure can go unseen.
+- Closing a modal opened from a menu leaves the focus on the page, not on the menu's button.
+
+Notes:
+
 - **Master Game Creator and Editor** nest `lg-10` blocks inside the page column (step 6).
 - **Master Game Creator's "(Settings)"** is a `span` with `v-b-modal` and `fake-link` (item 13).
 - **Unlabelled** (item 11): the Admin Console's confirmation box (Grant Super Drops, axe `label`), and an
@@ -1256,10 +1271,10 @@ Pages: `admin-console` (with `admin/recentJobsTable` and `admin/serviceMonitor`)
   `id` for a `<label for>` to point at.
 - **The Admin Console's table** breaks `scrollable-region-focusable` at 375px.
 - **`b-dropdown-item-button`** (bootstrap-vue-next 1.2.3) gives each item `role="menu"`, so a screen reader
-  announces a menu with no name: the Admin Console's Other Jobs and the year menus. The library's; work around it
-  or leave it.
+  announces a menu with no name: the Admin Console's Other Jobs and the year menus. An attribute passed to it wins,
+  so `role="menuitem"` on each item fixes it. Done on the Admin Console.
 - The admin pages' one banner for "the last thing you did" follows step 7's convention for it.
-- **Uncaught load** (item 1): `interLeagueStore.refreshBasicData`, which the Admin Console calls.
+- **Uncaught load** (item 1): `interLeagueStore.refreshBasicData`, which the Admin Console calls. Fixed.
 
 ### 13. Page headers
 
@@ -1631,3 +1646,9 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 10e | Skip Current Pick | "SKIP TURN" had to be typed, though Undo takes a skip back; a space before the 's in whose turn it is | Just the button; no space |
 | 10e | Reset Draft | The box to type in had no label (axe `label`); Enter did nothing | Labelled by its instruction; Enter submits |
 | 10e | Pause, Undo, Skip, Reset and Start Draft | On a phone, a box over the page | The shared modal, full screen on a phone |
+| 12 | Admin Console | Its ten group headings were h4s under the h1; the local build note was announced as the page loaded (item 3); each item in the two menus was a menu of its own to a screen reader (the library's `role="menu"`) | h2s in sections, at an h4's size; a plain alert; menu items. Looks the same |
+| 12 | Admin Console: Merge, Resend Confirmation Email | Their buttons opened the fields but never closed them; Enter did nothing; the IDs stayed after it worked, ready to send again | The button opens and closes a form; Enter submits; cleared once it works |
+| 12 | Admin Console: Action Processing | The refresh after changing action processing mode wasn't caught (item 1), and a switch whose refresh failed could show the wrong state; the switches' labels sat lower than the switches | An alert above the switch, which shows what the change did; lined up |
+| 12 | Admin Console: Show Snapshots | No orange headings, and creation times as the server sent them ("2026-12-06T04:00:12.345") | The other tables' headings; "12/6/2026, 4:00 AM" |
+| 12 | Admin Console: Grant Super Drops | The confirmation box had no label (axe `label`); Enter did nothing; on a phone, a box over the page | Labelled by its instruction; Enter submits; the shared modal, full screen on a phone |
+| 12 | Admin Console: Other Jobs | The top of the menu opened under the sticky nav; its headings were Bootstrap's grey for a white menu, 3.3:1 | It stops below the nav and scrolls; Bootstrap's grey for a dark one |
