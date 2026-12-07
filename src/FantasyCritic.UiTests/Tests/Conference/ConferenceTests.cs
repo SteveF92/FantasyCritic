@@ -189,10 +189,11 @@ public sealed class ConferenceTests : UiTestBase
         var post = await ManagerActionAsync(page, "Post New Manager Message", "Post New Message to Conference");
         await post.GetByRole(AriaRole.Textbox).FillAsync(message);
         await SubmitAsync(page, post.GetByRole(AriaRole.Button, new() { Name = "Post Message" }), "PostNewConferenceManagerMessage", "New manager's message posted.");
-        var alert = page.GetByRole(AriaRole.Alert).Filter(new() { HasText = message });
-        await Expect(alert).ToBeVisibleAsync();
+        // A plain alert, not an announced one: the message's box holds its text and its Close button.
+        var messageBox = page.GetByText(message).Locator("xpath=..");
+        await Expect(messageBox).ToBeVisibleAsync();
         await page.RunAndWaitForRequestAsync(
-            () => alert.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync(),
+            () => messageBox.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync(),
             new Regex("/api/Conference/DismissManagerMessage$", RegexOptions.IgnoreCase));
         await page.ReloadAsync();
         await Expect(Ui.Heading(page, conference.ConferenceName, 1)).ToBeVisibleAsync();
