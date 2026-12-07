@@ -89,7 +89,11 @@ public static class SlotTestHelpers
         var games = await GetAvailableGamesAsync(league, tagPerGame.Length);
         for (var i = 0; i < games.Count; i++)
         {
-            await SetTagsAsync(league, games[i], tagPerGame[i]);
+            // The server refuses an override that matches the game's own tags.
+            if (!games[i].Tags.SequenceEqual([tagPerGame[i]]))
+            {
+                await SetTagsAsync(league, games[i], tagPerGame[i]);
+            }
         }
 
         return games;
