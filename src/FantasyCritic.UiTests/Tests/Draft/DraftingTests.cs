@@ -22,9 +22,9 @@ public sealed class DraftingTests : DraftTestBase
         var managerPage = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
 
         await managerPage.GetByRole(AriaRole.Button, new() { Name = "Start Drafting!" }).ClickAsync();
-        var warning = WarningDialog(managerPage);
-        await Expect(warning).ToContainTextAsync("Once you start drafting, you can no longer add or remove players");
-        await warning.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
+        var startDialog = Ui.Dialog(managerPage, "Start Drafting!");
+        await Expect(startDialog).ToContainTextAsync("Once you start drafting, you can no longer add or remove players");
+        await startDialog.GetByRole(AriaRole.Button, new() { Name = "Start Drafting!" }).ClickAsync();
         await Expect(managerPage.GetByText("The draft is currently in progress!").First).ToBeVisibleAsync();
 
         var firstUp = await NextUpAsync(league);

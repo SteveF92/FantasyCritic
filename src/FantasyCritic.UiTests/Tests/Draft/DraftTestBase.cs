@@ -40,6 +40,4 @@ public abstract class DraftTestBase : UiTestBase
         // The draft forms show the game under a heading; the bid forms, in place of the list.
         await Expect(scope.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" }).Or(scope.GetByRole(AriaRole.Region, new() { Name = "Selected Game" }))).ToBeVisibleAsync();
     }
-
-    protected static ILocator WarningDialog(IPage page) => Ui.Dialog(page, "Warning!");
 }

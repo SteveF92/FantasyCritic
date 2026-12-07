@@ -78,7 +78,6 @@ public sealed class DraftControlTests : DraftTestBase
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall, startDraft: true);
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
-        var warning = WarningDialog(page);
 
         // Draft for whoever is next.
         var next = await NextUpAsync(league);
@@ -93,38 +92,39 @@ public sealed class DraftControlTests : DraftTestBase
 
         // Pause, then undo that pick.
         await Ui.ClickSidebarActionAsync(page, "Pause Draft");
-        await Expect(warning).ToContainTextAsync("Do you wish to pause the draft?");
-        await warning.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
+        var pauseDialog = Ui.Dialog(page, "Pause Draft");
+        await Expect(pauseDialog).ToContainTextAsync("Do you wish to pause the draft?");
+        await pauseDialog.GetByRole(AriaRole.Button, new() { Name = "Pause Draft" }).ClickAsync();
         await Expect(page.GetByText("Draft has been paused.", new() { Exact = true })).ToBeVisibleAsync();
         var pausedBanner = page.GetByText("The draft has been paused. You can undo games that have been drafted.");
         await Expect(pausedBanner).ToBeVisibleAsync();
 
         await Ui.ClickSidebarActionAsync(page, "Undo Last Drafted Game");
-        await warning.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
+        await Ui.Dialog(page, "Undo Last Drafted Game").GetByRole(AriaRole.Button, new() { Name = "Undo Last Drafted Game" }).ClickAsync();
         await Expect(page.GetByText("Last action was undone.")).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Table).GetByText(game)).ToHaveCountAsync(0);
 
-        // Skipping needs the confirmation typed.
+        // With the pick undone, it's the same player's turn again.
         await Ui.ClickSidebarActionAsync(page, "Skip Current Pick");
-        var skipOK = warning.GetByRole(AriaRole.Button, new() { Name = "OK" });
-        await Expect(skipOK).ToBeDisabledAsync();
-        await warning.GetByRole(AriaRole.Textbox).FillAsync("SKIP TURN");
-        await Expect(skipOK).ToBeEnabledAsync();
-        await skipOK.ClickAsync();
+        var skipDialog = Ui.Dialog(page, "Skip Current Pick");
+        await Expect(skipDialog).ToContainTextAsync(next.PublisherName);
+        await skipDialog.GetByRole(AriaRole.Button, new() { Name = "Skip Current Pick" }).ClickAsync();
         await Expect(page.GetByText("Turn was skipped.")).ToBeVisibleAsync();
 
         // The paused draft banner's button, rather than the sidebar's.
         await pausedBanner.GetByRole(AriaRole.Button, new() { Name = "Resume Draft", Exact = true }).ClickAsync();
-        await Expect(warning).ToContainTextAsync("Do you wish to unpause the draft?");
-        await warning.GetByRole(AriaRole.Button, new() { Name = "OK" }).ClickAsync();
+        var resumeDialog = Ui.Dialog(page, "Resume Draft");
+        await Expect(resumeDialog).ToContainTextAsync("Do you wish to unpause the draft?");
+        await resumeDialog.GetByRole(AriaRole.Button, new() { Name = "Resume Draft" }).ClickAsync();
         await Expect(page.GetByText("Draft has been un-paused.")).ToBeVisibleAsync();
 
-        // Resetting needs its confirmation typed too, and puts the league back before the draft.
+        // Resetting needs its confirmation typed, and puts the league back before the draft.
         await Ui.ClickSidebarActionAsync(page, "Reset Draft");
-        var resetOK = warning.GetByRole(AriaRole.Button, new() { Name = "OK" });
-        await Expect(resetOK).ToBeDisabledAsync();
-        await warning.GetByRole(AriaRole.Textbox).FillAsync("RESET DRAFT");
-        await resetOK.ClickAsync();
+        var resetDialog = Ui.Dialog(page, "Reset Draft");
+        var resetButton = resetDialog.GetByRole(AriaRole.Button, new() { Name = "Reset Draft" });
+        await Expect(resetButton).ToBeDisabledAsync();
+        await resetDialog.GetByRole(AriaRole.Textbox).FillAsync("RESET DRAFT");
+        await resetButton.ClickAsync();
         await Expect(page.GetByText("Draft has been reset.")).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Start Drafting!" })).ToBeVisibleAsync();
     }
