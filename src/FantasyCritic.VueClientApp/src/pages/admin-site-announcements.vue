@@ -5,60 +5,68 @@
   </div>
   <hr />
 
-  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+  <b-alert v-else-if="submit.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
+  <b-alert v-else-if="jobAttempted" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
-  <b-alert v-if="submit.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
-  <b-alert v-if="jobAttempted && !anyIsBusy && !anyErrors" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
-
-  <h2>{{ isEditing ? 'Edit announcement' : 'New announcement' }}</h2>
-  <div class="mb-3">
-    <label class="form-label" for="announcementTitle">Title</label>
-    <input id="announcementTitle" v-model="form.title" type="text" class="form-control" maxlength="255" />
-  </div>
-  <div class="mb-3">
-    <label class="form-label" for="announcementBody">Body</label>
-    <textarea id="announcementBody" v-model="form.body" class="form-control" rows="5"></textarea>
-    <small class="text-body-secondary">Plain text. Line breaks are preserved when the announcement is displayed.</small>
-  </div>
-  <div class="mb-3">
-    <label class="form-label" for="announcementPostedAt">Posted at (in your local time zone)</label>
-    <input id="announcementPostedAt" v-model="form.postedAt" type="datetime-local" class="form-control" />
-    <small class="text-body-secondary">Announcements are shown newest first. Leave blank on a new announcement to use the current time. An edited announcement needs one.</small>
-  </div>
-  <div class="row gx-2">
-    <div class="mb-3 col-md-8">
-      <label class="form-label" for="announcementLinkAddress">Link address (optional)</label>
-      <input id="announcementLinkAddress" v-model="form.linkAddress" type="text" class="form-control" />
+  <section>
+    <h2>{{ isEditing ? 'Edit announcement' : 'New announcement' }}</h2>
+    <div class="mb-3">
+      <label class="form-label" for="announcementTitle">Title</label>
+      <input id="announcementTitle" ref="title" v-model="form.title" type="text" class="form-control" maxlength="255" />
     </div>
-    <div class="mb-3 col-md-4">
-      <label class="form-label" for="announcementLinkLabel">Link label (optional)</label>
-      <input id="announcementLinkLabel" v-model="form.linkLabel" type="text" class="form-control" maxlength="255" />
+    <div class="mb-3">
+      <label class="form-label" for="announcementBody">Body</label>
+      <textarea id="announcementBody" v-model="form.body" class="form-control" rows="5" aria-describedby="announcementBodyHelp"></textarea>
+      <div id="announcementBodyHelp" class="form-text">Plain text. Line breaks are preserved when the announcement is displayed.</div>
     </div>
-  </div>
-  <div class="button-row">
-    <b-button v-if="isEditing" variant="primary" :disabled="!formIsValid || submit.isBusy" @click="saveEdit">Save changes</b-button>
-    <b-button v-else variant="success" :disabled="!formIsValid || submit.isBusy" @click="createAnnouncement">Post announcement</b-button>
-    <b-button v-if="isEditing" variant="secondary" :disabled="submit.isBusy" @click="clearForm">Cancel</b-button>
-  </div>
-
-  <h2 class="mt-5">Posted announcements</h2>
-  <div>
-    <b-button variant="info" class="mb-2" :disabled="load.isBusy" @click="refreshAnnouncements">Refresh</b-button>
-  </div>
-  <p v-if="announcements && !announcements.length" class="text-body-secondary">No announcements have been posted yet.</p>
-  <b-table v-else-if="announcements" :items="announcements" :fields="announcementFields" primary-key="id" striped bordered responsive>
-    <template #cell(postedAt)="row">{{ formatDateTime(row.item.postedAt) }}</template>
-    <template #cell(link)="row">
-      <b-link v-if="row.item.linkAddress" :href="row.item.linkAddress" target="_blank" rel="noopener">{{ row.item.linkLabel || row.item.linkAddress }}</b-link>
-    </template>
-    <template #cell(actions)="row">
-      <div class="button-row">
-        <b-button variant="primary" size="sm" :disabled="submit.isBusy" @click="startEdit(row.item)">Edit</b-button>
-        <b-button variant="danger" size="sm" :disabled="submit.isBusy" @click="confirmDelete(row.item)">Delete</b-button>
+    <div class="mb-3">
+      <label class="form-label" for="announcementPostedAt">Posted at (in your local time zone)</label>
+      <input id="announcementPostedAt" v-model="form.postedAt" type="datetime-local" class="form-control" aria-describedby="announcementPostedAtHelp" />
+      <div id="announcementPostedAtHelp" class="form-text">Announcements are shown newest first. Leave blank on a new announcement to use the current time. An edited announcement needs one.</div>
+    </div>
+    <div class="row gx-2">
+      <div class="mb-3 col-md-8">
+        <label class="form-label" for="announcementLinkAddress">Link address (optional)</label>
+        <input id="announcementLinkAddress" v-model="form.linkAddress" type="text" class="form-control" />
       </div>
-    </template>
-  </b-table>
+      <div class="mb-3 col-md-4">
+        <label class="form-label" for="announcementLinkLabel">Link label (optional)</label>
+        <input id="announcementLinkLabel" v-model="form.linkLabel" type="text" class="form-control" maxlength="255" />
+      </div>
+    </div>
+    <div class="button-row">
+      <b-button v-if="isEditing" variant="primary" :disabled="!formIsValid || submit.isBusy" @click="saveEdit">Save changes</b-button>
+      <b-button v-else variant="success" :disabled="!formIsValid || submit.isBusy" @click="createAnnouncement">Post announcement</b-button>
+      <b-button v-if="isEditing" variant="secondary" :disabled="submit.isBusy" @click="clearForm">Cancel</b-button>
+    </div>
+  </section>
+
+  <section class="mt-5">
+    <h2>Posted announcements</h2>
+    <b-button variant="info" class="mb-3" :disabled="load.isBusy" @click="refreshAnnouncements">Refresh</b-button>
+    <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+    <loadingSpinner v-if="!announcements && load.isBusy"></loadingSpinner>
+    <p v-else-if="announcements && !announcements.length" class="text-body-secondary">No announcements have been posted yet.</p>
+    <b-table v-else-if="announcements" :items="announcements" :fields="announcementFields" primary-key="id" striped bordered responsive>
+      <template #cell(postedAt)="row">{{ formatDateTime(row.item.postedAt) }}</template>
+      <template #cell(link)="row">
+        <b-link v-if="row.item.linkAddress" :href="row.item.linkAddress" target="_blank" rel="noopener">{{ row.item.linkLabel || row.item.linkAddress }}</b-link>
+      </template>
+      <template #cell(actions)="row">
+        <div class="button-row">
+          <b-button variant="primary" size="sm" class="position-relative" :disabled="submit.isBusy" @click="startEdit(row.item)">
+            Edit
+            <span class="visually-hidden">{{ row.item.title }}</span>
+          </b-button>
+          <b-button variant="danger" size="sm" class="position-relative" :disabled="submit.isBusy" @click="confirmDelete(row.item)">
+            Delete
+            <span class="visually-hidden">{{ row.item.title }}</span>
+          </b-button>
+        </div>
+      </template>
+    </b-table>
+  </section>
 </template>
 
 <script lang="ts">
@@ -69,6 +77,7 @@ import { DateTime } from 'luxon';
 import { adminClient, type CreateSiteAnnouncementRequest, type DeleteSiteAnnouncementRequest, type EditSiteAnnouncementRequest, type SiteAnnouncementViewModel } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
 import { formatDateTime } from '@/utilities/formatters';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -106,12 +115,15 @@ function emptyForm(): AnnouncementForm {
 }
 
 export default defineComponent({
+  components: {
+    LoadingSpinner
+  },
   setup() {
     const announcementFields: TableField<SiteAnnouncementViewModel>[] = [
       { key: 'title', label: 'Title', thClass: 'bg-primary' },
       { key: 'postedAt', label: 'Posted', thClass: 'bg-primary' },
       { key: 'link', label: 'Link', thClass: 'bg-primary' },
-      { key: 'actions', label: '', thClass: 'bg-primary' }
+      { key: 'actions', label: 'Action', thClass: 'bg-primary' }
     ];
 
     return { confirm: useConfirm(), announcementFields, load: useRequest(), submit: useRequest() };
@@ -125,12 +137,6 @@ export default defineComponent({
     };
   },
   computed: {
-    anyIsBusy(): boolean {
-      return this.load.isBusy || this.submit.isBusy;
-    },
-    anyErrors(): boolean {
-      return !!this.load.errorInfo || !!this.submit.errorInfo;
-    },
     isEditing(): boolean {
       return !!this.editingAnnouncementID;
     },
@@ -145,10 +151,13 @@ export default defineComponent({
   methods: {
     formatDateTime,
     clearForm(): void {
+      this.submit.reset();
       this.editingAnnouncementID = null;
       this.form = emptyForm();
     },
     startEdit(announcement: SiteAnnouncementViewModel): void {
+      this.jobAttempted = '';
+      this.submit.reset();
       this.editingAnnouncementID = announcement.id;
       this.form = {
         title: announcement.title,
@@ -157,6 +166,7 @@ export default defineComponent({
         linkAddress: announcement.linkAddress ?? '',
         linkLabel: announcement.linkLabel ?? ''
       };
+      (this.$refs.title as HTMLInputElement | undefined)?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     async fetchAnnouncements(): Promise<boolean> {
@@ -169,6 +179,8 @@ export default defineComponent({
       return true;
     },
     async refreshAnnouncements(): Promise<void> {
+      this.jobAttempted = '';
+      this.submit.reset();
       const loaded = await this.fetchAnnouncements();
       if (loaded) {
         this.jobAttempted = 'Get site announcements';
