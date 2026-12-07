@@ -1,126 +1,122 @@
 <template>
-  <b-modal id="assignPlayers" ref="assignPlayersRef" title="Assign Players" size="lg" @show="initialize">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-    <div class="alert alert-info">
-      <p>
-        This form allows you assign each of your conference's players to a league. If you want a player to be in more than one league, you'll need to do that manually by inviting them to the league
-        directly, using the normal (non-conference) invite system.
-      </p>
-      <p>If you are getting errors with this form, try using the direct league invite system, as that should handle more complex cases. We're still working out the bugs in the conference system.</p>
-    </div>
+  <responsiveModal id="assignPlayers" ref="modal" v-slot="{ isFullScreen }" title="Assign Players" size="xl" no-footer @show="initialize">
+    <p>
+      This form allows you to assign each of your conference's players to a league. If you want a player to be in more than one league, you'll need to do that manually by inviting them to the league
+      directly, using the normal (non-conference) invite system.
+    </p>
+    <p>If you are getting errors with this form, try using the direct league invite system, as that should handle more complex cases. We're still working out the bugs in the conference system.</p>
 
-    <div class="player-drag-list bg-secondary">
-      <h4 class="player-header">Unassigned Players</h4>
-      <VueDraggable v-model="unassignedPlayers" group="players">
-        <div v-for="element in unassignedPlayers" :key="element.userID" class="player-drag-item">
-          <font-awesome-icon icon="bars" />
-          {{ element.displayName }}
-        </div>
-      </VueDraggable>
-    </div>
+    <form @submit.prevent="submitAssignments">
+      <div class="assignments" :class="{ 'side-by-side': !isFullScreen }">
+        <section class="unassigned-players" aria-labelledby="unassigned-players-heading">
+          <div class="list-header">
+            <h3 id="unassigned-players-heading">Unassigned Players</h3>
+            <span class="badge text-bg-secondary">{{ unassignedPlayers.length }}</span>
+          </div>
+          <assignedPlayerList v-model:players="unassignedPlayers" :leagues="leagues" :disabled="submit.isBusy" :use-dropdowns="isFullScreen" @move="(player, to) => movePlayer(player, null, to)" />
+        </section>
 
-    <div class="player-flex-container">
-      <div v-for="league in leagues" :key="league.leagueID" class="player-flex-drag">
-        <div class="player-drag-list bg-secondary">
-          <h4 class="assign-league-header">
-            <button
-              v-if="!league.locked"
-              type="button"
-              class="font-awesome-button unlock-icon"
-              :aria-label="`Lock ${league.leagueName}`"
+        <div class="leagues">
+          <section v-for="league in leagues" :key="league.leagueID" :aria-labelledby="`assign-league-${league.leagueID}`">
+            <div class="list-header">
+              <button
+                v-if="!league.draftStarted"
+                type="button"
+                class="font-awesome-button"
+                :aria-label="league.locked ? `Unlock ${league.leagueName}` : `Lock ${league.leagueName}`"
+                :disabled="submit.isBusy"
+                v-b-popover.hover.focus.top="league.locked ? 'Unlock league (Enables Player Re-Assignment)' : 'Lock League (Enables Drafting)'"
+                @click="setLockStatus(league, !league.locked)">
+                <font-awesome-icon :icon="league.locked ? 'lock' : 'lock-open'" fixed-width />
+              </button>
+              <span v-else v-b-popover.hover.top="'League has already started drafting'" class="draft-lock">
+                <font-awesome-icon icon="lock" fixed-width />
+                <span class="visually-hidden">League has already started drafting</span>
+              </span>
+              <h3 :id="`assign-league-${league.leagueID}`" class="text-primary">{{ league.leagueName }}</h3>
+              <span class="badge text-bg-secondary">{{ league.players.length }}</span>
+              <button
+                type="button"
+                class="font-awesome-button"
+                :aria-label="league.collapsed ? `Expand ${league.leagueName}` : `Collapse ${league.leagueName}`"
+                :aria-expanded="!league.collapsed"
+                @click="league.collapsed = !league.collapsed">
+                <font-awesome-icon :icon="league.collapsed ? 'plus-circle' : 'minus-circle'" />
+              </button>
+            </div>
+            <assignedPlayerList
+              v-if="!league.collapsed"
+              v-model:players="league.players"
+              :league-id="league.leagueID"
+              :leagues="leagues"
+              :locked="league.locked"
               :disabled="submit.isBusy"
-              v-b-popover.hover.focus.top="'Lock League (Enables Drafting)'"
-              @click="setLockStatus(league, true)">
-              <font-awesome-icon icon="lock-open" size="lg" />
-            </button>
-            <button
-              v-if="league.locked && !league.draftStarted"
-              type="button"
-              class="font-awesome-button lock-icon"
-              :aria-label="`Unlock ${league.leagueName}`"
-              :disabled="submit.isBusy"
-              v-b-popover.hover.focus.top="'Unlock league (Enables Player Re-Assignment)'"
-              @click="setLockStatus(league, false)">
-              <font-awesome-icon icon="lock" size="lg" />
-            </button>
-            <font-awesome-icon v-if="league.draftStarted" icon="lock" size="lg" class="lock-icon draft-lock-icon" v-b-popover.hover.focus.right="'League has already started drafting'" />
-            <span class="league-name-header">{{ league.leagueName }}</span>
-            <button
-              type="button"
-              class="font-awesome-button collapse-icon"
-              :aria-label="league.collapsed ? `Expand ${league.leagueName}` : `Collapse ${league.leagueName}`"
-              @click="league.collapsed = !league.collapsed">
-              <font-awesome-icon :icon="league.collapsed ? 'plus-circle' : 'minus-circle'" size="lg" />
-            </button>
-          </h4>
-
-          <template v-if="!league.collapsed">
-            <VueDraggable v-if="!league.locked" v-model="league.players" group="players">
-              <div v-for="element in league.players" :key="element.userID" class="player-drag-item">
-                <font-awesome-icon icon="bars" />
-                {{ element.displayName }}
-              </div>
-            </VueDraggable>
-            <ol v-else>
-              <li v-for="element in league.players" :key="element.userID">
-                {{ element.displayName }}
-              </li>
-            </ol>
-          </template>
+              :use-dropdowns="isFullScreen"
+              @move="(player, to) => movePlayer(player, league.leagueID, to)" />
+          </section>
         </div>
       </div>
-    </div>
-    <template #footer>
-      <b-button variant="warning" class="reset-button" @click="resetChanges">Reset Changes</b-button>
-      <input type="submit" class="btn btn-primary" value="Assign Players to Leagues" :disabled="submit.isBusy" @click="submitAssignments" />
-    </template>
-  </b-modal>
+
+      <div class="actions" :class="{ 'full-screen': isFullScreen }">
+        <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+        <div class="button-row flex-nowrap">
+          <b-button variant="secondary" :disabled="!canSubmit" @click="resetChanges">Reset Changes</b-button>
+          <b-button type="submit" variant="primary" class="flex-grow-1" :disabled="!canSubmit">Assign Players to Leagues</b-button>
+        </div>
+      </div>
+    </form>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
-import { VueDraggable } from 'vue-draggable-plus';
 
 import { conferenceClient, type AssignLeaguePlayersRequest, type ConferenceYearPlayerViewModel, type SetConferenceLeagueLockStatusRequest } from '@/api/clients';
 import { useConferenceStore } from '@/store/conferenceStore';
+import type { AssignedPlayer, LeagueAssignment } from '@/types/leagueAssignment';
+import AssignedPlayerList from '@/components/conference/assignedPlayerList.vue';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import { useRequest } from '@/composables/useRequest';
 
-interface LeagueAssignment {
-  leagueID: string;
-  leagueName: string;
-  locked: boolean;
-  draftStarted: boolean;
-  collapsed: boolean;
-  players: ConferenceYearPlayerViewModel[];
-}
-
 interface AssignPlayersData {
-  unassignedPlayers: ConferenceYearPlayerViewModel[];
+  unassignedPlayers: AssignedPlayer[];
   leagues: LeagueAssignment[];
+  // Each league's players as the lists were last filled.
+  savedAssignments: Record<string, string[]>;
 }
 
 export default defineComponent({
+  components: {
+    AssignedPlayerList,
+    ResponsiveModal
+  },
   setup() {
     return { submit: useRequest() };
-  },
-  components: {
-    VueDraggable
-  },
-  computed: {
-    ...mapState(useConferenceStore, ['requiredConference', 'requiredConferenceYear'])
   },
   data(): AssignPlayersData {
     return {
       unassignedPlayers: [],
-      leagues: []
+      leagues: [],
+      savedAssignments: {}
     };
+  },
+  computed: {
+    ...mapState(useConferenceStore, ['requiredConference', 'requiredConferenceYear']),
+    hasChanges(): boolean {
+      return this.leagues.some((league) => {
+        const saved = this.savedAssignments[league.leagueID];
+        return league.players.length !== saved.length || league.players.some((x) => !saved.includes(x.userID));
+      });
+    },
+    canSubmit(): boolean {
+      return this.hasChanges && !this.submit.isBusy;
+    }
   },
   methods: {
     ...mapActions(useConferenceStore, ['notifyAction', 'refreshConferenceYear']),
     initialize(): void {
-      this.leagues = this.requiredConferenceYear.leagueYears.map((leagueYear) => ({
+      const leagues = this.requiredConferenceYear.leagueYears.map((leagueYear) => ({
         leagueID: leagueYear.leagueID,
         leagueName: leagueYear.leagueName,
         locked: leagueYear.conferenceLocked,
@@ -128,16 +124,32 @@ export default defineComponent({
         collapsed: false,
         players: []
       }));
-      this.resetChanges();
+      this.fillLists(leagues);
       this.submit.reset();
     },
     resetChanges(): void {
-      // The lists are new arrays, so dragging never reorders the store's players.
-      const playersForYear = this.requiredConferenceYear.playersForYear;
-      this.unassignedPlayers = playersForYear.filter((player) => player.leaguesActiveIn.length === 0);
-      for (const league of this.leagues) {
-        league.players = playersForYear.filter((player) => player.leaguesActiveIn.includes(league.leagueID));
-      }
+      this.fillLists(this.leagues);
+      this.submit.reset();
+    },
+    fillLists(leagues: LeagueAssignment[]): void {
+      const players = this.requiredConferenceYear.playersForYear;
+      const getEntries = (listID: string, inList: (player: ConferenceYearPlayerViewModel) => boolean): AssignedPlayer[] =>
+        players.filter(inList).map((x) => ({ entryID: `${listID}-${x.userID}`, userID: x.userID, displayName: x.displayName }));
+
+      this.unassignedPlayers = getEntries('unassigned', (x) => x.leaguesActiveIn.length === 0);
+      this.leagues = leagues.map((league) => ({ ...league, players: getEntries(league.leagueID, (x) => x.leaguesActiveIn.includes(league.leagueID)) }));
+      this.savedAssignments = this.getAssignments();
+    },
+    getAssignments(): Record<string, string[]> {
+      return Object.fromEntries(this.leagues.map((league) => [league.leagueID, league.players.map((x) => x.userID)]));
+    },
+    movePlayer(player: AssignedPlayer, fromLeagueID: string | null, toLeagueID: string | null): void {
+      const from = this.getPlayers(fromLeagueID);
+      from.splice(from.indexOf(player), 1);
+      this.getPlayers(toLeagueID).push(player);
+    },
+    getPlayers(leagueID: string | null): AssignedPlayer[] {
+      return this.leagues.find((x) => x.leagueID === leagueID)?.players ?? this.unassignedPlayers;
     },
     async setLockStatus(league: LeagueAssignment, locked: boolean): Promise<void> {
       const request: SetConferenceLeagueLockStatusRequest = {
@@ -154,89 +166,84 @@ export default defineComponent({
       }
     },
     async submitAssignments(): Promise<void> {
-      const leagueAssignments: Record<string, string[]> = {};
-      for (const league of this.leagues) {
-        leagueAssignments[league.leagueID] = league.players.map((player) => player.userID);
+      if (!this.canSubmit) {
+        return;
       }
 
       const request: AssignLeaguePlayersRequest = {
         conferenceID: this.requiredConference.conferenceID,
         year: this.requiredConferenceYear.year,
-        leagueAssignments
+        leagueAssignments: this.getAssignments()
       };
 
       const result = await this.submit.makeRequest(() => conferenceClient.assignLeaguePlayers(request), 'Something went wrong when assigning the players.');
-      if (result.ok) {
-        (this.$refs.assignPlayersRef as InstanceType<typeof BModal> | undefined)?.hide();
-        await this.notifyAction('Player Assignments have been updated.');
+      if (!result.ok) {
+        return;
       }
+
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
+      await this.notifyAction('Player Assignments have been updated.');
     }
   }
 });
 </script>
 
 <style scoped>
-.reset-button-flex {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
+.assignments,
+.leagues {
+  display: grid;
+  gap: 1rem;
 }
 
-.player-flex-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.player-flex-drag {
-  flex: 1 1 calc(50% - 10px); /* 50% width for 2 items with some spacing */
-  margin: 5px; /* Adjust margin as needed for spacing */
-  box-sizing: border-box; /* Include padding and border in the width */
-  max-width: 350px;
+/* The players in no league stay in view beside the leagues they're dragged to. */
+.side-by-side {
+  grid-template-columns: 15rem 1fr;
+  align-items: start;
 }
 
-.player-drag-list {
-  border-radius: 10px;
-  padding: 5px;
+.side-by-side .leagues {
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
 }
-.player-drag-item {
-  margin: 10px;
+
+.side-by-side .unassigned-players {
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.list-header h3 {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+}
+
+.draft-lock {
   position: relative;
-  padding: 10px 15px;
-  margin-bottom: -1px;
-  background-color: #5b6977 !important;
-  border: 1px solid #ddd;
+  opacity: 0.5;
 }
 
-.assign-league-header {
-  display: flex;
-  justify-content: space-between;
+/* Kept in view at the bottom of a long list. The margins take back the modal's padding, so nothing shows around it. */
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 -1rem -1rem;
+  padding: 1rem;
+  background-color: var(--bs-modal-bg);
 }
 
-.league-name-header {
-  padding-left: 10px;
-  font-size: 20px;
-  font-weight: bold;
-  color: #d6993a;
-}
-
-.unlock-icon {
-  margin-left: 5px;
-  margin-top: 5px;
-}
-
-.lock-icon {
-  margin-left: 5px;
-  margin-top: 5px;
-  margin-right: 12px;
-}
-
-.draft-lock-icon {
-  color: #888888;
-}
-
-.collapse-icon {
-  margin-left: 5px;
-  margin-right: 10px;
-  margin-top: 5px;
+/* Full screen it's the modal's body that scrolls, and sticking to its bottom would leave its padding below. */
+.actions.full-screen {
+  bottom: -1rem;
 }
 </style>
