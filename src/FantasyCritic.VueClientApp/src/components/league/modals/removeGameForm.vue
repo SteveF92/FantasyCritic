@@ -1,68 +1,54 @@
 <template>
-  <b-modal id="remove-game-form" ref="removeGameFormRef" size="lg" title="Remove Publisher Game" no-footer @show="clearData">
-    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+  <responsiveModal id="remove-game-form" ref="modal" title="Remove Publisher Game" no-footer @show="clearData">
     <div class="alert alert-warning">
       Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be removing games from player's rosters.
     </div>
-    <div class="mb-3">
-      <label for="removeGamePublisher" class="form-label">Publisher</label>
-      <b-form-select id="removeGamePublisher" v-model="removeGamePublisher">
-        <option v-for="publisher in requiredLeagueYear.publishers" :key="publisher.publisherID" :value="publisher">
-          {{ publisher.publisherName }}
-        </option>
-      </b-form-select>
-      <div v-if="removeGamePublisher">
-        <label for="removeGame" class="form-label">Game</label>
-        <b-form-select id="removeGame" v-model="removeGame">
-          <option v-for="publisherGame in removeGamePublisher.games" :key="publisherGame.publisherGameID" :value="publisherGame">
-            {{ formatGameOption(publisherGame) }}
-          </option>
-        </b-form-select>
-      </div>
-    </div>
-
-    <div v-if="removeGame">
-      <b-button variant="primary" class="w-100 mt-2" :disabled="submit.isBusy" @click="removePublisherGame">Remove Game</b-button>
-    </div>
-  </b-modal>
+    <form @submit.prevent="removePublisherGame">
+      <publisherGameSelects v-model="choice" :disabled="submit.isBusy" @update:model-value="submit.reset()"></publisherGameSelects>
+      <b-button type="submit" variant="danger" class="w-100" :disabled="!canRemove">Remove Game</b-button>
+    </form>
+    <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+  </responsiveModal>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { mapActions, mapState } from 'pinia';
-import type { BModal } from 'bootstrap-vue-next';
+import { mapActions } from 'pinia';
 
-import { leagueManagerClient, type GameRemoveRequest, type PublisherGameViewModel, type PublisherViewModel } from '@/api/clients';
+import { leagueManagerClient, type GameRemoveRequest } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import type { PublisherGameChoice } from '@/types/publisherGameChoice';
+import ResponsiveModal from '@/components/generic/responsiveModal.vue';
+import PublisherGameSelects from '@/components/league/publisherGameSelects.vue';
 import { useRequest } from '@/composables/useRequest';
 
 interface RemoveGameFormData {
-  removeGamePublisher: PublisherViewModel | null;
-  removeGame: PublisherGameViewModel | null;
+  choice: PublisherGameChoice;
 }
 
 export default defineComponent({
+  components: {
+    PublisherGameSelects,
+    ResponsiveModal
+  },
   setup() {
     return { submit: useRequest() };
   },
-  computed: {
-    ...mapState(useLeagueStore, ['requiredLeagueYear'])
-  },
   data(): RemoveGameFormData {
     return {
-      removeGamePublisher: null,
-      removeGame: null
+      choice: { publisher: null, game: null }
     };
+  },
+  computed: {
+    canRemove(): boolean {
+      return !!this.choice.game && !this.submit.isBusy;
+    }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
-    formatGameOption(publisherGame: PublisherGameViewModel): string {
-      return publisherGame.counterPick ? `${publisherGame.gameName} (Counter Pick)` : publisherGame.gameName;
-    },
     async removePublisherGame(): Promise<void> {
-      const publisher = this.removeGamePublisher;
-      const game = this.removeGame;
-      if (!publisher || !game) {
+      const { publisher, game } = this.choice;
+      if (!publisher || !game || !this.canRemove) {
         return;
       }
 
@@ -76,12 +62,11 @@ export default defineComponent({
         return;
       }
 
-      (this.$refs.removeGameFormRef as InstanceType<typeof BModal> | undefined)?.hide();
-      await this.notifyAction(game.gameName + ' removed from ' + publisher.publisherName);
+      (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
+      await this.notifyAction(`${game.gameName} removed from ${publisher.publisherName}`);
     },
     clearData(): void {
-      this.removeGamePublisher = null;
-      this.removeGame = null;
+      this.choice = { publisher: null, game: null };
       this.submit.reset();
     }
   }
