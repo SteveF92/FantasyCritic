@@ -1,5 +1,7 @@
 <template>
-  <h1>Woops!</h1>
+  <header class="page-header">
+    <h1>Woops!</h1>
+  </header>
   <p>There isn't a page here.</p>
   <b-button variant="primary" :to="{ name: 'welcome' }">Go back home</b-button>
 </template>
