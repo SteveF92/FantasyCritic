@@ -1,6 +1,7 @@
 <template>
-  <h1>Discord Bot</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Discord Bot</h1>
+  </header>
   <section>
     <h2>Official Fantasy Critic Bot</h2>
     <div class="text-well">

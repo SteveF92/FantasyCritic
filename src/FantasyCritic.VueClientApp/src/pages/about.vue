@@ -1,8 +1,9 @@
 <template>
   <div class="row">
     <div class="col-md-10 offset-md-1">
-      <h1>About</h1>
-      <hr />
+      <header class="page-header">
+        <h1>About</h1>
+      </header>
       <div class="text-well">
         <p>
           Fantasy Critic was created by me, Steve Fallon. The visual design for the site was created by

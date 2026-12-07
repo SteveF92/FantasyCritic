@@ -1,6 +1,7 @@
 <template>
-  <h1>Frequently Asked Questions</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Frequently Asked Questions</h1>
+  </header>
 
   <section>
     <h2>Contents</h2>

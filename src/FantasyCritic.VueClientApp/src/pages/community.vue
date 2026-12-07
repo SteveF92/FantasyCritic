@@ -1,6 +1,7 @@
 <template>
-  <h1>Community</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Community</h1>
+  </header>
   <div class="text-well">
     <section>
       <h2>

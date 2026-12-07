@@ -1,6 +1,7 @@
 <template>
-  <h1>Site updates</h1>
-  <hr />
+  <header class="page-header">
+    <h1>Site updates</h1>
+  </header>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <loadingSpinner v-else-if="load.isBusy" />
   <div v-else class="text-well">
