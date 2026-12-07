@@ -7,7 +7,8 @@
       <b-button v-if="myWatchlist" variant="secondary" @click="getQueuedGames">Show My Watchlist</b-button>
       <b-button v-if="publicBids && requiredLeagueYear.publicBiddingGames" variant="secondary" @click="getThisWeeksPublicBids">Show This Week's Bids</b-button>
       <b-dropdown v-if="otherWatchlists && otherPublishers.length > 0" text="My Other Watchlists">
-        <b-dropdown-item-button v-for="publisher in otherPublishers" :key="publisher.publisherID" @click="getOtherWatchlist(publisher)">
+        <!-- bootstrap-vue-next gives a b-dropdown-item-button role="menu", as if each were a menu of its own. -->
+        <b-dropdown-item-button v-for="publisher in otherPublishers" :key="publisher.publisherID" role="menuitem" @click="getOtherWatchlist(publisher)">
           {{ publisher.leagueName }}
           <small class="d-block fst-italic">{{ publisher.publisherName }}</small>
         </b-dropdown-item-button>
