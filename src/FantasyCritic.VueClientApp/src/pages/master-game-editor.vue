@@ -2,7 +2,7 @@
   <div>
     <h1>Edit Master Game</h1>
     <div class="button-row">
-      <b-button variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">View master change game requests</b-button>
+      <b-button variant="info" :to="{ name: 'activeMasterGameChangeRequests' }">View master game change requests</b-button>
       <b-button variant="info" :to="{ name: 'adminConsole' }">Admin Console</b-button>
       <b-button variant="info" size="sm" @click="generateSQL()">Generate SQL</b-button>
     </div>
@@ -10,146 +10,147 @@
   <hr />
   <b-alert v-if="edited" variant="success" :model-value="true">Master Game edited successfully!</b-alert>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-  <b-alert v-if="parse.errorInfo" variant="danger" :model-value="true">{{ parse.errorInfo }}</b-alert>
-  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-  <div v-if="generatedSQL">
-    <h3>Generated SQL</h3>
+  <section v-if="generatedSQL">
+    <h2>Generated SQL</h2>
     <div class="row">
       <div class="col-xl-8 col-lg-10 col-md-12 text-well">
         <div class="mb-3">
-          <label for="generatedSQL" class="form-label">GeneratedSQL</label>
+          <label for="generatedSQL" class="form-label">Generated SQL</label>
           <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control" />
         </div>
       </div>
     </div>
-  </div>
-  <div v-if="masterGame && form">
+  </section>
+  <loadingSpinner v-if="!masterGame && load.isBusy"></loadingSpinner>
+  <template v-if="masterGame && form">
     <h2>{{ masterGame.gameName }}</h2>
     <router-link class="text-primary" :to="{ name: 'mastergame', params: { mastergameid: masterGame.masterGameID } }"><strong>View full details</strong></router-link>
-    <div v-if="changeRequest" class="text-well">
+    <section v-if="changeRequest" class="text-well">
       <h2>Request Note</h2>
       <p>{{ changeRequest.requestNote }}</p>
-    </div>
+    </section>
     <hr />
 
-    <div class="row">
-      <div class="col-lg-10 col-md-12 offset-lg-1 text-well">
-        <ValidationForm v-slot="{ meta }" as="">
-          <form @submit.prevent="sendEditMasterGameRequest">
-            <div class="mb-3">
-              <label for="gameName" class="form-label">Game Name</label>
-              <ValidationField v-slot="{ errors }" :model-value="form.gameName" name="Game Name" rules="required">
-                <input id="gameName" v-model="form.gameName" name="Game Name" type="text" class="form-control" aria-describedby="gameName-error" />
-                <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
-              </ValidationField>
-            </div>
+    <div class="text-well">
+      <ValidationForm v-slot="{ meta }" as="">
+        <form @submit.prevent="sendEditMasterGameRequest">
+          <div class="mb-3">
+            <label for="gameName" class="form-label">Game Name</label>
+            <ValidationField v-slot="{ errors }" :model-value="form.gameName" name="Game Name" rules="required">
+              <input id="gameName" v-model="form.gameName" name="Game Name" type="text" class="form-control" aria-describedby="gameName-error" />
+              <span id="gameName-error" class="text-danger">{{ errors[0] }}</span>
+            </ValidationField>
+          </div>
 
-            <div class="mb-3">
-              <label for="releaseDate" class="form-label">Release Date</label>
-              <dateInput id="releaseDate" v-model="form.releaseDate" />
-            </div>
+          <div class="mb-3">
+            <label for="releaseDate" class="form-label">Release Date</label>
+            <dateInput id="releaseDate" v-model="form.releaseDate" />
+          </div>
 
-            <div class="button-row mb-3">
-              <b-button variant="info" size="sm" @click="propagateDate">Propagate Date</b-button>
-              <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
-              <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
-            </div>
+          <div class="button-row mb-3">
+            <b-button variant="info" size="sm" @click="propagateDate">Propagate Date</b-button>
+            <b-button variant="info" size="sm" @click="parseEstimatedReleaseDate">Parse Estimated</b-button>
+            <b-button variant="warning" size="sm" @click="clearDates">Clear Dates</b-button>
+          </div>
+          <b-alert v-if="parse.errorInfo" variant="danger" :model-value="true">{{ parse.errorInfo }}</b-alert>
 
-            <div class="mb-3">
-              <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
-              <input id="estimatedReleaseDate" v-model="form.estimatedReleaseDate" name="estimatedReleaseDate" class="form-control" />
-            </div>
-            <div class="mb-3">
-              <label for="minimumReleaseDate" class="form-label">Minimum Release Date</label>
-              <ValidationField v-slot="{ errors }" :model-value="form.minimumReleaseDate" name="Minimum Release Date" rules="required">
-                <dateInput id="minimumReleaseDate" v-model="form.minimumReleaseDate" aria-describedby="minimumReleaseDate-error" />
-                <span id="minimumReleaseDate-error" class="text-danger">{{ errors[0] }}</span>
-              </ValidationField>
-            </div>
-            <div class="mb-3">
-              <label for="maximumReleaseDate" class="form-label">Maximum Release Date</label>
-              <dateInput id="maximumReleaseDate" v-model="form.maximumReleaseDate" />
-            </div>
-            <div class="mb-3">
-              <label for="earlyAccessReleaseDate" class="form-label">Early Access Release Date</label>
-              <dateInput id="earlyAccessReleaseDate" v-model="form.earlyAccessReleaseDate" />
-            </div>
-            <div class="mb-3">
-              <label for="internationalReleaseDate" class="form-label">International Release Date</label>
-              <dateInput id="internationalReleaseDate" v-model="form.internationalReleaseDate" />
-            </div>
-            <div class="mb-3">
-              <label for="announcementDate" class="form-label">Announcement Date</label>
-              <dateInput id="announcementDate" v-model="form.announcementDate" />
-            </div>
+          <div class="mb-3">
+            <label for="estimatedReleaseDate" class="form-label">Estimated Release Date</label>
+            <input id="estimatedReleaseDate" v-model="form.estimatedReleaseDate" name="estimatedReleaseDate" class="form-control" />
+          </div>
+          <div class="mb-3">
+            <label for="minimumReleaseDate" class="form-label">Minimum Release Date</label>
+            <ValidationField v-slot="{ errors }" :model-value="form.minimumReleaseDate" name="Minimum Release Date" rules="required">
+              <dateInput id="minimumReleaseDate" v-model="form.minimumReleaseDate" aria-describedby="minimumReleaseDate-error" />
+              <span id="minimumReleaseDate-error" class="text-danger">{{ errors[0] }}</span>
+            </ValidationField>
+          </div>
+          <div class="mb-3">
+            <label for="maximumReleaseDate" class="form-label">Maximum Release Date</label>
+            <dateInput id="maximumReleaseDate" v-model="form.maximumReleaseDate" />
+          </div>
+          <div class="mb-3">
+            <label for="earlyAccessReleaseDate" class="form-label">Early Access Release Date</label>
+            <dateInput id="earlyAccessReleaseDate" v-model="form.earlyAccessReleaseDate" />
+          </div>
+          <div class="mb-3">
+            <label for="internationalReleaseDate" class="form-label">International Release Date</label>
+            <dateInput id="internationalReleaseDate" v-model="form.internationalReleaseDate" />
+          </div>
+          <div class="mb-3">
+            <label for="announcementDate" class="form-label">Announcement Date</label>
+            <dateInput id="announcementDate" v-model="form.announcementDate" />
+          </div>
 
-            <div class="mb-3">
-              <label for="openCriticID" class="form-label">OpenCritic ID</label>
-              <input id="openCriticID" v-model="form.openCriticID" name="openCriticID" type="number" class="form-control" />
-            </div>
+          <div class="mb-3">
+            <label for="openCriticID" class="form-label">OpenCritic ID</label>
+            <input id="openCriticID" v-model="form.openCriticID" name="openCriticID" type="number" class="form-control" />
+          </div>
 
-            <div v-if="masterGame.criticScore" class="mb-3">
-              <label for="criticScore" class="form-label">Critic Score</label>
-              <input id="criticScore" :value="masterGame.criticScore" name="criticScore" class="form-control" disabled />
-              <b-form-checkbox v-model="clearCriticScore">
-                <span class="checkbox-label">Clear Critic Score?</span>
-              </b-form-checkbox>
-            </div>
+          <div v-if="masterGame.criticScore" class="mb-3">
+            <label for="criticScore" class="form-label">Critic Score</label>
+            <input id="criticScore" :value="masterGame.criticScore" name="criticScore" class="form-control" disabled />
+            <b-form-checkbox v-model="clearCriticScore">
+              <span class="checkbox-label">Clear Critic Score?</span>
+            </b-form-checkbox>
+          </div>
 
-            <div class="mb-3">
-              <label for="ggToken" class="form-label">GG Token</label>
-              <input id="ggToken" v-model="form.ggToken" name="ggToken" class="form-control" />
-            </div>
+          <div class="mb-3">
+            <label for="ggToken" class="form-label">GG Token</label>
+            <input id="ggToken" v-model="form.ggToken" name="ggToken" class="form-control" />
+          </div>
 
-            <h3>Tags</h3>
-            <masterGameTagSelector v-model="tags" include-system></masterGameTagSelector>
+          <div class="mb-3">
+            <label for="tags" class="form-label">Tags</label>
+            <masterGameTagSelector id="tags" v-model="tags" include-system></masterGameTagSelector>
+          </div>
 
-            <div class="mb-3">
-              <label for="notes" class="form-label">Other Notes</label>
-              <input id="notes" v-model="form.notes" name="notes" class="form-control" />
-            </div>
+          <div class="mb-3">
+            <label for="notes" class="form-label">Other Notes</label>
+            <input id="notes" v-model="form.notes" name="notes" class="form-control" />
+          </div>
 
-            <h3>Other</h3>
-            <div class="mb-3">
-              <b-form-checkbox v-model="form.syncWithExternalAPIs">
-                <span class="checkbox-label">Sync with OpenCritic and GG|</span>
-              </b-form-checkbox>
-            </div>
-            <div class="mb-3">
-              <b-form-checkbox v-model="form.useSimpleEligibility">
-                <span class="checkbox-label">Use Simple Eligibility</span>
-              </b-form-checkbox>
-            </div>
-            <div class="mb-3">
-              <b-form-checkbox v-model="form.delayContention">
-                <span class="checkbox-label">Delay in Contention</span>
-              </b-form-checkbox>
-            </div>
-            <div class="mb-3">
-              <b-form-checkbox v-model="form.showNote">
-                <span class="checkbox-label">Show Note on League Page</span>
-              </b-form-checkbox>
-            </div>
-            <div class="mb-3">
-              <label for="boxartFileName" class="form-label">Box Art File Name</label>
-              <input id="boxartFileName" :value="masterGame.boxartFileName" name="boxartFileName" class="form-control" disabled />
-            </div>
+          <h3>Other</h3>
+          <div class="mb-3">
+            <b-form-checkbox v-model="form.syncWithExternalAPIs">
+              <span class="checkbox-label">Sync with OpenCritic and GG|</span>
+            </b-form-checkbox>
+          </div>
+          <div class="mb-3">
+            <b-form-checkbox v-model="form.useSimpleEligibility">
+              <span class="checkbox-label">Use Simple Eligibility</span>
+            </b-form-checkbox>
+          </div>
+          <div class="mb-3">
+            <b-form-checkbox v-model="form.delayContention">
+              <span class="checkbox-label">Delay in Contention</span>
+            </b-form-checkbox>
+          </div>
+          <div class="mb-3">
+            <b-form-checkbox v-model="form.showNote">
+              <span class="checkbox-label">Show Note on League Page</span>
+            </b-form-checkbox>
+          </div>
+          <div class="mb-3">
+            <label for="boxartFileName" class="form-label">Box Art File Name</label>
+            <input id="boxartFileName" :value="masterGame.boxartFileName" name="boxartFileName" class="form-control" disabled />
+          </div>
 
-            <b-alert v-if="clearCriticScore && form.syncWithExternalAPIs" variant="warning" :model-value="true">
-              Are you sure you want to clear the critic score while leaving OpenCritic Score Refreshing on?
-            </b-alert>
+          <b-alert v-if="clearCriticScore && form.syncWithExternalAPIs" variant="warning" :model-value="true">
+            Are you sure you want to clear the critic score while leaving OpenCritic Score Refreshing on?
+          </b-alert>
 
-            <div class="submit-button">
-              <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy" />
-              <b-form-checkbox v-model="minorEdit">
-                <span class="checkbox-label">Minor Edit (Will not push to Discord)</span>
-              </b-form-checkbox>
-            </div>
-          </form>
-        </ValidationForm>
-      </div>
+          <div class="submit-button">
+            <input type="submit" class="btn btn-primary" value="Submit" :disabled="!meta.valid || submit.isBusy" />
+            <b-form-checkbox v-model="minorEdit">
+              <span class="checkbox-label">Minor Edit (Will not push to Discord)</span>
+            </b-form-checkbox>
+          </div>
+          <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
+        </form>
+      </ValidationForm>
     </div>
-  </div>
+  </template>
 </template>
 
 <script lang="ts">
@@ -158,6 +159,7 @@ import { defineComponent } from 'vue';
 import { factCheckerClient, gameClient, type EditMasterGameRequest, type MasterGameChangeRequestViewModel, type MasterGameTagViewModel, type MasterGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import DateInput from '@/components/generic/dateInput.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -166,7 +168,8 @@ definePage({
   path: '/master-game-editor/:mastergameid',
   alias: '/mastergameeditor/:mastergameid',
   meta: {
-    title: 'Master Game Editor'
+    title: 'Master Game Editor',
+    adminOnly: true
   },
   props: true
 });
@@ -231,6 +234,7 @@ export default defineComponent({
   },
   components: {
     DateInput,
+    LoadingSpinner,
     MasterGameTagSelector
   },
   props: {
@@ -249,7 +253,7 @@ export default defineComponent({
     };
   },
   watch: {
-    async $route() {
+    async mastergameid() {
       await this.initializePage();
     }
   },
@@ -260,7 +264,12 @@ export default defineComponent({
     async initializePage(): Promise<void> {
       this.parse.reset();
       this.submit.reset();
+      this.masterGame = null;
+      this.form = null;
+      this.changeRequest = null;
       this.edited = false;
+      this.generatedSQL = '';
+      this.minorEdit = false;
       this.clearCriticScore = false;
 
       const masterGameID = this.mastergameid;
@@ -367,23 +376,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.select-cell {
-  text-align: center;
-}
-
-.eligibility-explanation {
-  margin-bottom: 50px;
-  max-width: 1300px;
-}
-
-.eligibility-section {
-  margin-bottom: 30px;
-}
-
-.eligibility-description {
-  margin-top: 25px;
-}
-
 .checkbox-label {
   padding-left: 5px;
 }
