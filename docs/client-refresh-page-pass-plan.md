@@ -6,7 +6,7 @@ follow. Those go in [Patterns](#patterns), and every visible change goes in
 [Found along the way](#found-along-the-way).
 
 Under way (2026-12-06): families 1 to 9 are done, and the League page through 10e, whose UI tests and
-screenshot compare haven't been run. Family 11 has started, with its two pages.
+screenshot compare haven't been run. Family 11 has started, with its two pages and every modal but Assign Players.
 When it started (2026-12-01), the phases before it were done: the page column is in `App.vue`, `useRequest`,
 `loadingSpinner` and `gameSearchBox` exist, the global CSS is Bootstrap 5's with the site's look on top, colour
 contrast is settled, and the app-wide sweeps (`<br>`, dead classes, responsive tables) are done.
@@ -282,7 +282,7 @@ their family.
     screen: a search, a results table, then the chosen game. It went first, and is full screen below `md`. League
     Options (family 7, `xl`) is too, since 10d (Steve, 2026-12-06). The rest are short forms and confirmations: Royale's name, icon, slogan, sell, budget, invite
     links, Create Publisher and Create Royale Group, and the Admin Console's Grant Super Drops. Conference's
-    modals (family 11, four of them `lg`) decide when it's reached.
+    are on the shared modal, all but Assign Players (family 11).
 
 ## Families
 
@@ -1230,9 +1230,7 @@ Pages: `conference`, `conference-history`. Components: `conference/` (`conferenc
 `conferenceYearStandings`) and its ten modals. Captured as `conference-manager`.
 
 - **Assign Players' drag list** is the last colour-contrast failure in the app (4 elements).
-- **`<label>` for prose** (item 12): `invitePlayers`.
-- **Modal submit buttons** with no form: `addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`,
-  `conferenceManagerMessageModal`, `editConferenceSettings`, `manageActivePlayers`, `renewLeagueForNewYear`.
+- **A modal submit button** with no form: `assignPlayers`.
 - **For Steve:** the pages load through the conference store, outside `useRequest`.
 - UI tests today: `ConferenceTests`.
 
@@ -1243,6 +1241,13 @@ Done so far:
   `manager-message-title`). The actions stay a dropdown: ten of them, all the manager's, don't need a sidebar
   (Steve agreed).
 - **`conference-history`** (2026-12-06), as League History is.
+- **The nine modals but Assign Players** (2026-12-06), as their League counterparts are: `invitePlayers`,
+  `addLeagueToConference`, `conferenceManagerMessageModal`, `addNewConferenceYear`, `renewLeagueForNewYear`,
+  `manageActivePlayers`, `editConferenceSettings`, `promoteNewConferenceManager`, `reassignLeagueManager`. Invite/Remove
+  Players lists players who are in a league, though the server refuses to remove them: the refusal says what to do first.
+  Checked in the browser on a new conference with all but the two year modals really used, at 375 or 1280, and real
+  refusals from Invite/Remove Players, Edit Conference Settings and Promote; the year modals with their data and answers stubbed, since the
+  seeded database has one open year.
 
 ### 12. Admin pages
 
@@ -1640,3 +1645,14 @@ Bugs found, and every deliberate change in behaviour or appearance. The rows log
 | 11 | Conference page: Manager Actions | On a phone it touched the box or table below it; on a wider screen it sat 8px in from the column's edge | A gap below it, and level with the edge |
 | 11 | Conference History | Each message's date was an h5 under the h2; every Delete button was named "Delete"; the load error was an unannounced div, and the empty notice a `b-alert` (item 3) | An h3 at the same size; each Delete is named with its message's date, as hidden text; the error a `b-alert`, the notice a plain alert. Looks the same |
 | 11 | Conference History | Blank while it loaded (item 7); a line under the last message, with nothing below it; its back link had no arrow, as the League's have | A spinner; no line; the arrow |
+| 11 | Every conference modal but Assign Players | On a phone, a box over the page; its errors at the top, away from the button; the ones with a text box ignored Enter | The shared modal, full screen on a phone; errors under the button, scrolled to where they might be off the screen; Enter submits |
+| 11 | Invite/Remove Players | Create Invite Link stayed after the second link, though the server refuses a third; every Copy, Delete and Remove Player button had the same name; the instruction was a label for nothing (item 12); the conference manager had a Remove Player button the server always refuses; the table scrolled sideways on a phone | As the League's Invite a Player; the buttons name their link or player; a paragraph; the manager isn't listed; cards on a phone, under a heading of Action on a wider window |
+| 11 | Add League, Add New Conference Year, Renew League, Edit Conference Settings | Their text was in a blue box | Plain text |
+| 11 | Add League, Edit Conference Settings | A name could be longer than the database holds, and kept its outer spaces; obvious typos: "chose", "a "highly custom" custom" | 150 characters, trimmed; "choose", "conference", as Create Conference has it |
+| 11 | Post New Message to Conference | Once ticked, "Show message to users not in conference?" stayed ticked for the next message | Cleared each time it opens |
+| 11 | Renew League | Named the conference's active year, not the year being viewed, which is the one it renews for: after adding a new year it named the old one until a league had drafted in the new one | The year being viewed |
+| 11 | Renew League | An empty dropdown once every league had been renewed | A notice (Steve to write) |
+| 11 | Manage Active Players | The button could be pressed with nothing changed; only the checkbox itself could be pressed | Disabled until something changes; the name works too |
+| 11 | Reassign League Manager | All of its text was in an orange box; it offered the league's own manager as the new one | What it does as plain text, what it costs as a warning above the button; everyone but the league's manager |
+| 11 | Promote New Conference Manager | Vanished instead of closing, since using it took away the manager's modals | Closes as the others do |
+| 11 | Conference page: Manager Actions | Offered Add New Conference Year with no year to start, and the two changes of manager with no one to choose | Each only when it can be used |

@@ -80,6 +80,5 @@ page has a long unbroken word in a name or "Unannounced" for a date; then it scr
 ## Where
 
 Left (2026-12-06), in `src/FantasyCritic.VueClientApp/src/components/conference/modals/`, for family 11:
-`addLeagueToConference`, `addNewConferenceYear`, `assignPlayers`, `conferenceManagerMessageModal`, `invitePlayers` and
-`renewLeagueForNewYear`. The League page has no `lg` or `xl` modal left to do, and the other families' modals are short
+`assignPlayers`. The League page has no `lg` or `xl` modal left to do, and the other families' modals are short
 forms and confirmations.
