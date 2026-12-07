@@ -5,14 +5,15 @@ import { createWebHistory, type RouterHistory } from 'vue-router';
 // moves: the entries share their page's URL and its position in the router's history.
 
 export interface ModalHistoryEntry {
-  key: string;
+  // Higher than every earlier entry's, a reload's before this one too, so the higher of two is further forward.
+  key: number;
   // Told whether the browser has animated the move itself, as iOS does for a swipe from the screen's edge.
   goBack: (browserAnimated: boolean) => void | Promise<void>;
 }
 
 // The open modals' entries, the latest last.
 let entries: ModalHistoryEntry[] = [];
-let nextKey = 1;
+let lastKey = 0;
 // The browser goes back some time after it's asked to, and an entry added before then would be the one it leaves.
 let lastChange: Promise<void> = Promise.resolve();
 let onOwnMove: (() => void) | null = null;
@@ -30,7 +31,8 @@ function leaveEntries(count: number): Promise<void> {
 }
 
 export function addModalHistoryEntry(goBack: ModalHistoryEntry['goBack']): ModalHistoryEntry {
-  const entry = { key: `${Date.now()}-${nextKey++}`, goBack };
+  lastKey = Math.max(Date.now(), lastKey + 1);
+  const entry = { key: lastKey, goBack };
   queueChange(() => {
     entries.push(entry);
     window.history.pushState({ ...window.history.state, modalKey: entry.key }, '');
@@ -70,16 +72,18 @@ function onPopState(event: PopStateEvent, routerHistory: RouterHistory): void {
     return;
   }
 
-  if (event.state?.position !== routerHistory.state.position) {
-    // To another page, which takes the modals with it.
+  // A modal's entry has its page's position and URL. A link within the page (#id) has the position too, but not the URL.
+  if (event.state?.position !== routerHistory.state.position || event.state.current !== routerHistory.state.current) {
+    // To another page, or another part of this one, for the router. Another page takes the modals with it.
     entries = [];
     return;
   }
 
   event.stopImmediatePropagation();
-  const remainingCount = entries.findIndex((x) => x.key === event.state.modalKey) + 1;
-  const left = entries.slice(remainingCount);
-  entries = entries.slice(0, remainingCount);
+  // The entry moved to may be one whose modal has gone. Those past it have been left, and after a move forward there are none.
+  const movedTo = event.state.modalKey ?? 0;
+  const left = entries.filter((x) => x.key > movedTo);
+  entries = entries.filter((x) => x.key <= movedTo);
   left.reverse().forEach((x) => x.goBack(event.hasUAVisualTransition ?? false));
 }
 

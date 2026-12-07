@@ -70,6 +70,29 @@ describe('modalHistory', () => {
     expect(router.currentRoute.value.path).toBe('/');
   });
 
+  it('leaves Back from a link within the page to the router', async () => {
+    await startOnLeague();
+    window.location.hash = '#standings';
+    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#standings'));
+
+    await goBack();
+
+    expect(router.currentRoute.value.fullPath).toBe('/league');
+  });
+
+  it('closes nothing on Forward to a step that has been left', async () => {
+    await startOnLeague();
+    const modal = await openModal();
+    const step = await openModal();
+    await goBack();
+    expect(step.close).toHaveBeenCalledOnce();
+
+    window.history.forward();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(modal.close).not.toHaveBeenCalled();
+  });
+
   it('closes one modal at a time when one opens over another', async () => {
     await startOnLeague();
     const lower = await openModal();
