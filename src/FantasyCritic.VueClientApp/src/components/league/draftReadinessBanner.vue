@@ -72,7 +72,7 @@
     </template>
 
     <!-- Soft nudge: no scheduled date and not yet imminent -->
-    <div v-if="!pendingDraft.scheduledDate && !pendingDraftIsImminent && isManager && !activeDraft" class="alert alert-secondary">
+    <div v-if="!pendingDraft.scheduledDate && !pendingDraftIsImminent && isManager && !activeDraft && !requiredLeagueYear.supportedYear.finished" class="alert alert-secondary">
       There is no scheduled date set for this draft —
       <router-link :to="manageDraftsRoute">set one on the Manage Drafts page</router-link>
       to help the players plan ahead.
