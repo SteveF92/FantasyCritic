@@ -42,13 +42,7 @@
       </template>
 
       <h3>Create Special Auction</h3>
-      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
-      <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-      <loadingSpinner v-if="search.isBusy" />
-      <template v-if="possibleMasterGames">
-        <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" ref="gamesTable" :possible-games="possibleMasterGames" @update:model-value="chooseGame"></possibleMasterGamesTable>
-        <b-alert v-else variant="info" :model-value="true">No games were found.</b-alert>
-      </template>
+      <masterGameNameSearch ref="gameSearch" @select="chooseGame"></masterGameNameSearch>
     </div>
 
     <section v-if="chosenGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
@@ -92,30 +86,17 @@
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
 
-import {
-  leagueClient,
-  leagueManagerClient,
-  type CancelSpecialAuctionRequest,
-  type CreateSpecialAuctionRequest,
-  type MasterGameYearViewModel,
-  type PossibleMasterGameYearViewModel,
-  type SpecialAuctionViewModel
-} from '@/api/clients';
+import { leagueManagerClient, type CancelSpecialAuctionRequest, type CreateSpecialAuctionRequest, type MasterGameYearViewModel, type SpecialAuctionViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import { formatDateTime } from '@/utilities/formatters';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import ResponsiveModal from '@/components/generic/responsiveModal.vue';
-import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
-import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import MasterGameNameSearch from '@/components/league/masterGameNameSearch.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import type { ModalBackHandler } from '@/composables/useModalBack';
 import { useRequest } from '@/composables/useRequest';
 
 interface SpecialAuctionsModalData {
-  searchGameName: string;
-  // Null until there's been a search.
-  possibleMasterGames: PossibleMasterGameYearViewModel[] | null;
   chosenGame: MasterGameYearViewModel | null;
   // The datetime-local input's value, in the browser's zone. Empty when not set.
   scheduledEndTime: string;
@@ -125,20 +106,16 @@ interface SpecialAuctionsModalData {
 
 export default defineComponent({
   setup() {
-    return { search: useRequest(), create: useRequest(), cancel: useRequest() };
+    return { create: useRequest(), cancel: useRequest() };
   },
   components: {
-    GameSearchBox,
-    LoadingSpinner,
+    MasterGameNameSearch,
     MasterGamePopover,
     MasterGameSummary,
-    PossibleMasterGamesTable,
     ResponsiveModal
   },
   data(): SpecialAuctionsModalData {
     return {
-      searchGameName: '',
-      possibleMasterGames: null,
       chosenGame: null,
       scheduledEndTime: '',
       auctionToCancel: null,
@@ -162,26 +139,11 @@ export default defineComponent({
     ...mapActions(useLeagueStore, ['notifyAction']),
     formatDateTime,
     initialize(): void {
-      this.searchGameName = '';
-      this.possibleMasterGames = null;
       this.chosenGame = null;
       this.auctionToCancel = null;
-      this.search.reset();
       this.create.reset();
       this.cancel.reset();
-    },
-    async searchGame(): Promise<void> {
-      this.possibleMasterGames = null;
-
-      const result = await this.search.makeRequest(
-        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.leagueID),
-        'Something went wrong when searching.'
-      );
-      if (!result.ok) {
-        return;
-      }
-
-      this.possibleMasterGames = result.value;
+      this.getGameSearch().start();
     },
     async chooseGame(game: MasterGameYearViewModel): Promise<void> {
       await this.getModal().slideForward(() => {
@@ -200,7 +162,10 @@ export default defineComponent({
       await this.getModal().slideBack(() => {
         this.chosenGame = null;
       });
-      (this.$refs.gamesTable as InstanceType<typeof PossibleMasterGamesTable> | undefined)?.focusGame(game.masterGameID);
+      this.getGameSearch().focusGame(game.masterGameID);
+    },
+    getGameSearch(): InstanceType<typeof MasterGameNameSearch> {
+      return this.$refs.gameSearch as InstanceType<typeof MasterGameNameSearch>;
     },
     getModal(): InstanceType<typeof ResponsiveModal> {
       return this.$refs.modal as InstanceType<typeof ResponsiveModal>;

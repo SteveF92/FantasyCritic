@@ -11,17 +11,14 @@
     <div v-show="!chosenGame && !enteringUnlistedGame">
       <div class="alert alert-warning">Warning! This feature is intended to fix mistakes and other exceptional circumstances. In general, managers should not be adding games to player's rosters.</div>
 
-      <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
-      <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-      <loadingSpinner v-if="search.isBusy" />
-      <template v-if="possibleMasterGames">
-        <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" ref="gamesTable" :possible-games="possibleMasterGames" @update:model-value="chooseGame"></possibleMasterGamesTable>
-        <b-alert v-else variant="info" :model-value="true">No games were found.</b-alert>
-        <div class="button-row mt-3">
-          <span v-if="possibleMasterGames.length > 0">Don't see the game you are looking for?</span>
-          <b-button id="claim-select-unlisted" variant="secondary" @click="chooseUnlistedGame">Select unlisted game</b-button>
-        </div>
-      </template>
+      <masterGameNameSearch ref="gameSearch" @select="chooseGame">
+        <template #after-results="{ searchedName, anyFound }">
+          <div class="button-row mt-3">
+            <span v-if="anyFound">Don't see the game you are looking for?</span>
+            <b-button id="claim-select-unlisted" variant="secondary" @click="chooseUnlistedGame(searchedName)">Select unlisted game</b-button>
+          </div>
+        </template>
+      </masterGameNameSearch>
     </div>
 
     <section v-if="chosenGame || enteringUnlistedGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
@@ -66,21 +63,15 @@
 import { defineComponent } from 'vue';
 import { mapActions, mapState } from 'pinia';
 
-import { leagueClient, leagueManagerClient, type ClaimGameRequest, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel, type PublisherViewModel } from '@/api/clients';
+import { leagueManagerClient, type ClaimGameRequest, type MasterGameYearViewModel, type PublisherViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import ManagerClaimSubmit from '@/components/league/managerClaimSubmit.vue';
-import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
-import GameSearchBox from '@/components/shared/gameSearchBox.vue';
+import MasterGameNameSearch from '@/components/league/masterGameNameSearch.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useManagerClaim } from '@/composables/useManagerClaim';
-import { useRequest } from '@/composables/useRequest';
 
 interface ManagerClaimGameFormData {
-  searchGameName: string;
-  // Null until there's been a search.
-  possibleMasterGames: PossibleMasterGameYearViewModel[] | null;
   // One or the other once there's a game to add, on the form's second step.
   chosenGame: MasterGameYearViewModel | null;
   enteringUnlistedGame: boolean;
@@ -92,20 +83,16 @@ interface ManagerClaimGameFormData {
 
 export default defineComponent({
   setup() {
-    return { search: useRequest(), claim: useManagerClaim() };
+    return { claim: useManagerClaim() };
   },
   components: {
-    GameSearchBox,
-    LoadingSpinner,
     ManagerClaimSubmit,
+    MasterGameNameSearch,
     MasterGameSummary,
-    PossibleMasterGamesTable,
     ResponsiveModal
   },
   data(): ManagerClaimGameFormData {
     return {
-      searchGameName: '',
-      possibleMasterGames: null,
       chosenGame: null,
       enteringUnlistedGame: false,
       unlistedGameName: '',
@@ -128,27 +115,12 @@ export default defineComponent({
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     initialize(): void {
-      this.searchGameName = '';
-      this.possibleMasterGames = null;
       this.chosenGame = null;
       this.enteringUnlistedGame = false;
       this.publisherID = null;
       this.counterPick = false;
-      this.search.reset();
       this.claim.reset();
-    },
-    async searchGame(): Promise<void> {
-      this.possibleMasterGames = null;
-
-      const result = await this.search.makeRequest(
-        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.leagueID),
-        'Something went wrong when searching.'
-      );
-      if (!result.ok) {
-        return;
-      }
-
-      this.possibleMasterGames = result.value;
+      this.getGameSearch().start();
     },
     async chooseGame(game: MasterGameYearViewModel): Promise<void> {
       await this.getModal().slideForward(() => {
@@ -157,10 +129,10 @@ export default defineComponent({
       });
       (this.$refs.selectedGame as HTMLElement | undefined)?.focus();
     },
-    async chooseUnlistedGame(): Promise<void> {
+    async chooseUnlistedGame(searchedName: string): Promise<void> {
       await this.getModal().slideForward(() => {
         this.claim.reset();
-        this.unlistedGameName = this.searchGameName.trim();
+        this.unlistedGameName = searchedName;
         this.enteringUnlistedGame = true;
       });
       (this.$refs.unlistedName as HTMLInputElement | undefined)?.focus();
@@ -173,10 +145,13 @@ export default defineComponent({
       });
 
       if (game) {
-        (this.$refs.gamesTable as InstanceType<typeof PossibleMasterGamesTable> | undefined)?.focusGame(game.masterGameID);
+        this.getGameSearch().focusGame(game.masterGameID);
       } else {
         document.getElementById('claim-select-unlisted')?.focus();
       }
+    },
+    getGameSearch(): InstanceType<typeof MasterGameNameSearch> {
+      return this.$refs.gameSearch as InstanceType<typeof MasterGameNameSearch>;
     },
     getModal(): InstanceType<typeof ResponsiveModal> {
       return this.$refs.modal as InstanceType<typeof ResponsiveModal>;

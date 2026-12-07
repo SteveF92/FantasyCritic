@@ -12,15 +12,7 @@
       <p>This form allows you to link a game that currently says "Not Linked to Master Game" with the correct master game.</p>
       <publisherGameSelects v-model="choice" @update:model-value="choosePublisherGame"></publisherGameSelects>
 
-      <template v-if="choice.game">
-        <gameSearchBox v-model="searchGameName" :busy="search.isBusy" @search="searchGame" />
-        <b-alert v-if="search.errorInfo" variant="danger" :model-value="true">{{ search.errorInfo }}</b-alert>
-        <loadingSpinner v-if="search.isBusy" />
-        <template v-if="possibleMasterGames">
-          <possibleMasterGamesTable v-if="possibleMasterGames.length > 0" ref="gamesTable" :possible-games="possibleMasterGames" @update:model-value="chooseGame"></possibleMasterGamesTable>
-          <b-alert v-else variant="info" :model-value="true">No games were found.</b-alert>
-        </template>
-      </template>
+      <masterGameNameSearch v-show="choice.game" ref="gameSearch" @select="chooseGame"></masterGameNameSearch>
     </div>
 
     <section v-if="chosenGame" ref="selectedGame" tabindex="-1" aria-label="Selected Game" class="selected-game">
@@ -36,54 +28,41 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { mapActions, mapState } from 'pinia';
+import { mapActions } from 'pinia';
 
-import { leagueClient, leagueManagerClient, type AssociateGameRequest, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel } from '@/api/clients';
+import { leagueManagerClient, type AssociateGameRequest, type MasterGameYearViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import type { PublisherGameChoice } from '@/types/publisherGameChoice';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 import ManagerClaimSubmit from '@/components/league/managerClaimSubmit.vue';
-import PossibleMasterGamesTable from '@/components/league/possibleMasterGamesTable.vue';
+import MasterGameNameSearch from '@/components/league/masterGameNameSearch.vue';
 import PublisherGameSelects from '@/components/league/publisherGameSelects.vue';
-import GameSearchBox from '@/components/shared/gameSearchBox.vue';
 import MasterGameSummary from '@/components/shared/masterGameSummary.vue';
 import { useManagerClaim } from '@/composables/useManagerClaim';
-import { useRequest } from '@/composables/useRequest';
 
 interface ManagerAssociateGameFormData {
   // The game to link.
   choice: PublisherGameChoice;
-  searchGameName: string;
-  // Null until there's been a search.
-  possibleMasterGames: PossibleMasterGameYearViewModel[] | null;
   // The master game to link it to.
   chosenGame: MasterGameYearViewModel | null;
 }
 
 export default defineComponent({
   setup() {
-    return { search: useRequest(), claim: useManagerClaim() };
+    return { claim: useManagerClaim() };
   },
   components: {
-    GameSearchBox,
-    LoadingSpinner,
     ManagerClaimSubmit,
+    MasterGameNameSearch,
     MasterGameSummary,
-    PossibleMasterGamesTable,
     PublisherGameSelects,
     ResponsiveModal
   },
   data(): ManagerAssociateGameFormData {
     return {
       choice: { publisher: null, game: null },
-      searchGameName: '',
-      possibleMasterGames: null,
       chosenGame: null
     };
-  },
-  computed: {
-    ...mapState(useLeagueStore, ['requiredLeagueYear'])
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
@@ -95,22 +74,7 @@ export default defineComponent({
     },
     // The master game usually has the name the unlinked one was given.
     choosePublisherGame(choice: PublisherGameChoice): void {
-      this.searchGameName = choice.game?.gameName ?? '';
-      this.possibleMasterGames = null;
-      this.search.reset();
-    },
-    async searchGame(): Promise<void> {
-      this.possibleMasterGames = null;
-
-      const result = await this.search.makeRequest(
-        () => leagueClient.possibleMasterGames(this.searchGameName, this.requiredLeagueYear.year, this.requiredLeagueYear.leagueID),
-        'Something went wrong when searching.'
-      );
-      if (!result.ok) {
-        return;
-      }
-
-      this.possibleMasterGames = result.value;
+      this.getGameSearch().start(choice.game?.gameName);
     },
     async chooseGame(game: MasterGameYearViewModel): Promise<void> {
       await this.getModal().slideForward(() => {
@@ -128,7 +92,10 @@ export default defineComponent({
       await this.getModal().slideBack(() => {
         this.chosenGame = null;
       });
-      (this.$refs.gamesTable as InstanceType<typeof PossibleMasterGamesTable> | undefined)?.focusGame(game.masterGameID);
+      this.getGameSearch().focusGame(game.masterGameID);
+    },
+    getGameSearch(): InstanceType<typeof MasterGameNameSearch> {
+      return this.$refs.gameSearch as InstanceType<typeof MasterGameNameSearch>;
     },
     getModal(): InstanceType<typeof ResponsiveModal> {
       return this.$refs.modal as InstanceType<typeof ResponsiveModal>;
