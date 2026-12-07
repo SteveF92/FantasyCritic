@@ -4,8 +4,8 @@
   </header>
   <b-alert v-if="action.errorInfo" variant="danger" :model-value="true">'{{ jobAttempted }}' failed: {{ action.errorInfo }}</b-alert>
   <b-alert v-else-if="action.isBusy" variant="info" :model-value="true">Request is processing...</b-alert>
-  <b-alert v-else-if="jobAttempted && lastQueuedJob" variant="success" :model-value="true">'{{ jobAttempted }}' queued.</b-alert>
-  <b-alert v-else-if="jobAttempted" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
+  <b-alert v-else-if="jobSucceeded && lastQueuedJob" variant="success" :model-value="true">'{{ jobAttempted }}' queued.</b-alert>
+  <b-alert v-else-if="jobSucceeded" variant="success" :model-value="true">'{{ jobAttempted }}' successfully run.</b-alert>
 
   <div class="row">
     <div :class="hasRightColumn ? 'col-lg-4' : 'col-12'">
@@ -300,6 +300,7 @@ definePage({
 
 interface AdminConsoleData {
   jobAttempted: string;
+  jobSucceeded: boolean;
   lastQueuedJob: FantasyCriticJobViewModel | null;
   recentSnapshots: DatabaseSnapshotInfoViewModel[] | null;
   showResendConfirmationEmail: boolean;
@@ -345,6 +346,7 @@ export default defineComponent({
   data(): AdminConsoleData {
     return {
       jobAttempted: '',
+      jobSucceeded: false,
       lastQueuedJob: null,
       recentSnapshots: null,
       showResendConfirmationEmail: false,
@@ -463,15 +465,23 @@ export default defineComponent({
     async runActionWithResult<T>(label: string, call: () => Promise<T>): Promise<RequestResult<T>> {
       this.lastQueuedJob = null;
       this.jobAttempted = label;
+      // Set from the result: a request that never reached the server throws, with no error to show.
+      this.jobSucceeded = false;
 
-      return this.action.makeRequest(call, 'Something went wrong.');
+      const result = await this.action.makeRequest(call, 'Something went wrong.');
+      this.jobSucceeded = result.ok;
+      return result;
     },
     async changeActionProcessingMode(enabled: boolean): Promise<void> {
       const label = enabled ? 'Turn on action processing mode' : 'Turn off action processing mode';
       const call = enabled ? () => actionRunnerClient.turnOnActionProcessingMode() : () => actionRunnerClient.turnOffActionProcessingMode();
-      const succeeded = await this.runAction(label, call);
-      if (!succeeded) {
-        this.actionProcessingModeSwitch = !enabled;
+      let succeeded = false;
+      try {
+        succeeded = await this.runAction(label, call);
+      } finally {
+        if (!succeeded) {
+          this.actionProcessingModeSwitch = !enabled;
+        }
       }
 
       //The server is the truth: new bid times set the switch.
@@ -481,9 +491,13 @@ export default defineComponent({
     async changeAutomatedActionProcessing(enabled: boolean): Promise<void> {
       const label = enabled ? 'Turn on automated action processing' : 'Turn off automated action processing';
       const call = enabled ? () => actionRunnerClient.turnOnAutomatedActionProcessing() : () => actionRunnerClient.turnOffAutomatedActionProcessing();
-      const succeeded = await this.runAction(label, call);
-      if (!succeeded) {
-        this.automatedActionProcessingSwitch = !enabled;
+      let succeeded = false;
+      try {
+        succeeded = await this.runAction(label, call);
+      } finally {
+        if (!succeeded) {
+          this.automatedActionProcessingSwitch = !enabled;
+        }
       }
 
       //As with the mode switch, the server is the truth.
