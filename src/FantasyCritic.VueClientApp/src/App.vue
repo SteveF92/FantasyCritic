@@ -8,7 +8,9 @@
         <div class="row flex-grow-1">
           <main id="main-content" ref="main" class="main-content slides-with-modal" :class="$route.meta.fullWidth ? 'col-12' : 'col-md-10 offset-md-1'" tabindex="-1">
             <!-- The first page waits for the site's own data and the user's, so if either fails there's no page. -->
-            <b-alert v-if="navigationFailed && $route.matched.length === 0" variant="danger" :model-value="true">STEVEWRITES</b-alert>
+            <b-alert v-if="navigationFailed && $route.matched.length === 0" variant="danger" :model-value="true"
+              >Could not connect to the Fantasy Critic server. You should refresh the page, and if that doesn't work, come to the Discord to check on the status.</b-alert
+            >
             <router-view></router-view>
           </main>
         </div>
