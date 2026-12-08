@@ -5,10 +5,11 @@ const defaultFallback = 'Something went wrong.';
 type ValidationProblemDetails = { errors: Record<string, string[]> };
 
 /**
- * The message to show for a failed API call: the server's own message for a 4xx, otherwise `fallback`.
+ * The message to show for a failed API call: the server's own message for a 4xx, otherwise `fallback`. A request the
+ * server never answered is an `ApiException` too (see `clients.ts`).
  *
- * Anything that isn't an `ApiException` (a network failure, a bug in the calling code) is rethrown,
- * so it reaches the console instead of turning into an error message.
+ * Anything else is a bug in the calling code, and is rethrown, so it reaches the console instead of turning into an
+ * error message.
  */
 export function getApiErrorMessage(error: unknown, fallback: string = defaultFallback): string {
   if (!(error instanceof ApiException)) {

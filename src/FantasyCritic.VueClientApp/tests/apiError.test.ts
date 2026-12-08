@@ -53,8 +53,8 @@ describe('getApiErrorMessage', () => {
   });
 
   it('rethrows anything that is not an ApiException', () => {
-    const networkFailure = new TypeError('Failed to fetch');
-    expect(() => getApiErrorMessage(networkFailure)).toThrow(networkFailure);
+    const bug = new TypeError('x is undefined');
+    expect(() => getApiErrorMessage(bug)).toThrow(bug);
     expect(() => getApiErrorMessage(undefined)).toThrow();
   });
 });

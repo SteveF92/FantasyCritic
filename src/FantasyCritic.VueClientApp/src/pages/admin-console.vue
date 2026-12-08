@@ -466,7 +466,7 @@ export default defineComponent({
     async runActionWithResult<T>(label: string, call: () => Promise<T>): Promise<RequestResult<T>> {
       this.lastQueuedJob = null;
       this.jobAttempted = label;
-      // Set from the result: a request that never reached the server throws, with no error to show.
+      // Set from the result: a bug in the call throws, with no error to show.
       this.jobSucceeded = false;
 
       const result = await this.action.makeRequest(call, 'Something went wrong.');

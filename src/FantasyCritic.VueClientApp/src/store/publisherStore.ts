@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 
-import { leagueClient, LeagueYearViewModel, PublisherSlotViewModel, PublisherViewModel, ReorderPublisherGamesRequest } from '@/api/clients';
+import { isNoAnswer, leagueClient, LeagueYearViewModel, PublisherSlotViewModel, PublisherViewModel, ReorderPublisherGamesRequest } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { getApiErrorMessage } from '@/utilities/apiError';
 import { deepClone } from '@/utilities/deepClone';
@@ -95,6 +95,12 @@ export const usePublisherStore = defineStore('publisher', {
       try {
         await leagueClient.reorderPublisherGames(request);
       } catch (error) {
+        if (isCurrent() && isNoAnswer(error)) {
+          // Keeps the positions, to try again.
+          this.moveGameError = getApiErrorMessage(error);
+          return;
+        }
+
         if (isCurrent()) {
           this.cancelMoveMode();
           this.moveGameError = getApiErrorMessage(error);

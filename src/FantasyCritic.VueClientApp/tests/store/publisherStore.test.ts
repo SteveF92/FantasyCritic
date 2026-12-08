@@ -40,6 +40,19 @@ describe('publisherStore move errors', () => {
     expect(store.moveGameError).toBe('You cannot move that game.');
   });
 
+  it('keeps the positions when the server never answers', async () => {
+    vi.spyOn(leagueClient, 'reorderPublisherGames').mockRejectedValue(new ApiException('TypeError: Failed to fetch', 0, '', {}, null));
+    const store = storeWithPublisher();
+    store.moveMode = true;
+    store.desiredPositions = { 0: 'game' };
+
+    await store.confirmPositions();
+
+    expect(store.moveGameError).toBe('Something went wrong.');
+    expect(store.moveMode).toBe(true);
+    expect(store.desiredPositions).toEqual({ 0: 'game' });
+  });
+
   it('clears the error when a later move succeeds', async () => {
     vi.spyOn(leagueClient, 'reorderPublisherGames').mockRejectedValueOnce(badRequest('You cannot move that game.')).mockResolvedValueOnce(undefined);
     const store = storeWithPublisher();

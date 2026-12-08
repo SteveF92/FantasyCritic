@@ -251,6 +251,7 @@ The helper:
   fetch`) and bugs in the calling code reach the console instead of turning into a message. The axios
   code also threw there, since `error.response` was `undefined`. The UI suite fails on console errors,
   so they show up.
+  Since 2026-12-07 a network failure is an `ApiException` too, made one in `clients.ts`, so it shows `fallback`.
 
 Callers that had their own fallback text pass it as `fallback`.
 

@@ -43,7 +43,6 @@ server, or words on the site.
 
 | IDs | Severity | What | Suggestion |
 |---|---|---|---|
-| OE4, FE5, OA8, OB8, OE3, FE2 | Medium | A request that never reaches the server shows nothing: `getApiErrorMessage` rethrows it, by design. A draft pick on a bad connection looks ignored, Skip Current Pick stays disabled, Move Games drops the arrangement, Home's spinner never ends. If it's the site's first requests that fail, every page is blank. Mostly the same in production, but not for joining by link, cancelling a drop, Manage Drafts, Enable Royale or the blank site | Log it to the console and show the caller's fallback message. For the blank site, a message from you |
 | FA3 | Medium | Someone already on the League page when the draft starts gets no live updates until they reload (also in production) | Connect before a draft too. The hub turns those connections away, so it's a server change as well |
 | FB7 | Medium | "Only allow bids before next scheduled draft" still applies, hidden, after bids are turned off, and refuses watchlist adds and manager claims (also in production; no 2026 league in the snapshot). With bids on, it also stops players adding the next draft's games to their watchlist | Ignore it when bids are off, and don't apply it to the watchlist |
 | OC4 | Medium | Assign Players can't move someone with a publisher to Unassigned: the whole save fails with a general message (also in production) | Refuse it by name, in your words |
@@ -99,6 +98,8 @@ Each in its own commit.
 | OE7 | A confirmation stayed open over the next page after Back |
 | FD6 | Home's email warning linked to a part of the FAQ that doesn't exist |
 | FB1, OB1, OB7 | Edit League after Start New Year, above |
+| OE4, FE5, OA8, OB8 | A request the server never answered showed nothing. `clients.ts` makes it an `ApiException`, so it shows the caller's message as a 5xx does, and `getApiErrorMessage` still rethrows bugs. Move Games keeps the positions, to try again |
+| OE3, FE2 | If the site's first requests failed, every page was blank. It says so now, and going to a page tries again |
 
 Before the review: what `npm audit` could fix, My Other Watchlists' menu roles, the OpenCritic warning that could stick open, an unused
 table rule, and Support Tickets' empty table, which a keyboard couldn't scroll on a phone.
