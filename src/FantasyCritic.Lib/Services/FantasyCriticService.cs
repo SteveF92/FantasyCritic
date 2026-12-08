@@ -351,7 +351,6 @@ public class FantasyCriticService
 
     public async Task ManuallySetWillNotRelease(LeagueYear leagueYear, PublisherGame publisherGame, bool willNotRelease)
     {
-        await _fantasyCriticRepo.ManuallySetWillNotRelease(publisherGame, willNotRelease);
         string description;
         if (willNotRelease)
         {
@@ -363,7 +362,7 @@ public class FantasyCriticService
         }
 
         LeagueManagerAction eligibilityAction = new LeagueManagerAction(leagueYear.Key, _clock.GetCurrentInstant(), "'Will not release' Overridden", description);
-        await _fantasyCriticRepo.AddLeagueManagerAction(eligibilityAction);
+        await _fantasyCriticRepo.ManuallySetWillNotRelease(publisherGame, willNotRelease, eligibilityAction);
     }
 
     public Task<IReadOnlyList<LeagueAction>> GetLeagueActions(LeagueYear leagueYear)
@@ -459,15 +458,6 @@ public class FantasyCriticService
 
     public async Task SetEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, bool? eligible)
     {
-        if (!eligible.HasValue)
-        {
-            await _fantasyCriticRepo.DeleteEligibilityOverride(leagueYear, masterGame);
-        }
-        else
-        {
-            await _fantasyCriticRepo.SetEligibilityOverride(leagueYear, masterGame, eligible.Value);
-        }
-
         string description;
         if (!eligible.HasValue)
         {
@@ -483,25 +473,34 @@ public class FantasyCriticService
         }
 
         LeagueManagerAction eligibilityAction = new LeagueManagerAction(leagueYear.Key, _clock.GetCurrentInstant(), "Eligibility Setting Changed", description);
-        await _fantasyCriticRepo.AddLeagueManagerAction(eligibilityAction);
+        if (!eligible.HasValue)
+        {
+            await _fantasyCriticRepo.DeleteEligibilityOverride(leagueYear, masterGame, eligibilityAction);
+        }
+        else
+        {
+            await _fantasyCriticRepo.SetEligibilityOverride(leagueYear, masterGame, eligible.Value, eligibilityAction);
+        }
     }
 
     public async Task SetTagOverride(LeagueYear leagueYear, MasterGame masterGame, List<MasterGameTag> requestedTags)
     {
-        await _fantasyCriticRepo.SetTagOverride(leagueYear, masterGame, requestedTags);
+        string actionType;
+        string description;
         if (requestedTags.Any())
         {
             var tagNames = string.Join(", ", requestedTags.Select(x => x.ReadableName));
-            string description = $"{masterGame.GameName}'s tags were set to: '{tagNames}'.";
-            LeagueManagerAction tagAction = new LeagueManagerAction(leagueYear.Key, _clock.GetCurrentInstant(), "Tags Overriden", description);
-            await _fantasyCriticRepo.AddLeagueManagerAction(tagAction);
+            actionType = "Tags Overriden";
+            description = $"{masterGame.GameName}'s tags were set to: '{tagNames}'.";
         }
         else
         {
-            string description = $"{masterGame.GameName}'s tags were reset to default.";
-            LeagueManagerAction tagAction = new LeagueManagerAction(leagueYear.Key, _clock.GetCurrentInstant(), "Tags Override Cleared", description);
-            await _fantasyCriticRepo.AddLeagueManagerAction(tagAction);
+            actionType = "Tags Override Cleared";
+            description = $"{masterGame.GameName}'s tags were reset to default.";
         }
+
+        LeagueManagerAction tagAction = new LeagueManagerAction(leagueYear.Key, _clock.GetCurrentInstant(), actionType, description);
+        await _fantasyCriticRepo.SetTagOverride(leagueYear, masterGame, requestedTags, tagAction);
     }
 
     public async Task PostNewManagerMessage(LeagueYear leagueYear, string message, bool isPublic)

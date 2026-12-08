@@ -75,7 +75,7 @@ public interface IFantasyCriticRepo
     Task ManagerRemovePublisherGame(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame, FormerPublisherGame formerPublisherGame, LeagueAction leagueAction);
     Task SuperDropGame(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame, FormerPublisherGame formerPublisherGame, LeagueAction leagueAction);
     Task ManuallyScoreGame(PublisherGame publisherGame, decimal? manualCriticScore, LeagueAction action);
-    Task ManuallySetWillNotRelease(PublisherGame publisherGame, bool willNotRelease);
+    Task ManuallySetWillNotRelease(PublisherGame publisherGame, bool willNotRelease, LeagueManagerAction action);
 
     Task CreatePickupBid(PickupBid currentBid);
     Task RemovePickupBid(PickupBid bid);
@@ -105,7 +105,6 @@ public interface IFantasyCriticRepo
     Task SetQueueRankings(IReadOnlyList<KeyValuePair<QueuedGame, int>> queueRanks);
     Task SetQueuedGameNotes(QueuedGame queuedGame, string? notes);
 
-    Task AddLeagueManagerAction(LeagueManagerAction action);
     Task<IReadOnlyList<LeagueAction>> GetLeagueActions(LeagueYear leagueYear);
     Task<IReadOnlyList<LeagueManagerAction>> GetLeagueManagerActions(LeagueYear leagueYear);
     Task<IReadOnlyList<LeagueAction>> GetLeagueActions(int year);
@@ -122,9 +121,9 @@ public interface IFantasyCriticRepo
     Task AddDraftPickSkip(LeagueDraft draft, Publisher publisher, bool counterPick, int pickNumber, bool isManualSkip, LeagueAction action);
     Task RemoveDraftPickSkip(LeagueDraft draft, Publisher publisher, bool counterPick, int pickNumber, LeagueAction action);
 
-    Task DeleteEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame);
-    Task SetEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, bool eligible);
-    Task SetTagOverride(LeagueYear leagueYear, MasterGame masterGame, IEnumerable<MasterGameTag> requestedTags);
+    Task DeleteEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, LeagueManagerAction action);
+    Task SetEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, bool eligible, LeagueManagerAction action);
+    Task SetTagOverride(LeagueYear leagueYear, MasterGame masterGame, IEnumerable<MasterGameTag> requestedTags, LeagueManagerAction action);
 
     Task<SystemWideValues> GetSystemWideValues();
     Task<SystemWideSettings> GetSystemWideSettings();
