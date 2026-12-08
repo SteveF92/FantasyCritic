@@ -34,6 +34,21 @@ public class League : IEquatable<League>
 
     public bool AffectsStats => !(TestLeague || CustomRulesLeague);
 
+    /// <summary>
+    /// The year to open the league on. A new year takes over once its draft starts, or once the old year is finished, whichever comes first.
+    /// </summary>
+    public int ActiveYear
+    {
+        get
+        {
+            var unfinishedYears = Years.Where(x => !x.Finished).ToList();
+            var activeYear = unfinishedYears.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year)
+                             ?? unfinishedYears.MaxBy(x => x.Year)
+                             ?? Years.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year);
+            return activeYear?.Year ?? Years.Max(x => x.Year);
+        }
+    }
+
     public bool Equals(League? other)
     {
         if (other is null)

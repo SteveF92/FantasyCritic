@@ -1579,20 +1579,12 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         {
             var years = leagueYearLookup[leagueEntity.LeagueID].ToList();
             League league = leagueEntity.ToDomain(years.Select(x => new MinimalLeagueYearInfo(x.Year, x.SupportedYearIsFinished, x.AnyDraftStarted)));
-            var activeYearLeagueYearName = GetActiveYearLeagueYearName(years, league);
+            var activeYearLeagueYearName = years.FirstOrDefault(x => x.Year == league.ActiveYear)?.LeagueYearName;
             leaguesWithStatus.Add(new LeagueWithMostRecentYearStatus(league, leagueEntity.UserIsInLeague, leagueEntity.UserIsActiveInMostRecentYearForLeague,
                 leagueEntity.LeagueIsActiveInActiveYear, leagueEntity.UserIsFollowingLeague, leagueEntity.MostRecentYearType, activeYearLeagueYearName, leagueEntity.LeagueRoyaleGroupID));
         }
 
         return leaguesWithStatus;
-    }
-
-    private static string? GetActiveYearLeagueYearName(IReadOnlyList<LeagueYearKeyWithDetailsEntity> years, League league)
-    {
-        var latestDraftStartedYear = league.Years.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year);
-        var highestNonFinishedYear = league.Years.Where(x => !x.Finished).MaxBy(x => x.Year);
-        var activeYear = latestDraftStartedYear?.Year ?? highestNonFinishedYear?.Year ?? league.Years.Max(x => x.Year);
-        return years.FirstOrDefault(x => x.Year == activeYear)?.LeagueYearName;
     }
 
     public async Task<IReadOnlyList<LeaguePublisherRowForUser>> GetLeaguePublisherRowsForUsers(IEnumerable<Guid> userIDs)

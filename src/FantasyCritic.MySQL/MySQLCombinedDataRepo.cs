@@ -80,10 +80,7 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
         {
             var years = leagueYearLookup[leagueEntity.LeagueID].ToList();
             League league = leagueEntity.ToDomain(years.Select(x => new MinimalLeagueYearInfo(x.Year, x.SupportedYearIsFinished, x.AnyDraftStarted)));
-            var latestDraftStartedYear = league.Years.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year);
-            var highestNonFinishedYear = league.Years.Where(x => !x.Finished).MaxBy(x => x.Year);
-            var activeYear = latestDraftStartedYear?.Year ?? highestNonFinishedYear?.Year ?? league.Years.Max(x => x.Year);
-            var activeYearLeagueYearName = years.FirstOrDefault(x => x.Year == activeYear)?.LeagueYearName;
+            var activeYearLeagueYearName = years.FirstOrDefault(x => x.Year == league.ActiveYear)?.LeagueYearName;
             leaguesWithStatus.Add(new LeagueWithMostRecentYearStatus(league, leagueEntity.UserIsInLeague, leagueEntity.UserIsActiveInMostRecentYearForLeague,
                 leagueEntity.LeagueIsActiveInActiveYear, leagueEntity.UserIsFollowingLeague, leagueEntity.MostRecentYearType, activeYearLeagueYearName, leagueEntity.LeagueRoyaleGroupID));
         }

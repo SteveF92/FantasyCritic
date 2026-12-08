@@ -15,13 +15,10 @@ public class ConsolidatedLeagueDataViewModel
         var typedManager = new VeryMinimalFantasyCriticUserViewModel(league.LeagueManager);
         var typedPlayersInLeague = playersInLeague.Select(x => new VeryMinimalFantasyCriticUserViewModel(x)).ToList();
 
-        var latestDraftStartedYear = league.Years.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year);
-        var highestNonFinishedYear = league.Years.Where(x => !x.Finished).MaxBy(x => x.Year);
         var years = league.Years.Select(x => x.Year).ToList();
-        var activeYear = latestDraftStartedYear?.Year ?? highestNonFinishedYear?.Year ?? years.Max();
 
         League = new ConsolidatedLeagueViewModel(league.LeagueID, league.LeagueName, typedManager, league.ConferenceID, league.ConferenceName,
-            typedPlayersInLeague, years, activeYear, league.PublicLeague, league.TestLeague, league.CustomRulesLeague, league.NumberOfFollowers);
+            typedPlayersInLeague, years, league.ActiveYear, league.PublicLeague, league.TestLeague, league.CustomRulesLeague, league.NumberOfFollowers);
 
         var leagueAllTimeStatsViewModel = new LeagueAllTimeStatsResponse(new LeagueViewModel(league, false, false, false), allTimeStats, systemWideValues, currentDate);
         AllTimeStats = new ConsolidatedAllTimeStatsViewModel(leagueAllTimeStatsViewModel.PlayerAllTimeStats, leagueAllTimeStatsViewModel.Publishers, leagueAllTimeStatsViewModel.HallOfFameGameLists);
