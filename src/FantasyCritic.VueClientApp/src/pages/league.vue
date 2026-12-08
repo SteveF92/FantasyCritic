@@ -69,7 +69,7 @@
       <div v-if="!league.publicLeague && !(league.userIsInLeague || league.outstandingInvite || inviteCode)" class="alert alert-warning">You are viewing a private league.</div>
 
       <draftCompleteModal ref="draftCompleteModalRef"></draftCompleteModal>
-      <startDraftModal @draftStarted="onDraftStarted"></startDraftModal>
+      <startDraftModal @draftStarted="refreshLeagueYear"></startDraftModal>
 
       <div v-if="inviteCode && !league.userIsInLeague && !playStarted" class="alert alert-secondary">
         You have been invited to join this league.
@@ -217,11 +217,15 @@ interface LeagueData {
   closedMessageID: string | null;
 }
 
+function hubRetryDelay(previousRetryCount: number): number {
+  return previousRetryCount === 0 ? 0 : previousRetryCount === 1 ? 2000 : 10000;
+}
+
 export default defineComponent({
   setup() {
     const oneShotText = "This is a 'one shot' league, meaning there are no bids or drops. The draft is final.";
     // Not reactive: the page only swaps it, and Vue mustn't proxy the connection.
-    const hub: { connection: signalR.HubConnection | null } = { connection: null };
+    const hub: { connection: signalR.HubConnection | null; pageLeft: boolean } = { connection: null, pageLeft: false };
     return { oneShotText, hub, submit: useRequest() };
   },
   components: {
@@ -265,7 +269,8 @@ export default defineComponent({
       'isManager',
       'league',
       'pendingDraft',
-      'activeDraft',
+      'hasPendingOrActiveDraft',
+      'yearIsFinished',
       'userIsNextInDraft',
       'topPublisher',
       'gameNews',
@@ -346,6 +351,7 @@ export default defineComponent({
     await this.initializePage();
   },
   async beforeUnmount() {
+    this.hub.pageLeft = true;
     await this.stopHubConnection();
   },
   methods: {
@@ -361,8 +367,8 @@ export default defineComponent({
       const leaguePageParams: LeaguePageParams = { leagueID: this.leagueid, year: this.year, inviteCode };
       const leagueStore = useLeagueStore();
       await leagueStore.initializeLeaguePage(leaguePageParams);
-      await this.startHubConnection();
       this.fetchRoyaleGroupForLeague();
+      await this.startHubConnection();
     },
     changeLeagueYear(newVal: number | number[] | null): void {
       if (typeof newVal !== 'number') {
@@ -406,10 +412,6 @@ export default defineComponent({
         await this.refreshLeagueYear();
       }
     },
-    async onDraftStarted(): Promise<void> {
-      await this.refreshLeagueYear();
-      await this.startHubConnection();
-    },
     async followLeague(): Promise<void> {
       const model: FollowLeagueRequest = {
         leagueID: this.requiredLeagueYear.leagueID
@@ -449,14 +451,15 @@ export default defineComponent({
     },
     async startHubConnection(): Promise<void> {
       await this.stopHubConnection();
-      if (!this.leagueYear || !this.activeDraft) {
+      // Before a draft too, so that everyone waiting on the page sees it start.
+      if (this.hub.pageLeft || !this.leagueYear || !this.hasPendingOrActiveDraft || this.yearIsFinished) {
         return;
       }
 
       console.log('Connecting SignalR');
       // Keeps trying for as long as the page is open. The default gives up after 42 seconds, and the page would stop updating.
       const reconnectPolicy: signalR.IRetryPolicy = {
-        nextRetryDelayInMilliseconds: ({ previousRetryCount }) => (previousRetryCount === 0 ? 0 : previousRetryCount === 1 ? 2000 : 10000)
+        nextRetryDelayInMilliseconds: ({ previousRetryCount }) => hubRetryDelay(previousRetryCount)
       };
       const connection = new signalR.HubConnectionBuilder().withUrl('/updatehub').withAutomaticReconnect(reconnectPolicy).configureLogging(signalR.LogLevel.Error).build();
       this.hub.connection = connection;
@@ -476,7 +479,7 @@ export default defineComponent({
       // A reconnect gets a new connection ID, which the server's group for the league doesn't know. Once it does, the
       // refresh gets whatever was drafted in the meantime.
       connection.onreconnected(async () => {
-        await this.subscribeToLeague(connection);
+        await this.connectAndSubscribe(connection);
         if (this.hub.connection === connection && this.leagueYear) {
           await this.refreshLeagueYear();
         }
@@ -489,22 +492,44 @@ export default defineComponent({
         }
       });
 
-      try {
-        await connection.start();
-      } catch (err) {
-        console.error(String(err));
-        return;
+      const failedAttempts = await this.connectAndSubscribe(connection);
+      // The page may have missed something while it wasn't connected.
+      if (failedAttempts > 0 && this.hub.connection === connection && this.leagueYear) {
+        await this.refreshLeagueYear();
       }
-
-      await this.subscribeToLeague(connection);
     },
-    async subscribeToLeague(connection: signalR.HubConnection): Promise<void> {
-      await connection.invoke('Subscribe', this.leagueid, this.year).catch((err) => console.error(String(err)));
+    // Keeps trying until it works, or the page stops or replaces the connection: SignalR only retries one that was connected and then
+    // lost. Returns how many attempts failed.
+    async connectAndSubscribe(connection: signalR.HubConnection): Promise<number> {
+      let failedAttempts = 0;
+      while (this.hub.connection === connection) {
+        try {
+          if (connection.state === signalR.HubConnectionState.Disconnected) {
+            await connection.start();
+          }
+          if (this.hub.connection === connection) {
+            await connection.invoke('Subscribe', this.leagueid, this.year);
+          } else {
+            await connection.stop();
+          }
+          break;
+        } catch (err) {
+          if (this.hub.connection !== connection) {
+            break;
+          }
+          console.error(String(err));
+          await new Promise((resolve) => setTimeout(resolve, hubRetryDelay(++failedAttempts)));
+        }
+      }
+      return failedAttempts;
     },
     async stopHubConnection(): Promise<void> {
       const connection = this.hub.connection;
       this.hub.connection = null;
-      await connection?.stop();
+      // SignalR logs an error when it's stopped while connecting, so connectAndSubscribe stops that one once it has connected.
+      if (connection?.state !== signalR.HubConnectionState.Connecting) {
+        await connection?.stop();
+      }
     },
     async copyLeagueID(): Promise<void> {
       await navigator.clipboard.writeText(this.leagueid);

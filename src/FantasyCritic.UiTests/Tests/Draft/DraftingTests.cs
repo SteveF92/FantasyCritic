@@ -1,5 +1,8 @@
+using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
+using FantasyCritic.ApiClient;
 using FantasyCritic.IntegrationTests.Helpers;
 using Microsoft.Playwright;
 using NUnit.Framework;
@@ -69,6 +72,63 @@ public sealed class DraftingTests : DraftTestBase
             Assert.That(publishers.Single(p => p.PublisherID == secondUp.PublisherID).Games.Select(game => game.GameName), Does.Contain(secondGame));
         }
     }
+
+    [Test]
+    public async Task TheDraftStartingShowsOnAPageAlreadyOpen()
+    {
+        var (league, _) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewPageWaitingForTheDraftAsync(league);
+
+        await StartDraftAsync(league);
+
+        await Expect(page.GetByText("The draft is currently in progress!").First).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task AFailedFirstLiveConnectionIsTriedAgain()
+    {
+        var (league, _) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var negotiations = 0;
+        var page = await NewPageWaitingForTheDraftAsync(league, waitingPage => waitingPage.RouteAsync("**/updatehub/negotiate*", route =>
+            Interlocked.Increment(ref negotiations) == 1 ? route.AbortAsync() : route.ContinueAsync()));
+
+        await StartDraftAsync(league);
+
+        await Expect(page.GetByText("The draft is currently in progress!").First).ToBeVisibleAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(negotiations, Is.EqualTo(2));
+            // The failed connection logs console errors.
+            Assert.That(Problems, Has.All.Contains("negotiat"));
+        }
+        ForgetProblems();
+    }
+
+    private async Task<IPage> NewPageWaitingForTheDraftAsync(LeagueFixture league, Func<IPage, Task>? beforeOpening = null)
+    {
+        var player = league.Publishers.First(publisher => publisher.Session != league.Manager);
+        var page = await NewSignedInPageAsync(await UserIDOfAsync(player));
+        if (beforeOpening is not null)
+        {
+            await beforeOpening(page);
+        }
+
+        // The page has subscribed once the server completes its one invocation.
+        var subscribed = new TaskCompletionSource();
+        page.WebSocket += (_, webSocket) => webSocket.FrameReceived += (_, frame) =>
+        {
+            if (frame.Text?.Contains("\"type\":3", StringComparison.Ordinal) ?? false)
+            {
+                subscribed.TrySetResult();
+            }
+        };
+        await page.GotoAsync(LeaguePath(league));
+        await subscribed.Task.WaitAsync(TimeSpan.FromSeconds(15));
+        return page;
+    }
+
+    private static Task StartDraftAsync(LeagueFixture league) =>
+        league.Manager.LeagueManager.StartDraftAsync(new StartDraftRequest { LeagueID = league.LeagueID, Year = league.Year });
 
     [Test]
     public async Task CounterPickFromTheSidebar()

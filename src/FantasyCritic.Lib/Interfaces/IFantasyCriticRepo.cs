@@ -172,7 +172,7 @@ public interface IFantasyCriticRepo
     Task GrantSuperDrops(IEnumerable<Publisher> publishersToGrantSuperDrop, IEnumerable<LeagueAction> superDropActions);
     Task<IReadOnlyList<MinimalPublisher>> GetMinimalPublishersForUser(Guid userID, int year);
     Task<IReadOnlyList<SingleGameNews>> GetMyGameNews(FantasyCriticUser user);
-    Task<bool> DraftIsActiveOrPaused(Guid leagueID, int year);
+    Task<bool> HasUnfinishedDraft(Guid leagueID, int year);
     Task SetUnderReview(LeagueYear leagueYear, bool underReview, LeagueManagerAction action);
     Task ChangeLeagueYearName(LeagueYearKey key, string? leagueYearName);
 }

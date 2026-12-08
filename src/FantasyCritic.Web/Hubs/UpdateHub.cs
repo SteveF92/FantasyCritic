@@ -40,8 +40,8 @@ public class UpdateHub : Hub
         try
         {
             Guid leagueGUID = Guid.Parse(leagueID);
-            var draftIsActiveOrPaused = await _fantasyCriticService.DraftIsActiveOrPaused(leagueGUID, year);
-            if (!draftIsActiveOrPaused)
+            var hasUnfinishedDraft = await _fantasyCriticService.HasUnfinishedDraft(leagueGUID, year);
+            if (!hasUnfinishedDraft)
             {
                 return;
             }

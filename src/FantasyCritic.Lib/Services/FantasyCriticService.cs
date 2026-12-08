@@ -520,9 +520,9 @@ public class FantasyCriticService
         return _fantasyCriticRepo.DismissManagerMessage(messageID, userID);
     }
 
-    public Task<bool> DraftIsActiveOrPaused(Guid leagueID, int year)
+    public Task<bool> HasUnfinishedDraft(Guid leagueID, int year)
     {
-        return _fantasyCriticRepo.DraftIsActiveOrPaused(leagueID, year);
+        return _fantasyCriticRepo.HasUnfinishedDraft(leagueID, year);
     }
 
     public async Task<Result> SetUnderReview(LeagueYear leagueYear, bool underReview)

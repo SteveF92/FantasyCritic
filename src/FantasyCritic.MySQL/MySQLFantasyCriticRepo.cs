@@ -3984,9 +3984,9 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         return domains;
     }
 
-    public async Task<bool> DraftIsActiveOrPaused(Guid leagueID, int year)
+    public async Task<bool> HasUnfinishedDraft(Guid leagueID, int year)
     {
-        const string sql = "SELECT COUNT(*) FROM tbl_league_draft WHERE LeagueID = @leagueID AND Year = @year AND PlayStatus IN ('Drafting', 'DraftPaused');";
+        const string sql = "SELECT COUNT(*) FROM tbl_league_draft WHERE LeagueID = @leagueID AND Year = @year AND PlayStatus <> 'DraftFinal';";
 
         await using var connection = new MySqlConnection(_connectionString);
         var count = await connection.ExecuteScalarAsync<int>(sql, new { leagueID, year });
