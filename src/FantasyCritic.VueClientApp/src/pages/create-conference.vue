@@ -158,7 +158,7 @@ export default defineComponent({
     DraftCreationSettings
   },
   data(): CreateConferenceData {
-    const initialYear = useInterLeagueStore().possibleLeagueOptions.openYears[0];
+    const initialYear = Math.max(...useInterLeagueStore().possibleLeagueOptions.openYears);
     const defaultGameMode = 'Standard';
     const defaultExperienceLevel = 'Standard';
     //We don't actually want to show a default number of players, but we have to choose something here to get default values for everything.

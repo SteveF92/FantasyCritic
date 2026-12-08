@@ -62,6 +62,9 @@ export default defineComponent({
         return;
       }
       this.availableYears = result.value;
+      if (this.availableYears.length > 0) {
+        this.selectedYear = Math.max(...this.availableYears);
+      }
     },
     async addNewLeagueYear(): Promise<void> {
       if (!this.selectedYear || !this.canStartYear) {
