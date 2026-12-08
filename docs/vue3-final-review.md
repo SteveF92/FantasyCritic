@@ -36,25 +36,19 @@ Steve wants another look at this page once it's deployed. What to know:
     validation message (FB8, also in production).
   - Saving a league with one draft and bids off, that isn't One Shot, turns bids on (OB2, FB6, also in production). The snapshot has none for 2026.
 
-## For Steve to decide
+## Left alone
 
-Confirmed by both models, or by one and not disproved by the other. Not fixed, because each changes a rule we wrote down, the
-server, or words on the site.
+Confirmed by both models, or by one and not disproved by the other. Steve went through these on 2026-12-07: what he wanted is under
+Fixed, and these aren't worth changing.
 
-| IDs | Severity | What | Suggestion |
+| IDs | Severity | What | What was suggested |
 |---|---|---|---|
-| FA3 | Medium | Someone already on the League page when the draft starts gets no live updates until they reload (also in production) | Connect before a draft too. The hub turns those connections away, so it's a server change as well |
-| OC4 | Medium | Assign Players can't move someone with a publisher to Unassigned: the whole save fails with a general message (also in production) | Refuse it by name, in your words |
 | OC5 | Low | Assign Players saves every league's whole list as it was when the page loaded, so it removes anyone who joined since (also in production) | Refresh when the modal opens |
 | OC2, FC2 | Low | Someone in a locked league who was unticked in Manage Active Players blocks every Assign Players save. Ticking them again fixes it, but the message doesn't say so | Leave people the modal can't show out of the comparison |
 | OE2, OA4 | Low | In the bid, drop, claim, draft, auction and override forms, going back and choosing another game before the answer arrives loses the answer: it worked, but no toast and no refresh. Propose a Trade, where it could send two, is fixed | Have `useRequest`'s `reset` leave a request in flight alone, with another way to abandon one |
-| OF4, OC7 | Low | The Royale API says a rival's hidden game is locked, so that it releases within a week. No page shows it | Send `Locked` only with the fields beside it |
 | OF3, FF3 | Low | Saving Edit League from a tab opened before this release turns off "counter picks must be from this draft" | Ship at a quiet time, or put the server's default back for a while |
-| OE5, FE7 | Low | If the draft page's first live connection fails, it isn't tried again (also in production) | Retry it |
 | OA7 | Low | Start New Year shows for a conference's league, where the server always refuses it (also in production) | Hide it, unless the refusal is a useful signpost |
-| OB10 | Low | Create League starts on the first open year, the old one if two are open, which December could bring | Start on the latest |
 | OB4, FB2 | Low | Edit Publishers hides a drop count whose limit is 0, so a manager can't grant one with -1. No publisher in the snapshot has that | Leave it, as you chose |
-| FD6 | Low | Games offers visitors Top Bids/Drops, which sends them to log in (also in production) | Make the page public, as its API is |
 | FB4 | Low | Edit League refuses to save while the drafts add up to more games than the roster, which the server allows | Check it only on the create pages |
 
 Already settled, so left alone: links in a tab left open over a deploy (OF1, OE1, FE1, FF2; a refresh fixes it), a year open only
@@ -100,6 +94,13 @@ Each in its own commit.
 | OE4, FE5, OA8, OB8 | A request the server never answered showed nothing. `clients.ts` makes it an `ApiException`, so it shows the caller's message as a 5xx does, and `getApiErrorMessage` still rethrows bugs. Move Games keeps the positions, to try again |
 | OE3, FE2 | If the site's first requests failed, every page was blank. It says so now, and going to a page tries again |
 | FB7 | "Only allow bids before next scheduled draft" still applied, hidden, after bids were turned off: it refused watchlist adds and manager claims, and Edit League wanted draft dates for it. With bids on, it also kept the next draft's games off watchlists (also in production). It does nothing now when bids are off, and never limits the watchlist |
+| FA3 | Someone already on the League page when the draft started got no live updates until they reloaded (also in production). The page connects before a draft too, so the Admin Console's "Live draft connections" counts those as well |
+| OE5, FE7 | If the League page's first live connection failed, it wasn't tried again (also in production) |
+| OC4 | Assign Players couldn't move someone with a publisher to Unassigned, and didn't say why (also in production). It's still refused, by name, in the words the conference's active players check uses |
+| FD6 | Top Bids and Drops' API was public, though its page needs a login (also in production). Games still offers visitors the page |
+| OB10 | Create League and Create Conference started on the first open year, the old one if two are open. They start on the latest, and so does Start New Year, for a league or a conference, which started on none |
+| OF4, OC7 | The Royale API said a rival's hidden game was locked, so that it releases within a week |
+| None | Home linked a league to its last drafted year, even once that year was finished and a new one was waiting for its draft (also in production). Found from OB10. `League.ActiveYear` now moves on when the new draft starts or the old year finishes, on January 1 |
 
 Before the review: what `npm audit` could fix, My Other Watchlists' menu roles, the OpenCritic warning that could stick open, an unused
 table rule, and Support Tickets' empty table, which a keyboard couldn't scroll on a phone.
