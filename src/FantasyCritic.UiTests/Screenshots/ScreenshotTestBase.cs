@@ -21,7 +21,6 @@ namespace FantasyCritic.UiTests.Screenshots;
 /// working tree's. Both sides load each page at each width one straight after the other, with the browser's clock fixed,
 /// so the client build is the only difference between them.
 /// </summary>
-[Explicit("Run through scripts/Compare-Screenshots.ps1.")]
 [Category("Screenshots")]
 public abstract partial class ScreenshotTestBase : UiTestBase
 {
@@ -53,6 +52,7 @@ public abstract partial class ScreenshotTestBase : UiTestBase
     [OneTimeSetUp]
     public void StartBaseAppAndPinClocks()
     {
+        ScreenshotRun.Start();
         BaseFactory = new UiWebApplicationFactory(ScreenshotRun.BaseDist);
         BaseFactory.Start();
 
@@ -66,8 +66,9 @@ public abstract partial class ScreenshotTestBase : UiTestBase
     }
 
     [OneTimeTearDown]
-    public void StopBaseApp()
+    public async Task WriteReportsAndStopBaseApp()
     {
+        await ScreenshotRun.WriteReportsAsync();
         BaseFactory.Dispose();
     }
 

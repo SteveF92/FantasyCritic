@@ -25,9 +25,9 @@ public sealed record AxeFinding(string Group, string Name, int Width, string Rul
 
 /// <summary>
 /// What the Screenshots tests share: where the base build is, where captures go, and the report written at the end.
+/// Not a SetUpFixture, which would also clear the last run's captures when a run skips these tests.
 /// </summary>
-[SetUpFixture]
-public sealed class ScreenshotRun
+public static class ScreenshotRun
 {
     private static readonly List<Capture> _captures = [];
     private static readonly List<AxeFinding> _axeFindings = [];
@@ -43,8 +43,7 @@ public sealed class ScreenshotRun
 
     public static string BaseDescription { get; private set; } = null!;
 
-    [OneTimeSetUp]
-    public void ClearOutput()
+    public static void Start()
     {
         var baseDist = Environment.GetEnvironmentVariable("UI_SCREENSHOTS_BASE_DIST");
         BaseDist = string.IsNullOrEmpty(baseDist) ? UiRun.Dist : baseDist;
@@ -61,8 +60,7 @@ public sealed class ScreenshotRun
         }
     }
 
-    [OneTimeTearDown]
-    public async Task WriteReports()
+    public static async Task WriteReportsAsync()
     {
         List<Capture> captures;
         lock (_captures)

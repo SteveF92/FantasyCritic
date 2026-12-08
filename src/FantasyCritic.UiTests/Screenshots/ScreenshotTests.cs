@@ -13,6 +13,8 @@ namespace FantasyCritic.UiTests.Screenshots;
 /// Every route, and every modal those pages can open, from both builds. The data is made once for the fixture: leagues
 /// before, during and after their draft, a conference, Critics Royale, game requests, and the local admin.
 /// </summary>
+// Here and not on the base class, because NUnit doesn't inherit it.
+[Explicit("Run through scripts/Compare-Screenshots.ps1.")]
 public sealed class ScreenshotTests : ScreenshotTestBase
 {
     private sealed record Data(
@@ -146,6 +148,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
     ];
 
     private readonly List<IAsyncDisposable> _fixtures = [];
+    private ApiSession? _correctionSession;
     private Data _data = null!;
 
     public static IEnumerable<TestCaseData> ItemNames() => Items.Select(item => new TestCaseData(item.Name).SetArgDisplayNames(item.Name));
@@ -231,6 +234,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
             MasterGameID = masterGameID,
             RequestNote = "The release date moved to next spring.",
         });
+        _correctionSession = league.Manager;
 
         _data = new Data(
             managerUserID,
@@ -256,6 +260,15 @@ public sealed class ScreenshotTests : ScreenshotTestBase
     [OneTimeTearDown]
     public async Task DisposeData()
     {
+        // Left unanswered, the correction would block every later test that processes actions with a bid on that game.
+        if (_correctionSession is not null)
+        {
+            foreach (var correction in await _correctionSession.Game.MyMasterGameChangeRequestsAsync())
+            {
+                await _correctionSession.Game.DeleteMasterGameChangeRequestAsync(new MasterGameChangeRequestDeletionRequest { RequestID = correction.RequestID });
+            }
+        }
+
         foreach (var fixture in _fixtures)
         {
             await fixture.DisposeAsync();
