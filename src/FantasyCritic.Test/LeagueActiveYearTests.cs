@@ -28,6 +28,7 @@ public class LeagueActiveYearTests
         yield return Case("A league's first year before its draft", 2026, Year(2026));
         yield return Case("The last year played when a later one finished without a draft", 2025, Year(2025, finished: true, started: true), Year(2026, finished: true));
         yield return Case("The latest year when none was ever played", 2026, Year(2025, finished: true), Year(2026, finished: true));
+        yield return Case("The newly created year if a league drafts in 2025, creates the year for 2026 but never drafts, then creates 2027 but hasn't drafted yet.", 2027, Year(2025, started: true, finished: true), Year(2026), Year(2027));
     }
 
     private static TestCaseData Case(string name, int expected, params MinimalLeagueYearInfo[] years) =>

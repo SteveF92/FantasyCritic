@@ -62,6 +62,14 @@ public class League : IEquatable<League>
                 return highestYearWithADraftStarted.Year;
             }
 
+            var unfinishedYearsCreatedButNotStarted = Years.Where(x => !x.Finished && !x.AnyDraftStarted).ToList();
+            if (unfinishedYearsCreatedButNotStarted.Count > 1)
+            {
+                //Special case for when a league has more than one year they haven't started. Give them the most recent one.
+                //Perhaps they intended to draft in 2026 but never did, and then created 2027. They have a higher chance of actually wanting to see the newer year.
+                return unfinishedYearsCreatedButNotStarted.MaxBy(x => x.Year)!.Year;
+            }
+
             //In all other cases, take the highest year of these two. This will be the current year in most cases, but it will be the new year if a league drafts for it in December.
             return int.Max(highestYearWithADraftStarted.Year, lowestUnfinishedYear.Year);
         }
