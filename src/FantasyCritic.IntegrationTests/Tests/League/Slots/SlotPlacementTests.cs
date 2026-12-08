@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FantasyCritic.ApiClient;
@@ -17,6 +18,21 @@ public class SlotPlacementTests : IntegrationTestBase
 {
     // Slots 0-2 regular, slot 3 requires New Game; two counter-pick slots.
     private static readonly LeagueScenario OneSpecialSlot = Scenario("SlotPlacement", 4, 2, [[NewGame]]);
+
+    /// <summary>
+    /// Early in the year, because after the counter pick deadline (December 1st in test leagues) a counter pick needs a
+    /// confirmed release date.
+    /// </summary>
+    [OneTimeSetUp]
+    public async Task PinTheClockBeforeTheCounterPickDeadline()
+    {
+        using var adminSession = new ApiSession(Factory);
+        await LoginAsLocalAdminAsync(adminSession);
+        await adminSession.Admin.SetInitialTimeAsync(new SetTimeRequest
+        {
+            NewTime = new DateTimeOffset(2025, 1, 6, 12, 0, 0, TimeSpan.Zero)
+        });
+    }
 
     [Test]
     public async Task ManagerClaim_FillsTheSpecialSlotFirstWithAGameThatFitsIt()
