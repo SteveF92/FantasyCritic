@@ -54,7 +54,7 @@ public interface IFantasyCriticRepo
     Task TransferLeagueManager(League league, FantasyCriticUser newManager);
 
     Task CreatePublisher(Publisher publisher);
-    Task AddPublisherGame(PublisherGame publisherGame);
+    Task AddPublisherGame(PublisherGame publisherGame, LeagueAction leagueAction);
     Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame);
     Task MergeMasterGame(MasterGame removeMasterGame, MasterGame mergeIntoMasterGame);
     Task ReorderPublisherGames(Publisher publisher, IReadOnlyDictionary<LeagueSlot, PublisherGame?> slotsToUpdate);

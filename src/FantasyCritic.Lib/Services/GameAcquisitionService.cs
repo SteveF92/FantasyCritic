@@ -43,8 +43,7 @@ public class GameAcquisitionService
             masterGameYear, claimResult.BestSlot!.LeagueSlotID, request.PickNumber, request.OverallPickNumber, null, null, draftID);
 
         LeagueAction leagueAction = new LeagueAction(request, _clock.GetCurrentInstant(), managerAction, draftID.HasValue, request.AutoDraft);
-        await _fantasyCriticRepo.AddLeagueAction(leagueAction);
-        await _fantasyCriticRepo.AddPublisherGame(playerGame);
+        await _fantasyCriticRepo.AddPublisherGame(playerGame, leagueAction);
         if (managerAction)
         {
             await _discordPushService.SendLeagueManagerManualPublisherGameMessage(request.Publisher, request.GameName, true, request.CounterPick);

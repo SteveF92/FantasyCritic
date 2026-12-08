@@ -2309,17 +2309,26 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         return minimalPublisherEntities.Select(p => p.ToDomain()).ToList();
     }
 
-    public async Task AddPublisherGame(PublisherGame publisherGame)
+    public async Task AddPublisherGame(PublisherGame publisherGame, LeagueAction leagueAction)
     {
         PublisherGameEntity entity = new PublisherGameEntity(publisherGame);
 
         const string sql =
-            "INSERT INTO tbl_league_publishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore," +
-            "ManualWillNotRelease,FantasyPoints,MasterGameID,LeagueSlotID,PickNumber,OverallPickNumber,DraftID,BidAmount) VALUES " +
-            "(@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore," +
-            "@ManualWillNotRelease,@FantasyPoints,@MasterGameID,@LeagueSlotID,@PickNumber,@OverallPickNumber,@DraftID,@BidAmount);";
+            """
+            INSERT INTO tbl_league_publishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore,
+            ManualWillNotRelease,FantasyPoints,MasterGameID,LeagueSlotID,PickNumber,OverallPickNumber,DraftID,BidAmount) VALUES
+            (@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore,
+            @ManualWillNotRelease,@FantasyPoints,@MasterGameID,@LeagueSlotID,@PickNumber,@OverallPickNumber,@DraftID,@BidAmount);
+            """;
+
         await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync(sql, entity);
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        await connection.ExecuteAsync(sql, entity, transaction);
+        await AddLeagueAction(leagueAction, connection, transaction);
+
+        await transaction.CommitAsync();
     }
 
     public async Task CreateTrade(Trade trade)
