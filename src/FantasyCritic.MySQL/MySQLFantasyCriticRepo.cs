@@ -908,16 +908,6 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await transaction.CommitAsync();
     }
 
-    public async Task AddLeagueAction(LeagueAction action)
-    {
-        LeagueActionEntity entity = new LeagueActionEntity(action);
-
-        await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync(
-            "insert into tbl_league_action(PublisherID,Timestamp,ActionType,Description,ManagerAction) VALUES " +
-            "(@PublisherID,@Timestamp,@ActionType,@Description,@ManagerAction);", entity);
-    }
-
     public async Task AddLeagueManagerAction(LeagueManagerAction action)
     {
         LeagueManagerActionEntity entity = new LeagueManagerActionEntity(action);
@@ -2866,15 +2856,22 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await transaction.CommitAsync();
     }
 
-    public async Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame)
+    public async Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame, LeagueAction leagueAction)
     {
+        const string sql = "update tbl_league_publishergame set MasterGameID = @masterGameID where PublisherGameID = @publisherGameID;";
+        var param = new
+        {
+            masterGameID = masterGame.MasterGameID,
+            publisherGameID = publisherGame.PublisherGameID
+        };
+
         await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync("update tbl_league_publishergame set MasterGameID = @masterGameID where PublisherGameID = @publisherGameID",
-            new
-            {
-                masterGameID = masterGame.MasterGameID,
-                publisherGameID = publisherGame.PublisherGameID
-            });
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        await connection.ExecuteAsync(sql, param, transaction);
+        await AddLeagueAction(leagueAction, connection, transaction);
+        await transaction.CommitAsync();
     }
 
     public async Task MergeMasterGame(MasterGame removeMasterGame, MasterGame mergeIntoMasterGame)

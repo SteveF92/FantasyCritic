@@ -66,8 +66,7 @@ public class GameAcquisitionService
         }
 
         LeagueAction leagueAction = new LeagueAction(request, _clock.GetCurrentInstant());
-        await _fantasyCriticRepo.AddLeagueAction(leagueAction);
-        await _fantasyCriticRepo.AssociatePublisherGame(request.Publisher, request.PublisherGame, request.MasterGame);
+        await _fantasyCriticRepo.AssociatePublisherGame(request.Publisher, request.PublisherGame, request.MasterGame, leagueAction);
 
         return claimResult;
     }

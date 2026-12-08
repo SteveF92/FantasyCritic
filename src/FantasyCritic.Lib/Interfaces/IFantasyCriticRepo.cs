@@ -55,7 +55,7 @@ public interface IFantasyCriticRepo
 
     Task CreatePublisher(Publisher publisher);
     Task AddPublisherGame(PublisherGame publisherGame, LeagueAction leagueAction);
-    Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame);
+    Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame, LeagueAction leagueAction);
     Task MergeMasterGame(MasterGame removeMasterGame, MasterGame mergeIntoMasterGame);
     Task ReorderPublisherGames(Publisher publisher, IReadOnlyDictionary<LeagueSlot, PublisherGame?> slotsToUpdate);
 
@@ -105,7 +105,6 @@ public interface IFantasyCriticRepo
     Task SetQueueRankings(IReadOnlyList<KeyValuePair<QueuedGame, int>> queueRanks);
     Task SetQueuedGameNotes(QueuedGame queuedGame, string? notes);
 
-    Task AddLeagueAction(LeagueAction action);
     Task AddLeagueManagerAction(LeagueManagerAction action);
     Task<IReadOnlyList<LeagueAction>> GetLeagueActions(LeagueYear leagueYear);
     Task<IReadOnlyList<LeagueManagerAction>> GetLeagueManagerActions(LeagueYear leagueYear);
