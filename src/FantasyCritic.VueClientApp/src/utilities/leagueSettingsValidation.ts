@@ -3,7 +3,7 @@ import type { GameMode } from '@/utilities/leagueCreationPresets';
 
 const maxCounterPicks = 50;
 
-type SettingsToCheck = Pick<LeagueYearSettingsRequest, 'standardGames' | 'bidsOnlyBeforeNextScheduledDraft' | 'specialGameSlots'>;
+type SettingsToCheck = Pick<LeagueYearSettingsRequest, 'standardGames' | 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft' | 'specialGameSlots'>;
 type DraftToCheck = Pick<DraftSettingsRequest, 'gamesToDraft' | 'scheduledDate'>;
 
 export function counterPicksLimit(standardGames: number): number {
@@ -44,7 +44,8 @@ export function untaggedSpecialSlotProblem(specialGameSlots: SpecialGameSlotView
 }
 
 export function draftDatesProblem(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string | null {
-  if (gameMode !== 'Multi Draft' || !settings.bidsOnlyBeforeNextScheduledDraft || drafts.slice(1).every((draft) => draft.scheduledDate)) {
+  const bidsStopAtNextDraft = settings.enableBids && settings.bidsOnlyBeforeNextScheduledDraft;
+  if (gameMode !== 'Multi Draft' || !bidsStopAtNextDraft || drafts.slice(1).every((draft) => draft.scheduledDate)) {
     return null;
   }
 

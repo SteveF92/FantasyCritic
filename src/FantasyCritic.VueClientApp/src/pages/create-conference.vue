@@ -74,7 +74,7 @@
               v-model="drafts"
               :standard-games="leagueYearSettings.standardGames"
               :game-mode="presetInput.gameMode"
-              :bids-only-before-next-scheduled-draft="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+              :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
             <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
           </template>
         </leagueYearSettings>

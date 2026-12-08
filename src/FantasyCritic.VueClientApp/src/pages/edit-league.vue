@@ -30,7 +30,7 @@
             :standard-games="leagueYearSettings.standardGames"
             game-mode="Standard"
             edit-mode
-            :bids-only-before-next-scheduled-draft="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+            :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
         </template>
       </leagueYearSettings>
     </div>

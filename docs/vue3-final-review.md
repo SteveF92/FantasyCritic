@@ -44,7 +44,6 @@ server, or words on the site.
 | IDs | Severity | What | Suggestion |
 |---|---|---|---|
 | FA3 | Medium | Someone already on the League page when the draft starts gets no live updates until they reload (also in production) | Connect before a draft too. The hub turns those connections away, so it's a server change as well |
-| FB7 | Medium | "Only allow bids before next scheduled draft" still applies, hidden, after bids are turned off, and refuses watchlist adds and manager claims (also in production; no 2026 league in the snapshot). With bids on, it also stops players adding the next draft's games to their watchlist | Ignore it when bids are off, and don't apply it to the watchlist |
 | OC4 | Medium | Assign Players can't move someone with a publisher to Unassigned: the whole save fails with a general message (also in production) | Refuse it by name, in your words |
 | OC5 | Low | Assign Players saves every league's whole list as it was when the page loaded, so it removes anyone who joined since (also in production) | Refresh when the modal opens |
 | OC2, FC2 | Low | Someone in a locked league who was unticked in Manage Active Players blocks every Assign Players save. Ticking them again fixes it, but the message doesn't say so | Leave people the modal can't show out of the comparison |
@@ -100,6 +99,7 @@ Each in its own commit.
 | FB1, OB1, OB7 | Edit League after Start New Year, above |
 | OE4, FE5, OA8, OB8 | A request the server never answered showed nothing. `clients.ts` makes it an `ApiException`, so it shows the caller's message as a 5xx does, and `getApiErrorMessage` still rethrows bugs. Move Games keeps the positions, to try again |
 | OE3, FE2 | If the site's first requests failed, every page was blank. It says so now, and going to a page tries again |
+| FB7 | "Only allow bids before next scheduled draft" still applied, hidden, after bids were turned off: it refused watchlist adds and manager claims, and Edit League wanted draft dates for it. With bids on, it also kept the next draft's games off watchlists (also in production). It does nothing now when bids are off, and never limits the watchlist |
 
 Before the review: what `npm audit` could fix, My Other Watchlists' menu roles, the OpenCritic warning that could stick open, an unused
 table rule, and Support Tickets' empty table, which a keyboard couldn't scroll on a phone.
@@ -109,7 +109,7 @@ table rule, and Support Tickets' empty table, which a keyboard couldn't scroll o
 On the finished branch, 2026-12-07:
 
 - **Build:** no warnings. The web image builds on Linux.
-- **Unit tests:** all pass: 2,543 in .NET, run before the review's fixes (which are all in the client), and 180 in Vitest. So do the type-check and lint.
+- **Unit tests:** all pass: 2,543 in .NET, run before the review's fixes (which are all in the client, except FB7's, made and tested after), and 180 in Vitest. So do the type-check and lint.
 - **UI tests:** all 218 pass. New: accessibility scans of the League, Conference and admin pages, Back from a link within the page, old
   URLs in lower case, and a new year's special slots. The last three fail on the build from before their fixes.
 - **Integration tests:** 360 pass. The 14 that fail are the ones that fail every December, when the counter pick deadline has passed.
