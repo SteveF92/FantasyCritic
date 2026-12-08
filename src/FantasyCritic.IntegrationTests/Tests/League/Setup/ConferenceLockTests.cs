@@ -9,7 +9,7 @@ using NUnit.Framework;
 namespace FantasyCritic.IntegrationTests.Tests.League.Setup;
 
 /// <summary>
-/// Assigning a conference's players to leagues doesn't change a league the conference manager has locked.
+/// Assigning a conference's players to leagues doesn't change a league the conference manager has locked, or leave a publisher behind.
 /// </summary>
 [TestFixture]
 public class ConferenceLockTests : IntegrationTestBase
@@ -102,6 +102,30 @@ public class ConferenceLockTests : IntegrationTestBase
         await AssignAsync([_managerID, _unassignedPlayerID], [_secondManagerID]);
 
         await AssertPlayersAsync([_managerID, _unassignedPlayerID], [_secondManagerID]);
+    }
+
+    [Test]
+    public async Task UnassigningAPlayerWithAPublisherIsRefusedByName()
+    {
+        var publisherID = await LeagueTestHelpers.CreatePublisherAsync(_secondPlayer, _secondLeagueID, _year, "Second Publisher");
+        var displayName = (await _secondPlayer.Account.CurrentUserAsync()).DisplayName;
+
+        var exception = Assert.ThrowsAsync<ApiException>(() => AssignAsync([_managerID, _unassignedPlayerID], [_secondManagerID]));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(exception!.StatusCode, Is.EqualTo(400));
+            Assert.That(exception.Response, Does.Contain($"You must disconnect a player from their publisher before you can set them as inactive. Player(s): {displayName}"));
+        }
+        await AssertPlayersAsync([_managerID], [_secondManagerID, _secondPlayerID]);
+
+        // To another league, the publisher goes with them.
+        await AssignAsync([_managerID, _secondPlayerID], [_secondManagerID]);
+        await AssertPlayersAsync([_managerID, _secondPlayerID], [_secondManagerID]);
+
+        // Doing what the message says works.
+        await _manager.LeagueManager.DisconnectPlayerAsync(new DisconnectPlayerRequest { PublisherID = publisherID });
+        await AssignAsync([_managerID], [_secondManagerID]);
+        await AssertPlayersAsync([_managerID], [_secondManagerID]);
     }
 
     private async Task<(ApiSession Session, Guid UserID)> JoinConferenceAsync()

@@ -787,6 +787,18 @@ public class MySQLConferenceRepo : IConferenceRepo
                 return Result.Failure($"Cannot edit the following leagues because they have been locked: {string.Join(", ", leagueNames)}");
             }
 
+            var publisherIDsBeingMoved = publishersToUpdate.Select(x => x.PublisherID).ToHashSet();
+            var usersLeavingTheirPublisher = currentPublisherEntities
+                .Where(x => !publisherIDsBeingMoved.Contains(x.PublisherID) && activePlayersToRemove.Any(y => y.LeagueID == x.LeagueID && y.UserID == x.UserID))
+                .Select(x => x.UserID)
+                .ToHashSet();
+            if (usersLeavingTheirPublisher.Any())
+            {
+                var usersInConference = await GetUsersInConference(conferenceYear.Conference);
+                var playerNames = usersInConference.Where(x => usersLeavingTheirPublisher.Contains(x.Id)).Select(x => x.DisplayName);
+                return Result.Failure($"You must disconnect a player from their publisher before you can set them as inactive. Player(s): {string.Join(", ", playerNames)}");
+            }
+
             //Add users to new leagues
             await connection.BulkInsertAsync(newUsersToAdd, "tbl_league_hasuser", 500, transaction);
             await connection.BulkInsertAsync(newActivePlayersToAdd, "tbl_league_activeplayer", 500, transaction, insertIgnore: true);
