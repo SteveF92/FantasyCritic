@@ -397,6 +397,7 @@ public class GameController : FantasyCriticController
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<ActionResult<List<LocalDate>>> GetProcessingDatesForTopBidsAndDrops()
     {
         var processingDatesWithData = await _interLeagueService.GetProcessingDatesForTopBidsAndDrops();
@@ -404,6 +405,7 @@ public class GameController : FantasyCriticController
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<ActionResult<TopBidsAndDropsSetViewModel>> GetTopBidsAndDrops(LocalDate? processDate)
     {
         LocalDate dateToUse;
