@@ -2637,15 +2637,6 @@
     RemovedNote: Dropped by player
   },
   {
-    PublisherID: 40008328-a63d-4b2a-b0f5-e481aa35e1d1,
-    MasterGameID: 5834f318-4641-4f60-a352-bafeef38cdaa,
-    GameName: Stormgate,
-    CounterPick: false,
-    SlotNumber: 6,
-    BidAmount: null,
-    RemovedNote: Conditionally dropped while picking up: The Alters
-  },
-  {
     PublisherID: 400e609b-456c-4df7-9c99-7821218313f0,
     MasterGameID: 914fc4e8-1013-46a4-b7e1-c1ca0d60ab96,
     GameName: Metroid Prime 4: Beyond,

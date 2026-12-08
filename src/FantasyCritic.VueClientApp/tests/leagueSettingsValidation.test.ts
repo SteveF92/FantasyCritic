@@ -4,7 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { ValidationField, ValidationForm } from '@/validation';
 import { additionalCounterPicksLimit, counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
 
-const validSettings = { standardGames: 10, bidsOnlyBeforeNextScheduledDraft: false, specialGameSlots: [{ specialSlotPosition: 0, requiredTags: ['NewGame'] }] };
+const validSettings = { standardGames: 10, enableBids: true, bidsOnlyBeforeNextScheduledDraft: false, specialGameSlots: [{ specialSlotPosition: 0, requiredTags: ['NewGame'] }] };
 const oneDraft = [{ gamesToDraft: 8, scheduledDate: undefined }];
 const twoDrafts = [
   { gamesToDraft: 5, scheduledDate: undefined },
@@ -102,6 +102,12 @@ describe('leagueSettingsProblems', () => {
     ]);
     expect(leagueSettingsProblems(settings, 'Multi Draft', dated)).toEqual([]);
     expect(leagueSettingsProblems(settings, 'Standard', oneDraft)).toEqual([]);
+  });
+
+  it('wants no draft dates when bids are off, whatever the hidden setting says', () => {
+    const settings = { ...validSettings, enableBids: false, bidsOnlyBeforeNextScheduledDraft: true };
+
+    expect(leagueSettingsProblems(settings, 'Multi Draft', twoDrafts)).toEqual([]);
   });
 
   it('refuses more special slots than standard games', () => {

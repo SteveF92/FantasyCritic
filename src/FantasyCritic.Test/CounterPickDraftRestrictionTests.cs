@@ -57,10 +57,10 @@ public class CounterPickDraftRestrictionTests
         var draftID2 = Guid.NewGuid();
         var leagueYear = BuildMultiDraftLeagueYear(draftID1, draftID2, counterPicksMustBeFromThisDraft: true, out var masterGameA, out _);
         var picker = leagueYear.Publishers[0];
-        var request = new ClaimGameDomainRequest(leagueYear, picker, masterGameA.GameName, true, false, false, false, masterGameA, null, null);
+        var request = new ClaimGameDomainRequest(ClaimType.Drafting, leagueYear, picker, masterGameA.GameName, true, false, false, false, masterGameA, null, null);
 
         var result = GameEligibilityFunctions.CanClaimGame(
-            request, null, null, true, draftID2, false, false,
+            request, null, null, draftID2, false,
             new LocalDate(2026, 1, 15), false, []);
 
         using (Assert.EnterMultipleScope())
@@ -77,10 +77,10 @@ public class CounterPickDraftRestrictionTests
         var draftID2 = Guid.NewGuid();
         var leagueYear = BuildMultiDraftLeagueYear(draftID1, draftID2, counterPicksMustBeFromThisDraft: false, out var masterGameA, out _);
         var picker = leagueYear.Publishers[0];
-        var request = new ClaimGameDomainRequest(leagueYear, picker, masterGameA.GameName, true, false, false, false, masterGameA, null, null);
+        var request = new ClaimGameDomainRequest(ClaimType.Drafting, leagueYear, picker, masterGameA.GameName, true, false, false, false, masterGameA, null, null);
 
         var result = GameEligibilityFunctions.CanClaimGame(
-            request, null, null, true, draftID2, false, false,
+            request, null, null, draftID2, false,
             new LocalDate(2026, 1, 15), false, []);
 
         Assert.That(result.Errors.Any(e => e.Error.Contains("not drafted in this draft", StringComparison.OrdinalIgnoreCase)), Is.False);

@@ -10,7 +10,7 @@ namespace FantasyCritic.IntegrationTests.Tests.League.Actions;
 
 /// <summary>
 /// Exercises BidsOnlyBeforeNextScheduledDraft through the full HTTP stack:
-/// multi-draft league with draft 1 complete and draft 2 pending → MakePickupBid.
+/// multi-draft league with draft 1 complete and draft 2 pending → bids, the watchlist and manager claims.
 /// </summary>
 [TestFixture]
 public class BidsOnlyBeforeNextDraftTests : IntegrationTestBase
@@ -167,7 +167,77 @@ public class BidsOnlyBeforeNextDraftTests : IntegrationTestBase
         }
     }
 
-    private async Task<LeagueContext> SetUpLeagueAfterDraft1Async(DateTimeOffset draft2ScheduledDate)
+    [Test]
+    public async Task WatchlistAccepted_WhenBidRejected()
+    {
+        var ctx = await SetUpLeagueAfterDraft1Async(new DateTimeOffset(2025, 1, 7, 0, 0, 0, TimeSpan.Zero));
+        try
+        {
+            var game = await GetGameReleasingAfterDraft2Async(ctx);
+
+            var bidResult = await ctx.Publisher1.Session.League.MakePickupBidAsync(new PickupBidRequest
+            {
+                PublisherID = ctx.Publisher1.PublisherID,
+                MasterGameID = game.MasterGame.MasterGameID,
+                CounterPick = false,
+                BidAmount = 10,
+                AllowIneligibleSlot = false,
+            });
+            var watchlistResult = await ctx.Publisher1.Session.League.AddGameToQueueAsync(new AddGameToQueueRequest
+            {
+                PublisherID = ctx.Publisher1.PublisherID,
+                MasterGameID = game.MasterGame.MasterGameID,
+            });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(bidResult.Success, Is.False, "The game must be one the league doesn't allow bids for.");
+                Assert.That(watchlistResult.Success, Is.True,
+                    () => $"Expected the watchlist to accept a game for the next draft. Errors: {string.Join("; ", watchlistResult.Errors ?? [])}");
+            }
+        }
+        finally
+        {
+            await ctx.DisposeAsync();
+        }
+    }
+
+    [Test]
+    public async Task ManagerClaimAccepted_WhetherOrNotBidsAreOn([Values] bool enableBids)
+    {
+        var ctx = await SetUpLeagueAfterDraft1Async(new DateTimeOffset(2025, 1, 7, 0, 0, 0, TimeSpan.Zero), enableBids);
+        try
+        {
+            var game = await GetGameReleasingAfterDraft2Async(ctx);
+
+            var result = await ctx.Publisher1.Session.LeagueManager.ManagerClaimGameAsync(new ClaimGameRequest
+            {
+                PublisherID = ctx.Publisher1.PublisherID,
+                GameName = game.MasterGame.GameName,
+                MasterGameID = game.MasterGame.MasterGameID,
+                CounterPick = false,
+                ManagerOverride = false,
+                AllowIneligibleSlot = false,
+            });
+
+            Assert.That(result.Success, Is.True,
+                () => $"Expected the claim to succeed. Errors: {string.Join("; ", result.Errors ?? [])}");
+        }
+        finally
+        {
+            await ctx.DisposeAsync();
+        }
+    }
+
+    private static async Task<PossibleMasterGameYearViewModel> GetGameReleasingAfterDraft2Async(LeagueContext ctx)
+    {
+        var available = await ctx.Publisher1.Session.League.TopAvailableGamesAsync(
+            ctx.Year, ctx.LeagueID, ctx.Publisher1.PublisherID, null);
+        return available.FirstOrDefault(g => g.IsAvailable && !g.Taken && !g.IsReleased)
+            ?? throw new InvalidOperationException("No available unreleased game found.");
+    }
+
+    private async Task<LeagueContext> SetUpLeagueAfterDraft1Async(DateTimeOffset draft2ScheduledDate, bool enableBids = true)
     {
         var ownedSessions = new List<ApiSession>();
 
@@ -189,13 +259,15 @@ public class BidsOnlyBeforeNextDraftTests : IntegrationTestBase
         await player2.RegisterAsync(p2Email, p2Password, p2DisplayName);
 
         var year = await LeagueTestHelpers.GetOpenYearAsync(manager);
+        var settings = BidsOnlyScenario.BuildSettings(year);
+        settings.EnableBids = enableBids;
         var leagueID = await manager.LeagueManager.CreateLeagueAsync(new CreateLeagueRequest
         {
             LeagueName = $"TestLeague-{Guid.NewGuid():N}"[..30],
             PublicLeague = false,
             TestLeague = true,
             CustomRulesLeague = false,
-            LeagueYearSettings = BidsOnlyScenario.BuildSettings(year),
+            LeagueYearSettings = settings,
             Drafts =
             [
                 new() { GamesToDraft = 2, CounterPicksToDraft = 1, ScheduledDate = null },

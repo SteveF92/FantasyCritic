@@ -792,15 +792,6 @@
     RemovedNote: Dropped by player
   },
   {
-    PublisherID: 561c09bc-b069-4269-8cde-79728747f098,
-    MasterGameID: 41672094-f6c8-49e1-a04b-6ac173f77a25,
-    GameName: Cook Serve Forever,
-    CounterPick: false,
-    SlotNumber: 3,
-    BidAmount: 1,
-    RemovedNote: Dropped by player
-  },
-  {
     PublisherID: 56a4b209-bd3e-4b1e-9f5b-27adb9570704,
     MasterGameID: 3ec03960-25ed-4e94-905f-411bf3cf2c2b,
     GameName: Suicide Squad: Kill the Justice League,

@@ -71,6 +71,25 @@ public class SlotPlacementTests : IntegrationTestBase
     }
 
     [Test]
+    public async Task ManagerClaim_WithEverySlotFull_IsRefused()
+    {
+        await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, OneSpecialSlot, NewUser);
+        var games = await GetTaggedGamesAsync(league, Remake, Remake, Remake, NewGame, Remake);
+        var publisher = league.Publishers[0];
+        for (var i = 0; i < 4; i++)
+        {
+            await ClaimAsync(league, publisher, games[i]);
+        }
+
+        var refused = await TryClaimAsync(league, publisher, games[4]);
+
+        Assert.That(refused.Success, Is.False, "There is no open slot for a fifth game.");
+        var leagueYear = await league.GetLeagueYearAsync();
+        Assert.That(GetPublisher(leagueYear, publisher.PublisherID).Games, Has.Count.EqualTo(4));
+        AssertSlotsAreConsistent(leagueYear);
+    }
+
+    [Test]
     public async Task RemovingAGame_FreesItsSlotForTheNextClaim()
     {
         await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, OneSpecialSlot, NewUser);

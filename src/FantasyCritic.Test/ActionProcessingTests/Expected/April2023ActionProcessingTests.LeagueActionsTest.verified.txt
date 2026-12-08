@@ -1148,8 +1148,8 @@
   {
     LeagueID: 2b33ec43-eaad-47e9-8145-8898a2c3a1d9,
     PublisherID: 561c09bc-b069-4269-8cde-79728747f098,
-    ActionType: Drop Successful,
-    Description: Dropped game 'Cook Serve Forever'
+    ActionType: Drop Failed,
+    Description: Tried to drop game 'Cook Serve Forever'. Failure reason: Publisher cannot drop any more 'Will Release' games
   },
   {
     LeagueID: 2b6337cf-4e1c-436b-8e9c-e9fe8f568a35,
