@@ -1157,7 +1157,7 @@ public class LeagueController : BaseLeagueController
             }
         }
 
-        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(leagueYear, publisher, request.GameName, request.CounterPick, false, false, false, masterGame,
+        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(ClaimType.Drafting, leagueYear, publisher, request.GameName, request.CounterPick, false, false, false, masterGame,
             draftStatus.RoundNumber, draftStatus.OverallPickNumber);
 
         var draftResult = await _draftService.DraftGame(domainRequest, draftStatus.Draft, false, request.AllowIneligibleSlot);

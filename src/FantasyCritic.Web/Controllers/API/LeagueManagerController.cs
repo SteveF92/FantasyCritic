@@ -682,7 +682,7 @@ public class LeagueManagerController : BaseLeagueController
         }
 
         bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(leagueYear, request.CounterPick, masterGame);
-        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false, masterGame, null, null);
+        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(ClaimType.ManagerClaim, leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false, masterGame, null, null);
         ClaimResult result = await _gameAcquisitionService.ClaimGame(domainRequest, true, null, request.AllowIneligibleSlot);
         var viewModel = new ManagerClaimResultViewModel(result);
         await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear);
@@ -1080,7 +1080,7 @@ public class LeagueManagerController : BaseLeagueController
         }
 
         bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(leagueYear, request.CounterPick, masterGame);
-        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false,
+        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(ClaimType.Drafting, leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false,
             masterGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
 
         var draftResult = await _draftService.DraftGame(domainRequest, draftStatus.Draft, true, request.AllowIneligibleSlot);
