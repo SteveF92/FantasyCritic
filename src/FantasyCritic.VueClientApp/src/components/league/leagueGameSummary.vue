@@ -86,4 +86,11 @@ export default defineComponent({
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Three at 1080p with the sidebar collapsed, two with it open, and more on wider screens. */
+@container (min-width: 1700px) {
+  .publishers {
+    grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+  }
+}
 </style>
