@@ -9,44 +9,41 @@ using NUnit.Framework;
 namespace FantasyCritic.IntegrationTests.Tests.Royale;
 
 /// <summary>
-/// Integration tests for the Q3 2026 Royale rule changes:
+/// Integration tests for the Royale ruleset that began with Q3 2026, run against the active quarter:
 ///   - Game prices have no 1.5× multiplier and a $3 minimum (up from $2)
 ///   - Selling a game refunds half of the purchase price (instead of half market value)
 ///   - A 10-minute regret window allows a full refund immediately after buying
 ///   - The buy/sell/advertising lockout window is 7 days (up from 5)
 ///   - Games added since the last bid cycle cannot be purchased until bids process
+/// These need revisiting only when a later quarter changes the rules.
 ///
-/// The clock is pinned to July 6, 2026 12:00 UTC via the test-only Admin API —
-/// safely after the first Q3 bid cycle (July 4, 20:00 ET = July 5, 00:00 UTC).
+/// The clock is pinned via the test-only Admin API to the Monday after the active quarter's first bid
+/// processing, so the tests don't depend on how much of the quarter is left when they run.
 /// Individual tests advance the clock with SetTimeAsync when time-sensitive
 /// behaviour (e.g. regret-window expiry) needs to be verified. SetInitialTime
 /// re-pins the scenario start between tests; SetTime moves forward only within a test.
-///
-/// All tests require Q3 2026 to be open for play in the local database.
-/// If it is not, the test is marked Inconclusive — run LocalDatabaseTool to sync.
 /// </summary>
 [TestFixture]
-public class RoyaleQ32026Tests : IntegrationTestBase
+public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
 {
     private const string BiddingCycleStatus = "Game will become eligible after bids process this week.";
 
-    // Q3 2026 starts July 1. First Saturday bid processing: July 4, 20:00 ET = July 5, 00:00 UTC.
-    // We pin to July 6 12:00 UTC — after the first bid cycle, safely in mid-Q3.
-    private static readonly DateTimeOffset Q3TestBase =
-        new DateTimeOffset(2026, 7, 6, 12, 0, 0, TimeSpan.Zero);
-
     private ApiSession _adminSession = null!;
+    private RoyaleYearQuarterViewModel _activeQuarter = null!;
+    private DateTimeOffset _testBase;
 
     [OneTimeSetUp]
-    public async Task SetUpQ3Clock()
+    public async Task PinTheClockToTheActiveQuarter()
     {
         _adminSession = new ApiSession(Factory);
         await LoginAsLocalAdminAsync(_adminSession);
-        await _adminSession.Admin.SetInitialTimeAsync(new SetTimeRequest { NewTime = Q3TestBase });
+        _activeQuarter = await _adminSession.Royale.ActiveRoyaleQuarterAsync();
+        _testBase = GetMondayAfterFirstBidProcessing(_activeQuarter.Year, _activeQuarter.Quarter);
+        await ResetClockAsync();
     }
 
     [OneTimeTearDown]
-    public async Task TearDownQ3Clock()
+    public async Task ResetTheClock()
     {
         if (_adminSession is not null)
         {
@@ -57,8 +54,18 @@ public class RoyaleQ32026Tests : IntegrationTestBase
 
     // ── Clock helpers ─────────────────────────────────────────────────────────
 
+    /// <summary>
+    /// Bids process on Saturdays at 20:00 ET, so noon UTC on the Monday after the quarter's first Saturday is safely past them.
+    /// </summary>
+    private static DateTimeOffset GetMondayAfterFirstBidProcessing(int year, int quarter)
+    {
+        var firstDayOfQuarter = new DateTimeOffset(year, (quarter - 1) * 3 + 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var daysUntilSaturday = DayOfWeek.Saturday - firstDayOfQuarter.DayOfWeek;
+        return firstDayOfQuarter.AddDays(daysUntilSaturday + 2);
+    }
+
     private Task ResetClockAsync() =>
-        _adminSession.Admin.SetInitialTimeAsync(new SetTimeRequest { NewTime = Q3TestBase });
+        _adminSession.Admin.SetInitialTimeAsync(new SetTimeRequest { NewTime = _testBase });
 
     /// <summary>
     /// Moves the clock forward past the 10-minute regret window, relative to when
@@ -73,93 +80,68 @@ public class RoyaleQ32026Tests : IntegrationTestBase
     // ── Test-publisher factory ────────────────────────────────────────────────
 
     /// <summary>
-    /// Creates a new user and a publisher in Q3 2026.
-    /// Returns <c>null</c> if Q3 2026 is not open for play (caller should mark inconclusive).
+    /// Creates a new user and a publisher in the active quarter.
     /// The caller is responsible for disposing the returned <see cref="ApiSession"/>.
     /// </summary>
-    private async Task<(ApiSession Session, Guid PublisherID)?> TryCreateQ3PublisherAsync()
+    private async Task<(ApiSession Session, Guid PublisherID)> CreatePublisherAsync()
     {
         var (email, password, displayName) = NewUser();
         var session = new ApiSession(Factory);
         await session.RegisterAsync(email, password, displayName);
 
-        try
-        {
-            var publisherID = await session.Royale.CreateRoyalePublisherAsync(
-                new CreateRoyalePublisherRequest
-                {
-                    Year = 2026,
-                    Quarter = 3,
-                    PublisherName = $"Pub-{Guid.NewGuid():N}"[..20],
-                });
-            return (session, publisherID);
-        }
-        catch (ApiException)
-        {
-            session.Dispose();
-            return null;
-        }
+        var publisherID = await session.Royale.CreateRoyalePublisherAsync(
+            new CreateRoyalePublisherRequest
+            {
+                Year = _activeQuarter.Year,
+                Quarter = _activeQuarter.Quarter,
+                PublisherName = $"Pub-{Guid.NewGuid():N}"[..20],
+            });
+        return (session, publisherID);
     }
 
     // ── Game-finder helper ────────────────────────────────────────────────────
 
-    private static async Task<PossibleRoyaleMasterGameViewModel?> FindPurchasableQ3GameAsync(
-        ApiSession session, Guid publisherID)
+    /// <summary>
+    /// Only games expected to release in the quarter, because the others refund 75% instead of half.
+    /// </summary>
+    private async Task<PossibleRoyaleMasterGameViewModel> FindPurchasableGameAsync(ApiSession session, Guid publisherID)
     {
-        foreach (var filter in new[]
-                 {
-                     RoyalePossibleMasterGamesReleaseFilter.ExpectedToReleaseInQuarter,
-                     RoyalePossibleMasterGamesReleaseFilter.All,
-                 })
-        {
-            var games = await session.Royale.PossibleMasterGamesAsync(
-                gameName: null, publisherID: publisherID, releaseFilter: filter);
+        var games = await session.Royale.PossibleMasterGamesAsync(
+            gameName: null, publisherID: publisherID,
+            releaseFilter: RoyalePossibleMasterGamesReleaseFilter.ExpectedToReleaseInQuarter);
 
-            var available = (games ?? []).Where(g => g.IsAvailable == true).ToList();
-            if (available.Count > 0)
-            {
-                return await ProductionGameStatsCache.FindHighestHypeAvailableAsync(
-                    available,
-                    g => g.MasterGame.MasterGameID,
-                    2026);
-            }
-        }
+        var available = games.Where(g => g.IsAvailable).ToList();
+        Assert.That(available, Is.Not.Empty,
+            "No purchasable game is expected to release in the active quarter. Run LocalDatabaseTool to sync.");
 
-        return null;
+        var game = await ProductionGameStatsCache.FindHighestHypeAvailableAsync(
+            available,
+            g => g.MasterGame.MasterGameID,
+            _activeQuarter.Year);
+        return game!;
     }
 
     // ── Tests ─────────────────────────────────────────────────────────────────
 
     [Test]
-    public async Task PossibleGames_InQ32026_AllAvailableGamesCostAtLeastThreeDollars()
+    public async Task PossibleGames_AllAvailableGamesCostAtLeastThreeDollars()
     {
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
-
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
         var games = await session.Royale.PossibleMasterGamesAsync(
             gameName: null, publisherID: publisherID,
             releaseFilter: RoyalePossibleMasterGamesReleaseFilter.All);
 
         var available = (games ?? []).Where(g => g.IsAvailable == true).ToList();
-        if (available.Count == 0)
-        {
-            Assert.Inconclusive("No purchasable games found for Q3 2026 — cannot verify minimum price.");
-            return;
-        }
-
+        Assert.That(available, Is.Not.Empty,
+            "No purchasable games found for the active quarter. Run LocalDatabaseTool to sync.");
         Assert.That(
             available.All(g => g.Cost >= 3m),
             Is.True,
-            "Every available Q3 2026 game must cost at least $3 (minimum price raised from $2, 1.5× multiplier removed).");
+            "Every available game must cost at least $3 (minimum price raised from $2, 1.5× multiplier removed).");
     }
 
     [Test]
@@ -173,22 +155,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
         // rather than silently charging a different amount than what was shown.
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var publisherBeforePurchase = await session.Royale.GetRoyalePublisherAsync(publisherID);
         var budgetBeforePurchase = publisherBeforePurchase!.Budget;
@@ -223,22 +193,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
         // Within the 10-minute regret window a full refund of AmountSpent is expected.
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var purchaseResult = await session.Royale.PurchaseGameAsync(
             new PurchaseRoyaleGameRequest
@@ -271,22 +229,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
     {
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var purchaseResult = await session.Royale.PurchaseGameAsync(
             new PurchaseRoyaleGameRequest
@@ -311,10 +257,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(purchased.CurrentlyIneligible, Is.False,
-                    "Game should not be ineligible — we want to verify the normal Q3 refund path.");
+                    "Game should not be ineligible — we want to verify the normal refund path.");
 
             Assert.That(purchased.RefundAmount, Is.EqualTo(purchased.AmountSpent * 0.5m),
-                "After the regret window expires, the Q3 2026 refund must be exactly half the original purchase price.");
+                "After the regret window expires, the refund must be exactly half the original purchase price.");
         }
     }
 
@@ -329,22 +275,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
         // label the player agreed to.
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var purchaseResult = await session.Royale.PurchaseGameAsync(
             new PurchaseRoyaleGameRequest
@@ -401,22 +335,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
         // End-to-end sell test: budget delta matches the refund formula.
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var purchaseResult = await session.Royale.PurchaseGameAsync(
             new PurchaseRoyaleGameRequest
@@ -475,22 +397,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
         // Regret-window sell returns the full price paid, not half market value.
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var publisherBeforeBuy = await session.Royale.GetRoyalePublisherAsync(publisherID);
         var budgetBeforeBuy = publisherBeforeBuy!.Budget;
@@ -533,19 +443,12 @@ public class RoyaleQ32026Tests : IntegrationTestBase
     }
 
     [Test]
-    public async Task PurchaseGame_InQ32026_7DayLockoutWindow_ReturnsFailure()
+    public async Task PurchaseGame_In7DayLockoutWindow_ReturnsFailure()
     {
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
-
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
         var allGames = await session.Royale.PossibleMasterGamesAsync(
             gameName: null, publisherID: publisherID,
@@ -559,7 +462,7 @@ public class RoyaleQ32026Tests : IntegrationTestBase
         {
             Assert.Inconclusive(
                 $"No game has Status == \"{lockoutStatus}\". " +
-                "This test only runs when a game is releasing within 7 days of July 6, 2026. Skipping.");
+                $"This test only runs when a game is releasing within 7 days of {_testBase:MMMM d, yyyy}. Skipping.");
             return;
         }
 
@@ -574,7 +477,7 @@ public class RoyaleQ32026Tests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(purchaseResult!.Success, Is.False,
-                    "Purchasing a game inside the 7-day Q3 lockout window must return Success=false.");
+                    "Purchasing a game inside the 7-day lockout window must return Success=false.");
             Assert.That(
                 purchaseResult.Errors!.Any(e => e.Contains("7")),
                 Is.True,
@@ -587,22 +490,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
     {
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var purchaseResult = await session.Royale.PurchaseGameAsync(
             new PurchaseRoyaleGameRequest
@@ -627,22 +518,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
     {
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var purchaseResult = await session.Royale.PurchaseGameAsync(
             new PurchaseRoyaleGameRequest
@@ -673,15 +552,8 @@ public class RoyaleQ32026Tests : IntegrationTestBase
     {
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
-
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
         var allGames = await session.Royale.PossibleMasterGamesAsync(
             gameName: null, publisherID: publisherID,
@@ -710,15 +582,8 @@ public class RoyaleQ32026Tests : IntegrationTestBase
     {
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
-
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
         var allGames = await session.Royale.PossibleMasterGamesAsync(
             gameName: null, publisherID: publisherID,
@@ -759,22 +624,10 @@ public class RoyaleQ32026Tests : IntegrationTestBase
     {
         await ResetClockAsync();
 
-        var result = await TryCreateQ3PublisherAsync();
-        if (result is null)
-        {
-            Assert.Inconclusive("Q3 2026 is not open for play. Run LocalDatabaseTool to sync.");
-            return;
-        }
+        var (session, publisherID) = await CreatePublisherAsync();
+        using var _ = session;
 
-        using var session = result.Value.Session;
-        var publisherID = result.Value.PublisherID;
-
-        var game = await FindPurchasableQ3GameAsync(session, publisherID);
-        if (game is null)
-        {
-            Assert.Inconclusive("No purchasable Q3 2026 games found.");
-            return;
-        }
+        var game = await FindPurchasableGameAsync(session, publisherID);
 
         var purchaseResult = await session.Royale.PurchaseGameAsync(
             new PurchaseRoyaleGameRequest
