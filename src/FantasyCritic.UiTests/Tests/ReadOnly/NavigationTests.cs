@@ -90,6 +90,22 @@ public sealed class NavigationTests : UiTestBase
     }
 
     [Test]
+    public async Task AFailedStartSaysSoAndCanBeTriedAgain()
+    {
+        var page = await NewPageAsync();
+        const string basicData = "**/api/CombinedData/BasicData";
+        await page.RouteAsync(basicData, route => route.AbortAsync());
+        await page.GotoAsync("/about");
+        await Expect(page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
+        ForgetProblems();
+
+        await page.UnrouteAsync(basicData);
+        await page.GetByRole(AriaRole.Navigation).GetByRole(AriaRole.Link, new() { Name = "FAQ" }).ClickAsync();
+        await Expect(Ui.Heading(page, "Frequently Asked Questions")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task LoggedOutNavOffersLogInAndSignUp()
     {
         var page = await NewPageAsync();

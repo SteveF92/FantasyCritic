@@ -7,6 +7,8 @@
       <div class="container-fluid flex-grow-1 d-flex flex-column">
         <div class="row flex-grow-1">
           <main id="main-content" ref="main" class="main-content slides-with-modal" :class="$route.meta.fullWidth ? 'col-12' : 'col-md-10 offset-md-1'" tabindex="-1">
+            <!-- The first page waits for the site's own data and the user's, so if either fails there's no page. -->
+            <b-alert v-if="navigationFailed && $route.matched.length === 0" variant="danger" :model-value="true">STEVEWRITES</b-alert>
             <router-view></router-view>
           </main>
         </div>
@@ -18,7 +20,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import type { BAppProps } from 'bootstrap-vue-next';
 
 import { defaultTableComparer } from '@/globalFunctions';
@@ -38,7 +41,14 @@ export default defineComponent({
       // A form group's description is a small by default, which sits inline; Bootstrap 5's .form-text is meant for a block.
       BFormText: { tag: 'div' }
     };
-    return { bootstrapDefaults };
+
+    const navigationFailed = ref(false);
+    useRouter().onError((error) => {
+      navigationFailed.value = true;
+      console.error(error);
+    });
+
+    return { bootstrapDefaults, navigationFailed };
   },
   methods: {
     skipToContent() {
