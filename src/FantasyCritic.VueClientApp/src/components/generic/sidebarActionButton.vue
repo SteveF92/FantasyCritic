@@ -47,7 +47,9 @@ export default defineComponent({
     // With no body, the directive makes no popover: none when it would only repeat the text beside the icon.
     // Noninteractive, so it closes as the mouse leaves the button, even onto the popover.
     popover(): { body?: string; placement: 'right' | 'top'; noninteractive: boolean; manual: boolean; modelValue?: boolean } {
-      const body = this.showText && this.action.hoverText === this.action.text ? undefined : this.action.hoverText;
+      //const body = this.showText && this.action.hoverText === this.action.text ? undefined : this.action.hoverText;
+      //Turning sidebar popovers off temporarily, I may bring them back.
+      const body = undefined;
       return { body, placement: this.layout === 'rail' ? 'right' : 'top', noninteractive: true, manual: this.popoverOpen !== undefined, modelValue: this.popoverOpen };
     },
     classes(): string[] {
