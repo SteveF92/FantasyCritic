@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -28,7 +29,7 @@ public sealed class MasterGamesTests : UiTestBase
     private async Task<IPage> OpenWithPlantedGamesAsync()
     {
         var page = await NewPageAsync();
-        await Ui.PlantJsonAsync(page, "**/api/game/MasterGameYear/*", async route =>
+        await Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYear/*", async route =>
         {
             var realGames = (await Ui.FetchJsonAsync(route)).AsArray();
             var planted = new JsonArray();
@@ -68,9 +69,9 @@ public sealed class MasterGamesTests : UiTestBase
     {
         var page = await OpenWithPlantedGamesAsync();
         var table = page.GetByRole(AriaRole.Table);
-        var direction = page.GetByRole(AriaRole.Combobox).Filter(new() { Has = page.GetByRole(AriaRole.Option, new() { Name = "Desc" }) });
+        var direction = page.GetByRole(AriaRole.Combobox).Filter(new() { HasText = "Desc" });
 
-        await page.GetByRole(AriaRole.Combobox, new() { Name = "Sort" }).SelectOptionAsync(new SelectOptionValue { Label = "Name" });
+        await page.GetByRole(AriaRole.Combobox, new() { Name = "Sort", Exact = true }).SelectOptionAsync(new SelectOptionValue { Label = "Name" });
         await direction.SelectOptionAsync(new SelectOptionValue { Label = "Asc" });
 
         await Expect(table.Locator("tbody tr").First).ToContainTextAsync("Alpha Game");
@@ -106,8 +107,7 @@ public sealed class MasterGamesTests : UiTestBase
         await Expect(rows).ToHaveCountAsync(10);
         var firstOnPageOne = await rows.First.TextContentAsync();
 
-        await page.GetByRole(AriaRole.Menuitemradio, new() { Name = "Go to page 2" }).First.ClickAsync();
-        await Expect(page.GetByRole(AriaRole.Menuitemradio, new() { Name = "Go to page 2" }).First).ToBeCheckedAsync();
+        await Ui.PageButton(page, 2).First.ClickAsync();
         await Expect(rows.First).Not.ToHaveTextAsync(firstOnPageOne!);
         await Expect(rows).ToHaveCountAsync(10);
     }
@@ -123,12 +123,44 @@ public sealed class MasterGamesTests : UiTestBase
         var currentYear = await year.InputValueAsync();
 
         // The local database only has master games for the current year, so another year's table is empty.
-        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/game/MasterGameYear/2025$"));
+        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/Game/MasterGameYear/2025$"));
         await Expect(year).ToHaveValueAsync("2025");
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(0);
 
-        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync(currentYear), new Regex($"/api/game/MasterGameYear/{currentYear}$"));
+        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync(currentYear), new Regex($"/api/Game/MasterGameYear/{currentYear}$"));
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(50);
+    }
+
+    [Test]
+    public async Task AnotherYearClearsTheChosenLeague()
+    {
+        var user = await NewPlusUserAsync();
+        var page = await NewPageAsync();
+        await Ui.PlantJsonAsync(page, new Regex(@"/api/League/MyLeagues\?"), _ => Task.FromResult<JsonNode>(new JsonArray(new JsonObject
+        {
+            ["leagueID"] = Guid.NewGuid().ToString(),
+            ["leagueName"] = "Planted League",
+            ["testLeague"] = false,
+            ["userIsFollowingLeague"] = false,
+            ["userIsActiveInMostRecentYearForLeague"] = true,
+            ["leagueIsActiveInActiveYear"] = true,
+        })));
+        await Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYearInLeagueContext/**", _ => Task.FromResult<JsonNode>(new JsonArray()));
+        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString("/games")}");
+
+        var league = page.GetByRole(AriaRole.Combobox, new() { Name = "View Games for League" });
+        await league.SelectOptionAsync(new SelectOptionValue { Label = "Planted League" });
+        var eligibleOnly = page.GetByRole(AriaRole.Radio, new() { Name = "Show only eligible games" });
+        await eligibleOnly.CheckAsync();
+
+        // The league belongs to the year it was chosen in, so another year starts without it or its filters.
+        var year = page.Locator("#master-games-year");
+        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/Game/MasterGameYear/2025$"));
+        await Expect(league.Locator("option:checked")).ToHaveTextAsync("-- none --");
+        await Expect(eligibleOnly).ToBeHiddenAsync();
+
+        await league.SelectOptionAsync(new SelectOptionValue { Label = "Planted League" });
+        await Expect(eligibleOnly).Not.ToBeCheckedAsync();
     }
 
     [Test]
@@ -136,13 +168,34 @@ public sealed class MasterGamesTests : UiTestBase
     {
         var page = await OpenWithPlantedGamesAsync();
 
-        await page.GetByRole(AriaRole.Link, new() { Name = "Charlie Game" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Charlie Game" }).ClickAsync();
         var popover = Ui.Popover(page);
         await Expect(popover).ToBeVisibleAsync();
         await Expect(popover.GetByRole(AriaRole.Heading, new() { Name = "Charlie Game" })).ToBeVisibleAsync();
 
         await Ui.Heading(page, "Master Games List").ClickAsync();
         await Expect(popover).ToBeHiddenAsync();
+    }
+
+    [Test]
+    public async Task GamePopoverWorksFromTheKeyboard()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var trigger = page.GetByRole(AriaRole.Button, new() { Name = "Charlie Game" });
+
+        await trigger.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        var popover = Ui.Popover(page);
+        await Expect(popover).ToBeFocusedAsync();
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(popover.GetByRole(AriaRole.Link).First).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(popover).ToBeHiddenAsync();
+        await Expect(trigger).ToBeFocusedAsync();
+        await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "false");
     }
 
     [Test]
@@ -156,6 +209,22 @@ public sealed class MasterGamesTests : UiTestBase
         await Expect(popover).ToContainTextAsync("New Gaming Franchise");
 
         await Ui.Heading(page, "Master Games List").HoverAsync();
+        await Expect(popover).ToBeHiddenAsync();
+    }
+
+    [Test]
+    public async Task TagPopoverOpensOnFocus()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+
+        // Charlie Game's only tag badge is the next stop after its name.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Charlie Game" }).FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        var popover = Ui.Popover(page);
+        await Expect(popover).ToBeVisibleAsync();
+        await Expect(popover).ToContainTextAsync("New Gaming Franchise");
+
+        await page.Keyboard.PressAsync("Tab");
         await Expect(popover).ToBeHiddenAsync();
     }
 }

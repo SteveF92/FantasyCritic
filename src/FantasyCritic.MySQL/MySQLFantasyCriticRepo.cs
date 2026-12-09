@@ -413,11 +413,18 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await transaction.CommitAsync();
     }
 
-    public async Task ManuallySetWillNotRelease(PublisherGame publisherGame, bool willNotRelease)
+    public async Task ManuallySetWillNotRelease(PublisherGame publisherGame, bool willNotRelease, LeagueManagerAction action)
     {
+        const string sql = "update tbl_league_publishergame SET ManualWillNotRelease = @willNotRelease where PublisherGameID = @publisherGameID;";
+        var updateObject = new { publisherGameID = publisherGame.PublisherGameID, willNotRelease };
+
         await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync("update tbl_league_publishergame SET ManualWillNotRelease = @willNotRelease where PublisherGameID = @publisherGameID;",
-            new { publisherGameID = publisherGame.PublisherGameID, willNotRelease });
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        await connection.ExecuteAsync(sql, updateObject, transaction);
+        await AddLeagueManagerAction(action, connection, transaction);
+        await transaction.CommitAsync();
     }
 
     public async Task CreatePickupBid(PickupBid currentBid)
@@ -906,26 +913,6 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         }
 
         await transaction.CommitAsync();
-    }
-
-    public async Task AddLeagueAction(LeagueAction action)
-    {
-        LeagueActionEntity entity = new LeagueActionEntity(action);
-
-        await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync(
-            "insert into tbl_league_action(PublisherID,Timestamp,ActionType,Description,ManagerAction) VALUES " +
-            "(@PublisherID,@Timestamp,@ActionType,@Description,@ManagerAction);", entity);
-    }
-
-    public async Task AddLeagueManagerAction(LeagueManagerAction action)
-    {
-        LeagueManagerActionEntity entity = new LeagueManagerActionEntity(action);
-
-        await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync(
-            "insert into tbl_league_manageraction(LeagueID,Year,Timestamp,ActionType,Description) VALUES " +
-            "(@LeagueID,@Year,@Timestamp,@ActionType,@Description);", entity);
     }
 
     public async Task<IReadOnlyList<LeagueAction>> GetLeagueActions(LeagueYear leagueYear)
@@ -1592,20 +1579,12 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         {
             var years = leagueYearLookup[leagueEntity.LeagueID].ToList();
             League league = leagueEntity.ToDomain(years.Select(x => new MinimalLeagueYearInfo(x.Year, x.SupportedYearIsFinished, x.AnyDraftStarted)));
-            var activeYearLeagueYearName = GetActiveYearLeagueYearName(years, league);
+            var activeYearLeagueYearName = years.FirstOrDefault(x => x.Year == league.ActiveYear)?.LeagueYearName;
             leaguesWithStatus.Add(new LeagueWithMostRecentYearStatus(league, leagueEntity.UserIsInLeague, leagueEntity.UserIsActiveInMostRecentYearForLeague,
                 leagueEntity.LeagueIsActiveInActiveYear, leagueEntity.UserIsFollowingLeague, leagueEntity.MostRecentYearType, activeYearLeagueYearName, leagueEntity.LeagueRoyaleGroupID));
         }
 
         return leaguesWithStatus;
-    }
-
-    private static string? GetActiveYearLeagueYearName(IReadOnlyList<LeagueYearKeyWithDetailsEntity> years, League league)
-    {
-        var latestDraftStartedYear = league.Years.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year);
-        var highestNonFinishedYear = league.Years.Where(x => !x.Finished).MaxBy(x => x.Year);
-        var activeYear = latestDraftStartedYear?.Year ?? highestNonFinishedYear?.Year ?? league.Years.Max(x => x.Year);
-        return years.FirstOrDefault(x => x.Year == activeYear)?.LeagueYearName;
     }
 
     public async Task<IReadOnlyList<LeaguePublisherRowForUser>> GetLeaguePublisherRowsForUsers(IEnumerable<Guid> userIDs)
@@ -1687,8 +1666,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         const string sql = """
                            select tbl_league_invite.*, 
-                           tbl_user.DisplayName AS UserName, 
-                           tbl_user.EmailAddress AS UserEmailAddress 
+                           tbl_user.DisplayName AS InviteUserName, 
+                           tbl_user.EmailAddress AS InviteUserEmailAddress 
                            from tbl_league_invite
                            LEFT JOIN tbl_user ON tbl_league_invite.UserID = tbl_user.UserID
                            where tbl_league_invite.InviteID = @inviteID;
@@ -1751,8 +1730,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         const string sql = """
                            select tbl_league_invite.*, 
-                           tbl_user.DisplayName AS UserName, 
-                           tbl_user.EmailAddress AS UserEmailAddress 
+                           tbl_user.DisplayName AS InviteUserName, 
+                           tbl_user.EmailAddress AS InviteUserEmailAddress 
                            from tbl_league_invite
                            LEFT JOIN tbl_user ON tbl_league_invite.UserID = tbl_user.UserID
                            where tbl_league_invite.LeagueID = @leagueID;
@@ -2309,17 +2288,26 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         return minimalPublisherEntities.Select(p => p.ToDomain()).ToList();
     }
 
-    public async Task AddPublisherGame(PublisherGame publisherGame)
+    public async Task AddPublisherGame(PublisherGame publisherGame, LeagueAction leagueAction)
     {
         PublisherGameEntity entity = new PublisherGameEntity(publisherGame);
 
         const string sql =
-            "INSERT INTO tbl_league_publishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore," +
-            "ManualWillNotRelease,FantasyPoints,MasterGameID,LeagueSlotID,PickNumber,OverallPickNumber,DraftID,BidAmount) VALUES " +
-            "(@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore," +
-            "@ManualWillNotRelease,@FantasyPoints,@MasterGameID,@LeagueSlotID,@PickNumber,@OverallPickNumber,@DraftID,@BidAmount);";
+            """
+            INSERT INTO tbl_league_publishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore,
+            ManualWillNotRelease,FantasyPoints,MasterGameID,LeagueSlotID,PickNumber,OverallPickNumber,DraftID,BidAmount) VALUES
+            (@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore,
+            @ManualWillNotRelease,@FantasyPoints,@MasterGameID,@LeagueSlotID,@PickNumber,@OverallPickNumber,@DraftID,@BidAmount);
+            """;
+
         await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync(sql, entity);
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        await connection.ExecuteAsync(sql, entity, transaction);
+        await AddLeagueAction(leagueAction, connection, transaction);
+
+        await transaction.CommitAsync();
     }
 
     public async Task CreateTrade(Trade trade)
@@ -2857,15 +2845,22 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await transaction.CommitAsync();
     }
 
-    public async Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame)
+    public async Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame, LeagueAction leagueAction)
     {
+        const string sql = "update tbl_league_publishergame set MasterGameID = @masterGameID where PublisherGameID = @publisherGameID;";
+        var param = new
+        {
+            masterGameID = masterGame.MasterGameID,
+            publisherGameID = publisherGame.PublisherGameID
+        };
+
         await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync("update tbl_league_publishergame set MasterGameID = @masterGameID where PublisherGameID = @publisherGameID",
-            new
-            {
-                masterGameID = masterGame.MasterGameID,
-                publisherGameID = publisherGame.PublisherGameID
-            });
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        await connection.ExecuteAsync(sql, param, transaction);
+        await AddLeagueAction(leagueAction, connection, transaction);
+        await transaction.CommitAsync();
     }
 
     public async Task MergeMasterGame(MasterGame removeMasterGame, MasterGame mergeIntoMasterGame)
@@ -3139,16 +3134,17 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         return dictionary;
     }
 
-    public async Task DeleteEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame)
+    public async Task DeleteEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, LeagueManagerAction action)
     {
         await using var connection = new MySqlConnection(_connectionString);
         await connection.OpenAsync();
         await using var transaction = await connection.BeginTransactionAsync();
         await DeleteEligibilityOverride(leagueYear, masterGame, connection, transaction);
+        await AddLeagueManagerAction(action, connection, transaction);
         await transaction.CommitAsync();
     }
 
-    public async Task SetEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, bool eligible)
+    public async Task SetEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, bool eligible, LeagueManagerAction action)
     {
         const string sql = "insert into tbl_league_eligibilityoverride(LeagueID,Year,MasterGameID,Eligible) VALUES " +
                      "(@leagueID,@year,@masterGameID,@eligible)";
@@ -3166,10 +3162,11 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await using var transaction = await connection.BeginTransactionAsync();
         await DeleteEligibilityOverride(leagueYear, masterGame, connection, transaction);
         await connection.ExecuteAsync(sql, insertObject, transaction);
+        await AddLeagueManagerAction(action, connection, transaction);
         await transaction.CommitAsync();
     }
 
-    public async Task SetTagOverride(LeagueYear leagueYear, MasterGame masterGame, IEnumerable<MasterGameTag> requestedTags)
+    public async Task SetTagOverride(LeagueYear leagueYear, MasterGame masterGame, IEnumerable<MasterGameTag> requestedTags, LeagueManagerAction action)
     {
         const string deleteSQL = "DELETE from tbl_league_tagoverride where LeagueID = @leagueID AND Year = @year AND MasterGameID = @masterGameID;";
 
@@ -3196,6 +3193,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         {
             await connection.BulkInsertAsync(insertEntities, "tbl_league_tagoverride", 500, transaction);
         }
+        await AddLeagueManagerAction(action, connection, transaction);
         await transaction.CommitAsync();
     }
 
@@ -3263,8 +3261,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     public async Task CreateSiteAnnouncement(SiteAnnouncement announcement)
     {
         const string sql =
-            "INSERT INTO tbl_meta_siteannouncements(ID,Title,Body,PostedAt,LinkAddress,LinkLabel) " +
-            "VALUES (@ID,@Title,@Body,@PostedAt,@LinkAddress,@LinkLabel);";
+            "INSERT INTO tbl_meta_siteannouncements(ID,Title,TitleTag,Body,PostedAt,LinkAddress,LinkLabel) " +
+            "VALUES (@ID,@Title,@TitleTag,@Body,@PostedAt,@LinkAddress,@LinkLabel);";
 
         var entity = new SiteAnnouncementEntity(announcement);
 
@@ -3275,7 +3273,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     public async Task EditSiteAnnouncement(SiteAnnouncement announcement)
     {
         const string sql =
-            "UPDATE tbl_meta_siteannouncements SET Title = @Title, Body = @Body, PostedAt = @PostedAt, " +
+            "UPDATE tbl_meta_siteannouncements SET Title = @Title, TitleTag = @TitleTag, Body = @Body, PostedAt = @PostedAt, " +
             "LinkAddress = @LinkAddress, LinkLabel = @LinkLabel WHERE ID = @ID;";
 
         var entity = new SiteAnnouncementEntity(announcement);
@@ -3978,9 +3976,9 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         return domains;
     }
 
-    public async Task<bool> DraftIsActiveOrPaused(Guid leagueID, int year)
+    public async Task<bool> HasUnfinishedDraft(Guid leagueID, int year)
     {
-        const string sql = "SELECT COUNT(*) FROM tbl_league_draft WHERE LeagueID = @leagueID AND Year = @year AND PlayStatus IN ('Drafting', 'DraftPaused');";
+        const string sql = "SELECT COUNT(*) FROM tbl_league_draft WHERE LeagueID = @leagueID AND Year = @year AND PlayStatus <> 'DraftFinal';";
 
         await using var connection = new MySqlConnection(_connectionString);
         var count = await connection.ExecuteScalarAsync<int>(sql, new { leagueID, year });

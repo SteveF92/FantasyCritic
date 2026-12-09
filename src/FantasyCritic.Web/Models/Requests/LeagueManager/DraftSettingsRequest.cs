@@ -7,7 +7,7 @@ public record DraftSettingsRequest(
     LocalDate? ScheduledDate,
     int GamesToDraft,
     int CounterPicksToDraft,
-    bool CounterPicksMustBeFromThisDraft = true)
+    bool CounterPicksMustBeFromThisDraft)
 {
     public DraftParameters ToDomain(int draftIndex)
     {

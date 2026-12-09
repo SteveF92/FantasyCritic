@@ -100,6 +100,11 @@ public class LeagueOptions
 
     public Result Validate()
     {
+        if (CounterPicks > StandardGames)
+        {
+            return Result.Failure("You cannot have more counter picks than standard games.");
+        }
+
         var bannedTags = LeagueTags.Where(x => x.Status.Equals(TagStatus.Banned)).ToList();
         var bannedTagNames = bannedTags.Select(x => x.Tag.Name).ToHashSet();
         if (bannedTagNames.Contains("PlannedForEarlyAccess") && !bannedTagNames.Contains("CurrentlyInEarlyAccess"))

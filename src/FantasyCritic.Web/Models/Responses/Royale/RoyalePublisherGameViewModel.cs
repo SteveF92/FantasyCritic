@@ -4,10 +4,9 @@ namespace FantasyCritic.Web.Models.Responses.Royale;
 
 public class RoyalePublisherGameViewModel
 {
-    public RoyalePublisherGameViewModel(RoyalePublisherGame domain, RoyaleYearQuarter yearQuarter, LocalDate currentDate, IEnumerable<MasterGameTag> allMasterGameTags, bool thisPlayerIsViewing, IClock clock)
+    public RoyalePublisherGameViewModel(RoyalePublisherGame domain, LocalDate currentDate, IEnumerable<MasterGameTag> allMasterGameTags, bool thisPlayerIsViewing, IClock clock)
     {
         PublisherID = domain.PublisherID;
-        Locked = domain.IsLocked(currentDate, allMasterGameTags);
         AdvertisingMoney = domain.AdvertisingMoney;
         FantasyPoints = domain.FantasyPoints;
         CurrentlyIneligible = domain.CalculateIsCurrentlyIneligible(allMasterGameTags);
@@ -18,6 +17,7 @@ public class RoyalePublisherGameViewModel
             MasterGame = new MasterGameYearViewModel(domain.MasterGame, currentDate);
             AmountSpent = domain.AmountSpent;
             RefundAmount = domain.CalculateRefundAmount(allMasterGameTags, clock);
+            Locked = domain.IsLocked(currentDate, allMasterGameTags);
             LockDateTime = domain.GetLockDateTime();
         }
 

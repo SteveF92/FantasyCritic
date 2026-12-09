@@ -18,7 +18,7 @@ SQL query (MySQLMasterGameRepo)
   → InterLeagueService pass-through
   → GameController [HttpGet] action → ViewModel
   → Vue panel component (components/gameStats/*.vue)
-  → Registered in advancedGameStats.vue (sections array + v-else-if + VALID_SECTIONS)
+  → Registered in pages/advanced-game-stats.vue (sections array + v-else-if + VALID_SECTIONS)
 ```
 
 See `GetMostDreamsDashedGames` / `mostDreamsDashedPanel.vue` as the canonical full-stack example.

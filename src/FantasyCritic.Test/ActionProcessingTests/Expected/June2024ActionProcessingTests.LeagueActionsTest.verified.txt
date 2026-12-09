@@ -22010,8 +22010,8 @@
   {
     LeagueID: 73831dcc-7bd8-430d-a5e1-47672b940894,
     PublisherID: 87ddd6c6-f1cc-4cd1-8dd7-0dc057c1e9d7,
-    ActionType: Pickup Successful,
-    Description: Acquired game 'The Legend of Zelda: Echoes of Wisdom' with a bid of $10
+    ActionType: Pickup Failed,
+    Description: Tried to acquire game 'The Legend of Zelda: Echoes of Wisdom' with a bid of $10. Failure reason: Bid lost on tiebreakers.
   },
   {
     LeagueID: 73831dcc-7bd8-430d-a5e1-47672b940894,
@@ -22022,14 +22022,14 @@
   {
     LeagueID: 73831dcc-7bd8-430d-a5e1-47672b940894,
     PublisherID: 8bff5eff-21d1-4f8c-90ac-405605edbd19,
-    ActionType: Pickup Failed,
-    Description: Tried to acquire game 'The Legend of Zelda: Echoes of Wisdom' with a bid of $10. Failure reason: Bid lost on tiebreakers.
+    ActionType: Pickup Successful,
+    Description: Acquired game 'Frostpunk 2' with a bid of $3
   },
   {
     LeagueID: 73831dcc-7bd8-430d-a5e1-47672b940894,
     PublisherID: 8bff5eff-21d1-4f8c-90ac-405605edbd19,
     ActionType: Pickup Successful,
-    Description: Acquired game 'Frostpunk 2' with a bid of $3
+    Description: Acquired game 'The Legend of Zelda: Echoes of Wisdom' with a bid of $10
   },
   {
     LeagueID: 73831dcc-7bd8-430d-a5e1-47672b940894,
@@ -26402,8 +26402,8 @@
   {
     LeagueID: 8b36227c-1c7a-442f-ad27-2793ff390bcd,
     PublisherID: 40008328-a63d-4b2a-b0f5-e481aa35e1d1,
-    ActionType: Pickup Successful,
-    Description: Acquired game 'The Alters' with a bid of $2. Dropped game 'Stormgate' conditionally.
+    ActionType: Pickup Failed,
+    Description: Tried to acquire game 'The Alters' with a bid of $2. Failure reason: No roster spots available. Attempted to conditionally drop game: Stormgate but failed because: Publisher cannot drop any more 'Will Release' games
   },
   {
     LeagueID: 8b36227c-1c7a-442f-ad27-2793ff390bcd,

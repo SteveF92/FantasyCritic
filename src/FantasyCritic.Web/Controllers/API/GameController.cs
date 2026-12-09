@@ -397,6 +397,7 @@ public class GameController : FantasyCriticController
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<ActionResult<List<LocalDate>>> GetProcessingDatesForTopBidsAndDrops()
     {
         var processingDatesWithData = await _interLeagueService.GetProcessingDatesForTopBidsAndDrops();
@@ -404,6 +405,7 @@ public class GameController : FantasyCriticController
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<ActionResult<TopBidsAndDropsSetViewModel>> GetTopBidsAndDrops(LocalDate? processDate)
     {
         LocalDate dateToUse;
@@ -438,8 +440,7 @@ public class GameController : FantasyCriticController
         }
 
         var leagueYearsWithMasterGame = await _interLeagueService.GetLeagueYearsWithMasterGame(currentUserResult.Value.Id, masterGameID);
-        var viewModels = leagueYearsWithMasterGame.Select(l =>
-            new LeagueYearWithMasterGameViewModel(l.LeagueID, l.LeagueName, l.Year, l.IsCounterPick)).ToList();
+        var viewModels = leagueYearsWithMasterGame.Select(l => new LeagueYearWithMasterGameViewModel(l)).ToList();
         return viewModels;
     }
 }

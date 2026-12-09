@@ -2,9 +2,10 @@ namespace FantasyCritic.Lib.Domain.Requests;
 
 public class ClaimGameDomainRequest
 {
-    public ClaimGameDomainRequest(LeagueYear leagueYear, Publisher publisher, string gameName, bool counterPick, bool counterPickedGameIsManualWillNotRelease,
+    public ClaimGameDomainRequest(ClaimType claimType, LeagueYear leagueYear, Publisher publisher, string gameName, bool counterPick, bool counterPickedGameIsManualWillNotRelease,
         bool managerOverride, bool autoDraft, MasterGame? masterGame, int? pickNumber, int? overallPickNumber)
     {
+        ClaimType = claimType;
         LeagueYear = leagueYear;
         Publisher = publisher;
         GameName = gameName;
@@ -17,6 +18,7 @@ public class ClaimGameDomainRequest
         OverallPickNumber = overallPickNumber;
     }
 
+    public ClaimType ClaimType { get; }
     public LeagueYear LeagueYear { get; }
     public Publisher Publisher { get; }
     public string GameName { get; }

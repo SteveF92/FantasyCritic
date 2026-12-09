@@ -1,0 +1,348 @@
+/* Keeps the scrollbar's space on a short page. Not overflow-y: scroll, which would stop an open modal's overflow: hidden on
+   the body from holding the page still. */
+html {
+  min-width: 375px;
+  scrollbar-gutter: stable;
+}
+
+/* From lg up a link to a spot on the page, or a scroll to bring one into view, stops below the top nav, which stays
+   at the window's top there. The router's scrolling reads this too. */
+@media (min-width: 992px) {
+  html {
+    scroll-padding-top: var(--top-nav-height, 0px);
+  }
+}
+
+body {
+  background-color: black;
+  color: white;
+  background-image: url('../assets/bg-geo-texture.png');
+  background-repeat: repeat;
+  padding-right: 0 !important;
+}
+
+.main-content {
+  margin-bottom: 20px;
+}
+
+/* A sidebar runs down to the footer, as does its handle bar on a phone, on a short page too; its content keeps the
+   space instead. */
+.main-content:has(.sidebar-layout) {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: bold;
+}
+
+label {
+  font-weight: bold;
+}
+
+.shadowed {
+  background: rgba(0, 0, 0, 0.39);
+  padding: 10px;
+}
+
+a.btn,
+input.btn,
+button.btn:not(.nav-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.alert {
+  font-weight: bold;
+}
+
+// Paragraphs and lists in an alert or popover: the box's padding is the space below the last one.
+.alert,
+.popover-body {
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.text-danger {
+  font-weight: bold;
+}
+
+/* A button for what it does, a link for how it looks. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--bs-link-color);
+  text-align: inherit;
+}
+
+.link-button:hover {
+  color: var(--bs-link-hover-color);
+  text-decoration: underline;
+}
+
+.link-button:disabled {
+  opacity: 0.65;
+  color: var(--bs-link-color);
+  text-decoration: none;
+}
+
+.fake-link {
+  cursor: pointer !important;
+}
+
+.fake-link:hover {
+  text-decoration: underline !important;
+}
+
+.github-icon {
+  color: #ffffff;
+}
+
+.reddit-icon {
+  color: #ff4500;
+}
+
+.discord-icon {
+  color: #738adb;
+}
+
+.patreon-icon {
+  color: #ff424d;
+}
+
+.text-well {
+  padding: 20px;
+  background: rgba(50, 50, 50, 0.7);
+  border-radius: 5px;
+}
+
+.framed-box {
+  border: 2px solid rgba(var(--bs-primary-rgb), 0.35);
+  border-radius: 8px;
+}
+
+.label-value-list {
+  div {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  dd {
+    margin-bottom: 0;
+  }
+
+  // Who manages a league or conference, its label the size of an h4.
+  .manager-line {
+    gap: 5px;
+
+    dt {
+      margin-bottom: 0.5rem;
+      font-size: calc(1.275rem + 0.3vw);
+      line-height: 1.2;
+
+      @media (min-width: 1200px) {
+        font-size: 1.5rem;
+      }
+    }
+
+    dd {
+      padding-top: 3px;
+    }
+  }
+}
+
+// The title of a manager's message at the top of a league or conference, the size of an h5.
+.manager-message-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+// A table whose rows become cards on a phone, where its columns don't fit: each cell a line, its data-label the heading it
+// lost, and the card-table-title cell the card's name. A row of buttons stays side by side, and shares a card's width.
+.card-table .button-row {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .card-table {
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--bs-border-color);
+    }
+
+    > tbody > tr > td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.375rem 0.5rem;
+      border-width: 0 0 1px;
+      text-align: right;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      &[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-weight: bold;
+      }
+    }
+
+    > tbody > tr > .card-table-title {
+      justify-content: flex-start;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    .button-row {
+      width: 100%;
+
+      .btn {
+        flex: 1 1 0;
+        padding: 0.5rem;
+      }
+    }
+  }
+}
+
+.right-button {
+  text-align: right;
+  margin-right: 10px;
+}
+
+svg {
+  margin-right: 4px;
+}
+
+// Buttons side by side. The gap is Bootstrap's between modal footer buttons, so rows in a body and a footer match.
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bg-primary,
+.bg-info,
+.bg-warning,
+.table > :not(caption) > * > .bg-primary,
+.table > :not(caption) > * > .bg-info {
+  color: black;
+}
+
+.projected-text {
+  font-style: italic;
+}
+
+.preserve-whitespace {
+  white-space: pre-line;
+}
+
+.nested-list {
+  list-style: none;
+}
+
+// A 1px black outline, so white text reads on light colours and cover art too.
+.outlined-text,
+.tag-badge {
+  text-shadow:
+    -1px -1px 0 black,
+    0 -1px 0 black,
+    1px -1px 0 black,
+    -1px 0 0 black,
+    1px 0 0 black,
+    -1px 1px 0 black,
+    0 1px 0 black,
+    1px 1px 0 black;
+}
+
+.tag-badge {
+  font-size: 13px;
+  color: #fff;
+  min-width: 50px;
+}
+
+.long-tag-list span {
+  margin-right: 1px;
+}
+
+.collapsed > .collapse-opened,
+:not(.collapsed) > .collapse-closed {
+  display: none;
+}
+
+.bid-error {
+  margin-top: 10px;
+}
+
+.publisher-slogan {
+  font-style: italic;
+}
+
+.search-tags {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 5px;
+  background: rgba(50, 50, 50, 0.7);
+  border-radius: 5px;
+  justify-content: space-around;
+  margin-bottom: 10px;
+}
+
+.action {
+  color: #d6993a !important;
+}
+
+.font-awesome-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+// A page's h1 and an icon button share a line, so the button follows the name's last word when it wraps, without being part
+// of the heading. The heading's size is set here so the space and the icon between them match it.
+.title-with-button {
+  font-size: calc(1.375rem + 1.5vw);
+  line-height: 1.2;
+
+  @media (min-width: 1200px) {
+    font-size: 2.5rem;
+  }
+
+  h1 {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .font-awesome-button {
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+
+.drag-hint {
+  margin: 0;
+  align-self: center;
+  font-weight: bold;
+}

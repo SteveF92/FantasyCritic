@@ -9152,14 +9152,6 @@
     BidAmount: 1
   },
   {
-    PublisherID: 40008328-a63d-4b2a-b0f5-e481aa35e1d1,
-    MasterGameID: 6d8c5563-780c-4dc0-80cd-d416a1abad93,
-    GameName: The Alters,
-    CounterPick: false,
-    SlotNumber: 6,
-    BidAmount: 2
-  },
-  {
     PublisherID: 400e609b-456c-4df7-9c99-7821218313f0,
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
@@ -18744,14 +18736,6 @@
     BidAmount: 18
   },
   {
-    PublisherID: 87ddd6c6-f1cc-4cd1-8dd7-0dc057c1e9d7,
-    MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
-    GameName: The Legend of Zelda: Echoes of Wisdom,
-    CounterPick: false,
-    SlotNumber: 17,
-    BidAmount: 10
-  },
-  {
     PublisherID: 87ff6063-d14c-4b1e-a05b-04c2dad84584,
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
@@ -19318,6 +19302,14 @@
     CounterPick: false,
     SlotNumber: 8,
     BidAmount: 3
+  },
+  {
+    PublisherID: 8bff5eff-21d1-4f8c-90ac-405605edbd19,
+    MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
+    GameName: The Legend of Zelda: Echoes of Wisdom,
+    CounterPick: false,
+    SlotNumber: 18,
+    BidAmount: 10
   },
   {
     PublisherID: 8c24ae1e-48a7-44db-8c94-7a5a543e7c5b,

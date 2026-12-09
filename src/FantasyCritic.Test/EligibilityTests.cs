@@ -25,16 +25,19 @@ public class EligibilityTests
     }
 
     private static MasterGame CreateComplexMasterGame(string name, LocalDate minimumReleaseDate, LocalDate? maximumReleaseDate,
-        LocalDate? earlyAccessReleaseDate, LocalDate? internationalReleaseDate, LocalDate? announcementDate, IEnumerable<MasterGameTag> tags)
+        LocalDate? earlyAccessReleaseDate, LocalDate? internationalReleaseDate, LocalDate? announcementDate, IEnumerable<MasterGameTag> tags, bool delayContention = false)
     {
         return new MasterGame(Guid.NewGuid(), name, "TBA", minimumReleaseDate, maximumReleaseDate,
-            earlyAccessReleaseDate, internationalReleaseDate, announcementDate, null, null, null, null, null, false, null, "", null, null, null, false, false, false, false,
+            earlyAccessReleaseDate, internationalReleaseDate, announcementDate, null, null, null, null, null, false, null, "", null, null, null, false, false, delayContention, false,
             Instant.MinValue, new FantasyCriticUser() { Id = Guid.Empty }.ToVeryMinimal(), new List<MasterSubGame>(), tags);
     }
 
     private static LeagueYear CreateLeagueYearForBidTest(
         bool bidsOnlyBeforeNextScheduledDraft,
-        LocalDate? pendingDraftScheduledDate)
+        LocalDate? pendingDraftScheduledDate,
+        bool enableBids = true,
+        ReleaseSystem? releaseSystem = null,
+        AnnualDate? mightReleaseDroppableDate = null)
     {
         var leagueID = Guid.NewGuid();
         var year = 2026;
@@ -50,16 +53,16 @@ public class EligibilityTests
         var options = new LeagueOptions(
             0, 0, 0,
             false, false, false, false,
-            0, true,
+            0, enableBids,
             [], TestSlotCreationUtilities.GetBasicSlots(10, 2),
             PickupSystem.SemiPublicBiddingSecretCounterPicks,
             ScoringSystem.GetDefaultScoringSystem(year),
             TradingSystem.Standard,
             TiebreakSystem.LowestProjectedPoints,
-            ReleaseSystem.MustBeReleased,
+            releaseSystem ?? ReleaseSystem.MustBeReleased,
             IneligibleGameSystem.CaseByCase,
             new AnnualDate(12, 1),
-            null,
+            mightReleaseDroppableDate,
             bidsOnlyBeforeNextScheduledDraft);
 
         var draftID1 = Guid.NewGuid();
@@ -693,9 +696,9 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: false, currentDate, currentDate,
+            leagueYear, game, ClaimType.PlacingBid,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: false, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         Assert.That(errors.Any(e => e.Error.Contains("only allows bids")), Is.False,
             "No 'bids only before draft' error expected when MaximumReleaseDate < draft date.");
@@ -712,9 +715,9 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: false, currentDate, currentDate,
+            leagueYear, game, ClaimType.PlacingBid,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: false, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         var bidError = errors.FirstOrDefault(e => e.Error.Contains("only allows bids"));
         Assert.That(bidError, Is.Not.Null, "Expected a 'bids only before draft' error when MaximumReleaseDate == draft date.");
@@ -732,9 +735,9 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: false, currentDate, currentDate,
+            leagueYear, game, ClaimType.PlacingBid,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: false, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         var bidError = errors.FirstOrDefault(e => e.Error.Contains("only allows bids"));
         Assert.That(bidError, Is.Not.Null, "Expected a 'bids only before draft' error when MaximumReleaseDate > draft date.");
@@ -751,9 +754,9 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: false, currentDate, currentDate,
+            leagueYear, game, ClaimType.PlacingBid,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: false, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         var bidError = errors.FirstOrDefault(e => e.Error.Contains("only allows bids"));
         Assert.That(bidError, Is.Not.Null, "Expected a 'bids only before draft' error when MaximumReleaseDate is null.");
@@ -770,9 +773,9 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: false, currentDate, currentDate,
+            leagueYear, game, ClaimType.PlacingBid,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: false, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         var bidError = errors.FirstOrDefault(e => e.Error.Contains("only allows bids"));
         Assert.That(bidError, Is.Not.Null, "Expected a 'bids only before draft' error when pending draft has no scheduled date.");
@@ -789,9 +792,9 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: false, currentDate, currentDate,
+            leagueYear, game, ClaimType.PlacingBid,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: false, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         Assert.That(errors.Any(e => e.Error.Contains("only allows bids")), Is.False,
             "No bid restriction expected when there is no pending draft.");
@@ -808,9 +811,9 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: false, currentDate, currentDate,
+            leagueYear, game, ClaimType.PlacingBid,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: false, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         Assert.That(errors.Any(e => e.Error.Contains("only allows bids")), Is.False,
             "No bid restriction when option is off.");
@@ -827,9 +830,9 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: true, currentDate, currentDate,
+            leagueYear, game, ClaimType.Dropping,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: false, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         Assert.That(errors.Any(e => e.Error.Contains("only allows bids")), Is.False,
             "Drop actions must be exempt from this restriction.");
@@ -846,11 +849,117 @@ public class EligibilityTests
         var currentDate = new LocalDate(2026, 1, 15);
 
         var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
-            leagueYear, game, dropping: false, currentDate, currentDate,
+            leagueYear, game, ClaimType.Drafting,
             counterPick: false, counterPickedGameIsManualWillNotRelease: false,
-            drafting: true, partOfSpecialAuction: false);
+            currentDate, currentDate);
 
         Assert.That(errors.Any(e => e.Error.Contains("only allows bids")), Is.False,
             "Drafting actions must be exempt from this restriction.");
+    }
+
+    [Test]
+    public void BidsOnlyBeforeNextDraft_BidsOff_NoRestriction()
+    {
+        var game = CreateComplexMasterGame("Game J", new LocalDate(2026, 1, 1), new LocalDate(2026, 7, 1), null, null, null,
+            [MasterGameTagDictionary.TagDictionary["NG"]]);
+        var currentDate = new LocalDate(2026, 1, 15);
+
+        LocalDate?[] draftDates = [new LocalDate(2026, 6, 1), null];
+        foreach (var draftDate in draftDates)
+        {
+            var leagueYear = CreateLeagueYearForBidTest(bidsOnlyBeforeNextScheduledDraft: true, pendingDraftScheduledDate: draftDate, enableBids: false);
+
+            var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
+                leagueYear, game, ClaimType.PlacingBid,
+                counterPick: false, counterPickedGameIsManualWillNotRelease: false,
+                currentDate, currentDate);
+
+            Assert.That(errors.Any(e => e.Error.Contains("only allows bids")), Is.False,
+                "The option must do nothing when bids are off.");
+        }
+    }
+
+    [Test]
+    public void BidsOnlyBeforeNextDraft_OnlyLimitsTheBiddingProcess()
+    {
+        ClaimType[] biddingTypes =
+        [
+            ClaimType.PlacingBid, ClaimType.ProcessingBids, ClaimType.CheckingPublicBids,
+            ClaimType.PlacingSpecialAuctionBid, ClaimType.ProcessingSpecialAuctionBid
+        ];
+        var game = CreateComplexMasterGame("Game K", new LocalDate(2026, 1, 1), new LocalDate(2026, 7, 1), null, null, null,
+            [MasterGameTagDictionary.TagDictionary["NG"]]);
+        var leagueYear = CreateLeagueYearForBidTest(bidsOnlyBeforeNextScheduledDraft: true, pendingDraftScheduledDate: new LocalDate(2026, 6, 1));
+        var currentDate = new LocalDate(2026, 1, 15);
+
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var claimType in ClaimType.GetAllPossibleValues())
+            {
+                var errors = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
+                    leagueYear, game, claimType,
+                    counterPick: false, counterPickedGameIsManualWillNotRelease: false,
+                    currentDate, currentDate);
+
+                Assert.That(errors.Any(e => e.Error.Contains("only allows bids")), Is.EqualTo(biddingTypes.Contains(claimType)), claimType.Value);
+            }
+        }
+    }
+
+    [Test]
+    public void UncertainCounterPick_IsRefusedForBids_OverridableForManagers_AndAllowedInDrafts()
+    {
+        var game = CreateComplexMasterGame("Game L", new LocalDate(2026, 1, 1), null, null, null, null,
+            [MasterGameTagDictionary.TagDictionary["NG"]], delayContention: true);
+        var leagueYear = CreateLeagueYearForBidTest(bidsOnlyBeforeNextScheduledDraft: false, pendingDraftScheduledDate: null,
+            mightReleaseDroppableDate: new AnnualDate(11, 1));
+        var afterBothDeadlines = new LocalDate(2026, 12, 5);
+
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var claimType in new[] { ClaimType.PlacingBid, ClaimType.ProcessingBids, ClaimType.CheckingPublicBids })
+            {
+                Assert.That(GetOverridableFlags(claimType), Is.EqualTo(new[] { false, false, false }), claimType.Value);
+            }
+
+            foreach (var claimType in new[] { ClaimType.ManagerClaim, ClaimType.Associating })
+            {
+                Assert.That(GetOverridableFlags(claimType), Is.EqualTo(new[] { true, true, true }), claimType.Value);
+            }
+
+            Assert.That(GetOverridableFlags(ClaimType.Drafting), Is.Empty);
+        }
+
+        IEnumerable<bool> GetOverridableFlags(ClaimType claimType) =>
+            GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
+                    leagueYear, game, claimType,
+                    counterPick: true, counterPickedGameIsManualWillNotRelease: false,
+                    afterBothDeadlines, afterBothDeadlines)
+                .Select(e => e.Overridable);
+    }
+
+    [Test]
+    public void EarlyAccessGameNotReleasingThisYear_IsOnlyAllowedWhenTheLeagueOnlyNeedsAScore([Values] bool hasEarlyAccessDate, [Values] bool hasEarlyAccessTag)
+    {
+        LocalDate? earlyAccessDate = hasEarlyAccessDate ? new LocalDate(2026, 8, 1) : null;
+        var tag = MasterGameTagDictionary.TagDictionary[hasEarlyAccessTag ? "P-EA" : "NG"];
+        var game = CreateComplexMasterGame("Game M", new LocalDate(2027, 1, 1), null, earlyAccessDate, null, null, [tag]);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(IsRefused(ReleaseSystem.MustBeReleased), Is.True);
+            Assert.That(IsRefused(ReleaseSystem.OnlyNeedsScore), Is.EqualTo(!hasEarlyAccessDate && !hasEarlyAccessTag));
+        }
+
+        bool IsRefused(ReleaseSystem releaseSystem)
+        {
+            var leagueYear = CreateLeagueYearForBidTest(bidsOnlyBeforeNextScheduledDraft: false, pendingDraftScheduledDate: null, releaseSystem: releaseSystem);
+            var currentDate = new LocalDate(2026, 1, 15);
+            return GameEligibilityFunctions.GetGenericSlotMasterGameErrors(
+                    leagueYear, game, ClaimType.PlacingBid,
+                    counterPick: false, counterPickedGameIsManualWillNotRelease: false,
+                    currentDate, currentDate)
+                .Any(e => e.Error.Contains("not scheduled to be released"));
+        }
     }
 }

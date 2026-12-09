@@ -56,7 +56,7 @@ public class RoyaleGroupController : FantasyCriticController
         var group = await _royaleService.GetRoyaleGroupMemberDisplayRows(groupID, year, quarter);
         if (group is null)
         {
-            return NotFound();
+            return NotFound("Group or quarter not found.");
         }
 
         var allMasterGameTags = await _interLeagueService.GetMasterGameTags();
@@ -301,7 +301,7 @@ public class RoyaleGroupController : FantasyCriticController
         var stats = await _royaleService.GetRoyaleGroupMembersWithLifetimeStats(groupID);
         if (stats is null)
         {
-            return NotFound();
+            return NotFound("Group not found.");
         }
 
         var group = new RoyaleGroupViewModel(stats.RoyaleGroup, stats.LifetimeStats.Count);

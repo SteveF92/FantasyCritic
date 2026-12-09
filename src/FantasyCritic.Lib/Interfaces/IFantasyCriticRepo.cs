@@ -54,8 +54,8 @@ public interface IFantasyCriticRepo
     Task TransferLeagueManager(League league, FantasyCriticUser newManager);
 
     Task CreatePublisher(Publisher publisher);
-    Task AddPublisherGame(PublisherGame publisherGame);
-    Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame);
+    Task AddPublisherGame(PublisherGame publisherGame, LeagueAction leagueAction);
+    Task AssociatePublisherGame(Publisher publisher, PublisherGame publisherGame, MasterGame masterGame, LeagueAction leagueAction);
     Task MergeMasterGame(MasterGame removeMasterGame, MasterGame mergeIntoMasterGame);
     Task ReorderPublisherGames(Publisher publisher, IReadOnlyDictionary<LeagueSlot, PublisherGame?> slotsToUpdate);
 
@@ -75,7 +75,7 @@ public interface IFantasyCriticRepo
     Task ManagerRemovePublisherGame(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame, FormerPublisherGame formerPublisherGame, LeagueAction leagueAction);
     Task SuperDropGame(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame, FormerPublisherGame formerPublisherGame, LeagueAction leagueAction);
     Task ManuallyScoreGame(PublisherGame publisherGame, decimal? manualCriticScore, LeagueAction action);
-    Task ManuallySetWillNotRelease(PublisherGame publisherGame, bool willNotRelease);
+    Task ManuallySetWillNotRelease(PublisherGame publisherGame, bool willNotRelease, LeagueManagerAction action);
 
     Task CreatePickupBid(PickupBid currentBid);
     Task RemovePickupBid(PickupBid bid);
@@ -105,8 +105,6 @@ public interface IFantasyCriticRepo
     Task SetQueueRankings(IReadOnlyList<KeyValuePair<QueuedGame, int>> queueRanks);
     Task SetQueuedGameNotes(QueuedGame queuedGame, string? notes);
 
-    Task AddLeagueAction(LeagueAction action);
-    Task AddLeagueManagerAction(LeagueManagerAction action);
     Task<IReadOnlyList<LeagueAction>> GetLeagueActions(LeagueYear leagueYear);
     Task<IReadOnlyList<LeagueManagerAction>> GetLeagueManagerActions(LeagueYear leagueYear);
     Task<IReadOnlyList<LeagueAction>> GetLeagueActions(int year);
@@ -123,9 +121,9 @@ public interface IFantasyCriticRepo
     Task AddDraftPickSkip(LeagueDraft draft, Publisher publisher, bool counterPick, int pickNumber, bool isManualSkip, LeagueAction action);
     Task RemoveDraftPickSkip(LeagueDraft draft, Publisher publisher, bool counterPick, int pickNumber, LeagueAction action);
 
-    Task DeleteEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame);
-    Task SetEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, bool eligible);
-    Task SetTagOverride(LeagueYear leagueYear, MasterGame masterGame, IEnumerable<MasterGameTag> requestedTags);
+    Task DeleteEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, LeagueManagerAction action);
+    Task SetEligibilityOverride(LeagueYear leagueYear, MasterGame masterGame, bool eligible, LeagueManagerAction action);
+    Task SetTagOverride(LeagueYear leagueYear, MasterGame masterGame, IEnumerable<MasterGameTag> requestedTags, LeagueManagerAction action);
 
     Task<SystemWideValues> GetSystemWideValues();
     Task<SystemWideSettings> GetSystemWideSettings();
@@ -174,7 +172,7 @@ public interface IFantasyCriticRepo
     Task GrantSuperDrops(IEnumerable<Publisher> publishersToGrantSuperDrop, IEnumerable<LeagueAction> superDropActions);
     Task<IReadOnlyList<MinimalPublisher>> GetMinimalPublishersForUser(Guid userID, int year);
     Task<IReadOnlyList<SingleGameNews>> GetMyGameNews(FantasyCriticUser user);
-    Task<bool> DraftIsActiveOrPaused(Guid leagueID, int year);
+    Task<bool> HasUnfinishedDraft(Guid leagueID, int year);
     Task SetUnderReview(LeagueYear leagueYear, bool underReview, LeagueManagerAction action);
     Task ChangeLeagueYearName(LeagueYearKey key, string? leagueYearName);
 }

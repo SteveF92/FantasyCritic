@@ -24,7 +24,7 @@ public sealed class LeagueHeaderTests : UiTestBase
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
         const string message = "Draft is on Friday, bring snacks.";
 
-        await Ui.SidebarAction(page, "Post new Message to League").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Post League Message");
         var dialog = Ui.Dialog(page, "Post New Message to League");
         await Expect(dialog).ToBeVisibleAsync();
         await dialog.GetByRole(AriaRole.Textbox).FillAsync(message);
@@ -32,13 +32,14 @@ public sealed class LeagueHeaderTests : UiTestBase
 
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.GetByText("New manager's message posted.")).ToBeVisibleAsync();
-        var alert = page.GetByRole(AriaRole.Alert).Filter(new() { HasText = message });
-        await Expect(alert).ToBeVisibleAsync();
+        // A plain alert, not an announced one: the message's box holds its text and its Close button.
+        var messageBox = page.GetByText(message).Locator("xpath=..");
+        await Expect(messageBox).ToBeVisibleAsync();
 
         await page.RunAndWaitForRequestAsync(
-            () => alert.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync(),
-            new Regex("/api/league/DismissManagerMessage$"));
-        await Expect(alert).ToBeHiddenAsync();
+            () => messageBox.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync(),
+            new Regex("/api/League/DismissManagerMessage$"));
+        await Expect(messageBox).ToBeHiddenAsync();
 
         await page.ReloadAsync();
         await Expect(Ui.Heading(page, "Standings")).ToBeVisibleAsync();
@@ -52,9 +53,9 @@ public sealed class LeagueHeaderTests : UiTestBase
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
         var originalName = (await league.GetLeagueYearAsync()).League.LeagueName;
 
-        await Ui.SidebarAction(page, "Change General League Options").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "General League Options");
         var dialog = Ui.Dialog(page, "Change League Options");
-        var name = dialog.Locator("#newleagueName");
+        var name = dialog.Locator("#newLeagueName");
         await Expect(name).ToHaveValueAsync(originalName);
         await Expect(dialog.GetByRole(AriaRole.Checkbox, new() { Name = "Public League" })).Not.ToBeCheckedAsync();
 
@@ -143,9 +144,7 @@ public sealed class LeagueHeaderTests : UiTestBase
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
         await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        var leagueName = (await league.GetLeagueYearAsync()).League.LeagueName;
-
-        await Ui.Heading(page, leagueName, 1).Locator("svg").Last.ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Copy League ID to Clipboard" }).ClickAsync();
 
         await Expect(page.GetByText("League ID copied to clipboard.")).ToBeVisibleAsync();
         Assert.That(await page.EvaluateAsync<string>("() => navigator.clipboard.readText()"), Is.EqualTo(league.LeagueID.ToString()));

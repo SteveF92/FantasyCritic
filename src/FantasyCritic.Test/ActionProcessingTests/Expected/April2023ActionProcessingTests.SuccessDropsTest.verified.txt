@@ -246,12 +246,6 @@
     GameName: Suicide Squad: Kill the Justice League
   },
   {
-    DropRequestID: 354e3b2f-9a4d-48f6-9d82-4f2fe1d9892f,
-    PublisherID: 561c09bc-b069-4269-8cde-79728747f098,
-    MasterGameID: 41672094-f6c8-49e1-a04b-6ac173f77a25,
-    GameName: Cook Serve Forever
-  },
-  {
     DropRequestID: 361ff686-f44e-4d1f-b816-20f7c3232368,
     PublisherID: f1f9e94c-fd20-46dd-97d0-de3ae5fd3537,
     MasterGameID: 07772dbd-5f52-4e57-9bf6-f8075b9b4c69,

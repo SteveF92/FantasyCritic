@@ -20,17 +20,17 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         var game = (await AvailableGamesAsync(league, player, 1)).Single();
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Add Publisher Game").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Add Publisher Game");
         var add = Ui.Dialog(page, "Add Publisher Game");
         await SearchAndPickAsync(add, game.GameName);
-        await Expect(add.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" })).ToBeVisibleAsync();
+        await Expect(add.GetByRole(AriaRole.Region, new() { Name = "Selected Game" })).ToContainTextAsync(game.GameName);
         await add.GetByRole(AriaRole.Combobox).SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
-        await add.GetByRole(AriaRole.Button, new() { Name = "Add game to publisher" }).ClickAsync();
+        await add.GetByRole(AriaRole.Button, new() { Name = "Add Game to Publisher" }).ClickAsync();
         await Expect(add).ToBeHiddenAsync();
         await Expect(page.GetByText($"{game.GameName} added to {player.PublisherName}")).ToBeVisibleAsync();
         Assert.That((await PublisherAsync(league, player)).Games.Select(g => g.GameName), Does.Contain(game.GameName));
 
-        await Ui.SidebarAction(page, "Remove Publisher Game").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Remove Publisher Game");
         var remove = Ui.Dialog(page, "Remove Publisher Game");
         await remove.GetByRole(AriaRole.Combobox).First.SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
         await Ui.SelectOptionContainingAsync(remove.GetByRole(AriaRole.Combobox).Nth(1), game.GameName);
@@ -49,28 +49,28 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
         const string unlisted = "UI Unlisted Game";
 
-        await Ui.SidebarAction(page, "Add Publisher Game").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Add Publisher Game");
         var add = Ui.Dialog(page, "Add Publisher Game");
-        await add.Locator("#searchGameName").FillAsync("zzz no such game zzz");
+        await add.GetByLabel("Game Name", new() { Exact = true }).FillAsync("zzz no such game zzz");
         await add.GetByRole(AriaRole.Button, new() { Name = "Search Game" }).ClickAsync();
         // The search is fuzzy, so it finds something anyway; the unlisted option is offered either way.
-        await add.GetByRole(AriaRole.Button, new() { Name = "Select unlisted game." }).ClickAsync();
+        await add.GetByRole(AriaRole.Button, new() { Name = "Select unlisted game" }).ClickAsync();
         await add.Locator("#claimUnlistedGame").FillAsync(unlisted);
         await add.GetByRole(AriaRole.Combobox).SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
-        await add.GetByRole(AriaRole.Button, new() { Name = "Add game to publisher" }).ClickAsync();
+        await add.GetByRole(AriaRole.Button, new() { Name = "Add Game to Publisher" }).ClickAsync();
         await Expect(page.GetByText($"{unlisted} added to {player.PublisherName}")).ToBeVisibleAsync();
 
-        await Ui.SidebarAction(page, "Associate Unlinked Game").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Associate Unlinked Game");
         var associate = Ui.Dialog(page, "Associate Publisher Game");
         await associate.GetByRole(AriaRole.Combobox).First.SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
         await associate.GetByRole(AriaRole.Combobox).Nth(1).SelectOptionAsync(new SelectOptionValue { Label = unlisted });
         await SearchAndPickAsync(associate, masterGame.GameName);
-        await Expect(associate.GetByText($"Selected Game: {masterGame.GameName}")).ToBeVisibleAsync();
+        await Expect(associate.GetByRole(AriaRole.Region, new() { Name = "Selected Game" })).ToContainTextAsync(masterGame.GameName);
         await associate.GetByRole(AriaRole.Button, new() { Name = "Associate game" }).ClickAsync();
         await Expect(associate).ToBeHiddenAsync();
         await Expect(page.GetByText($"{masterGame.GameName} successfully associated.")).ToBeVisibleAsync();
 
-        await Ui.SidebarAction(page, "Score a Game Manually").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Score a Game Manually");
         var score = Ui.Dialog(page, "Manually Score Publisher Game");
         await score.GetByRole(AriaRole.Combobox).First.SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
         // Once linked, the publisher game goes by the master game's name.
@@ -97,7 +97,7 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         var other = (await AvailableGamesAsync(league, player, 1)).Single().GameName;
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Override \"Will not Release\"").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Override \"Will not Release\"");
         var willNotRelease = Ui.Dialog(page, "Manually Set Will Not Release");
         await willNotRelease.GetByRole(AriaRole.Combobox).First.SelectOptionAsync(new SelectOptionValue { Label = player.PublisherName });
         await willNotRelease.GetByRole(AriaRole.Combobox).Nth(1).SelectOptionAsync(new SelectOptionValue { Label = drafted });
@@ -105,10 +105,10 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await Expect(willNotRelease).ToBeHiddenAsync();
         await Expect(page.GetByText("Will not release status updated.")).ToBeVisibleAsync();
 
-        await Ui.SidebarAction(page, "Override Game Eligibility").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Override Game Eligibility");
         var eligibility = Ui.Dialog(page, "Manage Eligibility Overrides");
         await SearchAndPickAsync(eligibility, other);
-        await Expect(eligibility.GetByText($"Selected Game: {other}")).ToBeVisibleAsync();
+        await Expect(eligibility.GetByRole(AriaRole.Region, new() { Name = "Selected Game" })).ToContainTextAsync(other);
         await eligibility.GetByRole(AriaRole.Button, new() { Name = "Ban Game" }).ClickAsync();
         await Expect(page.GetByText($"{other} was marked as ineligible.")).ToBeVisibleAsync();
         var banned = eligibility.Locator("tbody tr").Filter(new() { HasText = other }).First;
@@ -117,18 +117,21 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await Expect(page.GetByText($"{other}'s eligibility was reset to normal.")).ToBeVisibleAsync();
         await eligibility.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
 
-        // The tag picker is vue-multiselect.
-        await Ui.SidebarAction(page, "Override Game Tags").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Override Game Tags");
         var tags = Ui.Dialog(page, "Manage Tag Overrides");
         await SearchAndPickAsync(tags, other);
-        await tags.GetByText("Search or add a tag").ClickAsync();
-        await page.Keyboard.TypeAsync("Remaster");
+        await tags.GetByPlaceholder("Add Tags").FillAsync("Remaster");
+        await Expect(page.GetByRole(AriaRole.Option, new() { Name = "Remaster", Exact = true })).ToBeVisibleAsync();
         await page.Keyboard.PressAsync("Enter");
+        // The list stays open for more picks, over the Set Tags button. Escape closes it and leaves the dialog open.
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(page.GetByRole(AriaRole.Listbox)).ToBeHiddenAsync();
+        await Expect(tags).ToBeVisibleAsync();
         await tags.GetByRole(AriaRole.Button, new() { Name = "Set Tags" }).ClickAsync();
-        await Expect(page.GetByText($"{other} had it's tags overriden.")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"{other} had its tags overridden.")).ToBeVisibleAsync();
         var overridden = tags.Locator("tbody tr").Filter(new() { HasText = other }).First;
         await Expect(overridden).ToContainTextAsync("Remaster");
         await overridden.GetByRole(AriaRole.Button, new() { Name = "Reset" }).ClickAsync();
-        await Expect(page.GetByText($"{other} had it's tags reset.")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"{other} had its tags reset.")).ToBeVisibleAsync();
     }
 }

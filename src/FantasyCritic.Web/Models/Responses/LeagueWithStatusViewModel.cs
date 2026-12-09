@@ -17,10 +17,8 @@ public class LeagueWithStatusViewModel
         IsManager = league.LeagueManager.UserID == currentUser.UserID;
         Archived = league.Archived;
 
-        var latestDraftStartedYear = league.Years.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year);
-        var highestNonFinishedYear = league.Years.Where(x => !x.Finished).MaxBy(x => x.Year);
         Years = league.Years.Select(x => x.Year).ToList();
-        ActiveYear = latestDraftStartedYear?.Year ?? highestNonFinishedYear?.Year ?? Years.Max();
+        ActiveYear = league.ActiveYear;
 
         PublicLeague = league.PublicLeague;
         TestLeague = league.TestLeague;

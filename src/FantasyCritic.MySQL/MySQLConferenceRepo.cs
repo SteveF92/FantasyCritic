@@ -453,7 +453,7 @@ public class MySQLConferenceRepo : IConferenceRepo
                                      JOIN tbl_user ON tbl_league.LeagueManager = tbl_user.UserID
                                      JOIN tbl_league_draft ld1 ON ld1.LeagueID = tbl_league_year.LeagueID
                                          AND ld1.Year = tbl_league_year.Year AND ld1.DraftNumber = 1
-                                     WHERE ConferenceID = @conferenceID AND Year = @year;
+                                     WHERE tbl_league.ConferenceID = @conferenceID AND tbl_league_year.Year = @year;
                                      """;
         var queryObject = new
         {
@@ -628,7 +628,6 @@ public class MySQLConferenceRepo : IConferenceRepo
 
         var leagueHasPlayerInPreviousYear = new Dictionary<ConferenceLeague, HashSet<FantasyCriticUser>>();
         var previousYears = conferenceYear.Conference.Years.Where(x => x.Year < conferenceYear.Year).ToList();
-        var lockedLeagueYears = new HashSet<LeagueYearKey>();
         foreach (var previousYear in previousYears)
         {
             var previousConferenceYear = await GetConferenceYear(conferenceYear.Conference.ConferenceID, previousYear.Year);
@@ -650,13 +649,11 @@ public class MySQLConferenceRepo : IConferenceRepo
 
                     leagueHasPlayerInPreviousYear[conferenceLeagueYear.League].Add(publisher.User);
                 }
-
-                if (conferenceLeagueYear.ConferenceLocked)
-                {
-                    lockedLeagueYears.Add(conferenceLeagueYear.LeagueYearKey);
-                }
             }
         }
+
+        var leagueYearsInConferenceYear = await GetLeagueYearsInConferenceYear(conferenceYear);
+        var lockedLeagueYears = leagueYearsInConferenceYear.Where(x => x.ConferenceLocked).Select(x => x.LeagueYearKey).ToHashSet();
 
         var leagueHasPlayerInPreviousYearLookup = leagueHasPlayerInPreviousYear
             .SelectMany(kv => kv.Value.Select(v => new { Key = kv.Key, Value = v }))
@@ -683,12 +680,16 @@ public class MySQLConferenceRepo : IConferenceRepo
                     continue;
                 }
 
-                activePlayersToRemove.Add(new LeagueYearActivePlayer()
+                // Someone in the league who isn't playing this year isn't a change to it.
+                if (currentActivePlayerEntities.Any(x => x.LeagueID == leagueUser.LeagueID && x.UserID == leagueUser.UserID))
                 {
-                    LeagueID = leagueUser.LeagueID,
-                    Year = conferenceYear.Year,
-                    UserID = leagueUser.UserID
-                });
+                    activePlayersToRemove.Add(new LeagueYearActivePlayer()
+                    {
+                        LeagueID = leagueUser.LeagueID,
+                        Year = conferenceYear.Year,
+                        UserID = leagueUser.UserID
+                    });
+                }
 
                 if (leagueHasPlayerInPreviousYearLookup[conferenceLeague].Any(x => x.Id == leagueUser.UserID))
                 {
@@ -784,6 +785,18 @@ public class MySQLConferenceRepo : IConferenceRepo
                 var leagueIDs = lockedLeagueYearsBeingChanged.Select(x => x.LeagueID).ToHashSet();
                 var leagueNames = conferenceLeagues.Where(x => leagueIDs.Contains(x.LeagueID)).Select(x => x.LeagueName).ToList();
                 return Result.Failure($"Cannot edit the following leagues because they have been locked: {string.Join(", ", leagueNames)}");
+            }
+
+            var publisherIDsBeingMoved = publishersToUpdate.Select(x => x.PublisherID).ToHashSet();
+            var usersLeavingTheirPublisher = currentPublisherEntities
+                .Where(x => !publisherIDsBeingMoved.Contains(x.PublisherID) && activePlayersToRemove.Any(y => y.LeagueID == x.LeagueID && y.UserID == x.UserID))
+                .Select(x => x.UserID)
+                .ToHashSet();
+            if (usersLeavingTheirPublisher.Any())
+            {
+                var usersInConference = await GetUsersInConference(conferenceYear.Conference);
+                var playerNames = usersInConference.Where(x => usersLeavingTheirPublisher.Contains(x.Id)).Select(x => x.DisplayName);
+                return Result.Failure($"You must disconnect a player from their publisher before you can set them as inactive. Player(s): {string.Join(", ", playerNames)}");
             }
 
             //Add users to new leagues

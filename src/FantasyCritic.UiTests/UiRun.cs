@@ -42,6 +42,10 @@ public sealed class UiRun
         {
             Channel = "chrome",
             Headless = Environment.GetEnvironmentVariable("UI_TESTS_HEADED") != "1" && !PauseAtEnd,
+            // Chrome can draw a tile on the GPU or on the CPU, and LCD text's coloured edges vary with where a glyph lands;
+            // either way a shape or a letter can differ by a shade from one load to the next. Drawing on the CPU with grey
+            // text keeps the Screenshots tests' captures the same.
+            Args = ["--disable-gpu-rasterization", "--disable-lcd-text"],
         });
     }
 

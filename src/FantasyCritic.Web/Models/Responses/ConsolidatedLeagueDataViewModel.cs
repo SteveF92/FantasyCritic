@@ -4,7 +4,6 @@ using FantasyCritic.Lib.Domain.Draft;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Utilities;
 using FantasyCritic.Web.Models.Responses.AllTimeStats;
-using FantasyCritic.Web.Models.RoundTrip;
 
 namespace FantasyCritic.Web.Models.Responses;
 
@@ -16,13 +15,10 @@ public class ConsolidatedLeagueDataViewModel
         var typedManager = new VeryMinimalFantasyCriticUserViewModel(league.LeagueManager);
         var typedPlayersInLeague = playersInLeague.Select(x => new VeryMinimalFantasyCriticUserViewModel(x)).ToList();
 
-        var latestDraftStartedYear = league.Years.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year);
-        var highestNonFinishedYear = league.Years.Where(x => !x.Finished).MaxBy(x => x.Year);
         var years = league.Years.Select(x => x.Year).ToList();
-        var activeYear = latestDraftStartedYear?.Year ?? highestNonFinishedYear?.Year ?? years.Max();
 
         League = new ConsolidatedLeagueViewModel(league.LeagueID, league.LeagueName, typedManager, league.ConferenceID, league.ConferenceName,
-            typedPlayersInLeague, years, activeYear, league.PublicLeague, league.TestLeague, league.CustomRulesLeague, league.NumberOfFollowers);
+            typedPlayersInLeague, years, league.ActiveYear, league.PublicLeague, league.TestLeague, league.CustomRulesLeague, league.NumberOfFollowers);
 
         var leagueAllTimeStatsViewModel = new LeagueAllTimeStatsResponse(new LeagueViewModel(league, false, false, false), allTimeStats, systemWideValues, currentDate);
         AllTimeStats = new ConsolidatedAllTimeStatsViewModel(leagueAllTimeStatsViewModel.PlayerAllTimeStats, leagueAllTimeStatsViewModel.Publishers, leagueAllTimeStatsViewModel.HallOfFameGameLists);
@@ -45,7 +41,7 @@ public class ConsolidatedLeagueYearViewModel
         LeagueID = leagueYear.League.LeagueID;
         Year = leagueYear.Year;
         SupportedYear = new SupportedYearViewModel(leagueYear.SupportedYear);
-        Settings = new LeagueYearSettingsViewModel(leagueYear);
+        Settings = new LeagueYearSettingsResponse(leagueYear);
 
         IReadOnlyDictionary<PublisherGame, Publisher> counterPickedByDictionary = GameUtilities.GetCounterPickedByDictionary(leagueYear);
         List<FantasyCriticUser> activePublisherUsers = leagueYear.Publishers.Where(x => x.User is not null).Select(x => x.User!).ToList();
@@ -119,7 +115,7 @@ public class ConsolidatedLeagueYearViewModel
     public Guid LeagueID { get; }
     public int Year { get; }
     public SupportedYearViewModel SupportedYear { get; }
-    public LeagueYearSettingsViewModel Settings { get; }
+    public LeagueYearSettingsResponse Settings { get; }
     public PublisherSlotRequirementsViewModel SlotInfo { get; }
     public IReadOnlyList<PlayerWithPublisherViewModel> Players { get; }
     public IReadOnlyList<PublisherViewModel> Publishers { get; }

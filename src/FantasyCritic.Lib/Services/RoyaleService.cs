@@ -203,8 +203,8 @@ public class RoyaleService
                 return Result.Failure("That game has already been released.");
             }
 
-            var fiveDaysFuture = currentDate.PlusDays(FUTURE_RELEASE_LIMIT_DAYS);
-            if (publisherGame.MasterGame.MasterGame.IsReleased(fiveDaysFuture))
+            var lockDate = currentDate.PlusDays(FUTURE_RELEASE_LIMIT_DAYS);
+            if (publisherGame.MasterGame.MasterGame.IsReleased(lockDate))
             {
                 return Result.Failure($"Game will release within {FUTURE_RELEASE_LIMIT_DAYS} days.");
             }

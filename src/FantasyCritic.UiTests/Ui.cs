@@ -31,7 +31,8 @@ public static class Ui
     public static async Task DragAsync(IPage page, ILocator source, ILocator target)
     {
         // Mouse coordinates are the viewport's, so a list further down a scrolling modal has to be scrolled to first.
-        await source.ScrollIntoViewIfNeededAsync();
+        // Hovering scrolls to it, and waits for it to stop moving if the modal is still sliding in.
+        await source.HoverAsync();
         var from = await source.BoundingBoxAsync() ?? throw new InvalidOperationException("The drag source isn't visible.");
         var to = await target.BoundingBoxAsync() ?? throw new InvalidOperationException("The drop target isn't visible.");
 
@@ -39,14 +40,21 @@ public static class Ui
         await page.Mouse.DownAsync();
         await page.Mouse.MoveAsync(from.X + (from.Width / 2), from.Y + (from.Height / 2) - 5, new() { Steps = 5 });
         await page.Mouse.MoveAsync(to.X + (to.Width / 2), to.Y + 2, new() { Steps = 20 });
+
+        // Sortable ignores the mouse for 30ms after it reorders a list on the way, so it needs another move after that to
+        // see where the mouse ended up.
+        await page.WaitForTimeoutAsync(100);
+        await page.Mouse.MoveAsync(to.X + (to.Width / 2) + 1, to.Y + 3);
         await page.Mouse.UpAsync();
     }
 
     /// <summary>
     /// Selects the first option whose text contains the given text, for selects whose option labels decorate a name.
+    /// Waits for that option first, as SelectOptionAsync would, since a modal's select may not have its options yet.
     /// </summary>
     public static async Task SelectOptionContainingAsync(ILocator select, string text)
     {
+        await Assertions.Expect(select.Locator("option", new() { HasText = text }).First).ToBeAttachedAsync();
         var labels = await select.Locator("option").AllTextContentsAsync();
         var index = labels.ToList().FindIndex(label => label.Contains(text, StringComparison.Ordinal));
         if (index < 0)
@@ -60,17 +68,70 @@ public static class Ui
     public static ILocator Dialog(IPage page, string title) => page.GetByRole(AriaRole.Dialog, new() { Name = title });
 
     /// <summary>
-    /// A league page sidebar action: a list item that opens a modal. bootstrap-vue gives it the button role and
-    /// bootstrap-vue-next may not, and some share their text with real buttons, so it is found as the list item.
+    /// Clicks a League page sidebar action, the button or link with exactly this name, opening the sidebar and the
+    /// group it's in first if they're closed. Some actions share their text with buttons elsewhere on the page (Draft
+    /// Game), so it's found within the sidebar: what the sidebar's toggle controls. Desktop widths only, where the
+    /// toggle shows; on a phone the sidebar is a sheet.
     /// </summary>
-    public static ILocator SidebarAction(IPage page, string text) =>
-        page.Locator("li").Filter(new() { HasTextRegex = new Regex($"^\\s*{Regex.Escape(text)}\\s*$"), Visible = true });
+    public static async Task ClickSidebarActionAsync(IPage page, string text)
+    {
+        var toggle = page.GetByRole(AriaRole.Button, new() { Name = "Hide Sidebar", Exact = true })
+            .Or(page.GetByRole(AriaRole.Button, new() { Name = "Show Sidebar", Exact = true }))
+            .Filter(new() { Visible = true });
+        var sidebarID = await toggle.GetAttributeAsync("aria-controls") ?? throw new InvalidOperationException("The sidebar's toggle controls nothing.");
+        var sidebar = page.Locator($"[id='{sidebarID}']");
+
+        // Hidden too, since a closed group keeps its items in the page.
+        var action = sidebar.GetByRole(AriaRole.Button, new() { Name = text, Exact = true, IncludeHidden = true })
+            .Or(sidebar.GetByRole(AriaRole.Link, new() { Name = text, Exact = true, IncludeHidden = true }));
+        await Assertions.Expect(action).ToHaveCountAsync(1);
+
+        // The closed things around it, innermost first: a group, or the collapsed sidebar itself.
+        while (await action.EvaluateAsync<string?>(
+                   """
+                   element => {
+                     for (let around = element.parentElement; around; around = around.parentElement) {
+                       const openers = around.id ? [...document.querySelectorAll(`[aria-controls="${around.id}"][aria-expanded="false"]`)] : [];
+                       if (openers.some(opener => opener.checkVisibility())) {
+                         return around.id;
+                       }
+                     }
+                     return null;
+                   }
+                   """) is { } closedID)
+        {
+            await page.Locator($"[aria-controls='{closedID}'][aria-expanded='false']").Filter(new() { Visible = true }).ClickAsync();
+            await Assertions.Expect(page.Locator($"[aria-controls='{closedID}'][aria-expanded='false']").Filter(new() { Visible = true })).ToHaveCountAsync(0);
+        }
+
+        await action.ClickAsync();
+    }
 
     /// <summary>
-    /// A real button, as opposed to a sidebar action with the same text.
+    /// A button by its exact text.
     /// </summary>
     public static ILocator ButtonElement(ILocator scope, string text) =>
         scope.Locator("button").Filter(new() { HasTextRegex = new Regex($"^\\s*{Regex.Escape(text)}\\s*$") });
+
+    /// <summary>
+    /// A link drawn as a button: a b-button with an href or a route. bootstrap-vue gives it the link role and
+    /// bootstrap-vue-next the button role, but either way it is an anchor, so it is found as one by its exact text.
+    /// </summary>
+    public static ILocator LinkButton(ILocator scope, string text) =>
+        scope.Locator("a").Filter(new() { HasTextRegex = new Regex($"^\\s*{Regex.Escape(text)}\\s*$") });
+
+    public static ILocator LinkButton(IPage page, string text) => LinkButton(page.Locator("body"), text);
+
+    /// <summary>
+    /// A b-pagination page button. bootstrap-vue draws these as menuitemradio, checked on the current page;
+    /// bootstrap-vue-next draws them as menuitem and marks the current page only with a class.
+    /// </summary>
+    public static ILocator PageButton(IPage page, int pageNumber)
+    {
+        var name = $"Go to page {pageNumber}";
+        return page.GetByRole(AriaRole.Menuitemradio, new() { Name = name, Exact = true })
+            .Or(page.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true }));
+    }
 
     /// <summary>
     /// For forms whose labels aren't tied to their inputs: the input straight after the label with this text.

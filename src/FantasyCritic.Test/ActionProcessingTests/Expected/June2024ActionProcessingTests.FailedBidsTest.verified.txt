@@ -75,7 +75,7 @@
     MasterGameID: 5757fb54-12c0-4bab-b3ed-bed8a11a9b61,
     GameName: Anger Foot,
     BidAmount: 3,
-    ProjectedPointsAtTimeOfBid: 93.4276763919953,
+    ProjectedPointsAtTimeOfBid: 113.1776763919953,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -235,7 +235,7 @@
     MasterGameID: 2feec932-1f15-495b-9743-4f6b5a1eca2d,
     GameName: Visions of Mana,
     BidAmount: 2,
-    ProjectedPointsAtTimeOfBid: 93.4276763919953,
+    ProjectedPointsAtTimeOfBid: 113.1776763919953,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -345,7 +345,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 31,
-    ProjectedPointsAtTimeOfBid: 76.6934508508906,
+    ProjectedPointsAtTimeOfBid: 96.4434508508906,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -625,7 +625,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 5,
-    ProjectedPointsAtTimeOfBid: 14.879622500993733333333333333,
+    ProjectedPointsAtTimeOfBid: 34.629622500993733333333333332,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -2005,7 +2005,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 45,
-    ProjectedPointsAtTimeOfBid: 122.9143655051869,
+    ProjectedPointsAtTimeOfBid: 142.6643655051869,
     FailureReason: No roster spots available. Attempted to conditionally drop game: The Wolf Among Us 2 but failed because: Publisher cannot drop any more 'Will Release' games,
     Outcome: No roster spots available. Attempted to conditionally drop game: The Wolf Among Us 2 but failed because: Publisher cannot drop any more 'Will Release' games
   },
@@ -2485,7 +2485,7 @@
     MasterGameID: a01716a9-1ed7-478a-ab8f-03f2a7c36a05,
     GameName: Life is Strange: Double Exposure,
     BidAmount: 8,
-    ProjectedPointsAtTimeOfBid: 39.188470445665909803921568628,
+    ProjectedPointsAtTimeOfBid: 58.938470445665909803921568628,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -2685,7 +2685,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 26,
-    ProjectedPointsAtTimeOfBid: 79.6871288078956,
+    ProjectedPointsAtTimeOfBid: 99.4371288078956,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -2765,7 +2765,7 @@
     MasterGameID: db8b344a-0a54-4cbf-a62d-1690118efa6e,
     GameName: Super Mario Party Jamboree,
     BidAmount: 1,
-    ProjectedPointsAtTimeOfBid: 66.3780366397873,
+    ProjectedPointsAtTimeOfBid: 68.0447366397873,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -3085,7 +3085,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 12,
-    ProjectedPointsAtTimeOfBid: 58.251039239764052941176470587,
+    ProjectedPointsAtTimeOfBid: 78.00103923976405294117647059,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -3355,7 +3355,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 2,
-    ProjectedPointsAtTimeOfBid: 127.71768218274427142857142858,
+    ProjectedPointsAtTimeOfBid: 147.46768218274427142857142858,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -3385,7 +3385,7 @@
     MasterGameID: db8b344a-0a54-4cbf-a62d-1690118efa6e,
     GameName: Super Mario Party Jamboree,
     BidAmount: 2,
-    ProjectedPointsAtTimeOfBid: 333.48700645824446666666666662,
+    ProjectedPointsAtTimeOfBid: 342.65370645824446666666666662,
     FailureReason: Bid lost on tiebreakers.,
     Outcome: Bid lost on tiebreakers.
   },
@@ -3445,7 +3445,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 33,
-    ProjectedPointsAtTimeOfBid: 75.4099901890317,
+    ProjectedPointsAtTimeOfBid: 55.6599901890317,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -3455,7 +3455,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 41,
-    ProjectedPointsAtTimeOfBid: 163.03302725330704444444444444,
+    ProjectedPointsAtTimeOfBid: 182.78302725330704444444444444,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -3475,7 +3475,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 87,
-    ProjectedPointsAtTimeOfBid: 97.8998084089302,
+    ProjectedPointsAtTimeOfBid: 117.6498084089302,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -3535,7 +3535,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 23,
-    ProjectedPointsAtTimeOfBid: 102.18811675770613157894736842,
+    ProjectedPointsAtTimeOfBid: 121.93811675770613157894736842,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -3715,7 +3715,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 30,
-    ProjectedPointsAtTimeOfBid: 100.9371042912668,
+    ProjectedPointsAtTimeOfBid: 120.6871042912668,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -3785,7 +3785,7 @@
     MasterGameID: c278a522-b7a5-4164-ae7c-f17c50d35d6c,
     GameName: The Rise of the Golden Idol,
     BidAmount: 1,
-    ProjectedPointsAtTimeOfBid: 93.4276763919953,
+    ProjectedPointsAtTimeOfBid: 113.1776763919953,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -3855,7 +3855,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 31,
-    ProjectedPointsAtTimeOfBid: 14.879622500993733333333333333,
+    ProjectedPointsAtTimeOfBid: 34.629622500993733333333333332,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -4075,7 +4075,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 16,
-    ProjectedPointsAtTimeOfBid: 79.6871288078956,
+    ProjectedPointsAtTimeOfBid: 99.4371288078956,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -4085,7 +4085,7 @@
     MasterGameID: d40a3b01-bf2e-49f6-bf11-cd8f1f78cd02,
     GameName: Dragon Quest III HD-2D Remake,
     BidAmount: 15,
-    ProjectedPointsAtTimeOfBid: 164.06764316098091428571428571,
+    ProjectedPointsAtTimeOfBid: 173.23434316098091428571428571,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -4415,7 +4415,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 25,
-    ProjectedPointsAtTimeOfBid: 117.78183202886592857142857143,
+    ProjectedPointsAtTimeOfBid: 137.53183202886592857142857143,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -4485,7 +4485,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 17,
-    ProjectedPointsAtTimeOfBid: 235.02853603610391111111111112,
+    ProjectedPointsAtTimeOfBid: 263.94523603610391111111111112,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -4515,7 +4515,7 @@
     MasterGameID: 57a6fc8f-6418-4d4e-9e42-3b629ba96598,
     GameName: ANTONBLAST,
     BidAmount: 3,
-    ProjectedPointsAtTimeOfBid: 93.4276763919953,
+    ProjectedPointsAtTimeOfBid: 113.1776763919953,
     FailureReason: Bid lost on tiebreakers.,
     Outcome: Bid lost on tiebreakers.
   },
@@ -4575,7 +4575,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 30,
-    ProjectedPointsAtTimeOfBid: 85.21608830135564285714285714,
+    ProjectedPointsAtTimeOfBid: 65.46608830135564285714285714,
     FailureReason: Bid lost on tiebreakers.,
     Outcome: Bid lost on tiebreakers.
   },
@@ -4775,7 +4775,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 5,
-    ProjectedPointsAtTimeOfBid: 333.48700645824446666666666662,
+    ProjectedPointsAtTimeOfBid: 342.65370645824446666666666662,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -5105,7 +5105,7 @@
     MasterGameID: 367b4d07-d1d1-49ed-9bc7-add741f763fd,
     GameName: Replaced,
     BidAmount: 1,
-    ProjectedPointsAtTimeOfBid: 93.4276763919953,
+    ProjectedPointsAtTimeOfBid: 113.1776763919953,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -5145,7 +5145,7 @@
     MasterGameID: 460c1130-8c11-4ce0-b91c-898e83c80b36,
     GameName: Squirrel with a Gun,
     BidAmount: 0,
-    ProjectedPointsAtTimeOfBid: 212.08846985128898709677419356,
+    ProjectedPointsAtTimeOfBid: 192.33846985128898709677419356,
     FailureReason: Game is no longer eligible: Cannot counter pick a game that no other player is publishing.,
     Outcome: Game is no longer eligible: Cannot counter pick a game that no other player is publishing.
   },
@@ -5195,7 +5195,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 31,
-    ProjectedPointsAtTimeOfBid: 137.5629193368548,
+    ProjectedPointsAtTimeOfBid: 135.8962193368548,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -5265,7 +5265,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 31,
-    ProjectedPointsAtTimeOfBid: 93.92988224282289189189189189,
+    ProjectedPointsAtTimeOfBid: 113.67988224282289189189189189,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -5305,7 +5305,7 @@
     MasterGameID: e0f1c6ef-dd9c-41fe-acfe-c65c9fc11f5d,
     GameName: Astro Bot,
     BidAmount: 3,
-    ProjectedPointsAtTimeOfBid: 108.8305596187419,
+    ProjectedPointsAtTimeOfBid: 89.0805596187419,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -5855,7 +5855,7 @@
     MasterGameID: 367b4d07-d1d1-49ed-9bc7-add741f763fd,
     GameName: Replaced,
     BidAmount: 1,
-    ProjectedPointsAtTimeOfBid: 143.97732495515170000000000001,
+    ProjectedPointsAtTimeOfBid: 163.72732495515170000000000001,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -5895,7 +5895,7 @@
     MasterGameID: db8b344a-0a54-4cbf-a62d-1690118efa6e,
     GameName: Super Mario Party Jamboree,
     BidAmount: 6,
-    ProjectedPointsAtTimeOfBid: 160.8946006296779,
+    ProjectedPointsAtTimeOfBid: 180.6446006296779,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -6035,7 +6035,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 15,
-    ProjectedPointsAtTimeOfBid: 164.06764316098091428571428571,
+    ProjectedPointsAtTimeOfBid: 173.23434316098091428571428571,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -6155,7 +6155,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 34.7622626630975,
+    ProjectedPointsAtTimeOfBid: 54.5122626630975,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -6835,7 +6835,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 70.8459530537080,
+    ProjectedPointsAtTimeOfBid: 90.5959530537080,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -6865,7 +6865,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 12,
-    ProjectedPointsAtTimeOfBid: 100.33903037001503157894736842,
+    ProjectedPointsAtTimeOfBid: 102.00573037001503157894736842,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -6915,7 +6915,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 25,
-    ProjectedPointsAtTimeOfBid: 106.37411498588992222222222222,
+    ProjectedPointsAtTimeOfBid: 126.12411498588992222222222222,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -7185,7 +7185,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 109.42249396497347142857142857,
+    ProjectedPointsAtTimeOfBid: 129.17249396497347142857142857,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -7715,7 +7715,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 6,
-    ProjectedPointsAtTimeOfBid: 312.4354021344084,
+    ProjectedPointsAtTimeOfBid: 341.3521021344084,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -8155,7 +8155,7 @@
     MasterGameID: db8b344a-0a54-4cbf-a62d-1690118efa6e,
     GameName: Super Mario Party Jamboree,
     BidAmount: 4,
-    ProjectedPointsAtTimeOfBid: 14.879622500993733333333333333,
+    ProjectedPointsAtTimeOfBid: 34.629622500993733333333333332,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -8225,7 +8225,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 11,
-    ProjectedPointsAtTimeOfBid: 76.6934508508906,
+    ProjectedPointsAtTimeOfBid: 96.4434508508906,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -9615,7 +9615,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 5,
-    ProjectedPointsAtTimeOfBid: 212.57514579832725806451612904,
+    ProjectedPointsAtTimeOfBid: 214.24184579832725806451612904,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -9955,7 +9955,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 11,
-    ProjectedPointsAtTimeOfBid: 137.5629193368548,
+    ProjectedPointsAtTimeOfBid: 135.8962193368548,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -10225,7 +10225,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 12,
-    ProjectedPointsAtTimeOfBid: 160.8946006296779,
+    ProjectedPointsAtTimeOfBid: 180.6446006296779,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -10575,7 +10575,7 @@
     MasterGameID: e0f1c6ef-dd9c-41fe-acfe-c65c9fc11f5d,
     GameName: Astro Bot,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 104.01677993023320000000000000,
+    ProjectedPointsAtTimeOfBid: 123.76677993023320000000000000,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -10925,7 +10925,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 23,
-    ProjectedPointsAtTimeOfBid: 147.93194462831510000000000001,
+    ProjectedPointsAtTimeOfBid: 167.68194462831510000000000001,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -11195,7 +11195,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 36.076162629817787804878048779,
+    ProjectedPointsAtTimeOfBid: 55.826162629817787804878048778,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -11355,7 +11355,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 30,
-    ProjectedPointsAtTimeOfBid: 85.21608830135564285714285714,
+    ProjectedPointsAtTimeOfBid: 65.46608830135564285714285714,
     FailureReason: Bid lost on tiebreakers.,
     Outcome: Bid lost on tiebreakers.
   },
@@ -11415,7 +11415,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 3,
-    ProjectedPointsAtTimeOfBid: 183.2934641883061,
+    ProjectedPointsAtTimeOfBid: 184.9601641883061,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -11638,6 +11638,16 @@
     ProjectedPointsAtTimeOfBid: 42.401962798166759259259259259,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
+  },
+  {
+    BidID: 652648b6-8ed8-4822-a3ce-e4f7bab124e5,
+    PublisherID: 40008328-a63d-4b2a-b0f5-e481aa35e1d1,
+    MasterGameID: 6d8c5563-780c-4dc0-80cd-d416a1abad93,
+    GameName: The Alters,
+    BidAmount: 2,
+    ProjectedPointsAtTimeOfBid: 109.9091283016322,
+    FailureReason: No roster spots available. Attempted to conditionally drop game: Stormgate but failed because: Publisher cannot drop any more 'Will Release' games,
+    Outcome: No roster spots available. Attempted to conditionally drop game: Stormgate but failed because: Publisher cannot drop any more 'Will Release' games
   },
   {
     BidID: 652b7ee2-71e1-40d4-9cd7-e3b487c493bc,
@@ -12645,7 +12655,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 45,
-    ProjectedPointsAtTimeOfBid: 163.2354189309503,
+    ProjectedPointsAtTimeOfBid: 143.4854189309503,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -12865,7 +12875,7 @@
     MasterGameID: 9cd92e93-5fde-4384-bad8-39102595704a,
     GameName: Warhammer 40,000: Space Marine 2,
     BidAmount: 0,
-    ProjectedPointsAtTimeOfBid: 177.1951394963835,
+    ProjectedPointsAtTimeOfBid: 196.9451394963835,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -13215,7 +13225,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 5,
-    ProjectedPointsAtTimeOfBid: 121.9306879809299,
+    ProjectedPointsAtTimeOfBid: 141.6806879809299,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -13245,7 +13255,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 25,
-    ProjectedPointsAtTimeOfBid: 30.611813749608857142857142858,
+    ProjectedPointsAtTimeOfBid: 50.361813749608857142857142858,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -13895,7 +13905,7 @@
     MasterGameID: a01716a9-1ed7-478a-ab8f-03f2a7c36a05,
     GameName: Life is Strange: Double Exposure,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 58.402945725600977777777777776,
+    ProjectedPointsAtTimeOfBid: 78.15294572560097777777777777,
     FailureReason: Not enough budget.,
     Outcome: Not enough budget.
   },
@@ -14105,7 +14115,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 99.5323313136584,
+    ProjectedPointsAtTimeOfBid: 119.2823313136584,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -14615,7 +14625,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 0,
-    ProjectedPointsAtTimeOfBid: 177.1951394963835,
+    ProjectedPointsAtTimeOfBid: 196.9451394963835,
     FailureReason: Bid lost on tiebreakers.,
     Outcome: Bid lost on tiebreakers.
   },
@@ -14725,7 +14735,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 100.9371042912668,
+    ProjectedPointsAtTimeOfBid: 120.6871042912668,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -15215,7 +15225,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 37,
-    ProjectedPointsAtTimeOfBid: 58.251039239764052941176470587,
+    ProjectedPointsAtTimeOfBid: 78.00103923976405294117647059,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -15385,7 +15395,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 7,
-    ProjectedPointsAtTimeOfBid: 93.4276763919953,
+    ProjectedPointsAtTimeOfBid: 113.1776763919953,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -15395,7 +15405,7 @@
     MasterGameID: 9907b22d-462a-48b4-aee8-9c0d8a34c063,
     GameName: Avowed,
     BidAmount: 14,
-    ProjectedPointsAtTimeOfBid: 55.51752478719148461538461538,
+    ProjectedPointsAtTimeOfBid: 75.26752478719148461538461538,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -15515,7 +15525,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 31.7710032080640,
+    ProjectedPointsAtTimeOfBid: 51.5210032080640,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -15965,7 +15975,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 167.1993693643914,
+    ProjectedPointsAtTimeOfBid: 186.9493693643914,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -16185,7 +16195,7 @@
     MasterGameID: db8b344a-0a54-4cbf-a62d-1690118efa6e,
     GameName: Super Mario Party Jamboree,
     BidAmount: 2,
-    ProjectedPointsAtTimeOfBid: 147.58928331435984285714285713,
+    ProjectedPointsAtTimeOfBid: 167.33928331435984285714285713,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -16945,7 +16955,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 112.6504542187774,
+    ProjectedPointsAtTimeOfBid: 132.4004542187774,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -17725,7 +17735,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 38.003993106923941379310344828,
+    ProjectedPointsAtTimeOfBid: 57.753993106923941379310344828,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -18205,7 +18215,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 62.9999891166690,
+    ProjectedPointsAtTimeOfBid: 82.7499891166690,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -18455,7 +18465,7 @@
     MasterGameID: 3093111c-6b74-405a-9372-23e1e368f242,
     GameName: Kingdom Come: Deliverance II,
     BidAmount: 15,
-    ProjectedPointsAtTimeOfBid: 58.402945725600977777777777776,
+    ProjectedPointsAtTimeOfBid: 78.15294572560097777777777777,
     FailureReason: Not enough budget.,
     Outcome: Not enough budget.
   },
@@ -18790,6 +18800,16 @@
     Outcome: Publisher was outbid.
   },
   {
+    BidID: a505d226-43a8-42ea-a724-7d7c0308c244,
+    PublisherID: 87ddd6c6-f1cc-4cd1-8dd7-0dc057c1e9d7,
+    MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
+    GameName: The Legend of Zelda: Echoes of Wisdom,
+    BidAmount: 10,
+    ProjectedPointsAtTimeOfBid: 190.9157024857540,
+    FailureReason: Bid lost on tiebreakers.,
+    Outcome: Bid lost on tiebreakers.
+  },
+  {
     BidID: a51e44cf-5d64-4708-9e91-774fbc1f942a,
     PublisherID: 46de6b91-b8f3-47d5-8771-1ec28929dfde,
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
@@ -18985,7 +19005,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 27,
-    ProjectedPointsAtTimeOfBid: 77.02233778143255555555555556,
+    ProjectedPointsAtTimeOfBid: 96.77233778143255555555555555,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -19015,7 +19035,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 5,
-    ProjectedPointsAtTimeOfBid: 212.57514579832725806451612904,
+    ProjectedPointsAtTimeOfBid: 214.24184579832725806451612904,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -19155,7 +19175,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 24,
-    ProjectedPointsAtTimeOfBid: 85.7665731356659,
+    ProjectedPointsAtTimeOfBid: 105.5165731356659,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -19265,7 +19285,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 30,
-    ProjectedPointsAtTimeOfBid: 92.09979186719394210526315789,
+    ProjectedPointsAtTimeOfBid: 111.84979186719394210526315789,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -19645,7 +19665,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 15,
-    ProjectedPointsAtTimeOfBid: 121.7477119075371,
+    ProjectedPointsAtTimeOfBid: 101.9977119075371,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -19755,7 +19775,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 5,
-    ProjectedPointsAtTimeOfBid: 93.4276763919953,
+    ProjectedPointsAtTimeOfBid: 113.1776763919953,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -21980,16 +22000,6 @@
     Outcome: Publisher was outbid.
   },
   {
-    BidID: c0b22da5-0f9d-4500-8110-dc96124b7bce,
-    PublisherID: 8bff5eff-21d1-4f8c-90ac-405605edbd19,
-    MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
-    GameName: The Legend of Zelda: Echoes of Wisdom,
-    BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 178.80680468950937142857142858,
-    FailureReason: Bid lost on tiebreakers.,
-    Outcome: Bid lost on tiebreakers.
-  },
-  {
     BidID: c0c51ed6-be7c-4443-bc72-447dd770e9e2,
     PublisherID: 021ed0e5-7773-48ce-94ff-e5ddc68b646d,
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
@@ -22385,7 +22395,7 @@
     MasterGameID: d40a3b01-bf2e-49f6-bf11-cd8f1f78cd02,
     GameName: Dragon Quest III HD-2D Remake,
     BidAmount: 6,
-    ProjectedPointsAtTimeOfBid: 85.7665731356659,
+    ProjectedPointsAtTimeOfBid: 105.5165731356659,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -22415,7 +22425,7 @@
     MasterGameID: fcadfdc3-3bf0-4ed6-9641-7615fab21817,
     GameName: World of Warcraft: The War Within,
     BidAmount: 7,
-    ProjectedPointsAtTimeOfBid: 93.4276763919953,
+    ProjectedPointsAtTimeOfBid: 113.1776763919953,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -22425,7 +22435,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 6,
-    ProjectedPointsAtTimeOfBid: 312.4354021344084,
+    ProjectedPointsAtTimeOfBid: 341.3521021344084,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -23265,7 +23275,7 @@
     MasterGameID: 9db02b27-85c1-4b4f-b99e-ed9243899bd1,
     GameName: Neva,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 58.402945725600977777777777776,
+    ProjectedPointsAtTimeOfBid: 78.15294572560097777777777777,
     FailureReason: Not enough budget.,
     Outcome: Not enough budget.
   },
@@ -23385,7 +23395,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 17,
-    ProjectedPointsAtTimeOfBid: 183.2934641883061,
+    ProjectedPointsAtTimeOfBid: 184.9601641883061,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -23395,7 +23405,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 12,
-    ProjectedPointsAtTimeOfBid: 160.8946006296779,
+    ProjectedPointsAtTimeOfBid: 180.6446006296779,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -23795,7 +23805,7 @@
     MasterGameID: fd4d2de3-ca2d-4677-959d-22eef48e2395,
     GameName: I Am Your Beast,
     BidAmount: 0,
-    ProjectedPointsAtTimeOfBid: 177.1951394963835,
+    ProjectedPointsAtTimeOfBid: 196.9451394963835,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -23995,7 +24005,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 15,
-    ProjectedPointsAtTimeOfBid: 30.611813749608857142857142858,
+    ProjectedPointsAtTimeOfBid: 50.361813749608857142857142858,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -24065,7 +24075,7 @@
     MasterGameID: cda341b4-ca23-419c-92de-24d4197496d9,
     GameName: Dragon Age: The Veilguard,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 58.402945725600977777777777776,
+    ProjectedPointsAtTimeOfBid: 78.15294572560097777777777777,
     FailureReason: Not enough budget.,
     Outcome: Not enough budget.
   },
@@ -24335,7 +24345,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 16,
-    ProjectedPointsAtTimeOfBid: 121.7477119075371,
+    ProjectedPointsAtTimeOfBid: 101.9977119075371,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -24405,7 +24415,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 8,
-    ProjectedPointsAtTimeOfBid: 66.3780366397873,
+    ProjectedPointsAtTimeOfBid: 68.0447366397873,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -24555,7 +24565,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 100.6695595762185,
+    ProjectedPointsAtTimeOfBid: 80.9195595762185,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -25045,7 +25055,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 35,
-    ProjectedPointsAtTimeOfBid: 39.188470445665909803921568628,
+    ProjectedPointsAtTimeOfBid: 58.938470445665909803921568628,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -25355,7 +25365,7 @@
     MasterGameID: 6d8c5563-780c-4dc0-80cd-d416a1abad93,
     GameName: The Alters,
     BidAmount: 0,
-    ProjectedPointsAtTimeOfBid: 177.1951394963835,
+    ProjectedPointsAtTimeOfBid: 196.9451394963835,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -25405,7 +25415,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 30,
-    ProjectedPointsAtTimeOfBid: 85.86939387462026470588235294,
+    ProjectedPointsAtTimeOfBid: 105.61939387462026470588235294,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -25675,7 +25685,7 @@
     MasterGameID: df8541db-7d99-4154-8104-6fecb43fd2d1,
     GameName: Tiny Glade,
     BidAmount: 0,
-    ProjectedPointsAtTimeOfBid: 177.1951394963835,
+    ProjectedPointsAtTimeOfBid: 196.9451394963835,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -25705,7 +25715,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 4,
-    ProjectedPointsAtTimeOfBid: 333.48700645824446666666666662,
+    ProjectedPointsAtTimeOfBid: 342.65370645824446666666666662,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -25725,7 +25735,7 @@
     MasterGameID: e50954b5-e845-45cb-96e2-8d26de85e589,
     GameName: Cat Quest III,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 58.402945725600977777777777776,
+    ProjectedPointsAtTimeOfBid: 78.15294572560097777777777777,
     FailureReason: Not enough budget.,
     Outcome: Not enough budget.
   },
@@ -25975,7 +25985,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 6,
-    ProjectedPointsAtTimeOfBid: 75.4099901890317,
+    ProjectedPointsAtTimeOfBid: 55.6599901890317,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -26295,7 +26305,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 15,
-    ProjectedPointsAtTimeOfBid: 79.23208882102388571428571429,
+    ProjectedPointsAtTimeOfBid: 88.39878882102388571428571429,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -26995,7 +27005,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 17,
-    ProjectedPointsAtTimeOfBid: 43.8166386002078,
+    ProjectedPointsAtTimeOfBid: 52.9833386002078,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -27375,7 +27385,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 33,
-    ProjectedPointsAtTimeOfBid: 77.02233778143255555555555556,
+    ProjectedPointsAtTimeOfBid: 96.77233778143255555555555555,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -27475,7 +27485,7 @@
     MasterGameID: 47eb6cd3-4d61-4d6b-9486-833106c0cd8d,
     GameName: Mario & Luigi: Brothership,
     BidAmount: 50,
-    ProjectedPointsAtTimeOfBid: 57.925186921731122222222222222,
+    ProjectedPointsAtTimeOfBid: 77.675186921731122222222222222,
     FailureReason: Not enough budget.,
     Outcome: Not enough budget.
   },
@@ -27505,7 +27515,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 20,
-    ProjectedPointsAtTimeOfBid: 143.97732495515170000000000001,
+    ProjectedPointsAtTimeOfBid: 163.72732495515170000000000001,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -27755,7 +27765,7 @@
     MasterGameID: 4ccba74e-116a-4207-9dc7-078a5d295b19,
     GameName: F1 Manager 2024,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 58.402945725600977777777777776,
+    ProjectedPointsAtTimeOfBid: 78.15294572560097777777777777,
     FailureReason: Not enough budget.,
     Outcome: Not enough budget.
   },
@@ -27905,7 +27915,7 @@
     MasterGameID: cda341b4-ca23-419c-92de-24d4197496d9,
     GameName: Dragon Age: The Veilguard,
     BidAmount: 10,
-    ProjectedPointsAtTimeOfBid: 134.62281169803093333333333333,
+    ProjectedPointsAtTimeOfBid: 136.28951169803093333333333333,
     FailureReason: Bid lost on tiebreakers.,
     Outcome: Bid lost on tiebreakers.
   },
@@ -27945,7 +27955,7 @@
     MasterGameID: 66fafab2-ae2a-46d7-84cb-bb0da6447655,
     GameName: Call of Duty: Black Ops 6,
     BidAmount: 5,
-    ProjectedPointsAtTimeOfBid: 167.1993693643914,
+    ProjectedPointsAtTimeOfBid: 186.9493693643914,
     FailureReason: No eligible roster spots available.,
     Outcome: No eligible roster spots available.
   },
@@ -28125,7 +28135,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 1,
-    ProjectedPointsAtTimeOfBid: 158.53602373097256666666666667,
+    ProjectedPointsAtTimeOfBid: 178.28602373097256666666666667,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -28525,7 +28535,7 @@
     MasterGameID: 1684a366-917d-468e-8bba-ba4cc8fe31bf,
     GameName: Mina the Hollower,
     BidAmount: 1,
-    ProjectedPointsAtTimeOfBid: 322.16737301199932727272727270,
+    ProjectedPointsAtTimeOfBid: 341.91737301199932727272727270,
     FailureReason: Game is no longer eligible: Cannot counter pick a game that no other player is publishing.,
     Outcome: Game is no longer eligible: Cannot counter pick a game that no other player is publishing.
   },
@@ -28905,7 +28915,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 2,
-    ProjectedPointsAtTimeOfBid: 127.71768218274427142857142858,
+    ProjectedPointsAtTimeOfBid: 147.46768218274427142857142858,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -28925,7 +28935,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 23,
-    ProjectedPointsAtTimeOfBid: 100.4996110543296,
+    ProjectedPointsAtTimeOfBid: 120.2496110543296,
     FailureReason: No roster spots available.,
     Outcome: No roster spots available.
   },
@@ -29305,7 +29315,7 @@
     MasterGameID: d40a3b01-bf2e-49f6-bf11-cd8f1f78cd02,
     GameName: Dragon Quest III HD-2D Remake,
     BidAmount: 7,
-    ProjectedPointsAtTimeOfBid: 102.18811675770613157894736842,
+    ProjectedPointsAtTimeOfBid: 121.93811675770613157894736842,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },
@@ -29375,7 +29385,7 @@
     MasterGameID: 9f7382a5-acf3-4798-a10b-e8e678d8d4f2,
     GameName: The Legend of Zelda: Echoes of Wisdom,
     BidAmount: 25,
-    ProjectedPointsAtTimeOfBid: 141.1115401144348,
+    ProjectedPointsAtTimeOfBid: 160.8615401144348,
     FailureReason: Publisher was outbid.,
     Outcome: Publisher was outbid.
   },

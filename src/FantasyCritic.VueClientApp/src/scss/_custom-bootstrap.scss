@@ -1,0 +1,43 @@
+// Bootstrap, configured with the site's theme. Everything that needs its variables, functions or CSS uses this module.
+@forward 'bootstrap/scss/bootstrap' with (
+  // Set brand colors
+  $primary: #d6993a,
+  $secondary: #3a3a3a,
+  $success: #45621d,
+  $info: #3aacd6,
+  $warning: #d96b36,
+  $danger: #aa1e1e,
+
+  $dark: #15171a,
+
+  // Text and ticks on the brand orange of active tabs, checkboxes, dropdown items and pages. White is unreadable on it.
+  $component-active-color: #000,
+
+  // Bootstrap's grey for a dark menu. Its default is for a white one.
+  $dropdown-header-color: #adb5bd,
+
+  $card-bg: #3a3a3a,
+  $btn-border-radius: 0.4rem,
+  $btn-border-radius-sm: 0.3rem,
+  $btn-border-radius-lg: 0.6rem,
+  $nav-pills-border-radius: 0.4rem,
+  // A shade lighter than the page, with an edge, so a modal stands out from the page's dark sections behind it.
+  $modal-content-bg: var(--bs-secondary-bg),
+  $modal-content-border-radius: 0,
+  $modal-header-border-width: 0,
+  $modal-footer-border-width: 0,
+
+  $table-color: #ffffff,
+  $table-bg: #222222,
+  $table-striped-bg: #333333,
+
+  $link-decoration: none,
+  $link-hover-decoration: underline,
+  $link-hover-color: #a27022,
+  // The site is dark (index.html's data-bs-theme). Links keep the brand colour.
+  $link-color-dark: #d6993a,
+  $alert-border-radius: 0,
+  $alert-border-width: 0,
+  $hr-opacity: 1,
+  $hr-border-color: #fff
+);

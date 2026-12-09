@@ -19,7 +19,7 @@ public sealed class GameStatsTests : UiTestBase
     public async Task SectionLinksSwitchPanels()
     {
         var page = await NewPageAsync();
-        await page.GotoAsync("/advancedGameStats");
+        await page.GotoAsync("/advanced-game-stats");
         await Expect(page.GetByText("This is a list of unreleased games")).ToBeVisibleAsync();
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Longest Tenured (Released)" }).ClickAsync();
@@ -32,14 +32,14 @@ public sealed class GameStatsTests : UiTestBase
 
         await page.RunAndWaitForRequestAsync(
             () => page.GetByRole(AriaRole.Combobox, new() { Name = "Year" }).SelectOptionAsync("2025"),
-            new Regex("/api/game/GetMostDreamsDashedGames\\?year=2025$"));
+            new Regex("/api/Game/GetMostDreamsDashedGames\\?year=2025$"));
     }
 
     [Test]
     public async Task UnannouncedGamesShowOnlyWhenAsked()
     {
         var page = await NewPageAsync();
-        await Ui.PlantJsonAsync(page, "**/api/game/GetLongestTenuredGames*", async route =>
+        await Ui.PlantJsonAsync(page, "**/api/Game/GetLongestTenuredGames*", async route =>
         {
             var games = new JsonArray((await Ui.FetchJsonAsync(route)).AsArray().Take(3).Select(game => game!.DeepClone()).ToArray());
             games[0]!["masterGame"]!["gameName"] = "Unannounced Game";
@@ -47,7 +47,7 @@ public sealed class GameStatsTests : UiTestBase
             return games;
         });
 
-        await page.GotoAsync("/advancedGameStats");
+        await page.GotoAsync("/advanced-game-stats");
         var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
         await Expect(rows).ToHaveCountAsync(2);
         await Expect(page.GetByRole(AriaRole.Table)).Not.ToContainTextAsync("Unannounced Game");
@@ -62,17 +62,17 @@ public sealed class GameStatsTests : UiTestBase
     public async Task GameChangesButtonsFilterByMode()
     {
         var page = await NewPageAsync();
-        await page.GotoAsync("/gameChanges");
+        await page.GotoAsync("/game-changes");
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table)).First).ToBeVisibleAsync();
 
         await page.RunAndWaitForRequestAsync(
             () => page.GetByRole(AriaRole.Button, new() { Name = "New games" }).ClickAsync(),
-            new Regex("/api/game/GetRecentMasterGameChanges\\?mode=NewGames$"));
+            new Regex("/api/Game/GetRecentMasterGameChanges\\?mode=1$"));
         await Expect(page.GetByRole(AriaRole.Table)).ToBeVisibleAsync();
 
         await page.RunAndWaitForRequestAsync(
             () => page.GetByRole(AriaRole.Button, new() { Name = "Changes", Exact = true }).ClickAsync(),
-            new Regex("/api/game/GetRecentMasterGameChanges\\?mode=Changes$"));
+            new Regex("/api/Game/GetRecentMasterGameChanges\\?mode=2$"));
         await Expect(page.GetByRole(AriaRole.Table)).ToBeVisibleAsync();
     }
 
@@ -82,7 +82,7 @@ public sealed class GameStatsTests : UiTestBase
         var user = await NewUserAsync();
         var year = await LeagueTestHelpers.GetOpenYearAsync(user.Session);
         var page = await NewPageAsync();
-        var templates = (await Ui.GetJsonAsync(page, $"/api/game/MasterGameYear/{year}")).AsArray();
+        var templates = (await Ui.GetJsonAsync(page, $"/api/Game/MasterGameYear/{year}")).AsArray();
         Assert.That(templates, Has.Count.GreaterThanOrEqualTo(4), $"The local database has too few master games for {year}.");
 
         var today = DateTime.Today;
@@ -95,9 +95,9 @@ public sealed class GameStatsTests : UiTestBase
             masterGame["tags"] = new JsonArray();
             return (JsonNode)new JsonObject { ["masterGame"] = masterGame, ["desireFactor"] = planted.Length - index };
         }).ToArray());
-        await Ui.PlantJsonAsync(page, "**/api/game/GetMostDesiredReviews", _ => Task.FromResult<JsonNode>(reviews));
+        await Ui.PlantJsonAsync(page, "**/api/Game/GetMostDesiredReviews", _ => Task.FromResult<JsonNode>(reviews));
 
-        await page.GotoAsync("/mostDesiredReviews");
+        await page.GotoAsync("/most-desired-reviews");
         var table = page.GetByRole(AriaRole.Table);
         var rows = Ui.BodyRows(table);
         await Expect(rows).ToHaveCountAsync(4);

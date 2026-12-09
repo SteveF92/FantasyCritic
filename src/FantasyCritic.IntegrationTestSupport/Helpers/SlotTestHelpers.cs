@@ -47,7 +47,6 @@ public static class SlotTestHelpers
             TiebreakSystem = "LowestProjectedPoints",
             ReleaseSystem = "MustBeReleased",
             IneligibleGameSystem = "DroppableAsWillNotRelease",
-            HasSpecialSlots = specialSlotTags.Count > 0,
             SpecialGameSlots = specialSlotTags
                 .Select((tags, position) => new SpecialGameSlotViewModel { SpecialSlotPosition = position, RequiredTags = tags.ToList() })
                 .ToList(),
@@ -90,7 +89,11 @@ public static class SlotTestHelpers
         var games = await GetAvailableGamesAsync(league, tagPerGame.Length);
         for (var i = 0; i < games.Count; i++)
         {
-            await SetTagsAsync(league, games[i], tagPerGame[i]);
+            // The server refuses an override that matches the game's own tags.
+            if (!games[i].Tags.SequenceEqual([tagPerGame[i]]))
+            {
+                await SetTagsAsync(league, games[i], tagPerGame[i]);
+            }
         }
 
         return games;
@@ -123,9 +126,9 @@ public static class SlotTestHelpers
             AllowIneligibleSlot = false,
         });
 
-    public static async Task EditSettingsAsync(LeagueFixture league, Action<LeagueYearSettingsViewModel> change)
+    public static async Task EditSettingsAsync(LeagueFixture league, Action<LeagueYearSettingsRequest> change)
     {
-        var settings = await league.Manager.League.GetLeagueYearOptionsAsync(league.LeagueID, league.Year);
+        var settings = (await league.Manager.League.GetLeagueYearOptionsAsync(league.LeagueID, league.Year)).ToRequest();
         change(settings);
         await league.Manager.LeagueManager.EditLeagueYearSettingsAsync(new EditLeagueYearRequest
         {

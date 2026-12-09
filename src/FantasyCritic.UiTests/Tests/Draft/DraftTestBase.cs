@@ -37,8 +37,7 @@ public abstract class DraftTestBase : UiTestBase
     {
         var row = scope.GetByRole(AriaRole.Row).Filter(new() { Has = scope.Page.GetByRole(AriaRole.Cell, new() { Name = gameName, Exact = true }) }).First;
         await row.GetByRole(AriaRole.Button, new() { Name = "Select" }).ClickAsync();
-        await Expect(scope.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" })).ToBeVisibleAsync();
+        // The draft forms show the game under a heading; the bid forms, in place of the list.
+        await Expect(scope.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" }).Or(scope.GetByRole(AriaRole.Region, new() { Name = "Selected Game" }))).ToBeVisibleAsync();
     }
-
-    protected static ILocator WarningDialog(IPage page) => Ui.Dialog(page, "Warning!");
 }

@@ -1,25 +1,35 @@
 ---
-description: Vue SPA conventions under FantasyCritic.ClientAppVue2
-globs: "**/FantasyCritic.ClientAppVue2/**/*.{vue,ts,js}"
+description: Vue SPA conventions under FantasyCritic.VueClientApp
+globs: "**/FantasyCritic.VueClientApp/**/*.{vue,ts,js}"
 alwaysApply: false
 ---
 
-# Client app (`FantasyCritic.ClientAppVue2`)
+# Client app (`FantasyCritic.VueClientApp`)
 
 ## Stack
 
-- **Vue 2.7** (Options API in existing views/components—match the file you are editing).
-- **Vite** for dev/build; **Bootstrap 4** + **bootstrap-vue** for UI primitives.
-- **Luxon** for dates/times in the browser; **axios** for HTTP.
+- **Vue 3**, Options API with `<script lang="ts">`; stateful helpers are composables called from `setup()`.
+- Use the Composition API (`<script setup lang="ts">`) only when it does something the Options API truly can't, such as a generic component (`components/generic/multiselect.vue`).
+- **Vite** for dev/build; **Bootstrap 5** + **bootstrap-vue-next** for UI primitives.
+- **Luxon** for dates/times in the browser; the generated API client (`src/api/clients.ts`) for HTTP.
+
+## Routing
+
+- File-based (vue-router 5): each file in `src/pages/` is a route, named in kebab-case after its URL (`league-history.vue`).
+- A page declares its route with `definePage({ name, path, alias, meta, props })` at the top level of its script. Only pages with params set `path`.
+- `definePage` can use imports but nothing declared in the same script. Type a props function's argument as `RouteLocationNormalized<'routeName'>`.
+- Keep `export default defineComponent(...)` even when it's empty; without it the production build fails.
+- Link by route name (`{ name: 'leagueHistory', params }`); the generated `typed-router.d.ts` checks names and params.
 
 ## Style
 
-- Follow colocated patterns in `src/` (components, views, store, utilities) and existing **eslint / prettier** scripts in `package.json`.
+- Follow colocated patterns in `src/` (components, pages, store, utilities) and existing **eslint / prettier** scripts in `package.json`.
+- Components are filed by where they're used: `components/generic/` knows nothing about Fantasy Critic, `components/shared/` is used by more than one page group, and each page group (`league/`, `leagueSettings/`, `conference/`, `royale/`, `home/`, ...) has its own folder with a `modals/` for its modals. Only the app shell (`topNavBar`, `footerModule`, `toastHost`) is at the top level. When the pages that use a component change, move the component to match.
 - API field names typically follow **JSON/camelCase** as emitted from the server; align with existing components rather than inventing new naming.
 
 ## Tests
 
-- **Vitest** with **@vue/test-utils v1** (v2 comes with Vue 3). Tests live in `tests/`, mirroring `src/` (`tests/store/leagueStore.test.ts`), and import through the `@/` alias.
+- **Vitest** with **@vue/test-utils** v2. Tests live in `tests/`, mirroring `src/` (`tests/store/leagueStore.test.ts`), and import through the `@/` alias.
 - `npm test` runs them once, `npm run test:watch` watches. They need the regenerated TypeScript client, since the stores import it.
 - Import `describe`/`it`/`expect` from `vitest`; globals are off.
 - Store getters: `setActivePinia(createPinia())` in `beforeEach`, then set state on the store directly. Fix the clock with `vi.useFakeTimers()` + `vi.setSystemTime(...)` for anything date-relative.

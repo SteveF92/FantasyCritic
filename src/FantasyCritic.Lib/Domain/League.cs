@@ -34,6 +34,47 @@ public class League : IEquatable<League>
 
     public bool AffectsStats => !(TestLeague || CustomRulesLeague);
 
+    /// <summary>
+    /// The year to open the league on. A new year takes over once its draft starts, or once the old year is finished, whichever comes first.
+    /// </summary>
+    public int ActiveYear
+    {
+        get
+        {
+            var highestLeagueYearEverCreated = Years.MaxBy(x => x.Year);
+            if (highestLeagueYearEverCreated is null)
+            {
+                //As of 2026-12-08, there are 0 leagues in the database with no league years. It should not be possible.
+                throw new Exception("Something has gone wrong with this league. It has no years, which should not be possible.");
+            }
+
+            var highestYearWithADraftStarted = Years.Where(x => x.AnyDraftStarted).MaxBy(x => x.Year);
+            if (highestYearWithADraftStarted is null)
+            {
+                //League has never drafted, return its highest year ever created.
+                return highestLeagueYearEverCreated.Year;
+            }
+
+            var lowestUnfinishedYear = Years.Where(x => !x.Finished).MinBy(x => x.Year);
+            if (lowestUnfinishedYear is null)
+            {
+                //All years are finished, return the last one that had a draft
+                return highestYearWithADraftStarted.Year;
+            }
+
+            var unfinishedYearsCreatedButNotStarted = Years.Where(x => !x.Finished && !x.AnyDraftStarted).ToList();
+            if (unfinishedYearsCreatedButNotStarted.Count > 1)
+            {
+                //Special case for when a league has more than one year they haven't started. Give them the most recent one.
+                //Perhaps they intended to draft in 2026 but never did, and then created 2027. They have a higher chance of actually wanting to see the newer year.
+                return unfinishedYearsCreatedButNotStarted.MaxBy(x => x.Year)!.Year;
+            }
+
+            //In all other cases, take the highest year of these two. This will be the current year in most cases, but it will be the new year if a league drafts for it in December.
+            return int.Max(highestYearWithADraftStarted.Year, lowestUnfinishedYear.Year);
+        }
+    }
+
     public bool Equals(League? other)
     {
         if (other is null)

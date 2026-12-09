@@ -33,7 +33,7 @@ public class GameAcquisitionService
         }
 
         var allTags = await _masterGameRepo.GetMasterGameTags();
-        ClaimResult claimResult = GameEligibilityFunctions.CanClaimGame(request, null, null, true, draftID, false, false, _clock.GetToday(), allowIneligibleSlot, allTags);
+        ClaimResult claimResult = GameEligibilityFunctions.CanClaimGame(request, null, null, draftID, false, _clock.GetToday(), allowIneligibleSlot, allTags);
         if (!claimResult.Success)
         {
             return claimResult;
@@ -43,8 +43,7 @@ public class GameAcquisitionService
             masterGameYear, claimResult.BestSlot!.LeagueSlotID, request.PickNumber, request.OverallPickNumber, null, null, draftID);
 
         LeagueAction leagueAction = new LeagueAction(request, _clock.GetCurrentInstant(), managerAction, draftID.HasValue, request.AutoDraft);
-        await _fantasyCriticRepo.AddLeagueAction(leagueAction);
-        await _fantasyCriticRepo.AddPublisherGame(playerGame);
+        await _fantasyCriticRepo.AddPublisherGame(playerGame, leagueAction);
         if (managerAction)
         {
             await _discordPushService.SendLeagueManagerManualPublisherGameMessage(request.Publisher, request.GameName, true, request.CounterPick);
@@ -67,8 +66,7 @@ public class GameAcquisitionService
         }
 
         LeagueAction leagueAction = new LeagueAction(request, _clock.GetCurrentInstant());
-        await _fantasyCriticRepo.AddLeagueAction(leagueAction);
-        await _fantasyCriticRepo.AssociatePublisherGame(request.Publisher, request.PublisherGame, request.MasterGame);
+        await _fantasyCriticRepo.AssociatePublisherGame(request.Publisher, request.PublisherGame, request.MasterGame, leagueAction);
 
         return claimResult;
     }
@@ -102,14 +100,15 @@ public class GameAcquisitionService
             return new ClaimResult(new ClaimError(BidSlotPathFunctions.NoSlotPathError, false));
         }
 
-        bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(leagueYear, counterPick, masterGame);
-        var claimRequest = new ClaimGameDomainRequest(leagueYear, publisher, masterGame.GameName, counterPick,
-            counterPickedGameIsManualWillNotRelease, false, false, masterGame, null, null);
-
-        Instant nextBidTime = _clock.GetNextBidTime();
         var specialAuctions = await _fantasyCriticRepo.GetSpecialAuctions(leagueYear);
         var activeSpecialAuctionForGame = specialAuctions.SingleOrDefault(x => !x.Processed && x.MasterGameYear.MasterGame.Equals(masterGame));
         bool partOfSpecialAuction = activeSpecialAuctionForGame is not null;
+        bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(leagueYear, counterPick, masterGame);
+        var claimType = partOfSpecialAuction ? ClaimType.PlacingSpecialAuctionBid : ClaimType.PlacingBid;
+        var claimRequest = new ClaimGameDomainRequest(claimType, leagueYear, publisher, masterGame.GameName, counterPick,
+            counterPickedGameIsManualWillNotRelease, false, false, masterGame, null, null);
+
+        Instant nextBidTime = _clock.GetNextBidTime();
 
         LeagueSlot? validDropSlot = null;
         if (conditionalDropPublisherGame is not null)
@@ -129,7 +128,7 @@ public class GameAcquisitionService
         }
 
         var allTags = await _masterGameRepo.GetMasterGameTags();
-        var claimResult = GameEligibilityFunctions.CanClaimGame(claimRequest, nextBidTime, validDropSlot, false, null, partOfSpecialAuction, false, _clock.GetToday(), allowIneligibleSlot, allTags);
+        var claimResult = GameEligibilityFunctions.CanClaimGame(claimRequest, nextBidTime, validDropSlot, null, false, _clock.GetToday(), allowIneligibleSlot, allTags);
         if (!claimResult.Success)
         {
             return claimResult;
@@ -152,9 +151,9 @@ public class GameAcquisitionService
             return new ClaimResult(new List<ClaimError>() { new ClaimError("You already have that game queued.", false) }, null);
         }
 
-        var claimRequest = new ClaimGameDomainRequest(leagueYear, publisher, masterGame.GameName, false, false, false, false, masterGame, null, null);
+        var claimRequest = new ClaimGameDomainRequest(ClaimType.Watchlisting, leagueYear, publisher, masterGame.GameName, false, false, false, false, masterGame, null, null);
         var allTags = await _masterGameRepo.GetMasterGameTags();
-        var claimResult = GameEligibilityFunctions.CanClaimGame(claimRequest, null, null, false, null, false, false, _clock.GetToday(), true, allTags);
+        var claimResult = GameEligibilityFunctions.CanClaimGame(claimRequest, null, null, null, false, _clock.GetToday(), true, allTags);
         if (!claimResult.Success)
         {
             return claimResult;
@@ -426,8 +425,8 @@ public class GameAcquisitionService
         foreach (var bid in distinctBids)
         {
             var masterGameYear = masterGameYearDictionary[bid.MasterGame.MasterGameID];
-            var claimResult = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(leagueYear, bid.MasterGame, false, currentDate, dateOfPotentialAcquisition,
-                bid.CounterPick, false, false, false);
+            var claimResult = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(leagueYear, bid.MasterGame, ClaimType.CheckingPublicBids,
+                bid.CounterPick, false, currentDate, dateOfPotentialAcquisition);
             masterGameYears.Add(new PublicBiddingMasterGame(masterGameYear, bid.CounterPick, claimResult));
         }
 
@@ -509,8 +508,8 @@ public class GameAcquisitionService
             foreach (var bid in distinctBids)
             {
                 var masterGameYear = await _masterGameRepo.GetMasterGameYearOrThrow(bid.MasterGame.MasterGameID, activeBidsForLeague.Key.Year);
-                var claimResult = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(activeBidsForLeague.Key, bid.MasterGame,
-                    false, currentDate, dateOfPotentialAcquisition, bid.CounterPick, false, false, false);
+                var claimResult = GameEligibilityFunctions.GetGenericSlotMasterGameErrors(activeBidsForLeague.Key,
+                    bid.MasterGame, ClaimType.CheckingPublicBids, bid.CounterPick, false, currentDate, dateOfPotentialAcquisition);
                 masterGameYears.Add(new PublicBiddingMasterGame(masterGameYear, bid.CounterPick, claimResult));
             }
 

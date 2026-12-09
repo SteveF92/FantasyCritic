@@ -87,6 +87,7 @@ public class LeagueManagerController : BaseLeagueController
     }
 
     [HttpGet("{id}")]
+    [ProducesResponseType<List<int>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -681,7 +682,7 @@ public class LeagueManagerController : BaseLeagueController
         }
 
         bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(leagueYear, request.CounterPick, masterGame);
-        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false, masterGame, null, null);
+        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(ClaimType.ManagerClaim, leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false, masterGame, null, null);
         ClaimResult result = await _gameAcquisitionService.ClaimGame(domainRequest, true, null, request.AllowIneligibleSlot);
         var viewModel = new ManagerClaimResultViewModel(result);
         await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear);
@@ -689,6 +690,7 @@ public class LeagueManagerController : BaseLeagueController
     }
 
     [HttpPost]
+    [ProducesResponseType<ManagerClaimResultViewModel>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -793,7 +795,7 @@ public class LeagueManagerController : BaseLeagueController
     public async Task<IActionResult> ManuallySetWillNotRelease([FromBody] ManualPublisherGameWillNotReleaseRequest request)
     {
         var leagueYearPublisherGameRecord = await GetExistingLeagueYearAndPublisherGame(request.PublisherID, request.PublisherGameID, ActionProcessingModeBehavior.Ban,
-            RequiredRelationship.LeagueManager, RequiredYearStatus.YearNotFinishedOrUnderReviewNoDraftsActive);
+            RequiredRelationship.LeagueManager, RequiredYearStatus.AnyYearNotFinished);
         if (leagueYearPublisherGameRecord.FailedResult is not null)
         {
             return leagueYearPublisherGameRecord.FailedResult;
@@ -1078,7 +1080,7 @@ public class LeagueManagerController : BaseLeagueController
         }
 
         bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(leagueYear, request.CounterPick, masterGame);
-        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false,
+        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(ClaimType.Drafting, leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false,
             masterGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
 
         var draftResult = await _draftService.DraftGame(domainRequest, draftStatus.Draft, true, request.AllowIneligibleSlot);

@@ -1,0 +1,13 @@
+{
+  "semi": true,
+  "singleQuote": true,
+  "useTabs": false,
+  "trailingComma": "none",
+  "printWidth": 200,
+  "vueIndentScriptAndStyle": false,
+  "endOfLine": "lf",
+  "htmlWhitespaceSensitivity": "css",
+  "bracketSameLine": true,
+  "plugins": ["@ianvs/prettier-plugin-sort-imports"],
+  "importOrder": ["^vue$", "^(vue-router|pinia)$", "<THIRD_PARTY_MODULES>", "", "^@/api/", "^@/(store|utilities|globalFunctions|types)", "^@/", "", "^[./]"]
+}

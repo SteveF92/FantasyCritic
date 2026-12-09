@@ -242,7 +242,8 @@ public class ActionProcessor
         {
             Publisher bidPublisher = publisherStateSet.GetPublisher(activeBid.Publisher.PublisherID);
             bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(updatedLeagueYear, activeBid.CounterPick, activeBid.MasterGame);
-            var gameRequest = new ClaimGameDomainRequest(updatedLeagueYear, bidPublisher, activeBid.MasterGame.GameName, activeBid.CounterPick,
+            var claimType = specialAuctions ? ClaimType.ProcessingSpecialAuctionBid : ClaimType.ProcessingBids;
+            var gameRequest = new ClaimGameDomainRequest(claimType, updatedLeagueYear, bidPublisher, activeBid.MasterGame.GameName, activeBid.CounterPick,
                 counterPickedGameIsManualWillNotRelease, false, false, activeBid.MasterGame, null, null);
 
             PickupBid pickupBidWithConditionalDropResult = activeBid;
@@ -259,8 +260,8 @@ public class ActionProcessor
             }
 
             bool counterPickWillBeConditionallyDropped = activeBid.CounterPick && conditionalDropsThatHaveSucceeded.ContainsGame(activeBid.MasterGame);
-            var claimResult = GameEligibilityFunctions.CanClaimGame(gameRequest, null, validConditionalDropSlot, true, null, specialAuctions, counterPickWillBeConditionallyDropped,
-                _currentDate, activeBid.AllowIneligibleSlot, _allTags);
+            var claimResult = GameEligibilityFunctions.CanClaimGame(gameRequest, null, validConditionalDropSlot,
+                null, counterPickWillBeConditionallyDropped, _currentDate, activeBid.AllowIneligibleSlot, _allTags);
             if (claimResult.NoSpaceError)
             {
                 noSpaceLeftBids.Add(pickupBidWithConditionalDropResult);

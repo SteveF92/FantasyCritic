@@ -11,17 +11,38 @@ namespace FantasyCritic.UiTests.Tests.ReadOnly;
 /// </summary>
 public sealed class NavigationTests : UiTestBase
 {
-    // Signed in, because /404 isn't public: logged out, it goes to the login page.
+    // Signed in, so that Go back home ends on the home page: the welcome page sends a signed-in user there.
     [Test]
     public async Task UnknownPathShowsNotFound()
     {
         var user = await NewUserAsync();
         var page = await NewSignedInPageAsync(user, "/no-such-page");
 
-        await Expect(page).ToHaveURLAsync(new Regex("/404$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/no-such-page$"));
         await Expect(Ui.Heading(page, "Woops!")).ToBeVisibleAsync();
-        await page.GetByRole(AriaRole.Link, new() { Name = "Go back home" }).ClickAsync();
+        await Ui.LinkButton(page, "Go back home").ClickAsync();
         await Expect(Ui.Heading(page, $"Welcome {user.DisplayName}!")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task LoggedOutUnknownPathShowsNotFound()
+    {
+        var page = await NewPageAsync();
+        await page.GotoAsync("/no-such-page");
+
+        await Expect(Ui.Heading(page, "Woops!")).ToBeVisibleAsync();
+    }
+
+    // The old router took a URL in any case.
+    [TestCase("/publicLeagues")]
+    [TestCase("/publicleagues")]
+    public async Task OldCamelCaseUrlGoesToItsKebabCaseUrl(string path)
+    {
+        var page = await NewPageAsync();
+        await page.GotoAsync($"{path}?from=bookmark");
+
+        await Expect(page).ToHaveURLAsync(new Regex("/public-leagues\\?from=bookmark$"));
+        await Expect(Ui.Heading(page, "Public Leagues")).ToBeVisibleAsync();
     }
 
     [Test]
@@ -54,14 +75,45 @@ public sealed class NavigationTests : UiTestBase
     }
 
     [Test]
+    public async Task BackFromALinkWithinThePageGoesBackToTheLinks()
+    {
+        var page = await NewPageAsync();
+        await page.GotoAsync("/faq");
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "Winning", Exact = true });
+        await link.ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex("/faq#"));
+        await Expect(link).Not.ToBeInViewportAsync();
+
+        await page.GoBackAsync();
+        await Expect(page).ToHaveURLAsync(new Regex("/faq$"));
+        await Expect(link).ToBeInViewportAsync();
+    }
+
+    [Test]
+    public async Task AFailedStartSaysSoAndCanBeTriedAgain()
+    {
+        var page = await NewPageAsync();
+        const string basicData = "**/api/CombinedData/BasicData";
+        await page.RouteAsync(basicData, route => route.AbortAsync());
+        await page.GotoAsync("/about");
+        await Expect(page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
+        ForgetProblems();
+
+        await page.UnrouteAsync(basicData);
+        await page.GetByRole(AriaRole.Navigation).GetByRole(AriaRole.Link, new() { Name = "FAQ" }).ClickAsync();
+        await Expect(Ui.Heading(page, "Frequently Asked Questions")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task LoggedOutNavOffersLogInAndSignUp()
     {
         var page = await NewPageAsync();
         await page.GotoAsync("/about");
         var nav = page.GetByRole(AriaRole.Navigation);
 
-        await Expect(nav.GetByRole(AriaRole.Link, new() { Name = "Log In" })).ToHaveAttributeAsync("href", "/Account/Login");
-        await Expect(nav.GetByRole(AriaRole.Link, new() { Name = "Sign Up" })).ToHaveAttributeAsync("href", "/Account/Register");
+        await Expect(Ui.LinkButton(nav, "Log In")).ToHaveAttributeAsync("href", "/Account/Login");
+        await Expect(Ui.LinkButton(nav, "Sign Up")).ToHaveAttributeAsync("href", "/Account/Register");
 
         await nav.GetByRole(AriaRole.Link, new() { Name = "Games" }).ClickAsync();
         await Expect(page).ToHaveURLAsync(new Regex("/games$"));
@@ -75,7 +127,7 @@ public sealed class NavigationTests : UiTestBase
         var page = await NewSignedInPageAsync(user, "/about");
         var nav = page.GetByRole(AriaRole.Navigation);
 
-        await Expect(nav.GetByRole(AriaRole.Link, new() { Name = "Log In" })).ToHaveCountAsync(0);
+        await Expect(Ui.LinkButton(nav, "Log In")).ToHaveCountAsync(0);
         var manageAccount = page.GetByRole(AriaRole.Menuitem, new() { Name = "Manage Account" });
         await Expect(manageAccount).ToBeHiddenAsync();
 

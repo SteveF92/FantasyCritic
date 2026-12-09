@@ -11,6 +11,7 @@ internal class SiteAnnouncementEntity
     {
         ID = domain.Id;
         Title = domain.Title;
+        TitleTag = domain.TitleTag;
         Body = domain.Body;
         PostedAt = domain.PostedAt;
         LinkAddress = domain.LinkAddress;
@@ -19,6 +20,7 @@ internal class SiteAnnouncementEntity
 
     public Guid ID { get; set; }
     public string Title { get; set; } = null!;
+    public string? TitleTag { get; set; }
     public string Body { get; set; } = null!;
     public Instant PostedAt { get; set; }
     public string? LinkAddress { get; set; }
@@ -26,6 +28,6 @@ internal class SiteAnnouncementEntity
 
     public SiteAnnouncement ToDomain()
     {
-        return new SiteAnnouncement(ID, Title, Body, PostedAt, LinkAddress, LinkLabel);
+        return new SiteAnnouncement(ID, Title, TitleTag, Body, PostedAt, LinkAddress, LinkLabel);
     }
 }

@@ -62,7 +62,7 @@ public class GeneralController : FantasyCriticController
         XNamespace contentNs = "http://purl.org/rss/1.0/modules/content/";
 
         var baseUrl = $"{Request.Scheme}://{Request.Host}";
-        var siteUpdatesUrl = $"{baseUrl}/siteUpdates";
+        var siteUpdatesUrl = $"{baseUrl}/site-updates";
 
         var items = announcements.Select(a =>
         {

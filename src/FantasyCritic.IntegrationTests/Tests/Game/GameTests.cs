@@ -112,6 +112,19 @@ public class GameTests : IntegrationTestBase
     }
 
     [Test]
+    public void TopBidsAndDrops_Unauthenticated_Returns401()
+    {
+        using var session = new ApiSession(Factory);
+        var datesException = Assert.ThrowsAsync<ApiException>(() => session.Game.GetProcessingDatesForTopBidsAndDropsAsync());
+        var setException = Assert.ThrowsAsync<ApiException>(() => session.Game.GetTopBidsAndDropsAsync(null));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(datesException!.StatusCode, Is.EqualTo(401));
+            Assert.That(setException!.StatusCode, Is.EqualTo(401));
+        }
+    }
+
+    [Test]
     public async Task LeagueYearsWithMasterGame_Unauthenticated_ReturnsEmptyList()
     {
         using var session = new ApiSession(Factory);

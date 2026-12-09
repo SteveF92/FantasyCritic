@@ -1,0 +1,21 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-seeded",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/Start-SeededWeb.ps1"],
+      "port": 4564,
+      "autoPort": false,
+      "url": "https://localhost:4564"
+    },
+    {
+      "name": "client-seeded",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:ASPNETCORE_HTTPS_PORT = '4564'; npm --prefix src/FantasyCritic.VueClientApp start '--' --port 44487"],
+      "port": 44487,
+      "autoPort": false,
+      "url": "https://localhost:44487"
+    }
+  ]
+}

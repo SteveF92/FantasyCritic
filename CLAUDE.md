@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Fantasy Critic (fantasycritic.games) — fantasy football, but for video games. Players draft upcoming games and score based on OpenCritic review scores. ASP.NET Core (.NET 10) backend + Vue 2.7 SPA, backed by MySQL.
+Fantasy Critic (fantasycritic.games) — fantasy football, but for video games. Players draft upcoming games and score based on OpenCritic review scores. ASP.NET Core (.NET 10) backend + Vue 3 SPA, backed by MySQL.
 
 Detailed conventions live in `.cursor/rules/*.mdc` and `.cursor/skills/` — they apply here too. This file summarizes the essentials.
 
@@ -43,6 +43,11 @@ dotnet test src/FantasyCritic.IntegrationTests/FantasyCritic.IntegrationTests.cs
 scripts/Run-UiTests.ps1
 scripts/Run-UiTests.ps1 -Filter "FullyQualifiedName~HarnessTests" -Headed -SkipClientBuild
 
+# Screenshot every page and modal from the client at a base commit (HEAD by default) and from the working tree,
+# and report what changed, with an axe scan; results in src/FantasyCritic.UiTests/TestResults/screenshots
+scripts/Compare-Screenshots.ps1
+scripts/Compare-Screenshots.ps1 -Base HEAD~1 -Filter "FullyQualifiedName~league" -SkipClientBuild
+
 # Regenerate NSwag API clients — required after ANY API surface change, before integration tests
 dotnet build src/FantasyCritic.Web/FantasyCritic.Web.csproj
 scripts/Regenerate-ApiClient.ps1
@@ -59,7 +64,7 @@ scripts/Format.ps1          # apply
 scripts/Format.ps1 -Check   # verify only (CI-style)
 ```
 
-Client app (`src/FantasyCritic.ClientAppVue2`): `npm install` first; `npm test` runs the Vitest unit tests in `tests/` (`npm run test:watch` to watch; they need the regenerated TypeScript client); `npm run lint` / `npm run format` for JS-only passes; `npm run client` runs the SPA standalone against the production API. Stop the Vite dev server before `npm ci`, which can't replace the `esbuild.exe` it holds open.
+Client app (`src/FantasyCritic.VueClientApp`): `npm install` first; `npm test` runs the Vitest unit tests in `tests/` (`npm run test:watch` to watch; they need the regenerated TypeScript client); `npm run type-check` runs vue-tsc over the `.ts` files and `<script lang="ts">` components (CI runs it too); `npm run lint` / `npm run format` for JS-only passes; `npm run client` runs the SPA standalone against the production API, and `npm run preview` serves the last `npm run build` the same way. Stop the Vite dev server before `npm ci`, which can't replace the `esbuild.exe` it holds open.
 
 ## Signing in locally
 
@@ -113,7 +118,17 @@ Integration tests and the Vue client both consume clients generated from the Ope
 
 ### Frontend
 
-Vue 2.7 (Options API — match the file you're editing) + Vite + Bootstrap 4/bootstrap-vue + Pinia 2 + Luxon + axios. Generated TS client at `src/FantasyCritic.ClientAppVue2/src/api/generated/` with hand-written singletons in `src/FantasyCritic.ClientAppVue2/src/api/clients.ts`.
+Vue 3 (Options API with `<script lang="ts">`; stateful helpers as composables called from `setup()`) + Vite + Bootstrap 5/bootstrap-vue-next + Pinia + vue-router + vee-validate + Luxon. Generated TS client at `src/FantasyCritic.VueClientApp/src/api/generated/` with hand-written singletons in `src/FantasyCritic.VueClientApp/src/api/clients.ts`.
+
+Use the Composition API (`<script setup lang="ts">`) only when it does something the Options API truly can't, such as a generic component. `components/generic/multiselect.vue` is the example: its `generic="T"` lets each caller keep its own object type.
+
+Components are filed by where they're used. `components/generic/` holds the ones that know nothing about Fantasy Critic, and `components/shared/` the Fantasy Critic ones used by more than one page group. Each page group (`league/`, `leagueSettings/`, `conference/`, `royale/`, `home/`, ...) has its own folder, with its modals in that folder's `modals/`. Only the app shell (`topNavBar`, `footerModule`, `toastHost`) sits at the top level. When the pages that use a component change, move the component to match. See `docs/client-components-folders-plan.md`.
+
+Routing is file-based (vue-router 5's plugin): each file in `src/pages/` is a route, named in kebab-case after its URL (`league-history.vue`). A page declares its route with `definePage({ name, path, alias, meta, props })` at the top level of its `<script lang="ts">`. Only a page with params sets `path`. `definePage` can use imports but nothing declared in the same script, and its props function types its argument as `RouteLocationNormalized<'routeName'>`. Keep the page's `export default defineComponent(...)` even when it's empty, or the production build fails. The plugin writes the committed `typed-router.d.ts`, which types every `{ name, params }` location. See step 5 of `docs/client-refresh-plan.md`.
+
+## Site text is written by a human
+
+The About page's AI use policy promises that the site's prose and copy are written by a human. So Claude never writes words the site shows to users, visible or not: headings, labels, buttons, table headings, alt text, `aria-label`s, visually hidden text, error and fallback messages (including a `makeRequest` fallback and server messages users see), toasts. Approval of Claude's wording doesn't change that. Three exceptions, which Claude may write: a label that only names what the page already names (the field's visible heading, a column the table already shows, the plain noun for the values a control holds, such as "Year" or "Quarter"), in the site's Title Case; a `makeRequest` fallback message in the form "Something went wrong when ..." ("Something went wrong when fetching your leagues."); and the screen-reader name of a control with no visible words, such as an icon-only button or a dialog with no title, made from words the page already shows (the collapsed sidebar button's "Show Sidebar", after the expanded one's visible "Hide Sidebar"). Buttons, link text, action phrases, alt text and anything with a verb in it are never labels of the first kind; a button with visible words keeps Steve's words. When in doubt, use the marker. List every label and name Claude wrote in the reply, as with the markers. Anywhere else new words are needed, put the marker `STEVEWRITES` in their place, keeping any interpolated value beside it, and list each place in the reply. Fixing obvious typos is fine, and so is reusing or combining words already on the site. Tests locate such elements by role, id or context, not by the marker. Commit messages, code comments, plans and docs are not site text.
 
 ## C# conventions
 

@@ -1,0 +1,183 @@
+// Rules that need Bootstrap's own CSS to come first.
+@use 'sass:color';
+@use 'sass:map';
+@use 'custom-bootstrap' as bs;
+
+.table-striped > tbody > tr:nth-child(2n) > td.b-table-sticky-column,
+.table-striped > tbody > tr:nth-child(2n) > th {
+  background-color: bs.$table-bg;
+}
+
+.table-striped > tbody > tr:nth-child(2n + 1) > td.b-table-sticky-column,
+.table-striped > tbody > tr:nth-child(2n + 1) > th {
+  background-color: bs.$table-striped-bg;
+}
+
+tr.table-success td {
+  background-color: bs.$success !important;
+}
+
+tr.table-danger td {
+  background-color: bs.$danger !important;
+}
+
+tr.table-warning td {
+  background-color: bs.$warning !important;
+}
+
+// Bootstrap 5 paints every table cell with --bs-table-bg, which hides a background set on the row, and draws
+// stripes as an inset shadow, which hides a background set on the cell. Bootstrap 4 showed both.
+.table > :not(caption) > tr[class*='bg-'] {
+  --#{bs.$prefix}table-bg: transparent;
+}
+
+.table > :not(caption) > * > [class*='bg-'] {
+  box-shadow: none;
+}
+
+// A header row marked bg-primary also has black text.
+.table > thead > tr.bg-primary {
+  --#{bs.$prefix}table-bg: var(--#{bs.$prefix}primary);
+  --#{bs.$prefix}table-color: black;
+}
+
+// The site draws table row variants in the theme color itself. Bootstrap 5's are pale tints with dark text, and their
+// stripes are the shadow above. The border is Bootstrap 4's $table-border-level.
+@each $color in (success, danger, warning) {
+  $value: map.get(bs.$theme-colors, $color);
+
+  .table-#{$color} {
+    --#{bs.$prefix}table-color: #{bs.color-contrast($value)};
+    --#{bs.$prefix}table-bg: #{$value};
+    --#{bs.$prefix}table-striped-color: #{bs.color-contrast($value)};
+    --#{bs.$prefix}table-striped-bg: #{$value};
+    --#{bs.$prefix}table-border-color: #{color.mix(bs.$white, $value, 48%)};
+  }
+}
+
+// Bootstrap 5's reboot takes away the spacing browsers give the fields of a date input.
+::-webkit-datetime-edit-year-field,
+::-webkit-datetime-edit-month-field,
+::-webkit-datetime-edit-day-field {
+  padding: 1px;
+}
+
+// Bootstrap 5 rings the navbar toggler after a mouse click too. Keep the ring for keyboard focus only.
+.navbar-toggler:focus:not(:focus-visible) {
+  box-shadow: none;
+}
+
+// bootstrap-vue-next puts hidden sort text in every sortable heading. It's absolutely positioned, so a scrolling
+// table doesn't clip it, and a heading past the right edge makes the whole page wider on a phone.
+.table-responsive .visually-hidden {
+  left: 0;
+}
+
+// Bootstrap-Vue 2 gave sticky-header table headings its default cell colour, so they weren't black.
+.b-table-sticky-header > .table.b-table > thead > tr > th {
+  color: #212529;
+}
+
+// A collapsed table's top border is half outside its first row, so a heading stuck to the top of the scroll box sat
+// half a pixel higher than at rest, and Chrome's snapping showed a pixel of the rows above it, or moved it by one, once
+// scrolled. The scroll box draws the line instead (the table's border colour), outside where the rows scroll.
+.b-table-sticky-header {
+  border-top: var(--#{bs.$prefix}border-width) solid var(--#{bs.$prefix}border-color);
+
+  > .table.b-table > thead > tr:first-child {
+    border-top-width: 0;
+  }
+}
+
+// The site's pill tabs (Home, Top Bids and Drops, Critics Royale) are bold, and white until selected.
+.nav-pills {
+  --#{bs.$prefix}nav-link-color: #{bs.$white};
+  --#{bs.$prefix}nav-link-hover-color: #{bs.$white};
+  --#{bs.$prefix}nav-link-font-weight: bolder;
+}
+
+// Outline buttons keep white text until hovered. Bootstrap's take the theme color, which is too dark to read on the
+// black page for danger and secondary.
+@each $color, $value in bs.$theme-colors {
+  .btn-outline-#{$color} {
+    --#{bs.$prefix}btn-color: #{bs.$white};
+  }
+}
+
+// The theme's secondary is the grey of cards, modals and bg-secondary headers, so a secondary button or badge on one of
+// them disappeared. They're a lighter grey, which stands out on those and on the black page.
+$secondary-control: #5c5c5c;
+
+.btn-secondary {
+  @include bs.button-variant($secondary-control, $secondary-control);
+}
+
+.badge.text-bg-secondary {
+  background-color: $secondary-control !important;
+}
+
+// Bootstrap 5 alerts use a pale tint of the theme color. Bootstrap 4 with $alert-bg-level: 0 used the color itself.
+// The text is black or white, whichever is readable on it, as Bootstrap 5 picks for buttons.
+@each $color, $value in bs.$theme-colors {
+  .alert-#{$color} {
+    --#{bs.$prefix}alert-bg: #{$value};
+    --#{bs.$prefix}alert-border-color: #{$value};
+    --#{bs.$prefix}alert-color: #{bs.color-contrast($value)};
+    --#{bs.$prefix}alert-link-color: #{bs.color-contrast($value)};
+  }
+}
+
+// A link on an alert is the alert's text color, underlined: the brand orange is unreadable on the info and primary
+// alerts. It's Bootstrap's .alert-link, without having to remember the class.
+.alert a:not(.btn) {
+  color: var(--#{bs.$prefix}alert-link-color);
+  text-decoration: underline;
+}
+
+// A link in a paragraph is underlined too: the brand orange is less than 3:1 against the text around it, so colour
+// alone doesn't tell them apart (axe's link-in-text-block).
+p a:not(.btn) {
+  text-decoration: underline;
+}
+
+// The <header> a page opens with, over an <hr>'s line: its h1, and any controls at the other end of the row, or under
+// it where they don't fit. A page whose header is a design of its own (a logo, a framed box, the hero) goes without.
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: bs.$hr-margin-y;
+  padding-bottom: bs.$hr-margin-y;
+  border-bottom: bs.$hr-border-width solid bs.$hr-border-color;
+  // A league or conference's name can be one long word.
+  overflow-wrap: anywhere;
+
+  > h1 {
+    margin-bottom: 0;
+  }
+}
+
+// An <hr>'s line, in the gap above the element that starts a new topic: for a box or section that is its own
+// element, whose edges already mark the break, so a screen reader isn't told of a separator as well.
+.topic-break {
+  position: relative;
+  margin-top: calc(#{bs.$hr-margin-y * 2} + #{bs.$hr-border-width});
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * (#{bs.$hr-margin-y} + #{bs.$hr-border-width}));
+    left: 0;
+    right: 0;
+    border-top: bs.$hr-border-width solid bs.$hr-border-color;
+    opacity: bs.$hr-opacity;
+  }
+
+  // A row reaches half a gutter past its columns' content on each side; the line doesn't.
+  &.row::before {
+    left: calc(var(--bs-gutter-x) * 0.5);
+    right: calc(var(--bs-gutter-x) * 0.5);
+  }
+}

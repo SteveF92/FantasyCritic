@@ -17,7 +17,7 @@ public sealed class MasterGameRequestTests : UiTestBase
     public async Task RequestAGameThenCancelIt()
     {
         var user = await NewUserAsync();
-        var page = await NewSignedInPageAsync(user, "/masterGameRequest");
+        var page = await NewSignedInPageAsync(user, "/master-game-request");
         var gameName = $"UI Requested Game {Guid.NewGuid():N}"[..26];
         var submit = page.GetByRole(AriaRole.Button, new() { Name = "Submit" });
         await Expect(Ui.Heading(page, "Master Game Request")).ToBeVisibleAsync();
@@ -53,7 +53,30 @@ public sealed class MasterGameRequestTests : UiTestBase
         await Expect(row).ToBeVisibleAsync();
         await row.GetByRole(AriaRole.Button, new() { Name = "Cancel Request" }).ClickAsync();
         await Expect(page.GetByText("Master Game request was deleted.")).ToBeVisibleAsync();
+        await Expect(page.GetByText("Master Game request made.")).ToHaveCountAsync(0);
         await Expect(row).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    public async Task SubmitWantsTheDateTheCheckboxAsksFor()
+    {
+        var user = await NewUserAsync();
+        var page = await NewSignedInPageAsync(user, "/master-game-request");
+        var submit = page.GetByRole(AriaRole.Button, new() { Name = "Submit" });
+        await Expect(Ui.Heading(page, "Master Game Request")).ToBeVisibleAsync();
+
+        await page.Locator("#gameName").FillAsync("UI Dated Game");
+        await page.Locator("#requestNote").FillAsync("Announced at a showcase this week, with a trailer and a date.");
+        await page.Locator("#estimatedReleaseDate").FillAsync("   ");
+        await Expect(submit).ToBeDisabledAsync();
+        await page.Locator("#estimatedReleaseDate").FillAsync("Spring 2027");
+        await Expect(submit).ToBeEnabledAsync();
+
+        // A confirmed release date replaces the estimate, so the estimate alone no longer does.
+        await page.GetByText("Does this game have a confirmed release date?").ClickAsync();
+        await Expect(submit).ToBeDisabledAsync();
+        await page.Locator("#releaseDate").FillAsync("2027-03-15");
+        await Expect(submit).ToBeEnabledAsync();
     }
 
     [Test]
@@ -62,9 +85,9 @@ public sealed class MasterGameRequestTests : UiTestBase
         var user = await NewUserAsync();
         var year = await LeagueTestHelpers.GetOpenYearAsync(user.Session);
         var page = await NewPageAsync();
-        var game = (await Ui.GetJsonAsync(page, $"/api/game/MasterGameYear/{year}")).AsArray()[0]!;
+        var game = (await Ui.GetJsonAsync(page, $"/api/Game/MasterGameYear/{year}")).AsArray()[0]!;
         var gameName = game["gameName"]!.GetValue<string>();
-        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString($"/masterGameChangeRequest?mastergameid={game["masterGameID"]}")}");
+        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString($"/master-game-change-request?mastergameid={game["masterGameID"]}")}");
 
         await Expect(Ui.Heading(page, gameName, 2)).ToBeVisibleAsync();
         var submit = page.GetByRole(AriaRole.Button, new() { Name = "Submit" });

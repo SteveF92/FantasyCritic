@@ -84,7 +84,7 @@ public class DraftService
 
         if (previousPick.Skipped)
         {
-            var slotType = previousPick.CounterPick ? "counter-pick" : "standard game";
+            var slotType = previousPick.CounterPick ? "counter pick" : "standard game";
             var publisherName = previousPick.Publisher.GetPublisherAndUserDisplayName();
             var description = $"Undid skip for {publisherName}, round {previousPick.RoundNumber} ({slotType}).";
             var action = new LeagueAction(previousPick.Publisher, _clock.GetCurrentInstant(), "Draft Skip Undone", description, managerAction: true);
@@ -138,7 +138,7 @@ public class DraftService
             return Result.Failure<StartDraftResult>("That turn has already been skipped.");
         }
 
-        var slotType = nextPick.CounterPick ? "counter-pick" : "standard game";
+        var slotType = nextPick.CounterPick ? "counter pick" : "standard game";
         var publisherName = nextPick.Publisher.GetPublisherAndUserDisplayName();
         var description = $"{publisherName} was skipped for round {nextPick.RoundNumber} ({slotType}).";
         var action = new LeagueAction(nextPick.Publisher, _clock.GetCurrentInstant(), "Draft Pick Skipped", description, managerAction: true);
@@ -283,7 +283,7 @@ public class DraftService
                 bool addedAGame = false;
                 foreach (var possibleGame in gamesToTake)
                 {
-                    var request = new ClaimGameDomainRequest(updatedLeagueYear, nextPublisher, possibleGame.GameName, false, false, false, true, possibleGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
+                    var request = new ClaimGameDomainRequest(ClaimType.Drafting, updatedLeagueYear, nextPublisher, possibleGame.GameName, false, false, false, true, possibleGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
                     var autoDraftResult = await _gameAcquisitionService.ClaimGame(request, false, draftStatus.Draft.DraftID, false);
                     if (autoDraftResult.Success)
                     {
@@ -313,7 +313,7 @@ public class DraftService
                 foreach (var publisherGame in availableCounterPicks)
                 {
                     var masterGame = publisherGame.MasterGame!.MasterGame;
-                    var request = new ClaimGameDomainRequest(updatedLeagueYear, nextPublisher, masterGame.GameName, true, false, false, true, masterGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
+                    var request = new ClaimGameDomainRequest(ClaimType.Drafting, updatedLeagueYear, nextPublisher, masterGame.GameName, true, false, false, true, masterGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
                     var autoDraftResult = await _gameAcquisitionService.ClaimGame(request, false, draftStatus.Draft.DraftID, false);
                     if (autoDraftResult.Success)
                     {
@@ -369,7 +369,7 @@ public class DraftService
     {
         foreach (var pickToSkip in picksToSkip)
         {
-            var slotType = pickToSkip.CounterPick ? "counter-pick" : "standard game";
+            var slotType = pickToSkip.CounterPick ? "counter pick" : "standard game";
             var publisherName = pickToSkip.Publisher.GetPublisherAndUserDisplayName();
             var description = $"{publisherName} was auto-skipped for round {pickToSkip.RoundNumber} ({slotType}) because they have no open slots.";
             var action = new LeagueAction(pickToSkip.Publisher, _clock.GetCurrentInstant(), "Draft Pick Skipped", description, managerAction: false);
@@ -443,6 +443,15 @@ public class DraftService
 
         NewDraftLeagueSettingsChanges? settingsToChange = leagueYear.Options.WithNewDraftOptions(domainRequest, timestamp);
         var leagueOptions = settingsToChange?.NewLeagueOptions ?? leagueYear.Options;
+        if (settingsToChange is not null)
+        {
+            var optionsValid = leagueOptions.Validate();
+            if (optionsValid.IsFailure)
+            {
+                return optionsValid;
+            }
+        }
+
         var allDrafts = leagueYear.Drafts.Concat([draft]).ToList();
         var draftValidationResult = DraftFunctions.ValidateDrafts(leagueOptions, allDrafts, null);
         if (draftValidationResult.Any())

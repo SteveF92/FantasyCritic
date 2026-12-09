@@ -62,6 +62,15 @@ public sealed class ApiSession : IDisposable
     /// </summary>
     public async Task RegisterAsync(string email, string password, string displayName)
     {
+        await RegisterWithoutConfirmingAsync(email, password, displayName);
+        await ConfirmEmailAsync(email);
+    }
+
+    /// <summary>
+    /// POSTs to the /Account/Register Razor Page and leaves the email unconfirmed.
+    /// </summary>
+    public async Task RegisterWithoutConfirmingAsync(string email, string password, string displayName)
+    {
         var token = await GetAntiForgeryTokenAsync("/Account/Register");
 
         var response = await _client.PostAsync("/Account/Register",
@@ -82,8 +91,6 @@ public sealed class ApiSession : IDisposable
                 $"RegisterAsync failed. Status: {response.StatusCode}. " +
                 $"Body snippet: {body[..Math.Min(500, body.Length)]}");
         }
-
-        await ConfirmEmailAsync(email);
     }
 
     /// <summary>

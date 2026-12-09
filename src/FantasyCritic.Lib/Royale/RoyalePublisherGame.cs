@@ -205,6 +205,12 @@ public class RoyalePublisherGame : IEquatable<RoyalePublisherGame>
             return false;
         }
 
+        var lockDate = currentDate.PlusDays(RoyaleService.FUTURE_RELEASE_LIMIT_DAYS);
+        if (MasterGame.MasterGame.IsReleased(lockDate))
+        {
+            return true;
+        }
+
         if (MasterGame.MasterGame.IsReleased(currentDate))
         {
             return true;

@@ -1,0 +1,149 @@
+/* Bootstrap's large sizes start at lg. Below it they'd be the 500px of any other modal, on a tablet or a phone on its side. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .modal-lg,
+  .modal-xl {
+    --bs-modal-width: 720px;
+  }
+}
+
+.modal-header {
+  background-color: #0d0d0d;
+  color: white;
+}
+
+.modal-header button {
+  color: white;
+  opacity: 1;
+}
+
+/* Bootstrap-Vue 2's close button was a text ×. Bootstrap 5's is a dark icon, which color doesn't reach. */
+.modal-header .btn-close {
+  // Its :hover takes its colour from this, black by default.
+  --bs-btn-close-color: white;
+  width: auto;
+  height: auto;
+  padding: 1rem;
+  margin: -1rem -1rem -1rem auto;
+  align-self: flex-start;
+  background: none;
+  // Dark mode inverts the icon with a filter, which would turn the white × black.
+  filter: none;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.modal-header .btn-close::before {
+  content: '\00d7';
+}
+
+:root {
+  --modal-slide: 0.25s ease;
+}
+
+/* A full screen responsiveModal slides in from the right and out again, in place of Bootstrap's fade and drop. */
+.modal.modal-slide.fade {
+  opacity: 1;
+  transition: transform var(--modal-slide);
+
+  &:not(.show),
+  &.showing {
+    transform: translateX(100%);
+  }
+
+  .modal-dialog {
+    transform: none;
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The page slides off to the left as the modal comes in, and back as it goes. Its parts move, not the whole app, since a
+   fixed element inside something that moves is no longer fixed to the window: a part with fixed elements in it marks the
+   parts of its own that move, and they do instead of it. */
+@media (prefers-reduced-motion: no-preference) {
+  // Only with the modal still on the page: a link in it takes it away with the page, and the next one is just there.
+  // :where, so that a part with transitions of its own, such as the phone bar, can add this to them.
+  :where(body:has(.modal.modal-slide)) .slides-with-modal:where(:not(:has(.slides-with-modal))) {
+    transition: translate var(--modal-slide);
+  }
+
+  body:has(.modal.modal-slide.show:not(.showing)) .slides-with-modal:not(:has(.slides-with-modal)) {
+    translate: -100vw 0;
+  }
+
+  /* The browser has animated the modal's close itself, as iOS does for an edge swipe, so the modal has no fade. */
+  body:has(.modal.modal-slide:not(.fade)) .slides-with-modal:not(:has(.slides-with-modal)) {
+    transition: none;
+  }
+}
+
+/* slideTransition's animation. The rest of the page, the modal's header included, is shown as it is, where the browser would
+   fade from the old to the new. It isn't left out with view-transition-name: none, since Chrome then loses the header when
+   the page behind the modal is scrolled. */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(slide) {
+  overflow: clip;
+}
+
+::view-transition-old(slide),
+::view-transition-new(slide) {
+  animation: var(--modal-slide) both;
+  mix-blend-mode: normal;
+}
+
+:root[data-slide='forward'] {
+  &::view-transition-old(slide) {
+    animation-name: slide-out-left;
+  }
+
+  &::view-transition-new(slide) {
+    animation-name: slide-in-right;
+  }
+}
+
+:root[data-slide='back'] {
+  &::view-transition-old(slide) {
+    animation-name: slide-out-right;
+  }
+
+  &::view-transition-new(slide) {
+    animation-name: slide-in-left;
+  }
+}
+
+@keyframes slide-out-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}

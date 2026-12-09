@@ -7,8 +7,8 @@ namespace FantasyCritic.Lib.BusinessLogicFunctions;
 
 public static class GameEligibilityFunctions
 {
-    public static ClaimResult CanClaimGame(ClaimGameDomainRequest request, Instant? nextBidTime, LeagueSlot? validDropSlot, bool acquiringNow, Guid? draftID,
-        bool partOfSpecialAuction, bool counterPickWillBeConditionallyDropped, LocalDate currentDate, bool allowIneligibleSlot, IReadOnlyList<MasterGameTag> allTags)
+    public static ClaimResult CanClaimGame(ClaimGameDomainRequest request, Instant? nextBidTime, LeagueSlot? validDropSlot, Guid? draftID,
+        bool counterPickWillBeConditionallyDropped, LocalDate currentDate, bool allowIneligibleSlot, IReadOnlyList<MasterGameTag> allTags)
     {
         var dateOfPotentialAcquisition = currentDate;
         if (nextBidTime.HasValue)
@@ -25,8 +25,8 @@ public static class GameEligibilityFunctions
 
         if (request.MasterGame is not null)
         {
-            var masterGameErrors = GetGenericSlotMasterGameErrors(leagueYear, request.MasterGame, false, currentDate,
-                dateOfPotentialAcquisition, request.CounterPick, request.CounterPickedGameIsManualWillNotRelease, draftID.HasValue, partOfSpecialAuction);
+            var masterGameErrors = GetGenericSlotMasterGameErrors(leagueYear, request.MasterGame, request.ClaimType,
+                request.CounterPick, request.CounterPickedGameIsManualWillNotRelease, currentDate, dateOfPotentialAcquisition);
             claimErrors.AddRange(masterGameErrors);
         }
 
@@ -57,7 +57,7 @@ public static class GameEligibilityFunctions
             bool otherPlayerHasCounterPick = gameSet.OtherPlayerCounterPicks.ContainsGame(request);
             if (otherPlayerHasCounterPick)
             {
-                claimErrors.Add(new ClaimError("Cannot counter-pick a game that someone else has already counter picked.", false));
+                claimErrors.Add(new ClaimError("Cannot counter pick a game that someone else has already counter picked.", false));
             }
             bool thisPlayerHasCounterPick = gameSet.ThisPlayerCounterPicks.ContainsGame(request);
             if (thisPlayerHasCounterPick)
@@ -100,7 +100,7 @@ public static class GameEligibilityFunctions
         }
 
         var slotResult = SlotEligibilityFunctions.GetPublisherSlotAcquisitionResult(request.Publisher, leagueYear, eligibilityFactors,
-            request.CounterPick, validDropSlot, acquiringNow, request.ManagerOverride, allowIneligibleSlot, allTags);
+            request.CounterPick, validDropSlot, request.ClaimType.AcquiringNow, request.ManagerOverride, allowIneligibleSlot, allTags);
         if (slotResult.Slot is null)
         {
             claimErrors.AddRange(slotResult.ClaimErrors);
@@ -129,7 +129,7 @@ public static class GameEligibilityFunctions
         var basicErrors = GetBasicErrors(leagueYear.League, publisher);
         dropErrors.AddRange(basicErrors);
 
-        var masterGameErrors = GetGenericSlotMasterGameErrors(leagueYear, request.MasterGame, true, currentDate, dateOfPotentialDrop, false, false, false, false);
+        var masterGameErrors = GetGenericSlotMasterGameErrors(leagueYear, request.MasterGame, ClaimType.Dropping, false, false, currentDate, dateOfPotentialDrop);
         dropErrors.AddRange(masterGameErrors);
 
         //Drop limits
@@ -205,8 +205,8 @@ public static class GameEligibilityFunctions
             throw new Exception($"Invalid conditional drop for bid: {request.BidID}");
         }
 
-        var masterGameErrors = GetGenericSlotMasterGameErrors(leagueYear, request.ConditionalDropPublisherGame.MasterGame.MasterGame,
-            true, currentDate, dateOfPotentialDrop, false, false, false, false);
+        var masterGameErrors = GetGenericSlotMasterGameErrors(leagueYear, request.ConditionalDropPublisherGame.MasterGame.MasterGame, ClaimType.Dropping,
+            false, false, currentDate, dateOfPotentialDrop);
         dropErrors.AddRange(masterGameErrors);
 
         //Drop limits
@@ -274,8 +274,8 @@ public static class GameEligibilityFunctions
 
         var dateOfPotentialAcquisition = currentDate;
 
-        IReadOnlyList<ClaimError> masterGameErrors = GetGenericSlotMasterGameErrors(leagueYear, request.MasterGame, false, currentDate,
-            dateOfPotentialAcquisition, request.PublisherGame.CounterPick, false, false, false);
+        IReadOnlyList<ClaimError> masterGameErrors = GetGenericSlotMasterGameErrors(leagueYear, request.MasterGame,
+            ClaimType.Associating, request.PublisherGame.CounterPick, false, currentDate, dateOfPotentialAcquisition);
         associationErrors.AddRange(masterGameErrors);
 
         LeaguePublisherGameSet gameSet = new LeaguePublisherGameSet(request.Publisher.PublisherID, request.LeagueYear.Publishers);
@@ -300,7 +300,7 @@ public static class GameEligibilityFunctions
             bool otherPlayerHasCounterPick = gameSet.OtherPlayerCounterPicks.ContainsGame(request.MasterGame);
             if (otherPlayerHasCounterPick)
             {
-                associationErrors.Add(new ClaimError("Cannot counter-pick a game that someone else has already counter picked.", false));
+                associationErrors.Add(new ClaimError("Cannot counter pick a game that someone else has already counter picked.", false));
             }
             bool thisPlayerHasCounterPick = gameSet.ThisPlayerCounterPicks.ContainsGame(request.MasterGame);
             if (thisPlayerHasCounterPick)
@@ -343,10 +343,14 @@ public static class GameEligibilityFunctions
         return claimErrors;
     }
 
-    public static IReadOnlyList<ClaimError> GetGenericSlotMasterGameErrors(LeagueYear leagueYear, MasterGame masterGame, bool dropping,
-        LocalDate currentDate, LocalDate dateOfPotentialAcquisition, bool counterPick, bool counterPickedGameIsManualWillNotRelease,
-        bool drafting, bool partOfSpecialAuction)
+    public static IReadOnlyList<ClaimError> GetGenericSlotMasterGameErrors(LeagueYear leagueYear, MasterGame masterGame, ClaimType claimType,
+        bool counterPick, bool counterPickedGameIsManualWillNotRelease, LocalDate currentDate, LocalDate dateOfPotentialAcquisition)
     {
+        bool drafting = claimType.Equals(ClaimType.Drafting);
+        bool bidding = claimType.PartOfBiddingProcess;
+        bool dropping = claimType.Equals(ClaimType.Dropping);
+        bool partOfSpecialAuction = claimType.PartOfSpecialAuction;
+
         MasterGameWithEligibilityFactors eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame, dateOfPotentialAcquisition);
         List<ClaimError> claimErrors = [];
 
@@ -381,7 +385,7 @@ public static class GameEligibilityFunctions
 
         bool couldRelease = masterGame.CouldReleaseInYear(year) && !counterPickedGameIsManualWillNotRelease;
         bool couldGetEarlyAccessPoints = leagueYear.Options.ReleaseSystem.Equals(ReleaseSystem.OnlyNeedsScore) &&
-            masterGame.EarlyAccessReleaseDate.HasValue || masterGame.Tags.Any(x => x.Name.Contains("EarlyAccess", StringComparison.InvariantCultureIgnoreCase));
+            (masterGame.EarlyAccessReleaseDate.HasValue || masterGame.Tags.Any(x => x.Name.Contains("EarlyAccess", StringComparison.InvariantCultureIgnoreCase)));
         if ((!dropping && !released && !couldRelease && !manuallyEligible && !couldGetEarlyAccessPoints) || (counterPick && !couldRelease))
         {
             claimErrors.Add(new ClaimError($"That game is not scheduled to be released in {year}.", true));
@@ -389,9 +393,10 @@ public static class GameEligibilityFunctions
 
         if (counterPick && !drafting)
         {
+            bool managerCanOverride = !bidding;
             if (masterGame.DelayContention)
             {
-                claimErrors.Add(new ClaimError("That game is in 'delay contention', and therefore cannot be counter picked.", false));
+                claimErrors.Add(new ClaimError("That game is in 'delay contention', and therefore cannot be counter picked.", managerCanOverride));
             }
 
             var releaseStatus = masterGame.GetWillReleaseStatus(year);
@@ -399,7 +404,7 @@ public static class GameEligibilityFunctions
             {
                 if (leagueYear.MightReleaseDroppableDate.HasValue && dateOfPotentialAcquisition >= leagueYear.MightReleaseDroppableDate.Value)
                 {
-                    claimErrors.Add(new ClaimError($"That game may not release in {year}, and your league is past the 'might release droppable' date, therefore this game cannot be counter picked.", false));
+                    claimErrors.Add(new ClaimError($"That game may not release in {year}, and your league is past the 'might release droppable' date, therefore this game cannot be counter picked.", managerCanOverride));
                 }
             }
 
@@ -407,7 +412,7 @@ public static class GameEligibilityFunctions
             bool acquiringAfterDeadline = dateOfPotentialAcquisition >= leagueYear.CounterPickDeadline;
             if (!confirmedWillRelease && acquiringAfterDeadline && couldRelease)
             {
-                claimErrors.Add(new ClaimError($"That game does not have a confirmed release date in {year}, and the 'counter pick deadline' has already passed (or will have by the time bids process).", false));
+                claimErrors.Add(new ClaimError($"That game does not have a confirmed release date in {year}, and the 'counter pick deadline' has already passed (or will have by the time bids process).", managerCanOverride));
             }
         }
 
@@ -444,7 +449,7 @@ public static class GameEligibilityFunctions
             }
         }
 
-        if (!dropping && !drafting && leagueYear.Options.BidsOnlyBeforeNextScheduledDraft)
+        if (bidding && leagueYear.Options.EnableBids && leagueYear.Options.BidsOnlyBeforeNextScheduledDraft)
         {
             var pendingDraft = leagueYear.PendingDraft;
             if (pendingDraft is not null)

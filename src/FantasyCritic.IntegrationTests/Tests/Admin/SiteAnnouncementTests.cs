@@ -13,6 +13,7 @@ public class SiteAnnouncementTests : IntegrationTestBase
     private static CreateSiteAnnouncementRequest NewAnnouncementRequest(string title) => new()
     {
         Title = title,
+        TitleTag = "Remaster",
         Body = "Body for " + title,
         PostedAt = new DateTimeOffset(2025, 3, 4, 12, 0, 0, TimeSpan.Zero),
         LinkAddress = "https://www.fantasycritic.games",
@@ -37,8 +38,10 @@ public class SiteAnnouncementTests : IntegrationTestBase
         // The anonymous endpoint the site itself reads from should now include it.
         using var anonymousSession = new ApiSession(Factory);
         var publicAnnouncements = await anonymousSession.General.SiteAnnouncementsAsync();
-        Assert.That(publicAnnouncements.Select(x => x.Id), Contains.Item(created.Id),
+        var publicAnnouncement = publicAnnouncements.SingleOrDefault(x => x.Id == created.Id);
+        Assert.That(publicAnnouncement, Is.Not.Null,
             "A newly created announcement should be visible on the public announcements endpoint.");
+        Assert.That(publicAnnouncement!.TitleTag, Is.EqualTo("Remaster"));
     }
 
     [Test]
@@ -55,6 +58,7 @@ public class SiteAnnouncementTests : IntegrationTestBase
         {
             AnnouncementID = Guid.Parse(created.Id),
             Title = newTitle,
+            TitleTag = "",
             Body = "Edited body.",
             PostedAt = newPostedAt,
             LinkAddress = null,
@@ -67,6 +71,7 @@ public class SiteAnnouncementTests : IntegrationTestBase
         Assert.Multiple(() =>
         {
             Assert.That(fromList.Title, Is.EqualTo(newTitle));
+            Assert.That(fromList.TitleTag, Is.Null, "Clearing the title's tag should store NULL, not an empty string.");
             Assert.That(fromList.Body, Is.EqualTo("Edited body."));
             Assert.That(fromList.PostedAt, Is.EqualTo(newPostedAt));
             Assert.That(fromList.LinkAddress, Is.Null, "Clearing the link address should store NULL, not an empty string.");

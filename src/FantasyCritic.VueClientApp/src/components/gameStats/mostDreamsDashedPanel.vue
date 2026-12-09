@@ -1,0 +1,118 @@
+<template>
+  <p>Games that have dashed the most dreams — the total number of distinct players who had the game on a roster in a year it did not release.</p>
+
+  <b-form-group label="Year" label-for="dreams-dashed-year" label-size="sm" class="dreams-dashed-year-selector mb-3">
+    <b-form-select id="dreams-dashed-year" v-model="dreamsDashedYear" :options="dreamsDashedYearOptions" size="sm" />
+  </b-form-group>
+
+  <b-form-checkbox v-model="includeUnannouncedGames" class="unannounced-toggle">Include unannounced games</b-form-checkbox>
+
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+  <loadingSpinner v-else-if="load.isBusy" />
+  <b-table v-else small bordered striped responsive :items="filteredGames" :fields="gameFields" v-model:sort-by="sortBy">
+    <template #cell(masterGame.gameName)="data">
+      <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+    </template>
+    <template #cell(masterGame.maximumReleaseDate)="data">
+      {{ getReleaseDate(data.item.masterGame) }}
+    </template>
+    <template #cell(masterGame.tags)="data">
+      <masterGameTagBadge v-for="tag in data.item.masterGame.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
+    </template>
+  </b-table>
+</template>
+
+<script lang="ts">
+import { defineComponent } from 'vue';
+import { mapState } from 'pinia';
+import { type BTableSortBy, type TableField } from 'bootstrap-vue-next';
+
+import { gameClient, type LongestTenuredGameViewModel, type MasterGameYearViewModel } from '@/api/clients';
+import { formatMasterGameReleaseDate } from '@/globalFunctions';
+import { useInterLeagueStore } from '@/store/interLeagueStore';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
+import { useRequest } from '@/composables/useRequest';
+
+interface DreamsDashedYearOption {
+  value: number | null;
+  text: string;
+}
+
+interface MostDreamsDashedPanelData {
+  games: LongestTenuredGameViewModel[];
+  dreamsDashedYear: number | null;
+  includeUnannouncedGames: boolean;
+  sortBy: BTableSortBy[];
+}
+
+export default defineComponent({
+  setup() {
+    const gameFields: TableField<LongestTenuredGameViewModel>[] = [
+      { key: 'masterGame.gameName', label: 'Game', sortable: true, thClass: 'bg-primary' },
+      { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
+      { key: 'masterGame.tags', label: 'Tags', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] },
+      { key: 'dreamsDashed', label: 'Dreams Dashed', sortable: true, thClass: 'bg-primary' }
+    ];
+
+    return { gameFields, load: useRequest() };
+  },
+  components: {
+    MasterGamePopover,
+    MasterGameTagBadge,
+    LoadingSpinner
+  },
+  data(): MostDreamsDashedPanelData {
+    return {
+      games: [],
+      dreamsDashedYear: null,
+      includeUnannouncedGames: false,
+      sortBy: [{ key: 'dreamsDashed', order: 'desc' }]
+    };
+  },
+  computed: {
+    ...mapState(useInterLeagueStore, ['supportedYears']),
+    dreamsDashedYearOptions(): DreamsDashedYearOption[] {
+      return [{ value: null, text: 'All Time' }, ...this.supportedYears.filter((y) => y.finished).map((y) => ({ value: y.year, text: String(y.year) }))];
+    },
+    filteredGames(): LongestTenuredGameViewModel[] {
+      if (this.includeUnannouncedGames) {
+        return this.games;
+      }
+      return this.games.filter((game) => !game.masterGame.tags.includes('UnannouncedGame'));
+    }
+  },
+  watch: {
+    dreamsDashedYear() {
+      this.fetchGames();
+    }
+  },
+  created() {
+    this.fetchGames();
+  },
+  methods: {
+    getReleaseDate(game: MasterGameYearViewModel): string {
+      return formatMasterGameReleaseDate(game, false);
+    },
+    async fetchGames() {
+      const result = await this.load.makeRequest(() => gameClient.getMostDreamsDashedGames(this.dreamsDashedYear), 'Failed to load most dreams dashed games.');
+      if (!result.ok) {
+        return;
+      }
+
+      this.games = result.value;
+    }
+  }
+});
+</script>
+
+<style scoped>
+.dreams-dashed-year-selector {
+  max-width: 200px;
+}
+
+.unannounced-toggle {
+  margin-bottom: 1rem;
+}
+</style>

@@ -23,7 +23,6 @@ using FantasyCritic.Web.Models.Requests.League.Trades;
 using FantasyCritic.Web.Models.Requests.Shared;
 using FantasyCritic.Web.Models.Responses;
 using FantasyCritic.Web.Models.Responses.AllTimeStats;
-using FantasyCritic.Web.Models.RoundTrip;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -214,6 +213,7 @@ public class LeagueController : BaseLeagueController
 
     [HttpGet("{id}")]
     [AllowAnonymous]
+    [ProducesResponseType<LeagueAllTimeStatsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -256,6 +256,7 @@ public class LeagueController : BaseLeagueController
 
     [HttpGet("{publisherID}")]
     [AllowAnonymous]
+    [ProducesResponseType<LeagueYearViewModel>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -636,11 +637,11 @@ public class LeagueController : BaseLeagueController
 
     [HttpGet]
     [AllowAnonymous]
-    [ProducesResponseType<LeagueYearSettingsViewModel>(StatusCodes.Status200OK)]
+    [ProducesResponseType<LeagueYearSettingsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<LeagueYearSettingsViewModel>> GetLeagueYearOptions(Guid leagueID, int year)
+    public async Task<ActionResult<LeagueYearSettingsResponse>> GetLeagueYearOptions(Guid leagueID, int year)
     {
         var leagueYearRecord = await GetExistingLeagueYear(leagueID, year, ActionProcessingModeBehavior.Allow, RequiredRelationship.AllowAnonymous, RequiredYearStatus.Any);
         if (leagueYearRecord.FailedResult is not null)
@@ -657,7 +658,7 @@ public class LeagueController : BaseLeagueController
             return UnauthorizedOrForbid(validResult.CurrentUser is not null);
         }
 
-        var leagueViewModel = new LeagueYearSettingsViewModel(leagueYear);
+        var leagueViewModel = new LeagueYearSettingsResponse(leagueYear);
         return leagueViewModel;
     }
 
@@ -961,6 +962,7 @@ public class LeagueController : BaseLeagueController
     }
 
     [HttpPost]
+    [ProducesResponseType<PickupBidResultViewModel>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -1155,7 +1157,7 @@ public class LeagueController : BaseLeagueController
             }
         }
 
-        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(leagueYear, publisher, request.GameName, request.CounterPick, false, false, false, masterGame,
+        ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(ClaimType.Drafting, leagueYear, publisher, request.GameName, request.CounterPick, false, false, false, masterGame,
             draftStatus.RoundNumber, draftStatus.OverallPickNumber);
 
         var draftResult = await _draftService.DraftGame(domainRequest, draftStatus.Draft, false, request.AllowIneligibleSlot);
@@ -1405,6 +1407,7 @@ public class LeagueController : BaseLeagueController
     }
 
     [HttpPost]
+    [ProducesResponseType<DropGameResultViewModel>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -1482,6 +1485,7 @@ public class LeagueController : BaseLeagueController
     }
 
     [HttpGet("{publisherID}")]
+    [ProducesResponseType<List<PossibleMasterGameYearViewModel>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

@@ -1,0 +1,132 @@
+<template>
+  <header class="page-header">
+    <h1>Most Desired Reviews</h1>
+  </header>
+  <p>These are the games that have the most interest in seeing more reviews written for them.</p>
+  <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
+
+  <b-form-group label="Released within" label-for="release-date-filter" label-size="sm" class="mb-3">
+    <b-form-radio-group id="release-date-filter" v-model="releaseDateFilter" :options="releaseDateFilterOptions" buttons button-variant="outline-primary" size="sm" />
+  </b-form-group>
+
+  <b-table v-if="!load.isBusy && !load.errorInfo" small bordered striped responsive :items="filteredMostDesiredReviews" :fields="gameFields" v-model:sort-by="sortBy">
+    <template #cell(masterGame.gameName)="data">
+      <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+    </template>
+    <template #cell(masterGame.maximumReleaseDate)="data">
+      {{ formatDateLong(data.item.masterGame.maximumReleaseDate) }}
+    </template>
+    <template #cell(openCriticLink)="data">
+      <a v-if="data.item.masterGame.openCriticID" :href="openCriticLink(data.item.masterGame)" target="_blank">
+        <strong>
+          OpenCritic
+          <font-awesome-icon icon="external-link-alt" />
+        </strong>
+      </a>
+      <span v-else>--</span>
+    </template>
+  </b-table>
+  <loadingSpinner v-else-if="load.isBusy" />
+</template>
+
+<script lang="ts">
+import { defineComponent } from 'vue';
+import { type BTableSortBy, type TableField } from 'bootstrap-vue-next';
+import { DateTime } from 'luxon';
+
+import { gameClient, type MostDesiredReviewViewModel } from '@/api/clients';
+import { formatDateLong } from '@/utilities/formatters';
+import { openCriticLink } from '@/utilities/openCriticLinks';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
+import { useRequest } from '@/composables/useRequest';
+
+definePage({
+  name: 'mostDesiredReviews',
+  meta: {
+    title: 'Most Desired Reviews',
+    isPublic: true
+  }
+});
+
+type ReleaseDateFilter = 'week' | 'month' | '3months' | 'year';
+
+interface ReleaseDateFilterOption {
+  text: string;
+  value: ReleaseDateFilter;
+}
+
+interface MostDesiredReviewsData {
+  mostDesiredReviews: MostDesiredReviewViewModel[];
+  releaseDateFilter: ReleaseDateFilter;
+  sortBy: BTableSortBy[];
+}
+
+export default defineComponent({
+  setup() {
+    const releaseDateFilterOptions: ReleaseDateFilterOption[] = [
+      { text: 'Past week', value: 'week' },
+      { text: 'Past month', value: 'month' },
+      { text: 'Past 3 months', value: '3months' },
+      { text: 'All Year', value: 'year' }
+    ];
+
+    const gameFields: TableField<MostDesiredReviewViewModel>[] = [
+      { key: 'masterGame.gameName', label: 'Name', sortable: true, thClass: 'bg-primary' },
+      { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
+      { key: 'openCriticLink', label: 'Open Critic Link', thClass: ['bg-primary', 'd-none', 'd-md-table-cell', 'position-relative'], tdClass: ['d-none', 'd-md-table-cell'] },
+      { key: 'desireFactor', label: 'Desire Factor', sortable: true, thClass: 'bg-primary' }
+    ];
+
+    return { releaseDateFilterOptions, gameFields, load: useRequest() };
+  },
+  components: {
+    MasterGamePopover,
+    LoadingSpinner
+  },
+  data(): MostDesiredReviewsData {
+    return {
+      mostDesiredReviews: [],
+      releaseDateFilter: 'year',
+      sortBy: [{ key: 'desireFactor', order: 'desc' }]
+    };
+  },
+  computed: {
+    filteredMostDesiredReviews(): MostDesiredReviewViewModel[] {
+      if (this.releaseDateFilter === 'year') {
+        return this.mostDesiredReviews;
+      }
+
+      const now = DateTime.local().startOf('day');
+      let cutoff: DateTime;
+      switch (this.releaseDateFilter) {
+        case 'week':
+          cutoff = now.minus({ weeks: 1 });
+          break;
+        case 'month':
+          cutoff = now.minus({ months: 1 });
+          break;
+        case '3months':
+          cutoff = now.minus({ months: 3 });
+          break;
+      }
+
+      return this.mostDesiredReviews.filter((item) => {
+        const releaseDateStr = item.masterGame.releaseDate ?? item.masterGame.maximumReleaseDate;
+        const releaseDate = DateTime.fromISO(releaseDateStr);
+        return releaseDate >= cutoff;
+      });
+    }
+  },
+  methods: {
+    formatDateLong,
+    openCriticLink
+  },
+  async created() {
+    const result = await this.load.makeRequest(() => gameClient.getMostDesiredReviews(), 'Something went wrong when fetching the most desired reviews.');
+    if (result.ok) {
+      this.mostDesiredReviews = result.value;
+    }
+  }
+});
+</script>

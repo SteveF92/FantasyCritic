@@ -1,8 +1,8 @@
 namespace FantasyCritic.Web.Hubs;
 
 /// <summary>
-/// How many browsers are connected to <see cref="UpdateHub"/> right now, for the admin monitor. The league page only connects
-/// while its draft is active, so this is how many are watching a live draft. In this process only.
+/// How many browsers are connected to <see cref="UpdateHub"/> right now, for the admin monitor. The league page connects
+/// when it has a draft under way or still to start, so this is how many are watching a draft or could be waiting for one. In this process only.
 /// </summary>
 public class UpdateHubConnections
 {

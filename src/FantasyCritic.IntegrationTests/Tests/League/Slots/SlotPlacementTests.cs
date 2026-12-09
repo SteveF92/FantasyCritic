@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FantasyCritic.ApiClient;
@@ -17,6 +18,21 @@ public class SlotPlacementTests : IntegrationTestBase
 {
     // Slots 0-2 regular, slot 3 requires New Game; two counter-pick slots.
     private static readonly LeagueScenario OneSpecialSlot = Scenario("SlotPlacement", 4, 2, [[NewGame]]);
+
+    /// <summary>
+    /// Early in the year, because after the counter pick deadline (December 1st in test leagues) a counter pick needs a
+    /// confirmed release date.
+    /// </summary>
+    [OneTimeSetUp]
+    public async Task PinTheClockBeforeTheCounterPickDeadline()
+    {
+        using var adminSession = new ApiSession(Factory);
+        await LoginAsLocalAdminAsync(adminSession);
+        await adminSession.Admin.SetInitialTimeAsync(new SetTimeRequest
+        {
+            NewTime = new DateTimeOffset(2025, 1, 6, 12, 0, 0, TimeSpan.Zero)
+        });
+    }
 
     [Test]
     public async Task ManagerClaim_FillsTheSpecialSlotFirstWithAGameThatFitsIt()
@@ -67,6 +83,25 @@ public class SlotPlacementTests : IntegrationTestBase
             Assert.That(GetSlotOf(leagueYear, newGame.PublisherGameID).SlotNumber, Is.EqualTo(3));
         }
 
+        AssertSlotsAreConsistent(leagueYear);
+    }
+
+    [Test]
+    public async Task ManagerClaim_WithEverySlotFull_IsRefused()
+    {
+        await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, OneSpecialSlot, NewUser);
+        var games = await GetTaggedGamesAsync(league, Remake, Remake, Remake, NewGame, Remake);
+        var publisher = league.Publishers[0];
+        for (var i = 0; i < 4; i++)
+        {
+            await ClaimAsync(league, publisher, games[i]);
+        }
+
+        var refused = await TryClaimAsync(league, publisher, games[4]);
+
+        Assert.That(refused.Success, Is.False, "There is no open slot for a fifth game.");
+        var leagueYear = await league.GetLeagueYearAsync();
+        Assert.That(GetPublisher(leagueYear, publisher.PublisherID).Games, Has.Count.EqualTo(4));
         AssertSlotsAreConsistent(leagueYear);
     }
 

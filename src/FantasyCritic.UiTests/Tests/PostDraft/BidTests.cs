@@ -20,21 +20,21 @@ public sealed class BidTests : PostDraftTestBase
         var game = (await AvailableGamesAsync(league, player, 1)).Single();
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Make a Bid").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Place Bid");
         var dialog = Ui.Dialog(page, "Make a Bid");
         await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
         await SelectGameRowAsync(dialog, game.GameName);
-        await dialog.Locator("#bidAmount").FillAsync("5");
+        await dialog.GetByLabel("Bid Amount").FillAsync("5");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Place Bid" }).ClickAsync();
 
-        // The form stays open after a bid, ready for another.
+        // The form stays open after a bid, back at the list and ready for another.
         await Expect(page.GetByText($"Bid for {game.GameName} for $5 was made.")).ToBeVisibleAsync();
-        await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Selected Game:" })).ToBeHiddenAsync();
+        await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Top Available Games" })).ToBeVisibleAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
 
-        await Ui.SidebarAction(page, "My Current Bids").ClickAsync();
-        var bids = Ui.Dialog(page, "My Current Bids");
+        await Ui.ClickSidebarActionAsync(page, "Pending Bids");
+        var bids = Ui.Dialog(page, "Pending Bids");
         await Expect(bids.GetByRole(AriaRole.Row).Filter(new() { HasText = game.GameName })).ToContainTextAsync("$5");
     }
 
@@ -48,8 +48,8 @@ public sealed class BidTests : PostDraftTestBase
         await LeaguePickupActions.PlaceBidAsync(player, games[1].MasterGameID, 4, counterPick: false);
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.SidebarAction(page, "My Current Bids").ClickAsync();
-        var dialog = Ui.Dialog(page, "My Current Bids");
+        await Ui.ClickSidebarActionAsync(page, "Pending Bids");
+        var dialog = Ui.Dialog(page, "Pending Bids");
         var rows = dialog.Locator("tbody tr");
         await Expect(rows).ToHaveCountAsync(2);
         await Expect(rows.First).ToContainTextAsync(games[0].GameName);
@@ -63,15 +63,15 @@ public sealed class BidTests : PostDraftTestBase
         await Expect(page.GetByText("Bid priority has been changed.")).ToBeVisibleAsync();
 
         await page.ReloadAsync();
-        await Ui.SidebarAction(page, "My Current Bids").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Pending Bids");
         await Expect(rows.First).ToContainTextAsync(games[1].GameName);
 
         // Edit the first bid's amount.
         await rows.First.GetByRole(AriaRole.Button, new() { Name = "Edit" }).ClickAsync();
-        await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Edit Bid:" })).ToBeVisibleAsync();
-        await dialog.Locator("#bidAmount").FillAsync("7");
+        await Expect(dialog.GetByRole(AriaRole.Region, new() { Name = "Edit Bid" })).ToBeVisibleAsync();
+        await dialog.GetByLabel("Bid Amount").FillAsync("7");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Edit Bid" }).ClickAsync();
-        await Expect(page.GetByText($"Bid for {games[1].GameName} for $7 was made.")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"Bid for {games[1].GameName} for $7 was updated.")).ToBeVisibleAsync();
 
         // Cancel the other through the confirm dialog. The modal stays open after an edit.
         await Expect(rows.Filter(new() { HasText = games[1].GameName })).ToContainTextAsync("$7");
@@ -87,13 +87,11 @@ public sealed class BidTests : PostDraftTestBase
         var player = league.Publishers[1];
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), LeaguePath(league));
 
-        await Ui.SidebarAction(page, "Make a Counter Pick Bid").ClickAsync();
+        await Ui.ClickSidebarActionAsync(page, "Place Counter Pick Bid");
         var dialog = Ui.Dialog(page, "Make a Counter Pick Bid");
-        var target = dialog.GetByRole(AriaRole.Combobox);
-        await Expect(target.Locator("option").First).ToBeAttachedAsync();
-        var gameName = (await target.Locator("option").First.TextContentAsync())!.Trim();
-        await target.SelectOptionAsync(new SelectOptionValue { Index = 0 });
-        await dialog.Locator("#bidAmount").FillAsync("2");
+        var gameName = (await dialog.Locator("tbody tr").First.GetByRole(AriaRole.Cell).First.InnerTextAsync()).Trim();
+        await SelectGameRowAsync(dialog, gameName);
+        await dialog.GetByLabel("Bid Amount").FillAsync("2");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Place Counter Pick Bid" }).ClickAsync();
 
         await Expect(dialog).ToBeHiddenAsync();

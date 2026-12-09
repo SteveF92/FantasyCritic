@@ -38,7 +38,7 @@ $ErrorActionPreference = "Stop"
 
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $srcDir = Join-Path $repoRoot "src"
-$clientAppDir = Join-Path $srcDir "FantasyCritic.ClientAppVue2"
+$clientAppDir = Join-Path $srcDir "FantasyCritic.VueClientApp"
 $uiTestsProject = Join-Path $srcDir "FantasyCritic.UiTests/FantasyCritic.UiTests.csproj"
 
 function Invoke-Step {
@@ -88,10 +88,13 @@ Invoke-Step "Build UI tests (Release)" {
     dotnet build $uiTestsProject -c Release
 }
 
-$testArguments = @($uiTestsProject, "-c", "Release", "--no-build")
+# The screenshot captures are Compare-Screenshots.ps1's. They're Explicit, but a filter that matched them by name would run them.
+$testFilter = "TestCategory!=Screenshots"
 if ($Filter) {
-    $testArguments += @("--filter", $Filter)
+    $testFilter = "$testFilter&($Filter)"
 }
+
+$testArguments = @($uiTestsProject, "-c", "Release", "--no-build", "--filter", $testFilter)
 
 if ($Headed) {
     $env:UI_TESTS_HEADED = "1"

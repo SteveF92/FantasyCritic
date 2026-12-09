@@ -47,13 +47,14 @@ public sealed class MasterGameDetailTests : UiTestBase
         var openYear = await LeagueTestHelpers.GetOpenYearAsync(user.Session);
         var previousYear = openYear - 1;
         var page = await NewPageAsync();
-        var masterGameID = (await Ui.GetJsonAsync(page, $"/api/game/MasterGameYear/{openYear}")).AsArray()[0]!["masterGameID"]!.GetValue<string>();
+        var masterGameID = (await Ui.GetJsonAsync(page, $"/api/Game/MasterGameYear/{openYear}")).AsArray()[0]!["masterGameID"]!.GetValue<string>();
 
-        await Ui.PlantJsonAsync(page, $"**/api/game/MasterGameYears/{masterGameID}",
+        await Ui.PlantJsonAsync(page, $"**/api/Game/MasterGameYears/{masterGameID}",
             _ => Task.FromResult<JsonNode>(new JsonArray(YearStats(previousYear, 20m, 20m), YearStats(openYear, 10m, 50m))));
-        await Ui.PlantJsonAsync(page, $"**/api/game/MasterGameYearWithStatistics/{masterGameID}/*",
+        await Ui.PlantJsonAsync(page, $"**/api/Game/MasterGameYearWithStatistics/{masterGameID}/*",
             route => Task.FromResult<JsonNode>(Statistics(int.Parse(route.Request.Url.Split('/').Last()))));
 
+        // The page's old URL, which Discord messages posted before the move to /master-game still link to.
         await page.GotoAsync($"/mastergame/{masterGameID}");
         var stats = page.GetByRole(AriaRole.Listitem);
         await Expect(stats.Filter(new() { HasText = "Hype Factor: 10" }).First).ToBeVisibleAsync();
@@ -72,12 +73,16 @@ public sealed class MasterGameDetailTests : UiTestBase
         await Expect(chart).ToHaveCountAsync(1);
         await Ui.WaitUntilAsync(async () => await Ui.DrawnPixelsAsync(chart) > 1000, "the statistics chart to draw");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = openYear.ToString() }).ClickAsync();
+        // Found by its text, because bootstrap-vue-next names the toggle with the dropdown's aria-label. The closed menu's
+        // items are buttons with the same text, so only the visible one is the toggle.
+        ILocator YearToggle(int year) => Ui.ButtonElement(page.Locator("body"), year.ToString()).Filter(new() { Visible = true });
+        await YearToggle(openYear).ClickAsync();
         await page.RunAndWaitForRequestAsync(
             () => page.GetByRole(AriaRole.Menuitem, new() { Name = previousYear.ToString() }).ClickAsync(),
-            new Regex($"/api/game/MasterGameYearWithStatistics/{masterGameID}/{previousYear}$"));
+            new Regex($"/api/Game/MasterGameYearWithStatistics/{masterGameID}/{previousYear}$"));
         await Expect(stats.Filter(new() { HasText = "Hype Factor: 20" }).First).ToBeVisibleAsync();
         await Expect(stats.Filter(new() { HasText = "Peak Hype Factor" })).ToHaveCountAsync(0);
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = previousYear.ToString() })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = previousYear.ToString() })).ToBeHiddenAsync();
+        await Expect(YearToggle(previousYear)).ToBeVisibleAsync();
     }
 }

@@ -98,8 +98,16 @@ runs:
       # which the stores import.
       if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
       shell: bash
-      working-directory: src/FantasyCritic.ClientAppVue2
+      working-directory: src/FantasyCritic.VueClientApp
       run: npm test -- --reporter=default --reporter=junit --outputFile.junit=${{ github.workspace }}/test-results/client.xml
+
+    - name: Client type check
+      # vue-tsc over the TypeScript files and `<script lang="ts">` components. Needs the
+      # generated TypeScript client, as the unit tests do.
+      if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+      shell: bash
+      working-directory: src/FantasyCritic.VueClientApp
+      run: npm run type-check
 
     - name: Upload test results
       if: always()

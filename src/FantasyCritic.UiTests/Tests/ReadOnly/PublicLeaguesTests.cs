@@ -29,13 +29,13 @@ public sealed class PublicLeaguesTests : UiTestBase
     private async Task<(IPage Page, ILocator Year, string CurrentYear)> OpenAsync()
     {
         var page = await NewPageAsync();
-        await Ui.PlantJsonAsync(page, "**/api/league/PublicLeagues/*", route =>
+        await Ui.PlantJsonAsync(page, "**/api/League/PublicLeagues/*", route =>
         {
             var year = new Uri(route.Request.Url).Segments.Last();
             return Task.FromResult<JsonNode>(year == "2025" ? Leagues("Older League", 3) : Leagues("League", 12));
         });
 
-        await page.GotoAsync("/publicLeagues");
+        await page.GotoAsync("/public-leagues");
         var year = page.GetByRole(AriaRole.Combobox).Filter(new() { Has = page.GetByRole(AriaRole.Option, new() { Name = "2018", Exact = true }) });
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(10);
         return (page, year, await year.InputValueAsync());
@@ -50,7 +50,7 @@ public sealed class PublicLeaguesTests : UiTestBase
         Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EqualTo(Enumerable.Range(3, 10).Reverse().Select(number => $"League {number:00}")));
         await Expect(table.GetByRole(AriaRole.Link, new() { Name = "League 12" })).ToHaveAttributeAsync("href", $"/league/{LeagueID}/{currentYear}");
 
-        await page.GetByRole(AriaRole.Menuitemradio, new() { Name = "Go to page 2" }).ClickAsync();
+        await Ui.PageButton(page, 2).ClickAsync();
         await Expect(Ui.BodyRows(table)).ToHaveCountAsync(2);
         Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EqualTo(new[] { "League 02", "League 01" }));
     }
@@ -72,7 +72,11 @@ public sealed class PublicLeaguesTests : UiTestBase
         var (page, year, _) = await OpenAsync();
         var table = page.GetByRole(AriaRole.Table);
 
-        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/league/PublicLeagues/2025$"));
+        // The new year's list starts on page 1, so the page the old list was on doesn't hide it.
+        await Ui.PageButton(page, 2).ClickAsync();
+        await Expect(Ui.BodyRows(table)).ToHaveCountAsync(2);
+
+        await page.RunAndWaitForRequestAsync(() => year.SelectOptionAsync("2025"), new Regex("/api/League/PublicLeagues/2025$"));
         await Expect(Ui.BodyRows(table)).ToHaveCountAsync(3);
         Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EqualTo(new[] { "Older League 03", "Older League 02", "Older League 01" }));
         await Expect(table.GetByRole(AriaRole.Link, new() { Name = "Older League 03" })).ToHaveAttributeAsync("href", $"/league/{LeagueID}/2025");

@@ -165,7 +165,7 @@ internal static class DraftSkipBoundaryScenario
     {
         var options = await league.Manager.League.PossibleCounterPicksAsync(publisherID);
         var pick = options.First();
-        await league.Manager.LeagueManager.ManagerClaimGameAsync(new ClaimGameRequest
+        var result = await league.Manager.LeagueManager.ManagerClaimGameAsync(new ClaimGameRequest
         {
             PublisherID = publisherID,
             GameName = pick.GameName,
@@ -174,6 +174,7 @@ internal static class DraftSkipBoundaryScenario
             ManagerOverride = false,
             AllowIneligibleSlot = false,
         });
+        Assert.That(result.Success, Is.True, $"Counter picking '{pick.GameName}' failed: {string.Join("; ", result.Errors)}");
     }
 
     public static async Task ManualSkipCurrentPickAsync(LeagueFixture league)
@@ -238,6 +239,21 @@ internal static class DraftSkipBoundaryScenario
 [TestFixture]
 public class DraftSkipBoundaryTests : IntegrationTestBase
 {
+    /// <summary>
+    /// Early in the year, because after the counter pick deadline (December 1st in test leagues) a counter pick needs a
+    /// confirmed release date.
+    /// </summary>
+    [OneTimeSetUp]
+    public async Task PinTheClockBeforeTheCounterPickDeadline()
+    {
+        using var adminSession = new ApiSession(Factory);
+        await LoginAsLocalAdminAsync(adminSession);
+        await adminSession.Admin.SetInitialTimeAsync(new SetTimeRequest
+        {
+            NewTime = new DateTimeOffset(2025, 1, 6, 12, 0, 0, TimeSpan.Zero)
+        });
+    }
+
     [Test]
     public async Task LastStandardPick_AutoSkipped_ProgressesToCounterPicks()
     {
@@ -329,7 +345,7 @@ public class DraftSkipBoundaryTests : IntegrationTestBase
 
             var snapshot = await league.GetLeagueYearAsync();
             DraftSkipBoundaryScenario.AssertDraftFinal(snapshot);
-            await DraftSkipBoundaryScenario.AssertTrailingAutoSkipPersistedAsync(league, "counter-pick");
+            await DraftSkipBoundaryScenario.AssertTrailingAutoSkipPersistedAsync(league, "counter pick");
         }
         finally
         {
