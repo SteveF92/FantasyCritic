@@ -6,10 +6,10 @@
     <h2>Official Fantasy Critic Bot</h2>
     <div class="text-well">
       <div class="mb-4">
-        <a href="https://discord.com/oauth2/authorize?client_id=908453581110280232&scope=bot&permissions=2147502080" target="_blank">
-          <font-awesome-icon :icon="['fab', 'discord']" size="lg" class="discord-icon" fixed-width />
+        <b-button href="https://discord.com/oauth2/authorize?client_id=908453581110280232&scope=bot&permissions=2147502080" target="_blank" class="discord-button">
+          <font-awesome-icon :icon="['fab', 'discord']" size="lg" fixed-width />
           Add To Your Discord Server
-        </a>
+        </b-button>
       </div>
       <p>
         The official Fantasy Critic bot was co-developed by
