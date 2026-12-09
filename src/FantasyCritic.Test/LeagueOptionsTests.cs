@@ -114,6 +114,18 @@ public class LeagueOptionsTests
         }
     }
 
+    [TestCase("Standard")]
+    [TestCase("HalfBonus")]
+    [TestCase("LinearPositive")]
+    public void CopyForNewLeagueYear_KeepsTheLeaguesScoringSystem_WhenTheDefaultChangesIn2027(string scoringSystem)
+    {
+        var options = BuildLeagueOptions(BuildRegularSlots(2), ScoringSystem.GetScoringSystem(scoringSystem));
+
+        var copy = options.CopyForNewLeagueYear(2027);
+
+        Assert.That(copy.ScoringSystem.Name, Is.EqualTo(scoringSystem));
+    }
+
     private static List<LeagueSlot> BuildRegularSlots(int count)
     {
         return Enumerable.Range(0, count).Select(x => new LeagueSlot(Guid.NewGuid(), false, x, null, [])).ToList();
@@ -134,7 +146,7 @@ public class LeagueOptionsTests
         return new MasterGameTag(name, readableName, name, new MasterGameTagType("RemakeLevel"), false, false, "", [], "");
     }
 
-    private static LeagueOptions BuildLeagueOptions(IReadOnlyList<LeagueSlot> slots)
+    private static LeagueOptions BuildLeagueOptions(IReadOnlyList<LeagueSlot> slots, ScoringSystem? scoringSystem = null)
     {
         return new LeagueOptions(
             5, 1, 0,
@@ -142,7 +154,7 @@ public class LeagueOptionsTests
             0, false,
             [], slots,
             PickupSystem.SemiPublicBiddingSecretCounterPicks,
-            ScoringSystem.GetDefaultScoringSystem(2026),
+            scoringSystem ?? ScoringSystem.GetDefaultScoringSystem(2026),
             TradingSystem.Standard,
             TiebreakSystem.LowestProjectedPoints,
             ReleaseSystem.MustBeReleased,
