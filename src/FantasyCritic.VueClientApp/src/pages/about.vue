@@ -176,7 +176,10 @@
               The prose/copy on the site, including this section here, are always written by a human. I have used AI to proofread my writing for typos, but it is important to me that the "voice" of
               Fantasy Critic remains human.
             </li>
-            <li>I will continue to review any code AI writes, and remain fully engaged with the technical details of the site.</li>
+            <li>
+              I will continue to review any code AI writes, and I remain fully responsible for any code I put forward. I will stay fully engaged with the technical details of the site. I'm not going
+              to act like I'm morally opposed to a <a href="https://www.zebesguessr.com/">vibe coded project</a>, but that's not what I want Fantasy Critic to be.
+            </li>
             <li>I will always answer questions about what specific use cases I am leveraging AI for.</li>
           </ul>
         </div>
