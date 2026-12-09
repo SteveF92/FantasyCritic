@@ -2,7 +2,7 @@
   <article class="alert alert-secondary site-announcement">
     <div class="site-announcement-title">
       <template v-if="announcement.titleTag && titleAroundTag">
-        {{ titleAroundTag.before }}<masterGameTagBadge :tag-name="announcement.titleTag" :label="titleAroundTag.tagged" />{{ titleAroundTag.after }}
+        {{ titleAroundTag.before }}<masterGameTagBadge :tag-name="announcement.titleTag" :label="titleAroundTag.tagged" class="announcement-tag" />{{ titleAroundTag.after }}
       </template>
       <template v-else>{{ announcement.title }}</template>
     </div>
@@ -54,6 +54,10 @@ export default defineComponent({
 
 .site-announcement-title {
   font-weight: bold;
+}
+
+.announcement-tag :deep(.badge) {
+  vertical-align: 1px;
 }
 
 .site-announcement-date {
