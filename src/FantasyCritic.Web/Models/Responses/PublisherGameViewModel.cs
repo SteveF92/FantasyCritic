@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Type or member is obsolete
 using FantasyCritic.Lib.Extensions;
 
 namespace FantasyCritic.Web.Models.Responses;
@@ -14,10 +13,9 @@ public class PublisherGameViewModel
         CounterPick = publisherGame.CounterPick;
         FantasyPoints = publisherGame.FantasyPoints;
 
-        Linked = publisherGame.MasterGame is not null;
-        if (Linked)
+        if (publisherGame.MasterGame is not null)
         {
-            GameName = publisherGame.MasterGame!.MasterGame.GameName;
+            GameName = publisherGame.MasterGame.MasterGame.GameName;
             EstimatedReleaseDate = publisherGame.MasterGame.MasterGame.EstimatedReleaseDate;
             if (publisherGame.MasterGame.MasterGame.ReleaseDate.HasValue)
             {
@@ -26,10 +24,7 @@ public class PublisherGameViewModel
 
             CriticScore = publisherGame.MasterGame.MasterGame.CriticScore;
             Released = publisherGame.MasterGame.MasterGame.IsReleased(currentDate);
-            if (publisherGame.MasterGame is not null)
-            {
-                MasterGame = new MasterGameYearViewModel(publisherGame.MasterGame, currentDate);
-            }
+            MasterGame = new MasterGameYearViewModel(publisherGame.MasterGame, currentDate);
         }
 
         if (publisherGame.ManualCriticScore.HasValue)
@@ -61,10 +56,9 @@ public class PublisherGameViewModel
         CounterPick = publisherGame.CounterPick;
         FantasyPoints = publisherGame.FantasyPoints;
 
-        Linked = publisherGame.MasterGame is not null;
-        if (Linked)
+        if (publisherGame.MasterGame is not null)
         {
-            GameName = publisherGame.MasterGame!.MasterGame.GameName;
+            GameName = publisherGame.MasterGame.MasterGame.GameName;
             EstimatedReleaseDate = publisherGame.MasterGame.MasterGame.EstimatedReleaseDate;
             if (publisherGame.MasterGame.MasterGame.ReleaseDate.HasValue)
             {
@@ -73,10 +67,7 @@ public class PublisherGameViewModel
 
             CriticScore = publisherGame.MasterGame.MasterGame.CriticScore;
             Released = publisherGame.MasterGame.MasterGame.IsReleased(currentDate);
-            if (publisherGame.MasterGame is not null)
-            {
-                MasterGame = new MasterGameYearViewModel(publisherGame.MasterGame, currentDate);
-            }
+            MasterGame = new MasterGameYearViewModel(publisherGame.MasterGame, currentDate);
         }
 
         if (publisherGame.ManualCriticScore.HasValue)
@@ -115,8 +106,6 @@ public class PublisherGameViewModel
     public Guid? AcquiredInTradeID { get; }
     public int SlotNumber { get; }
 
-    [Obsolete("MasterGame having a value implies linked, this will be removed in the future.")]
-    public bool Linked { get; }
     public bool Released { get; }
     public bool WillRelease { get; }
     public bool WillReleaseEarlyAccessOnly { get; }
