@@ -21,7 +21,12 @@ public abstract class ScoringSystem : IEquatable<ScoringSystem>
             return new LegacyScoringSystem();
         }
 
-        return new StandardScoringSystem();
+        if (year < 2027)
+        {
+            return new StandardScoringSystem();
+        }
+
+        return new LinearPositiveScoringSystem();
     }
 
     public static IReadOnlyList<ScoringSystem> GetAllPossibleValues()
