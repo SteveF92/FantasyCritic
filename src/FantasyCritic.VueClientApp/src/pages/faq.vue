@@ -716,28 +716,29 @@
             </thead>
             <tbody>
               <tr>
-                <td>Dragon Ball FighterZ</td>
-                <td>86</td>
-                <td>16</td>
-                <td>-16</td>
+                <td>Resident Evil Requiem</td>
+                <td>89</td>
+                <td>19</td>
+                <td>-19</td>
                 <td></td>
               </tr>
               <tr>
-                <td>Shadow of the Tomb Raider</td>
-                <td>80</td>
-                <td>10</td>
-                <td>-10</td>
+                <td>Marvel's Wolverine</td>
+                <td>75</td>
+                <td>5</td>
+                <td>-5</td>
                 <td></td>
               </tr>
               <tr>
-                <td>Red Dead Redemption 2</td>
-                <td>97</td>
-                <td>34</td>
-                <td>-34</td>
+                <td>Grand Theft Auto VI</td>
+                <td>98</td>
+                <td>28</td>
+                <td>-28</td>
                 <td>
+                  <p>This would score 36 points if your league uses "2 points per point over 90". That would look like this:</p>
                   <ul class="list-unstyled mb-0">
                     <li>1 point per point for 70->90</li>
-                    <li>2 points per point for 90->97</li>
+                    <li>2 points per point for 90->98</li>
                   </ul>
                 </td>
               </tr>
@@ -768,11 +769,11 @@
                 </td>
               </tr>
               <tr>
-                <td>Halo Infinite</td>
-                <td>Delayed to 2021</td>
+                <td>Fable</td>
+                <td>Delayed to 2027</td>
                 <td>0</td>
                 <td>0</td>
-                <td>This assumes a 2020 league.</td>
+                <td>This assumes a 2026 league.</td>
               </tr>
             </tbody>
           </table>
