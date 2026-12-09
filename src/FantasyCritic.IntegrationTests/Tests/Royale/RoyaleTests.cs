@@ -88,7 +88,7 @@ public class RoyaleTests : IntegrationTestBase
         Assert.That(publisher, Is.Not.Null);
         var purchasedMasterGameID = gameToBuy.MasterGame!.MasterGameID;
         Assert.That(
-            publisher!.PublisherGames!.Any(g => g.MasterGame?.MasterGameID == purchasedMasterGameID),
+            publisher!.PublisherGames!.Any(g => g.Details?.MasterGame.MasterGameID == purchasedMasterGameID),
             Is.True,
             "Purchased game should appear on the publisher roster.");
     }
@@ -226,26 +226,26 @@ public class RoyaleTests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                    publisher!.PublisherGames!.Single(g => g.MasterGame!.MasterGameID == game0ID).AdvertisingMoney,
+                    publisher!.PublisherGames!.Single(g => g.Details?.MasterGame.MasterGameID == game0ID).AdvertisingMoney,
                     Is.EqualTo(1.0), "game0 should have $1 advertising money.");
             Assert.That(
-                publisher!.PublisherGames!.Single(g => g.MasterGame!.MasterGameID == game1ID).AdvertisingMoney,
+                publisher!.PublisherGames!.Single(g => g.Details?.MasterGame.MasterGameID == game1ID).AdvertisingMoney,
                 Is.EqualTo(3.0), "game1 should have $3 advertising money.");
             Assert.That(
-                publisher!.PublisherGames!.Single(g => g.MasterGame!.MasterGameID == game2ID).AdvertisingMoney,
+                publisher!.PublisherGames!.Single(g => g.Details?.MasterGame.MasterGameID == game2ID).AdvertisingMoney,
                 Is.EqualTo(5.0), "game2 should have $5 advertising money.");
         }
 
         // ── Step C: Sell game0 and buy a replacement ───────────────────────────
-        var budgetBeforeSell = publisher!.Budget;
-        var game0BeforeSell = publisher.PublisherGames!.Single(g => g.MasterGame!.MasterGameID == game0ID);
+        var budgetBeforeSell = publisher.Budget;
+        var game0BeforeSell = publisher.PublisherGames.Single(g => g.Details?.MasterGame.MasterGameID == game0ID);
 
         await session.Royale.SellGameAsync(
             new SellRoyaleGameRequest
             {
                 PublisherID = publisherID,
                 MasterGameID = game0ID,
-                ExpectedRefundAmount = game0BeforeSell.RefundAmount!.Value,
+                ExpectedRefundAmount = game0BeforeSell.Details!.RefundAmount,
                 ExpectedAdvertisingMoney = game0BeforeSell.AdvertisingMoney,
             });
 
@@ -255,10 +255,10 @@ public class RoyaleTests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                    publisher!.PublisherGames!.All(g => g.MasterGame?.MasterGameID != game0ID),
+                    publisher.PublisherGames!.All(g => g.Details?.MasterGame.MasterGameID != game0ID),
                     Is.True,
                     "Sold game (game0) should not appear on the roster after selling.");
-            Assert.That(publisher!.Budget, Is.GreaterThan(budgetBeforeSell),
+            Assert.That(publisher.Budget, Is.GreaterThan(budgetBeforeSell),
                 "Budget should increase after selling (refund applied).");
         }
 
@@ -280,7 +280,7 @@ public class RoyaleTests : IntegrationTestBase
         publisher = await session.Royale.GetRoyalePublisherAsync(publisherID);
         Assert.That(publisher, Is.Not.Null);
         Assert.That(
-            publisher!.PublisherGames!.Any(g => g.MasterGame?.MasterGameID == replacement.MasterGame!.MasterGameID),
+            publisher.PublisherGames.Any(g => g.Details?.MasterGame.MasterGameID == replacement.MasterGame.MasterGameID),
             Is.True,
             "Replacement game should appear on the roster.");
 
@@ -298,7 +298,7 @@ public class RoyaleTests : IntegrationTestBase
         Assert.That(publicView!.PublisherGames!.Count, Is.GreaterThan(0),
             "Public viewer should be able to see how many games the publisher has.");
 
-        var hiddenFromPublic = publicView!.PublisherGames!.Where(g => g.GameHidden == true).ToList();
+        var hiddenFromPublic = publicView.PublisherGames.Where(g => g.GameHidden).ToList();
         Assert.That(hiddenFromPublic.Count, Is.GreaterThan(0),
             "At least one game should be hidden from a public viewer. "
             + "All purchased games are unreleased and unscored, so all should be hidden.");
@@ -307,9 +307,9 @@ public class RoyaleTests : IntegrationTestBase
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(hidden.MasterGame, Is.Null,
+                Assert.That(hidden.Details?.MasterGame, Is.Null,
                             "Public viewers must not see the MasterGame identity of hidden games.");
-                Assert.That(hidden.AmountSpent, Is.Null,
+                Assert.That(hidden.Details?.AmountSpent, Is.Null,
                     "Public viewers must not see the AmountSpent of hidden games.");
             }
         }
@@ -318,9 +318,9 @@ public class RoyaleTests : IntegrationTestBase
         var ownerView = await session.Royale.GetRoyalePublisherAsync(publisherID);
         Assert.That(ownerView, Is.Not.Null);
 
-        foreach (var ownerHidden in ownerView!.PublisherGames!.Where(g => g.GameHidden == true))
+        foreach (var ownerHidden in ownerView.PublisherGames.Where(g => g.GameHidden))
         {
-            Assert.That(ownerHidden.MasterGame, Is.Not.Null,
+            Assert.That(ownerHidden.Details?.MasterGame, Is.Not.Null,
                 "Owner must see MasterGame even for games flagged as hidden.");
         }
     }

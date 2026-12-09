@@ -74,7 +74,7 @@ export default defineComponent({
         }
 
         for (const pg of member.publisherGames) {
-          const masterGame = pg.masterGame;
+          const masterGame = pg.details?.masterGame;
           if (!masterGame) continue;
 
           const dateLabel = masterGame.releaseDate;

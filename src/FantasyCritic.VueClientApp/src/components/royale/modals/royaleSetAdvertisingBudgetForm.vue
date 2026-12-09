@@ -4,7 +4,7 @@
     <template v-if="publisherGame">
       <p>
         How much money do you want to allocate to
-        <strong>{{ publisherGame.masterGame.gameName }}</strong
+        <strong>{{ publisherGame.details.masterGame.gameName }}</strong
         >?
       </p>
       <p>Each dollar allocated will increase your fantasy points received by 5%</p>
@@ -72,7 +72,7 @@ export default defineComponent({
 
       const request: SetAdvertisingMoneyRequest = {
         publisherID: publisherGame.publisherID,
-        masterGameID: publisherGame.masterGame.masterGameID,
+        masterGameID: publisherGame.details.masterGame.masterGameID,
         advertisingMoney: budget
       };
       const result = await this.submit.makeRequest(() => royaleClient.setAdvertisingMoney(request), 'Something went wrong when setting the advertising budget.');

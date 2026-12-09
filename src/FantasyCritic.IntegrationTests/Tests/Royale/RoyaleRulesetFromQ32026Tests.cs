@@ -179,7 +179,7 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                publisherAfterAttempt!.PublisherGames!.Any(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID),
+                publisherAfterAttempt!.PublisherGames!.Any(g => g.Details?.MasterGame?.MasterGameID == game.MasterGame.MasterGameID),
                 Is.False,
                 "The game must not be added to the roster after a rejected purchase.");
             Assert.That(publisherAfterAttempt.Budget, Is.EqualTo(budgetBeforePurchase),
@@ -211,7 +211,7 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
         // Fetch immediately — the clock has not moved; we are still within the 10-minute window.
         var publisher = await session.Royale.GetRoyalePublisherAsync(publisherID);
         var purchased = publisher!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+            .Single(g => g.Details?.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
 
         using (Assert.EnterMultipleScope())
         {
@@ -219,7 +219,7 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
             Assert.That(purchased.CurrentlyIneligible, Is.False,
                 "Game should not be ineligible — we want to verify the regret-window path, not the ineligibility path.");
 
-            Assert.That(purchased.RefundAmount, Is.EqualTo(purchased.AmountSpent),
+            Assert.That(purchased.Details?.RefundAmount, Is.EqualTo(purchased.Details?.AmountSpent),
                 "Selling within the 10-minute regret window must refund the full purchase price.");
         }
     }
@@ -246,20 +246,20 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
 
         var publisherAfterBuy = await session.Royale.GetRoyalePublisherAsync(publisherID);
         var purchasedAfterBuy = publisherAfterBuy!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+            .Single(g => g.Details?.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
 
         await AdvancePastRegretWindowAsync(purchasedAfterBuy.Timestamp);
 
         var publisher = await session.Royale.GetRoyalePublisherAsync(publisherID);
         var purchased = publisher!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+            .Single(g => g.Details?.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(purchased.CurrentlyIneligible, Is.False,
                     "Game should not be ineligible — we want to verify the normal refund path.");
 
-            Assert.That(purchased.RefundAmount, Is.EqualTo(purchased.AmountSpent * 0.5m),
+            Assert.That(purchased.Details?.RefundAmount, Is.EqualTo(purchased.Details?.AmountSpent * 0.5m),
                 "After the regret window expires, the refund must be exactly half the original purchase price.");
         }
     }
@@ -293,11 +293,11 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
         // Player opens the sell dialog here — still within the regret window, full refund shown.
         var publisherAfterBuy = await session.Royale.GetRoyalePublisherAsync(publisherID);
         var purchasedAfterBuy = publisherAfterBuy!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
-        var staleExpectedRefund = purchasedAfterBuy.RefundAmount!.Value;
+            .Single(g => g.Details?.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+        var staleExpectedRefund = purchasedAfterBuy.Details!.RefundAmount;
         var staleExpectedAdvertising = purchasedAfterBuy.AdvertisingMoney;
 
-        Assert.That(staleExpectedRefund, Is.EqualTo(purchasedAfterBuy.AmountSpent),
+        Assert.That(staleExpectedRefund, Is.EqualTo(purchasedAfterBuy.Details?.AmountSpent),
             "Precondition: the dialog must have captured a full-refund amount from the regret window.");
 
         var budgetBeforeSell = publisherAfterBuy.Budget;
@@ -321,7 +321,7 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                publisherAfterAttempt!.PublisherGames!.Any(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID),
+                publisherAfterAttempt!.PublisherGames!.Any(g => g.Details?.MasterGame.MasterGameID == game.MasterGame.MasterGameID),
                 Is.True,
                 "The game must remain on the roster after a rejected sell.");
             Assert.That(publisherAfterAttempt.Budget, Is.EqualTo(budgetBeforeSell),
@@ -351,10 +351,10 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
             $"Setup purchase failed: {string.Join("; ", purchaseResult.Errors ?? [])}");
 
         var publisherAfterBuy = await session.Royale.GetRoyalePublisherAsync(publisherID);
-        var purchased = publisherAfterBuy!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+        var purchased = publisherAfterBuy.PublisherGames
+            .Single(g => g.Details?.MasterGame.MasterGameID == game.MasterGame.MasterGameID);
 
-        var amountSpent = purchased.AmountSpent!.Value;
+        var amountSpent = purchased.Details!.AmountSpent;
         var advertisingMoney = purchased.AdvertisingMoney;
         var budgetAfterBuy = publisherAfterBuy.Budget;
 
@@ -362,15 +362,15 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
         await AdvancePastRegretWindowAsync(purchased.Timestamp);
 
         var publisherBeforeSell = await session.Royale.GetRoyalePublisherAsync(publisherID);
-        var gameBeforeSell = publisherBeforeSell!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+        var gameBeforeSell = publisherBeforeSell.PublisherGames
+            .Single(g => g.Details?.MasterGame.MasterGameID == game.MasterGame.MasterGameID);
 
         await session.Royale.SellGameAsync(
             new SellRoyaleGameRequest
             {
                 PublisherID = publisherID,
                 MasterGameID = game.MasterGame.MasterGameID,
-                ExpectedRefundAmount = gameBeforeSell.RefundAmount!.Value,
+                ExpectedRefundAmount = gameBeforeSell.Details!.RefundAmount,
                 ExpectedAdvertisingMoney = gameBeforeSell.AdvertisingMoney,
             });
 
@@ -385,7 +385,7 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
                     "Budget after sell must equal (budget before sell) + (half amount spent) + (advertising money).");
 
             Assert.That(
-                publisherAfterSell.PublisherGames!.All(g => g.MasterGame?.MasterGameID != game.MasterGame.MasterGameID),
+                publisherAfterSell.PublisherGames!.All(g => g.Details?.MasterGame.MasterGameID != game.MasterGame.MasterGameID),
                 Is.True,
                 "Sold game must no longer appear on the publisher's roster.");
         }
@@ -417,8 +417,8 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
 
         var publisherAfterBuy = await session.Royale.GetRoyalePublisherAsync(publisherID);
         var purchased = publisherAfterBuy!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
-        var amountSpent = purchased.AmountSpent!.Value;
+            .Single(g => g.Details?.MasterGame.MasterGameID == game.MasterGame.MasterGameID);
+        var amountSpent = purchased.Details!.AmountSpent;
         var budgetAfterBuy = publisherAfterBuy.Budget;
 
         Assert.That(budgetAfterBuy, Is.EqualTo(budgetBeforeBuy - amountSpent).Within(0.001m),
@@ -430,7 +430,7 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
             {
                 PublisherID = publisherID,
                 MasterGameID = game.MasterGame.MasterGameID,
-                ExpectedRefundAmount = purchased.RefundAmount!.Value,
+                ExpectedRefundAmount = purchased.Details!.RefundAmount,
                 ExpectedAdvertisingMoney = purchased.AdvertisingMoney,
             });
 
@@ -506,8 +506,8 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
             $"Setup purchase failed: {string.Join("; ", purchaseResult.Errors ?? [])}");
 
         var publisher = await session.Royale.GetRoyalePublisherAsync(publisherID);
-        var purchased = publisher!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+        var purchased = publisher.PublisherGames
+            .Single(g => g.Details?.MasterGame.MasterGameID == game.MasterGame.MasterGameID);
 
         Assert.That(purchased.InRegretWindow, Is.True,
             "InRegretWindow must be true immediately after purchase.");
@@ -534,14 +534,14 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
             $"Setup purchase failed: {string.Join("; ", purchaseResult.Errors ?? [])}");
 
         var publisherAfterBuy = await session.Royale.GetRoyalePublisherAsync(publisherID);
-        var purchasedAfterBuy = publisherAfterBuy!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+        var purchasedAfterBuy = publisherAfterBuy.PublisherGames
+            .Single(g => g.Details?.MasterGame.MasterGameID == game.MasterGame.MasterGameID);
 
         await AdvancePastRegretWindowAsync(purchasedAfterBuy.Timestamp);
 
         var publisher = await session.Royale.GetRoyalePublisherAsync(publisherID);
-        var purchased = publisher!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+        var purchased = publisher.PublisherGames
+            .Single(g => g.Details?.MasterGame.MasterGameID == game.MasterGame.MasterGameID);
 
         Assert.That(purchased.InRegretWindow, Is.False,
             "InRegretWindow must be false once the 10-minute window has expired.");
@@ -648,8 +648,8 @@ public class RoyaleRulesetFromQ32026Tests : IntegrationTestBase
             });
 
         var publisher = await session.Royale.GetRoyalePublisherAsync(publisherID);
-        var purchased = publisher!.PublisherGames!
-            .Single(g => g.MasterGame?.MasterGameID == game.MasterGame.MasterGameID);
+        var purchased = publisher.PublisherGames
+            .Single(g => g.Details?.MasterGame.MasterGameID == game.MasterGame.MasterGameID);
 
         Assert.That(purchased.AdvertisingMoney, Is.EqualTo(4.0m),
             "Advertising budget must reflect the assigned amount.");

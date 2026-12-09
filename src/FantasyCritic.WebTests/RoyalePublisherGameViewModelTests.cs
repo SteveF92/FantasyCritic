@@ -18,15 +18,14 @@ public class RoyalePublisherGameViewModelTests
     private static readonly Instant Purchased = Instant.FromUtc(2026, 7, 10, 12, 0);
 
     [Test]
-    public void AHiddenGameDoesNotTellOtherPlayersThatItIsLocked()
+    public void AHiddenGameHasNoDetailsForOtherPlayers()
     {
         var viewModel = BuildViewModel(ReleaseDate.PlusDays(-3), thisPlayerIsViewing: false);
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(viewModel.GameHidden, Is.True);
-            Assert.That(viewModel.MasterGame, Is.Null);
-            Assert.That(viewModel.Locked, Is.False);
+            Assert.That(viewModel.Details, Is.Null);
         }
     }
 
@@ -38,7 +37,7 @@ public class RoyalePublisherGameViewModelTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(viewModel.GameHidden, Is.True);
-            Assert.That(viewModel.Locked, Is.True);
+            Assert.That(viewModel.Details?.Locked, Is.True);
         }
     }
 
@@ -50,7 +49,7 @@ public class RoyalePublisherGameViewModelTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(viewModel.GameHidden, Is.False);
-            Assert.That(viewModel.Locked, Is.True);
+            Assert.That(viewModel.Details?.Locked, Is.True);
         }
     }
 

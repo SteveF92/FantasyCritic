@@ -64,10 +64,10 @@
 
     <h2>Games</h2>
     <b-table v-if="publisher.publisherGames.length !== 0" striped bordered small responsive :items="publisher.publisherGames" :fields="allGameFields" :tbody-tr-class="publisherGameRowClass">
-      <template #cell(masterGame.gameName)="data">
-        <template v-if="data.item.masterGame">
+      <template #cell(details.masterGame.gameName)="data">
+        <template v-if="data.item.details">
           <span class="master-game-popover">
-            <masterGamePopover :master-game="data.item.masterGame"></masterGamePopover>
+            <masterGamePopover :master-game="data.item.details.masterGame"></masterGamePopover>
           </span>
 
           <span v-if="data.item.currentlyIneligible" class="game-ineligible">
@@ -89,17 +89,17 @@
         </template>
         <span v-else class="hidden-text">Hidden Until Release</span>
       </template>
-      <template #cell(masterGame.maximumReleaseDate)="data">
-        <template v-if="data.item.masterGame">{{ getReleaseDate(data.item.masterGame) }}</template>
+      <template #cell(details.masterGame.maximumReleaseDate)="data">
+        <template v-if="data.item.details">{{ getReleaseDate(data.item.details.masterGame) }}</template>
         <template v-else>--</template>
       </template>
-      <template #cell(amountSpent)="data">
-        <template v-if="data.item.masterGame">{{ formatCurrency(data.item.amountSpent) }}</template>
+      <template #cell(details.amountSpent)="data">
+        <template v-if="data.item.details">{{ formatCurrency(data.item.details.amountSpent) }}</template>
         <template v-else>--</template>
       </template>
       <template #cell(advertisingMoney)="data">
         <button
-          v-if="userIsPublisher && !data.item.locked && !quarterIsFinished"
+          v-if="userIsPublisher && !data.item.details?.locked && !quarterIsFinished"
           v-b-modal="'setAdvertisingMoneyModal'"
           type="button"
           class="link-button position-relative"
@@ -110,9 +110,9 @@
         </button>
         <template v-else>{{ formatCurrency(data.item.advertisingMoney) }}</template>
       </template>
-      <template #cell(masterGame.criticScore)="data">
-        <template v-if="data.item.masterGame">
-          {{ formatScore(data.item.masterGame.criticScore, 2) }}
+      <template #cell(details.masterGame.criticScore)="data">
+        <template v-if="data.item.details">
+          {{ formatScore(data.item.details.masterGame.criticScore, 2) }}
         </template>
       </template>
       <template #cell(fantasyPoints)="data">
@@ -122,10 +122,10 @@
         {{ formatDateIso(data.item.timestamp) }}
       </template>
       <template #cell(actions)="data">
-        <template v-if="data.item.locked">Locked</template>
+        <template v-if="data.item.details?.locked">Locked</template>
         <template v-else>
           <b-button v-b-modal="'sellRoyaleGameModal'" variant="danger" class="w-100" @click="selectGame(data.item)">Sell</b-button>
-          <div v-if="getLockCountdown(data.item.lockDateTime)" class="small text-center text-nowrap">{{ getLockCountdown(data.item.lockDateTime) }}</div>
+          <div v-if="getLockCountdown(data.item.details?.lockDateTime)" class="small text-center text-nowrap">{{ getLockCountdown(data.item.details?.lockDateTime) }}</div>
         </template>
       </template>
     </b-table>
@@ -214,11 +214,11 @@ interface RoyalePublisherData {
 export default defineComponent({
   setup() {
     const gameFields: TableField<RoyalePublisherGameViewModel>[] = [
-      { key: 'masterGame.gameName', label: 'Game', thClass: 'bg-primary', sortable: true },
-      { key: 'masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
-      { key: 'amountSpent', label: 'Amount Spent', thClass: 'bg-primary', sortable: true, sortCompare: numericComparer },
+      { key: 'details.masterGame.gameName', label: 'Game', thClass: 'bg-primary', sortable: true },
+      { key: 'details.masterGame.maximumReleaseDate', label: 'Release Date', sortable: true, thClass: 'bg-primary' },
+      { key: 'details.amountSpent', label: 'Amount Spent', thClass: 'bg-primary', sortable: true, sortCompare: numericComparer },
       { key: 'advertisingMoney', label: 'Advertising Budget', thClass: 'bg-primary', sortable: true, sortCompare: numericComparer },
-      { key: 'masterGame.criticScore', label: 'Critic Score', thClass: 'bg-primary', sortable: true, sortCompare: numericComparer },
+      { key: 'details.masterGame.criticScore', label: 'Critic Score', thClass: 'bg-primary', sortable: true, sortCompare: numericComparer },
       { key: 'fantasyPoints', label: 'Fantasy Points', thClass: 'bg-primary', sortable: true, sortCompare: numericComparer },
       { key: 'timestamp', label: 'Purchase Date', thClass: 'bg-primary', sortable: true }
     ];
@@ -260,7 +260,7 @@ export default defineComponent({
     },
     allGameFields(): TableField<RoyalePublisherGameViewModel>[] {
       let allFields = this.gameFields.slice();
-      if (this.userIsPublisher && this.publisher !== null && this.publisher.publisherGames.some((x) => !x.locked) && !this.quarterIsFinished) {
+      if (this.userIsPublisher && this.publisher !== null && this.publisher.publisherGames.some((x) => !x.details?.locked) && !this.quarterIsFinished) {
         allFields.push(this.actionsField);
       }
       return allFields;

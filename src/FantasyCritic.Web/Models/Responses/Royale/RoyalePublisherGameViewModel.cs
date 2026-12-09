@@ -14,11 +14,7 @@ public class RoyalePublisherGameViewModel
         GameHidden = domain.IsHidden(currentDate);
         if (!GameHidden || thisPlayerIsViewing)
         {
-            MasterGame = new MasterGameYearViewModel(domain.MasterGame, currentDate);
-            AmountSpent = domain.AmountSpent;
-            RefundAmount = domain.CalculateRefundAmount(allMasterGameTags, clock);
-            Locked = domain.IsLocked(currentDate, allMasterGameTags);
-            LockDateTime = domain.GetLockDateTime();
+            Details = new RoyalePublisherGameDetailsViewModel(domain, currentDate, allMasterGameTags, clock);
         }
 
         InRegretWindow = domain.IsInRegretWindow(clock);
@@ -26,14 +22,10 @@ public class RoyalePublisherGameViewModel
 
     public Guid PublisherID { get; }
     public bool GameHidden { get; }
-    public MasterGameYearViewModel? MasterGame { get; }
-    public bool Locked { get; }
+    public RoyalePublisherGameDetailsViewModel? Details { get; }
     public Instant Timestamp { get; }
-    public Instant? LockDateTime { get; }
-    public decimal? AmountSpent { get; }
     public decimal AdvertisingMoney { get; }
     public decimal? FantasyPoints { get; }
     public bool CurrentlyIneligible { get; }
-    public decimal? RefundAmount { get; }
     public bool InRegretWindow { get; }
 }

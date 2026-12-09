@@ -5,7 +5,7 @@
       <div v-if="!publisherGame.currentlyIneligible">
         <p>
           Are you sure you want to sell
-          <strong>{{ publisherGame.masterGame.gameName }}</strong
+          <strong>{{ publisherGame.details.masterGame.gameName }}</strong
           >?
         </p>
         <template v-if="publisherGame.inRegretWindow">
@@ -17,19 +17,19 @@
         </template>
         <p>
           Money to receive:
-          <strong>{{ formatCurrency(publisherGame.refundAmount + publisherGame.advertisingMoney) }}</strong>
+          <strong>{{ formatCurrency(publisherGame.details.refundAmount + publisherGame.advertisingMoney) }}</strong>
         </p>
       </div>
       <div v-else>
         <p>
           Because
-          <strong>{{ publisherGame.masterGame.gameName }}</strong>
+          <strong>{{ publisherGame.details.masterGame.gameName }}</strong>
           is not eligible for points, you will get a full refund on the money spent.
         </p>
         <p>You'll also get back any advertising money currently assigned to it.</p>
         <p>
           Money to receive:
-          <strong>{{ formatCurrency(publisherGame.refundAmount + publisherGame.advertisingMoney) }}</strong>
+          <strong>{{ formatCurrency(publisherGame.details.refundAmount + publisherGame.advertisingMoney) }}</strong>
         </p>
       </div>
     </template>
@@ -71,8 +71,8 @@ export default defineComponent({
 
       const request: SellRoyaleGameRequest = {
         publisherID: publisherGame.publisherID,
-        masterGameID: publisherGame.masterGame.masterGameID,
-        expectedRefundAmount: publisherGame.refundAmount,
+        masterGameID: publisherGame.details.masterGame.masterGameID,
+        expectedRefundAmount: publisherGame.details.refundAmount,
         expectedAdvertisingMoney: publisherGame.advertisingMoney
       };
       const result = await this.submit.makeRequest(() => royaleClient.sellGame(request), 'Something went wrong when selling the game.');
@@ -83,7 +83,7 @@ export default defineComponent({
       }
 
       (this.$refs.sellRoyaleGameModalRef as InstanceType<typeof BModal> | undefined)?.hide();
-      this.$emit('gameSold', `${publisherGame.masterGame.gameName} was sold for ${formatMoney(publisherGame.refundAmount, 2)}`);
+      this.$emit('gameSold', `${publisherGame.details.masterGame.gameName} was sold for ${formatMoney(publisherGame.details.refundAmount, 2)}`);
     }
   }
 });

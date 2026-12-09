@@ -1,14 +1,13 @@
-import type { MasterGameYearViewModel, RoyalePublisherGameViewModel } from '@/api/clients';
+import type { RoyalePublisherGameDetailsViewModel, RoyalePublisherGameViewModel } from '@/api/clients';
 
 export type OwnRoyalePublisherGame = RoyalePublisherGameViewModel & {
-  masterGame: MasterGameYearViewModel;
-  refundAmount: number;
+  details: RoyalePublisherGameDetailsViewModel;
 };
 
 export function asOwnRoyalePublisherGame(game: RoyalePublisherGameViewModel): OwnRoyalePublisherGame {
-  const { masterGame, refundAmount } = game;
-  if (!masterGame || refundAmount === undefined) {
-    throw new Error('Expected one of your own Royale games, with its master game and refund amount.');
+  const { details } = game;
+  if (!details) {
+    throw new Error('Expected one of your own Royale games, with its details.');
   }
-  return { ...game, masterGame, refundAmount };
+  return { ...game, details };
 }
