@@ -322,32 +322,6 @@ div :deep(.card h2) {
   font-size: 25px;
 }
 
-div :deep(.tab-header) {
-  margin-bottom: 5px;
-}
-
-/* The league tabs are outlined while unselected, so they read as tabs to pick from rather than plain text */
-.league-tabs :deep(.nav-pills) {
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.league-tabs :deep(.nav-pills .tab-header) {
-  margin-bottom: 0;
-}
-
-.league-tabs :deep(.nav-pills .nav-link) {
-  border: 1px solid var(--bs-primary);
-}
-
-.league-tabs :deep(.nav-pills .nav-link:not(.active)) {
-  background-color: transparent;
-}
-
-.league-tabs :deep(.nav-pills .nav-link:not(.active):hover) {
-  background-color: rgba(var(--bs-primary-rgb), 0.15);
-}
-
 /* Where the tabs would wrap (league-tabs-grid, from useFitsOneLine), they take two columns of equal width,
    as the quick actions do, the last of an odd number both */
 .league-tabs-grid :deep(.nav-pills) {

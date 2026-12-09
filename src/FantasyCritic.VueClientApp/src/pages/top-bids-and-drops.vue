@@ -42,7 +42,7 @@
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <loadingSpinner v-else-if="!topBidsAndDrops" />
   <b-tabs v-else pills class="top-bids-and-drops-tabs">
-    <b-tab title="Top Bids" title-item-class="tab-header">
+    <b-tab title="Top Bids">
       <b-table :items="topBids" :fields="standardBidFields" v-model:sort-by="standardSortBy" bordered striped responsive>
         <template #cell(masterGameYear.gameName)="data">
           <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
@@ -52,7 +52,7 @@
         </template>
       </b-table>
     </b-tab>
-    <b-tab title="Top Counter Picks" title-item-class="tab-header">
+    <b-tab title="Top Counter Picks">
       <b-table :items="topCounterPicks" :fields="counterPickFields" v-model:sort-by="counterPickSortBy" bordered striped responsive>
         <template #cell(masterGameYear.gameName)="data">
           <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
@@ -62,7 +62,7 @@
         </template>
       </b-table>
     </b-tab>
-    <b-tab title="Top Drops" title-item-class="tab-header">
+    <b-tab title="Top Drops">
       <b-table :items="topDrops" :fields="dropFields" v-model:sort-by="dropSortBy" bordered striped responsive>
         <template #cell(masterGameYear.gameName)="data">
           <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
@@ -253,9 +253,5 @@ export default defineComponent({
 
 .top-bids-and-drops-tabs {
   margin-top: 20px;
-}
-
-div :deep(.tab-header) {
-  margin-bottom: 5px;
 }
 </style>

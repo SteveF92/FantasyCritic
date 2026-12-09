@@ -3,7 +3,7 @@
     <b-card-title tag="h2">Royale Groups</b-card-title>
 
     <b-tabs pills class="royale-groups-tabs">
-      <b-tab v-if="isAuth" title="My Groups" title-item-class="tab-header">
+      <b-tab v-if="isAuth" title="My Groups">
         <b-list-group v-if="myGroups && myGroups.length > 0" tag="ul" role="list" class="group-list mb-3">
           <b-list-group-item v-for="group in myGroups" :key="group.groupID" tag="li">
             <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
@@ -14,7 +14,7 @@
         <b-button v-b-modal="'createRoyaleGroupModal'" variant="primary" size="sm" class="mb-2">Create Group</b-button>
       </b-tab>
 
-      <b-tab title="Featured" title-item-class="tab-header">
+      <b-tab title="Featured">
         <b-list-group v-if="rulesBasedGroups && rulesBasedGroups.length > 0" tag="ul" role="list" class="group-list mb-3">
           <b-list-group-item v-for="group in rulesBasedGroups" :key="group.groupID" tag="li">
             <router-link :to="groupQuarterLink(group.groupID)" class="group-link">{{ group.groupName }}</router-link>
@@ -24,7 +24,7 @@
         <div v-else-if="rulesBasedGroups" class="text-body-secondary small">No featured groups.</div>
       </b-tab>
 
-      <b-tab title="Search" title-item-class="tab-header">
+      <b-tab title="Search">
         <form class="mb-2" @submit.prevent="emitSearchRequest">
           <b-input-group>
             <b-form-input :model-value="groupSearchQuery" placeholder="Search groups by name..." aria-label="Search groups by name" @update:model-value="onSearchInput"></b-form-input>
@@ -111,9 +111,5 @@ export default defineComponent({
   --bs-list-group-item-padding-y: 0.25rem;
   max-height: 420px;
   overflow-y: auto;
-}
-
-div :deep(.tab-header) {
-  margin-bottom: 5px;
 }
 </style>

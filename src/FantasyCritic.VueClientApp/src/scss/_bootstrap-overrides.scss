@@ -89,11 +89,26 @@ tr.table-warning td {
   }
 }
 
-// The site's pill tabs (Home, Top Bids and Drops, Critics Royale) are bold, and white until selected.
+// The site's pill tabs (Home, Top Bids and Drops, Critics Royale) are bold, and white until selected. They're outlined
+// while unselected, so they read as tabs to pick from rather than plain text.
 .nav-pills {
   --#{bs.$prefix}nav-link-color: #{bs.$white};
   --#{bs.$prefix}nav-link-hover-color: #{bs.$white};
   --#{bs.$prefix}nav-link-font-weight: bolder;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+
+  .nav-link {
+    border: 1px solid var(--#{bs.$prefix}primary);
+
+    &:not(.active) {
+      background-color: transparent;
+
+      &:hover {
+        background-color: rgba(var(--#{bs.$prefix}primary-rgb), 0.15);
+      }
+    }
+  }
 }
 
 // Outline buttons keep white text until hovered. Bootstrap's take the theme color, which is too dark to read on the

@@ -6,7 +6,7 @@
     </b-card-title>
     <div v-if="topBidsAndDrops.length === 0">No Bids and Drops Found.</div>
     <b-tabs v-else pills class="top-bids-and-drops-tabs">
-      <b-tab title="Top Bids" title-item-class="tab-header">
+      <b-tab title="Top Bids">
         <b-table :items="topBids" :fields="standardBidFields" v-model:sort-by="standardSortBy" bordered striped responsive class="top-bids-drops-widget-table">
           <template #cell(masterGameYear.gameName)="data">
             <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
@@ -16,7 +16,7 @@
           </template>
         </b-table>
       </b-tab>
-      <b-tab title="Top Counter Picks" title-item-class="tab-header">
+      <b-tab title="Top Counter Picks">
         <b-table :items="topCounterPicks" :fields="counterPickFields" v-model:sort-by="counterPickSortBy" bordered striped responsive class="top-bids-drops-widget-table">
           <template #cell(masterGameYear.gameName)="data">
             <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
@@ -26,7 +26,7 @@
           </template>
         </b-table>
       </b-tab>
-      <b-tab title="Top Drops" title-item-class="tab-header">
+      <b-tab title="Top Drops">
         <b-table :items="topDrops" :fields="dropFields" v-model:sort-by="dropSortBy" bordered striped responsive class="top-bids-drops-widget-table">
           <template #cell(masterGameYear.gameName)="data">
             <masterGamePopover :master-game="data.item.masterGameYear"></masterGamePopover>
@@ -112,9 +112,5 @@ export default defineComponent({
 
 .top-bids-drops-widget-table {
   max-height: 500px;
-}
-
-div :deep(.tab-header) {
-  margin-bottom: 5px;
 }
 </style>
