@@ -1,11 +1,15 @@
 <template>
   <section aria-label="Site announcements">
-    <h2>
-      Announcements
-      <router-link :to="{ name: 'siteUpdates' }">(See All)</router-link>
-      <b-link href="/api/general/siteannouncementsrss" class="rss-link" target="_blank" rel="noopener">(RSS)</b-link>
-    </h2>
+    <div class="announcements-header">
+      <h2>Announcements</h2>
+      <b-link href="/api/general/siteannouncementsrss" target="_blank" rel="noopener" aria-label="RSS feed" title="RSS feed">
+        <font-awesome-icon icon="rss" />
+      </b-link>
+    </div>
     <siteAnnouncement :announcement="announcement" class="mb-0" />
+    <div class="see-all">
+      <router-link :to="{ name: 'siteUpdates' }">See all announcements</router-link>
+    </div>
   </section>
 </template>
 
@@ -26,14 +30,24 @@ export default defineComponent({
 </script>
 
 <style scoped>
+/* The heading with the feed's icon beside it */
+.announcements-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
 h2 {
   font-size: 1.1rem;
   font-weight: bold;
-  margin-bottom: 0.5rem;
-  text-align: center;
+  margin-bottom: 0;
 }
 
-.rss-link {
-  margin-left: 0.35rem;
+/* Under the latest announcement, where a reader who wants more looks next */
+.see-all {
+  margin-top: 0.5rem;
+  text-align: right;
 }
 </style>

@@ -80,6 +80,7 @@ import {
   faReceipt,
   faRepeat,
   faRobot,
+  faRss,
   faScrewdriverWrench,
   faScroll,
   faShareAlt,
@@ -228,7 +229,8 @@ library.add(
   faHeartCrack,
   faIdBadge,
   faUserXmark,
-  faHand
+  faHand,
+  faRss
 );
 
 export { FontAwesomeIcon, FontAwesomeLayers, FontAwesomeLayersText };

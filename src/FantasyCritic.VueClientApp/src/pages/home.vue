@@ -32,7 +32,7 @@
   <div v-else class="row g-4">
     <div class="col-lg-8 col-md-12">
       <b-card v-if="userInfo" title="Leagues" title-tag="h2">
-        <b-tabs pills class="league-tabs">
+        <b-tabs ref="leagueTabs" pills class="league-tabs" :class="{ 'league-tabs-grid': !leagueTabsFitOneLine }">
           <b-tab title="My Leagues" title-item-class="tab-header">
             <leagueTable v-if="myStandardLeagues.length > 0" :leagues="myStandardLeagues" :league-icon="'user'" :show-archive="true"></leagueTable>
             <p v-else class="mb-0">You are not in any leagues! Why not create one?</p>
@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, useTemplateRef, type ComponentPublicInstance } from 'vue';
 import { mapState } from 'pinia';
 import { type BTableSortBy, type TableField } from 'bootstrap-vue-next';
 
@@ -115,6 +115,7 @@ import LeagueInviteTable from '@/components/home/leagueInviteTable.vue';
 import LeagueTable from '@/components/home/leagueTable.vue';
 import TopBidsAndDrops from '@/components/home/topBidsAndDropsWidget.vue';
 import GameNews from '@/components/shared/gameNews.vue';
+import { useFitsOneLine } from '@/composables/useFitsOneLine';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useRequest } from '@/composables/useRequest';
 
@@ -149,7 +150,17 @@ export default defineComponent({
 
     //loadAnnouncements has no alert: the announcements are extra, so a failure just leaves them out.
     //Below lg the announcement goes under the leagues, so a phone opens on the leagues, not the announcement.
-    return { publicLeagueFields, load: useRequest(), loadAnnouncements: useRequest(), isLargeScreen: useMediaQuery('(min-width: 992px)') };
+    //The league tabs go to a grid when they'd wrap: a ragged second row of tabs looks like a mistake.
+    const leagueTabs = useTemplateRef<ComponentPublicInstance>('leagueTabs');
+    const leagueTabsFitOneLine = useFitsOneLine(() => leagueTabs.value?.$el as HTMLElement | undefined, '.nav', 'league-tabs-grid');
+
+    return {
+      publicLeagueFields,
+      load: useRequest(),
+      loadAnnouncements: useRequest(),
+      isLargeScreen: useMediaQuery('(min-width: 992px)'),
+      leagueTabsFitOneLine
+    };
   },
   components: {
     LeagueTable,
@@ -313,5 +324,45 @@ div :deep(.card h2) {
 
 div :deep(.tab-header) {
   margin-bottom: 5px;
+}
+
+/* The league tabs are outlined while unselected, so they read as tabs to pick from rather than plain text */
+.league-tabs :deep(.nav-pills) {
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.league-tabs :deep(.nav-pills .tab-header) {
+  margin-bottom: 0;
+}
+
+.league-tabs :deep(.nav-pills .nav-link) {
+  border: 1px solid var(--bs-primary);
+}
+
+.league-tabs :deep(.nav-pills .nav-link:not(.active)) {
+  background-color: transparent;
+}
+
+.league-tabs :deep(.nav-pills .nav-link:not(.active):hover) {
+  background-color: rgba(var(--bs-primary-rgb), 0.15);
+}
+
+/* Where the tabs would wrap (league-tabs-grid, from useFitsOneLine), they take two columns of equal width,
+   as the quick actions do, the last of an odd number both */
+.league-tabs-grid :deep(.nav-pills) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.league-tabs-grid :deep(.nav-pills .nav-link) {
+  width: 100%;
+  height: 100%;
+}
+
+.league-tabs-grid :deep(.nav-pills .tab-header:last-child:nth-child(odd)) {
+  grid-column: 1 / -1;
 }
 </style>
