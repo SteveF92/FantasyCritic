@@ -41,7 +41,7 @@ When an item is done, tick it and add the commit. When one is dropped, tick it a
 
 ## Design questions
 
-- [ ] **D1. How a settings edit matches slot IDs.** `LeagueYearParameters` takes `LeagueSlot`s with IDs, so whatever
+- [x] **D1. How a settings edit matches slot IDs.** `LeagueYearParameters` takes `LeagueSlot`s with IDs, so whatever
   builds them from the Web request ("counts + special slots") decides which rows survive. The plan says match by
   (counter pick, slot number). Combined with "special slots go last", that moves tags between rows. Example: 10 slots
   with specials at 8 and 9, shrunk to 9 keeping both specials. Row 7 gains special 0's tags, row 8 gets special 1's,
@@ -59,6 +59,8 @@ When an item is done, tick it and add the commit. When one is dropped, tick it a
     Checked in a scratch project: no change keeps every ID and number; removing either special at the same size, or
     turning a regular slot into a special, deletes nothing; the 10-to-9 example above deletes only regular row 7;
     a D3 layout (special in the middle) round-trips with the special renumbered to last and its ID kept.
+  - Superseded by [the slot editor plan](publisher-slot-editor-plan.md): the client sends the slot list with its IDs,
+    so there is nothing to match, and `ReconcileOldAndNewSlots` is deleted.
 - [x] **D2. The placement rule on contraction.** Settled in `13e78ea92`/`4fb37155c`: eligible under the new options,
   then regular before tag-restricted, then lowest number, then any open slot. Recorded in the plan (Steps 2 and 5).
 - [x] **D3. Special slots are no longer always last.** `WithNewDraftOptions` appends new regular slots after the
@@ -76,7 +78,7 @@ When an item is done, tick it and add the commit. When one is dropped, tick it a
     `EditLeagueYear` (park numbers, insert new rows, update kept rows), rather than only inserting the new rows.
   - This is a phase 1 rule. The phase 2 slot editor lets managers place slots themselves, and removes it along with
     the count-plus-special-slots request shape.
-- [ ] **D5. Copying options to a new league year reused slot IDs.** `LeagueOptions` carries slot identity, but four
+- [x] **D5. Copying options to a new league year reused slot IDs.** `LeagueOptions` carries slot identity, but four
   paths copied one league year's options, IDs included, into another, and failed on `tbl_league_slot`'s primary key:
   league renewal (`UpdateOptionsForYear` passed `LeagueSlots` through), adding a league to a conference, renewing a
   conference league, and starting a new conference year. Only the conference clone had tests (found 2026-10-25,
@@ -89,6 +91,7 @@ When an item is done, tick it and add the commit. When one is dropped, tick it a
   - Rejected: the repo minting IDs on insert (it would silently rewrite domain IDs, and ID creation would be split
     between Lib and MySQL), and a separate slot-definition type without IDs (cleaner, but a refactor better done with
     the phase 2 slot editor).
+  - Done as decided, and merged with the rest in `d812a6495`.
 - [x] **D4. Two sources of truth in `LeagueYearParameters`.** It still has `StandardGames` and `CounterPicks`, which
   `LeagueOptions(LeagueYearParameters)` ignores. Drop them, or validate that they match the slots.
 
@@ -130,5 +133,10 @@ When an item is done, tick it and add the commit. When one is dropped, tick it a
 - [ ] **S10.** The `MakeSlotsConsistent` job (job type, handler, registry entry) and
   `IFantasyCriticRepo.ManualMakePublisherGameSlotsConsistent` are still in Lib. The plan deletes them with
   `OrganizeSlots`; check whether existing job rows of that type need handling. (Found while updating the plan.)
+  - Checked 2026-12-09: the premise has changed. Compaction wasn't deleted: `MakePublisherGameSlotsConsistent` still
+    runs `SlotCompactionFunctions` after a game is removed, and the job runs it over a whole year. Job rows exist: 16
+    locally (from `GetJobsTests`) and 2 in the production snapshot (manual runs on 2026-10-03 and 10-06), and
+    `tbl_job.JobType` has a foreign key to `tbl_job_type`, so removing the type also means deciding what happens to
+    them. Open until Steve decides whether to keep the job.
 - [x] **S11. `Publisher.GetPublisherSlots` silently skipped a game whose slot isn't in the options.** Fixed in
   `7b582c7d2`: the `LeagueYear` constructor now throws on such a game.

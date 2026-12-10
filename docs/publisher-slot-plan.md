@@ -84,15 +84,22 @@ It is not an inventory of SQL strings or stored procedures. Those are listed in 
 - Findings from reviewing each step go in [publisher-slot-review-notes.md](publisher-slot-review-notes.md), as a
   checklist to cross off.
 
-## Status (2026-10-13)
+## Status (2026-12-09)
+
+Done: every step, merged into main in `d812a6495` (2026-10-27). What comes next, slots in the Web API and a slot editor
+in the client, is in [the slot editor plan](publisher-slot-editor-plan.md).
 
 | Step | State |
 |---|---|
 | 1 Migration | Done, tested on a production snapshot. |
-| 2 Domain layer | Done at `7b582c7d2`; Lib builds with zero warnings. Reviewed; findings open in the review notes. |
-| 3 Entities | Not started. |
-| 4 Everything else | Not started. |
-| 5 Placement on contraction | Done early, inside Step 2. Its integration tests are part of Step 4. |
+| 2 Domain layer | Done at `7b582c7d2`; Lib builds with zero warnings. Reviewed; findings in the review notes. |
+| 3 Entities | Done. |
+| 4 Everything else | Done, merged in `d812a6495`. |
+| 5 Placement on contraction | Done early, inside Step 2, with its integration tests in Step 4. |
+
+One thing went differently from the decisions above: `MakePublisherGameSlotsConsistent` wasn't deleted. It closes the
+gaps a removed game leaves, now through `SlotCompactionFunctions`: counter picks always, standard games only in leagues
+without tag-restricted slots.
 
 ---
 
