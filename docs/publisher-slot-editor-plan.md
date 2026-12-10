@@ -74,7 +74,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 
 | Step | State |
 |---|---|
-| 0 Close out the old plan | Not started. |
+| 0 Close out the old plan | Docs done. S10 waits on whether to keep the job. |
 | 1 Server contract | Not started. |
 | 2 Client read side | Not started. |
 | 3 A table that can render outside the League page | Not started. |
@@ -94,6 +94,8 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
   then delete the job type, its handler, its registry entry, `IFantasyCriticRepo.ManualMakePublisherGameSlotsConsistent`
   and its implementation, and the admin endpoint and test that use them. If rows exist, say so and stop; don't delete
   them by hand.
+  - Rows exist (16 locally, 2 in the snapshot), and compaction itself was kept, so whether the job goes at all is
+    Steve's call. See S10 in the review notes.
 
 Done when the solution builds with zero warnings and the unit tests pass.
 
