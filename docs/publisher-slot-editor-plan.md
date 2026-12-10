@@ -1,0 +1,190 @@
+# Publisher slots in the API and a slot editor
+
+## Context
+
+[The publisher slot plan](publisher-slot-plan.md) moved the database and Lib to league slots: one row per slot per
+league year, with an ID, a counter-pick flag, a number, an optional name and required tags. It deliberately kept the Web
+API contract the same, so the Vue 2 client didn't have to change. The Web layer converts the client's "standard game
+count + counter pick count + special slots by position" to and from slots, and on a settings edit
+`EditLeagueYearRequest.ReconcileOldAndNewSlots` guesses which existing rows the requested slots correspond to.
+
+The client is now Vue 3 and TypeScript, with a generated client, and there are integration and UI tests. So the slot
+model can go all the way to the client. This plan does that and gives managers a slot editor in place of the count
+inputs.
+
+This is the first of two pieces of work:
+
+1. **This plan:** no counts in any request; everything is slots. A slot editor on the create and edit pages, with a
+   model publisher that shows the roster as it is being built.
+2. **Later:** more kinds of slot requirement: banned tags, counter-pick slots with tags, release-date windows, and slots
+   reserved for a given draft (a manager sets the whole roster at the start of the year, and the slots for a later
+   draft show as locked, reserved for that draft). Nothing here builds them, but nothing here should get in their way.
+
+### Decisions
+
+- **The request is the slot list.** A round-trip `LeagueSlotViewModel` with `leagueSlotID` (null for a new slot),
+  `counterPick`, `slotName` and `requiredTags`. The settings request carries one ordered list. The list order is the
+  display order within each kind, and the server assigns the slot numbers, so a request can't be "out of order".
+  - The server mints the IDs of new slots. The client never sends a new Guid.
+  - Any ID sent must be one of that league year's slots, or the request is refused.
+  - An existing slot left out of the list is deleted. If publishers have games in it, `SlotAssignmentFunctions` moves
+    them, as it does today. A roster smaller than some publisher's game count is still refused up front.
+  - Create league and create conference send the same list, with every ID null.
+  - `ReconcileOldAndNewSlots` and `SpecialGameSlotViewModel` are deleted. The edit carries identity, so there is
+    nothing to guess.
+- **Special slots can go anywhere.** D3's "special slots stay last" rule goes, along with the reordering in
+  `LeagueOptions.WithNewDraftOptions`. The editor may suggest putting them last, but it doesn't have to be last.
+- **Counts that describe a draft stay.** `GamesToDraft` and `CounterPicksToDraft` are about the draft, not the roster.
+- **Create draft sends the full resulting slot list** (existing IDs plus new null-ID rows), through the same editor,
+  rather than a list of slots to append. That way the manager places the new slots, and "reserved for draft X" later
+  has a natural home.
+- **Reorder is keyed by `LeagueSlotID`**, not slot number. Only standard games move, as today, but the request no
+  longer rules out counter picks.
+- **Read models carry slots.** `PublisherSlotViewModel` carries a `LeagueSlotViewModel` in place of `SlotNumber`,
+  `OverallSlotNumber` and `SpecialSlot`. `PublisherGameViewModel` gets a nullable `leagueSlotID` in place of
+  `SlotNumber` (null for former games, which fixes the TODO about the `0`). `SpecialSlotPosition` goes away.
+  `slotInfo` (`PublisherSlotRequirementsViewModel`) is a search aid derived from the slots and stays.
+- **Counts are worked out on the client.** `LeagueYearSettingsResponse` loses `StandardGames`, `CounterPicks` and
+  `SpecialGameSlots`. The bid forms, `leagueOptionsModal`, `minimalPlayerGameTable` and the rest count slots through
+  one shared helper. Lib keeps its derived counts (`LeagueOptions.StandardGames` and friends), since they're derived
+  there anyway.
+- **The model publisher is the real component.** The create and edit pages show `minimalPlayerGameTable` fed with a
+  publisher built on the client from the options being edited, with placeholder data such as the publisher's name.
+- **Leave room for the requirements to grow.** Keep a slot's requirements together on `LeagueSlotViewModel`, so new
+  kinds of requirement are added rather than reshaped. Build the editor so that a counter-pick row is the same
+  component as a standard row, even though counter-pick rows can't have tags yet. `HasSpecialSlots` (which changes
+  projected scoring for ineligible games) will have to mean "has restricted slots" once restrictions aren't only tags.
+  Note that in the code, don't build it.
+
+### Why break-first again
+
+Step 1 changes the contract on the server and regenerates the clients. The C# build then lists every server and test
+use, and `npm run type-check` lists every client use, the way warnings-as-errors did for the database step. Steps 1 and
+2 are committed with the client's type-check failing on purpose.
+
+## Workflow
+
+- Branch: `slot-editor`, off main.
+- Commit this plan first, and again whenever it's revised.
+- One step at a time: build, test, commit, then stop for review.
+- New words the site shows use the `STEVEWRITES` marker, listed in the reply (see CLAUDE.md). That includes the model
+  publisher's placeholder name and any text on the editor.
+
+## Status
+
+| Step | State |
+|---|---|
+| 0 Close out the old plan | Not started. |
+| 1 Server contract | Not started. |
+| 2 Client read side | Not started. |
+| 3 A table that can render outside the League page | Not started. |
+| 4 Slot editor and model publisher | Not started. |
+| 5 Manage Drafts | Not started. |
+| 6 Tests and screenshots | Not started. |
+
+---
+
+## Step 0: Close out the old plan (Claude)
+
+- Bring `publisher-slot-plan.md` up to date: Steps 3 to 5 are done, merged in `d812a6495` (2026-10-27). Point to this
+  plan as what comes next.
+- In the review notes, tick D1 (implemented as `ReconcileOldAndNewSlots`, which this plan deletes) and D5 (decided and
+  implemented as `CopyForNewLeagueYear`).
+- S10: check whether any `tbl_job` rows of the `MakeSlotsConsistent` type exist locally and in the production snapshot,
+  then delete the job type, its handler, its registry entry, `IFantasyCriticRepo.ManualMakePublisherGameSlotsConsistent`
+  and its implementation, and the admin endpoint and test that use them. If rows exist, say so and stop; don't delete
+  them by hand.
+
+Done when the solution builds with zero warnings and the unit tests pass.
+
+## Step 1: Server contract (Claude)
+
+- Add `LeagueSlotViewModel` under `Models/RoundTrip`.
+- `LeagueYearSettingsRequest` and `LeagueYearSettingsResponse`: `LeagueSlots` in place of `StandardGames`,
+  `CounterPicks` and `SpecialGameSlots`. `IsValid` loses the "more special slots than games" check and keeps "every
+  special slot lists a tag", now as "a slot's tags aren't empty when given". The `[Range(1, 50)]` and `[Range(0, 50)]`
+  limits become limits on the number of slots of each kind. `ToDomain` numbers the slots from the list order.
+- `EditLeagueYearRequest.ToDomain` checks that every given ID is one of the existing slots, mints IDs for the rest, and
+  deletes `ReconcileOldAndNewSlots`.
+- `CreateLeagueRequest` and `CreateConferenceRequest`: "total games to draft can't exceed standard games" counts
+  standard slots. Every ID must be null.
+- `CreateLeagueDraftRequest`: the full slot list in place of `AdditionalStandardGames`, `AdditionalCounterPicks` and
+  `NewSpecialGameSlots`. In Lib, `CreateLeagueDraftParameters` takes the slot list, and `WithNewDraftOptions` takes it as
+  it is, with no reordering. `RequestedNewDraftSlot` goes.
+- `ReorderPublisherGamesRequest`: `Dictionary<Guid, Guid?>`, slot ID to game ID. `MapDesiredSlotStates` looks up slots
+  by ID.
+- `PublisherSlotViewModel` and `PublisherGameViewModel` as in the decisions. `PublisherViewModel`'s former-game slots
+  stop numbering themselves after the last overall slot number; the client orders them after the current ones.
+- In Lib, delete `LeagueSlot.GetOverallSlotNumber` and `GetSpecialSlotPosition` if nothing else uses them.
+- Regenerate the API clients. Update `IntegrationTestSupport` (`LeagueScenario`, `SlotTestHelpers`,
+  `LeagueYearSettingsResponseExtensions`): a test helper may still take "N standard games" for convenience and build the
+  list itself. Update the integration tests until they build, and replace the reconcile tests with ID tests: an
+  unchanged list keeps every ID, a removed row is deleted and its games move, an unknown ID is refused, and a special
+  slot can sit mid-roster and stays there.
+
+Done when the solution builds with zero warnings, the unit tests pass, and the integration tests pass (apart from the
+December counter-pick-deadline ones). The client's type-check fails, which is the inventory for Steps 2 and 4.
+
+## Step 2: Client read side (Claude)
+
+Everything that reads slots, but not the settings editor:
+
+- A shared helper that counts standard and counter-pick slots from a slot list, used by `bidGameForm`,
+  `currentBidsForm`, `minimalPlayerGameTable`, `leagueOptionsModal` and `draftScheduleModal`.
+- The game tables, `slotTypeBadge`, `publisherCoverViewSlot` and `leagueGameSearch` read the slot from
+  `PublisherSlotViewModel.leagueSlot`. Rosters are ordered standard slots by number, then counter picks by number, then
+  former games; keys are slot IDs.
+- `publisherStore`'s move mode keys `desiredPositions` by slot ID.
+
+Done when every type-check error left is in the settings pages and components that Step 4 replaces.
+
+## Step 3: A table that can render outside the League page (Claude)
+
+`minimalPlayerGameTable` and `minimalPlayerGameSlotRow` read the league store (`requiredLeagueYear`,
+`requiredSupportedYear`, `showProjections`, `draftOrderView`) and link to the publisher's page. To show a model
+publisher on a page with no league yet, they take what they need as props (or one context object) instead, and the
+League page passes its store values. A flag turns off what makes no sense for a model publisher: the Details link,
+Share and the drop counts.
+
+This step changes no behaviour on the League page, so the screenshot compare should show no difference there.
+
+## Step 4: Slot editor and model publisher (Steve designs, Claude builds)
+
+Steve decides how the editor looks and behaves before Claude builds it. Questions for that conversation:
+
+- Layout: the model publisher beside the settings on wide screens (the sidebar layout from `92be9f93e` may fit) and
+  where on phones.
+- How a row is added, removed, retagged and moved. Whether the default is "add a regular slot" with specials added at
+  the end.
+- How the editor shows, on the edit page, that removing a row will move games for some publishers.
+- How much of the rest of the create and edit pages changes in the same pass, or whether that's its own plan.
+
+Then:
+
+- A slot editor component replaces the count inputs and `specialGameSlotSelector` in `leagueYearSettings`. It edits the
+  `LeagueSlotViewModel` list directly, so IDs carry through with no matching.
+- `leagueCreationPresets.ts` builds slot lists instead of counts plus special slots.
+- `leagueSettingsValidation.ts` and the field rules check slot counts.
+- The model publisher, built on the client from the slot list and the other options, on Create League, Create
+  Conference and Edit League.
+- This answers the open question in [the Vue 3 final review](vue3-final-review.md): with no count to change, a new
+  year's special slots are never recomputed.
+
+Done when the type-check, lint and Vitest pass, and the pages work in the browser.
+
+## Step 5: Manage Drafts (Claude)
+
+Add Draft uses the slot editor for the full slot list, and shows which slots are new. `GamesToDraft` and
+`CounterPicksToDraft` stay as they are.
+
+## Step 6: Tests and screenshots (Claude)
+
+- UI tests: the settings and draft tests locate the editor by role and label; add tests for adding, removing, moving
+  and retagging slots, a special slot mid-roster, and an edit that moves games.
+- Integration tests, unit tests and Vitest, all passing.
+- Screenshot compare against main. The League and Publisher pages should look the same except where a special slot is
+  now mid-roster; the settings pages are expected to change.
+
+## Deploying
+
+A tab opened before the release sends the old settings shape and gets a 400 until it's refreshed. Ship at a quiet time.
