@@ -2,7 +2,7 @@
   <article class="alert alert-secondary site-announcement">
     <div class="site-announcement-title">
       <template v-if="announcement.titleTag && titleAroundTag">
-        {{ titleAroundTag.before }}<masterGameTagBadge :tag-name="announcement.titleTag" :label="titleAroundTag.tagged" class="announcement-tag" />{{ titleAroundTag.after }}
+        {{ titleAroundTag.before }}<masterGameTagBadge :tag-name="announcement.titleTag" :label="titleAroundTag.tagged" placement="bottom" class="announcement-tag" />{{ titleAroundTag.after }}
       </template>
       <template v-else>{{ announcement.title }}</template>
     </div>
