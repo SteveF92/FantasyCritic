@@ -3,7 +3,7 @@
     <b-col sm="12" md="6" class="my-1">
       <b-form-group label="Filter" label-for="filter-input" label-cols-sm="3" label-align-sm="end" label-size="sm" class="mb-0">
         <b-input-group size="sm">
-          <b-form-input id="filter-input" v-model="filter" type="search" placeholder="Type to Search"></b-form-input>
+          <b-form-input id="filter-input" v-model="filter" type="search" placeholder="Type to Search" debounce="300"></b-form-input>
         </b-input-group>
       </b-form-group>
     </b-col>
