@@ -25,6 +25,8 @@
           :aria-modal="inPlace ? undefined : 'true'"
           :aria-label="inPlace ? undefined : 'Sidebar'"
           :aria-labelledby="undefined"
+          :no-animation="browserAnimated"
+          @hidden="browserAnimated = false"
           @breakpoint="onBreakpoint"
           @click.capture="closeDrawerOnAction">
           <template #header="{ hide }">
@@ -53,13 +55,14 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, useId } from 'vue';
+import { computed, defineComponent, ref, useId } from 'vue';
 import type { BvTriggerableEvent } from 'bootstrap-vue-next';
 
 import type { SidebarAction } from '@/types/sidebarAction';
 import { sidebarExpandKey, sidebarRailOnlyKey } from '@/utilities/sidebarRailOnly';
 import SidebarActionButton from '@/components/generic/sidebarActionButton.vue';
 import SidebarIcon from '@/components/generic/sidebarIcon.vue';
+import { useModalBack } from '@/composables/useModalBack';
 
 // How far, in pixels, a swipe moves up or down before it opens or closes the drawer.
 const swipeThreshold = 40;
@@ -94,15 +97,21 @@ export default defineComponent({
   },
   setup() {
     const id = useId();
+    const drawerOpen = ref(false);
+    const inPlace = ref(false);
+    // Below lg the open sheet is over the page like a modal, and Back closes it.
+    const browserAnimated = useModalBack(
+      drawerOpen,
+      computed(() => !inPlace.value),
+      () => null
+    );
     // Where a touch started, and what watches for the page's end. Not reactive: nothing renders from them.
     const swipe = { x: 0, y: 0 };
     const watchers: { frame: number; resize: ResizeObserver | null } = { frame: 0, resize: null };
-    return { drawerId: `${id}-drawer`, swipe, watchers };
+    return { drawerId: `${id}-drawer`, drawerOpen, inPlace, browserAnimated, swipe, watchers };
   },
   data() {
     return {
-      drawerOpen: false,
-      inPlace: false,
       collapsed: getStartsCollapsed(this.collapsedStorageKey),
       barAway: false
     };
