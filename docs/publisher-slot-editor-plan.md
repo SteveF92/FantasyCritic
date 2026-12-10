@@ -54,7 +54,8 @@ This is the first of two pieces of work:
   kinds of requirement are added rather than reshaped. Build the editor so that a counter-pick row is the same
   component as a standard row, even though counter-pick rows can't have tags yet. `HasSpecialSlots` (which changes
   projected scoring for ineligible games) will have to mean "has restricted slots" once restrictions aren't only tags.
-  Note that in the code, don't build it.
+  Note that in the code, don't build it. The same goes for compaction, which checks `HasSpecialSlots`: it has to
+  become "every standard slot is interchangeable".
 
 ### Why break-first again
 
@@ -74,7 +75,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 
 | Step | State |
 |---|---|
-| 0 Close out the old plan | Docs done. S10 waits on whether to keep the job. |
+| 0 Close out the old plan | Done. The `MakeSlotsConsistent` job stays. |
 | 1 Server contract | Not started. |
 | 2 Client read side | Not started. |
 | 3 A table that can render outside the League page | Not started. |
@@ -90,14 +91,10 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
   plan as what comes next.
 - In the review notes, tick D1 (implemented as `ReconcileOldAndNewSlots`, which this plan deletes) and D5 (decided and
   implemented as `CopyForNewLeagueYear`).
-- S10: check whether any `tbl_job` rows of the `MakeSlotsConsistent` type exist locally and in the production snapshot,
-  then delete the job type, its handler, its registry entry, `IFantasyCriticRepo.ManualMakePublisherGameSlotsConsistent`
-  and its implementation, and the admin endpoint and test that use them. If rows exist, say so and stop; don't delete
-  them by hand.
-  - Rows exist (16 locally, 2 in the snapshot), and compaction itself was kept, so whether the job goes at all is
-    Steve's call. See S10 in the review notes.
+- S10: the `MakeSlotsConsistent` job stays, runnable, and its history is never deleted. Compaction was kept, so the
+  job's premise had changed. See S10 in the review notes.
 
-Done when the solution builds with zero warnings and the unit tests pass.
+Done: docs only, in `9cec4fa50` and the commit after it.
 
 ## Step 1: Server contract (Claude)
 
@@ -118,11 +115,19 @@ Done when the solution builds with zero warnings and the unit tests pass.
 - `PublisherSlotViewModel` and `PublisherGameViewModel` as in the decisions. `PublisherViewModel`'s former-game slots
   stop numbering themselves after the last overall slot number; the client orders them after the current ones.
 - In Lib, delete `LeagueSlot.GetOverallSlotNumber` and `GetSpecialSlotPosition` if nothing else uses them.
+- Compact in the two places that leave gaps today. A manager in a league without special slots should never have to
+  think about moving games, since every slot is the same. The repo already compacts after a game is removed (full
+  removal, manager removal, super drop, trades, action processing), which is why the snapshot of 2026-12-06 has no
+  gaps among 9,780 such publishers for 2026. Two paths don't:
+  - a settings edit whose new slots have no special slot compacts every publisher, closing the gaps that were allowed
+    while the league had one;
+  - `ResetDraft` compacts the publishers who lost games.
 - Regenerate the API clients. Update `IntegrationTestSupport` (`LeagueScenario`, `SlotTestHelpers`,
   `LeagueYearSettingsResponseExtensions`): a test helper may still take "N standard games" for convenience and build the
   list itself. Update the integration tests until they build, and replace the reconcile tests with ID tests: an
   unchanged list keeps every ID, a removed row is deleted and its games move, an unknown ID is refused, and a special
-  slot can sit mid-roster and stays there.
+  slot can sit mid-roster and stays there. Add tests for the two new compactions: removing a league's last special slot
+  closes a publisher's gaps, and resetting a later draft leaves no gap behind a pickup.
 
 Done when the solution builds with zero warnings, the unit tests pass, and the integration tests pass (apart from the
 December counter-pick-deadline ones). The client's type-check fails, which is the inventory for Steps 2 and 4.

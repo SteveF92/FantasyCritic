@@ -130,13 +130,18 @@ When an item is done, tick it and add the commit. When one is dropped, tick it a
   recalculated on every call, including inside per-publisher loops. `LeagueOptions` is immutable, so compute them
   once in the constructor.
   - `StandardGames` and `CounterPicks` done in `87d8467c4`, `SpecialGameSlots` after it.
-- [ ] **S10.** The `MakeSlotsConsistent` job (job type, handler, registry entry) and
+- [x] **S10.** The `MakeSlotsConsistent` job (job type, handler, registry entry) and
   `IFantasyCriticRepo.ManualMakePublisherGameSlotsConsistent` are still in Lib. The plan deletes them with
   `OrganizeSlots`; check whether existing job rows of that type need handling. (Found while updating the plan.)
   - Checked 2026-12-09: the premise has changed. Compaction wasn't deleted: `MakePublisherGameSlotsConsistent` still
     runs `SlotCompactionFunctions` after a game is removed, and the job runs it over a whole year. Job rows exist: 16
     locally (from `GetJobsTests`) and 2 in the production snapshot (manual runs on 2026-10-03 and 10-06), and
     `tbl_job.JobType` has a foreign key to `tbl_job_type`, so removing the type also means deciding what happens to
-    them. Open until Steve decides whether to keep the job.
+    them.
+  - Dropped (Steve, 2026-12-09): the job stays, runnable, because compaction is still live. Its history must never be
+    deleted. The automatic compaction is what keeps leagues without special slots gap-free (the snapshot of
+    2026-12-06 has no gaps among 9,780 such publishers for 2026), not the job, which last ran in production on
+    2026-10-06. Retiring it later would need a retired job type: `JobEntity` reads types with `FromValue`, which throws
+    on an unknown one, and the registry wants a handler for every type.
 - [x] **S11. `Publisher.GetPublisherSlots` silently skipped a game whose slot isn't in the options.** Fixed in
   `7b582c7d2`: the `LeagueYear` constructor now throws on such a game.
