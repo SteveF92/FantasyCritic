@@ -22,11 +22,25 @@ This is the first of two pieces of work:
 
 ### Decisions
 
-- **The request is the slot list.** A round-trip `LeagueSlotViewModel` with `leagueSlotID` (null for a new slot),
-  `counterPick`, `slotName` and `requiredTags`. The settings request carries one ordered list. The list order is the
-  display order within each kind, and the server assigns the slot numbers, so a request can't be "out of order".
+- **Three types** (decided 2026-12-10, written ahead of Step 1):
+  - `RoundTrip/LeagueSlotRequirementsViewModel`: what a slot requires, `requiredTags` for now. It is the one part that
+    means the same in both directions, and the one #2 grows, so it is its own type.
+  - `Responses/LeagueSlotViewModel`: `leagueSlotID` (never null), `counterPick`, `slotNumber`, `slotName`,
+    `requirements`. Response only, so fields only the server knows can go on it later, such as how many publishers
+    have a game in the slot.
+  - `Requests/LeagueManager/LeagueSlotRequest`: `leagueSlotID` (null for a slot not saved yet), `counterPick`,
+    `slotName`, `requirements`. No slot number. The client copies a `LeagueSlotViewModel` into one with no mapping, since
+    `requirements` is the same type on both sides.
+  - Rejected: one round-trip slot type, which would make the ID nullable for every reader of a response; a base class,
+    which nothing in `Models/` uses and which couldn't hold the ID anyway.
+- **The request is one ordered list of slots** (`slots: []`), not `existingSlots` plus `newSlots`. The order of the
+  slots is part of what the manager edits. In one list it is structural: the list order is the display order within
+  each kind, and the server assigns the slot numbers, so a request can't number two slots alike or leave a gap. Two
+  lists would have to carry slot numbers to say where a new slot sits among the existing ones, and the server would have
+  to refuse bad numbering. The client holds one ordered array either way.
   - The server mints the IDs of new slots. The client never sends a new Guid.
-  - Any ID sent must be one of that league year's slots, or the request is refused.
+  - Any ID sent must be one of that league year's slots, and appear only once, or the request is refused. A create
+    request with any ID is refused.
   - An existing slot left out of the list is deleted. If publishers have games in it, `SlotAssignmentFunctions` moves
     them, as it does today. A roster smaller than some publisher's game count is still refused up front.
   - Create league and create conference send the same list, with every ID null.
@@ -50,8 +64,8 @@ This is the first of two pieces of work:
   there anyway.
 - **The model publisher is the real component.** The create and edit pages show `minimalPlayerGameTable` fed with a
   publisher built on the client from the options being edited, with placeholder data such as the publisher's name.
-- **Leave room for the requirements to grow.** Keep a slot's requirements together on `LeagueSlotViewModel`, so new
-  kinds of requirement are added rather than reshaped. Build the editor so that a counter-pick row is the same
+- **Leave room for the requirements to grow.** A slot's requirements live in `LeagueSlotRequirementsViewModel`, so new
+  kinds of requirement are added there rather than reshaping the slot types. Build the editor so that a counter-pick row is the same
   component as a standard row, even though counter-pick rows can't have tags yet. `HasSpecialSlots` (which changes
   projected scoring for ineligible games) will have to mean "has restricted slots" once restrictions aren't only tags.
   Note that in the code, don't build it. The same goes for compaction, which checks `HasSpecialSlots`: it has to
@@ -98,7 +112,7 @@ Done: docs only, in `9cec4fa50` and the commit after it.
 
 ## Step 1: Server contract (Claude)
 
-- Add `LeagueSlotViewModel` under `Models/RoundTrip`.
+- The three slot types from the decisions above already exist, unused. Put them to work.
 - `LeagueYearSettingsRequest` and `LeagueYearSettingsResponse`: `LeagueSlots` in place of `StandardGames`,
   `CounterPicks` and `SpecialGameSlots`. `IsValid` loses the "more special slots than games" check and keeps "every
   special slot lists a tag", now as "a slot's tags aren't empty when given". The `[Range(1, 50)]` and `[Range(0, 50)]`
@@ -168,8 +182,8 @@ Steve decides how the editor looks and behaves before Claude builds it. Question
 
 Then:
 
-- A slot editor component replaces the count inputs and `specialGameSlotSelector` in `leagueYearSettings`. It edits the
-  `LeagueSlotViewModel` list directly, so IDs carry through with no matching.
+- A slot editor component replaces the count inputs and `specialGameSlotSelector` in `leagueYearSettings`. It edits a
+  `LeagueSlotRequest` list, filled from the response's `LeagueSlotViewModel`s, so IDs carry through with no matching.
 - `leagueCreationPresets.ts` builds slot lists instead of counts plus special slots.
 - `leagueSettingsValidation.ts` and the field rules check slot counts.
 - The model publisher, built on the client from the slot list and the other options, on Create League, Create
