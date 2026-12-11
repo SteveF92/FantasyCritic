@@ -44,7 +44,10 @@
       </thead>
       <tbody>
         <tr v-for="request in activeRequests" :key="request.requestID">
-          <td>{{ request.gameName }}</td>
+          <td>
+            {{ request.gameName }}
+            <span v-if="completedRequestIDs.includes(request.requestID)" class="badge text-bg-success">Responded</span>
+          </td>
           <td>{{ request.requesterDisplayName }}</td>
           <td class="text-center">
             <b-button variant="info" size="sm" class="position-relative" :disabled="submit.isBusy" @click="assignGame(request)">
@@ -83,6 +86,7 @@ interface ActiveMasterGameRequestsData {
   activeRequests: MasterGameRequestViewModel[] | null;
   requestRespondedTo: MasterGameRequestViewModel | null;
   requestSelected: MasterGameRequestViewModel | null;
+  completedRequestIDs: string[];
   masterGameID: string;
   responseNote: string;
 }
@@ -99,6 +103,7 @@ export default defineComponent({
       activeRequests: null,
       requestRespondedTo: null,
       requestSelected: null,
+      completedRequestIDs: [],
       masterGameID: '',
       responseNote: ''
     };
@@ -148,8 +153,8 @@ export default defineComponent({
       }
 
       this.requestRespondedTo = this.requestSelected;
+      this.completedRequestIDs.push(this.requestSelected.requestID);
       this.requestSelected = null;
-      await this.fetchRequests();
     }
   }
 });

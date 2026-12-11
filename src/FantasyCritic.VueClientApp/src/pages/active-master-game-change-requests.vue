@@ -26,7 +26,10 @@
       </thead>
       <tbody>
         <tr v-for="request in activeRequests" :key="request.requestID">
-          <td><masterGamePopover :master-game="request.masterGame"></masterGamePopover></td>
+          <td>
+            <masterGamePopover :master-game="request.masterGame"></masterGamePopover>
+            <span v-if="completedRequestIDs.includes(request.requestID)" class="badge text-bg-success">Responded</span>
+          </td>
           <td>{{ request.requesterDisplayName }}</td>
           <td>{{ request.requestNote }}</td>
           <td>
@@ -136,6 +139,7 @@ interface ActiveMasterGameChangeRequestsData {
   activeRequests: MasterGameChangeRequestViewModel[] | null;
   successMessage: string;
   requestSelected: MasterGameChangeRequestViewModel | null;
+  completedRequestIDs: string[];
   responseNote: string;
   generatedSQL: string;
 }
@@ -153,6 +157,7 @@ export default defineComponent({
       activeRequests: null,
       successMessage: '',
       requestSelected: null,
+      completedRequestIDs: [],
       responseNote: '',
       generatedSQL: ''
     };
@@ -189,8 +194,8 @@ export default defineComponent({
       const result = await this.respond.makeRequest(() => factCheckerClient.completeMasterGameChangeRequest(request), 'Something went wrong when responding to the request.');
       if (result.ok) {
         this.successMessage = `Responded to the request for ${requestSelected.masterGame.gameName}.`;
+        this.completedRequestIDs.push(requestSelected.requestID);
         this.requestSelected = null;
-        await this.fetchRequests();
       }
     },
     async linkToOpenCritic(request: MasterGameChangeRequestViewModel, openCriticID: number): Promise<void> {

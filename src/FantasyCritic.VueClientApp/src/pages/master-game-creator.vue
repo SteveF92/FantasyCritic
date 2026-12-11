@@ -3,8 +3,8 @@
     <div>
       <h1>Create Master Game</h1>
       <div class="d-flex flex-wrap column-gap-3">
-        <router-link :to="{ name: 'adminConsole' }"><span aria-hidden="true">←</span> Back to Admin Console</router-link>
-        <router-link :to="{ name: 'activeMasterGameRequests' }">View master game requests</router-link>
+        <router-link :to="{ name: 'activeMasterGameRequests' }"><span aria-hidden="true">←</span> Back to Master Game requests</router-link>
+        <router-link :to="{ name: 'adminConsole' }">Admin Console</router-link>
       </div>
     </div>
   </header>
