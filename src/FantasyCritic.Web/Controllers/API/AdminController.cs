@@ -504,6 +504,42 @@ public class AdminController : BaseJobQueuingController
         return Ok();
     }
 
+    [HttpGet]
+    [ProducesResponseType<List<SupportedYearViewModel>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<SupportedYearViewModel>>> GetSupportedYears()
+    {
+        var supportedYears = await _interLeagueService.GetSupportedYears();
+        return supportedYears.OrderByDescending(x => x.Year).Select(x => new SupportedYearViewModel(x)).ToList();
+    }
+
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> OpenYearForPlay([FromBody] OpenYearForPlayRequest request)
+    {
+        var supportedYears = await _interLeagueService.GetSupportedYears();
+        var supportedYear = supportedYears.SingleOrDefault(x => x.Year == request.Year);
+        if (supportedYear is null)
+        {
+            return NotFound();
+        }
+
+        if (supportedYear.Finished)
+        {
+            return BadRequest("That year is finished.");
+        }
+
+        if (supportedYear.OpenForPlay)
+        {
+            return BadRequest("That year is already open for play.");
+        }
+
+        await _interLeagueService.OpenYearForPlay(supportedYear);
+        await _discordPushService.SendYearOpenForPlayMessage(supportedYear);
+        return Ok();
+    }
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

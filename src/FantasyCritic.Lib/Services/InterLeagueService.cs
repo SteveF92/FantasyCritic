@@ -126,6 +126,11 @@ public class InterLeagueService
         return _fantasyCriticRepo.GetSupportedYear(year);
     }
 
+    public Task OpenYearForPlay(SupportedYear supportedYear)
+    {
+        return _fantasyCriticRepo.OpenYearForPlay(supportedYear);
+    }
+
     public Task<IReadOnlyList<MasterGame>> GetMasterGames()
     {
         return _masterGameRepo.GetMasterGames();

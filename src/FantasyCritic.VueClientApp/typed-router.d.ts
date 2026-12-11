@@ -94,6 +94,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    'adminSupportedYears': RouteRecordInfo<
+      'adminSupportedYears',
+      '/admin-supported-years',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     'advancedGameStats': RouteRecordInfo<
       'advancedGameStats',
       '/advanced-game-stats',
@@ -419,6 +426,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/admin-support-tickets.vue': {
       routes:
         | 'adminSupportTickets'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/admin-supported-years.vue': {
+      routes:
+        | 'adminSupportedYears'
       views:
         | never
       pathParamNames:

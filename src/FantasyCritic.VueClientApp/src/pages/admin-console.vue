@@ -46,6 +46,7 @@
             <b-badge v-if="supportTicketCount" variant="danger" class="ms-1">{{ supportTicketCount }}</b-badge>
           </b-button>
           <b-button size="sm" variant="info" :to="{ name: 'adminSiteAnnouncements' }">Site announcements</b-button>
+          <b-button size="sm" variant="info" :to="{ name: 'adminSupportedYears' }">Supported Year Management</b-button>
         </div>
       </section>
 

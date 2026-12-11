@@ -3914,6 +3914,21 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         _supportedYearCache = null;
     }
 
+    public async Task OpenYearForPlay(SupportedYear supportedYear)
+    {
+        const string sql = "UPDATE tbl_meta_supportedyear SET OpenForPlay = 1 WHERE Year = @year;";
+
+        var openObject = new
+        {
+            year = supportedYear.Year
+        };
+
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await connection.ExecuteAsync(sql, openObject);
+        _supportedYearCache = null;
+    }
+
     private async Task<IPublisherGame?> GetConditionalDropPublisherGame(PickupBidEntity bidEntity, int year,
         ILookup<(Guid PublisherID, Guid MasterGameID), PublisherGame> publisherGameLookup,
         ILookup<(Guid PublisherID, Guid MasterGameID), FormerPublisherGame> formerPublisherGameLookup)

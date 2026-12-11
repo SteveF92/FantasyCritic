@@ -391,6 +391,36 @@ public class DiscordPushService
         await DiscordRateLimitUtilities.RateLimitMessages(preparedMessages);
     }
 
+    public async Task SendYearOpenForPlayMessage(SupportedYear supportedYear)
+    {
+        bool shouldRun = await StartBot();
+        if (!shouldRun)
+        {
+            return;
+        }
+
+        var serviceScopeFactory = _serviceProvider.GetRequiredService<IServiceScopeFactory>();
+        using var scope = serviceScopeFactory.CreateScope();
+        var fantasyCriticRepo = scope.ServiceProvider.GetRequiredService<IFantasyCriticRepo>();
+        var discordRepo = scope.ServiceProvider.GetRequiredService<IDiscordRepo>();
+
+        var allChannels = await GetAllCombinedChannels(discordRepo, fantasyCriticRepo);
+        var preparedMessages = new List<PreparedDiscordMessage>();
+        foreach (var combinedChannel in allChannels)
+        {
+            var guild = _client.GetGuild(combinedChannel.GuildID);
+            var channel = guild?.GetChannel(combinedChannel.ChannelID);
+            if (channel is not SocketTextChannel textChannel)
+            {
+                continue;
+            }
+
+            preparedMessages.Add(new PreparedDiscordMessage(textChannel, $"{supportedYear.Year} leagues are now open for drafting!"));
+        }
+
+        await DiscordRateLimitUtilities.RateLimitMessages(preparedMessages);
+    }
+
     public async Task SendLeagueActionMessage(LeagueAction action)
     {
         bool shouldRun = await StartBot();
