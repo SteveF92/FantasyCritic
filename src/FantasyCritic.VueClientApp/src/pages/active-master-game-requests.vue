@@ -56,7 +56,7 @@
             </b-button>
           </td>
           <td class="text-center">
-            <b-button variant="info" class="position-relative" :to="{ name: 'masterGameCreator', query: { requestID: request.requestID } }">
+            <b-button variant="info" size="sm" class="position-relative" :to="{ name: 'masterGameCreator', query: { requestID: request.requestID } }">
               Create Game
               <span class="visually-hidden">{{ request.gameName }} {{ request.requesterDisplayName }}</span>
             </b-button>

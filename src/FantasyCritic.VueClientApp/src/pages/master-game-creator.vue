@@ -12,7 +12,7 @@
     Master Game created: {{ createdGame.masterGameID }}
     <span class="button-row d-inline-flex ms-2">
       <b-button variant="info" size="sm" @click="copyMasterGameID">Copy</b-button>
-      <b-button variant="warning" :to="{ name: 'masterGameEditor', params: { mastergameid: createdGame.masterGameID } }">Edit Master Game</b-button>
+      <b-button variant="warning" size="sm" :to="{ name: 'masterGameEditor', params: { mastergameid: createdGame.masterGameID } }">Edit Master Game</b-button>
     </span>
   </div>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
