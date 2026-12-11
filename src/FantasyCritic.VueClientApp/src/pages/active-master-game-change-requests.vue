@@ -21,7 +21,7 @@
           <th scope="col">Note</th>
           <th scope="col">OpenCritic ID</th>
           <th scope="col">GG Token</th>
-          <th scope="col" colspan="5" class="text-center">Action</th>
+          <th scope="col" class="text-center">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -49,54 +49,36 @@
             </a>
           </td>
           <td class="text-center">
-            <b-button variant="info" size="sm" class="position-relative" :disabled="respond.isBusy" @click="createResponse(request)">
-              Respond
-              <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
-            </b-button>
-          </td>
-          <td class="text-center">
-            <b-button
-              variant="info"
-              class="position-relative"
-              :to="{ name: 'masterGameEditor', params: { mastergameid: request.masterGame.masterGameID }, query: { changeRequestID: request.requestID } }">
-              Edit Game
-              <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
-            </b-button>
-          </td>
-          <td class="text-center">
-            <b-button variant="info" size="sm" class="position-relative" @click="generateSQL(request)">
-              Generate SQL
-              <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
-            </b-button>
-          </td>
-          <td class="text-center">
-            <b-button v-if="request.openCriticID" variant="danger" size="sm" class="position-relative" :disabled="link.isBusy" @click="linkToOpenCritic(request, request.openCriticID)">
-              Link OpenCritic
-              <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
-            </b-button>
-          </td>
-          <td class="text-center">
-            <b-button v-if="request.ggToken" variant="danger" size="sm" class="position-relative" :disabled="link.isBusy" @click="linkToGG(request, request.ggToken)">
-              Link GG|
-              <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
-            </b-button>
+            <div class="actions-cell">
+              <b-button variant="info" size="sm" class="position-relative" :disabled="respond.isBusy" @click="createResponse(request)">
+                Respond
+                <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
+              </b-button>
+
+              <b-button
+                variant="info"
+                size="sm"
+                class="position-relative"
+                :to="{ name: 'masterGameEditor', params: { mastergameid: request.masterGame.masterGameID }, query: { changeRequestID: request.requestID } }">
+                Edit Game
+                <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
+              </b-button>
+
+              <b-button v-if="request.openCriticID" variant="danger" size="sm" class="position-relative" :disabled="link.isBusy" @click="linkToOpenCritic(request, request.openCriticID)">
+                Link OpenCritic
+                <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
+              </b-button>
+
+              <b-button v-if="request.ggToken" variant="danger" size="sm" class="position-relative" :disabled="link.isBusy" @click="linkToGG(request, request.ggToken)">
+                Link GG|
+                <span class="visually-hidden">{{ request.masterGame.gameName }} {{ request.requesterDisplayName }}</span>
+              </b-button>
+            </div>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
-
-  <section v-if="generatedSQL">
-    <h2>Generated SQL</h2>
-    <div class="row">
-      <div class="col-xl-8 col-lg-10 col-md-12 text-well">
-        <div class="mb-3">
-          <label for="generatedSQL" class="form-label">Generated SQL</label>
-          <input id="generatedSQL" v-model="generatedSQL" name="generatedSQL" class="form-control" />
-        </div>
-      </div>
-    </div>
-  </section>
 
   <section v-if="requestSelected">
     <h2>Respond to Request for {{ requestSelected.masterGame.gameName }} by {{ requestSelected.requesterDisplayName }}</h2>
@@ -141,7 +123,6 @@ interface ActiveMasterGameChangeRequestsData {
   requestSelected: MasterGameChangeRequestViewModel | null;
   completedRequestIDs: string[];
   responseNote: string;
-  generatedSQL: string;
 }
 
 export default defineComponent({
@@ -158,8 +139,7 @@ export default defineComponent({
       successMessage: '',
       requestSelected: null,
       completedRequestIDs: [],
-      responseNote: '',
-      generatedSQL: ''
+      responseNote: ''
     };
   },
   async created() {
@@ -221,10 +201,15 @@ export default defineComponent({
       if (result.ok) {
         this.successMessage = `${request.masterGame.gameName} has been linked to GG|.`;
       }
-    },
-    generateSQL(request: MasterGameChangeRequestViewModel): void {
-      this.generatedSQL = `select * from tbl_mastergame where MasterGameID = '${request.masterGame.masterGameID}';`;
     }
   }
 });
 </script>
+
+<style scoped>
+.actions-cell {
+  display: flex;
+  justify-content: space-around;
+  gap: 5px;
+}
+</style>
