@@ -18,37 +18,39 @@ public class LeagueOptionsTests
     private static readonly Instant _timestamp = Instant.FromUtc(2026, 10, 25, 12, 0);
 
     [Test]
-    public void WithNewDraftOptions_AddingRegularSlots_MovesSpecialSlotsPastThem()
+    public void WithNewDraftOptions_AddingRegularSlots_LeavesExistingSlotsWhereTheyAre()
     {
         var regularSlots = BuildRegularSlots(6);
         var firstSpecial = new LeagueSlot(Guid.NewGuid(), false, 6, null, [_newGame]);
         var secondSpecial = new LeagueSlot(Guid.NewGuid(), false, 7, null, [_newGame]);
-        var options = BuildLeagueOptions([.. regularSlots, firstSpecial, secondSpecial]);
+        List<LeagueSlot> existingSlots = [.. regularSlots, firstSpecial, secondSpecial];
+        var options = BuildLeagueOptions(existingSlots);
+        var newSlots = BuildRegularSlots(5);
 
-        var changes = options.WithNewDraftOptions(BuildParameters(RegularSlots(5)), _timestamp);
+        var changes = options.WithNewDraftOptions(BuildParameters(newSlots), _timestamp);
 
         var standardSlots = changes!.NewLeagueOptions.LeagueSlots.Where(x => !x.CounterPick).ToList();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(standardSlots.Select(x => x.SlotNumber), Is.EqualTo(Enumerable.Range(0, 13)));
-            Assert.That(standardSlots.Take(6).Select(x => x.LeagueSlotID), Is.EqualTo(regularSlots.Select(x => x.LeagueSlotID)),
-                "Existing regular slots keep their numbers.");
-            Assert.That(standardSlots.Skip(6).Take(5).Select(x => x.IsSpecial), Is.All.False);
-            Assert.That(standardSlots.Skip(11).Select(x => x.LeagueSlotID), Is.EqualTo(new[] { firstSpecial.LeagueSlotID, secondSpecial.LeagueSlotID }),
-                "Existing special slots keep their IDs and order, moved up by five.");
-            Assert.That(standardSlots.Skip(11).Select(x => x.RequiredTags.Single()), Is.All.EqualTo(_newGame));
+            Assert.That(standardSlots.Take(8).Select(x => x.LeagueSlotID), Is.EqualTo(existingSlots.Select(x => x.LeagueSlotID)),
+                "Existing slots, special ones included, keep their IDs and numbers.");
+            Assert.That(standardSlots.Skip(8).Select(x => x.LeagueSlotID), Is.EqualTo(newSlots.Select(x => x.LeagueSlotID)),
+                "New slots go after the existing ones.");
+            Assert.That(standardSlots.Skip(6).Take(2).Select(x => x.RequiredTags.Single()), Is.All.EqualTo(_newGame));
+            Assert.That(standardSlots.Skip(8).Select(x => x.IsSpecial), Is.All.False);
         }
     }
 
     [Test]
-    public void WithNewDraftOptions_AddingASpecialSlot_PutsItAfterTheExistingSpecialSlots()
+    public void WithNewDraftOptions_AddingSlots_AppendsThemInTheOrderGiven()
     {
         var regularSlots = BuildRegularSlots(2);
         var existingSpecial = new LeagueSlot(Guid.NewGuid(), false, 2, null, [_newGame]);
         var options = BuildLeagueOptions([.. regularSlots, existingSpecial]);
         var parameters = BuildParameters([
-            new RequestedNewDraftSlot(false, 0, null, []),
-            new RequestedNewDraftSlot(false, 1, null, [_remake]),
+            new LeagueSlot(Guid.NewGuid(), false, 0, null, []),
+            new LeagueSlot(Guid.NewGuid(), false, 1, null, [_remake]),
         ]);
 
         var changes = options.WithNewDraftOptions(parameters, _timestamp);
@@ -56,9 +58,9 @@ public class LeagueOptionsTests
         var standardSlots = changes!.NewLeagueOptions.LeagueSlots.Where(x => !x.CounterPick).ToList();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(standardSlots.Select(x => x.RequiredTags.SingleOrDefault()?.Name), Is.EqualTo(new[] { null, null, null, "NewGame", "Remake" }));
+            Assert.That(standardSlots.Select(x => x.RequiredTags.SingleOrDefault()?.Name), Is.EqualTo(new[] { null, null, "NewGame", null, "Remake" }));
             Assert.That(standardSlots.Select(x => x.SlotNumber), Is.EqualTo(Enumerable.Range(0, 5)));
-            Assert.That(standardSlots[3].LeagueSlotID, Is.EqualTo(existingSpecial.LeagueSlotID));
+            Assert.That(standardSlots[2].LeagueSlotID, Is.EqualTo(existingSpecial.LeagueSlotID));
         }
     }
 
@@ -69,7 +71,7 @@ public class LeagueOptionsTests
         var counterPick = new LeagueSlot(Guid.NewGuid(), true, 0, null, []);
         var options = BuildLeagueOptions([.. standardSlots, counterPick]);
 
-        var changes = options.WithNewDraftOptions(BuildParameters([new RequestedNewDraftSlot(true, 0, null, [])]), _timestamp);
+        var changes = options.WithNewDraftOptions(BuildParameters([new LeagueSlot(Guid.NewGuid(), true, 0, null, [])]), _timestamp);
 
         var newSlots = changes!.NewLeagueOptions.LeagueSlots;
         var counterPickSlots = newSlots.Where(x => x.CounterPick).ToList();
@@ -131,12 +133,7 @@ public class LeagueOptionsTests
         return Enumerable.Range(0, count).Select(x => new LeagueSlot(Guid.NewGuid(), false, x, null, [])).ToList();
     }
 
-    private static List<RequestedNewDraftSlot> RegularSlots(int count)
-    {
-        return Enumerable.Range(0, count).Select(x => new RequestedNewDraftSlot(false, x, null, [])).ToList();
-    }
-
-    private static CreateLeagueDraftParameters BuildParameters(IEnumerable<RequestedNewDraftSlot> additionalSlots)
+    private static CreateLeagueDraftParameters BuildParameters(IReadOnlyList<LeagueSlot> additionalSlots)
     {
         return new CreateLeagueDraftParameters(new LeagueYearKey(Guid.NewGuid(), 2026), "Second Draft", null, 0, 0, false, additionalSlots);
     }
