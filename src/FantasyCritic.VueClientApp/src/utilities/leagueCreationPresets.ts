@@ -1,4 +1,4 @@
-import type { DraftSettingsRequest, LeagueYearSettingsRequest, SpecialGameSlotViewModel } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueSlotRequest, LeagueYearSettingsRequest, SpecialGameSlotViewModel } from '@/api/clients';
 
 export type GameMode = 'Standard' | 'Multi Draft' | 'One Shot';
 export type ExperienceLevel = 'Beginner' | 'Standard' | 'Advanced';
@@ -73,6 +73,10 @@ export function computeSpecialSlots(standardGames: number, experienceLevel: Expe
   return slots;
 }
 
+export function computeSlots(standardGames: number, counterPicks: number, experienceLevel: ExperienceLevel): LeagueSlotRequest[] {
+  //We should be able to build this out to be the same as our existing logic, then expand later.
+}
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -104,8 +108,6 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
   const bannedTags = experienceLevel === 'Beginner' ? alwaysBanned : [...alwaysBanned, ...standardBanned];
 
   const settings: LeagueYearSettingsRequest = {
-    standardGames,
-    counterPicks,
     minimumBidAmount: 0,
     enableBids: gameMode !== 'One Shot' && gameMode !== 'Multi Draft',
     tradingSystem: gameMode === 'One Shot' || experienceLevel === 'Beginner' ? 'NoTrades' : 'Standard',
@@ -118,7 +120,7 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
     unlimitedWillReleaseDroppableGames: false,
     willReleaseDroppableGames: gameMode === 'One Shot' ? 0 : 1,
     unlimitedWillNotReleaseDroppableGames: gameMode !== 'One Shot',
-    specialGameSlots: computeSpecialSlots(standardGames, experienceLevel),
+    slots: computeSlots(standardGames, counterPicks, experienceLevel),
     tags: { banned: bannedTags, required: [] },
     counterPickDeadline: `${year}-11-01`,
     mightReleaseDroppableDate: `${year}-11-01`,
@@ -137,13 +139,39 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
     const draft1Games = Math.ceil(gamesToDraft / 2);
     const draft2Games = gamesToDraft - draft1Games;
     drafts = [
-      { name: getDefaultDraftName(0), scheduledDate: undefined, gamesToDraft: draft1Games, counterPicksToDraft, counterPicksMustBeFromThisDraft: true },
-      { name: getDefaultDraftName(1), scheduledDate: undefined, gamesToDraft: Math.max(1, draft2Games), counterPicksToDraft: 0, counterPicksMustBeFromThisDraft: true }
+      {
+        name: getDefaultDraftName(0),
+        scheduledDate: undefined,
+        gamesToDraft: draft1Games,
+        counterPicksToDraft,
+        counterPicksMustBeFromThisDraft: true,
+        standardGameDraftOrderMode: 'Snake',
+        counterPickDraftOrderMode: getDefaultCounterPickDraftOrderMode(counterPicksToDraft)
+      },
+      {
+        name: getDefaultDraftName(1),
+        scheduledDate: undefined,
+        gamesToDraft: Math.max(1, draft2Games),
+        counterPicksToDraft: 0,
+        counterPicksMustBeFromThisDraft: true,
+        standardGameDraftOrderMode: 'Snake',
+        counterPickDraftOrderMode: 'Snake'
+      }
     ];
   } else if (gameMode === 'One Shot') {
     drafts = [buildOneShotDraft(standardGames, counterPicks)];
   } else {
-    drafts = [{ name: getDefaultDraftName(0), scheduledDate: undefined, gamesToDraft, counterPicksToDraft, counterPicksMustBeFromThisDraft: true }];
+    drafts = [
+      {
+        name: getDefaultDraftName(0),
+        scheduledDate: undefined,
+        gamesToDraft,
+        counterPicksToDraft,
+        counterPicksMustBeFromThisDraft: true,
+        standardGameDraftOrderMode: 'Snake',
+        counterPickDraftOrderMode: getDefaultCounterPickDraftOrderMode(counterPicksToDraft)
+      }
+    ];
   }
 
   return { settings, drafts };
@@ -154,16 +182,33 @@ export function getDefaultDraftName(draftIndex: number): string {
 }
 
 export function buildOneShotDraft(standardGames: number, counterPicks: number, existing?: Partial<DraftSettingsRequest>): DraftSettingsRequest {
+  const defaultCounterPickOrder = getDefaultCounterPickDraftOrderMode(counterPicks);
   return {
     name: getDefaultDraftName(0),
     scheduledDate: existing?.scheduledDate,
     gamesToDraft: standardGames,
     counterPicksToDraft: counterPicks,
-    counterPicksMustBeFromThisDraft: true
+    counterPicksMustBeFromThisDraft: true,
+    standardGameDraftOrderMode: 'Snake',
+    counterPickDraftOrderMode: defaultCounterPickOrder
   };
 }
 
 export function getDefaultDraft(draftIndex: number, standardGames: number, allocatedSoFar: number): DraftSettingsRequest {
   const remaining = Math.max(1, standardGames - allocatedSoFar);
-  return { name: getDefaultDraftName(draftIndex), scheduledDate: undefined, gamesToDraft: remaining, counterPicksToDraft: 0, counterPicksMustBeFromThisDraft: true };
+  return {
+    name: getDefaultDraftName(draftIndex),
+    scheduledDate: undefined,
+    gamesToDraft: remaining,
+    counterPicksToDraft: 0,
+    counterPicksMustBeFromThisDraft: true,
+    standardGameDraftOrderMode: 'Snake',
+    counterPickDraftOrderMode: 'Snake'
+  };
+}
+
+export function getDefaultCounterPickDraftOrderMode(numberOfCounterPicksToDraft: number): string {
+  // The whole point of the "Linear" order system is that an even number of counter picks is really bad for the person who
+  // also drafted last, since they end up with the least desireable counter pick.
+  return numberOfCounterPicksToDraft % 2 === 0 ? 'Linear' : 'Snake';
 }
