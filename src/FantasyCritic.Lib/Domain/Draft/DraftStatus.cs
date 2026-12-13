@@ -2,7 +2,8 @@ namespace FantasyCritic.Lib.Domain.Draft;
 
 public class DraftStatus
 {
-    public DraftStatus(LeagueDraft draft, FutureDraftPick nextPick, PastDraftPick? previousPick, PastDraftPick? previousNonSkippedPick, IReadOnlyList<FutureDraftPick> picksToSkip, IReadOnlyList<PastDraftPick> skippedPicksSinceLastRealPick)
+    public DraftStatus(LeagueDraft draft, FutureDraftPick nextPick, PastDraftPick? previousPick, PastDraftPick? previousNonSkippedPick,
+        IReadOnlyList<FutureDraftPick> picksToSkip, IReadOnlyList<PastDraftPick> skippedPicksSinceLastRealPick)
     {
         Draft = draft;
         NextPick = nextPick;

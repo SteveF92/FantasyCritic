@@ -160,6 +160,14 @@ public class FantasyCriticService
 
         if (leagueYear.Drafts.Count == 1 && firstDraft is not null)
         {
+            if (leagueYear.FirstDraft.PlayStatus.PlayStarted && (
+                    !firstDraft.StandardGameDraftOrderMode.Equals(leagueYear.FirstDraft.StandardGameDraftOrderMode) ||
+                    !firstDraft.CounterPickDraftOrderMode.Equals(leagueYear.FirstDraft.CounterPickDraftOrderMode)
+                ))
+            {
+                return Result.Failure("Cannot edit draft settings once a draft has started. Reset the draft first.");
+            }
+
             if (leagueYear.FirstDraft.PlayStatus.DraftIsActive)
             {
                 if (leagueYear.FirstDraft.GamesToDraft > firstDraft.GamesToDraft)

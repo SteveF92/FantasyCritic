@@ -480,7 +480,9 @@ public class DraftService
                 (domainRequest.ScheduledDate != draft.ScheduledDate) ||
                 (domainRequest.GamesToDraft != draft.GamesToDraft) ||
                 (domainRequest.CounterPicksToDraft != draft.CounterPicksToDraft) ||
-                (domainRequest.CounterPicksMustBeFromThisDraft != draft.CounterPicksMustBeFromThisDraft)
+                (domainRequest.CounterPicksMustBeFromThisDraft != draft.CounterPicksMustBeFromThisDraft) ||
+                (domainRequest.StandardGameDraftOrderMode != draft.StandardGameDraftOrderMode) ||
+                (domainRequest.CounterPickDraftOrderMode != draft.CounterPickDraftOrderMode)
             ))
         {
             return Result.Failure("Cannot edit draft settings once a draft has started. Reset the draft first.");
