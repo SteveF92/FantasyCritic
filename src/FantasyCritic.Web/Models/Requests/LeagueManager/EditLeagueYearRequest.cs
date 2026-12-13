@@ -20,12 +20,15 @@ public class EditLeagueYearRequest
     public LeagueYearSettingsRequest LeagueYearSettings { get; }
     public DraftSettingsRequest? FirstDraft { get; }
 
-    public Result IsValid() => LeagueYearSettings.IsValid();
-
-    public (LeagueYearParameters settings, DraftParameters? firstDraft) ToDomain(LeagueYear existingLeagueYear, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    public Result<(LeagueYearParameters settings, DraftParameters? firstDraft)> ToDomain(LeagueYear existingLeagueYear, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
-        var parsed = LeagueYearSettings.ToDomain(tagDictionary);
+        var parsedResult = LeagueYearSettings.ToDomain(tagDictionary);
+        if (parsedResult.IsFailure)
+        {
+            return Result.Failure<(LeagueYearParameters settings, DraftParameters? firstDraft)>(parsedResult.Error);
+        }
 
+        var parsed = parsedResult.Value;
         var reconciledSlots = ReconcileOldAndNewSlots(existingLeagueYear.Options.LeagueSlots, parsed.LeagueSlots);
 
         var settings = new LeagueYearParameters(

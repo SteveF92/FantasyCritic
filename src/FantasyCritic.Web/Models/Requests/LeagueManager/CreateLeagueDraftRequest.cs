@@ -12,7 +12,7 @@ public record CreateLeagueDraftRequest(
     List<LeagueSlotRequest> AdditionalSlots,
     bool CounterPicksMustBeFromThisDraft)
 {
-    public Result IsValid()
+    private Result IsValid()
     {
         if (CounterPicksMustBeFromThisDraft && (CounterPicksToDraft > GamesToDraft))
         {
@@ -22,11 +22,21 @@ public record CreateLeagueDraftRequest(
         return Result.Success();
     }
 
-    public CreateLeagueDraftParameters ToDomain(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    public Result<CreateLeagueDraftParameters> ToDomain(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
-        var additionalSlots = AdditionalSlots.Select((slot, index) => slot.ToDomain(index, tagDictionary)).ToList();
+        var requestValid = IsValid();
+        if (requestValid.IsFailure)
+        {
+            return Result.Failure<CreateLeagueDraftParameters>(requestValid.Error);
+        }
+
+        var additionalSlots = LeagueSlotRequest.ToDomain(AdditionalSlots, tagDictionary);
+        if (additionalSlots.IsFailure)
+        {
+            return Result.Failure<CreateLeagueDraftParameters>(additionalSlots.Error);
+        }
 
         return new CreateLeagueDraftParameters(new LeagueYearKey(LeagueID, Year), Name, ScheduledDate,
-            GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft, additionalSlots);
+            GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft, additionalSlots.Value);
     }
 }

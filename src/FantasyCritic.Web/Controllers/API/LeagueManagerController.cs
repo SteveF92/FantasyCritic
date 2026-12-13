@@ -55,12 +55,6 @@ public class LeagueManagerController : BaseLeagueController
     {
         var currentUser = await GetCurrentUserOrThrow();
 
-        var requestValid = request.IsValid();
-        if (requestValid.IsFailure)
-        {
-            return BadRequest(requestValid.Error);
-        }
-
         var supportedYears = await _interLeagueService.GetSupportedYears();
         var selectedSupportedYear = supportedYears.SingleOrDefault(x => x.Year == request.LeagueYearSettings.Year);
         if (selectedSupportedYear is null)
@@ -76,8 +70,13 @@ public class LeagueManagerController : BaseLeagueController
         }
 
         var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
-        LeagueCreationParameters domainRequest = request.ToDomain(currentUser, tagDictionary);
-        var league = await _fantasyCriticService.CreateLeague(domainRequest);
+        var domainRequest = request.ToDomain(currentUser, tagDictionary);
+        if (domainRequest.IsFailure)
+        {
+            return BadRequest(domainRequest.Error);
+        }
+
+        var league = await _fantasyCriticService.CreateLeague(domainRequest.Value);
         if (league.IsFailure)
         {
             return BadRequest(league.Error);
@@ -220,14 +219,14 @@ public class LeagueManagerController : BaseLeagueController
         var validResult = leagueYearRecord.ValidResult!;
         var leagueYear = validResult.LeagueYear;
 
-        var requestValid = request.IsValid();
-        if (requestValid.IsFailure)
+        var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
+        var domainRequest = request.ToDomain(leagueYear, tagDictionary);
+        if (domainRequest.IsFailure)
         {
-            return BadRequest(requestValid.Error);
+            return BadRequest(domainRequest.Error);
         }
 
-        var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
-        var (domainSettings, firstDraft) = request.ToDomain(leagueYear, tagDictionary);
+        var (domainSettings, firstDraft) = domainRequest.Value;
         Result result = await _fantasyCriticService.EditLeague(leagueYear, domainSettings, firstDraft);
         if (result.IsFailure)
         {
@@ -961,16 +960,14 @@ public class LeagueManagerController : BaseLeagueController
         var validResult = leagueYearRecord.ValidResult!;
         var leagueYear = validResult.LeagueYear;
 
-        var requestValid = request.IsValid();
-        if (requestValid.IsFailure)
-        {
-            return BadRequest(requestValid.Error);
-        }
-
         var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
         var domainRequest = request.ToDomain(tagDictionary);
+        if (domainRequest.IsFailure)
+        {
+            return BadRequest(domainRequest.Error);
+        }
 
-        var result = await _draftService.CreateDraft(leagueYear, domainRequest);
+        var result = await _draftService.CreateDraft(leagueYear, domainRequest.Value);
         if (result.IsFailure)
         {
             return BadRequest(result.Error);
