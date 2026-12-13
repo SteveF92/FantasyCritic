@@ -1221,7 +1221,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         const string editFirstDraftSQL =
             """
-            UPDATE tbl_league_draft SET GamesToDraft = @gamesToDraft, CounterPicksToDraft = @counterPicksToDraft, CounterPicksMustBeFromThisDraft = @counterPicksMustBeFromThisDraft,
+            UPDATE tbl_league_draft SET ScheduledDate = @scheduledDate, GamesToDraft = @gamesToDraft, CounterPicksToDraft = @counterPicksToDraft, CounterPicksMustBeFromThisDraft = @counterPicksMustBeFromThisDraft,
             StandardGameDraftOrderMode = @standardGameDraftOrderMode, CounterPickDraftOrderMode = @counterPickDraftOrderMode
             WHERE DraftID = @draftID;
             """;
@@ -1236,7 +1236,17 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await connection.ExecuteAsync(editLeagueYearSQL, leagueYearEntity, transaction);
         if (leagueYear.Drafts.Count == 1)
         {
-            await connection.ExecuteAsync(editFirstDraftSQL, new { draftID = leagueYear.FirstDraft.DraftID, gamesToDraft = leagueYear.FirstDraft.GamesToDraft, counterPicksToDraft = leagueYear.FirstDraft.CounterPicksToDraft, counterPicksMustBeFromThisDraft = leagueYear.FirstDraft.CounterPicksMustBeFromThisDraft, standardGameDraftOrderMode = leagueYear.FirstDraft.StandardGameDraftOrderMode.Value, counterPickDraftOrderMode = leagueYear.FirstDraft.CounterPickDraftOrderMode.Value }, transaction);
+            await connection.ExecuteAsync(editFirstDraftSQL,
+                new
+                {
+                    draftID = leagueYear.FirstDraft.DraftID,
+                    scheduledDate = leagueYear.FirstDraft.ScheduledDate,
+                    gamesToDraft = leagueYear.FirstDraft.GamesToDraft,
+                    counterPicksToDraft = leagueYear.FirstDraft.CounterPicksToDraft,
+                    counterPicksMustBeFromThisDraft = leagueYear.FirstDraft.CounterPicksMustBeFromThisDraft,
+                    standardGameDraftOrderMode = leagueYear.FirstDraft.StandardGameDraftOrderMode.Value,
+                    counterPickDraftOrderMode = leagueYear.FirstDraft.CounterPickDraftOrderMode.Value
+                }, transaction);
         }
         await connection.ExecuteAsync(deleteTagsSQL, yearQuery, transaction);
         await SaveLeagueSlots(leagueYear.Key, leagueYear.Options.LeagueSlots, slotAssignments, connection, transaction);
