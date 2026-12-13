@@ -2,6 +2,18 @@ namespace FantasyCritic.Lib.SharedSerialization.Database;
 
 public class LeagueDraftEntity
 {
+    public LeagueDraftEntity()
+    {
+
+    }
+
+    public LeagueDraftEntity(LeagueDraft domain)
+    {
+        DraftID = domain.DraftID;
+        LeagueID = domain.LeagueYearKey.LeagueID;
+        //I know this needs to be finished.
+    }
+
     public Guid DraftID { get; set; }
     public Guid LeagueID { get; set; }
     public int Year { get; set; }
@@ -11,6 +23,8 @@ public class LeagueDraftEntity
     public int GamesToDraft { get; set; }
     public int CounterPicksToDraft { get; set; }
     public bool CounterPicksMustBeFromThisDraft { get; set; }
+    public string StandardGameDraftOrderMode { get; set; } = null!;
+    public string CounterPickDraftOrderMode { get; set; } = null!;
     public bool DraftOrderSet { get; set; }
     public string PlayStatus { get; set; } = null!;
     public Instant? DraftStartedTimestamp { get; set; }
@@ -18,7 +32,8 @@ public class LeagueDraftEntity
     public LeagueDraft ToDomain(IEnumerable<PublisherDraftInfo> publisherDraftInfos)
     {
         return new LeagueDraft(DraftID, new LeagueYearKey(LeagueID, Year), DraftNumber, Name, ScheduledDate,
-            GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft, DraftOrderSet, Lib.Enums.PlayStatus.FromValue(PlayStatus),
-            publisherDraftInfos, DraftStartedTimestamp);
+            GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
+            DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode),
+            DraftOrderSet, Lib.Enums.PlayStatus.FromValue(PlayStatus), publisherDraftInfos, DraftStartedTimestamp);
     }
 }
