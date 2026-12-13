@@ -55,11 +55,6 @@ public class ConferenceController : BaseLeagueController
     public async Task<ActionResult<Guid>> CreateConference([FromBody] CreateConferenceRequest request)
     {
         var currentUser = await GetCurrentUserOrThrow();
-        var requestValid = request.IsValid();
-        if (requestValid.IsFailure)
-        {
-            return BadRequest(requestValid.Error);
-        }
 
         var supportedYears = await _interLeagueService.GetSupportedYears();
         var selectedSupportedYear = supportedYears.SingleOrDefault(x => x.Year == request.LeagueYearSettings.Year);
@@ -74,8 +69,13 @@ public class ConferenceController : BaseLeagueController
         }
 
         var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
-        ConferenceCreationParameters domainRequest = request.ToDomain(currentUser.ToMinimal(), tagDictionary);
-        var conference = await _conferenceService.CreateConference(domainRequest);
+        var domainRequest = request.ToDomain(currentUser.ToMinimal(), tagDictionary);
+        if (domainRequest.IsFailure)
+        {
+            return BadRequest(domainRequest.Error);
+        }
+
+        var conference = await _conferenceService.CreateConference(domainRequest.Value);
         if (conference.IsFailure)
         {
             return BadRequest(conference.Error);

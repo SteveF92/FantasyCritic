@@ -17,20 +17,14 @@ public class LeagueSlotRequirementsViewModel
 
     public List<string> RequiredTags { get; }
 
-    public IReadOnlyList<MasterGameTag> GetRequiredTags(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    public Result<IReadOnlyList<MasterGameTag>> GetRequiredTags(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
-        List<MasterGameTag> tags = [];
-        foreach (var tag in RequiredTags)
+        var invalidTags = RequiredTags.Where(x => !tagDictionary.ContainsKey(x)).ToList();
+        if (invalidTags.Any())
         {
-            var foundTag = tagDictionary.GetValueOrDefault(tag);
-            if (foundTag is null)
-            {
-                continue;
-            }
-
-            tags.Add(foundTag);
+            return Result.Failure<IReadOnlyList<MasterGameTag>>($"The following tags are invalid: {string.Join(", ", invalidTags)}");
         }
 
-        return tags;
+        return RequiredTags.Select(x => tagDictionary[x]).ToList();
     }
 }

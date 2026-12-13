@@ -41,7 +41,7 @@ public class LeagueYearSettingsRequest
 
     public required LeagueTagOptionsViewModel Tags { get; init; }
 
-    public Result IsValid()
+    private Result IsValid()
     {
         if (Tags.Required.Any())
         {
@@ -59,8 +59,18 @@ public class LeagueYearSettingsRequest
         }
 
         var numberOfStandardGames = Slots.Count(x => !x.CounterPick);
-        var numbedOfCounterPicks = Slots.Count(x => x.CounterPick);
-        if (numbedOfCounterPicks > numberOfStandardGames)
+        var numberOfCounterPicks = Slots.Count(x => x.CounterPick);
+        if (numberOfStandardGames < 1)
+        {
+            return Result.Failure("Each publisher must have at least one game.");
+        }
+
+        if (numberOfStandardGames > 100)
+        {
+            return Result.Failure("Each publisher can only have up to 100 games.");
+        }
+
+        if (numberOfCounterPicks > numberOfStandardGames)
         {
             return Result.Failure("You cannot have more counter pick slots than standard game slots.");
         }
@@ -68,8 +78,14 @@ public class LeagueYearSettingsRequest
         return Result.Success();
     }
 
-    public LeagueYearParameters ToDomain(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    public Result<LeagueYearParameters> ToDomain(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
+        var requestValid = IsValid();
+        if (requestValid.IsFailure)
+        {
+            return Result.Failure<LeagueYearParameters>(requestValid.Error);
+        }
+
         PickupSystem pickupSystem = Lib.Enums.PickupSystem.FromValue(PickupSystem);
         TradingSystem tradingSystem = Lib.Enums.TradingSystem.FromValue(TradingSystem);
         TiebreakSystem tiebreakSystem = Lib.Enums.TiebreakSystem.FromValue(TiebreakSystem);
@@ -101,11 +117,15 @@ public class LeagueYearSettingsRequest
         }
 
         var leagueTags = Tags.ToDomain(tagDictionary);
-        var leagueSlots = Slots.Select((slot, index) => slot.ToDomain(index, tagDictionary)).ToList();
+        var leagueSlots = LeagueSlotRequest.ToDomain(Slots, tagDictionary);
+        if (leagueSlots.IsFailure)
+        {
+            return Result.Failure<LeagueYearParameters>(leagueSlots.Error);
+        }
 
         LeagueYearParameters parameters = new LeagueYearParameters(Year, LeagueYearName,
             unrestrictedReleaseStatusDroppableGames, willNotReleaseDroppableGames, willReleaseDroppableGames, DropOnlyDraftGames, GrantSuperDrops, CounterPicksBlockDrops, AllowMoveIntoIneligible, MinimumBidAmount, EnableBids,
-            leagueTags, leagueSlots, pickupSystem, scoringSystem, tradingSystem, tiebreakSystem, releaseSystem, ineligibleGameSystem, counterPickDeadline, mightReleaseDroppableDate, BidsOnlyBeforeNextScheduledDraft);
+            leagueTags, leagueSlots.Value, pickupSystem, scoringSystem, tradingSystem, tiebreakSystem, releaseSystem, ineligibleGameSystem, counterPickDeadline, mightReleaseDroppableDate, BidsOnlyBeforeNextScheduledDraft);
         return parameters;
     }
 
