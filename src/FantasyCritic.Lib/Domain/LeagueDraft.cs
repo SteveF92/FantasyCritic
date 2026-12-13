@@ -5,9 +5,10 @@ namespace FantasyCritic.Lib.Domain;
 
 public class LeagueDraft
 {
-    public LeagueDraft(Guid draftID, LeagueYearKey leagueYearKey, int draftNumber, string name, LocalDate? scheduledDate,
-        int gamesToDraft, int counterPicksToDraft, bool counterPicksMustBeFromThisDraft, bool draftOrderSet, PlayStatus playStatus,
-        IEnumerable<PublisherDraftInfo> publisherDraftInfo, Instant? draftStartedTimestamp)
+    public LeagueDraft(Guid draftID, LeagueYearKey leagueYearKey, int draftNumber, string name,
+        LocalDate? scheduledDate, int gamesToDraft, int counterPicksToDraft, bool counterPicksMustBeFromThisDraft,
+        DraftOrderMode standardGameDraftOrderMode, DraftOrderMode counterPickDraftOrderMode, bool draftOrderSet,
+        PlayStatus playStatus, IEnumerable<PublisherDraftInfo> publisherDraftInfo, Instant? draftStartedTimestamp)
     {
         DraftID = draftID;
         LeagueYearKey = leagueYearKey;
@@ -17,6 +18,9 @@ public class LeagueDraft
         GamesToDraft = gamesToDraft;
         CounterPicksToDraft = counterPicksToDraft;
         CounterPicksMustBeFromThisDraft = counterPicksMustBeFromThisDraft;
+        StandardGameDraftOrderMode = standardGameDraftOrderMode;
+        CounterPickDraftOrderMode = counterPickDraftOrderMode;
+
         DraftOrderSet = draftOrderSet;
         PlayStatus = playStatus;
         PublisherDraftInfo = publisherDraftInfo.ToList();
@@ -31,6 +35,9 @@ public class LeagueDraft
     public int GamesToDraft { get; }
     public int CounterPicksToDraft { get; }
     public bool CounterPicksMustBeFromThisDraft { get; }
+    public DraftOrderMode StandardGameDraftOrderMode { get; }
+    public DraftOrderMode CounterPickDraftOrderMode { get; }
+
     public bool DraftOrderSet { get; }
     public PlayStatus PlayStatus { get; }
     public IReadOnlyList<PublisherDraftInfo> PublisherDraftInfo { get; }
@@ -38,10 +45,11 @@ public class LeagueDraft
 
 
     public LeagueDraft UpdateDraft(string name, LocalDate? scheduledDate, int gamesToDraft, int counterPicksToDraft,
-        bool counterPicksMustBeFromThisDraft)
+        bool counterPicksMustBeFromThisDraft, DraftOrderMode standardGameDraftOrderMode, DraftOrderMode counterPickDraftOrderMode)
     {
         return new LeagueDraft(DraftID, LeagueYearKey, DraftNumber, name, scheduledDate, gamesToDraft, counterPicksToDraft,
-            counterPicksMustBeFromThisDraft, DraftOrderSet, PlayStatus, PublisherDraftInfo, DraftStartedTimestamp);
+            counterPicksMustBeFromThisDraft, standardGameDraftOrderMode, counterPickDraftOrderMode,
+            DraftOrderSet, PlayStatus, PublisherDraftInfo, DraftStartedTimestamp);
     }
 
     public Result<(int StandardGameStartingPoint, int CounterPickStartingPoint)> GetStartingOverallPickNumber(LeagueYear leagueYear)
