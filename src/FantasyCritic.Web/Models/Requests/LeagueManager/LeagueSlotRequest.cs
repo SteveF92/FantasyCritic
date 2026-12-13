@@ -6,4 +6,11 @@ public record LeagueSlotRequest(
     Guid? LeagueSlotID,
     bool CounterPick,
     string? SlotName,
-    LeagueSlotRequirementsViewModel Requirements);
+    LeagueSlotRequirementsViewModel Requirements)
+{
+    public LeagueSlot ToDomain(int slotNumber, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    {
+        var requiredTags = Requirements.RequiredTags.Select(x => tagDictionary[x]).ToList();
+        return new LeagueSlot(Guid.NewGuid(), CounterPick, slotNumber, SlotName, requiredTags);
+    }
+}
