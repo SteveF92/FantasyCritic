@@ -1185,30 +1185,15 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         const string createInitialDraftSQL =
             """
-            INSERT INTO tbl_league_draft (DraftID,LeagueID,Year,DraftNumber,Name,ScheduledDate,GamesToDraft,CounterPicksToDraft,CounterPicksMustBeFromThisDraft,DraftOrderSet,PlayStatus,DraftStartedTimestamp)
-            VALUES (@DraftID,@LeagueID,@Year,@DraftNumber,@Name,@ScheduledDate,@GamesToDraft,@CounterPicksToDraft,@CounterPicksMustBeFromThisDraft,@DraftOrderSet,@PlayStatus,@DraftStartedTimestamp);
+            INSERT INTO tbl_league_draft (DraftID,LeagueID,Year,DraftNumber,Name,ScheduledDate,GamesToDraft,CounterPicksToDraft,CounterPicksMustBeFromThisDraft,StandardGameDraftOrderMode,CounterPickDraftOrderMode,DraftOrderSet,PlayStatus,DraftStartedTimestamp)
+            VALUES (@DraftID,@LeagueID,@Year,@DraftNumber,@Name,@ScheduledDate,@GamesToDraft,@CounterPicksToDraft,@CounterPicksMustBeFromThisDraft,@StandardGameDraftOrderMode,@CounterPickDraftOrderMode,@DraftOrderSet,@PlayStatus,@DraftStartedTimestamp);
             """;
 
         await connection.ExecuteAsync(createLeagueSQL, entity, transaction);
         await connection.ExecuteAsync(createLeagueYearSQL, leagueYearEntity, transaction);
         foreach (var draft in drafts)
         {
-            var draftRow = new
-            {
-                DraftID = draft.DraftID,
-                LeagueID = draft.LeagueYearKey.LeagueID,
-                Year = draft.LeagueYearKey.Year,
-                DraftNumber = draft.DraftNumber,
-                Name = draft.Name,
-                ScheduledDate = draft.ScheduledDate,
-                GamesToDraft = draft.GamesToDraft,
-                CounterPicksToDraft = draft.CounterPicksToDraft,
-                CounterPicksMustBeFromThisDraft = draft.CounterPicksMustBeFromThisDraft,
-                DraftOrderSet = false,
-                PlayStatus = PlayStatus.NotStartedDraft.Value,
-                DraftStartedTimestamp = (Instant?)null
-            };
-            await connection.ExecuteAsync(createInitialDraftSQL, draftRow, transaction);
+            await connection.ExecuteAsync(createInitialDraftSQL, new LeagueDraftEntity(draft), transaction);
         }
         await connection.BulkInsertAsync<LeagueYearTagEntity>(tagEntities, "tbl_league_yearusestag", 500, transaction);
         await connection.BulkInsertAsync<LeagueSlotEntity>(slotEntities, "tbl_league_slot", 500, transaction);
@@ -1236,7 +1221,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         const string editFirstDraftSQL =
             """
-            UPDATE tbl_league_draft SET GamesToDraft = @gamesToDraft, CounterPicksToDraft = @counterPicksToDraft, CounterPicksMustBeFromThisDraft = @counterPicksMustBeFromThisDraft
+            UPDATE tbl_league_draft SET GamesToDraft = @gamesToDraft, CounterPicksToDraft = @counterPicksToDraft, CounterPicksMustBeFromThisDraft = @counterPicksMustBeFromThisDraft,
+            StandardGameDraftOrderMode = @standardGameDraftOrderMode, CounterPickDraftOrderMode = @counterPickDraftOrderMode
             WHERE DraftID = @draftID;
             """;
 
@@ -1250,7 +1236,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await connection.ExecuteAsync(editLeagueYearSQL, leagueYearEntity, transaction);
         if (leagueYear.Drafts.Count == 1)
         {
-            await connection.ExecuteAsync(editFirstDraftSQL, new { draftID = leagueYear.FirstDraft.DraftID, gamesToDraft = leagueYear.FirstDraft.GamesToDraft, counterPicksToDraft = leagueYear.FirstDraft.CounterPicksToDraft, counterPicksMustBeFromThisDraft = leagueYear.FirstDraft.CounterPicksMustBeFromThisDraft }, transaction);
+            await connection.ExecuteAsync(editFirstDraftSQL, new { draftID = leagueYear.FirstDraft.DraftID, gamesToDraft = leagueYear.FirstDraft.GamesToDraft, counterPicksToDraft = leagueYear.FirstDraft.CounterPicksToDraft, counterPicksMustBeFromThisDraft = leagueYear.FirstDraft.CounterPicksMustBeFromThisDraft, standardGameDraftOrderMode = leagueYear.FirstDraft.StandardGameDraftOrderMode.Value, counterPickDraftOrderMode = leagueYear.FirstDraft.CounterPickDraftOrderMode.Value }, transaction);
         }
         await connection.ExecuteAsync(deleteTagsSQL, yearQuery, transaction);
         await SaveLeagueSlots(leagueYear.Key, leagueYear.Options.LeagueSlots, slotAssignments, connection, transaction);
@@ -1304,26 +1290,13 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     {
         const string insertDraftSQL =
             """
-            INSERT INTO tbl_league_draft (DraftID,LeagueID,Year,DraftNumber,Name,ScheduledDate,GamesToDraft,CounterPicksToDraft,CounterPicksMustBeFromThisDraft,DraftOrderSet,PlayStatus,DraftStartedTimestamp)
-            VALUES (@DraftID,@LeagueID,@Year,@DraftNumber,@Name,@ScheduledDate,@GamesToDraft,@CounterPicksToDraft,@CounterPicksMustBeFromThisDraft,@DraftOrderSet,@PlayStatus,NULL);
+            INSERT INTO tbl_league_draft (DraftID,LeagueID,Year,DraftNumber,Name,ScheduledDate,GamesToDraft,CounterPicksToDraft,CounterPicksMustBeFromThisDraft,StandardGameDraftOrderMode,CounterPickDraftOrderMode,DraftOrderSet,PlayStatus,DraftStartedTimestamp)
+            VALUES (@DraftID,@LeagueID,@Year,@DraftNumber,@Name,@ScheduledDate,@GamesToDraft,@CounterPicksToDraft,@CounterPicksMustBeFromThisDraft,@StandardGameDraftOrderMode,@CounterPickDraftOrderMode,@DraftOrderSet,@PlayStatus,@DraftStartedTimestamp);
             """;
         const string insertDraftPublisherSQL =
             "INSERT INTO tbl_league_draftpublisher (LeagueID, Year, DraftID, PublisherID, DraftPosition) VALUES (@LeagueID, @Year, @DraftID, @PublisherID, @DraftPosition);";
 
-        var draftRow = new
-        {
-            DraftID = draft.DraftID,
-            LeagueID = draft.LeagueYearKey.LeagueID,
-            Year = draft.LeagueYearKey.Year,
-            DraftNumber = draft.DraftNumber,
-            Name = draft.Name,
-            ScheduledDate = draft.ScheduledDate,
-            GamesToDraft = draft.GamesToDraft,
-            CounterPicksToDraft = draft.CounterPicksToDraft,
-            CounterPicksMustBeFromThisDraft = draft.CounterPicksMustBeFromThisDraft,
-            DraftOrderSet = false,
-            PlayStatus = PlayStatus.NotStartedDraft.Value,
-        };
+        var draftRow = new LeagueDraftEntity(draft);
 
         var publisherRows = draft.PublisherDraftInfo.Select(x => new LeagueDraftPublisherEntity(draft, x.PublisherID, x.DraftPosition));
 
@@ -1349,7 +1322,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         const string updateDraftSQL =
             """
             UPDATE tbl_league_draft
-            SET Name = @name, ScheduledDate = @scheduledDate, GamesToDraft = @gamesToDraft, CounterPicksToDraft = @counterPicksToDraft, CounterPicksMustBeFromThisDraft = @counterPicksMustBeFromThisDraft
+            SET Name = @name, ScheduledDate = @scheduledDate, GamesToDraft = @gamesToDraft, CounterPicksToDraft = @counterPicksToDraft, CounterPicksMustBeFromThisDraft = @counterPicksMustBeFromThisDraft,
+            StandardGameDraftOrderMode = @standardGameDraftOrderMode, CounterPickDraftOrderMode = @counterPickDraftOrderMode
             WHERE DraftID = @draftID;
             """;
 
@@ -1364,6 +1338,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
             gamesToDraft = updatedDraft.GamesToDraft,
             counterPicksToDraft = updatedDraft.CounterPicksToDraft,
             counterPicksMustBeFromThisDraft = updatedDraft.CounterPicksMustBeFromThisDraft,
+            standardGameDraftOrderMode = updatedDraft.StandardGameDraftOrderMode.Value,
+            counterPickDraftOrderMode = updatedDraft.CounterPickDraftOrderMode.Value,
             draftID = updatedDraft.DraftID,
         }, transaction);
 
@@ -1426,8 +1402,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         const string createDraftSQL =
             """
-            INSERT INTO tbl_league_draft (DraftID,LeagueID,Year,DraftNumber,Name,ScheduledDate,GamesToDraft,CounterPicksToDraft,CounterPicksMustBeFromThisDraft,DraftOrderSet,PlayStatus,DraftStartedTimestamp)
-            VALUES (@DraftID,@LeagueID,@Year,@DraftNumber,@Name,@ScheduledDate,@GamesToDraft,@CounterPicksToDraft,@CounterPicksMustBeFromThisDraft,@DraftOrderSet,@PlayStatus,@DraftStartedTimestamp);
+            INSERT INTO tbl_league_draft (DraftID,LeagueID,Year,DraftNumber,Name,ScheduledDate,GamesToDraft,CounterPicksToDraft,CounterPicksMustBeFromThisDraft,StandardGameDraftOrderMode,CounterPickDraftOrderMode,DraftOrderSet,PlayStatus,DraftStartedTimestamp)
+            VALUES (@DraftID,@LeagueID,@Year,@DraftNumber,@Name,@ScheduledDate,@GamesToDraft,@CounterPicksToDraft,@CounterPicksMustBeFromThisDraft,@StandardGameDraftOrderMode,@CounterPickDraftOrderMode,@DraftOrderSet,@PlayStatus,@DraftStartedTimestamp);
             """;
 
         const string activePlayersSQL = "INSERT INTO tbl_league_activeplayer(LeagueID,Year,UserID) VALUES (@leagueID,@year,@userID);";
@@ -1438,21 +1414,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
             year
         });
 
-        var draftRows = drafts.Select(d => new
-        {
-            DraftID = d.DraftID,
-            LeagueID = d.LeagueYearKey.LeagueID,
-            Year = d.LeagueYearKey.Year,
-            DraftNumber = d.DraftNumber,
-            Name = d.Name,
-            ScheduledDate = d.ScheduledDate,
-            GamesToDraft = d.GamesToDraft,
-            CounterPicksToDraft = d.CounterPicksToDraft,
-            CounterPicksMustBeFromThisDraft = d.CounterPicksMustBeFromThisDraft,
-            DraftOrderSet = false,
-            PlayStatus = PlayStatus.NotStartedDraft.Value,
-            DraftStartedTimestamp = (Instant?)null
-        }).ToList();
+        var draftRows = drafts.Select(d => new LeagueDraftEntity(d)).ToList();
 
         await connection.ExecuteAsync(newLeagueYearSQL, leagueYearEntity, transaction);
         await connection.ExecuteAsync(createDraftSQL, draftRows, transaction);

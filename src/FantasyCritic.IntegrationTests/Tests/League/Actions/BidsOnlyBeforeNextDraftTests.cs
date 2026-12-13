@@ -270,12 +270,14 @@ public class BidsOnlyBeforeNextDraftTests : IntegrationTestBase
             LeagueYearSettings = settings,
             Drafts =
             [
-                new() { GamesToDraft = 2, CounterPicksToDraft = 1, ScheduledDate = null },
+                new() { GamesToDraft = 2, CounterPicksToDraft = 1, ScheduledDate = null, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
                 new()
                 {
                     Name = "Draft 2",
                     GamesToDraft = 2,
                     CounterPicksToDraft = 0,
+                    StandardGameDraftOrderMode = "Snake",
+                    CounterPickDraftOrderMode = "Snake",
                     ScheduledDate = draft2ScheduledDate,
                 },
             ],

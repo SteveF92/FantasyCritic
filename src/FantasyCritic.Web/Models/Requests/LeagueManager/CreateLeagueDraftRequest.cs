@@ -10,7 +10,9 @@ public record CreateLeagueDraftRequest(
     int GamesToDraft,
     int CounterPicksToDraft,
     List<LeagueSlotRequest> AdditionalSlots,
-    bool CounterPicksMustBeFromThisDraft)
+    bool CounterPicksMustBeFromThisDraft,
+    string StandardGameDraftOrderMode,
+    string CounterPickDraftOrderMode)
 {
     private Result IsValid()
     {
@@ -37,6 +39,7 @@ public record CreateLeagueDraftRequest(
         }
 
         return new CreateLeagueDraftParameters(new LeagueYearKey(LeagueID, Year), Name, ScheduledDate,
-            GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft, additionalSlots.Value);
+            GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
+            DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode), additionalSlots.Value);
     }
 }

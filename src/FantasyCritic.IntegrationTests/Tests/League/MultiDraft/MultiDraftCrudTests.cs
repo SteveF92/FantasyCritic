@@ -52,6 +52,8 @@ public class MultiDraftCrudTests : IntegrationTestBase
             ScheduledDate = null,
             GamesToDraft = gamesToDraft,
             CounterPicksToDraft = counterPicksToDraft,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
             AdditionalStandardGames = additionalStandardGames,
             AdditionalCounterPicks = additionalCounterPicks,
             NewSpecialGameSlots = [],
@@ -98,6 +100,8 @@ public class MultiDraftCrudTests : IntegrationTestBase
             ScheduledDate = null,
             GamesToDraft = 2,
             CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
             AdditionalStandardGames = 3,
             AdditionalCounterPicks = 0,
             NewSpecialGameSlots = [],
@@ -124,6 +128,8 @@ public class MultiDraftCrudTests : IntegrationTestBase
             ScheduledDate = null,
             GamesToDraft = draft.GamesToDraft,
             CounterPicksToDraft = draft.CounterPicksToDraft,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
         });
 
         var updated = await _league.GetLeagueYearAsync();
@@ -148,6 +154,8 @@ public class MultiDraftCrudTests : IntegrationTestBase
             ScheduledDate = targetDate,
             GamesToDraft = draft.GamesToDraft,
             CounterPicksToDraft = draft.CounterPicksToDraft,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
         });
 
         var updated = await _league.GetLeagueYearAsync();
@@ -171,6 +179,8 @@ public class MultiDraftCrudTests : IntegrationTestBase
             ScheduledDate = null,
             GamesToDraft = 2,
             CounterPicksToDraft = draft.CounterPicksToDraft,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
         });
 
         var updated = await _league.GetLeagueYearAsync();

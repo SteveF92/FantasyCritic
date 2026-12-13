@@ -15,6 +15,8 @@ public class LeagueDraftViewModel
         GamesToDraft = domain.GamesToDraft;
         CounterPicksToDraft = domain.CounterPicksToDraft;
         CounterPicksMustBeFromThisDraft = domain.CounterPicksMustBeFromThisDraft;
+        StandardGameDraftOrderMode = domain.StandardGameDraftOrderMode.Value;
+        CounterPickDraftOrderMode = domain.CounterPickDraftOrderMode.Value;
         PlayStatus = domain.PlayStatus.Value;
         DraftStartedTimestamp = domain.DraftStartedTimestamp;
         DraftOrderSet = domain.DraftOrderSet;
@@ -63,6 +65,8 @@ public class LeagueDraftViewModel
     public int GamesToDraft { get; }
     public int CounterPicksToDraft { get; }
     public bool CounterPicksMustBeFromThisDraft { get; }
+    public string StandardGameDraftOrderMode { get; }
+    public string CounterPickDraftOrderMode { get; }
     public string PlayStatus { get; }
     public Instant? DraftStartedTimestamp { get; }
     public bool DraftOrderSet { get; }

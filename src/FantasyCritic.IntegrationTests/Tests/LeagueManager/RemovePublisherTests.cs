@@ -188,6 +188,8 @@ public class RemovePublisherTests : IntegrationTestBase
             ScheduledDate = null,
             GamesToDraft = 1,
             CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
             AdditionalStandardGames = 1,
             AdditionalCounterPicks = 0,
             NewSpecialGameSlots = [],

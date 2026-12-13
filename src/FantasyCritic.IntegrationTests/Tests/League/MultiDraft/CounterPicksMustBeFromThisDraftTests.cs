@@ -130,6 +130,8 @@ public class CounterPicksMustBeFromThisDraftTests : IntegrationTestBase
             ScheduledDate = null,
             GamesToDraft = 2,
             CounterPicksToDraft = 1,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
             AdditionalStandardGames = 2,
             AdditionalCounterPicks = 1,
             NewSpecialGameSlots = [],
@@ -150,6 +152,8 @@ public class CounterPicksMustBeFromThisDraftTests : IntegrationTestBase
                 ScheduledDate = draft2.ScheduledDate,
                 GamesToDraft = draft2.GamesToDraft,
                 CounterPicksToDraft = draft2.CounterPicksToDraft,
+                StandardGameDraftOrderMode = "Snake",
+                CounterPickDraftOrderMode = "Snake",
                 CounterPicksMustBeFromThisDraft = false,
             });
         }

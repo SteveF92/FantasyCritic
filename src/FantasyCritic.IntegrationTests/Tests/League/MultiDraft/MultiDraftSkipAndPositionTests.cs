@@ -50,6 +50,8 @@ internal static class MultiDraftTestScenario
             ScheduledDate = null,
             GamesToDraft = gamesToDraft,
             CounterPicksToDraft = counterPicksToDraft,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
             AdditionalStandardGames = additionalStandardGames,
             AdditionalCounterPicks = additionalCounterPicks,
             NewSpecialGameSlots = [],

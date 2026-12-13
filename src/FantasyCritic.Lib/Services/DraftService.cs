@@ -435,6 +435,7 @@ public class DraftService
 
         var draft = new LeagueDraft(draftID, leagueYear.Key, nextDraftNumber, domainRequest.Name, domainRequest.ScheduledDate,
             domainRequest.GamesToDraft, domainRequest.CounterPicksToDraft, domainRequest.CounterPicksMustBeFromThisDraft,
+            domainRequest.StandardGameDraftOrderMode, domainRequest.CounterPickDraftOrderMode,
             false, PlayStatus.NotStartedDraft, newPublisherDraftInfo, null);
 
         var timestamp = _clock.GetCurrentInstant();
@@ -490,6 +491,8 @@ public class DraftService
             domainRequest.GamesToDraft,
             domainRequest.CounterPicksToDraft,
             domainRequest.CounterPicksMustBeFromThisDraft,
+            domainRequest.StandardGameDraftOrderMode,
+            domainRequest.CounterPickDraftOrderMode,
             draft.DraftOrderSet, draft.PlayStatus, draft.PublisherDraftInfo, draft.DraftStartedTimestamp);
 
         var differences = updatedDraft.GetDifferences(draft);

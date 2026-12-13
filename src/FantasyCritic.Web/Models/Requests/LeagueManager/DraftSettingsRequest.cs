@@ -7,11 +7,14 @@ public record DraftSettingsRequest(
     LocalDate? ScheduledDate,
     int GamesToDraft,
     int CounterPicksToDraft,
-    bool CounterPicksMustBeFromThisDraft)
+    bool CounterPicksMustBeFromThisDraft,
+    string StandardGameDraftOrderMode,
+    string CounterPickDraftOrderMode)
 {
     public DraftParameters ToDomain(int draftIndex)
     {
         string resolvedName = Name ?? (draftIndex == 0 ? "Initial Draft" : $"Draft {draftIndex + 1}");
-        return new DraftParameters(resolvedName, ScheduledDate, GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft);
+        return new DraftParameters(resolvedName, ScheduledDate, GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
+            DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode));
     }
 }

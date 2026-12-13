@@ -56,6 +56,7 @@ public class ConferenceService
             Guid.NewGuid(), leagueYearKey, i + 1,
             d.Name ?? (i == 0 ? "Initial Draft" : $"Draft {i + 1}"),
             d.ScheduledDate, d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
+            d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
             false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
 
@@ -90,6 +91,7 @@ public class ConferenceService
             .Select(d => new LeagueDraft(Guid.NewGuid(), new LeagueYearKey(newLeague.LeagueID, year),
                 d.DraftNumber, d.Name, d.ScheduledDate,
                 d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
+                d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
         await _conferenceRepo.AddLeagueToConference(conference, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year), newLeague, clonedDrafts);
@@ -120,6 +122,7 @@ public class ConferenceService
             .Select(d => new LeagueDraft(Guid.NewGuid(), new LeagueYearKey(leagueToRenew.LeagueID, year),
                 d.DraftNumber, d.Name, d.ScheduledDate,
                 d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
+                d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
         await _fantasyCriticRepo.AddNewLeagueYear(leagueToRenew, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year), mostRecentActivePlayers, clonedDrafts);

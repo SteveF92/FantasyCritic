@@ -34,6 +34,8 @@ public class MultiDraftReadTests : IntegrationTestBase
             ScheduledDate = null,
             GamesToDraft = 2,
             CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
             AdditionalStandardGames = 2,
             AdditionalCounterPicks = 0,
             NewSpecialGameSlots = [],

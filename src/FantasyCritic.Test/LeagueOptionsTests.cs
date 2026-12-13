@@ -135,7 +135,7 @@ public class LeagueOptionsTests
 
     private static CreateLeagueDraftParameters BuildParameters(IReadOnlyList<LeagueSlot> additionalSlots)
     {
-        return new CreateLeagueDraftParameters(new LeagueYearKey(Guid.NewGuid(), 2026), "Second Draft", null, 0, 0, false, additionalSlots);
+        return new CreateLeagueDraftParameters(new LeagueYearKey(Guid.NewGuid(), 2026), "Second Draft", null, 0, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, additionalSlots);
     }
 
     private static MasterGameTag BuildTag(string name, string readableName)

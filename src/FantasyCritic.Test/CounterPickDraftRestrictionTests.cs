@@ -139,10 +139,10 @@ public class CounterPickDraftRestrictionTests
         };
 
         var draft1 = new LeagueDraft(draftID1, leagueYearKey, 1, "Draft 1",
-            null, 5, 1, false, true, PlayStatus.DraftFinal, draft1PublisherDraftInfo, null);
+            null, 5, 1, false, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.DraftFinal, draft1PublisherDraftInfo, null);
 
         var draft2 = new LeagueDraft(draftID2, leagueYearKey, 2, "Draft 2",
-            null, 5, 1, counterPicksMustBeFromThisDraft, true, PlayStatus.Drafting, draft2PublisherDraftInfo, null);
+            null, 5, 1, counterPicksMustBeFromThisDraft, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.Drafting, draft2PublisherDraftInfo, null);
 
         masterGameA = CreateTestMasterGame("Game A", year);
         masterGameB = CreateTestMasterGame("Game B", year);
