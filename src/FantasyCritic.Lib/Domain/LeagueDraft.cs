@@ -94,6 +94,16 @@ public class LeagueDraft
             differences.Add($"Counter picks must be from this draft changed from {existingDraft.CounterPicksMustBeFromThisDraft} to {CounterPicksMustBeFromThisDraft}.");
         }
 
+        if (StandardGameDraftOrderMode != existingDraft.StandardGameDraftOrderMode)
+        {
+            differences.Add($"Standard Game draft order mode changed from {existingDraft.StandardGameDraftOrderMode} to {StandardGameDraftOrderMode}.");
+        }
+
+        if (CounterPickDraftOrderMode != existingDraft.CounterPickDraftOrderMode)
+        {
+            differences.Add($"Counter Pick draft order mode changed from {existingDraft.CounterPickDraftOrderMode} to {CounterPickDraftOrderMode}.");
+        }
+
         if (Name != existingDraft.Name)
         {
             differences.Add($"Draft name changed from '{existingDraft.Name}' to '{Name}'.");

@@ -162,7 +162,8 @@ public static class DraftFunctions
             .Reverse()
             .ToList();
 
-        var draftStatus = new DraftStatus(leagueYear.ActiveDraft, processedPicks.NextPick, previousDraftPick, previousNonSkippedPick, processedPicks.PicksToSkip, skippedPicksSinceLastRealPick);
+        var draftStatus = new DraftStatus(leagueYear.ActiveDraft, processedPicks.NextPick, previousDraftPick, previousNonSkippedPick,
+            processedPicks.PicksToSkip, skippedPicksSinceLastRealPick);
         return draftStatus;
     }
 
@@ -319,8 +320,9 @@ public static class DraftFunctions
         int overallPickNumber = 1;
         for (int roundNumber = 1; roundNumber <= draft.GamesToDraft; roundNumber++)
         {
-            bool roundIsOdd = roundNumber % 2 != 0;
-            var publishers = roundIsOdd
+            //Standard picks always start forwards from draft order, linear makes them restart from start of draft order each round.
+            bool roundIsForwardBasedOnDraftOrder = draft.StandardGameDraftOrderMode.Equals(DraftOrderMode.Linear) || roundNumber % 2 != 0;
+            var publishers = roundIsForwardBasedOnDraftOrder
                 ? leagueYear.Publishers.OrderBy(x => x.GetDraftPosition(draft.DraftID)).ToList()
                 : leagueYear.Publishers.OrderByDescending(x => x.GetDraftPosition(draft.DraftID)).ToList();
 
@@ -348,8 +350,9 @@ public static class DraftFunctions
         overallPickNumber = 1;
         for (int roundNumber = 1; roundNumber <= draft.CounterPicksToDraft; roundNumber++)
         {
-            bool roundIsOdd = roundNumber % 2 != 0;
-            var publishers = roundIsOdd
+            //Counter picks always start backwards from draft order, linear makes them restart from end of draft order each round.
+            bool roundIsBackwardBasedOnDraftOrder = draft.CounterPickDraftOrderMode.Equals(DraftOrderMode.Linear) || roundNumber % 2 != 0;
+            var publishers = roundIsBackwardBasedOnDraftOrder
                 ? leagueYear.Publishers.OrderByDescending(x => x.GetDraftPosition(draft.DraftID)).ToList()
                 : leagueYear.Publishers.OrderBy(x => x.GetDraftPosition(draft.DraftID)).ToList();
 
@@ -389,8 +392,9 @@ public static class DraftFunctions
 
         for (int roundNumber = 1; roundNumber <= activeDraft.GamesToDraft; roundNumber++)
         {
-            bool roundIsOdd = roundNumber % 2 != 0;
-            var publishers = roundIsOdd
+            //Standard picks always start forwards from draft order, linear makes them restart from start of draft order each round.
+            bool roundIsForwardBasedOnDraftOrder = activeDraft.StandardGameDraftOrderMode.Equals(DraftOrderMode.Linear) || roundNumber % 2 != 0;
+            var publishers = roundIsForwardBasedOnDraftOrder
                 ? leagueYear.Publishers.OrderBy(x => x.GetDraftPosition(activeDraft.DraftID)).ToList()
                 : leagueYear.Publishers.OrderByDescending(x => x.GetDraftPosition(activeDraft.DraftID)).ToList();
 
@@ -415,8 +419,9 @@ public static class DraftFunctions
 
         for (int roundNumber = 1; roundNumber <= activeDraft.CounterPicksToDraft; roundNumber++)
         {
-            bool roundIsOdd = roundNumber % 2 != 0;
-            var publishers = roundIsOdd
+            //Counter picks always start backwards from draft order, linear makes them restart from end of draft order each round.
+            bool roundIsBackwardBasedOnDraftOrder = activeDraft.CounterPickDraftOrderMode.Equals(DraftOrderMode.Linear) || roundNumber % 2 != 0;
+            var publishers = roundIsBackwardBasedOnDraftOrder
                 ? leagueYear.Publishers.OrderByDescending(x => x.GetDraftPosition(activeDraft.DraftID)).ToList()
                 : leagueYear.Publishers.OrderBy(x => x.GetDraftPosition(activeDraft.DraftID)).ToList();
 
