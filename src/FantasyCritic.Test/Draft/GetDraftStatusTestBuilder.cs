@@ -244,6 +244,8 @@ internal sealed class GetDraftStatusTestBuilder
             draftSpec.GamesToDraft,
             draftSpec.CounterPicksToDraft,
             true,
+            DraftOrderMode.Snake,
+            DraftOrderMode.Snake,
             true,
             playStatus,
             publisherDraftInfo,

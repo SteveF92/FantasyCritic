@@ -209,7 +209,7 @@ public class BidSlotPathFunctionsTests
         };
 
         var draft = new LeagueDraft(draftID, leagueYearKey, 1, "Draft 1",
-            null, standardGames, 0, false, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
+            null, standardGames, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
 
         var publisherGames = filledStandardSlotNumbers
             .Select(slotNumber => CreatePublisherGame(publisherID, options.LeagueSlots[slotNumber].LeagueSlotID, counterPick: false, $"Game-{slotNumber}"))

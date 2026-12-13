@@ -29,8 +29,8 @@ public class MultiDraftCreationTests : IntegrationTestBase
             LeagueYearSettings = scenario.BuildSettings(year),
             Drafts =
             [
-                new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 1 },
-                new() { Name = "Draft 2", ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 0 },
+                new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 1, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
+                new() { Name = "Draft 2", ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 0, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
             ]
         });
 
@@ -76,9 +76,9 @@ public class MultiDraftCreationTests : IntegrationTestBase
             LeagueYearSettings = scenario.BuildSettings(year),
             Drafts =
             [
-                new() { Name = null, ScheduledDate = null, GamesToDraft = 2, CounterPicksToDraft = 1 },
-                new() { Name = null, ScheduledDate = null, GamesToDraft = 2, CounterPicksToDraft = 0 },
-                new() { Name = null, ScheduledDate = null, GamesToDraft = 2, CounterPicksToDraft = 0 },
+                new() { Name = null, ScheduledDate = null, GamesToDraft = 2, CounterPicksToDraft = 1, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
+                new() { Name = null, ScheduledDate = null, GamesToDraft = 2, CounterPicksToDraft = 0, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
+                new() { Name = null, ScheduledDate = null, GamesToDraft = 2, CounterPicksToDraft = 0, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
             ]
         });
 
@@ -106,7 +106,7 @@ public class MultiDraftCreationTests : IntegrationTestBase
             Year = year,
             LeagueYearName = null,
             LeagueYearSettings = settings,
-            FirstDraft = new() { Name = null, ScheduledDate = null, GamesToDraft = 4, CounterPicksToDraft = 1 },
+            FirstDraft = new() { Name = null, ScheduledDate = null, GamesToDraft = 4, CounterPicksToDraft = 1, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
         });
 
         var leagueYear = await session.League.GetLeagueYearAsync(leagueID, year, null);
@@ -137,8 +137,8 @@ public class MultiDraftCreationTests : IntegrationTestBase
             LeagueYearSettings = LeagueScenarios.Standard.BuildSettings(year),
             Drafts =
             [
-                new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 1 },
-                new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 0 },
+                new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 1, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
+                new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 0, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
             ]
         });
 
@@ -154,7 +154,7 @@ public class MultiDraftCreationTests : IntegrationTestBase
             Year = year,
             LeagueYearName = null,
             LeagueYearSettings = settings,
-            FirstDraft = new() { Name = null, ScheduledDate = null, GamesToDraft = 99, CounterPicksToDraft = 99 },
+            FirstDraft = new() { Name = null, ScheduledDate = null, GamesToDraft = 99, CounterPicksToDraft = 99, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
         });
 
         var updatedLeagueYear = await session.League.GetLeagueYearAsync(leagueID, year, null);

@@ -175,7 +175,7 @@ public class SlotCompactionFunctionsTests
 
         var publisherDraftInfo = new List<PublisherDraftInfo> { new(draftID, 1, publisherID, 1, []) };
         var draft = new LeagueDraft(draftID, leagueYearKey, 1, "Draft 1",
-            null, standardGames, counterPicks, false, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
+            null, standardGames, counterPicks, false, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
 
         var publisherGames = standard
             .Select(x => CreatePublisherGame(publisherID, options.LeagueSlots.Single(s => !s.CounterPick && s.SlotNumber == x.Slot), false, x.Hour))

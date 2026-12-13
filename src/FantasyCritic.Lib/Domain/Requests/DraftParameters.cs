@@ -5,4 +5,6 @@ public record DraftParameters(
     LocalDate? ScheduledDate,
     int GamesToDraft,
     int CounterPicksToDraft,
-    bool CounterPicksMustBeFromThisDraft);
+    bool CounterPicksMustBeFromThisDraft,
+    DraftOrderMode StandardGameDraftOrderMode,
+    DraftOrderMode CounterPickDraftOrderMode);

@@ -54,8 +54,8 @@ public class ConferenceCloneTests : IntegrationTestBase
             LeagueYearSettings = LeagueScenarios.Standard.BuildSettings(year),
             Drafts =
             [
-                new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 1 },
-                new() { Name = "Draft 2", ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 0 },
+                new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 1, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
+                new() { Name = "Draft 2", ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 0, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
             ],
         });
     }

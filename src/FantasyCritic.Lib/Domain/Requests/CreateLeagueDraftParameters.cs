@@ -3,7 +3,8 @@ namespace FantasyCritic.Lib.Domain.Requests;
 public class CreateLeagueDraftParameters
 {
     public CreateLeagueDraftParameters(LeagueYearKey leagueYearKey, string name, LocalDate? scheduledDate,
-        int gamesToDraft, int counterPicksToDraft, bool counterPicksMustBeFromThisDraft, IReadOnlyList<LeagueSlot> additionalSlots)
+        int gamesToDraft, int counterPicksToDraft, bool counterPicksMustBeFromThisDraft,
+        DraftOrderMode standardGameDraftOrderMode, DraftOrderMode counterPickDraftOrderMode, IReadOnlyList<LeagueSlot> additionalSlots)
     {
         LeagueYearKey = leagueYearKey;
         Name = name;
@@ -11,6 +12,8 @@ public class CreateLeagueDraftParameters
         GamesToDraft = gamesToDraft;
         CounterPicksToDraft = counterPicksToDraft;
         CounterPicksMustBeFromThisDraft = counterPicksMustBeFromThisDraft;
+        StandardGameDraftOrderMode = standardGameDraftOrderMode;
+        CounterPickDraftOrderMode = counterPickDraftOrderMode;
         AdditionalSlots = additionalSlots;
     }
 
@@ -20,6 +23,8 @@ public class CreateLeagueDraftParameters
     public int GamesToDraft { get; }
     public int CounterPicksToDraft { get; }
     public bool CounterPicksMustBeFromThisDraft { get; }
+    public DraftOrderMode StandardGameDraftOrderMode { get; }
+    public DraftOrderMode CounterPickDraftOrderMode { get; }
     public IReadOnlyList<LeagueSlot> AdditionalSlots { get; }
 }
 

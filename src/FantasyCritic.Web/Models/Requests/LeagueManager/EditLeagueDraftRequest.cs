@@ -10,10 +10,13 @@ public record EditLeagueDraftRequest(
     LocalDate? ScheduledDate,
     int GamesToDraft,
     int CounterPicksToDraft,
-    bool CounterPicksMustBeFromThisDraft)
+    bool CounterPicksMustBeFromThisDraft,
+    string StandardGameDraftOrderMode,
+    string CounterPickDraftOrderMode)
 {
     public EditLeagueDraftParameters ToDomain()
     {
-        return new EditLeagueDraftParameters(new LeagueYearKey(LeagueID, Year), Name, ScheduledDate, GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft);
+        return new EditLeagueDraftParameters(new LeagueYearKey(LeagueID, Year), Name, ScheduledDate, GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
+            DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode));
     }
 }

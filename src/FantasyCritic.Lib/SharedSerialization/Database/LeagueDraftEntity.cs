@@ -11,7 +11,18 @@ public class LeagueDraftEntity
     {
         DraftID = domain.DraftID;
         LeagueID = domain.LeagueYearKey.LeagueID;
-        //I know this needs to be finished.
+        Year = domain.LeagueYearKey.Year;
+        DraftNumber = domain.DraftNumber;
+        Name = domain.Name;
+        ScheduledDate = domain.ScheduledDate;
+        GamesToDraft = domain.GamesToDraft;
+        CounterPicksToDraft = domain.CounterPicksToDraft;
+        CounterPicksMustBeFromThisDraft = domain.CounterPicksMustBeFromThisDraft;
+        StandardGameDraftOrderMode = domain.StandardGameDraftOrderMode.Value;
+        CounterPickDraftOrderMode = domain.CounterPickDraftOrderMode.Value;
+        DraftOrderSet = domain.DraftOrderSet;
+        PlayStatus = domain.PlayStatus.Value;
+        DraftStartedTimestamp = domain.DraftStartedTimestamp;
     }
 
     public Guid DraftID { get; set; }

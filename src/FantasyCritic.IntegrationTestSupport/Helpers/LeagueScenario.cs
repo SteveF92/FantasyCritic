@@ -95,6 +95,8 @@ public sealed class LeagueScenario
                 ScheduledDate = null,
                 GamesToDraft = GamesToDraft,
                 CounterPicksToDraft = CounterPicksToDraft,
+                StandardGameDraftOrderMode = "Snake",
+                CounterPickDraftOrderMode = "Snake",
             }
         };
 

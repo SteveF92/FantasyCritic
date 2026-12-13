@@ -77,6 +77,8 @@ public class SlotReassignmentTests : IntegrationTestBase
             ScheduledDate = null,
             GamesToDraft = 2,
             CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
             AdditionalStandardGames = 5,
             AdditionalCounterPicks = 0,
             NewSpecialGameSlots = [],

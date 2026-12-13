@@ -177,6 +177,7 @@ public class MySQLConferenceRepo : IConferenceRepo
             .Select(d => new LeagueDraft(Guid.NewGuid(), new LeagueYearKey(primaryLeaguePreviousLeagueYear.League.LeagueID, year),
                 d.DraftNumber, d.Name, null,
                 d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
+                d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
         var newOptions = primaryLeaguePreviousLeagueYear.Options.CopyForNewLeagueYear(year);

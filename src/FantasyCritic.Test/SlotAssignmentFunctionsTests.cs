@@ -314,7 +314,7 @@ public class SlotAssignmentFunctionsTests
         };
 
         var draft = new LeagueDraft(draftID, leagueYearKey, 1, "Draft 1",
-            null, standardGames, 0, false, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
+            null, standardGames, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
 
         var publisherGames = filledStandardSlotNumbers
             .Select(slotNumber => CreatePublisherGame(publisherID, options.LeagueSlots.Single(x => !x.CounterPick && x.SlotNumber == slotNumber), $"Game-{slotNumber}"))

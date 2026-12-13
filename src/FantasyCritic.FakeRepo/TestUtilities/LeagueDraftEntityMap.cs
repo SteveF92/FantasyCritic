@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using CsvHelper.Configuration;
+using FantasyCritic.Lib.Enums;
 using FantasyCritic.Lib.SharedSerialization.Database;
 using NodaTime.Text;
 
@@ -27,6 +28,8 @@ public sealed class LeagueDraftEntityMap : ClassMap<LeagueDraftEntity>
         Map(m => m.Name).Constant("Initial Draft");
         Map(m => m.ScheduledDate).Constant(null);
         Map(m => m.CounterPicksMustBeFromThisDraft).Constant(true);
+        Map(m => m.StandardGameDraftOrderMode).Constant(DraftOrderMode.Snake.Value);
+        Map(m => m.CounterPickDraftOrderMode).Constant(DraftOrderMode.Snake.Value);
         Map(m => m.DraftOrderSet).Convert(args => args.Row.GetField("DraftOrderSet") == "1");
         Map(m => m.DraftStartedTimestamp).Convert(args =>
         {
