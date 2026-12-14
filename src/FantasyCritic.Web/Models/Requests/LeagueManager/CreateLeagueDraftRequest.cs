@@ -9,7 +9,7 @@ public record CreateLeagueDraftRequest(
     LocalDate? ScheduledDate,
     int GamesToDraft,
     int CounterPicksToDraft,
-    List<LeagueSlotRequest> AdditionalSlots,
+    LeagueSlotListsRequest AdditionalSlots,
     bool CounterPicksMustBeFromThisDraft,
     string StandardGameDraftOrderMode,
     string CounterPickDraftOrderMode)
@@ -32,14 +32,20 @@ public record CreateLeagueDraftRequest(
             return Result.Failure<CreateLeagueDraftParameters>(requestValid.Error);
         }
 
-        var additionalSlots = LeagueSlotRequest.ToDomain(AdditionalSlots, tagDictionary);
-        if (additionalSlots.IsFailure)
+        var additionalStandardSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.StandardGameSlots, false, tagDictionary);
+        if (additionalStandardSlots.IsFailure)
         {
-            return Result.Failure<CreateLeagueDraftParameters>(additionalSlots.Error);
+            return Result.Failure<CreateLeagueDraftParameters>(additionalStandardSlots.Error);
+        }
+
+        var additionalCounterPickSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.CounterPickSlots, false, tagDictionary);
+        if (additionalCounterPickSlots.IsFailure)
+        {
+            return Result.Failure<CreateLeagueDraftParameters>(additionalCounterPickSlots.Error);
         }
 
         return new CreateLeagueDraftParameters(new LeagueYearKey(LeagueID, Year), Name, ScheduledDate,
             GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
-            DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode), additionalSlots.Value);
+            DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode), additionalStandardSlots.Value, additionalCounterPickSlots.Value);
     }
 }

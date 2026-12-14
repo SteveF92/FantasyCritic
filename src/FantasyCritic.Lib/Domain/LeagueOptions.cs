@@ -101,6 +101,8 @@ public class LeagueOptions
     public bool HasSpecialSlots => SpecialGameSlots.Any();
 
     public IReadOnlyDictionary<Guid, LeagueSlot> LeagueSlotDictionary { get; }
+    public IReadOnlyList<LeagueSlot> StandardGameSlots => LeagueSlots.Where(x => !x.CounterPick).ToList();
+    public IReadOnlyList<LeagueSlot> CounterPickSlots => LeagueSlots.Where(x => x.CounterPick).ToList();
 
     public Result Validate()
     {
