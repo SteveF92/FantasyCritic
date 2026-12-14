@@ -49,14 +49,14 @@ public class CreateLeagueRequest
         }
 
         int totalStandardGamesToDraft = Drafts.Sum(d => d.GamesToDraft);
-        var totalStandardGames = LeagueYearSettings.Slots.Count(x => !x.CounterPick);
+        var totalStandardGames = LeagueYearSettings.Slots.StandardGameSlots.Count;
         if (totalStandardGamesToDraft > totalStandardGames)
         {
             return Result.Failure($"Total games to draft across all drafts ({totalStandardGamesToDraft}) cannot exceed standard games ({totalStandardGames}).");
         }
 
         int totalCounterPicksToDraft = Drafts.Sum(d => d.CounterPicksToDraft);
-        var totalCounterPicks = LeagueYearSettings.Slots.Count(x => x.CounterPick);
+        var totalCounterPicks = LeagueYearSettings.Slots.CounterPickSlots.Count;
         if (totalCounterPicksToDraft > totalCounterPicks)
         {
             return Result.Failure($"Total counter picks to draft across all drafts ({totalCounterPicksToDraft}) cannot exceed counter picks ({totalCounterPicks}).");

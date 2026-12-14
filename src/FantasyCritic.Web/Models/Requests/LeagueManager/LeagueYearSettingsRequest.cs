@@ -10,7 +10,7 @@ public class LeagueYearSettingsRequest
     public int Year { get; init; }
     public string? LeagueYearName { get; init; }
 
-    public required List<LeagueSlotRequest> Slots { get; init; }
+    public required LeagueSlotListsRequest Slots { get; init; }
 
     [Range(0, 100)]
     public int UnrestrictedReleaseStatusDroppableGames { get; init; }
@@ -58,8 +58,8 @@ public class LeagueYearSettingsRequest
             return Result.Failure($"The 'might release droppable date' must be in {Year}.");
         }
 
-        var numberOfStandardGames = Slots.Count(x => !x.CounterPick);
-        var numberOfCounterPicks = Slots.Count(x => x.CounterPick);
+        var numberOfStandardGames = Slots.StandardGameSlots.Count;
+        var numberOfCounterPicks = Slots.CounterPickSlots.Count;
         if (numberOfStandardGames < 1)
         {
             return Result.Failure("Each publisher must have at least one game.");
@@ -117,15 +117,21 @@ public class LeagueYearSettingsRequest
         }
 
         var leagueTags = Tags.ToDomain(tagDictionary);
-        var leagueSlots = LeagueSlotRequest.ToDomain(Slots, tagDictionary);
-        if (leagueSlots.IsFailure)
+
+        var standardGameSlots = LeagueSlotRequest.ToDomain(Slots.StandardGameSlots, false, tagDictionary);
+        if (standardGameSlots.IsFailure)
         {
-            return Result.Failure<LeagueYearParameters>(leagueSlots.Error);
+            return Result.Failure<LeagueYearParameters>(standardGameSlots.Error);
+        }
+        var counterPickSlots = LeagueSlotRequest.ToDomain(Slots.CounterPickSlots, true, tagDictionary);
+        if (counterPickSlots.IsFailure)
+        {
+            return Result.Failure<LeagueYearParameters>(counterPickSlots.Error);
         }
 
         LeagueYearParameters parameters = new LeagueYearParameters(Year, LeagueYearName,
             unrestrictedReleaseStatusDroppableGames, willNotReleaseDroppableGames, willReleaseDroppableGames, DropOnlyDraftGames, GrantSuperDrops, CounterPicksBlockDrops, AllowMoveIntoIneligible, MinimumBidAmount, EnableBids,
-            leagueTags, leagueSlots.Value, pickupSystem, scoringSystem, tradingSystem, tiebreakSystem, releaseSystem, ineligibleGameSystem, counterPickDeadline, mightReleaseDroppableDate, BidsOnlyBeforeNextScheduledDraft);
+            leagueTags, standardGameSlots.Value, counterPickSlots.Value, pickupSystem, scoringSystem, tradingSystem, tiebreakSystem, releaseSystem, ineligibleGameSystem, counterPickDeadline, mightReleaseDroppableDate, BidsOnlyBeforeNextScheduledDraft);
         return parameters;
     }
 
