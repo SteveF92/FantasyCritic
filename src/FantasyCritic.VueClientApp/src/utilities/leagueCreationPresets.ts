@@ -1,4 +1,4 @@
-import type { DraftSettingsRequest, LeagueSlotRequest, LeagueYearSettingsRequest, SpecialGameSlotViewModel } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest, LeagueYearSettingsRequest, SpecialGameSlotViewModel } from '@/api/clients';
 
 export type GameMode = 'Standard' | 'Multi Draft' | 'One Shot';
 export type ExperienceLevel = 'Beginner' | 'Standard' | 'Advanced';
@@ -73,19 +73,21 @@ export function computeSpecialSlots(standardGames: number, experienceLevel: Expe
   return slots;
 }
 
-export function computeSlots(standardGames: number, counterPicks: number, experienceLevel: ExperienceLevel): LeagueSlotRequest[] {
-  // The server numbers slots by their order in the list, standard and counter pick separately. Special slots go last.
+export function computeSlots(standardGames: number, counterPicks: number, experienceLevel: ExperienceLevel): LeagueSlotListsRequest {
+  // The server numbers slots by their order in each list. Special slots go last.
   const specialSlots = computeSpecialSlots(standardGames, experienceLevel);
   const regularSlotCount = standardGames - specialSlots.length;
 
-  const regularSlots = Array.from({ length: regularSlotCount }, () => buildNewSlot(false, []));
-  const tagRestrictedSlots = specialSlots.map((specialSlot) => buildNewSlot(false, specialSlot.requiredTags));
-  const counterPickSlots = Array.from({ length: counterPicks }, () => buildNewSlot(true, []));
-  return [...regularSlots, ...tagRestrictedSlots, ...counterPickSlots];
+  const regularSlots = Array.from({ length: regularSlotCount }, () => buildNewSlot([]));
+  const tagRestrictedSlots = specialSlots.map((specialSlot) => buildNewSlot(specialSlot.requiredTags));
+  return {
+    standardGameSlots: [...regularSlots, ...tagRestrictedSlots],
+    counterPickSlots: Array.from({ length: counterPicks }, () => buildNewSlot([]))
+  };
 }
 
-function buildNewSlot(counterPick: boolean, requiredTags: string[]): LeagueSlotRequest {
-  return { leagueSlotID: undefined, counterPick, slotName: undefined, requirements: { requiredTags: [...requiredTags] } };
+function buildNewSlot(requiredTags: string[]): LeagueSlotRequest {
+  return { leagueSlotID: undefined, slotName: undefined, requirements: { requiredTags: [...requiredTags] } };
 }
 
 // ---------------------------------------------------------------------------
