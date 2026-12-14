@@ -21,6 +21,12 @@ public record CreateLeagueDraftRequest(
             return Result.Failure("If counter picks must be from this draft, then you must draft at least as many standard games as counter picks.");
         }
 
+        var onlyNewSlots = AdditionalSlots.HasOnlyNewSlots();
+        if (!onlyNewSlots)
+        {
+            return Result.Failure("All slots requested must be new slots.");
+        }
+
         return Result.Success();
     }
 
@@ -38,7 +44,7 @@ public record CreateLeagueDraftRequest(
             return Result.Failure<CreateLeagueDraftParameters>(additionalStandardSlots.Error);
         }
 
-        var additionalCounterPickSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.CounterPickSlots, false, tagDictionary);
+        var additionalCounterPickSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.CounterPickSlots, true, tagDictionary);
         if (additionalCounterPickSlots.IsFailure)
         {
             return Result.Failure<CreateLeagueDraftParameters>(additionalCounterPickSlots.Error);

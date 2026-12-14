@@ -43,4 +43,38 @@ public class LeagueSlotListsRequest
 
     public List<LeagueSlotRequest> StandardGameSlots { get; }
     public List<LeagueSlotRequest> CounterPickSlots { get; }
+
+    public bool HasOnlyNewSlots()
+    {
+        return StandardGameSlots.Concat(CounterPickSlots).All(x => !x.LeagueSlotID.HasValue);
+    }
+
+    public Result SlotIDsMatchExistingSlots(IReadOnlyList<LeagueSlot> existingSlots)
+    {
+        var requestedSlotIDs = SlotIDsInList(StandardGameSlots.Concat(CounterPickSlots)).ToList();
+        if (requestedSlotIDs.Count != requestedSlotIDs.Distinct().Count())
+        {
+            return Result.Failure("Invalid duplicate slots requested.");
+        }
+
+        var existingSlotDictionary = existingSlots.ToDictionary(x => x.LeagueSlotID);
+        if (requestedSlotIDs.Any(x => !existingSlotDictionary.ContainsKey(x)))
+        {
+            return Result.Failure("Invalid slots requested.");
+        }
+
+        var slotChangesKind = SlotIDsInList(StandardGameSlots).Any(x => existingSlotDictionary[x].CounterPick) ||
+                              SlotIDsInList(CounterPickSlots).Any(x => !existingSlotDictionary[x].CounterPick);
+        if (slotChangesKind)
+        {
+            return Result.Failure("Invalid change of slot type.");
+        }
+
+        return Result.Success();
+    }
+
+    private static IEnumerable<Guid> SlotIDsInList(IEnumerable<LeagueSlotRequest> slots)
+    {
+        return slots.Where(x => x.LeagueSlotID.HasValue).Select(x => x.LeagueSlotID!.Value);
+    }
 }
