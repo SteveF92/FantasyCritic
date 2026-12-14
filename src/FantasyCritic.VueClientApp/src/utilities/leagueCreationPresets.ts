@@ -74,7 +74,18 @@ export function computeSpecialSlots(standardGames: number, experienceLevel: Expe
 }
 
 export function computeSlots(standardGames: number, counterPicks: number, experienceLevel: ExperienceLevel): LeagueSlotRequest[] {
-  //We should be able to build this out to be the same as our existing logic, then expand later.
+  // The server numbers slots by their order in the list, standard and counter pick separately. Special slots go last.
+  const specialSlots = computeSpecialSlots(standardGames, experienceLevel);
+  const regularSlotCount = standardGames - specialSlots.length;
+
+  const regularSlots = Array.from({ length: regularSlotCount }, () => buildNewSlot(false, []));
+  const tagRestrictedSlots = specialSlots.map((specialSlot) => buildNewSlot(false, specialSlot.requiredTags));
+  const counterPickSlots = Array.from({ length: counterPicks }, () => buildNewSlot(true, []));
+  return [...regularSlots, ...tagRestrictedSlots, ...counterPickSlots];
+}
+
+function buildNewSlot(counterPick: boolean, requiredTags: string[]): LeagueSlotRequest {
+  return { leagueSlotID: undefined, counterPick, slotName: undefined, requirements: { requiredTags: [...requiredTags] } };
 }
 
 // ---------------------------------------------------------------------------
