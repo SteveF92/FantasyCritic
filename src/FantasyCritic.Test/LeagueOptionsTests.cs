@@ -27,7 +27,7 @@ public class LeagueOptionsTests
         var options = BuildLeagueOptions(existingSlots);
         var newSlots = BuildRegularSlots(5);
 
-        var changes = options.WithNewDraftOptions(BuildParameters(newSlots), _timestamp);
+        var changes = options.WithNewDraftOptions(BuildParameters(newSlots, []), _timestamp);
 
         var standardSlots = changes!.NewLeagueOptions.LeagueSlots.Where(x => !x.CounterPick).ToList();
         using (Assert.EnterMultipleScope())
@@ -51,7 +51,7 @@ public class LeagueOptionsTests
         var parameters = BuildParameters([
             new LeagueSlot(Guid.NewGuid(), false, 0, null, []),
             new LeagueSlot(Guid.NewGuid(), false, 1, null, [_remake]),
-        ]);
+        ], []);
 
         var changes = options.WithNewDraftOptions(parameters, _timestamp);
 
@@ -71,7 +71,7 @@ public class LeagueOptionsTests
         var counterPick = new LeagueSlot(Guid.NewGuid(), true, 0, null, []);
         var options = BuildLeagueOptions([.. standardSlots, counterPick]);
 
-        var changes = options.WithNewDraftOptions(BuildParameters([new LeagueSlot(Guid.NewGuid(), true, 0, null, [])]), _timestamp);
+        var changes = options.WithNewDraftOptions(BuildParameters([], [new LeagueSlot(Guid.NewGuid(), true, 0, null, [])]), _timestamp);
 
         var newSlots = changes!.NewLeagueOptions.LeagueSlots;
         var counterPickSlots = newSlots.Where(x => x.CounterPick).ToList();
@@ -89,7 +89,7 @@ public class LeagueOptionsTests
     {
         var options = BuildLeagueOptions([.. BuildRegularSlots(2), new LeagueSlot(Guid.NewGuid(), false, 2, null, [_newGame])]);
 
-        var changes = options.WithNewDraftOptions(BuildParameters([]), _timestamp);
+        var changes = options.WithNewDraftOptions(BuildParameters([], []), _timestamp);
 
         Assert.That(changes, Is.Null);
     }
@@ -133,9 +133,9 @@ public class LeagueOptionsTests
         return Enumerable.Range(0, count).Select(x => new LeagueSlot(Guid.NewGuid(), false, x, null, [])).ToList();
     }
 
-    private static CreateLeagueDraftParameters BuildParameters(IReadOnlyList<LeagueSlot> additionalSlots)
+    private static CreateLeagueDraftParameters BuildParameters(IReadOnlyList<LeagueSlot> additionalStandardGameSlots, IReadOnlyList<LeagueSlot> additionalCounterPickSlots)
     {
-        return new CreateLeagueDraftParameters(new LeagueYearKey(Guid.NewGuid(), 2026), "Second Draft", null, 0, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, additionalSlots);
+        return new CreateLeagueDraftParameters(new LeagueYearKey(Guid.NewGuid(), 2026), "Second Draft", null, 0, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, additionalStandardGameSlots, additionalCounterPickSlots);
     }
 
     private static MasterGameTag BuildTag(string name, string readableName)
