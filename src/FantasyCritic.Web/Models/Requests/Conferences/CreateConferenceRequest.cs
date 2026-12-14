@@ -34,6 +34,12 @@ public class CreateConferenceRequest
             return Result.Failure("You cannot have a blank league name.");
         }
 
+        var onlyNewSlots = LeagueYearSettings.Slots.HasOnlyNewSlots();
+        if (!onlyNewSlots)
+        {
+            return Result.Failure("All slots requested must be new slots.");
+        }
+
         if (Drafts.Count < 1)
         {
             return Result.Failure("At least one draft is required.");

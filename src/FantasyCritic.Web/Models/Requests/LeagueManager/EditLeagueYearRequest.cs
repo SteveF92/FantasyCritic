@@ -29,6 +29,12 @@ public class EditLeagueYearRequest
         }
         var parsed = parsedResult.Value;
 
+        var slotIDsMatch = LeagueYearSettings.Slots.SlotIDsMatchExistingSlots(existingLeagueYear.Options.LeagueSlots);
+        if (slotIDsMatch.IsFailure)
+        {
+            return Result.Failure<(LeagueYearParameters settings, DraftParameters? firstDraft)>(slotIDsMatch.Error);
+        }
+
         var standardGameSlots = LeagueSlotRequest.ToDomain(LeagueYearSettings.Slots.StandardGameSlots, false, tagDictionary);
         if (standardGameSlots.IsFailure)
         {
@@ -36,9 +42,9 @@ public class EditLeagueYearRequest
         }
 
         var counterPickSlots = LeagueSlotRequest.ToDomain(LeagueYearSettings.Slots.CounterPickSlots, true, tagDictionary);
-        if (standardGameSlots.IsFailure)
+        if (counterPickSlots.IsFailure)
         {
-            return Result.Failure<(LeagueYearParameters settings, DraftParameters? firstDraft)>(standardGameSlots.Error);
+            return Result.Failure<(LeagueYearParameters settings, DraftParameters? firstDraft)>(counterPickSlots.Error);
         }
 
         var settings = new LeagueYearParameters(
