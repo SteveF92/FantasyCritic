@@ -54,7 +54,11 @@ public class LeagueOptions
         MinimumBidAmount = parameters.MinimumBidAmount;
         EnableBids = parameters.EnableBids;
         LeagueTags = parameters.LeagueTags;
-        LeagueSlots = parameters.LeagueSlots.OrderBy(x => x.CounterPick).ThenBy(x => x.SlotNumber).ToList();
+        LeagueSlots =
+        [
+            ..parameters.StandardGameSlots.Select((slot, index) => slot.WithSlotNumber(index)),
+            ..parameters.CounterPickSlots.Select((slot, index) => slot.WithSlotNumber(index))
+        ];
         PickupSystem = parameters.PickupSystem;
         ScoringSystem = parameters.ScoringSystem;
         TradingSystem = parameters.TradingSystem;
@@ -284,20 +288,22 @@ public class LeagueOptions
     public NewDraftLeagueSettingsChanges? WithNewDraftOptions(CreateLeagueDraftParameters newParameters, Instant currentTimestamp)
     {
         List<LeagueSlot> standardSlotsInOrder =
-        [
+        ((List<LeagueSlot>)[
             ..LeagueSlots.Where(x => !x.CounterPick),
-            ..newParameters.AdditionalSlots.Where(x => !x.CounterPick),
-        ];
+            ..newParameters.AdditionalStandardGameSlots
+        ])
+        .Select((slot, index) => slot.WithSlotNumber(index))
+        .ToList();
 
         List<LeagueSlot> counterPickSlotsInOrder =
-        [
+        ((List<LeagueSlot>)[
             ..LeagueSlots.Where(x => x.CounterPick),
-            ..newParameters.AdditionalSlots.Where(x => x.CounterPick),
-        ];
+            ..newParameters.AdditionalCounterPickSlots
+        ])
+        .Select((slot, index) => slot.WithSlotNumber(index))
+        .ToList();
 
-        var allSlots = standardSlotsInOrder.Select((slot, index) => slot.WithSlotNumber(index))
-            .Concat(counterPickSlotsInOrder.Select((slot, index) => slot.WithSlotNumber(index)))
-            .ToList();
+        var allSlots = standardSlotsInOrder.Concat(counterPickSlotsInOrder).ToList();
 
         LeagueOptions newOptions = new LeagueOptions(UnrestrictedReleaseStatusDroppableGames,
             WillNotReleaseDroppableGames, WillReleaseDroppableGames, DropOnlyDraftGames, GrantSuperDrops, CounterPicksBlockDrops,

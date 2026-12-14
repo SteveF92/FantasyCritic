@@ -7,7 +7,7 @@ public class LeagueYearParameters
     public LeagueYearParameters(int year, string? leagueYearName,
         int unrestrictedReleaseStatusDroppableGames, int willNotReleaseDroppableGames, int willReleaseDroppableGames, bool dropOnlyDraftGames, bool grantSuperDrops,
         bool counterPicksBlockDrops, bool allowMoveIntoIneligible, int minimumBidAmount, bool enableBids,
-        IEnumerable<LeagueTagStatus> leagueTags, IEnumerable<LeagueSlot> leagueSlots,
+        IEnumerable<LeagueTagStatus> leagueTags, IEnumerable<LeagueSlot> standardGameSlots, IEnumerable<LeagueSlot> counterPickSlots,
         PickupSystem pickupSystem, ScoringSystem scoringSystem, TradingSystem tradingSystem, TiebreakSystem tiebreakSystem, ReleaseSystem releaseSystem,
         IneligibleGameSystem ineligibleGameSystem,
         AnnualDate counterPickDeadline, AnnualDate? mightReleaseDroppableDate, bool bidsOnlyBeforeNextScheduledDraft)
@@ -24,7 +24,18 @@ public class LeagueYearParameters
         MinimumBidAmount = minimumBidAmount;
         EnableBids = enableBids;
         LeagueTags = leagueTags.ToList();
-        LeagueSlots = leagueSlots.ToList();
+        StandardGameSlots = standardGameSlots.ToList();
+        CounterPickSlots = counterPickSlots.ToList();
+        if (StandardGameSlots.Any(x => x.CounterPick))
+        {
+            throw new Exception("Standard slot list cannot contain counter picks.");
+        }
+
+        if (CounterPickSlots.Any(x => !x.CounterPick))
+        {
+            throw new Exception("Counter Pick slot list cannot contain standard games.");
+        }
+
         PickupSystem = pickupSystem;
         ScoringSystem = scoringSystem;
         TradingSystem = tradingSystem;
@@ -48,7 +59,8 @@ public class LeagueYearParameters
     public int MinimumBidAmount { get; }
     public bool EnableBids { get; }
     public IReadOnlyList<LeagueTagStatus> LeagueTags { get; }
-    public IReadOnlyList<LeagueSlot> LeagueSlots { get; }
+    public IReadOnlyList<LeagueSlot> StandardGameSlots { get; }
+    public IReadOnlyList<LeagueSlot> CounterPickSlots { get; }
     public PickupSystem PickupSystem { get; }
     public ScoringSystem ScoringSystem { get; }
     public TradingSystem TradingSystem { get; }

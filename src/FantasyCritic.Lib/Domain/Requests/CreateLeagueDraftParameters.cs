@@ -4,8 +4,19 @@ public class CreateLeagueDraftParameters
 {
     public CreateLeagueDraftParameters(LeagueYearKey leagueYearKey, string name, LocalDate? scheduledDate,
         int gamesToDraft, int counterPicksToDraft, bool counterPicksMustBeFromThisDraft,
-        DraftOrderMode standardGameDraftOrderMode, DraftOrderMode counterPickDraftOrderMode, IReadOnlyList<LeagueSlot> additionalSlots)
+        DraftOrderMode standardGameDraftOrderMode, DraftOrderMode counterPickDraftOrderMode,
+        IReadOnlyList<LeagueSlot> additionalStandardGameSlots, IReadOnlyList<LeagueSlot> additionalCounterPickSlots)
     {
+        if (additionalStandardGameSlots.Any(x => x.CounterPick))
+        {
+            throw new Exception("Standard slot list cannot contain counter picks.");
+        }
+
+        if (additionalCounterPickSlots.Any(x => !x.CounterPick))
+        {
+            throw new Exception("Counter Pick slot list cannot contain standard games.");
+        }
+
         LeagueYearKey = leagueYearKey;
         Name = name;
         ScheduledDate = scheduledDate;
@@ -14,7 +25,8 @@ public class CreateLeagueDraftParameters
         CounterPicksMustBeFromThisDraft = counterPicksMustBeFromThisDraft;
         StandardGameDraftOrderMode = standardGameDraftOrderMode;
         CounterPickDraftOrderMode = counterPickDraftOrderMode;
-        AdditionalSlots = additionalSlots;
+        AdditionalStandardGameSlots = additionalStandardGameSlots;
+        AdditionalCounterPickSlots = additionalCounterPickSlots;
     }
 
     public LeagueYearKey LeagueYearKey { get; }
@@ -25,7 +37,6 @@ public class CreateLeagueDraftParameters
     public bool CounterPicksMustBeFromThisDraft { get; }
     public DraftOrderMode StandardGameDraftOrderMode { get; }
     public DraftOrderMode CounterPickDraftOrderMode { get; }
-    public IReadOnlyList<LeagueSlot> AdditionalSlots { get; }
+    public IReadOnlyList<LeagueSlot> AdditionalStandardGameSlots { get; }
+    public IReadOnlyList<LeagueSlot> AdditionalCounterPickSlots { get; }
 }
-
-public record RequestedNewDraftSlot(bool CounterPick, int SlotNumberWithinNewDraft, string? SlotName, IReadOnlyList<MasterGameTag> RequiredTags);
