@@ -190,7 +190,7 @@ export const usePublisherStore = defineStore('publisher', {
         throw new Error('No games to set positions for.');
       }
 
-      const standardSlotsOnly = this.editableGameSlots.filter((x) => !x.counterPick);
+      const standardSlotsOnly = this.editableGameSlots.filter((x) => !x.leagueSlot.counterPick);
       this.desiredPositions = {};
       for (const slot of standardSlotsOnly) {
         if (!slot.leagueSlot) {
