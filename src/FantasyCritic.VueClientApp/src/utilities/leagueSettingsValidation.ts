@@ -1,9 +1,9 @@
-import type { DraftSettingsRequest, LeagueYearSettingsRequest, SpecialGameSlotViewModel } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 
 const maxCounterPicks = 50;
 
-type SettingsToCheck = Pick<LeagueYearSettingsRequest, 'standardGames' | 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft' | 'specialGameSlots'>;
+type SettingsToCheck = Pick<LeagueYearSettingsRequest, 'slots' | 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft'>;
 type DraftToCheck = Pick<DraftSettingsRequest, 'gamesToDraft' | 'scheduledDate'>;
 
 export function counterPicksLimit(standardGames: number): number {
@@ -35,14 +35,6 @@ export function emptyDraftProblem(draft: { name: string; gamesToDraft: number; c
   return `Draft '${draft.name.trim()}': must draft at least one game.`;
 }
 
-export function untaggedSpecialSlotProblem(specialGameSlots: SpecialGameSlotViewModel[]): string | null {
-  if (specialGameSlots.every((slot) => slot.requiredTags.length > 0)) {
-    return null;
-  }
-
-  return 'All of your special slots must list at least one tag.';
-}
-
 export function draftDatesProblem(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string | null {
   const bidsStopAtNextDraft = settings.enableBids && settings.bidsOnlyBeforeNextScheduledDraft;
   if (gameMode !== 'Multi Draft' || !bidsStopAtNextDraft || drafts.slice(1).every((draft) => draft.scheduledDate)) {
@@ -62,22 +54,13 @@ export function leagueSettingsProblems(settings: SettingsToCheck, gameMode: Game
   }
 
   const totalGamesToDraft = drafts.reduce((sum, draft) => sum + draft.gamesToDraft, 0);
-  if (totalGamesToDraft > settings.standardGames) {
-    problems.push(`Total games to draft across all drafts (${totalGamesToDraft}) cannot exceed standard games (${settings.standardGames}).`);
+  if (totalGamesToDraft > settings.slots.standardGameSlots.length) {
+    problems.push(`Total games to draft across all drafts (${totalGamesToDraft}) cannot exceed standard games (${settings.slots.standardGameSlots.length}).`);
   }
 
   const datesProblem = draftDatesProblem(settings, gameMode, drafts);
   if (datesProblem) {
     problems.push(datesProblem);
-  }
-
-  if (settings.specialGameSlots.length > settings.standardGames) {
-    problems.push('You cannot have more special game slots than the number of games per player.');
-  }
-
-  const tagProblem = untaggedSpecialSlotProblem(settings.specialGameSlots);
-  if (tagProblem) {
-    problems.push(tagProblem);
   }
 
   return problems;

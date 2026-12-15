@@ -1,4 +1,4 @@
-import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest, LeagueYearSettingsRequest, SpecialGameSlotViewModel } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueYearSettingsRequest } from '@/api/clients';
 
 export type GameMode = 'Standard' | 'Multi Draft' | 'One Shot';
 export type ExperienceLevel = 'Beginner' | 'Standard' | 'Advanced';
@@ -50,25 +50,25 @@ function computeGameCounts(
   return { standardGames, counterPicks, gamesToDraft, counterPicksToDraft };
 }
 
-export function computeSpecialSlots(standardGames: number, experienceLevel: ExperienceLevel): SpecialGameSlotViewModel[] {
+export function computeSpecialSlots(standardGames: number, experienceLevel: ExperienceLevel): LeagueSlotRequirementsViewModel[] {
   if (experienceLevel === 'Beginner') return [];
   const numberOfSpecialSlots = Math.floor(standardGames / 2);
   if (numberOfSpecialSlots < 1) return [];
 
-  const slots: SpecialGameSlotViewModel[] = [];
+  const slots: LeagueSlotRequirementsViewModel[] = [];
   const includeExpansion = numberOfSpecialSlots >= 2;
   const includeRemake = numberOfSpecialSlots >= 2;
   const nonNgfCount = (includeExpansion ? 1 : 0) + (includeRemake ? 1 : 0);
   const ngfCount = Math.max(0, numberOfSpecialSlots - nonNgfCount);
 
   for (let i = 0; i < ngfCount; i++) {
-    slots.push({ specialSlotPosition: slots.length, requiredTags: ['NewGamingFranchise'] });
+    slots.push({ requiredTags: ['NewGamingFranchise'] });
   }
   if (includeExpansion) {
-    slots.push({ specialSlotPosition: slots.length, requiredTags: ['ExpansionPack'] });
+    slots.push({ requiredTags: ['ExpansionPack'] });
   }
   if (includeRemake) {
-    slots.push({ specialSlotPosition: slots.length, requiredTags: ['PartialRemake', 'Remake', 'Reimagining', 'DirectorsCut'] });
+    slots.push({ requiredTags: ['PartialRemake', 'Remake', 'Reimagining', 'DirectorsCut'] });
   }
   return slots;
 }

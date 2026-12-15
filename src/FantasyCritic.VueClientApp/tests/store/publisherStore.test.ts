@@ -81,7 +81,7 @@ describe('publisherStore confirming positions', () => {
 
   it("sends every slot after a cancel, even when nothing has moved since", () => {
     const store = storeWithPublisher();
-    store.editableGameSlots = [{ slotNumber: 0, publisherGame: { publisherGameID: 'game' } }, { slotNumber: 1 }] as typeof store.editableGameSlots;
+    store.editableGameSlots = [{ slotNumber: 0, publisherGame: { publisherGameID: 'game' } }, { leagueSlot: { slotNumber: 1 } }] as typeof store.editableGameSlots;
     store.cleanGameSlots = store.editableGameSlots;
     store.enterMoveMode();
     store.cancelMoveMode();
