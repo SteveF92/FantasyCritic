@@ -39,7 +39,7 @@ public class LeagueOptions
         LeagueSlotDictionary = LeagueSlots.ToDictionary(x => x.LeagueSlotID);
         StandardGames = LeagueSlots.Count(x => !x.CounterPick);
         CounterPicks = LeagueSlots.Count(x => x.CounterPick);
-        SpecialGameSlots = LeagueSlots.Where(x => x.RequiredTags.Any()).ToList();
+        SpecialGameSlots = LeagueSlots.Where(x => x.IsSpecial).ToList();
     }
 
     public LeagueOptions(LeagueYearParameters parameters)
@@ -72,7 +72,7 @@ public class LeagueOptions
         LeagueSlotDictionary = LeagueSlots.ToDictionary(x => x.LeagueSlotID);
         StandardGames = LeagueSlots.Count(x => !x.CounterPick);
         CounterPicks = LeagueSlots.Count(x => x.CounterPick);
-        SpecialGameSlots = LeagueSlots.Where(x => x.RequiredTags.Any()).ToList();
+        SpecialGameSlots = LeagueSlots.Where(x => x.IsSpecial).ToList();
     }
 
     public int StandardGames { get; }

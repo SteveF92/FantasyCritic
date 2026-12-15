@@ -1,5 +1,4 @@
 using FantasyCritic.Lib.Extensions;
-using FantasyCritic.Web.Models.RoundTrip;
 
 namespace FantasyCritic.Web.Models.Responses;
 
@@ -8,14 +7,8 @@ public class PublisherSlotViewModel
     public PublisherSlotViewModel(PublisherSlot slot, LocalDate currentDate, LeagueYear leagueYear, Publisher publisher,
         SystemWideValues systemWideValues, IReadOnlyDictionary<PublisherGame, Publisher> counterPickedByDictionary)
     {
-        SlotNumber = slot.SlotNumber;
-        OverallSlotNumber = slot.LeagueSlot.GetOverallSlotNumber(leagueYear.Options);
         CounterPick = slot.CounterPick;
-
-        if (slot.LeagueSlot.IsSpecial)
-        {
-            SpecialSlot = new SpecialGameSlotViewModel(slot.LeagueSlot, leagueYear.Options);
-        }
+        LeagueSlot = new LeagueSlotViewModel(slot.LeagueSlot);
 
         if (slot.PublisherGame is not null)
         {
@@ -47,11 +40,10 @@ public class PublisherSlotViewModel
             leagueYear.StandardGamesTaken, leagueYear.TotalNumberOfStandardGames, false);
     }
 
-    public PublisherSlotViewModel(FormerPublisherGame formerGame, int overallSlotNumber, LocalDate currentDate, LeagueYear leagueYear, Publisher publisher)
+    public PublisherSlotViewModel(FormerPublisherGame formerGame, LocalDate currentDate, LeagueYear leagueYear, Publisher publisher)
     {
-        SlotNumber = 0;
-        OverallSlotNumber = overallSlotNumber;
         CounterPick = formerGame.CounterPick;
+
         PublisherGame = new PublisherGameViewModel(formerGame, leagueYear, publisher, currentDate);
         Former = true;
 
@@ -65,10 +57,8 @@ public class PublisherSlotViewModel
         ProjectedFantasyPoints = null;
     }
 
-    public int SlotNumber { get; }
-    public int OverallSlotNumber { get; }
     public bool CounterPick { get; }
-    public SpecialGameSlotViewModel? SpecialSlot { get; }
+    public LeagueSlotViewModel? LeagueSlot { get; }
     public PublisherGameViewModel? PublisherGame { get; }
     public bool Former { get; }
     public IReadOnlyList<string> EligibilityErrors { get; }

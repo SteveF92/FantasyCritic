@@ -10,9 +10,6 @@ public class LeagueYearSettingsResponse
         Year = leagueYear.Year;
         LeagueYearName = leagueYear.LeagueYearName;
 
-        StandardGames = leagueYear.Options.StandardGames;
-        CounterPicks = leagueYear.Options.CounterPicks;
-
         UnrestrictedReleaseStatusDroppableGames = leagueYear.Options.UnrestrictedReleaseStatusDroppableGames;
         if (leagueYear.Options.UnrestrictedReleaseStatusDroppableGames == -1)
         {
@@ -59,7 +56,7 @@ public class LeagueYearSettingsResponse
             .ToList();
 
         Tags = new LeagueTagOptionsViewModel(bannedTags, requiredTags);
-        SpecialGameSlots = leagueYear.Options.SpecialGameSlots.Select(x => new SpecialGameSlotViewModel(x, leagueYear.Options)).ToList();
+        Slots = leagueYear.Options.LeagueSlots.Select(x => new LeagueSlotViewModel(x)).ToList();
         HasSpecialSlots = leagueYear.Options.HasSpecialSlots;
         OneShotMode = leagueYear.OneShotMode;
     }
@@ -67,9 +64,6 @@ public class LeagueYearSettingsResponse
     public Guid LeagueID { get; }
     public int Year { get; }
     public string? LeagueYearName { get; }
-
-    public int StandardGames { get; }
-    public int CounterPicks { get; }
 
     public int UnrestrictedReleaseStatusDroppableGames { get; }
     public int WillNotReleaseDroppableGames { get; }
@@ -93,9 +87,9 @@ public class LeagueYearSettingsResponse
     public string IneligibleGameSystem { get; }
     public LocalDate CounterPickDeadline { get; }
     public LocalDate? MightReleaseDroppableDate { get; }
+    public IReadOnlyList<LeagueSlotViewModel> Slots { get; }
 
     public LeagueTagOptionsViewModel Tags { get; }
-    public List<SpecialGameSlotViewModel> SpecialGameSlots { get; }
     public bool HasSpecialSlots { get; }
     public bool OneShotMode { get; }
 }

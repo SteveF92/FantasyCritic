@@ -39,10 +39,9 @@ public class PublisherViewModel
             .Select(x => new PublisherSlotViewModel(x, currentDate, leagueYear, publisher, systemWideValues, counterPickedByDictionary))
             .ToList();
 
-        var lastOverallSlotNumber = GameSlots.Select(x => x.OverallSlotNumber).DefaultIfEmpty(0).Max();
         FormerGameSlots = publisher.FormerPublisherGames
             .OrderBy(x => x.Timestamp)
-            .Select((x, index) => new PublisherSlotViewModel(x, lastOverallSlotNumber + index + 1, currentDate, leagueYear, publisher))
+            .Select(x => new PublisherSlotViewModel(x, currentDate, leagueYear, publisher))
             .ToList();
 
         AverageCriticScore = publisher.AverageCriticScore;
