@@ -1,6 +1,6 @@
 <template>
   <ul class="cover-art-container" role="list">
-    <li v-for="gameSlot in gameSlots" :key="gameSlot.overallSlotNumber">
+    <li v-for="gameSlot in gameSlots" :key="gameSlot.leagueSlot.leagueSlotID">
       <publisherCoverViewSlot :game-slot="gameSlot"></publisherCoverViewSlot>
     </li>
   </ul>

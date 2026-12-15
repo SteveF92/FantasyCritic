@@ -149,7 +149,7 @@ export default defineComponent({
     },
     publisherSlotsAreFilled(): boolean {
       const userGames = this.requiredUserPublisher.games;
-      const standardGameSlots = this.requiredLeagueYear.settings.standardGames;
+      const standardGameSlots = this.requiredLeagueYear.settings.slots.standardGameSlots.length;
       const userStandardGames = userGames.filter((x) => !x.counterPick);
       return userStandardGames.length >= standardGameSlots;
     },

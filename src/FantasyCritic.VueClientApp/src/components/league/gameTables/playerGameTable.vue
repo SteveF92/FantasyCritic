@@ -55,7 +55,7 @@
       <template v-if="data.item.publisherGame">
         {{ formatScore(data.item.publisherGame.fantasyPoints, 2) }}
       </template>
-      <template v-if="!data.item.publisherGame && data.item.counterPick && leagueYear.supportedYear.finished">-15</template>
+      <template v-if="!data.item.publisherGame && data.item.leagueSlot.counterPick && leagueYear.supportedYear.finished">-15</template>
     </template>
 
     <template #cell(publisherGame.timestamp)="data">
@@ -171,7 +171,7 @@ export default defineComponent({
       return 'btable-player-game-row';
     },
     getRowKey(slot: PublisherSlotViewModel): string {
-      return String(slot.overallSlotNumber);
+      return String(slot.leagueSlot.leagueSlotID);
     },
     getReleaseDate(publisherGame: PublisherGameViewModel): string {
       return formatPublisherGameReleaseDate(publisherGame, false);

@@ -103,7 +103,7 @@ export default defineComponent({
     },
     publisherSlotsAreFilled(): boolean {
       const userGames = this.requiredUserPublisher.games;
-      const counterPickSlots = this.requiredLeagueYear.settings.counterPicks;
+      const counterPickSlots = this.requiredLeagueYear.settings.slots.counterPickSlots.length;
       const counterPicks = userGames.filter((x) => x.counterPick);
       return counterPicks.length >= counterPickSlots;
     }

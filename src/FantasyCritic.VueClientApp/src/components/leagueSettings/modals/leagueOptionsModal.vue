@@ -8,11 +8,11 @@
             <dl class="label-value-list">
               <div>
                 <dt>Total Standard Games:</dt>
-                <dd>{{ rosterCount(leagueYearOptions.standardGames, onlyDraft?.gamesToDraft) }}</dd>
+                <dd>{{ rosterCount(leagueYearOptions.slots.standardGameSlots.length, onlyDraft?.gamesToDraft) }}</dd>
               </div>
               <div>
                 <dt>Total Counter Picks:</dt>
-                <dd>{{ rosterCount(leagueYearOptions.counterPicks, onlyDraft?.counterPicksToDraft) }}</dd>
+                <dd>{{ rosterCount(leagueYearOptions.slots.counterPickSlots.length, onlyDraft?.counterPicksToDraft) }}</dd>
               </div>
               <div>
                 <dt>Special Game Slots:</dt>

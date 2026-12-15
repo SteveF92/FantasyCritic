@@ -220,7 +220,7 @@ export default defineComponent({
       if (this.bidBeingEdited?.counterPick) {
         return true;
       }
-      if (this.droppableGames.length < this.requiredLeagueYear.settings.standardGames) {
+      if (this.droppableGames.length < this.requiredLeagueYear.settings.slots.standardGameSlots.length) {
         return true;
       }
       if (this.conditionalDropID) {

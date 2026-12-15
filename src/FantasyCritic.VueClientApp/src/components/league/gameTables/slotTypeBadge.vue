@@ -15,7 +15,10 @@
         </ul>
       </b-popover>
     </template>
-    <span v-if="!gameSlot.former && !gameSlot.specialSlot && !gameSlot.counterPick" v-b-popover.hover.focus.top="regularText" class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">
+    <span
+      v-if="!gameSlot.former && !gameSlot.specialSlot && !gameSlot.leagueSlot.counterPick"
+      v-b-popover.hover.focus.top="regularText"
+      class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">
       <span aria-hidden="true">REG</span>
       <span class="visually-hidden">{{ regularText.title }}</span>
     </span>
@@ -23,7 +26,7 @@
       <span aria-hidden="true">DRP</span>
       <span class="visually-hidden">{{ droppedText.title }}</span>
     </span>
-    <span v-if="!gameSlot.specialSlot && gameSlot.counterPick" v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">
+    <span v-if="!gameSlot.specialSlot && gameSlot.leagueSlot.counterPick" v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">
       <span aria-hidden="true">CPK</span>
       <span class="visually-hidden">{{ counterPickText.title }}</span>
     </span>
