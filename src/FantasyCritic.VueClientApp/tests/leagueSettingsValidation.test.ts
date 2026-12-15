@@ -2,9 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { ValidationField, ValidationForm } from '@/validation';
+import type { LeagueSlotRequest } from '@/api/clients';
 import { additionalCounterPicksLimit, counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
 
-const validSettings = { standardGames: 10, enableBids: true, bidsOnlyBeforeNextScheduledDraft: false, specialGameSlots: [{ specialSlotPosition: 0, requiredTags: ['NewGame'] }] };
+function newSlots(count: number, requiredTags: string[] = []): LeagueSlotRequest[] {
+  return Array.from({ length: count }, () => ({ requirements: { requiredTags } }));
+}
+
+const validSettings = {
+  slots: { standardGameSlots: [...newSlots(9), ...newSlots(1, ['NewGame'])], counterPickSlots: newSlots(2) },
+  enableBids: true,
+  bidsOnlyBeforeNextScheduledDraft: false
+};
 const oneDraft = [{ gamesToDraft: 8, scheduledDate: undefined }];
 const twoDrafts = [
   { gamesToDraft: 5, scheduledDate: undefined },
@@ -110,24 +119,16 @@ describe('leagueSettingsProblems', () => {
     expect(leagueSettingsProblems(settings, 'Multi Draft', twoDrafts)).toEqual([]);
   });
 
-  it('refuses more special slots than standard games', () => {
-    const settings = { ...validSettings, standardGames: 1, specialGameSlots: [validSettings.specialGameSlots[0], { specialSlotPosition: 1, requiredTags: ['Remake'] }] };
+  it('counts only standard slots as standard games', () => {
+    const settings = { ...validSettings, slots: { standardGameSlots: newSlots(4), counterPickSlots: newSlots(6) } };
 
-    expect(leagueSettingsProblems(settings, 'Standard', [{ gamesToDraft: 1, scheduledDate: undefined }])).toEqual([
-      'You cannot have more special game slots than the number of games per player.'
+    expect(leagueSettingsProblems(settings, 'Standard', [{ gamesToDraft: 5, scheduledDate: undefined }])).toEqual([
+      'Total games to draft across all drafts (5) cannot exceed standard games (4).'
     ]);
   });
 
-  it('wants a tag on every special slot', () => {
-    const settings = { ...validSettings, specialGameSlots: [{ specialSlotPosition: 0, requiredTags: [] }] };
-
-    expect(leagueSettingsProblems(settings, 'Standard', oneDraft)).toEqual(['All of your special slots must list at least one tag.']);
-  });
-
   it('lists every problem it finds', () => {
-    const settings = { ...validSettings, specialGameSlots: [{ specialSlotPosition: 0, requiredTags: [] }] };
-
-    expect(leagueSettingsProblems(settings, 'Multi Draft', [{ gamesToDraft: 11, scheduledDate: undefined }])).toHaveLength(3);
+    expect(leagueSettingsProblems(validSettings, 'Multi Draft', [{ gamesToDraft: 11, scheduledDate: undefined }])).toHaveLength(2);
   });
 });
 
