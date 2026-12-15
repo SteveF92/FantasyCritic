@@ -7,7 +7,6 @@ public class PublisherSlotViewModel
     public PublisherSlotViewModel(PublisherSlot slot, LocalDate currentDate, LeagueYear leagueYear, Publisher publisher,
         SystemWideValues systemWideValues, IReadOnlyDictionary<PublisherGame, Publisher> counterPickedByDictionary)
     {
-        CounterPick = slot.CounterPick;
         LeagueSlot = new LeagueSlotViewModel(slot.LeagueSlot);
 
         if (slot.PublisherGame is not null)
@@ -40,27 +39,8 @@ public class PublisherSlotViewModel
             leagueYear.StandardGamesTaken, leagueYear.TotalNumberOfStandardGames, false);
     }
 
-    public PublisherSlotViewModel(FormerPublisherGame formerGame, LocalDate currentDate, LeagueYear leagueYear, Publisher publisher)
-    {
-        CounterPick = formerGame.CounterPick;
-
-        PublisherGame = new PublisherGameViewModel(formerGame, leagueYear, publisher, currentDate);
-        Former = true;
-
-        EligibilityErrors = [];
-        GameMeetsSlotCriteria = true;
-        GameEligibleInAnyLeagueSlot = true;
-        ShowWarningRow = false;
-        IneligibleGameSystemValue = leagueYear.Options.IneligibleGameSystem.Value;
-        GameIsCancelled = false;
-        CounterPickedGameIsInvalid = false;
-        ProjectedFantasyPoints = null;
-    }
-
-    public bool CounterPick { get; }
-    public LeagueSlotViewModel? LeagueSlot { get; }
+    public LeagueSlotViewModel LeagueSlot { get; }
     public PublisherGameViewModel? PublisherGame { get; }
-    public bool Former { get; }
     public IReadOnlyList<string> EligibilityErrors { get; }
     public bool GameMeetsSlotCriteria { get; }
     public bool GameEligibleInAnyLeagueSlot { get; }
