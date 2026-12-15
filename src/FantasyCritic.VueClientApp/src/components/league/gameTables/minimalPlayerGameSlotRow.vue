@@ -53,7 +53,7 @@ export default defineComponent({
       return this.showProjections && !(this.game && (this.game.fantasyPoints || !this.game.willRelease));
     },
     emptySlotScore(): string {
-      if (this.gameSlot.counterPick && this.requiredSupportedYear.finished) {
+      if (this.gameSlot.leagueSlot.counterPick && this.requiredSupportedYear.finished) {
         return '-15';
       }
 

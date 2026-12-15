@@ -84,7 +84,7 @@ export default defineComponent({
       return getGGCoverArtLinkForGame(this.masterGame, width);
     },
     slotColor(): CSSProperties {
-      if (this.gameSlot.counterPick) {
+      if (this.gameSlot.leagueSlot.counterPick) {
         return {
           backgroundColor: '#aa1e1e'
         };

@@ -1,12 +1,12 @@
 <template>
   <span class="game-name-column">
     <span class="game-name-side">
-      <b-button v-if="moveMode && game && !heldSlot && !gameSlot.counterPick" variant="danger" class="move-button outlined-text position-relative me-1" @click="holdGame">
+      <b-button v-if="moveMode && game && !heldSlot && !gameSlot.leagueSlot.counterPick" variant="danger" class="move-button outlined-text position-relative me-1" @click="holdGame">
         Move
         <span v-if="game" class="visually-hidden">{{ game.gameName }}</span>
       </b-button>
-      <b-button v-if="heldSlot && !gameSlot.counterPick" variant="success" class="move-button outlined-text me-1" @click="placeGame">Here</b-button>
-      <slotTypeBadge v-if="hasSpecialSlots || gameSlot.counterPick || gameSlot.former" :game-slot="gameSlot"></slotTypeBadge>
+      <b-button v-if="heldSlot && !gameSlot.leagueSlot.counterPick" variant="success" class="move-button outlined-text me-1" @click="placeGame">Here</b-button>
+      <slotTypeBadge v-if="hasSpecialSlots || gameSlot.leagueSlot.counterPick || gameSlot.former" :game-slot="gameSlot"></slotTypeBadge>
       <span v-if="game" class="master-game-popover">
         <masterGamePopover v-if="game.masterGame" :master-game="game.masterGame" :show-as-warning="gameSlot.showWarningRow"></masterGamePopover>
         <span v-if="!game.masterGame">{{ game.gameName }}</span>
@@ -19,7 +19,7 @@
       <font-awesome-icon v-if="game.masterGame && game.willReleaseEarlyAccessOnly" v-b-popover.hover.focus="willReleaseEarlyAccessOnlyText" color="white" size="lg" icon="calendar-days" />
       <font-awesome-icon v-if="game.masterGame && game.masterGame.delayContention" v-b-popover.hover.focus="delayContentionText" color="white" size="lg" icon="balance-scale" />
       <font-awesome-icon v-if="game.counterPicked && !game.dropBlocked" v-b-popover.hover.focus="counterPickedText" color="white" size="lg" icon="crosshairs" />
-      <font-awesome-icon v-if="gameSlot.counterPick && counterPickSourcePublisher" v-b-popover.hover.focus="counterPickSourceText" color="white" size="lg" icon="user" />
+      <font-awesome-icon v-if="gameSlot.leagueSlot.counterPick && counterPickSourcePublisher" v-b-popover.hover.focus="counterPickSourceText" color="white" size="lg" icon="user" />
       <font-awesome-icon v-if="game.dropBlocked" v-b-popover.hover.focus="gameDropBlockedText" color="white" size="lg" icon="lock" />
       <font-awesome-icon v-if="game.masterGame && game.masterGame.showNote && game.masterGame.notes" v-b-popover.hover.focus="game.masterGame.notes" color="white" size="lg" icon="flag" />
       <template v-if="game.released && game.masterGame && !supportedYear.finished && !game.criticScore">
@@ -61,7 +61,7 @@
       <font-awesome-icon v-if="gameSlot.counterPickedGameIsInvalid" v-b-popover.hover.focus="counterPickedGameIsInvalidText" color="white" size="lg" icon="exclamation-triangle" />
     </span>
 
-    <span v-if="gameSlot.counterPick && !game" class="game-status">
+    <span v-if="gameSlot.leagueSlot.counterPick && !game" class="game-status">
       <template v-if="!supportedYear.finished">
         Warning!
         <b-popover title="Warning!" teleport-to="body">
@@ -162,13 +162,13 @@ export default defineComponent({
       return this.leagueYear.settings.hasSpecialSlots;
     },
     counterPickSourcePublisher(): PublisherViewModel | null {
-      if (!this.gameSlot.counterPick || !this.game?.masterGame || !this.leagueYear.publishers) {
+      if (!this.gameSlot.leagueSlot.counterPick || !this.game?.masterGame || !this.leagueYear.publishers) {
         return null;
       }
       const masterGameID = this.game.masterGame.masterGameID;
       for (const publisher of this.leagueYear.publishers) {
         for (const slot of publisher.gameSlots) {
-          if (!slot.counterPick && slot.publisherGame?.masterGame?.masterGameID === masterGameID) {
+          if (!slot.leagueSlot.counterPick && slot.publisherGame?.masterGame?.masterGameID === masterGameID) {
             return publisher;
           }
         }

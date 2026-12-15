@@ -78,7 +78,7 @@
         </tr>
       </thead>
       <tbody>
-        <minimalPlayerGameSlotRow v-for="gameSlot in gameSlots" :key="gameSlot.overallSlotNumber" :game-slot="gameSlot"></minimalPlayerGameSlotRow>
+        <minimalPlayerGameSlotRow v-for="gameSlot in gameSlots" :key="gameSlot.leagueSlot.leagueSlotID" :game-slot="gameSlot"></minimalPlayerGameSlotRow>
         <tr class="minimal-game-row">
           <th scope="row" class="total-description">
             <span v-if="!showProjections" class="total-description-text">
@@ -148,7 +148,7 @@ export default defineComponent({
         return this.publisher.gameSlots;
       }
 
-      return orderBy(this.publisher.gameSlots, (x) => `${x.counterPick ? '1' : '0'}-${x.publisherGame?.timestamp ?? 'Z' + String(x.slotNumber).padStart(4, '0')}`);
+      return orderBy(this.publisher.gameSlots, (x) => `${x.leagueSlot.counterPick ? '1' : '0'}-${x.publisherGame?.timestamp ?? 'Z' + String(x.leagueSlot.slotNumber).padStart(4, '0')}`);
     },
     iconIsValid(): boolean {
       return publisherIconIsValid(this.publisher.publisherIcon);
@@ -186,10 +186,8 @@ export default defineComponent({
         return 0;
       }
 
-      const expectedNumberOfCounterPicks = this.requiredLeagueYear.settings.counterPicks;
-      const numberCounterPicks = this.publisher.games.filter((x) => x.counterPick).length;
-      const emptySlots = expectedNumberOfCounterPicks - numberCounterPicks;
-      const points = emptySlots * -15;
+      const emptyCounterPickSlots = this.publisher.gameSlots.filter((x) => x.leagueSlot.counterPick && !x.publisherGame);
+      const points = emptyCounterPickSlots.length * -15;
       return points;
     }
   },
