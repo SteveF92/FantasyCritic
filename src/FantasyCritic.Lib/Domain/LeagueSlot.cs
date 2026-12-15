@@ -32,16 +32,6 @@ public class LeagueSlot : IEquatable<LeagueSlot>
         return leagueOptions.StandardGames + SlotNumber;
     }
 
-    public int? GetSpecialSlotPosition(LeagueOptions leagueOptions)
-    {
-        if (!IsSpecial)
-        {
-            return null;
-        }
-
-        return leagueOptions.SpecialGameSlots.Count(x => x.SlotNumber < SlotNumber);
-    }
-
     public override string ToString()
     {
         var cpk = "";
