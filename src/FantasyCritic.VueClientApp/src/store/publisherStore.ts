@@ -11,7 +11,7 @@ interface PublisherStoreState {
   leagueYear: LeagueYearViewModel | null;
   cleanGameSlots: PublisherSlotViewModel[] | null;
   editableGameSlots: PublisherSlotViewModel[] | null;
-  desiredPositions: Record<number, string | null>;
+  desiredPositions: Record<string, string | null>;
   moveMode: boolean;
   heldSlot: PublisherSlotViewModel | null;
   moveGameError: string;
@@ -83,8 +83,8 @@ export const usePublisherStore = defineStore('publisher', {
       const request: ReorderPublisherGamesRequest = {
         publisherID: this.publisher.publisherID,
         // TODO: NJsonSchema's TypeScript generator drops nullability on dictionary values, so slotStates is typed
-        // { [key: string]: string } though the server takes Dictionary<int, Guid?>. Remove this cast by changing
-        // SlotStates to a list of { SlotNumber, PublisherGameID? } records, a breaking API change.
+        // { [key: string]: string } though the server takes Dictionary<Guid, Guid?>. Remove this cast by changing
+        // SlotStates to a list of { LeagueSlotID, PublisherGameID? } records, a breaking API change.
         slotStates: this.desiredPositions as ReorderPublisherGamesRequest['slotStates']
       };
 
@@ -198,9 +198,9 @@ export const usePublisherStore = defineStore('publisher', {
         }
 
         if (slot.publisherGame) {
-          this.desiredPositions[slot.leagueSlot.slotNumber] = slot.publisherGame.publisherGameID;
+          this.desiredPositions[slot.leagueSlot.leagueSlotID] = slot.publisherGame.publisherGameID;
         } else {
-          this.desiredPositions[slot.leagueSlot.slotNumber] = null;
+          this.desiredPositions[slot.leagueSlot.leagueSlotID] = null;
         }
       }
     }

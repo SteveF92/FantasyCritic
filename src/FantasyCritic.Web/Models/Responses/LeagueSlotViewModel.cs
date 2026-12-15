@@ -19,3 +19,15 @@ public class LeagueSlotViewModel
     public string? SlotName { get; }
     public LeagueSlotRequirementsViewModel Requirements { get; }
 }
+
+public class LeagueSlotListsViewModel
+{
+    public LeagueSlotListsViewModel(LeagueOptions options)
+    {
+        StandardGameSlots = options.StandardGameSlots.Select(x => new LeagueSlotViewModel(x)).ToList();
+        CounterPickSlots = options.CounterPickSlots.Select(x => new LeagueSlotViewModel(x)).ToList();
+    }
+
+    public IReadOnlyList<LeagueSlotViewModel> StandardGameSlots { get; }
+    public IReadOnlyList<LeagueSlotViewModel> CounterPickSlots { get; }
+}
