@@ -10,7 +10,7 @@ using static FantasyCritic.IntegrationTests.Helpers.SlotTestHelpers;
 namespace FantasyCritic.IntegrationTests.Tests.League.Slots;
 
 /// <summary>
-/// ReorderPublisherGames, which takes slot number to game for every standard slot, as the publisher page sends it.
+/// ReorderPublisherGames, which takes slot ID to game for every standard slot, as the publisher page sends it.
 /// Swaps go through a transient state where two games want one slot, and a game can't be moved into a special slot
 /// it doesn't fit unless the league allows it.
 /// </summary>
@@ -172,10 +172,14 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         [3] = roster.Remake.PublisherGameID,
     };
 
-    private static Task ReorderAsync(Roster roster, Dictionary<int, Guid?> slotStates) =>
-        roster.Publisher.Session.League.ReorderPublisherGamesAsync(new ReorderPublisherGamesRequest
+    private static async Task ReorderAsync(Roster roster, Dictionary<int, Guid?> slotStates)
+    {
+        var leagueYear = await roster.League.GetLeagueYearAsync();
+        var publisher = leagueYear.Publishers.Single(x => x.PublisherID == roster.Publisher.PublisherID);
+        await roster.Publisher.Session.League.ReorderPublisherGamesAsync(new ReorderPublisherGamesRequest
         {
             PublisherID = roster.Publisher.PublisherID,
-            SlotStates = slotStates.ToDictionary(x => x.Key.ToString(), x => x.Value),
+            SlotStates = slotStates.ToDictionary(x => GetStandardSlot(publisher, x.Key).LeagueSlot!.LeagueSlotID.ToString(), x => x.Value),
         });
+    }
 }

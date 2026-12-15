@@ -44,13 +44,13 @@ describe('publisherStore move errors', () => {
     vi.spyOn(leagueClient, 'reorderPublisherGames').mockRejectedValue(new ApiException('TypeError: Failed to fetch', 0, '', {}, null));
     const store = storeWithPublisher();
     store.moveMode = true;
-    store.desiredPositions = { 0: 'game' };
+    store.desiredPositions = { slot0: 'game' };
 
     await store.confirmPositions();
 
     expect(store.moveGameError).toBe('Something went wrong.');
     expect(store.moveMode).toBe(true);
-    expect(store.desiredPositions).toEqual({ 0: 'game' });
+    expect(store.desiredPositions).toEqual({ slot0: 'game' });
   });
 
   it('clears the error when a later move succeeds', async () => {
@@ -81,14 +81,17 @@ describe('publisherStore confirming positions', () => {
 
   it("sends every slot after a cancel, even when nothing has moved since", () => {
     const store = storeWithPublisher();
-    store.editableGameSlots = [{ slotNumber: 0, publisherGame: { publisherGameID: 'game' } }, { leagueSlot: { slotNumber: 1 } }] as typeof store.editableGameSlots;
+    store.editableGameSlots = [
+      { leagueSlot: { leagueSlotID: 'slot0' }, publisherGame: { publisherGameID: 'game' } },
+      { leagueSlot: { leagueSlotID: 'slot1' } }
+    ] as typeof store.editableGameSlots;
     store.cleanGameSlots = store.editableGameSlots;
     store.enterMoveMode();
     store.cancelMoveMode();
 
     store.enterMoveMode();
 
-    expect(store.desiredPositions).toEqual({ 0: 'game', 1: null });
+    expect(store.desiredPositions).toEqual({ slot0: 'game', slot1: null });
   });
 
   it('leaves the page alone when the user has gone to another publisher', async () => {

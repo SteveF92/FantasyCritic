@@ -1686,15 +1686,15 @@ public class LeagueController : BaseLeagueController
         return Ok();
     }
 
-    private static Result<IReadOnlyDictionary<LeagueSlot, PublisherGame?>> MapDesiredSlotStates(Dictionary<int, Guid?> requestedSlotStates, LeagueYear leagueYear, Publisher publisher)
+    private static Result<IReadOnlyDictionary<LeagueSlot, PublisherGame?>> MapDesiredSlotStates(Dictionary<Guid, Guid?> requestedSlotStates, LeagueYear leagueYear, Publisher publisher)
     {
         //For the time being, only standard games can move slots
-        var standardSlotsByNumber = leagueYear.Options.LeagueSlots.Where(x => !x.CounterPick).ToDictionary(x => x.SlotNumber);
+        var standardSlotsByID = leagueYear.Options.StandardGameSlots.ToDictionary(x => x.LeagueSlotID);
         var standardGamesByID = publisher.PublisherGames.Where(x => !x.CounterPick).ToDictionary(x => x.PublisherGameID);
 
         //The request must be a complete rearrangement: every standard slot, and every standard game exactly once.
         var requestedGameIDs = requestedSlotStates.Values.Where(x => x.HasValue).Select(x => x!.Value).ToList();
-        bool coversEverySlot = requestedSlotStates.Keys.ToHashSet().SetEquals(standardSlotsByNumber.Keys);
+        bool coversEverySlot = requestedSlotStates.Keys.ToHashSet().SetEquals(standardSlotsByID.Keys);
         bool placesEveryGameOnce = requestedGameIDs.Count == standardGamesByID.Count && requestedGameIDs.ToHashSet().SetEquals(standardGamesByID.Keys);
         if (!coversEverySlot || !placesEveryGameOnce)
         {
@@ -1702,7 +1702,7 @@ public class LeagueController : BaseLeagueController
         }
 
         Dictionary<LeagueSlot, PublisherGame?> slotStates = requestedSlotStates.ToDictionary(
-            x => standardSlotsByNumber[x.Key],
+            x => standardSlotsByID[x.Key],
             x => x.Value.HasValue ? standardGamesByID[x.Value.Value] : null);
         return Result.Success<IReadOnlyDictionary<LeagueSlot, PublisherGame?>>(slotStates);
     }

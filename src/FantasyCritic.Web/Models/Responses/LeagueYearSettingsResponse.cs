@@ -56,7 +56,7 @@ public class LeagueYearSettingsResponse
             .ToList();
 
         Tags = new LeagueTagOptionsViewModel(bannedTags, requiredTags);
-        Slots = leagueYear.Options.LeagueSlots.Select(x => new LeagueSlotViewModel(x)).ToList();
+        Slots = new LeagueSlotListsViewModel(leagueYear.Options);
         HasSpecialSlots = leagueYear.Options.HasSpecialSlots;
         OneShotMode = leagueYear.OneShotMode;
     }
@@ -87,7 +87,7 @@ public class LeagueYearSettingsResponse
     public string IneligibleGameSystem { get; }
     public LocalDate CounterPickDeadline { get; }
     public LocalDate? MightReleaseDroppableDate { get; }
-    public IReadOnlyList<LeagueSlotViewModel> Slots { get; }
+    public LeagueSlotListsViewModel Slots { get; }
 
     public LeagueTagOptionsViewModel Tags { get; }
     public bool HasSpecialSlots { get; }
