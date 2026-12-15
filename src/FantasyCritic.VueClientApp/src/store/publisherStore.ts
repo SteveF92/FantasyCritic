@@ -192,13 +192,17 @@ export const usePublisherStore = defineStore('publisher', {
 
       const standardSlotsOnly = this.editableGameSlots.filter((x) => !x.counterPick);
       this.desiredPositions = {};
-      standardSlotsOnly.forEach((slot) => {
-        if (slot.publisherGame) {
-          this.desiredPositions[slot.slotNumber] = slot.publisherGame.publisherGameID;
-        } else {
-          this.desiredPositions[slot.slotNumber] = null;
+      for (const slot of standardSlotsOnly) {
+        if (!slot.leagueSlot) {
+          throw new Error('Invalid slot selected');
         }
-      });
+
+        if (slot.publisherGame) {
+          this.desiredPositions[slot.leagueSlot.slotNumber] = slot.publisherGame.publisherGameID;
+        } else {
+          this.desiredPositions[slot.leagueSlot.slotNumber] = null;
+        }
+      }
     }
   }
 });
