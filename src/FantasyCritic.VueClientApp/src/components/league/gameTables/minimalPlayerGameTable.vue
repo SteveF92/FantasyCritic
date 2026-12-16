@@ -101,10 +101,9 @@
 import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
-import type { PublisherSlotViewModel, PublisherViewModel } from '@/api/clients';
+import type { LeagueYearViewModel, PublisherSlotViewModel, PublisherViewModel } from '@/api/clients';
 import { orderBy, publisherIconIsValid } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
-import { useLeagueStore } from '@/store/leagueStore';
 import type { PopoverContent } from '@/types/vueTypes';
 import { formatCurrency, formatScore } from '@/utilities/formatters';
 import { shareElementAsImage } from '@/utilities/shareImage';
@@ -129,7 +128,10 @@ export default defineComponent({
     MinimalPlayerGameSlotRow
   },
   props: {
-    publisher: { type: Object as PropType<PublisherViewModel>, required: true }
+    publisher: { type: Object as PropType<PublisherViewModel>, required: true },
+    leagueYear: { type: Object as PropType<LeagueYearViewModel>, required: true },
+    showProjections: { type: Boolean },
+    draftOrderView: { type: Boolean }
   },
   data(): MinimalPlayerGameTableData {
     return {
@@ -137,9 +139,7 @@ export default defineComponent({
     };
   },
   computed: {
-    ...mapState(useAuthStore, ['isPlusUser', 'userInfo']),
-    ...mapState(useLeagueStore, ['requiredLeagueYear', 'showProjections', 'draftOrderView']),
-    ...mapState(useAuthStore, ['decimalsToShow']),
+    ...mapState(useAuthStore, ['isPlusUser', 'userInfo', 'decimalsToShow']),
     userIsPublisher(): boolean {
       return !!this.userInfo && this.publisher.userID === this.userInfo.userID;
     },
@@ -158,15 +158,13 @@ export default defineComponent({
         return true;
       }
       if (
-        (this.requiredLeagueYear.settings.willReleaseDroppableGames === -1 && this.requiredLeagueYear.settings.willNotReleaseDroppableGames === -1) ||
-        this.requiredLeagueYear.settings.unrestrictedReleaseStatusDroppableGames === -1
+        (this.leagueYear.settings.willReleaseDroppableGames === -1 && this.leagueYear.settings.willNotReleaseDroppableGames === -1) ||
+        this.leagueYear.settings.unrestrictedReleaseStatusDroppableGames === -1
       ) {
         return false;
       }
       return (
-        this.requiredLeagueYear.settings.willReleaseDroppableGames > 0 ||
-        this.requiredLeagueYear.settings.willNotReleaseDroppableGames > 0 ||
-        this.requiredLeagueYear.settings.unrestrictedReleaseStatusDroppableGames > 0
+        this.leagueYear.settings.willReleaseDroppableGames > 0 || this.leagueYear.settings.willNotReleaseDroppableGames > 0 || this.leagueYear.settings.unrestrictedReleaseStatusDroppableGames > 0
       );
     },
     showRoundingWarning(): boolean {
@@ -182,7 +180,7 @@ export default defineComponent({
       return roundedTotal !== roundedSum;
     },
     getEmptyCounterPickSlotPoints(): number {
-      if (!this.requiredLeagueYear.supportedYear.finished) {
+      if (!this.leagueYear.supportedYear.finished) {
         return 0;
       }
 
