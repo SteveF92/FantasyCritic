@@ -38,6 +38,7 @@ import type { MasterGameYearViewModel, PublisherGameViewModel, PublisherSlotView
 import { formatPublisherGameReleaseDate, roundNumber } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
+import { slotHasRequirements } from '@/utilities/leagueSlots';
 import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
@@ -90,7 +91,7 @@ export default defineComponent({
         };
       }
 
-      if (this.gameSlot.leagueSlot.requirements.requiredTags.length === 0) {
+      if (!slotHasRequirements(this.gameSlot.leagueSlot.requirements)) {
         return {
           backgroundColor: '#cccccc'
         };

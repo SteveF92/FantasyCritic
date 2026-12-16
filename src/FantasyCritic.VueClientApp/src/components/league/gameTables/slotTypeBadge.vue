@@ -1,6 +1,6 @@
 <template>
   <span>
-    <template v-if="gameSlot.leagueSlot.requirements.requiredTags.length > 0">
+    <template v-if="hasRequirements">
       <masterGameTagBadge v-if="gameSlot.leagueSlot.requirements.requiredTags.length === 1" :tag-name="gameSlot.leagueSlot.requirements.requiredTags[0]" short class="slot-badge"></masterGameTagBadge>
       <b-popover v-else placement="top" title="Flex Slot" teleport-to="body">
         <template #target>
@@ -15,17 +15,11 @@
         </ul>
       </b-popover>
     </template>
-    <span
-      v-if="gameSlot.leagueSlot.requirements.requiredTags.length === 0 && !gameSlot.leagueSlot.counterPick"
-      v-b-popover.hover.focus.top="regularText"
-      class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">
+    <span v-if="!hasRequirements && !gameSlot.leagueSlot.counterPick" v-b-popover.hover.focus.top="regularText" class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">
       <span aria-hidden="true">REG</span>
       <span class="visually-hidden">{{ regularText.title }}</span>
     </span>
-    <span
-      v-if="gameSlot.leagueSlot.requirements.requiredTags.length === 0 && gameSlot.leagueSlot.counterPick"
-      v-b-popover.hover.focus.top="counterPickText"
-      class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">
+    <span v-if="!hasRequirements && gameSlot.leagueSlot.counterPick" v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">
       <span aria-hidden="true">CPK</span>
       <span class="visually-hidden">{{ counterPickText.title }}</span>
     </span>
@@ -37,6 +31,7 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { PublisherSlotViewModel } from '@/api/clients';
 import type { PopoverContent } from '@/types/vueTypes';
+import { slotHasRequirements } from '@/utilities/leagueSlots';
 import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
@@ -50,12 +45,7 @@ export default defineComponent({
       title: 'Counter Pick',
       body: 'This slot is for counter picks, which are bets against a game. See the FAQ for more details.'
     };
-    const droppedText: PopoverContent = {
-      title: 'Dropped',
-      body: "This game is no longer on this publisher's lineup."
-    };
-
-    return { regularText, counterPickText, droppedText, getMatchingTag, getMultiBadgeColor };
+    return { regularText, counterPickText, getMatchingTag, getMultiBadgeColor };
   },
   components: {
     MasterGameTagBadge
@@ -63,6 +53,11 @@ export default defineComponent({
   props: {
     gameSlot: { type: Object as PropType<PublisherSlotViewModel>, required: true },
     hideBackground: { type: Boolean }
+  },
+  computed: {
+    hasRequirements(): boolean {
+      return slotHasRequirements(this.gameSlot.leagueSlot.requirements);
+    }
   }
 });
 </script>
@@ -79,10 +74,6 @@ export default defineComponent({
 
 .counter-pick-badge {
   background-color: #aa1e1e;
-}
-
-.dropped-badge {
-  background-color: black;
 }
 
 .no-background {

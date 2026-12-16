@@ -166,7 +166,7 @@ export default defineComponent({
   watch: {
     sortOrderMode: function (): void {
       if (!this.sortOrderMode) {
-        this.sortBy = [{ key: 'overallSlotNumber', order: 'asc' }];
+        this.sortBy = [];
       }
     }
   },
