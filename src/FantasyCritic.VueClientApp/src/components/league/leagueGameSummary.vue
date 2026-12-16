@@ -14,7 +14,7 @@
     <div class="publishers-space">
       <div class="publishers">
         <div v-for="publisher in publishers" :id="publisher.publisherID" :key="publisher.publisherID">
-          <minimalPlayerGameTable :publisher="publisher" :league-year="requiredLeagueYear"></minimalPlayerGameTable>
+          <minimalPlayerGameTable :publisher="publisher" :league-year="requiredLeagueYear" :show-projections="showProjections" :draft-order-view="draftOrderView"></minimalPlayerGameTable>
         </div>
       </div>
     </div>
