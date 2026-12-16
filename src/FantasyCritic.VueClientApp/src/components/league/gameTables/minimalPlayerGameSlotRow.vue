@@ -1,7 +1,7 @@
 <template>
   <tr :class="{ 'table-warning': gameSlot.showWarningRow }" class="minimal-game-row">
     <td>
-      <gameNameColumn :league-year="requiredLeagueYear" :publisherGame="game" :game-slot="gameSlot"></gameNameColumn>
+      <gameNameColumn :league-year="leagueYear" :publisher-game="game" :game-slot="gameSlot"></gameNameColumn>
     </td>
     <td class="score-column">
       <template v-if="scoreColumnMode === 'RealScore'">{{ formatScore(game?.criticScore, decimalsToShow) }}</template>
@@ -20,7 +20,7 @@ import { mapState } from 'pinia';
 
 import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
-import { useLeagueStore } from '@/store/leagueStore';
+import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import { formatScore } from '@/utilities/formatters';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 
@@ -31,16 +31,17 @@ export default defineComponent({
     GameNameColumn
   },
   props: {
-    gameSlot: { type: Object as PropType<PublisherSlotViewModel>, required: true }
+    gameSlot: { type: Object as PropType<PublisherSlotViewModel>, required: true },
+    leagueYear: { type: Object as PropType<GameTableLeagueYear>, required: true },
+    showProjections: { type: Boolean }
   },
   computed: {
-    ...mapState(useLeagueStore, ['requiredLeagueYear', 'showProjections', 'requiredSupportedYear']),
     ...mapState(useAuthStore, ['decimalsToShow']),
     game(): PublisherGameViewModel | undefined {
       return this.gameSlot.publisherGame;
     },
     scoreColumnMode(): ScoreColumnMode {
-      if (this.game && (this.game.fantasyPoints || !this.game.willRelease || this.game.criticScore || this.game.released || this.requiredSupportedYear.finished)) {
+      if (this.game && (this.game.fantasyPoints || !this.game.willRelease || this.game.criticScore || this.game.released || this.leagueYear.supportedYear.finished)) {
         return 'RealScore';
       }
       if (this.showProjections) {
@@ -53,7 +54,7 @@ export default defineComponent({
       return this.showProjections && !(this.game && (this.game.fantasyPoints || !this.game.willRelease));
     },
     emptySlotScore(): string {
-      if (this.gameSlot.leagueSlot.counterPick && this.requiredSupportedYear.finished) {
+      if (this.gameSlot.leagueSlot.counterPick && this.leagueYear.supportedYear.finished) {
         return '-15';
       }
 
