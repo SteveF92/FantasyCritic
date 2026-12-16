@@ -78,7 +78,12 @@
         </tr>
       </thead>
       <tbody>
-        <minimalPlayerGameSlotRow v-for="gameSlot in gameSlots" :key="gameSlot.leagueSlot.leagueSlotID" :game-slot="gameSlot"></minimalPlayerGameSlotRow>
+        <minimalPlayerGameSlotRow
+          v-for="gameSlot in gameSlots"
+          :key="gameSlot.leagueSlot.leagueSlotID"
+          :game-slot="gameSlot"
+          :league-year="leagueYear"
+          :show-projections="showProjections"></minimalPlayerGameSlotRow>
         <tr class="minimal-game-row">
           <th scope="row" class="total-description">
             <span v-if="!showProjections" class="total-description-text">
@@ -101,9 +106,10 @@
 import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
-import type { LeagueYearViewModel, PublisherSlotViewModel, PublisherViewModel } from '@/api/clients';
+import type { PublisherSlotViewModel, PublisherViewModel } from '@/api/clients';
 import { orderBy, publisherIconIsValid } from '@/globalFunctions';
 import { useAuthStore } from '@/store/authStore';
+import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import type { PopoverContent } from '@/types/vueTypes';
 import { formatCurrency, formatScore } from '@/utilities/formatters';
 import { shareElementAsImage } from '@/utilities/shareImage';
@@ -129,7 +135,7 @@ export default defineComponent({
   },
   props: {
     publisher: { type: Object as PropType<PublisherViewModel>, required: true },
-    leagueYear: { type: Object as PropType<LeagueYearViewModel>, required: true },
+    leagueYear: { type: Object as PropType<GameTableLeagueYear>, required: true },
     showProjections: { type: Boolean },
     draftOrderView: { type: Boolean }
   },

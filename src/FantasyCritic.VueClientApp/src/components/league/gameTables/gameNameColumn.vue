@@ -102,9 +102,10 @@
 import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
-import type { LeagueYearViewModel, PublisherGameViewModel, PublisherSlotViewModel, PublisherViewModel, SupportedYearViewModel } from '@/api/clients';
+import type { PublisherGameViewModel, PublisherSlotViewModel, PublisherViewModel } from '@/api/clients';
 import { formatLongDate } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
+import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import type { PopoverContent } from '@/types/vueTypes';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
@@ -168,13 +169,13 @@ export default defineComponent({
     SlotTypeBadge
   },
   props: {
-    leagueYear: { type: Object as PropType<LeagueYearViewModel>, required: true },
+    leagueYear: { type: Object as PropType<GameTableLeagueYear>, required: true },
     publisherGame: { type: Object as PropType<PublisherGameViewModel>, default: undefined },
     gameSlot: { type: [Object, null] as PropType<PublisherSlotViewModel | null>, required: true }
   },
   computed: {
     ...mapState(usePublisherStore, ['moveMode', 'heldSlot']),
-    supportedYear(): SupportedYearViewModel {
+    supportedYear(): GameTableLeagueYear['supportedYear'] {
       return this.leagueYear.supportedYear;
     },
     counterPickDeadline(): string {
