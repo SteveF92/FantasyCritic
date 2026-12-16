@@ -1,7 +1,7 @@
 <template>
   <tr :class="{ 'table-warning': gameSlot.showWarningRow }" class="minimal-game-row">
     <td>
-      <gameNameColumn :league-year="requiredLeagueYear" :game="game" :game-slot="gameSlot"></gameNameColumn>
+      <gameNameColumn :league-year="requiredLeagueYear" :publisherGame="game" :game-slot="gameSlot"></gameNameColumn>
     </td>
     <td class="score-column">
       <template v-if="scoreColumnMode === 'RealScore'">{{ formatScore(game?.criticScore, decimalsToShow) }}</template>
