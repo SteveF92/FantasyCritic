@@ -1,32 +1,31 @@
 <template>
   <span>
-    <template v-if="!gameSlot.former && gameSlot.specialSlot">
-      <masterGameTagBadge v-if="gameSlot.specialSlot.requiredTags.length === 1" :tag-name="gameSlot.specialSlot.requiredTags[0]" short class="slot-badge"></masterGameTagBadge>
+    <template v-if="gameSlot.leagueSlot.requirements.requiredTags.length > 0">
+      <masterGameTagBadge v-if="gameSlot.leagueSlot.requirements.requiredTags.length === 1" :tag-name="gameSlot.leagueSlot.requirements.requiredTags[0]" short class="slot-badge"></masterGameTagBadge>
       <b-popover v-else placement="top" title="Flex Slot" teleport-to="body">
         <template #target>
-          <span class="badge tag-badge slot-badge mg-badge-text" :style="getMultiBadgeColor(gameSlot.specialSlot.requiredTags)" :class="{ 'no-background': hideBackground }">
+          <span class="badge tag-badge slot-badge mg-badge-text" :style="getMultiBadgeColor(gameSlot.leagueSlot.requirements.requiredTags)" :class="{ 'no-background': hideBackground }">
             <span aria-hidden="true">FLX</span>
             <span class="visually-hidden">Flex Slot</span>
           </span>
         </template>
         <p>A game in this slot must have at least one of these tags:</p>
         <ul>
-          <li v-for="tagName in gameSlot.specialSlot.requiredTags" :key="tagName">{{ getMatchingTag(tagName).readableName }}</li>
+          <li v-for="tagName in gameSlot.leagueSlot.requirements.requiredTags" :key="tagName">{{ getMatchingTag(tagName).readableName }}</li>
         </ul>
       </b-popover>
     </template>
     <span
-      v-if="!gameSlot.former && !gameSlot.specialSlot && !gameSlot.leagueSlot.counterPick"
+      v-if="gameSlot.leagueSlot.requirements.requiredTags.length === 0 && !gameSlot.leagueSlot.counterPick"
       v-b-popover.hover.focus.top="regularText"
       class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">
       <span aria-hidden="true">REG</span>
       <span class="visually-hidden">{{ regularText.title }}</span>
     </span>
-    <span v-if="gameSlot.former" v-b-popover.hover.focus.top="droppedText" class="badge tag-badge dropped-badge slot-badge mg-badge-text">
-      <span aria-hidden="true">DRP</span>
-      <span class="visually-hidden">{{ droppedText.title }}</span>
-    </span>
-    <span v-if="!gameSlot.specialSlot && gameSlot.leagueSlot.counterPick" v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">
+    <span
+      v-if="gameSlot.leagueSlot.requirements.requiredTags.length === 0 && gameSlot.leagueSlot.counterPick"
+      v-b-popover.hover.focus.top="counterPickText"
+      class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">
       <span aria-hidden="true">CPK</span>
       <span class="visually-hidden">{{ counterPickText.title }}</span>
     </span>

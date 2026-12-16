@@ -34,7 +34,7 @@
     </template>
 
     <template #cell(publisherGame.gameName)="data">
-      <gameNameColumn :league-year="leagueYear" :game-slot="data.item"></gameNameColumn>
+      <gameNameColumn :league-year="leagueYear" :game-slot="data.item.slot" :publisher-game="data.item.publisherGame"></gameNameColumn>
     </template>
 
     <template #cell(publisherGame.masterGame.maximumReleaseDate)="data">
@@ -55,7 +55,7 @@
       <template v-if="data.item.publisherGame">
         {{ formatScore(data.item.publisherGame.fantasyPoints, 2) }}
       </template>
-      <template v-if="!data.item.publisherGame && data.item.leagueSlot.counterPick && leagueYear.supportedYear.finished">-15</template>
+      <template v-if="!data.item.publisherGame && data.item.slot?.leagueSlot.counterPick && leagueYear.supportedYear.finished">-15</template>
     </template>
 
     <template #cell(publisherGame.timestamp)="data">
@@ -89,6 +89,10 @@ import { usePublisherStore } from '@/store/publisherStore';
 import { formatScore } from '@/utilities/formatters';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 
+type PlayerGameTableRow =
+  | { key: string; slot: PublisherSlotViewModel; publisherGame: PublisherGameViewModel | undefined; projectedFantasyPoints: number | undefined }
+  | { key: string; slot: null; publisherGame: PublisherGameViewModel; projectedFantasyPoints: undefined };
+
 interface PlayerGameTableData {
   sortBy: BTableSortBy[];
 }
@@ -104,23 +108,31 @@ export default defineComponent({
   },
   computed: {
     ...mapState(usePublisherStore, ['publisher', 'leagueYear', 'gameSlots', 'sortOrderMode', 'includeRemovedInSorted']),
-    tableItems(): PublisherSlotViewModel[] {
+    tableItems(): PlayerGameTableRow[] {
       if (!this.publisher || !this.gameSlots) {
         return [];
       }
 
+      const slotRows: PlayerGameTableRow[] = this.publisher.gameSlots.map((x) => ({
+        key: x.leagueSlot.leagueSlotID,
+        slot: x,
+        publisherGame: x.publisherGame,
+        projectedFantasyPoints: x.projectedFantasyPoints
+      }));
+
       if (!this.sortOrderMode) {
-        return this.gameSlots;
+        return slotRows;
       }
 
-      const slotsWithGames = this.publisher.gameSlots.filter((x) => !!x.publisherGame);
+      const slotsWithGames: PlayerGameTableRow[] = slotRows.filter((x) => !!x.publisherGame);
       if (!this.includeRemovedInSorted) {
         return slotsWithGames;
       }
 
-      return slotsWithGames.concat(this.publisher.formerGameSlots);
+      const formerGamesAsSlots: PlayerGameTableRow[] = this.publisher.formerGames.map((x) => ({ key: x.publisherGameID, slot: null, publisherGame: x, projectedFantasyPoints: undefined }));
+      return slotsWithGames.concat(formerGamesAsSlots);
     },
-    tableFields(): TableField<PublisherSlotViewModel>[] {
+    tableFields(): TableField<PlayerGameTableRow>[] {
       return [
         { key: 'publisherGame.gameName', label: 'Game Name', sortable: this.sortOrderMode, thClass: ['bg-primary', 'btable-player-table-header'], class: ['full-table-game-name-column'] },
         { key: 'publisherGame.masterGame.maximumReleaseDate', label: 'Release Date', sortable: this.sortOrderMode, thClass: ['bg-primary', 'btable-player-table-header', 'release-date-column'] },
@@ -160,18 +172,18 @@ export default defineComponent({
   },
   methods: {
     formatScore,
-    publisherGameRowClass(item: PublisherSlotViewModel | null, type: TableRowType): TableStrictClassValue {
+    publisherGameRowClass(item: PlayerGameTableRow | null, type: TableRowType): TableStrictClassValue {
       if (!item || type !== 'row') {
         return '';
       }
-      if (item.publisherGame && item.showWarningRow && !item.gameIsCancelled) {
+      if (item.publisherGame && item.slot?.showWarningRow && !item.slot?.gameIsCancelled) {
         return ['btable-player-game-row', 'table-warning'];
       }
 
       return 'btable-player-game-row';
     },
-    getRowKey(slot: PublisherSlotViewModel): string {
-      return String(slot.leagueSlot.leagueSlotID);
+    getRowKey(row: PlayerGameTableRow): string {
+      return row.key;
     },
     getReleaseDate(publisherGame: PublisherGameViewModel): string {
       return formatPublisherGameReleaseDate(publisherGame, false);

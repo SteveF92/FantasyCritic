@@ -22,16 +22,6 @@ public class LeagueSlot : IEquatable<LeagueSlot>
 
     public LeagueSlot WithSlotNumber(int slotNumber) => new LeagueSlot(LeagueSlotID, CounterPick, slotNumber, SlotName, RequiredTags);
 
-    public int GetOverallSlotNumber(LeagueOptions leagueOptions)
-    {
-        if (!CounterPick)
-        {
-            return SlotNumber;
-        }
-
-        return leagueOptions.StandardGames + SlotNumber;
-    }
-
     public override string ToString()
     {
         var cpk = "";
