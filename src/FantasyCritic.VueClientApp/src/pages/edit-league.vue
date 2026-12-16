@@ -27,7 +27,7 @@
         <template v-if="!isMultiDraft && firstDraft && !oneShotMode" #draft-settings>
           <DraftCreationSettings
             v-model="firstDraftAsList"
-            :standard-games="leagueYearSettings.standardGames"
+            :standard-games="leagueYearSettings.slots.standardGameSlots.length"
             game-mode="Standard"
             edit-mode
             :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
@@ -53,9 +53,18 @@
 import { defineComponent } from 'vue';
 import type { RouteLocationNormalized } from 'vue-router';
 
-import { leagueClient, leagueManagerClient, type DraftSettingsRequest, type EditLeagueYearRequest, type LeagueYearSettingsRequest, type LeagueYearViewModel } from '@/api/clients';
+import {
+  leagueClient,
+  leagueManagerClient,
+  type DraftSettingsRequest,
+  type EditLeagueYearRequest,
+  type LeagueYearSettingsRequest,
+  type LeagueYearSettingsResponse,
+  type LeagueYearViewModel
+} from '@/api/clients';
 import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
 import { leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueYearSettings from '@/components/leagueSettings/leagueYearSettings.vue';
@@ -78,6 +87,39 @@ definePage({
     };
   }
 });
+
+function settingsRequestFromResponse(settings: LeagueYearSettingsResponse): LeagueYearSettingsRequest {
+  return {
+    year: settings.year,
+    leagueYearName: settings.leagueYearName,
+    slots: {
+      standardGameSlots: settings.slots.standardGameSlots.map(slotRequestFromViewModel),
+      counterPickSlots: settings.slots.counterPickSlots.map(slotRequestFromViewModel)
+    },
+    unrestrictedReleaseStatusDroppableGames: settings.unrestrictedReleaseStatusDroppableGames,
+    willNotReleaseDroppableGames: settings.willNotReleaseDroppableGames,
+    willReleaseDroppableGames: settings.willReleaseDroppableGames,
+    unlimitedUnrestrictedReleaseStatusDroppableGames: settings.unlimitedUnrestrictedReleaseStatusDroppableGames,
+    unlimitedWillNotReleaseDroppableGames: settings.unlimitedWillNotReleaseDroppableGames,
+    unlimitedWillReleaseDroppableGames: settings.unlimitedWillReleaseDroppableGames,
+    dropOnlyDraftGames: settings.dropOnlyDraftGames,
+    grantSuperDrops: settings.grantSuperDrops,
+    counterPicksBlockDrops: settings.counterPicksBlockDrops,
+    allowMoveIntoIneligible: settings.allowMoveIntoIneligible,
+    minimumBidAmount: settings.minimumBidAmount,
+    enableBids: settings.enableBids,
+    bidsOnlyBeforeNextScheduledDraft: settings.bidsOnlyBeforeNextScheduledDraft,
+    pickupSystem: settings.pickupSystem,
+    scoringSystem: settings.scoringSystem,
+    tradingSystem: settings.tradingSystem,
+    tiebreakSystem: settings.tiebreakSystem,
+    releaseSystem: settings.releaseSystem,
+    ineligibleGameSystem: settings.ineligibleGameSystem,
+    counterPickDeadline: settings.counterPickDeadline,
+    mightReleaseDroppableDate: settings.mightReleaseDroppableDate,
+    tags: { banned: [...settings.tags.banned], required: [...settings.tags.required] }
+  };
+}
 
 interface EditLeagueData {
   leagueYearSettings: LeagueYearSettingsRequest | null;
@@ -174,7 +216,7 @@ export default defineComponent({
       if (!this.oneShotMode || !this.leagueYearSettings) {
         return;
       }
-      this.firstDraft = buildOneShotDraft(this.leagueYearSettings.standardGames, this.leagueYearSettings.counterPicks, this.firstDraft ?? undefined);
+      this.firstDraft = buildOneShotDraft(this.leagueYearSettings.slots.standardGameSlots.length, this.leagueYearSettings.slots.counterPickSlots.length, this.firstDraft ?? undefined);
     },
     async fetchLeagueYear(): Promise<void> {
       const result = await this.load.makeRequest(() => leagueClient.getLeagueYear(this.leagueid, this.year, undefined), 'Something went wrong when loading the league.');
@@ -184,7 +226,7 @@ export default defineComponent({
 
       const leagueYear = result.value;
       this.leagueYear = leagueYear;
-      this.leagueYearSettings = leagueYear.settings;
+      this.leagueYearSettings = settingsRequestFromResponse(leagueYear.settings);
       this.leagueYearName = leagueYear.settings.leagueYearName ?? null;
       if (!this.isMultiDraft && leagueYear.drafts && leagueYear.drafts.length > 0) {
         const d = leagueYear.drafts[0];
@@ -193,7 +235,9 @@ export default defineComponent({
           scheduledDate: d.scheduledDate ?? undefined,
           gamesToDraft: d.gamesToDraft,
           counterPicksToDraft: d.counterPicksToDraft,
-          counterPicksMustBeFromThisDraft: d.counterPicksMustBeFromThisDraft
+          counterPicksMustBeFromThisDraft: d.counterPicksMustBeFromThisDraft,
+          standardGameDraftOrderMode: d.standardGameDraftOrderMode,
+          counterPickDraftOrderMode: d.counterPickDraftOrderMode
         };
       }
       this.syncOneShotDraft();

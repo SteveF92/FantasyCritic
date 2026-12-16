@@ -61,13 +61,7 @@
           </div>
           <b-button variant="secondary" @click="unlockPresets">Select a different preset</b-button>
         </div>
-        <leagueYearSettings
-          v-model="leagueYearSettings"
-          :year="initialYear"
-          :game-mode="presetInput.gameMode"
-          :experience-level="presetInput.experienceLevel"
-          :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
-          fresh-settings>
+        <leagueYearSettings v-model="leagueYearSettings" :year="initialYear" :game-mode="presetInput.gameMode" :is-multi-draft="presetInput.gameMode === 'Multi Draft'" fresh-settings>
           <template v-if="presetInput.gameMode !== 'One Shot'" #draft-settings>
             <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">These leagues will have multiple drafts. You need to add a least two now, but you can add more later.</div>
             <DraftCreationSettings

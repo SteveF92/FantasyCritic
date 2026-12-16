@@ -93,7 +93,7 @@ needs a compact form, such as the current step's number and name, since six labe
 | Step | State |
 |---|---|
 | 1 The scheduledDate report | Done: the cause is on main's Edit League path, already fixed on this branch in `d1a43bbf1`. |
-| 2 Interim roster control | Not started. |
+| 2 Interim roster control | Done. Manage Drafts still fails the type-check; it's Step 5 of the slot editor plan. |
 | 3 Section components and per-step problems | Not started. |
 | 4 The stepper component | Not started. |
 | 5 Create League on the stepper | Not started. |
@@ -140,6 +140,20 @@ Step 8, once `IntegrationTestSupport` builds.
 
 Done when the settings pages type-check, the three pages work in the browser, and Edit League keeps slot IDs on a save
 that changes nothing.
+
+How it came out (2026-12-16):
+
+- `useRosterSlots` holds the standard slots as rows that know whether they're special, so a special slot with no tags
+  chosen yet stays on screen. The rules are plain functions in `utilities/leagueSlots.ts`, with Vitest coverage.
+- New regular slots go after the last regular slot; a lower count removes the last regular slots, then the last special
+  ones. Add Special Slot turns the last regular slot into a special one and moves it to the end, so the number of games
+  doesn't change, as before; it's disabled when every slot is special. Remove turns the special slot back into a regular
+  one, after the last regular slot.
+- The count inputs apply on change (blur, Enter or the spinner), not on every keystroke: typing "10" passed through
+  "1", which removed special slots.
+- Edit League builds its request from the response field by field, copying each slot's ID. Checked on the seeded
+  database: a save with no change, then one more game and a draft date, kept every existing slot ID, put the new slot
+  after the last regular one, and saved the date.
 
 ## Step 3: Section components and per-step problems (Claude)
 

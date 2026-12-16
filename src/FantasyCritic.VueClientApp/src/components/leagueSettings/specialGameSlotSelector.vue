@@ -9,22 +9,29 @@
       Please, please, don't allow the tag 'Port'. These games very very rarely get new OpenCritic pages, so we usually end up assigning the points from the original game. You're free to allow the tag,
       but please be aware that this is an "unsupported" feature.
     </b-alert>
-    <section v-for="specialGameSlot in modelValue" :key="specialGameSlot.specialSlotPosition" class="special-game-slot">
+    <section v-for="(specialSlot, index) in specialSlots" :key="specialSlot.key" class="special-game-slot">
       <div class="special-slot-header">
-        <h3>Special Slot {{ specialGameSlot.specialSlotPosition + 1 }}</h3>
-        <b-button variant="danger" size="sm" @click="removeSlot(specialGameSlot)">
+        <h3>Special Slot {{ index + 1 }}</h3>
+        <b-button variant="danger" size="sm" @click="$emit('remove', specialSlot.key)">
           Remove
-          <span class="visually-hidden">Special Slot {{ specialGameSlot.specialSlotPosition + 1 }}</span>
+          <span class="visually-hidden">Special Slot {{ index + 1 }}</span>
         </b-button>
       </div>
-      <label :for="`specialSlotTags-${specialGameSlot.specialSlotPosition}`" class="visually-hidden">Tags for Special Slot {{ specialGameSlot.specialSlotPosition + 1 }}</label>
+      <label :for="`specialSlotTags-${index}`" class="visually-hidden">Tags for Special Slot {{ index + 1 }}</label>
       <masterGameTagSelector
-        :id="`specialSlotTags-${specialGameSlot.specialSlotPosition}`"
-        :model-value="getMatchingTags(specialGameSlot.requiredTags)"
-        @update:model-value="(tags) => updateTagsForSlot(specialGameSlot, tags)"></masterGameTagSelector>
+        :id="`specialSlotTags-${index}`"
+        :model-value="getMatchingTags(specialSlot.requiredTags)"
+        @update:model-value="
+          (tags) =>
+            $emit(
+              'update-tags',
+              specialSlot.key,
+              tags.map((tag) => tag.name)
+            )
+        "></masterGameTagSelector>
     </section>
     <div>
-      <b-button variant="primary" @click="addSlot">Add Special Slot</b-button>
+      <b-button variant="primary" :disabled="!canAdd" @click="$emit('add')">Add Special Slot</b-button>
     </div>
   </div>
 </template>
@@ -32,66 +39,33 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
-import type { MasterGameTagViewModel } from '@/api/clients';
 import { getMatchingTags } from '@/utilities/masterGameTags';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
+import type { SpecialSlotRow } from '@/composables/useRosterSlots';
 
 export default defineComponent({
   components: {
     MasterGameTagSelector
   },
   props: {
-    modelValue: { type: Array as PropType<SpecialGameSlotViewModel[]>, required: true }
+    specialSlots: { type: Array as PropType<SpecialSlotRow[]>, required: true },
+    canAdd: { type: Boolean, required: true }
   },
   emits: {
-    'update:modelValue': (_value: SpecialGameSlotViewModel[]) => true
+    add: () => true,
+    remove: (_key: number) => true,
+    'update-tags': (_key: number, _requiredTags: string[]) => true
   },
   computed: {
-    computedModelValue: {
-      get(): SpecialGameSlotViewModel[] {
-        return this.modelValue;
-      },
-      set(newValue: SpecialGameSlotViewModel[]): void {
-        this.$emit('update:modelValue', newValue);
-      }
-    },
     showNoTagsWarning(): boolean {
-      return this.modelValue.some((x) => x.requiredTags.length === 0);
+      return this.specialSlots.some((x) => x.requiredTags.length === 0);
     },
     showPortDanger(): boolean {
-      return this.modelValue.some((x) => x.requiredTags.some((y) => y === 'Port'));
+      return this.specialSlots.some((x) => x.requiredTags.some((y) => y === 'Port'));
     }
   },
   methods: {
-    getMatchingTags,
-    removeSlot(specialSlot: SpecialGameSlotViewModel): void {
-      const newValue = this.computedModelValue
-        .filter((x) => x.specialSlotPosition !== specialSlot.specialSlotPosition)
-        .map((x, index) => ({ specialSlotPosition: index, requiredTags: x.requiredTags }));
-
-      this.computedModelValue = newValue;
-    },
-    addSlot(): void {
-      const newItem: SpecialGameSlotViewModel = {
-        specialSlotPosition: this.computedModelValue.length,
-        requiredTags: []
-      };
-
-      const newValue = [...this.computedModelValue, newItem];
-      this.computedModelValue = newValue;
-    },
-    updateTagsForSlot(slotWhichWasUpdated: SpecialGameSlotViewModel, updatedTags: MasterGameTagViewModel[]): void {
-      const newArray: SpecialGameSlotViewModel[] = [];
-      for (let slotNumber = 0; slotNumber < this.computedModelValue.length; slotNumber++) {
-        const existingSlot = this.computedModelValue[slotNumber];
-        if (existingSlot.specialSlotPosition === slotWhichWasUpdated.specialSlotPosition) {
-          newArray.push({ specialSlotPosition: slotNumber, requiredTags: updatedTags.map((x) => x.name) });
-          continue;
-        }
-        newArray.push(existingSlot);
-      }
-      this.computedModelValue = newArray;
-    }
+    getMatchingTags
   }
 });
 </script>

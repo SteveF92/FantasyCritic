@@ -5,7 +5,7 @@
       <p>This is the total number of games that each player will have on their roster.</p>
 
       <ValidationField v-slot="{ errors }" :model-value="standardGames" name="Total Number of Games" rules="required|min_value:1|max_value:50|integer">
-        <input id="standardGames" v-model="standardGames" name="Total Number of Games" type="number" class="form-control" aria-describedby="standardGames-error" />
+        <input id="standardGames" v-model.lazy="standardGames" name="Total Number of Games" type="number" class="form-control" aria-describedby="standardGames-error" />
         <span id="standardGames-error" class="text-danger">{{ errors[0] }}</span>
       </ValidationField>
     </div>
@@ -17,8 +17,12 @@
         <a href="/faq#scoring" target="_blank">click here.</a>
       </p>
 
-      <ValidationField v-slot="{ errors }" :model-value="counterPicks" name="Number of Counter picks" :rules="`required|min_value:0|max_value:${counterPicksLimit(standardGames)}|integer`">
-        <input id="counterPicks" v-model="counterPicks" name="Number of Counter picks" type="number" class="form-control" aria-describedby="counterPicks-error" />
+      <ValidationField
+        v-slot="{ errors }"
+        :model-value="counterPicks"
+        name="Number of Counter picks"
+        :rules="`required|min_value:0|max_value:${counterPicksLimit(modelValue.slots.standardGameSlots.length)}|integer`">
+        <input id="counterPicks" v-model.lazy="counterPicks" name="Number of Counter picks" type="number" class="form-control" aria-describedby="counterPicks-error" />
         <span id="counterPicks-error" class="text-danger">{{ errors[0] }}</span>
       </ValidationField>
     </div>
@@ -241,7 +245,7 @@
           be a yearly installment. Then, every player must have exactly one 'Yearly Installment'.
         </p>
       </div>
-      <specialGameSlotSelector v-model="specialGameSlots"></specialGameSlotSelector>
+      <specialGameSlotSelector :special-slots="specialSlots" :can-add="canAddSpecialSlot" @add="addSpecialSlot" @remove="removeSpecialSlot" @update-tags="setSpecialSlotTags"></specialGameSlotSelector>
     </section>
 
     <section class="topic-break">
@@ -331,11 +335,12 @@ import type { RouteLocationRaw } from 'vue-router';
 
 import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { computeSpecialSlots, type ExperienceLevel, type GameMode } from '@/utilities/leagueCreationPresets';
+import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { counterPicksLimit } from '@/utilities/leagueSettingsValidation';
 import DateInput from '@/components/generic/dateInput.vue';
 import LeagueTagSelector from '@/components/leagueSettings/leagueTagSelector.vue';
 import SpecialGameSlotSelector from '@/components/leagueSettings/specialGameSlotSelector.vue';
+import { useRosterSlots } from '@/composables/useRosterSlots';
 
 const SECRET_BIDDING = 'SecretBidding';
 
@@ -375,13 +380,18 @@ export default defineComponent({
     LeagueTagSelector,
     SpecialGameSlotSelector
   },
-  setup() {
+  setup(props, { emit }) {
+    const rosterSlots = useRosterSlots(
+      () => props.modelValue.slots,
+      (slots) => emit('update:modelValue', { ...props.modelValue, slots })
+    );
+
     const biddingModeOptions: { value: string; text: string }[] = [
       { value: SECRET_BIDDING, text: 'Secret Bidding' },
       { value: PUBLIC_BIDDING, text: 'Public Bidding' }
     ];
 
-    return { biddingModeOptions };
+    return { biddingModeOptions, ...rosterSlots };
   },
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
@@ -390,8 +400,7 @@ export default defineComponent({
     freshSettings: { type: Boolean, required: true },
     isMultiDraft: { type: Boolean, default: false },
     leagueId: { type: String as PropType<string | null>, default: null },
-    gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
-    experienceLevel: { type: String as PropType<ExperienceLevel>, default: 'Standard' }
+    gameMode: { type: String as PropType<GameMode>, default: 'Standard' }
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true
@@ -412,7 +421,6 @@ export default defineComponent({
     allowMoveIntoIneligible: computeModelValue('allowMoveIntoIneligible'),
     bidsOnlyBeforeNextScheduledDraft: computeModelValue('bidsOnlyBeforeNextScheduledDraft'),
     counterPickDeadline: computeModelValue('counterPickDeadline'),
-    counterPicks: computeModelValue('counterPicks'),
     counterPicksBlockDrops: computeModelValue('counterPicksBlockDrops'),
     dropOnlyDraftGames: computeModelValue('dropOnlyDraftGames'),
     enableBids: computeModelValue('enableBids'),
@@ -422,7 +430,6 @@ export default defineComponent({
     minimumBidAmount: computeModelValue('minimumBidAmount'),
     releaseSystem: computeModelValue('releaseSystem'),
     scoringSystem: computeModelValue('scoringSystem'),
-    specialGameSlots: computeModelValue('specialGameSlots'),
     tags: computeModelValue('tags'),
     tiebreakSystem: computeModelValue('tiebreakSystem'),
     tradingSystem: computeModelValue('tradingSystem'),
@@ -433,20 +440,6 @@ export default defineComponent({
     unrestrictedReleaseStatusDroppableGames: computeModelValue('unrestrictedReleaseStatusDroppableGames'),
     willNotReleaseDroppableGames: computeModelValue('willNotReleaseDroppableGames'),
     willReleaseDroppableGames: computeModelValue('willReleaseDroppableGames'),
-    standardGames: {
-      get(): number {
-        return this.modelValue.standardGames;
-      },
-      set(standardGames: number) {
-        // Changing the number of standard games needs to update the special slots, so we do that here.
-        // It's important that we change both of these fields in one call to the updateModelValue function, or else the second call to updateModelValue would undo the first
-        const changes: Partial<LeagueYearSettingsRequest> = { standardGames };
-        if (this.freshSettings && standardGames && standardGames <= 50) {
-          changes.specialGameSlots = computeSpecialSlots(standardGames, this.experienceLevel);
-        }
-        this.updateModelValue(changes);
-      }
-    },
     counterPickHandlingOptions(): { value: string; text: string }[] {
       const availableSystems = new Set((this.possibleLeagueOptions?.pickupSystems ?? []).map((x) => x.value));
       return COUNTER_PICK_HANDLING_OPTIONS.filter((option) => availableSystems.has(option.value));
