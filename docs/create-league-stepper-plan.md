@@ -92,7 +92,7 @@ needs a compact form, such as the current step's number and name, since six labe
 
 | Step | State |
 |---|---|
-| 1 The scheduledDate report | Not started. |
+| 1 The scheduledDate report | Done: the cause is on main's Edit League path, already fixed on this branch in `d1a43bbf1`. |
 | 2 Interim roster control | Not started. |
 | 3 Section components and per-step problems | Not started. |
 | 4 The stepper component | Not started. |
@@ -116,6 +116,19 @@ the existing one to `buildOneShotDraft`, so it would drop a date if one could be
 that sync has to keep it.
 
 Done when the cause is found and fixed, or the report is shown not to reproduce. A fix goes in its own commit.
+
+Found 2026-12-16, by reading the code rather than reproducing it: the report came from Edit League. On main, the
+repo's `EditLeagueYear` updates the first draft with `editFirstDraftSQL`, which has set only `GamesToDraft`,
+`CounterPicksToDraft` and `CounterPicksMustBeFromThisDraft` since the multi-draft work (`fe9c9def1`, 2026-05-24). The
+service puts the new date on the domain draft, and the settings-change action even records "Draft scheduled for ...",
+but the date never reaches `tbl_league_draft`. Every other path (create league, create conference, Manage Drafts' add
+and edit, new year) writes it. Steve's `d1a43bbf1` (2026-12-13) adds `ScheduledDate` to that update on this branch, so
+production keeps the bug until `slot-editor` merges, unless main gets the one-line fix on its own.
+
+It couldn't be reproduced in the browser: main can't run against the shared Docker database, whose `tbl_league_draft`
+now has this branch's order-mode columns with no default, and this branch's Edit League doesn't save yet (it builds the
+first draft without the order modes). An integration test for "editing a single-draft league's date keeps it" goes in
+Step 8, once `IntegrationTestSupport` builds.
 
 ## Step 2: Interim roster control (Claude)
 
@@ -177,4 +190,5 @@ Conference. Its own Year to Play selector goes too.
   options. Add tests for the preset warning, a disabled In-Season step on One Shot, and the header refusing to jump past
   an invalid step.
 - The screenshot list takes one shot per step of each create page.
+- An integration test that editing a single-draft league's scheduled date on Edit League keeps it (see Step 1).
 - Integration tests, unit tests and Vitest, all passing; screenshot compare against main.
