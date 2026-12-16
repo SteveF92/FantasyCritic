@@ -103,7 +103,7 @@ export default defineComponent({
   },
   data(): PlayerGameTableData {
     return {
-      sortBy: [{ key: 'overallSlotNumber', order: 'asc' }]
+      sortBy: []
     };
   },
   computed: {
@@ -113,7 +113,7 @@ export default defineComponent({
         return [];
       }
 
-      const slotRows: PlayerGameTableRow[] = this.publisher.gameSlots.map((x) => ({
+      const slotRows: PlayerGameTableRow[] = this.gameSlots.map((x) => ({
         key: x.leagueSlot.leagueSlotID,
         slot: x,
         publisherGame: x.publisherGame,

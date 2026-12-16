@@ -1,9 +1,13 @@
 <template>
   <span class="game-name-column">
     <span class="game-name-side">
-      <b-button v-if="moveMode && game && !heldSlot && gameSlot && !gameSlot.leagueSlot.counterPick" variant="danger" class="move-button outlined-text position-relative me-1" @click="holdGame">
+      <b-button
+        v-if="moveMode && publisherGame && !heldSlot && gameSlot && !gameSlot.leagueSlot.counterPick"
+        variant="danger"
+        class="move-button outlined-text position-relative me-1"
+        @click="holdGame">
         Move
-        <span v-if="game" class="visually-hidden">{{ game.gameName }}</span>
+        <span v-if="publisherGame" class="visually-hidden">{{ publisherGame.gameName }}</span>
       </b-button>
       <b-button v-if="heldSlot && gameSlot && !gameSlot.leagueSlot.counterPick" variant="success" class="move-button outlined-text me-1" @click="placeGame">Here</b-button>
       <slotTypeBadge v-if="gameSlot && (hasSpecialSlots || gameSlot.leagueSlot.counterPick)" :game-slot="gameSlot"></slotTypeBadge>
@@ -11,27 +15,37 @@
         <span aria-hidden="true">DRP</span>
         <span class="visually-hidden">{{ droppedText.title }}</span>
       </span>
-      <span v-if="game" class="master-game-popover">
-        <masterGamePopover v-if="game.masterGame" :master-game="game.masterGame" :show-as-warning="gameSlot?.showWarningRow ?? false"></masterGamePopover>
-        <span v-if="!game.masterGame">{{ game.gameName }}</span>
+      <span v-if="publisherGame" class="master-game-popover">
+        <masterGamePopover v-if="publisherGame.masterGame" :master-game="publisherGame.masterGame" :show-as-warning="gameSlot?.showWarningRow ?? false"></masterGamePopover>
+        <span v-if="!publisherGame.masterGame">{{ publisherGame.gameName }}</span>
       </span>
     </span>
 
-    <span v-if="game" class="game-info-side">
-      <font-awesome-icon v-if="!game.masterGame" v-b-popover.hover.focus="unlinkedText" color="white" size="lg" icon="question-circle" />
-      <font-awesome-icon v-if="game.masterGame && !game.willRelease" v-b-popover.hover.focus="willNotReleaseText" color="white" size="lg" icon="calendar-times" />
-      <font-awesome-icon v-if="game.masterGame && game.willReleaseEarlyAccessOnly" v-b-popover.hover.focus="willReleaseEarlyAccessOnlyText" color="white" size="lg" icon="calendar-days" />
-      <font-awesome-icon v-if="game.masterGame && game.masterGame.delayContention" v-b-popover.hover.focus="delayContentionText" color="white" size="lg" icon="balance-scale" />
-      <font-awesome-icon v-if="game.counterPicked && !game.dropBlocked" v-b-popover.hover.focus="counterPickedText" color="white" size="lg" icon="crosshairs" />
-      <font-awesome-icon v-if="game.counterPick && counterPickSourcePublisher" v-b-popover.hover.focus="counterPickSourceText" color="white" size="lg" icon="user" />
-      <font-awesome-icon v-if="game.dropBlocked" v-b-popover.hover.focus="gameDropBlockedText" color="white" size="lg" icon="lock" />
-      <font-awesome-icon v-if="game.masterGame && game.masterGame.showNote && game.masterGame.notes" v-b-popover.hover.focus="game.masterGame.notes" color="white" size="lg" icon="flag" />
-      <template v-if="game.released && game.masterGame && !supportedYear.finished && !game.criticScore">
-        <font-awesome-icon v-if="!game.masterGame.openCriticID" v-b-popover.hover.focus="needsOpenCriticPage" color="white" size="lg" icon="link-slash" />
+    <span v-if="publisherGame" class="game-info-side">
+      <font-awesome-icon v-if="!publisherGame.masterGame" v-b-popover.hover.focus="unlinkedText" color="white" size="lg" icon="question-circle" />
+      <font-awesome-icon v-if="publisherGame.masterGame && !publisherGame.willRelease" v-b-popover.hover.focus="willNotReleaseText" color="white" size="lg" icon="calendar-times" />
+      <font-awesome-icon
+        v-if="publisherGame.masterGame && publisherGame.willReleaseEarlyAccessOnly"
+        v-b-popover.hover.focus="willReleaseEarlyAccessOnlyText"
+        color="white"
+        size="lg"
+        icon="calendar-days" />
+      <font-awesome-icon v-if="publisherGame.masterGame && publisherGame.masterGame.delayContention" v-b-popover.hover.focus="delayContentionText" color="white" size="lg" icon="balance-scale" />
+      <font-awesome-icon v-if="publisherGame.counterPicked && !publisherGame.dropBlocked" v-b-popover.hover.focus="counterPickedText" color="white" size="lg" icon="crosshairs" />
+      <font-awesome-icon v-if="publisherGame.counterPick && counterPickSourcePublisher" v-b-popover.hover.focus="counterPickSourceText" color="white" size="lg" icon="user" />
+      <font-awesome-icon v-if="publisherGame.dropBlocked" v-b-popover.hover.focus="gameDropBlockedText" color="white" size="lg" icon="lock" />
+      <font-awesome-icon
+        v-if="publisherGame.masterGame && publisherGame.masterGame.showNote && publisherGame.masterGame.notes"
+        v-b-popover.hover.focus="publisherGame.masterGame.notes"
+        color="white"
+        size="lg"
+        icon="flag" />
+      <template v-if="publisherGame.released && publisherGame.masterGame && !supportedYear.finished && !publisherGame.criticScore">
+        <font-awesome-icon v-if="!publisherGame.masterGame.openCriticID" v-b-popover.hover.focus="needsOpenCriticPage" color="white" size="lg" icon="link-slash" />
         <font-awesome-icon v-else v-b-popover.hover.focus="needsMoreReviewsText" color="white" size="lg" icon="hourglass-half" />
       </template>
 
-      <font-awesome-icon v-if="game.manualCriticScore" v-b-popover.hover.focus="manuallyScoredText" color="white" size="lg" icon="pen" />
+      <font-awesome-icon v-if="publisherGame.manualCriticScore" v-b-popover.hover.focus="manuallyScoredText" color="white" size="lg" icon="pen" />
       <b-popover v-if="gameSlot && !gameSlot.gameMeetsSlotCriteria && !gameSlot.gameIsCancelled" title="Ineligible Game" teleport-to="body">
         <template #target>
           <font-awesome-icon color="white" size="lg" icon="exclamation-triangle" />
@@ -65,7 +79,7 @@
       <font-awesome-icon v-if="gameSlot?.counterPickedGameIsInvalid" v-b-popover.hover.focus="counterPickedGameIsInvalidText" color="white" size="lg" icon="exclamation-triangle" />
     </span>
 
-    <span v-if="gameSlot?.leagueSlot.counterPick && !game" class="game-status">
+    <span v-if="gameSlot?.leagueSlot.counterPick && !publisherGame" class="game-status">
       <template v-if="!supportedYear.finished">
         Warning!
         <b-popover title="Warning!" teleport-to="body">
@@ -155,7 +169,7 @@ export default defineComponent({
   },
   props: {
     leagueYear: { type: Object as PropType<LeagueYearViewModel>, required: true },
-    game: { type: Object as PropType<PublisherGameViewModel>, default: undefined },
+    publisherGame: { type: Object as PropType<PublisherGameViewModel>, default: undefined },
     gameSlot: { type: [Object, null] as PropType<PublisherSlotViewModel | null>, required: true }
   },
   computed: {
@@ -170,10 +184,10 @@ export default defineComponent({
       return this.leagueYear.settings.hasSpecialSlots;
     },
     counterPickSourcePublisher(): PublisherViewModel | null {
-      if (!this.game?.counterPick || !this.game.masterGame || !this.leagueYear.publishers) {
+      if (!this.publisherGame?.counterPick || !this.publisherGame.masterGame || !this.leagueYear.publishers) {
         return null;
       }
-      const masterGameID = this.game.masterGame.masterGameID;
+      const masterGameID = this.publisherGame.masterGame.masterGameID;
       for (const publisher of this.leagueYear.publishers) {
         for (const slot of publisher.gameSlots) {
           if (!slot.leagueSlot.counterPick && slot.publisherGame?.masterGame?.masterGameID === masterGameID) {
@@ -193,21 +207,21 @@ export default defineComponent({
       return this.counterPickDeadline !== `${this.supportedYear.year}-12-31`;
     },
     gameDropBlockedText() {
-      if (!this.game) {
+      if (!this.publisherGame) {
         throw new Error("A slot without a game can't be drop blocked, and yet here we are.");
       }
       return {
         title: 'Locked!',
-        body: `This game was counter picked by ${this.game.counterPickedBy}, so it cannot be dropped.`
+        body: `This game was counter picked by ${this.publisherGame.counterPickedBy}, so it cannot be dropped.`
       };
     },
     counterPickedText() {
-      if (!this.game) {
+      if (!this.publisherGame) {
         throw new Error("A slot without a game can't be counter picked, and yet here we are.");
       }
       return {
         title: 'Counter Picked!',
-        body: `This game was counter picked by ${this.game.counterPickedBy}!`
+        body: `This game was counter picked by ${this.publisherGame.counterPickedBy}!`
       };
     },
     unlinkedText() {
@@ -221,7 +235,7 @@ export default defineComponent({
       };
     },
     willNotReleaseText() {
-      if (!this.game) {
+      if (!this.publisherGame) {
         throw new Error("A slot without a game can't be will not release, and yet here we are.");
       }
 
@@ -231,7 +245,7 @@ export default defineComponent({
           body: 'This game did not release in the league year.'
         };
       }
-      if (this.game.manualWillNotRelease) {
+      if (this.publisherGame.manualWillNotRelease) {
         return {
           title: 'Will Not Release (League Override)',
           body: 'This game has been marked as "Will Not Release" manually by the league manager.'
