@@ -93,7 +93,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 1 Server contract | Not started. |
 | 2 Client read side | Not started. |
 | 3 A table that can render outside the League page | Not started. |
-| 4 Slot editor and model publisher | Not started. |
+| 4 Slot editor and model publisher | The page structure and model publisher moved to [the stepper plan](create-league-stepper-plan.md). The slot editor's own design is still to come. |
 | 5 Manage Drafts | Not started. |
 | 6 Tests and screenshots | Not started. |
 
@@ -170,6 +170,11 @@ Share and the drop counts.
 This step changes no behaviour on the League page, so the screenshot compare should show no difference there.
 
 ## Step 4: Slot editor and model publisher (Steve designs, Claude builds)
+
+Revised 2026-12-16: [the stepper plan](create-league-stepper-plan.md) rebuilds Create League and Create Conference as
+steps, splits `leagueYearSettings`, and puts the model publisher beside the Roster step, with an interim count-based
+roster control. That answers the layout question below and the presets, validation and model publisher items. What is
+left here is the slot editor itself, which replaces the interim control.
 
 Steve decides how the editor looks and behaves before Claude builds it. Questions for that conversation:
 

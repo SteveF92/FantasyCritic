@@ -1,0 +1,180 @@
+# Create League as a stepper
+
+## Context
+
+[The slot editor plan](publisher-slot-editor-plan.md) moves the Web API and the client to slot lists. Its Step 4, the
+slot editor and model publisher, was waiting on design questions about the create and edit pages. This plan answers the
+page-level ones by rebuilding Create League (and Create Conference) as a series of steps. The slot editor itself still
+needs its own design pass; this plan builds the structure around it and leaves a simple roster control in its place.
+
+Today Create League is two stages in one long page: a preset form with a Select Preset button, then the whole of
+`leagueYearSettings` below it, then Other Options and the Create League button. `leagueYearSettings` is shared with
+Create Conference and Edit League.
+
+The steps are purely client side. It is still one request, sent at the end.
+
+## Decisions
+
+Agreed with Steve on 2026-12-16.
+
+### The steps
+
+| # | Step | Contents |
+|---|---|---|
+| 1 | Basics | League name, the intended number of players, game mode, experience level. The year is shown, not chosen. |
+| 2 | Roster Settings | Number of games, number of counter picks, eligible tags, special slots (later the slot editor). The model publisher shows beside them. |
+| 3 | Draft Settings | Today's draft settings, plus the draft order modes, which no page shows yet. |
+| 4 | In-Season | Bids, drops and trades, one step. |
+| 5 | Advanced Settings | Today's Advanced Settings, as a step rather than a collapse. |
+| 6 | Other Options, review and create | Public, custom rules and test league, a review of the settings, and the Create League button. |
+
+- **No year selector.** The page takes the highest open year, as it already does by default. In practice only one year
+  is open for creation at a time. The year is still shown somewhere in the process.
+- **Draft order modes:** the page recommends Linear for counter picks only when the number of counter picks to draft is
+  even and above zero. `getDefaultCounterPickDraftOrderMode` already defaults that way (it also picks Linear for zero,
+  which is harmless as a default but shouldn't show a recommendation). Standard games default to Snake.
+- **Steps that don't apply** to the game mode (In-Season for One Shot) keep their place in the header, faded and
+  disabled, rather than disappearing.
+- **No steps in the URL.** A refresh loses the form anyway, so a step parameter would only make the back button odd.
+
+### Moving between steps
+
+- Back is always allowed. Basics can be revisited freely.
+- Next on Basics applies the preset, as Select Preset does today. If the manager has already been past Basics once and
+  has changed a preset answer (players, game mode or experience level) since the preset was applied, Next warns that
+  the later steps will be replaced, and only replaces them on confirmation. Changing only the league name never warns,
+  and Next with unchanged preset answers just moves on.
+- A header entry is clickable for a step that has been visited, isn't disabled, and has every step before it valid. So
+  a manager who goes back and breaks something can't jump past it.
+
+### Validation is per step
+
+- Each step checks only its own fields, and Next is blocked until it passes. Problems show on the step that has them.
+- There is no whole-form client check. The server is still the final check; its error shows on the last step.
+- Each create step gets its own vee-validate form scope (the `<ValidationForm>` component, which provides a form to its
+  slot), rather than one page-level `useValidationForm`. Edit League, which stays one page, keeps one form.
+- `leagueSettingsProblems` splits into one problem function per step (roster, draft, in-season). Edit League shows all
+  of them together.
+- Following from this, "only allow bids for games that release before the next scheduled draft" moves onto the Draft
+  step for Multi Draft leagues on the create pages, since it decides whether the later draft dates are required. On
+  Edit League it stays with bids, since a multi-draft league edits its drafts on Manage Drafts.
+- "Games to draft can't exceed the roster" is a Draft step problem. If the manager lowers the roster afterwards, the
+  Draft step becomes invalid and the header won't let them jump past it.
+
+### The slot editor waits
+
+The slot editor needs its own design work. Until then the Roster step uses an interim control on the slot lists: the
+two count inputs and today's special slot selector. A count change adds unrestricted slots at the end or removes them
+from the end; existing slots keep their IDs, which matters on Edit League. The slot editor later replaces this control
+and nothing else.
+
+### Splitting leagueYearSettings
+
+It becomes section components, one per step's worth of settings: Roster, Draft, In-Season and Advanced. Each takes the
+settings request (or the part it edits) as its model and emits changes; the `computeModelValue` helper moves where they
+can all use it. The create pages put the sections in the stepper. Edit League stacks the same sections on one page, in
+step order, so eligible tags and special slots move up beside the roster counts there too.
+
+The stepper is a generic component in `components/generic/`: a header of steps, Back and Next, and one body per step,
+kept mounted with `v-show` so a step's fields keep their values and validation state while hidden. On phones the header
+needs a compact form, such as the current step's number and name, since six labelled steps won't fit across.
+
+## Workflow
+
+- Branch: `slot-editor`, with the rest of the slot work.
+- Commit this plan first, and again whenever it's revised.
+- One step at a time: build, test, commit, then stop for review.
+- New words the site shows use the `STEVEWRITES` marker, listed in the reply (see CLAUDE.md). The step names above are
+  Steve's. Back, Next, the preset warning, the shown year, the last step's name, the model publisher's placeholder name
+  and any new hint text are markers until Steve writes them.
+
+## Status
+
+| Step | State |
+|---|---|
+| 1 The scheduledDate report | Not started. |
+| 2 Interim roster control | Not started. |
+| 3 Section components and per-step problems | Not started. |
+| 4 The stepper component | Not started. |
+| 5 Create League on the stepper | Not started. |
+| 6 The model publisher | Not started. |
+| 7 Create Conference on the stepper | Not started. |
+| 8 Tests and screenshots | Not started. |
+
+---
+
+## Step 1: The scheduledDate report (Claude)
+
+A draft's scheduled date was reported as not persisting. Reproduce it before changing anything, on the seeded database:
+create a Standard and a Multi Draft league with dates, then edit a Standard league's date on Edit League, and check the
+League page, Manage Drafts and `tbl_league_draft`. Do it on main as well as this branch, to know whether production has
+it.
+
+What's known so far: the server writes `ScheduledDate` on every insert and update path, and `LeagueDraftEntity` reads it
+back. On the create pages One Shot leagues never show a date, and the One Shot sync rebuilds the draft without passing
+the existing one to `buildOneShotDraft`, so it would drop a date if one could be set. Step 5 gives One Shot a date, so
+that sync has to keep it.
+
+Done when the cause is found and fixed, or the report is shown not to reproduce. A fix goes in its own commit.
+
+## Step 2: Interim roster control (Claude)
+
+- A roster component that edits the two slot lists through the count inputs and today's special slot selector, as in
+  the decisions. It replaces the count inputs and `specialGameSlotSelector` usage in `leagueYearSettings`.
+- `leagueCreationPresets.ts` builds slot lists, and changing the count on fresh settings no longer recomputes the
+  special slots (the open question in [the Vue 3 final review](vue3-final-review.md)).
+- `leagueSettingsValidation.ts` counts slots.
+
+Done when the settings pages type-check, the three pages work in the browser, and Edit League keeps slot IDs on a save
+that changes nothing.
+
+## Step 3: Section components and per-step problems (Claude)
+
+- Split `leagueYearSettings` into the Roster, Draft, In-Season and Advanced sections. Edit League stacks them.
+- Split `leagueSettingsProblems` into per-step functions, with Vitest coverage.
+- Create League and Create Conference still show one long page at the end of this step, now made of sections.
+
+The screenshot compare should show Edit League's sections reordered and no other change.
+
+## Step 4: The stepper component (Steve reviews the look, Claude builds)
+
+A generic stepper in `components/generic/`, as in the decisions: header with done, current, upcoming and disabled
+states; Back and Next; bodies kept mounted; a compact header on phones. The header is a list of buttons with
+`aria-current="step"` on the current one. It knows nothing about leagues: the page tells it each step's title, whether
+it's disabled and whether it's valid, and handles Next.
+
+Built against a small Vitest test, then shown to Steve on Create League in Step 5 before the rest of that step.
+
+## Step 5: Create League on the stepper (Claude)
+
+- Basics: name and the preset questions; the year shown; Next applies the preset, with the warning in the decisions.
+- Roster Settings: the roster control and eligible tags.
+- Draft Settings: the drafts, the order modes with the Linear recommendation, the bids-before-next-draft checkbox for
+  Multi Draft. One Shot shows its single draft's date and order modes, with games and counter picks to draft following
+  the roster.
+- In-Season, disabled for One Shot.
+- Advanced Settings.
+- Other Options, a review of the settings, the server error if there is one, and Create League.
+
+Done when the type-check, lint and Vitest pass, and every game mode creates a league in the browser.
+
+## Step 6: The model publisher (Claude)
+
+- `minimalPlayerGameTable` and its row take a flag that turns off the Details link, Share and the drop counts (Step 3
+  of the slot editor plan).
+- Build a publisher on the client from the slot lists and the other settings, with placeholder data, and show it beside
+  the Roster step on wide screens and below it on phones.
+
+## Step 7: Create Conference on the stepper (Claude)
+
+The same steps. Basics also has the conference name and the primary league name, and Other Options has Custom Rules
+Conference. Its own Year to Play selector goes too.
+
+## Step 8: Tests and screenshots (Claude)
+
+- UI tests: `CreateLeagueTests`, `ConferenceTests`, `InviteAndPublisherTests` and `HomeTests` walk the steps.
+  `NewYearDefaultTests.CreatePagesStartOnTheHighestOpenYear` checks the shown year instead of the select's three
+  options. Add tests for the preset warning, a disabled In-Season step on One Shot, and the header refusing to jump past
+  an invalid step.
+- The screenshot list takes one shot per step of each create page.
+- Integration tests, unit tests and Vitest, all passing; screenshot compare against main.
