@@ -32,7 +32,7 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
-import type { MasterGameTagViewModel, SpecialGameSlotViewModel } from '@/api/clients';
+import type { MasterGameTagViewModel } from '@/api/clients';
 import { getMatchingTags } from '@/utilities/masterGameTags';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 
