@@ -250,10 +250,9 @@ import {
   type DeleteLeagueDraftRequest,
   type EditLeagueDraftRequest,
   type LeagueDraftViewModel,
-  type LeagueYearViewModel,
-  type SpecialGameSlotViewModel
+  type LeagueYearViewModel
 } from '@/api/clients';
-import { additionalCounterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, untaggedSpecialSlotProblem } from '@/utilities/leagueSettingsValidation';
+import { additionalCounterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem } from '@/utilities/leagueSettingsValidation';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import SpecialGameSlotSelector from '@/components/leagueSettings/specialGameSlotSelector.vue';
 import { useRequest } from '@/composables/useRequest';

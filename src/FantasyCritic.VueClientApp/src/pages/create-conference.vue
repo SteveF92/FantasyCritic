@@ -72,7 +72,7 @@
             <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">These leagues will have multiple drafts. You need to add a least two now, but you can add more later.</div>
             <DraftCreationSettings
               v-model="drafts"
-              :standard-games="leagueYearSettings.standardGames"
+              :standard-games="leagueYearSettings.slots.standardGameSlots.length"
               :game-mode="presetInput.gameMode"
               :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
             <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
@@ -211,7 +211,7 @@ export default defineComponent({
       if (gameMode !== 'One Shot') {
         return;
       }
-      this.drafts = [buildOneShotDraft(this.leagueYearSettings.standardGames, this.leagueYearSettings.counterPicks)];
+      this.drafts = [buildOneShotDraft(this.leagueYearSettings.slots.standardGameSlots.length, this.leagueYearSettings.slots.counterPickSlots.length)];
     },
     lockPresets() {
       if (!playerCountIsValid(this.presetInput.playerCount)) return;
