@@ -14,10 +14,6 @@
                 <dt>Total Counter Picks:</dt>
                 <dd>{{ rosterCount(leagueYearOptions.slots.counterPickSlots.length, onlyDraft?.counterPicksToDraft) }}</dd>
               </div>
-              <div>
-                <dt>Special Game Slots:</dt>
-                <dd>{{ leagueYearOptions.specialGameSlots.length > 0 ? leagueYearOptions.specialGameSlots.length : 'None' }}</dd>
-              </div>
             </dl>
           </section>
 

@@ -90,20 +90,20 @@ export default defineComponent({
         };
       }
 
-      if (!this.gameSlot.specialSlot) {
+      if (this.gameSlot.leagueSlot.requirements.requiredTags.length === 0) {
         return {
           backgroundColor: '#cccccc'
         };
       }
 
-      if (this.gameSlot.specialSlot.requiredTags.length === 1) {
-        const singleTag = getMatchingTag(this.gameSlot.specialSlot.requiredTags[0]);
+      if (this.gameSlot.leagueSlot.requirements.requiredTags.length === 1) {
+        const singleTag = getMatchingTag(this.gameSlot.leagueSlot.requirements.requiredTags[0]);
         return {
           backgroundColor: '#' + singleTag.badgeColor
         };
       }
 
-      return getMultiBadgeColor(this.gameSlot.specialSlot.requiredTags);
+      return getMultiBadgeColor(this.gameSlot.leagueSlot.requirements.requiredTags);
     }
   },
   methods: {
