@@ -2,7 +2,6 @@
   <header class="page-header">
     <h1>Create a League</h1>
   </header>
-  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
   <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
     Unfortunately, leagues cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
   </div>
@@ -12,7 +11,7 @@
     </div>
     <formStepper v-model="currentStep" :steps="steps" @next="goToNextStep">
       <template #basics>
-        <div class="text-well">
+        <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
           <div class="mb-3">
             <label for="leagueName" class="form-label">League Name</label>
             <ValidationField v-slot="{ errors }" :model-value="leagueName" name="League Name" rules="required">
@@ -21,33 +20,46 @@
             </ValidationField>
           </div>
           <leagueCreationPresets v-model="presetInput"></leagueCreationPresets>
-        </div>
+        </validationGroup>
       </template>
       <template #roster>
-        <div class="text-well">
+        <validationGroup ref="rosterGroup" v-model:valid="stepValidity.roster" class="text-well">
           <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
-        </div>
+        </validationGroup>
       </template>
       <template #draft>
-        <div class="text-well">
+        <validationGroup ref="draftGroup" v-model:valid="stepValidity.draft" class="text-well">
           <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">This league will have multiple drafts. You need to add a least two now, but you can add more later.</div>
           <DraftCreationSettings
             v-model="drafts"
             :standard-games="leagueYearSettings.slots.standardGameSlots.length"
             :game-mode="presetInput.gameMode"
             :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+          <div v-if="presetInput.gameMode === 'Multi Draft'" class="mb-3">
+            <b-form-checkbox :model-value="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft" @update:model-value="(checked) => setBidsOnlyBeforeNextScheduledDraft(checked === true)">
+              <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
+              <p>
+                When enabled, bids can only be placed on games whose maximum known release date falls before your next draft's scheduled date. This ensures the bidding system is used only for games
+                that no one will have a chance to draft.
+              </p>
+            </b-form-checkbox>
+          </div>
           <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
-        </div>
+        </validationGroup>
       </template>
       <template #inSeason>
-        <div class="text-well">
-          <leagueInSeasonSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode" :is-multi-draft="presetInput.gameMode === 'Multi Draft'"></leagueInSeasonSettings>
-        </div>
+        <validationGroup ref="inSeasonGroup" v-model:valid="stepValidity.inSeason" class="text-well">
+          <leagueInSeasonSettings
+            v-model="leagueYearSettings"
+            :game-mode="presetInput.gameMode"
+            :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
+            :show-bids-only-before-next-scheduled-draft="false"></leagueInSeasonSettings>
+        </validationGroup>
       </template>
       <template #advanced>
-        <div class="text-well">
-          <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear"></leagueAdvancedSettings>
-        </div>
+        <validationGroup ref="advancedGroup" v-model:valid="stepValidity.advanced" class="text-well">
+          <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear" :collapsible="false"></leagueAdvancedSettings>
+        </validationGroup>
       </template>
       <template #review>
         <section class="text-well">
@@ -92,10 +104,11 @@
             <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
           </ul>
         </div>
-        <div v-else-if="!formMeta.valid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
+        <div v-else-if="!allStepsValid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
+        <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
         <div class="mb-3">
-          <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Create League</b-button>
+          <b-button class="col-10 offset-1" variant="primary" :disabled="!allStepsValid || submit.isBusy" @click="postRequest">Create League</b-button>
         </div>
       </template>
     </formStepper>
@@ -107,17 +120,18 @@ import { mapState } from 'pinia';
 
 import { leagueManagerClient, type CreateLeagueRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
+import { useConfirm } from '@/utilities/confirm';
 import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { nextStepKey, type StepperStep } from '@/utilities/stepper';
 import FormStepper from '@/components/generic/formStepper.vue';
+import ValidationGroup from '@/components/generic/validationGroup.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
 import LeagueCreationPresets from '@/components/leagueSettings/leagueCreationPresets.vue';
 import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
 import { useRequest } from '@/composables/useRequest';
-import { useValidationForm } from '@/validation';
 
 definePage({
   name: 'createLeague',
@@ -126,27 +140,33 @@ definePage({
   }
 });
 
+type StepKey = 'basics' | 'roster' | 'draft' | 'inSeason' | 'advanced';
+
+function presetAnswersMatch(first: PresetInput, second: PresetInput): boolean {
+  return first.playerCount === second.playerCount && first.gameMode === second.gameMode && first.experienceLevel === second.experienceLevel;
+}
+
 interface CreateLeagueData {
   leagueName: string;
   initialYear: number;
   leagueYearSettings: LeagueYearSettingsRequest;
   drafts: DraftSettingsRequest[];
   presetInput: PresetInput;
-  presetSelected: boolean;
+  appliedPreset: PresetInput | null;
   publicLeague: boolean;
   testLeague: boolean;
   customRulesLeague: boolean;
-  leagueYearEverValid: boolean;
   currentStep: string;
+  stepValidity: Record<StepKey, boolean>;
 }
 
 export default defineComponent({
   setup() {
-    const { meta: formMeta } = useValidationForm();
-    return { submit: useRequest(), formMeta };
+    return { submit: useRequest(), confirm: useConfirm() };
   },
   components: {
     FormStepper,
+    ValidationGroup,
     LeagueRosterSettings,
     LeagueInSeasonSettings,
     LeagueAdvancedSettings,
@@ -168,12 +188,12 @@ export default defineComponent({
       leagueYearSettings: defaultSettings.settings,
       drafts: defaultSettings.drafts,
       presetInput: { playerCount: undefined, gameMode: defaultGameMode, experienceLevel: defaultExperienceLevel },
-      presetSelected: false,
+      appliedPreset: null,
       publicLeague: true,
       testLeague: false,
       customRulesLeague: false,
-      leagueYearEverValid: false,
-      currentStep: 'basics'
+      currentStep: 'basics',
+      stepValidity: { basics: false, roster: true, draft: true, inSeason: true, advanced: true }
     };
   },
   computed: {
@@ -187,27 +207,24 @@ export default defineComponent({
     settingsProblems(): string[] {
       return draftSettingsProblems(this.leagueYearSettings, this.presetInput.gameMode, this.drafts);
     },
+    presetChanged(): boolean {
+      return !!this.appliedPreset && !presetAnswersMatch(this.appliedPreset, this.presetInput);
+    },
     steps(): StepperStep[] {
-      const oneShot = this.presetInput.gameMode === 'One Shot';
       return [
-        { key: 'basics', title: 'Basics', valid: this.readyToSetupLeagueYear && playerCountIsValid(this.presetInput.playerCount) },
-        { key: 'roster', title: 'Roster', valid: true },
-        { key: 'draft', title: 'Draft', valid: this.settingsProblems.length === 0, disabled: oneShot },
-        { key: 'inSeason', title: 'In-Season', valid: true, disabled: oneShot },
-        { key: 'advanced', title: 'Advanced Settings', valid: true },
+        { key: 'basics', title: 'Basics', valid: this.stepValidity.basics && !this.presetChanged },
+        { key: 'roster', title: 'Roster', valid: this.stepValidity.roster },
+        { key: 'draft', title: 'Draft', valid: this.stepValidity.draft && this.settingsProblems.length === 0 },
+        { key: 'inSeason', title: 'In-Season', valid: this.stepValidity.inSeason, disabled: this.presetInput.gameMode === 'One Shot' },
+        { key: 'advanced', title: 'Advanced Settings', valid: this.stepValidity.advanced },
         { key: 'review', title: 'Review + Create', valid: true }
       ];
     },
-    leagueYearIsValid(): boolean {
-      return this.readyToSetupLeagueYear && this.formMeta.valid && this.settingsProblems.length === 0;
+    allStepsValid(): boolean {
+      return this.steps.every((step) => step.disabled || step.valid);
     }
   },
   watch: {
-    leagueYearIsValid: function (newValue: boolean) {
-      if (newValue) {
-        this.leagueYearEverValid = true;
-      }
-    },
     leagueYearSettings: {
       handler() {
         this.syncOneShotDrafts(this.presetInput.gameMode);
@@ -220,30 +237,47 @@ export default defineComponent({
       if (gameMode !== 'One Shot') {
         return;
       }
-      this.drafts = [buildOneShotDraft(this.leagueYearSettings.slots.standardGameSlots.length, this.leagueYearSettings.slots.counterPickSlots.length)];
+      this.drafts = [buildOneShotDraft(this.leagueYearSettings.slots.standardGameSlots.length, this.leagueYearSettings.slots.counterPickSlots.length, this.drafts[0])];
     },
-    goToNextStep(): void {
-      const current = this.steps.find((step) => step.key === this.currentStep);
-      if (!current?.valid) {
+    setBidsOnlyBeforeNextScheduledDraft(bidsOnlyBeforeNextScheduledDraft: boolean): void {
+      this.leagueYearSettings = { ...this.leagueYearSettings, bidsOnlyBeforeNextScheduledDraft };
+    },
+    async goToNextStep(): Promise<void> {
+      const stepKey = this.currentStep as StepKey;
+      const group = this.$refs[`${stepKey}Group`] as { validate(): Promise<{ valid: boolean }> };
+      const { valid } = await group.validate();
+      if (!valid || (stepKey === 'draft' && this.settingsProblems.length > 0)) {
         return;
       }
-      if (this.currentStep === 'basics') {
-        this.lockPresets();
+      if (stepKey === 'basics' && !(await this.applyPreset())) {
+        return;
       }
       this.currentStep = nextStepKey(this.steps, this.currentStep) ?? this.currentStep;
     },
-    lockPresets() {
-      if (!playerCountIsValid(this.presetInput.playerCount)) return;
+    // The preset fills in every later step, so it is applied the first time Basics is left, and again only when its
+    // answers have changed and the manager agrees to lose what they set since.
+    async applyPreset(): Promise<boolean> {
+      if (!playerCountIsValid(this.presetInput.playerCount)) {
+        return false;
+      }
+      if (this.appliedPreset && !this.presetChanged) {
+        return true;
+      }
+      if (this.appliedPreset) {
+        const confirmed = await this.confirm('STEVEWRITES', { title: 'STEVEWRITES', okTitle: 'STEVEWRITES', cancelTitle: 'Cancel' });
+        if (!confirmed) {
+          return false;
+        }
+      }
+
       const presetValues = computePreset(this.presetInput.gameMode, this.presetInput.experienceLevel, this.presetInput.playerCount, this.initialYear);
       this.leagueYearSettings = presetValues.settings;
       this.drafts = presetValues.drafts;
-      this.presetSelected = true;
-    },
-    unlockPresets() {
-      this.presetSelected = false;
+      this.appliedPreset = { ...this.presetInput };
+      return true;
     },
     async postRequest(): Promise<void> {
-      if (!this.leagueYearIsValid) {
+      if (!this.allStepsValid) {
         return;
       }
 
@@ -258,11 +292,6 @@ export default defineComponent({
 
       const result = await this.submit.makeRequest(() => leagueManagerClient.createLeague(request), 'Something went wrong.');
       if (!result.ok) {
-        window.scroll({
-          top: 0,
-          left: 0,
-          behavior: 'smooth'
-        });
         return;
       }
 
@@ -276,24 +305,5 @@ export default defineComponent({
 <style scoped>
 label {
   font-size: 18px;
-}
-
-.preset-step {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-bottom: 1rem;
-}
-
-.preset-step-copy {
-  flex: 1 1 20rem;
-  margin-bottom: 0;
-}
-
-.selected-preset-option {
-  padding: 0.1em 0.45em;
-  border-radius: 0.25rem;
-  white-space: nowrap;
 }
 </style>

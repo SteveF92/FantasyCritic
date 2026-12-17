@@ -202,8 +202,8 @@ export function buildOneShotDraft(standardGames: number, counterPicks: number, e
     gamesToDraft: standardGames,
     counterPicksToDraft: counterPicks,
     counterPicksMustBeFromThisDraft: true,
-    standardGameDraftOrderMode: 'Snake',
-    counterPickDraftOrderMode: defaultCounterPickOrder
+    standardGameDraftOrderMode: existing?.standardGameDraftOrderMode ?? 'Snake',
+    counterPickDraftOrderMode: existing?.counterPickDraftOrderMode ?? defaultCounterPickOrder
   };
 }
 

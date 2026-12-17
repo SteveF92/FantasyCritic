@@ -96,7 +96,7 @@ needs a compact form, such as the current step's number and name, since six labe
 | 2 Interim roster control | Done. Manage Drafts still fails the type-check; it's Step 5 of the slot editor plan. |
 | 3 Section components and per-step problems | Done, checked in the browser. The screenshot compare is blocked: `IntegrationTestSupport` doesn't build yet. |
 | 4 The stepper component | Built (`formStepper`, rules in `utilities/stepper.ts`); its look is reviewed on Create League at the start of Step 5. |
-| 5 Create League on the stepper | Not started. |
+| 5 Create League on the stepper | Plumbing done; Steve's step-by-step layout pass next. |
 | 6 The model publisher | Not started. |
 | 7 Create Conference on the stepper | Not started. |
 | 8 Tests and screenshots | Not started. |
@@ -200,6 +200,25 @@ Built against a small Vitest test, then shown to Steve on Create League in Step 
 - Other Options, a review of the settings, the server error if there is one, and Create League.
 
 Done when the type-check, lint and Vitest pass, and every game mode creates a league in the browser.
+
+Plumbing, done 2026-12-16:
+
+- The preset is applied the first time Basics is left, and again only when its answers have changed and the manager
+  confirms. While they differ from the applied ones, Basics counts as invalid, so the header can't leave it either.
+- Each step is a `validationGroup` (a vee-validate form of its own). Next Step validates the step and shows its field
+  errors; the Draft step also needs the draft problems clear. Create League needs every step that applies to be valid.
+- One Shot has a Draft step: the date and the order modes, with games and counter picks to draft following the roster.
+  The One Shot sync keeps the date and the order modes.
+- The draft settings show both order modes, the counter pick one only when counter picks are drafted, with a hint when
+  an even number of counter picks is drafted in Snake order. Edit League shows them too.
+- For Multi Draft, the bids-before-next-draft checkbox is on the Draft step, shown whether or not bids are on yet;
+  In-Season leaves it out on the create page.
+- Advanced Settings doesn't collapse on the create page; Edit League keeps the collapse.
+- The server's error shows on Review + Create, above the button.
+
+Left for Steve's layout pass: the order mode labels and hint, the preset warning, where the year shows, the dropped
+preset copy ("These settings are just to provide a baseline..." and "The following settings are our recommendation
+for..."), what Review + Create reviews, and the "Can't create league" alerts there.
 
 ## Step 6: The model publisher (Claude)
 

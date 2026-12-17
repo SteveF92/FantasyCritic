@@ -1,13 +1,14 @@
 <template>
   <section class="topic-break">
     <h2>
-      <button v-b-toggle.advanced-settings-collapse type="button" class="collapse-toggle">
+      <button v-if="collapsible" v-b-toggle.advanced-settings-collapse type="button" class="collapse-toggle">
         Advanced Settings
         <span class="collapse-opened"><font-awesome-icon icon="caret-down" /></span>
         <span class="collapse-closed"><font-awesome-icon icon="caret-left" /></span>
       </button>
+      <template v-else>Advanced Settings</template>
     </h2>
-    <b-collapse id="advanced-settings-collapse">
+    <component :is="collapsible ? collapse : 'div'" id="advanced-settings-collapse">
       <div class="alert alert-info">We recommend you keep these settings to the default options.</div>
       <div class="mb-3">
         <label for="scoringSystem" class="form-label">90+ Points Rule</label>
@@ -75,12 +76,13 @@
           <p>Usually, you cannot intentionally move a game into a slot it is not eligible for. If you want to play with custom rules like having a "bench", then you'll need to enable this.</p>
         </b-form-checkbox>
       </div>
-    </b-collapse>
+    </component>
   </section>
 </template>
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
+import { BCollapse } from 'bootstrap-vue-next';
 
 import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
@@ -95,7 +97,11 @@ export default defineComponent({
   },
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
-    year: { type: Number, required: true }
+    year: { type: Number, required: true },
+    collapsible: { type: Boolean, default: true }
+  },
+  setup() {
+    return { collapse: BCollapse };
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true

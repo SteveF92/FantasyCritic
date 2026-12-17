@@ -23,7 +23,7 @@
         <input :id="`scheduledDate-${index}`" type="date" :value="draft.scheduledDate" @input="updateDraftScheduledDate(index, $event)" class="form-control" />
       </div>
 
-      <div class="mb-3">
+      <div v-if="gameMode !== 'One Shot'" class="mb-3">
         <label :for="`gamesToDraft-${index}`" class="form-label">Games to Draft</label>
         <ValidationField v-slot="{ errors }" :model-value="numberOrEmpty(draft.gamesToDraft)" :name="`gamesToDraft-${index}`" label="Games to Draft" rules="required|min_value:1|max_value:50|integer">
           <input
@@ -37,7 +37,7 @@
         </ValidationField>
       </div>
 
-      <div class="mb-3">
+      <div v-if="gameMode !== 'One Shot'" class="mb-3">
         <label :for="`counterPicksToDraft-${index}`" class="form-label">Counter Picks to Draft</label>
         <ValidationField
           v-slot="{ errors }"
@@ -54,6 +54,26 @@
             :aria-describedby="`counterPicksToDraft-${index}-error`" />
           <span :id="`counterPicksToDraft-${index}-error`" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
+      </div>
+
+      <div class="mb-3">
+        <label :for="`standardGameDraftOrderMode-${index}`" class="form-label">STEVEWRITES</label>
+        <b-form-select
+          :id="`standardGameDraftOrderMode-${index}`"
+          :model-value="draft.standardGameDraftOrderMode"
+          :options="draftOrderModeOptions"
+          @update:model-value="(mode) => updateDraft(index, { standardGameDraftOrderMode: String(mode) })"></b-form-select>
+      </div>
+
+      <div v-if="draft.counterPicksToDraft > 0" class="mb-3">
+        <label :for="`counterPickDraftOrderMode-${index}`" class="form-label">STEVEWRITES</label>
+        <b-form-select
+          :id="`counterPickDraftOrderMode-${index}`"
+          :model-value="draft.counterPickDraftOrderMode"
+          :options="draftOrderModeOptions"
+          :aria-describedby="linearIsRecommended(draft) ? `counterPickDraftOrderMode-${index}-hint` : undefined"
+          @update:model-value="(mode) => updateDraft(index, { counterPickDraftOrderMode: String(mode) })"></b-form-select>
+        <p v-if="linearIsRecommended(draft)" :id="`counterPickDraftOrderMode-${index}-hint`">STEVEWRITES</p>
       </div>
 
       <div v-if="gameMode === 'Multi Draft' && draft.counterPicksToDraft > 0" class="mb-3">
@@ -96,6 +116,13 @@ export default defineComponent({
   emits: {
     'update:modelValue': (_value: DraftSettingsRequest[]) => true
   },
+  setup() {
+    const draftOrderModeOptions: { value: string; text: string }[] = [
+      { value: 'Snake', text: 'Snake' },
+      { value: 'Linear', text: 'Linear' }
+    ];
+    return { draftOrderModeOptions };
+  },
   computed: {
     computedModelValue: {
       get(): DraftSettingsRequest[] {
@@ -114,6 +141,12 @@ export default defineComponent({
   },
   methods: {
     counterPicksToDraftLimit,
+    linearIsRecommended(draft: DraftSettingsRequest): boolean {
+      return draft.counterPicksToDraft > 0 && draft.counterPicksToDraft % 2 === 0 && draft.counterPickDraftOrderMode !== 'Linear';
+    },
+    updateDraft(indexToUpdate: number, changes: Partial<DraftSettingsRequest>): void {
+      this.computedModelValue = this.computedModelValue.map((draft, index) => (index === indexToUpdate ? { ...draft, ...changes } : draft));
+    },
     updateDraftName(indexToUpdate: number, event: Event): void {
       const name = (event.target as HTMLInputElement).value;
       this.computedModelValue = this.computedModelValue.map((draft, index) => (index === indexToUpdate ? { ...draft, name } : draft));

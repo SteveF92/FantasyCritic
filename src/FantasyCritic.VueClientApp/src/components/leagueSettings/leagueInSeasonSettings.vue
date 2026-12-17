@@ -50,7 +50,7 @@
         <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10</p>
       </div>
 
-      <div v-if="isMultiDraft && enableBids" class="mb-3">
+      <div v-if="showBidsOnlyBeforeNextScheduledDraft && isMultiDraft && enableBids" class="mb-3">
         <b-form-checkbox v-model="bidsOnlyBeforeNextScheduledDraft">
           <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
           <p>
@@ -226,7 +226,8 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
     isMultiDraft: { type: Boolean, default: false },
-    gameMode: { type: String as PropType<GameMode>, default: 'Standard' }
+    gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
+    showBidsOnlyBeforeNextScheduledDraft: { type: Boolean, default: true }
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true
