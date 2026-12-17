@@ -264,7 +264,11 @@ export default defineComponent({
         return true;
       }
       if (this.appliedPreset) {
-        const confirmed = await this.confirm('STEVEWRITES', { title: 'STEVEWRITES', okTitle: 'STEVEWRITES', cancelTitle: 'Cancel' });
+        const confirmed = await this.confirm("Changing your preset will revert any options you've chosen on later steps to the default for your new preset.", {
+          title: 'Are you sure?',
+          okTitle: 'Change Preset',
+          cancelTitle: 'Cancel'
+        });
         if (!confirmed) {
           return false;
         }

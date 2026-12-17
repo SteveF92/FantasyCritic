@@ -57,7 +57,7 @@
       </div>
 
       <div class="mb-3">
-        <label :for="`standardGameDraftOrderMode-${index}`" class="form-label">STEVEWRITES</label>
+        <label :for="`standardGameDraftOrderMode-${index}`" class="form-label">Draft Style for Standard Games</label>
         <b-form-select
           :id="`standardGameDraftOrderMode-${index}`"
           :model-value="draft.standardGameDraftOrderMode"
@@ -66,14 +66,17 @@
       </div>
 
       <div v-if="draft.counterPicksToDraft > 0" class="mb-3">
-        <label :for="`counterPickDraftOrderMode-${index}`" class="form-label">STEVEWRITES</label>
+        <label :for="`counterPickDraftOrderMode-${index}`" class="form-label">Draft Style for Counter Picks</label>
         <b-form-select
           :id="`counterPickDraftOrderMode-${index}`"
           :model-value="draft.counterPickDraftOrderMode"
           :options="draftOrderModeOptions"
           :aria-describedby="linearIsRecommended(draft) ? `counterPickDraftOrderMode-${index}-hint` : undefined"
           @update:model-value="(mode) => updateDraft(index, { counterPickDraftOrderMode: String(mode) })"></b-form-select>
-        <p v-if="linearIsRecommended(draft)" :id="`counterPickDraftOrderMode-${index}-hint`">STEVEWRITES</p>
+        <p v-if="linearIsRecommended(draft)" :id="`counterPickDraftOrderMode-${index}-hint`">
+          When drafting an even number of counter picks, we recommend the "linear" draft style for your counter picks specifically. With snake, the person who drafted standard games last also ends up
+          with the final counter pick, which is often very punishing.
+        </p>
       </div>
 
       <div v-if="gameMode === 'Multi Draft' && draft.counterPicksToDraft > 0" class="mb-3">
