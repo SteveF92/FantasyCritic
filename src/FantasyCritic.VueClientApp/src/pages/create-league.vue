@@ -1,120 +1,119 @@
 <template>
-  <header class="page-header">
-    <h1>Create a League for the {{ initialYear }} season</h1>
-  </header>
-  <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
-    Unfortunately, leagues cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
-  </div>
-  <form v-else @submit.prevent>
-    <div class="alert alert-info">
-      If you already have a league and are looking to renew it for a new year, use the "Start New League" link on the sidebar of your league. That will keep your years linked together.
+  <div class="create-league-page">
+    <header class="page-header">
+      <h1>Create a League for the {{ initialYear }} season</h1>
+    </header>
+    <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
+      Unfortunately, leagues cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
     </div>
-    <formStepper v-model="currentStep" :steps="steps" @next="goToNextStep">
-      <template #basics>
-        <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
-          <div class="basics-column">
-            <div class="mb-3">
+    <form v-else @submit.prevent>
+      <div class="alert alert-info">
+        If you already have a league and are looking to renew it for a new year, use the "Start New League" link on the sidebar of your league. That will keep your years linked together.
+      </div>
+      <formStepper v-model="currentStep" :steps="steps" @next="goToNextStep">
+        <template #basics>
+          <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
+            <leagueCreationPresets v-model="presetInput">
               <label for="leagueName" class="form-label">League Name</label>
               <ValidationField v-slot="{ errors }" :model-value="leagueName" name="League Name" rules="required">
                 <input id="leagueName" v-model="leagueName" name="leagueName" type="text" class="form-control" aria-describedby="leagueName-error" />
                 <span id="leagueName-error" class="text-danger">{{ errors[0] }}</span>
               </ValidationField>
+            </leagueCreationPresets>
+          </validationGroup>
+        </template>
+        <template #roster>
+          <validationGroup ref="rosterGroup" v-model:valid="stepValidity.roster" class="text-well">
+            <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
+          </validationGroup>
+        </template>
+        <template #draft>
+          <validationGroup ref="draftGroup" v-model:valid="stepValidity.draft" class="text-well">
+            <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">This league will have multiple drafts. You need to add a least two now, but you can add more later.</div>
+            <DraftCreationSettings
+              v-model="drafts"
+              :standard-games="leagueYearSettings.slots.standardGameSlots.length"
+              :game-mode="presetInput.gameMode"
+              :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+            <div v-if="presetInput.gameMode === 'Multi Draft'" class="mb-3">
+              <b-form-checkbox :model-value="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft" @update:model-value="(checked) => setBidsOnlyBeforeNextScheduledDraft(checked === true)">
+                <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
+                <p>
+                  When enabled, bids can only be placed on games whose maximum known release date falls before your next draft's scheduled date. This ensures the bidding system is used only for games
+                  that no one will have a chance to draft.
+                </p>
+              </b-form-checkbox>
             </div>
-            <leagueCreationPresets v-model="presetInput"></leagueCreationPresets>
-          </div>
-        </validationGroup>
-      </template>
-      <template #roster>
-        <validationGroup ref="rosterGroup" v-model:valid="stepValidity.roster" class="text-well">
-          <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
-        </validationGroup>
-      </template>
-      <template #draft>
-        <validationGroup ref="draftGroup" v-model:valid="stepValidity.draft" class="text-well">
-          <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">This league will have multiple drafts. You need to add a least two now, but you can add more later.</div>
-          <DraftCreationSettings
-            v-model="drafts"
-            :standard-games="leagueYearSettings.slots.standardGameSlots.length"
-            :game-mode="presetInput.gameMode"
-            :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-          <div v-if="presetInput.gameMode === 'Multi Draft'" class="mb-3">
-            <b-form-checkbox :model-value="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft" @update:model-value="(checked) => setBidsOnlyBeforeNextScheduledDraft(checked === true)">
-              <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
-              <p>
-                When enabled, bids can only be placed on games whose maximum known release date falls before your next draft's scheduled date. This ensures the bidding system is used only for games
-                that no one will have a chance to draft.
-              </p>
-            </b-form-checkbox>
-          </div>
-          <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
-        </validationGroup>
-      </template>
-      <template #inSeason>
-        <validationGroup ref="inSeasonGroup" v-model:valid="stepValidity.inSeason" class="text-well">
-          <leagueInSeasonSettings
-            v-model="leagueYearSettings"
-            :game-mode="presetInput.gameMode"
-            :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
-            :show-bids-only-before-next-scheduled-draft="false"></leagueInSeasonSettings>
-        </validationGroup>
-      </template>
-      <template #advanced>
-        <validationGroup ref="advancedGroup" v-model:valid="stepValidity.advanced" class="text-well">
-          <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear" :collapsible="false"></leagueAdvancedSettings>
-        </validationGroup>
-      </template>
-      <template #review>
-        <section class="text-well">
-          <h2>Other Options</h2>
-          <div>
-            <b-form-checkbox v-model="publicLeague">
-              <span class="checkbox-label">Public League</span>
-              <p>If checked, everyone will be able to see your league. Players still need to be invited to join. If unchecked, your league will only be viewable by its members.</p>
-            </b-form-checkbox>
-          </div>
-          <div>
-            <b-form-checkbox v-model="customRulesLeague">
-              <span class="checkbox-label">Custom Rules League</span>
-              <p>
-                If checked, this league won't affect the site's overall stats. Please use this if you are running a "highly custom" league, such as a league where you are picking the
-                <em>worst</em>
-                games of the year. If you want to change a custom rules league into a regular league, you'll need to contact us.
-              </p>
-            </b-form-checkbox>
-          </div>
-          <div>
-            <b-form-checkbox v-model="testLeague">
-              <span class="checkbox-label">Test League</span>
-              <p>If checked, this league won't affect the site's overall stats. Please check this if you are just testing out the site.</p>
-            </b-form-checkbox>
-          </div>
+            <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
+          </validationGroup>
+        </template>
+        <template #inSeason>
+          <validationGroup ref="inSeasonGroup" v-model:valid="stepValidity.inSeason" class="text-well">
+            <leagueInSeasonSettings
+              v-model="leagueYearSettings"
+              :game-mode="presetInput.gameMode"
+              :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
+              :show-bids-only-before-next-scheduled-draft="false"></leagueInSeasonSettings>
+          </validationGroup>
+        </template>
+        <template #advanced>
+          <validationGroup ref="advancedGroup" v-model:valid="stepValidity.advanced" class="text-well">
+            <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear" :collapsible="false"></leagueAdvancedSettings>
+          </validationGroup>
+        </template>
+        <template #review>
+          <section class="text-well">
+            <h2>Other Options</h2>
+            <div>
+              <b-form-checkbox v-model="publicLeague">
+                <span class="checkbox-label">Public League</span>
+                <p>If checked, everyone will be able to see your league. Players still need to be invited to join. If unchecked, your league will only be viewable by its members.</p>
+              </b-form-checkbox>
+            </div>
+            <div>
+              <b-form-checkbox v-model="customRulesLeague">
+                <span class="checkbox-label">Custom Rules League</span>
+                <p>
+                  If checked, this league won't affect the site's overall stats. Please use this if you are running a "highly custom" league, such as a league where you are picking the
+                  <em>worst</em>
+                  games of the year. If you want to change a custom rules league into a regular league, you'll need to contact us.
+                </p>
+              </b-form-checkbox>
+            </div>
+            <div>
+              <b-form-checkbox v-model="testLeague">
+                <span class="checkbox-label">Test League</span>
+                <p>If checked, this league won't affect the site's overall stats. Please check this if you are just testing out the site.</p>
+              </b-form-checkbox>
+            </div>
 
-          <div class="alert alert-info">
-            The difference between a "Custom Rules League" and a "Test League" is that a "Custom Rules League" will still be listed alongside your normal leagues and you will see upcoming games for
-            that league on your home page. There is a dedicated home page tab for test leagues, and the games are not listed in your upcoming games on the home page. You
-            <em>are</em>
-            allowed to change your "Test League" into a "Custom Rules League", since neither affect the site's stats.
+            <div class="alert alert-info">
+              The difference between a "Custom Rules League" and a "Test League" is that a "Custom Rules League" will still be listed alongside your normal leagues and you will see upcoming games for
+              that league on your home page. There is a dedicated home page tab for test leagues, and the games are not listed in your upcoming games on the home page. You
+              <em>are</em>
+              allowed to change your "Test League" into a "Custom Rules League", since neither affect the site's stats.
+            </div>
+          </section>
+
+          <div class="alert alert-info topic-break">Reminder: All of these settings can always be changed later.</div>
+
+          <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Make sure all the required fields above are filled out.</div>
+          <div v-else-if="settingsProblems.length > 0" class="alert alert-warning">
+            <p>Can't create league.</p>
+            <ul class="mb-0">
+              <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
+            </ul>
           </div>
-        </section>
+          <div v-else-if="!allStepsValid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
+          <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
-        <div class="alert alert-info topic-break">Reminder: All of these settings can always be changed later.</div>
-
-        <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Make sure all the required fields above are filled out.</div>
-        <div v-else-if="settingsProblems.length > 0" class="alert alert-warning">
-          <p>Can't create league.</p>
-          <ul class="mb-0">
-            <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
-          </ul>
-        </div>
-        <div v-else-if="!allStepsValid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
-        <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-
-        <div class="mb-3">
-          <b-button class="col-10 offset-1" variant="primary" :disabled="!allStepsValid || submit.isBusy" @click="postRequest">Create League</b-button>
-        </div>
-      </template>
-    </formStepper>
-  </form>
+          <div class="mb-3">
+            <b-button class="col-10 offset-1" variant="primary" :disabled="!allStepsValid || submit.isBusy" @click="postRequest">Create League</b-button>
+          </div>
+        </template>
+      </formStepper>
+    </form>
+  </div>
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
@@ -313,7 +312,8 @@ label {
   font-size: 18px;
 }
 
-.basics-column {
-  max-width: calc(3 * 9rem + 2 * 0.75rem);
+.create-league-page {
+  max-width: 62.5rem;
+  margin-inline: auto;
 }
 </style>

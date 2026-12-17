@@ -24,7 +24,6 @@ const descriptionID = (index: number) => `${groupID}-description-${index}`;
 <template>
   <fieldset class="option-cards">
     <legend class="option-cards-legend">{{ label }}</legend>
-    <slot></slot>
     <div class="option-cards-row" :style="{ '--option-count': options.length }">
       <label v-for="(option, index) in options" :key="option.value" class="option-card" :class="{ selected: option.value === model }">
         <input v-model="model" type="radio" class="visually-hidden" :name="groupID" :value="option.value" :aria-describedby="option.description ? descriptionID(index) : undefined" />
@@ -35,6 +34,9 @@ const descriptionID = (index: number) => `${groupID}-description-${index}`;
     <template v-for="(option, index) in options" :key="option.value">
       <p v-if="option.description" v-show="option.value === model" :id="descriptionID(index)" class="option-card-description">{{ option.description }}</p>
     </template>
+    <div v-if="$slots.default" class="option-card-description">
+      <slot></slot>
+    </div>
   </fieldset>
 </template>
 

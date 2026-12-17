@@ -1,5 +1,8 @@
 <template>
-  <div>
+  <div class="preset-row">
+    <div v-if="$slots.default" class="mb-3">
+      <slot></slot>
+    </div>
     <div class="mb-3">
       <label for="intendedNumberOfPlayers" class="form-label">{{ playerCountLabel }}</label>
       <ValidationField v-slot="{ errors }" :model-value="playerCount" name="Intended Number of Players" rules="required|min_value:2|max_value:20|integer">
@@ -14,11 +17,16 @@
       </ValidationField>
       <p id="intendedNumberOfPlayers-hint">You aren't locked into this number of people. This is just to recommend how many games to have per person.</p>
     </div>
+  </div>
 
+  <div class="preset-row">
     <optionCards v-model="gameMode" :options="gameModeOptions" label="Game Mode"></optionCards>
 
     <optionCards v-model="experienceLevel" :options="experienceLevelOptions" label="Experience Level">
-      <p>Controls the recommended number of games per player and a few other settings.</p>
+      <p class="mb-0">
+        Controls the recommended number of games per player and a few other settings. If your group is new to Fantasy Critic, consider Beginner. If you've been playing Fantasy Critic for years,
+        consider Advanced.
+      </p>
     </optionCards>
   </div>
 </template>
@@ -85,6 +93,12 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(3 * 9rem + 2 * 0.75rem)), 1fr));
+  column-gap: 3rem;
+}
+
 .player-count-input {
   max-width: 6rem;
 }
