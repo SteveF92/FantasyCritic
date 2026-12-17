@@ -9,8 +9,8 @@
             <template v-else>{{ index + 1 }}</template>
           </span>
           <span class="stepper-title">{{ step.title }}</span>
-          <span v-if="states[index] === 'done'" class="visually-hidden">STEVEWRITES</span>
-          <span v-else-if="states[index] === 'problem'" class="visually-hidden">STEVEWRITES</span>
+          <span v-if="states[index] === 'done'" class="visually-hidden">Done</span>
+          <span v-else-if="states[index] === 'problem'" class="visually-hidden">Issue with this step</span>
         </button>
       </li>
     </ol>
@@ -21,8 +21,8 @@
     </div>
 
     <div class="button-row stepper-navigation">
-      <b-button v-if="previousKey" variant="secondary" @click="$emit('update:modelValue', previousKey)">STEVEWRITES</b-button>
-      <b-button v-if="nextKey" variant="primary" @click="$emit('next')">STEVEWRITES</b-button>
+      <b-button v-if="previousKey" variant="secondary" @click="$emit('update:modelValue', previousKey)">Previous Step</b-button>
+      <b-button v-if="nextKey" variant="primary" @click="$emit('next')">Next Step</b-button>
     </div>
   </div>
 </template>
@@ -108,6 +108,10 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.form-stepper {
+  scroll-margin-top: 1rem;
+}
+
 .stepper-header {
   display: flex;
   margin: 0 0 1rem;
@@ -167,6 +171,10 @@ export default defineComponent({
   font-weight: bold;
 }
 
+.stepper-marker svg {
+  margin-right: 0;
+}
+
 .stepper-title {
   font-size: 0.875rem;
   text-align: center;
@@ -205,6 +213,7 @@ export default defineComponent({
 }
 
 .stepper-navigation {
+  justify-content: flex-end;
   margin-top: 1rem;
 }
 
