@@ -8,37 +8,18 @@
           v-model.number="playerCount"
           name="Intended Number of Players"
           type="number"
-          class="form-control"
+          class="form-control player-count-input"
           aria-describedby="intendedNumberOfPlayers-error intendedNumberOfPlayers-hint" />
         <span id="intendedNumberOfPlayers-error" class="text-danger">{{ errors[0] }}</span>
       </ValidationField>
       <p id="intendedNumberOfPlayers-hint">You aren't locked into this number of people. This is just to recommend how many games to have per person.</p>
     </div>
 
-    <div class="mb-3">
-      <label for="gameMode" class="form-label">Game Mode</label>
-      <ul id="gameMode-hint" class="list-unstyled" role="list">
-        <li>
-          <strong>Standard</strong>
-          — the full Fantasy Critic experience with one draft, then you bid for games throughout the rest of the year.
-        </li>
-        <li>
-          <strong>Multi Draft</strong>
-          — run two or more drafts at different points in the year. You can choose whether or not to enable bids in between drafts.
-        </li>
-        <li>
-          <strong>One Shot</strong>
-          — one draft, which is final. No drops, bids, or trades. Great for a low-commitment league.
-        </li>
-      </ul>
-      <b-form-select id="gameMode" v-model="gameMode" :options="gameModeOptions" aria-describedby="gameMode-hint"></b-form-select>
-    </div>
+    <optionCards v-model="gameMode" :options="gameModeOptions" label="Game Mode"></optionCards>
 
-    <div class="mb-3">
-      <label for="experienceLevel" class="form-label">Experience Level</label>
-      <p id="experienceLevel-hint">Controls the recommended number of games per player and a few other settings.</p>
-      <b-form-select id="experienceLevel" v-model="experienceLevel" :options="experienceLevelOptions" aria-describedby="experienceLevel-hint"></b-form-select>
-    </div>
+    <optionCards v-model="experienceLevel" :options="experienceLevelOptions" label="Experience Level">
+      <p>Controls the recommended number of games per player and a few other settings.</p>
+    </optionCards>
   </div>
 </template>
 
@@ -47,21 +28,35 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { ExperienceLevel, GameMode, PresetInput } from '@/utilities/leagueCreationPresets';
 import { modelValueFields } from '@/utilities/modelValueFields';
+import OptionCards, { type OptionCard } from '@/components/generic/optionCards.vue';
 
 const presetField = modelValueFields<PresetInput>();
 
 export default defineComponent({
   name: 'LeagueCreationPresets',
+  components: {
+    OptionCards
+  },
   setup() {
-    const gameModeOptions: { value: GameMode; text: string }[] = [
-      { value: 'Standard', text: 'Standard' },
-      { value: 'Multi Draft', text: 'Multi Draft' },
-      { value: 'One Shot', text: 'One Shot' }
+    const gameModeOptions: OptionCard<GameMode>[] = [
+      {
+        value: 'Standard',
+        title: 'Classic',
+        icon: ['fab', 'fort-awesome'],
+        description: 'The classic Fantasy Critic experience with one draft, then you bid for games throughout the rest of the year.'
+      },
+      {
+        value: 'Multi Draft',
+        title: 'Multi Draft',
+        icon: 'list-ol',
+        description: 'Run two or more drafts at different points in the year. You can choose whether or not to enable bids in between drafts.'
+      },
+      { value: 'One Shot', title: 'One Shot', icon: '1', description: 'One draft, which is final. No drops, bids, or trades. Great for a low-commitment league.' }
     ];
-    const experienceLevelOptions: { value: ExperienceLevel; text: string }[] = [
-      { value: 'Beginner', text: 'Beginner' },
-      { value: 'Standard', text: 'Standard' },
-      { value: 'Advanced', text: 'Advanced' }
+    const experienceLevelOptions: OptionCard<ExperienceLevel>[] = [
+      { value: 'Beginner', title: 'Beginner', icon: 'chess-pawn' },
+      { value: 'Standard', title: 'Standard', icon: 'chess-knight' },
+      { value: 'Advanced', title: 'Advanced', icon: 'chess-king' }
     ];
 
     return { gameModeOptions, experienceLevelOptions };
@@ -88,3 +83,9 @@ export default defineComponent({
   }
 });
 </script>
+
+<style scoped>
+.player-count-input {
+  max-width: 6rem;
+}
+</style>

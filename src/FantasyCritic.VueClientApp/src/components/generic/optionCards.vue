@@ -1,0 +1,98 @@
+<script setup lang="ts" generic="T extends string">
+import { useId } from 'vue';
+import type { IconProp } from '@fortawesome/fontawesome-svg-core';
+
+export interface OptionCard<TValue extends string> {
+  value: TValue;
+  title: string;
+  icon: IconProp;
+  description?: string;
+}
+
+const { options, label } = defineProps<{
+  options: readonly OptionCard<T>[];
+  label: string;
+}>();
+
+const model = defineModel<T>({ required: true });
+defineSlots<{ default?(): unknown }>();
+
+const groupID = `option-cards-${useId()}`;
+const descriptionID = (index: number) => `${groupID}-description-${index}`;
+</script>
+
+<template>
+  <fieldset class="option-cards">
+    <legend class="option-cards-legend">{{ label }}</legend>
+    <slot></slot>
+    <div class="option-cards-row" :style="{ '--option-count': options.length }">
+      <label v-for="(option, index) in options" :key="option.value" class="option-card" :class="{ selected: option.value === model }">
+        <input v-model="model" type="radio" class="visually-hidden" :name="groupID" :value="option.value" :aria-describedby="option.description ? descriptionID(index) : undefined" />
+        <font-awesome-icon :icon="option.icon" class="option-card-icon" />
+        <span class="option-card-title">{{ option.title }}</span>
+      </label>
+    </div>
+    <template v-for="(option, index) in options" :key="option.value">
+      <p v-if="option.description" v-show="option.value === model" :id="descriptionID(index)" class="option-card-description">{{ option.description }}</p>
+    </template>
+  </fieldset>
+</template>
+
+<style scoped>
+.option-cards {
+  margin-bottom: 1rem;
+}
+
+.option-cards-legend {
+  margin-bottom: 0.5rem;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.option-cards-row {
+  display: grid;
+  grid-template-columns: repeat(var(--option-count), minmax(0, 9rem));
+  gap: 0.75rem;
+}
+
+.option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  aspect-ratio: 1;
+  padding: 0.5rem;
+  border: 2px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  text-align: center;
+  cursor: pointer;
+}
+
+.option-card:hover {
+  border-color: var(--bs-secondary-color);
+}
+
+.option-card.selected {
+  border-color: var(--bs-primary);
+  color: var(--bs-primary);
+}
+
+.option-card:has(input:focus-visible) {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.option-card-icon {
+  margin-right: 0;
+  font-size: 2rem;
+}
+
+.option-card-title {
+  font-weight: bold;
+}
+
+.option-card-description {
+  margin: 0.5rem 0 0;
+}
+</style>

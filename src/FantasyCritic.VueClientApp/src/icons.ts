@@ -1,5 +1,5 @@
 import { library } from '@fortawesome/fontawesome-svg-core';
-import { faDiscord, faFacebook, faFontAwesome, faGithub, faMicrosoft, faPatreon, faReddit, faVuejs } from '@fortawesome/free-brands-svg-icons';
+import { faDiscord, faFacebook, faFontAwesome, faFortAwesome, faGithub, faMicrosoft, faPatreon, faReddit, faVuejs } from '@fortawesome/free-brands-svg-icons';
 import { faCircle as regCircle, faCopy as regCopy, faSquare as regSquare } from '@fortawesome/free-regular-svg-icons';
 import {
   fa1,
@@ -26,6 +26,8 @@ import {
   faCartShopping,
   faCheck,
   faChessKing,
+  faChessKnight,
+  faChessPawn,
   faChevronDown,
   faChevronUp,
   faCircleNotch,
@@ -230,7 +232,10 @@ library.add(
   faIdBadge,
   faUserXmark,
   faHand,
-  faRss
+  faRss,
+  faFortAwesome,
+  faChessPawn,
+  faChessKnight
 );
 
 export { FontAwesomeIcon, FontAwesomeLayers, FontAwesomeLayersText };

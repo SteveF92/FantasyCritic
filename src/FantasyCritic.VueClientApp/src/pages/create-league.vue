@@ -1,6 +1,6 @@
 <template>
   <header class="page-header">
-    <h1>Create a League</h1>
+    <h1>Create a League for the {{ initialYear }} season</h1>
   </header>
   <div v-if="possibleLeagueOptions.openYears.length === 0" class="alert alert-warning">
     Unfortunately, leagues cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
@@ -12,14 +12,16 @@
     <formStepper v-model="currentStep" :steps="steps" @next="goToNextStep">
       <template #basics>
         <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
-          <div class="mb-3">
-            <label for="leagueName" class="form-label">League Name</label>
-            <ValidationField v-slot="{ errors }" :model-value="leagueName" name="League Name" rules="required">
-              <input id="leagueName" v-model="leagueName" name="leagueName" type="text" class="form-control" aria-describedby="leagueName-error" />
-              <span id="leagueName-error" class="text-danger">{{ errors[0] }}</span>
-            </ValidationField>
+          <div class="basics-column">
+            <div class="mb-3">
+              <label for="leagueName" class="form-label">League Name</label>
+              <ValidationField v-slot="{ errors }" :model-value="leagueName" name="League Name" rules="required">
+                <input id="leagueName" v-model="leagueName" name="leagueName" type="text" class="form-control" aria-describedby="leagueName-error" />
+                <span id="leagueName-error" class="text-danger">{{ errors[0] }}</span>
+              </ValidationField>
+            </div>
+            <leagueCreationPresets v-model="presetInput"></leagueCreationPresets>
           </div>
-          <leagueCreationPresets v-model="presetInput"></leagueCreationPresets>
         </validationGroup>
       </template>
       <template #roster>
@@ -309,5 +311,9 @@ export default defineComponent({
 <style scoped>
 label {
   font-size: 18px;
+}
+
+.basics-column {
+  max-width: calc(3 * 9rem + 2 * 0.75rem);
 }
 </style>
