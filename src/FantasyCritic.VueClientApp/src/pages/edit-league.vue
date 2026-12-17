@@ -23,16 +23,26 @@
           aria-describedby="leagueYearName-hint" />
         <p id="leagueYearName-hint">If set, this name will be displayed instead of the league name for this specific year only.</p>
       </div>
-      <leagueYearSettings v-model="leagueYearSettings" :year="year" edit-mode :fresh-settings="false" :is-multi-draft="isMultiDraft" :game-mode="gameMode" :league-id="leagueid">
-        <template v-if="!isMultiDraft && firstDraft && !oneShotMode" #draft-settings>
-          <DraftCreationSettings
-            v-model="firstDraftAsList"
-            :standard-games="leagueYearSettings.slots.standardGameSlots.length"
-            game-mode="Standard"
-            edit-mode
-            :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-        </template>
-      </leagueYearSettings>
+      <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
+      <section v-if="isMultiDraft" class="topic-break">
+        <h2>Draft Settings</h2>
+        <div class="alert alert-info">
+          This league has multiple drafts.
+          <router-link :to="{ name: 'manageDrafts', params: { leagueid: leagueid, year: year } }">Visit the Manage Drafts page</router-link>
+          to configure draft settings (games to draft, counter picks, etc.).
+        </div>
+      </section>
+      <section v-else-if="firstDraft && !oneShotMode" class="topic-break">
+        <h2>Draft Settings</h2>
+        <DraftCreationSettings
+          v-model="firstDraftAsList"
+          :standard-games="leagueYearSettings.slots.standardGameSlots.length"
+          game-mode="Standard"
+          edit-mode
+          :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+      </section>
+      <leagueInSeasonSettings v-model="leagueYearSettings" :game-mode="gameMode" :is-multi-draft="isMultiDraft"></leagueInSeasonSettings>
+      <leagueAdvancedSettings v-model="leagueYearSettings" :year="year"></leagueAdvancedSettings>
     </div>
 
     <div v-if="settingsProblems.length > 0" class="alert alert-warning">
@@ -63,11 +73,13 @@ import {
   type LeagueYearViewModel
 } from '@/api/clients';
 import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
-import { leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
-import LeagueYearSettings from '@/components/leagueSettings/leagueYearSettings.vue';
+import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
+import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
+import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 import { useValidationForm } from '@/validation';
@@ -135,7 +147,9 @@ export default defineComponent({
   },
   components: {
     LoadingSpinner,
-    LeagueYearSettings,
+    LeagueRosterSettings,
+    LeagueInSeasonSettings,
+    LeagueAdvancedSettings,
     DraftCreationSettings
   },
   props: {
@@ -157,7 +171,7 @@ export default defineComponent({
       }
 
       const drafts = !this.isMultiDraft && this.firstDraft ? [this.firstDraft] : this.leagueYear.drafts;
-      return leagueSettingsProblems(this.leagueYearSettings, this.gameMode, drafts);
+      return draftSettingsProblems(this.leagueYearSettings, this.gameMode, drafts);
     },
     leagueYearIsValid(): boolean {
       return !!this.leagueYearSettings && this.formMeta.valid && this.settingsProblems.length === 0;

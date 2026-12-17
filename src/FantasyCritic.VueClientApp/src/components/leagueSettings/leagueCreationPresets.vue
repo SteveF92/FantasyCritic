@@ -46,19 +46,9 @@
 import { defineComponent, type PropType } from 'vue';
 
 import type { ExperienceLevel, GameMode, PresetInput } from '@/utilities/leagueCreationPresets';
+import { modelValueFields } from '@/utilities/modelValueFields';
 
-function computeModelValue<K extends keyof PresetInput>(key: K) {
-  return {
-    get(this: { modelValue: PresetInput }): PresetInput[K] {
-      return this.modelValue[key];
-    },
-    set(this: { updateModelValue(changes: Partial<PresetInput>): void }, value: PresetInput[K]): void {
-      const changes: Partial<PresetInput> = {};
-      changes[key] = value;
-      this.updateModelValue(changes);
-    }
-  };
-}
+const presetField = modelValueFields<PresetInput>();
 
 export default defineComponent({
   name: 'LeagueCreationPresets',
@@ -87,9 +77,9 @@ export default defineComponent({
     'update:modelValue': (_value: PresetInput) => true
   },
   computed: {
-    gameMode: computeModelValue('gameMode'),
-    experienceLevel: computeModelValue('experienceLevel'),
-    playerCount: computeModelValue('playerCount')
+    gameMode: presetField('gameMode'),
+    experienceLevel: presetField('experienceLevel'),
+    playerCount: presetField('playerCount')
   },
   methods: {
     updateModelValue(changes: Partial<PresetInput>): void {

@@ -49,17 +49,19 @@
           </div>
           <b-button variant="secondary" @click="unlockPresets">Select a different preset</b-button>
         </div>
-        <leagueYearSettings v-model="leagueYearSettings" :year="initialYear" :game-mode="presetInput.gameMode" :is-multi-draft="presetInput.gameMode === 'Multi Draft'" fresh-settings>
-          <template v-if="presetInput.gameMode !== 'One Shot'" #draft-settings>
-            <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">This league will have multiple drafts. You need to add a least two now, but you can add more later.</div>
-            <DraftCreationSettings
-              v-model="drafts"
-              :standard-games="leagueYearSettings.slots.standardGameSlots.length"
-              :game-mode="presetInput.gameMode"
-              :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-            <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
-          </template>
-        </leagueYearSettings>
+        <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
+        <section v-if="presetInput.gameMode !== 'One Shot'" class="topic-break">
+          <h2>Draft Settings</h2>
+          <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">This league will have multiple drafts. You need to add a least two now, but you can add more later.</div>
+          <DraftCreationSettings
+            v-model="drafts"
+            :standard-games="leagueYearSettings.slots.standardGameSlots.length"
+            :game-mode="presetInput.gameMode"
+            :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+          <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
+        </section>
+        <leagueInSeasonSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode" :is-multi-draft="presetInput.gameMode === 'Multi Draft'"></leagueInSeasonSettings>
+        <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear"></leagueAdvancedSettings>
       </div>
 
       <template v-if="leagueYearIsValid || leagueYearEverValid">
@@ -121,10 +123,12 @@ import { mapState } from 'pinia';
 import { leagueManagerClient, type CreateLeagueRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
-import { draftDatesProblem, leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
+import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
 import LeagueCreationPresets from '@/components/leagueSettings/leagueCreationPresets.vue';
-import LeagueYearSettings from '@/components/leagueSettings/leagueYearSettings.vue';
+import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
+import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
 import { useRequest } from '@/composables/useRequest';
 import { useValidationForm } from '@/validation';
 
@@ -154,7 +158,9 @@ export default defineComponent({
     return { submit: useRequest(), formMeta };
   },
   components: {
-    LeagueYearSettings,
+    LeagueRosterSettings,
+    LeagueInSeasonSettings,
+    LeagueAdvancedSettings,
     LeagueCreationPresets,
     DraftCreationSettings
   },
@@ -189,7 +195,7 @@ export default defineComponent({
       return draftDatesProblem(this.leagueYearSettings, this.presetInput.gameMode, this.drafts);
     },
     settingsProblems(): string[] {
-      return leagueSettingsProblems(this.leagueYearSettings, this.presetInput.gameMode, this.drafts);
+      return draftSettingsProblems(this.leagueYearSettings, this.presetInput.gameMode, this.drafts);
     },
     leagueYearIsValid(): boolean {
       return this.readyToSetupLeagueYear && this.formMeta.valid && this.settingsProblems.length === 0;

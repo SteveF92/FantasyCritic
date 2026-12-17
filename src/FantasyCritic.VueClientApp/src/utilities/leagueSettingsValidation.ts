@@ -44,7 +44,7 @@ export function draftDatesProblem(settings: SettingsToCheck, gameMode: GameMode,
   return "'Only allow bids before next scheduled draft' is enabled — all drafts after the first must have a scheduled date.";
 }
 
-export function leagueSettingsProblems(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string[] {
+export function draftSettingsProblems(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string[] {
   const problems: string[] = [];
 
   if (drafts.length === 0) {

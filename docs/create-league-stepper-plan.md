@@ -94,7 +94,7 @@ needs a compact form, such as the current step's number and name, since six labe
 |---|---|
 | 1 The scheduledDate report | Done: the cause is on main's Edit League path, already fixed on this branch in `d1a43bbf1`. |
 | 2 Interim roster control | Done. Manage Drafts still fails the type-check; it's Step 5 of the slot editor plan. |
-| 3 Section components and per-step problems | Not started. |
+| 3 Section components and per-step problems | Done, checked in the browser. The screenshot compare is blocked: `IntegrationTestSupport` doesn't build yet. |
 | 4 The stepper component | Not started. |
 | 5 Create League on the stepper | Not started. |
 | 6 The model publisher | Not started. |
@@ -162,6 +162,22 @@ How it came out (2026-12-16):
 - Create League and Create Conference still show one long page at the end of this step, now made of sections.
 
 The screenshot compare should show Edit League's sections reordered and no other change.
+
+How it came out (2026-12-16):
+
+- `leagueRosterSettings` (the counts, Eligibility Settings, Special Game Slots), `leagueInSeasonSettings` (Bidding,
+  Game Dropping, Trade, in that order) and `leagueAdvancedSettings`. `leagueYearSettings` is gone. The markup moved as
+  it was.
+- In-Season hides itself for One Shot with `v-show`, as its sections did, so it stays mounted and its game mode watcher
+  still turns bids off.
+- The Draft section is not a component: each page puts its own content under the Draft Settings heading. On Edit
+  League that is the first draft's settings, or for a multi-draft league the pointer to Manage Drafts, which now sits
+  under the heading too.
+- `modelValueFields` in `utilities/` makes the computed field properties for all three sections and the presets form.
+- Every check `leagueSettingsProblems` made is about the drafts, so it is now `draftSettingsProblems`. The roster and
+  in-season settings have only their field rules for now.
+- Not run: the screenshot compare. The UI tests reference `IntegrationTestSupport`, which still uses
+  `SpecialGameSlotViewModel` and the count fields (slot editor plan, Step 1), so they don't build.
 
 ## Step 4: The stepper component (Steve reviews the look, Claude builds)
 

@@ -3,7 +3,7 @@ import { defineComponent } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { ValidationField, ValidationForm } from '@/validation';
 import type { LeagueSlotRequest } from '@/api/clients';
-import { additionalCounterPicksLimit, counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, leagueSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { additionalCounterPicksLimit, counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 
 function newSlots(count: number, requiredTags: string[] = []): LeagueSlotRequest[] {
   return Array.from({ length: count }, () => ({ requirements: { requiredTags } }));
@@ -76,18 +76,18 @@ describe('emptyDraftProblem', () => {
   });
 });
 
-describe('leagueSettingsProblems', () => {
+describe('draftSettingsProblems', () => {
   it('finds nothing wrong with valid settings', () => {
-    expect(leagueSettingsProblems(validSettings, 'Standard', oneDraft)).toEqual([]);
-    expect(leagueSettingsProblems(validSettings, 'Multi Draft', twoDrafts)).toEqual([]);
+    expect(draftSettingsProblems(validSettings, 'Standard', oneDraft)).toEqual([]);
+    expect(draftSettingsProblems(validSettings, 'Multi Draft', twoDrafts)).toEqual([]);
   });
 
   it('wants at least one draft', () => {
-    expect(leagueSettingsProblems(validSettings, 'Standard', [])).toEqual(['At least one draft is required.']);
+    expect(draftSettingsProblems(validSettings, 'Standard', [])).toEqual(['At least one draft is required.']);
   });
 
   it('wants two drafts in a Multi Draft league', () => {
-    expect(leagueSettingsProblems(validSettings, 'Multi Draft', oneDraft)).toEqual(['Multi Draft Leagues need to have at least 2 drafts.']);
+    expect(draftSettingsProblems(validSettings, 'Multi Draft', oneDraft)).toEqual(['Multi Draft Leagues need to have at least 2 drafts.']);
   });
 
   it('refuses more games to draft than standard games', () => {
@@ -96,7 +96,7 @@ describe('leagueSettingsProblems', () => {
       { gamesToDraft: 5, scheduledDate: undefined }
     ];
 
-    expect(leagueSettingsProblems(validSettings, 'Multi Draft', drafts)).toEqual(['Total games to draft across all drafts (11) cannot exceed standard games (10).']);
+    expect(draftSettingsProblems(validSettings, 'Multi Draft', drafts)).toEqual(['Total games to draft across all drafts (11) cannot exceed standard games (10).']);
   });
 
   it('wants a date on every draft after the first when bids stop at the next draft', () => {
@@ -106,29 +106,29 @@ describe('leagueSettingsProblems', () => {
       { gamesToDraft: 5, scheduledDate: '2027-06-01' }
     ];
 
-    expect(leagueSettingsProblems(settings, 'Multi Draft', twoDrafts)).toEqual([
+    expect(draftSettingsProblems(settings, 'Multi Draft', twoDrafts)).toEqual([
       "'Only allow bids before next scheduled draft' is enabled — all drafts after the first must have a scheduled date."
     ]);
-    expect(leagueSettingsProblems(settings, 'Multi Draft', dated)).toEqual([]);
-    expect(leagueSettingsProblems(settings, 'Standard', oneDraft)).toEqual([]);
+    expect(draftSettingsProblems(settings, 'Multi Draft', dated)).toEqual([]);
+    expect(draftSettingsProblems(settings, 'Standard', oneDraft)).toEqual([]);
   });
 
   it('wants no draft dates when bids are off, whatever the hidden setting says', () => {
     const settings = { ...validSettings, enableBids: false, bidsOnlyBeforeNextScheduledDraft: true };
 
-    expect(leagueSettingsProblems(settings, 'Multi Draft', twoDrafts)).toEqual([]);
+    expect(draftSettingsProblems(settings, 'Multi Draft', twoDrafts)).toEqual([]);
   });
 
   it('counts only standard slots as standard games', () => {
     const settings = { ...validSettings, slots: { standardGameSlots: newSlots(4), counterPickSlots: newSlots(6) } };
 
-    expect(leagueSettingsProblems(settings, 'Standard', [{ gamesToDraft: 5, scheduledDate: undefined }])).toEqual([
+    expect(draftSettingsProblems(settings, 'Standard', [{ gamesToDraft: 5, scheduledDate: undefined }])).toEqual([
       'Total games to draft across all drafts (5) cannot exceed standard games (4).'
     ]);
   });
 
   it('lists every problem it finds', () => {
-    expect(leagueSettingsProblems(validSettings, 'Multi Draft', [{ gamesToDraft: 11, scheduledDate: undefined }])).toHaveLength(2);
+    expect(draftSettingsProblems(validSettings, 'Multi Draft', [{ gamesToDraft: 11, scheduledDate: undefined }])).toHaveLength(2);
   });
 });
 
