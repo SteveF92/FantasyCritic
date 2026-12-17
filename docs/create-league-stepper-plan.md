@@ -95,7 +95,7 @@ needs a compact form, such as the current step's number and name, since six labe
 | 1 The scheduledDate report | Done: the cause is on main's Edit League path, already fixed on this branch in `d1a43bbf1`. |
 | 2 Interim roster control | Done. Manage Drafts still fails the type-check; it's Step 5 of the slot editor plan. |
 | 3 Section components and per-step problems | Done, checked in the browser. The screenshot compare is blocked: `IntegrationTestSupport` doesn't build yet. |
-| 4 The stepper component | Not started. |
+| 4 The stepper component | Built (`formStepper`, rules in `utilities/stepper.ts`); its look is reviewed on Create League at the start of Step 5. |
 | 5 Create League on the stepper | Not started. |
 | 6 The model publisher | Not started. |
 | 7 Create Conference on the stepper | Not started. |
