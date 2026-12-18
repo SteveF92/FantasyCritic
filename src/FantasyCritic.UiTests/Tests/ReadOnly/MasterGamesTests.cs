@@ -146,22 +146,32 @@ public sealed class MasterGamesTests : UiTestBase
     }
 
     [Test]
-    public async Task ReleaseDateFilterKeepsGamesThatCouldReleaseThatDay()
+    public async Task ReleaseDateRangeKeepsGamesThatCouldReleaseInIt()
     {
         var page = await OpenWithPlantedGamesAsync();
         var table = page.GetByRole(AriaRole.Table);
         var rows = Ui.BodyRows(table);
-        var releaseDate = page.GetByLabel("Release Date", new() { Exact = true });
+        var from = page.Locator("#release-date-from-input");
+        var to = page.Locator("#release-date-to-input");
 
-        await releaseDate.FillAsync("2027-02-15");
+        // Mid-March to mid-April: the end of Delta's window, the start of Alpha's, and Foxtrot's whole year
+        await from.FillAsync("2027-03-15");
+        await to.FillAsync("2027-04-15");
         await Expect(rows).ToHaveCountAsync(3);
-        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EquivalentTo(new[] { "Delta Game", "Foxtrot Game", "Charlie Game" }));
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EquivalentTo(new[] { "Delta Game", "Alpha Game", "Foxtrot Game" }));
 
-        await releaseDate.FillAsync("2027-05-15");
-        await Expect(rows).ToHaveCountAsync(3);
-        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EquivalentTo(new[] { "Alpha Game", "Foxtrot Game", "Bravo Game" }));
+        // Either end can be left open
+        await from.FillAsync("2027-07-01");
+        await to.FillAsync("");
+        await Expect(rows).ToHaveCountAsync(2);
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EquivalentTo(new[] { "Foxtrot Game", "Echo Game" }));
 
-        await releaseDate.FillAsync("");
+        await from.FillAsync("");
+        await to.FillAsync("2027-01-31");
+        await Expect(rows).ToHaveCountAsync(2);
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EquivalentTo(new[] { "Delta Game", "Foxtrot Game" }));
+
+        await to.FillAsync("");
         await Expect(rows).ToHaveCountAsync(PlantedGames.Length);
     }
 
@@ -172,15 +182,15 @@ public sealed class MasterGamesTests : UiTestBase
         var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
 
         await page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" }).FillAsync("charlie");
-        await page.GetByLabel("Release Date", new() { Exact = true }).FillAsync("2027-02-15");
+        await page.Locator("#release-date-from-input").FillAsync("2027-02-15");
         await Expect(page).ToHaveURLAsync(new Regex(@"/games\?.*name=charlie"));
-        await Expect(page).ToHaveURLAsync(new Regex(@"date=2027-02-15"));
+        await Expect(page).ToHaveURLAsync(new Regex(@"from=2027-02-15"));
 
         await page.ReloadAsync();
         await Expect(rows).ToHaveCountAsync(1);
         await Expect(rows).ToContainTextAsync("Charlie Game");
         await Expect(page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" })).ToHaveValueAsync("charlie");
-        await Expect(page.GetByLabel("Release Date", new() { Exact = true })).ToHaveValueAsync("2027-02-15");
+        await Expect(page.Locator("#release-date-from-input")).ToHaveValueAsync("2027-02-15");
     }
 
     [Test]

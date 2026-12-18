@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { filtersFromQuery, masterGameMatchesFilters, queryFromFilters, sameQuery, type MasterGameFilters } from '@/utilities/masterGameFilters';
 
-const noFilters: MasterGameFilters = { name: '', tagNames: [], tagMatch: 'all', releaseDate: null };
+const noFilters: MasterGameFilters = { name: '', tagNames: [], tagMatch: 'all', releaseDateFrom: null, releaseDateTo: null };
 
 function game(overrides: Partial<Parameters<typeof masterGameMatchesFilters>[0]> = {}) {
   return {
@@ -45,22 +45,31 @@ describe('masterGameMatchesFilters', () => {
     expect(masterGameMatchesFilters(game(), { ...noFilters, tagNames: ['NewGame', 'Remake'] })).toBe(false);
   });
 
-  it('matches an unreleased game whose window includes the date, ends included', () => {
-    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDate: '2027-01-01' })).toBe(true);
-    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDate: '2027-02-15' })).toBe(true);
-    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDate: '2027-03-31' })).toBe(true);
-    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDate: '2027-04-01' })).toBe(false);
+  // The game's window is January to March 2027.
+  it('matches an unreleased game whose window overlaps the range, ends included', () => {
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateFrom: '2027-03-31', releaseDateTo: '2027-06-30' })).toBe(true);
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateFrom: '2026-10-01', releaseDateTo: '2027-01-01' })).toBe(true);
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateFrom: '2027-02-01', releaseDateTo: '2027-02-28' })).toBe(true);
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateFrom: '2026-01-01', releaseDateTo: '2027-12-31' })).toBe(true);
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateFrom: '2027-04-01', releaseDateTo: '2027-06-30' })).toBe(false);
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateFrom: '2026-01-01', releaseDateTo: '2026-12-31' })).toBe(false);
   });
 
-  it('matches a released game only on its release date', () => {
-    const released = game({ releaseDate: '2027-02-10', minimumReleaseDate: '2027-02-10', maximumReleaseDate: '2027-02-10' });
-    expect(masterGameMatchesFilters(released, { ...noFilters, releaseDate: '2027-02-10' })).toBe(true);
-    expect(masterGameMatchesFilters(released, { ...noFilters, releaseDate: '2027-02-11' })).toBe(false);
+  it('leaves either end of the range open when it is not set', () => {
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateFrom: '2027-03-31' })).toBe(true);
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateFrom: '2027-04-01' })).toBe(false);
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateTo: '2027-01-01' })).toBe(true);
+    expect(masterGameMatchesFilters(game(), { ...noFilters, releaseDateTo: '2026-12-31' })).toBe(false);
   });
 
+  it('matches a released game only when its release date is in the range', () => {
+    const released = game({ releaseDate: '2027-02-10', minimumReleaseDate: '2027-01-01', maximumReleaseDate: '2027-03-31' });
+    expect(masterGameMatchesFilters(released, { ...noFilters, releaseDateFrom: '2027-02-10', releaseDateTo: '2027-02-10' })).toBe(true);
+    expect(masterGameMatchesFilters(released, { ...noFilters, releaseDateFrom: '2027-02-11' })).toBe(false);
+  });
   it('needs every filter at once', () => {
-    expect(masterGameMatchesFilters(game(), { name: 'pokemon', tagNames: ['NewGame'], tagMatch: 'all', releaseDate: '2027-02-15' })).toBe(true);
-    expect(masterGameMatchesFilters(game(), { name: 'pokemon', tagNames: ['NewGame'], tagMatch: 'all', releaseDate: '2027-05-01' })).toBe(false);
+    expect(masterGameMatchesFilters(game(), { name: 'pokemon', tagNames: ['NewGame'], tagMatch: 'all', releaseDateFrom: '2027-02-15', releaseDateTo: null })).toBe(true);
+    expect(masterGameMatchesFilters(game(), { name: 'pokemon', tagNames: ['NewGame'], tagMatch: 'all', releaseDateFrom: '2027-05-01', releaseDateTo: null })).toBe(false);
   });
 });
 
@@ -68,11 +77,12 @@ describe('filtersFromQuery', () => {
   const knownTags = new Set(['NewGame', 'Remake', 'Remaster']);
 
   it('reads every filter', () => {
-    expect(filtersFromQuery({ name: 'zelda', tags: 'NewGame,Remake', match: 'any', date: '2027-03-01' }, knownTags)).toEqual({
+    expect(filtersFromQuery({ name: 'zelda', tags: 'NewGame,Remake', match: 'any', from: '2027-03-01', to: '2027-03-31' }, knownTags)).toEqual({
       name: 'zelda',
       tagNames: ['NewGame', 'Remake'],
       tagMatch: 'any',
-      releaseDate: '2027-03-01'
+      releaseDateFrom: '2027-03-01',
+      releaseDateTo: '2027-03-31'
     });
   });
 
@@ -81,7 +91,7 @@ describe('filtersFromQuery', () => {
   });
 
   it('leaves out tags the site does not have, repeats, a bad match and a bad date', () => {
-    expect(filtersFromQuery({ tags: 'NewGame,Nonsense,NewGame', match: 'some', date: 'March' }, knownTags)).toEqual({ ...noFilters, tagNames: ['NewGame'] });
+    expect(filtersFromQuery({ tags: 'NewGame,Nonsense,NewGame', match: 'some', from: 'March', to: '2027-3-1' }, knownTags)).toEqual({ ...noFilters, tagNames: ['NewGame'] });
   });
 
   it('takes the first of a repeated key', () => {
@@ -95,10 +105,10 @@ describe('queryFromFilters', () => {
   });
 
   it('writes each filter that is set, and reads back the same', () => {
-    const filters: MasterGameFilters = { name: 'zelda', tagNames: ['Remake', 'NewGame'], tagMatch: 'any', releaseDate: '2027-03-01' };
+    const filters: MasterGameFilters = { name: 'zelda', tagNames: ['Remake', 'NewGame'], tagMatch: 'any', releaseDateFrom: '2027-03-01', releaseDateTo: '2027-03-31' };
     const query = queryFromFilters(filters);
 
-    expect(query).toEqual({ name: 'zelda', tags: 'Remake,NewGame', match: 'any', date: '2027-03-01' });
+    expect(query).toEqual({ name: 'zelda', tags: 'Remake,NewGame', match: 'any', from: '2027-03-01', to: '2027-03-31' });
     expect(filtersFromQuery(query as Record<string, string>, new Set(['NewGame', 'Remake']))).toEqual(filters);
   });
 });

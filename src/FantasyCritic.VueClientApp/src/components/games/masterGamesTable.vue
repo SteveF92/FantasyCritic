@@ -1,14 +1,14 @@
 <template>
   <div class="text-well table-controls">
-    <!-- What to show: on a phone one per line; at md name and date share a line above the tags; at lg all three share one -->
+    <!-- What to show: on a phone one per line; from md the name and the dates share a line, and the tags, which grow with each one chosen, get one of their own -->
     <b-row class="g-3">
-      <b-col cols="12" md="6" lg="3">
+      <b-col cols="12" md="6">
         <b-form-group label="Name" label-for="name-filter-input" label-size="sm" class="mb-0">
           <b-form-input id="name-filter-input" v-model="nameFilter" type="search" placeholder="Type to Search" debounce="300" size="sm"></b-form-input>
         </b-form-group>
       </b-col>
 
-      <b-col cols="12" lg="6" class="order-md-last order-lg-0">
+      <b-col cols="12" class="order-md-last">
         <b-form-group label="Tags" label-for="tag-filter-input" label-size="sm" class="mb-0">
           <div class="tag-filter">
             <masterGameTagSelector id="tag-filter-input" v-model="tagFilter" include-system size="sm" class="tag-filter-selector" />
@@ -26,9 +26,14 @@
         </b-form-group>
       </b-col>
 
-      <b-col cols="12" md="6" lg="3">
-        <b-form-group label="Release Date" label-for="release-date-filter-input" label-size="sm" class="mb-0">
-          <dateInput id="release-date-filter-input" v-model="releaseDateFilter" class="form-control-sm" />
+      <b-col cols="12" md="6">
+        <!-- A label like the others; it names the first date, and each date's own name says which end it is -->
+        <b-form-group label="Release Date" label-for="release-date-from-input" label-size="sm" class="mb-0">
+          <div class="release-date-range">
+            <dateInput id="release-date-from-input" v-model="releaseDateFromFilter" :max="releaseDateToFilter ?? undefined" aria-label="From Date" class="form-control-sm" />
+            <span aria-hidden="true">&ndash;</span>
+            <dateInput id="release-date-to-input" v-model="releaseDateToFilter" :min="releaseDateFromFilter ?? undefined" aria-label="To Date" class="form-control-sm" />
+          </div>
         </b-form-group>
       </b-col>
     </b-row>
@@ -145,7 +150,8 @@ interface MasterGamesTableData {
   nameFilter: string;
   tagFilter: MasterGameTagViewModel[];
   tagMatch: TagMatch;
-  releaseDateFilter: string | null;
+  releaseDateFromFilter: string | null;
+  releaseDateToFilter: string | null;
 }
 
 interface SortOption {
@@ -219,12 +225,13 @@ export default defineComponent({
       nameFilter: '',
       tagFilter: [],
       tagMatch: 'all',
-      releaseDateFilter: null
+      releaseDateFromFilter: null,
+      releaseDateToFilter: null
     };
   },
   computed: {
     filters(): MasterGameFilters {
-      return { name: this.nameFilter, tagNames: this.tagFilter.map((x) => x.name), tagMatch: this.tagMatch, releaseDate: this.releaseDateFilter };
+      return { name: this.nameFilter, tagNames: this.tagFilter.map((x) => x.name), tagMatch: this.tagMatch, releaseDateFrom: this.releaseDateFromFilter, releaseDateTo: this.releaseDateToFilter };
     },
     filterQuery(): LocationQueryRaw {
       return queryFromFilters(this.filters);
@@ -295,7 +302,8 @@ export default defineComponent({
       this.nameFilter = filters.name;
       this.tagFilter = filters.tagNames.flatMap((tagName) => allTags.filter((tag) => tag.name === tagName));
       this.tagMatch = filters.tagMatch;
-      this.releaseDateFilter = filters.releaseDate;
+      this.releaseDateFromFilter = filters.releaseDateFrom;
+      this.releaseDateToFilter = filters.releaseDateTo;
     },
     formatPercent,
     formatScore,
@@ -333,6 +341,18 @@ export default defineComponent({
 
 .tag-match {
   flex: 0 0 auto;
+}
+
+/* The two ends of the range share the line equally, a dash between them */
+.release-date-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.release-date-range > input {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* The direction keeps room for Desc; the column takes the rest */

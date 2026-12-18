@@ -11,8 +11,9 @@ export interface MasterGameFilters {
   tagNames: string[];
   // Whether the game must have every one of tagNames, or any one of them.
   tagMatch: TagMatch;
-  // An ISO date (yyyy-MM-dd) the game could release on. Null matches every game.
-  releaseDate: string | null;
+  // ISO dates (yyyy-MM-dd), both ends included, the game could release between. Either may be null, for no bound on that side.
+  releaseDateFrom: string | null;
+  releaseDateTo: string | null;
 }
 
 type FilterableGame = Pick<MasterGameYearViewModel, 'gameName' | 'tags' | 'releaseDate' | 'minimumReleaseDate' | 'maximumReleaseDate'>;
@@ -24,13 +25,12 @@ function normalize(text: string): string {
     .toLowerCase();
 }
 
-// A game with a release date releases on that date; one without could release on any date in its window.
-function couldReleaseOn(game: FilterableGame, date: string): boolean {
-  if (game.releaseDate) {
-    return game.releaseDate === date;
-  }
-
-  return game.minimumReleaseDate <= date && date <= game.maximumReleaseDate;
+// A game with a release date releases on that date; one without could release on any date in its window. It could release
+// between the two dates when that window overlaps them.
+function couldReleaseBetween(game: FilterableGame, from: string | null, to: string | null): boolean {
+  const earliest = game.releaseDate ?? game.minimumReleaseDate;
+  const latest = game.releaseDate ?? game.maximumReleaseDate;
+  return (!from || latest >= from) && (!to || earliest <= to);
 }
 
 export function masterGameMatchesFilters(game: FilterableGame, filters: MasterGameFilters): boolean {
@@ -45,7 +45,7 @@ export function masterGameMatchesFilters(game: FilterableGame, filters: MasterGa
     return false;
   }
 
-  if (filters.releaseDate && !couldReleaseOn(game, filters.releaseDate)) {
+  if (!couldReleaseBetween(game, filters.releaseDateFrom, filters.releaseDateTo)) {
     return false;
   }
 
@@ -53,22 +53,27 @@ export function masterGameMatchesFilters(game: FilterableGame, filters: MasterGa
 }
 
 // The query string keys the filters use, so the page can keep any others it is given.
-export const masterGameFilterQueryKeys = ['name', 'tags', 'match', 'date'] as const;
+export const masterGameFilterQueryKeys = ['name', 'tags', 'match', 'from', 'to'] as const;
 
 function firstQueryValue(value: LocationQuery[string] | undefined): string | null {
   const first = Array.isArray(value) ? value[0] : value;
   return first ?? null;
 }
 
+function dateQueryValue(value: LocationQuery[string] | undefined): string | null {
+  const date = firstQueryValue(value);
+  return date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
+}
+
 // The filters a query string asks for. A tag the site doesn't have, or a date that isn't one, is left out.
 export function filtersFromQuery(query: LocationQuery, knownTagNames: ReadonlySet<string>): MasterGameFilters {
   const tags = firstQueryValue(query.tags);
-  const date = firstQueryValue(query.date);
   return {
     name: firstQueryValue(query.name) ?? '',
     tagNames: tags ? [...new Set(tags.split(','))].filter((tagName) => knownTagNames.has(tagName)) : [],
     tagMatch: firstQueryValue(query.match) === 'any' ? 'any' : 'all',
-    releaseDate: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null
+    releaseDateFrom: dateQueryValue(query.from),
+    releaseDateTo: dateQueryValue(query.to)
   };
 }
 
@@ -88,8 +93,12 @@ export function queryFromFilters(filters: MasterGameFilters): LocationQueryRaw {
     query.match = filters.tagMatch;
   }
 
-  if (filters.releaseDate) {
-    query.date = filters.releaseDate;
+  if (filters.releaseDateFrom) {
+    query.from = filters.releaseDateFrom;
+  }
+
+  if (filters.releaseDateTo) {
+    query.to = filters.releaseDateTo;
   }
 
   return query;
