@@ -15,15 +15,16 @@ namespace FantasyCritic.UiTests.Tests.ReadOnly;
 /// </summary>
 public sealed class MasterGamesTests : UiTestBase
 {
-    // Decimals of different lengths, so that comparing them as strings puts 91.0912 above 91.56.
-    private static readonly (string Name, decimal HypeFactor)[] PlantedGames =
+    // Decimals of different lengths, so that comparing them as strings puts 91.0912 above 91.56. Each unreleased game
+    // could release on any day of its window.
+    private static readonly (string Name, decimal HypeFactor, string[] Tags, string MinimumReleaseDate, string MaximumReleaseDate)[] PlantedGames =
     [
-        ("Delta Game", 91.0912m),
-        ("Alpha Game", 100.27m),
-        ("Foxtrot Game", 9.54m),
-        ("Charlie Game", 91.56m),
-        ("Echo Game", 0.3333m),
-        ("Bravo Game", 45m),
+        ("Delta Game", 91.0912m, ["NewGame", "NewGamingFranchise"], "2027-01-01", "2027-03-31"),
+        ("Alpha Game", 100.27m, ["NewGame"], "2027-04-01", "2027-06-30"),
+        ("Foxtrot Game", 9.54m, ["NewGame"], "2027-01-01", "2027-12-31"),
+        ("Charlie Game", 91.56m, ["NewGamingFranchise"], "2027-02-01", "2027-02-28"),
+        ("Echo Game", 0.3333m, ["Remaster"], "2027-07-01", "2027-09-30"),
+        ("Bravo Game", 45m, ["NewGame"], "2027-05-15", "2027-05-15"),
     ];
 
     private async Task<IPage> OpenWithPlantedGamesAsync()
@@ -33,11 +34,15 @@ public sealed class MasterGamesTests : UiTestBase
         {
             var realGames = (await Ui.FetchJsonAsync(route)).AsArray();
             var planted = new JsonArray();
-            foreach (var ((name, hypeFactor), realGame) in PlantedGames.Zip(realGames))
+            foreach (var ((name, hypeFactor, tags, minimumReleaseDate, maximumReleaseDate), realGame) in PlantedGames.Zip(realGames))
             {
                 var game = realGame!.DeepClone();
                 game["gameName"] = name;
                 game["dateAdjustedHypeFactor"] = hypeFactor;
+                game["tags"] = new JsonArray(tags.Select(tag => (JsonNode)JsonValue.Create(tag)).ToArray());
+                game["releaseDate"] = null;
+                game["minimumReleaseDate"] = minimumReleaseDate;
+                game["maximumReleaseDate"] = maximumReleaseDate;
                 planted.Add(game);
             }
 
@@ -82,16 +87,81 @@ public sealed class MasterGamesTests : UiTestBase
     }
 
     [Test]
-    public async Task FilterNarrowsTheRows()
+    public async Task NameFilterNarrowsTheRows()
     {
         var page = await OpenWithPlantedGamesAsync();
         var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
+        var name = page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" });
 
-        await page.GetByRole(AriaRole.Searchbox, new() { Name = "Filter" }).FillAsync("charlie");
+        await name.FillAsync("charlie");
         await Expect(rows).ToHaveCountAsync(1);
         await Expect(rows).ToContainTextAsync("Charlie Game");
 
-        await page.GetByRole(AriaRole.Searchbox, new() { Name = "Filter" }).FillAsync("");
+        // The box searches names only, so a tag's name finds nothing.
+        await name.FillAsync("Remaster");
+        await Expect(rows).ToHaveCountAsync(0);
+
+        await name.FillAsync("");
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length);
+    }
+
+    [Test]
+    public async Task TagFilterNeedsEveryChosenTag()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var table = page.GetByRole(AriaRole.Table);
+        var rows = Ui.BodyRows(table);
+        var tags = page.GetByPlaceholder("Add Tags");
+
+        await tags.ClickAsync();
+        await page.GetByRole(AriaRole.Option, new() { Name = "New Gaming Franchise", Exact = true }).ClickAsync();
+        await Expect(rows).ToHaveCountAsync(2);
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EquivalentTo(new[] { "Delta Game", "Charlie Game" }));
+
+        await page.GetByRole(AriaRole.Option, new() { Name = "New Game", Exact = true }).ClickAsync();
+        await Expect(rows).ToHaveCountAsync(1);
+        await Expect(rows).ToContainTextAsync("Delta Game");
+
+        // The second choice, any of the tags, keeps every game with either one.
+        await page.Keyboard.PressAsync("Escape");
+        await page.Locator("#tag-match-input label").Last.ClickAsync();
+        await Expect(rows).ToHaveCountAsync(5);
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Does.Not.Contain("Echo Game"));
+    }
+
+    [Test]
+    public async Task TagMatchChoiceWaitsForTwoTags()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var tagMatch = page.Locator("#tag-match-input input");
+        await Expect(tagMatch.First).ToBeDisabledAsync();
+
+        await page.GetByPlaceholder("Add Tags").ClickAsync();
+        await page.GetByRole(AriaRole.Option, new() { Name = "New Game", Exact = true }).ClickAsync();
+        await Expect(tagMatch.First).ToBeDisabledAsync();
+
+        await page.GetByRole(AriaRole.Option, new() { Name = "Remaster", Exact = true }).ClickAsync();
+        await Expect(tagMatch.First).ToBeEnabledAsync();
+        await Expect(tagMatch.Last).ToBeEnabledAsync();
+    }
+
+    [Test]
+    public async Task ReleaseDateFilterKeepsGamesThatCouldReleaseThatDay()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var table = page.GetByRole(AriaRole.Table);
+        var rows = Ui.BodyRows(table);
+        var releaseDate = page.GetByLabel("Release Date", new() { Exact = true });
+
+        await releaseDate.FillAsync("2027-02-15");
+        await Expect(rows).ToHaveCountAsync(3);
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EquivalentTo(new[] { "Delta Game", "Foxtrot Game", "Charlie Game" }));
+
+        await releaseDate.FillAsync("2027-05-15");
+        await Expect(rows).ToHaveCountAsync(3);
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Is.EquivalentTo(new[] { "Alpha Game", "Foxtrot Game", "Bravo Game" }));
+
+        await releaseDate.FillAsync("");
         await Expect(rows).ToHaveCountAsync(PlantedGames.Length);
     }
 

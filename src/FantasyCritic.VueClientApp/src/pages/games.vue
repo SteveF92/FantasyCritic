@@ -247,8 +247,10 @@ export default defineComponent({
   width: 250px;
 }
 
+/* Lined up with the table's filters below it, edge to edge and with the same padding */
 .special-selectors {
-  margin: 10px;
+  margin: 0 0 15px;
+  padding: 1rem;
   flex-wrap: wrap;
 }
 

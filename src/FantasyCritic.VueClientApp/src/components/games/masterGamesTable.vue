@@ -1,57 +1,74 @@
 <template>
-  <b-row class="text-well table-controls">
-    <b-col sm="12" md="6" class="my-1">
-      <b-form-group label="Filter" label-for="filter-input" label-cols-sm="3" label-align-sm="end" label-size="sm" class="mb-0">
-        <b-input-group size="sm">
-          <b-form-input id="filter-input" v-model="filter" type="search" placeholder="Type to Search" debounce="300"></b-form-input>
-        </b-input-group>
-      </b-form-group>
-    </b-col>
+  <div class="text-well table-controls">
+    <!-- What to show: on a phone one per line; at md name and date share a line above the tags; at lg all three share one -->
+    <b-row class="g-3">
+      <b-col cols="12" md="6" lg="3">
+        <b-form-group label="Name" label-for="name-filter-input" label-size="sm" class="mb-0">
+          <b-form-input id="name-filter-input" v-model="nameFilter" type="search" placeholder="Type to Search" debounce="300" size="sm"></b-form-input>
+        </b-form-group>
+      </b-col>
 
-    <b-col sm="12" md="6" class="my-1">
-      <b-form-group v-slot="{ ariaDescribedby }" label="Filter On" description="Leave all unchecked to filter on all data" label-cols-sm="3" label-align-sm="end" label-size="sm" class="mb-0">
-        <b-form-checkbox-group v-model="filterOn" :aria-describedby="ariaDescribedby" class="mt-1">
-          <b-form-checkbox value="gameName">Name</b-form-checkbox>
-          <b-form-checkbox value="estimatedReleaseDate">Release Date</b-form-checkbox>
-          <b-form-checkbox value="readableTags">Tags</b-form-checkbox>
-        </b-form-checkbox-group>
-      </b-form-group>
-    </b-col>
+      <b-col cols="12" lg="6" class="order-md-last order-lg-0">
+        <b-form-group label="Tags" label-for="tag-filter-input" label-size="sm" class="mb-0">
+          <div class="tag-filter">
+            <masterGameTagSelector id="tag-filter-input" v-model="tagFilter" include-system size="sm" class="tag-filter-selector" />
+            <!-- With one tag or none, all and any are the same, so the choice waits for two. It stays in place so the field keeps its width. -->
+            <b-form-radio-group
+              id="tag-match-input"
+              v-model="tagMatch"
+              :options="tagMatchOptions"
+              :disabled="tagFilter.length < 2"
+              buttons
+              button-variant="outline-primary"
+              size="sm"
+              class="tag-match" />
+          </div>
+        </b-form-group>
+      </b-col>
 
-    <b-col sm="12" md="6" class="my-1">
-      <b-form-group v-slot="{ ariaDescribedby }" label="Sort" label-for="sort-by-select" label-cols-sm="3" label-align-sm="end" label-size="sm" class="mb-0">
-        <b-input-group size="sm">
-          <b-form-select id="sort-by-select" v-model="sortKey" :options="sortOptions" :aria-describedby="ariaDescribedby" class="w-75">
-            <template #first>
-              <option value="">-- none --</option>
-            </template>
-          </b-form-select>
+      <b-col cols="12" md="6" lg="3">
+        <b-form-group label="Release Date" label-for="release-date-filter-input" label-size="sm" class="mb-0">
+          <dateInput id="release-date-filter-input" v-model="releaseDateFilter" class="form-control-sm" />
+        </b-form-group>
+      </b-col>
+    </b-row>
 
-          <b-form-select v-model="sortOrder" :disabled="!sortKey" :aria-describedby="ariaDescribedby" aria-label="Sort Direction" size="sm" class="w-25">
-            <option value="asc">Asc</option>
-            <option value="desc">Desc</option>
-          </b-form-select>
-        </b-input-group>
-      </b-form-group>
-    </b-col>
+    <hr class="table-controls-divider" />
 
-    <b-col sm="12" md="6" class="my-1">
-      <b-form-group label="Per page" label-for="per-page-select" label-cols-sm="6" label-cols-md="4" label-cols-lg="3" label-align-sm="end" label-size="sm" class="mb-0">
-        <b-form-select id="per-page-select" v-model="perPage" :options="pageOptions" size="sm"></b-form-select>
-      </b-form-group>
-    </b-col>
+    <!-- How to show it: sort and page size side by side from sm, with the pages to their right from md -->
+    <b-row class="g-3 align-items-end">
+      <b-col cols="12" sm="8" md="5" lg="4">
+        <b-form-group v-slot="{ ariaDescribedby }" label="Sort" label-for="sort-by-select" label-size="sm" class="mb-0">
+          <b-input-group size="sm">
+            <b-form-select id="sort-by-select" v-model="sortKey" :options="sortOptions" :aria-describedby="ariaDescribedby" class="sort-key">
+              <template #first>
+                <option value="">-- none --</option>
+              </template>
+            </b-form-select>
 
-    <b-col sm="12" md="6" offset-md="6" lg="4" offset-lg="8" xl="3" offset-xl="9" class="my-1">
-      <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
-    </b-col>
-  </b-row>
+            <b-form-select v-model="sortOrder" :disabled="!sortKey" :aria-describedby="ariaDescribedby" aria-label="Sort Direction" size="sm" class="sort-order">
+              <option value="asc">Asc</option>
+              <option value="desc">Desc</option>
+            </b-form-select>
+          </b-input-group>
+        </b-form-group>
+      </b-col>
 
+      <b-col cols="12" sm="4" md="2">
+        <b-form-group label="Per page" label-for="per-page-select" label-size="sm" class="mb-0">
+          <b-form-select id="per-page-select" v-model="perPage" :options="pageOptions" size="sm"></b-form-select>
+        </b-form-group>
+      </b-col>
+
+      <b-col cols="12" md="auto" class="ms-md-auto d-flex justify-content-center">
+        <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" size="sm" class="my-0"></b-pagination>
+      </b-col>
+    </b-row>
+  </div>
   <b-table
     v-model:sort-by="sortBy"
-    :items="masterGames"
+    :items="filteredGames"
     :fields="gameFields"
-    :filter="filter"
-    :filter-function="filterGames"
     bordered
     :small="tableIsSmall"
     responsive
@@ -59,8 +76,7 @@
     :current-page="currentPage"
     striped
     primary-key="masterGameID"
-    sticky-header="1000px"
-    @filtered="onFiltered">
+    sticky-header="1000px">
     <template #cell(gameName)="data">
       <masterGamePopover :master-game="data.item"></masterGamePopover>
     </template>
@@ -109,20 +125,24 @@
 import { defineComponent, type PropType } from 'vue';
 import type { BTableSortBy, BTableSortByOrder, TableField } from 'bootstrap-vue-next';
 
-import { MasterGameYearViewModel } from '@/api/clients';
+import type { MasterGameTagViewModel, MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate, numericComparer } from '@/globalFunctions';
 import { formatPercent, formatScore } from '@/utilities/formatters';
+import { masterGameMatchesFilters, type TagMatch } from '@/utilities/masterGameFilters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
+import DateInput from '@/components/generic/dateInput.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
+import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 
 interface MasterGamesTableData {
-  totalRows: number;
   currentPage: number;
   perPage: number;
   sortBy: BTableSortBy[];
-  filter: string;
-  filterOn: string[];
+  nameFilter: string;
+  tagFilter: MasterGameTagViewModel[];
+  tagMatch: TagMatch;
+  releaseDateFilter: string | null;
 }
 
 interface SortOption {
@@ -157,6 +177,10 @@ export default defineComponent({
       { key: 'tags', label: 'Tags', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] }
     ];
     const pageOptions: number[] = [10, 50, 100, 1000];
+    const tagMatchOptions: { text: string; value: TagMatch }[] = [
+      { text: 'ALL', value: 'all' },
+      { text: 'ANY', value: 'any' }
+    ];
 
     const sortOptions: SortOption[] = gameFields
       .filter((f) => f.sortable)
@@ -167,12 +191,15 @@ export default defineComponent({
     return {
       gameFields,
       pageOptions,
+      tagMatchOptions,
       sortOptions
     };
   },
   components: {
+    DateInput,
     MasterGamePopover,
-    MasterGameTagBadge
+    MasterGameTagBadge,
+    MasterGameTagSelector
   },
   props: {
     masterGames: { type: Array as PropType<MasterGameYearViewModel[]>, required: true },
@@ -180,15 +207,24 @@ export default defineComponent({
   },
   data(): MasterGamesTableData {
     return {
-      totalRows: 1,
       currentPage: 1,
       perPage: 50,
       sortBy: [{ key: 'dateAdjustedHypeFactor', order: 'desc' }],
-      filter: '',
-      filterOn: []
+      nameFilter: '',
+      tagFilter: [],
+      tagMatch: 'all',
+      releaseDateFilter: null
     };
   },
   computed: {
+    // Filtered here rather than by the table, which runs its filter function only while its filter string is set
+    filteredGames(): MasterGameYearViewModel[] {
+      const filters = { name: this.nameFilter, tagNames: this.tagFilter.map((x) => x.name), tagMatch: this.tagMatch, releaseDate: this.releaseDateFilter };
+      return this.masterGames.filter((game) => masterGameMatchesFilters(game, filters));
+    },
+    totalRows(): number {
+      return this.filteredGames.length;
+    },
     activeSort(): BTableSortBy | undefined {
       return this.sortBy.find((sort) => sort.order);
     },
@@ -217,19 +253,10 @@ export default defineComponent({
     }
   },
   watch: {
-    masterGames() {
-      // bootstrap-vue-next emits filtered only when the filter or sort changes, not the items.
-      this.filter = '';
-      this.totalRows = this.masterGames.length;
+    // A new list or new filters start from the first page. The filters stay when the list changes, as for another league.
+    filteredGames() {
       this.currentPage = 1;
-    },
-    filterOn() {
-      // Nor when the filter function's answers do.
-      this.onFiltered(this.masterGames.filter(this.filterGames));
     }
-  },
-  created() {
-    this.totalRows = this.masterGames.length;
   },
   methods: {
     formatPercent,
@@ -237,51 +264,46 @@ export default defineComponent({
     getReleaseDate(game: MasterGameYearViewModel): string {
       return formatMasterGameReleaseDate(game, false);
     },
-    openCriticLink,
-    onFiltered(filteredItems: readonly MasterGameYearViewModel[]) {
-      // Trigger pagination to update the number of buttons/pages due to filtering
-      this.totalRows = filteredItems.length;
-      this.currentPage = 1;
-    },
-    filterGames(item: Readonly<MasterGameYearViewModel>) {
-      if (!this.filter) {
-        return true;
-      }
-
-      if (this.filterOn.length === 0 || this.filterOn.includes('gameName')) {
-        let normalizedFilter = this.filter
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase();
-        let normalizedGameName = item.gameName
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase();
-        if (normalizedGameName.includes(normalizedFilter)) {
-          return true;
-        }
-      }
-
-      if (this.filterOn.length === 0 || this.filterOn.includes('estimatedReleaseDate')) {
-        if (item.estimatedReleaseDate.toLowerCase().includes(this.filter.toLowerCase())) {
-          return true;
-        }
-      }
-
-      if (this.filterOn.length === 0 || this.filterOn.includes('readableTags')) {
-        let allTags = item.readableTags.join().toLowerCase();
-        if (allTags.includes(this.filter.toLowerCase())) {
-          return true;
-        }
-      }
-
-      return false;
-    }
+    openCriticLink
   }
 });
 </script>
 <style scoped>
 .table-controls {
   margin-bottom: 15px;
+  padding: 1rem;
+}
+
+/* A faint line between what to show and how to show it */
+.table-controls-divider {
+  margin: 1rem 0;
+  border-color: var(--bs-border-color);
+  opacity: 0.5;
+}
+
+.tag-filter {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* The selector takes what the match choice leaves, and may shrink, so chips wrap rather than push the choice off the line */
+.tag-filter-selector {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tag-match {
+  flex: 0 0 auto;
+}
+
+/* The direction keeps room for Desc; the column takes the rest */
+.input-group > .sort-key {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.input-group > .sort-order {
+  flex: 0 0 5.5rem;
 }
 </style>

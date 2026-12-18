@@ -1,5 +1,5 @@
 <template>
-  <multiselect :id="id" v-model="computedModelValue" :options="tagOptions" key-field="name" label-field="readableName" placeholder="Add Tags">
+  <multiselect :id="id" v-model="computedModelValue" :options="tagOptions" key-field="name" label-field="readableName" placeholder="Add Tags" :size="size">
     <template #tag="{ option, remove }">
       <masterGameTagBadge :tag-name="option.name" :remove="remove"></masterGameTagBadge>
     </template>
@@ -8,6 +8,7 @@
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
+import type { Size } from 'bootstrap-vue-next';
 
 import type { MasterGameTagViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
@@ -22,7 +23,8 @@ export default defineComponent({
   props: {
     modelValue: { type: Array as PropType<MasterGameTagViewModel[]>, required: true },
     id: { type: String, default: undefined },
-    includeSystem: { type: Boolean }
+    includeSystem: { type: Boolean },
+    size: { type: String as PropType<Size>, default: undefined }
   },
   emits: {
     'update:modelValue': (_value: MasterGameTagViewModel[]) => true
