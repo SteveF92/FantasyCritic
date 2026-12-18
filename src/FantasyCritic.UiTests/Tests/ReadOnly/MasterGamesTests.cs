@@ -210,6 +210,41 @@ public sealed class MasterGamesTests : UiTestBase
         await Expect(Ui.BodyRows(table)).ToHaveCountAsync(PlantedGames.Length);
     }
     [Test]
+    public async Task CountFollowsTheFilters()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var count = page.Locator("#result-count");
+
+        // Found by its numbers, the games shown and the games in the list, whatever words are put around them
+        await Expect(count).ToHaveTextAsync(new Regex($@"^\s*{PlantedGames.Length}\b.*\b{PlantedGames.Length}\s*$"));
+
+        await page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" }).FillAsync("charlie");
+        await Expect(count).ToHaveTextAsync(new Regex($@"^\s*1\b.*\b{PlantedGames.Length}\s*$"));
+    }
+
+    [Test]
+    public async Task NoMatchShowsAMessageAndClearFiltersBringsBackEveryGame()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var clear = page.Locator("#clear-filters-button");
+        await Expect(clear).ToHaveCountAsync(0);
+
+        var name = page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" });
+        await name.FillAsync("no game is called this");
+        await Expect(page.Locator("#no-matching-games")).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Table)).ToHaveCountAsync(0);
+
+        await page.Locator("#release-date-from-input").FillAsync("2027-02-15");
+        await clear.ClickAsync();
+
+        await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(PlantedGames.Length);
+        await Expect(page.Locator("#no-matching-games")).ToHaveCountAsync(0);
+        await Expect(name).ToHaveValueAsync("");
+        await Expect(page.Locator("#release-date-from-input")).ToHaveValueAsync("");
+        await Expect(clear).ToHaveCountAsync(0);
+        await Expect(page).ToHaveURLAsync(new Regex(@"/games$"));
+    }
+    [Test]
     public async Task PagesThroughTheRealList()
     {
         var page = await NewPageAsync();

@@ -38,6 +38,12 @@
       </b-col>
     </b-row>
 
+    <!-- How many games the filters leave, and a way back to all of them once any is set. A status, so a screen reader hears the count change. -->
+    <div class="filter-summary">
+      <p v-if="anyFilterSet" id="result-count" role="status" class="mb-0">Matching Games: {{ filteredGames.length }} / {{ masterGames.length }}</p>
+      <b-button v-if="anyFilterSet" id="clear-filters-button" variant="secondary" size="sm" @click="clearFilters">Reset Filters</b-button>
+    </div>
+
     <hr class="table-controls-divider" />
 
     <!-- How to show it: sort and page size side by side from sm, with the pages to their right from md -->
@@ -70,60 +76,65 @@
       </b-col>
     </b-row>
   </div>
-  <b-table
-    v-model:sort-by="sortBy"
-    :items="filteredGames"
-    :fields="gameFields"
-    bordered
-    :small="tableIsSmall"
-    responsive
-    :per-page="perPage"
-    :current-page="currentPage"
-    striped
-    primary-key="masterGameID"
-    sticky-header="1000px">
-    <template #cell(gameName)="data">
-      <masterGamePopover :master-game="data.item"></masterGamePopover>
-    </template>
-    <template #cell(maximumReleaseDate)="data">
-      {{ getReleaseDate(data.item) }}
-    </template>
-    <template #cell(criticScore)="data">
-      <a v-if="data.item.openCriticID && data.item.criticScore" :href="openCriticLink(data.item)" target="_blank">
-        <strong>
-          OpenCritic
-          <font-awesome-icon icon="external-link-alt" />
-        </strong>
-      </a>
-      <span v-else>--</span>
-    </template>
-    <template #cell(dateAdjustedHypeFactor)="data">
-      <span v-if="showYearStats">{{ formatScore(data.item.dateAdjustedHypeFactor, 1) }}</span>
-      <span v-if="!showYearStats">--</span>
-    </template>
-    <template #cell(projectedOrRealFantasyPoints)="data">
-      <span v-if="data.item.fantasyPoints !== null">{{ formatScore(data.item.fantasyPoints, 1) }}</span>
-      <span v-if="data.item.fantasyPoints === null && showYearStats" class="projected-text">~{{ formatScore(data.item.projectedFantasyPoints, 1) }}</span>
-      <span v-if="data.item.fantasyPoints === null && !showYearStats" class="projected-text">--</span>
-    </template>
-    <template #cell(eligiblePercentStandardGame)="data">
-      <span v-if="showYearStats">{{ formatPercent(data.item.eligiblePercentStandardGame, 1) }}</span>
-      <span v-if="!showYearStats">--</span>
-    </template>
-    <template #cell(adjustedPercentCounterPick)="data">
-      <template v-if="showYearStats">
-        <span v-if="data.item.adjustedPercentCounterPick !== null">
-          {{ formatPercent(data.item.adjustedPercentCounterPick, 1) }}
-        </span>
-        <span v-else>N/A</span>
+
+  <!-- Only when the filters leave nothing: a list that is empty to begin with, as for a year with no games yet, keeps its empty table. -->
+  <p v-if="noGameMatches" id="no-matching-games" class="text-well no-matching-games">No matching games were found.</p>
+  <template v-else>
+    <b-table
+      v-model:sort-by="sortBy"
+      :items="filteredGames"
+      :fields="gameFields"
+      bordered
+      :small="tableIsSmall"
+      responsive
+      :per-page="perPage"
+      :current-page="currentPage"
+      striped
+      primary-key="masterGameID"
+      sticky-header="1000px">
+      <template #cell(gameName)="data">
+        <masterGamePopover :master-game="data.item"></masterGamePopover>
       </template>
-      <span v-if="!showYearStats">--</span>
-    </template>
-    <template #cell(tags)="data">
-      <masterGameTagBadge v-for="tag in data.item.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
-    </template>
-  </b-table>
-  <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
+      <template #cell(maximumReleaseDate)="data">
+        {{ getReleaseDate(data.item) }}
+      </template>
+      <template #cell(criticScore)="data">
+        <a v-if="data.item.openCriticID && data.item.criticScore" :href="openCriticLink(data.item)" target="_blank">
+          <strong>
+            OpenCritic
+            <font-awesome-icon icon="external-link-alt" />
+          </strong>
+        </a>
+        <span v-else>--</span>
+      </template>
+      <template #cell(dateAdjustedHypeFactor)="data">
+        <span v-if="showYearStats">{{ formatScore(data.item.dateAdjustedHypeFactor, 1) }}</span>
+        <span v-if="!showYearStats">--</span>
+      </template>
+      <template #cell(projectedOrRealFantasyPoints)="data">
+        <span v-if="data.item.fantasyPoints !== null">{{ formatScore(data.item.fantasyPoints, 1) }}</span>
+        <span v-if="data.item.fantasyPoints === null && showYearStats" class="projected-text">~{{ formatScore(data.item.projectedFantasyPoints, 1) }}</span>
+        <span v-if="data.item.fantasyPoints === null && !showYearStats" class="projected-text">--</span>
+      </template>
+      <template #cell(eligiblePercentStandardGame)="data">
+        <span v-if="showYearStats">{{ formatPercent(data.item.eligiblePercentStandardGame, 1) }}</span>
+        <span v-if="!showYearStats">--</span>
+      </template>
+      <template #cell(adjustedPercentCounterPick)="data">
+        <template v-if="showYearStats">
+          <span v-if="data.item.adjustedPercentCounterPick !== null">
+            {{ formatPercent(data.item.adjustedPercentCounterPick, 1) }}
+          </span>
+          <span v-else>N/A</span>
+        </template>
+        <span v-if="!showYearStats">--</span>
+      </template>
+      <template #cell(tags)="data">
+        <masterGameTagBadge v-for="tag in data.item.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
+      </template>
+    </b-table>
+    <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
+  </template>
 </template>
 
 <script lang="ts">
@@ -243,6 +254,12 @@ export default defineComponent({
     totalRows(): number {
       return this.filteredGames.length;
     },
+    anyFilterSet(): boolean {
+      return Object.keys(this.filterQuery).length > 0;
+    },
+    noGameMatches(): boolean {
+      return this.masterGames.length > 0 && this.filteredGames.length === 0;
+    },
     activeSort(): BTableSortBy | undefined {
       return this.sortBy.find((sort) => sort.order);
     },
@@ -292,6 +309,13 @@ export default defineComponent({
     this.applyQuery(this.$route.query);
   },
   methods: {
+    clearFilters() {
+      this.nameFilter = '';
+      this.tagFilter = [];
+      this.tagMatch = 'all';
+      this.releaseDateFromFilter = null;
+      this.releaseDateToFilter = null;
+    },
     applyQuery(query: LocationQuery) {
       const allTags = useInterLeagueStore().allTags;
       const filters = filtersFromQuery(query, new Set(allTags.map((x) => x.name)));
@@ -321,6 +345,20 @@ export default defineComponent({
 }
 
 /* A faint line between what to show and how to show it */
+.filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2rem;
+  margin-top: 1rem;
+}
+
+.no-matching-games {
+  text-align: center;
+}
+
 .table-controls-divider {
   margin: 1rem 0;
   border-color: var(--bs-border-color);
