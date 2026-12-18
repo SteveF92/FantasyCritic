@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { masterGameMatchesFilters, type MasterGameFilters } from '@/utilities/masterGameFilters';
+import { filtersFromQuery, masterGameMatchesFilters, queryFromFilters, sameQuery, type MasterGameFilters } from '@/utilities/masterGameFilters';
 
 const noFilters: MasterGameFilters = { name: '', tagNames: [], tagMatch: 'all', releaseDate: null };
 
@@ -61,5 +61,54 @@ describe('masterGameMatchesFilters', () => {
   it('needs every filter at once', () => {
     expect(masterGameMatchesFilters(game(), { name: 'pokemon', tagNames: ['NewGame'], tagMatch: 'all', releaseDate: '2027-02-15' })).toBe(true);
     expect(masterGameMatchesFilters(game(), { name: 'pokemon', tagNames: ['NewGame'], tagMatch: 'all', releaseDate: '2027-05-01' })).toBe(false);
+  });
+});
+
+describe('filtersFromQuery', () => {
+  const knownTags = new Set(['NewGame', 'Remake', 'Remaster']);
+
+  it('reads every filter', () => {
+    expect(filtersFromQuery({ name: 'zelda', tags: 'NewGame,Remake', match: 'any', date: '2027-03-01' }, knownTags)).toEqual({
+      name: 'zelda',
+      tagNames: ['NewGame', 'Remake'],
+      tagMatch: 'any',
+      releaseDate: '2027-03-01'
+    });
+  });
+
+  it('gives no filters for an empty query', () => {
+    expect(filtersFromQuery({}, knownTags)).toEqual(noFilters);
+  });
+
+  it('leaves out tags the site does not have, repeats, a bad match and a bad date', () => {
+    expect(filtersFromQuery({ tags: 'NewGame,Nonsense,NewGame', match: 'some', date: 'March' }, knownTags)).toEqual({ ...noFilters, tagNames: ['NewGame'] });
+  });
+
+  it('takes the first of a repeated key', () => {
+    expect(filtersFromQuery({ name: ['first', 'second'] }, knownTags).name).toBe('first');
+  });
+});
+
+describe('queryFromFilters', () => {
+  it('leaves out every filter at its default', () => {
+    expect(queryFromFilters(noFilters)).toEqual({});
+  });
+
+  it('writes each filter that is set, and reads back the same', () => {
+    const filters: MasterGameFilters = { name: 'zelda', tagNames: ['Remake', 'NewGame'], tagMatch: 'any', releaseDate: '2027-03-01' };
+    const query = queryFromFilters(filters);
+
+    expect(query).toEqual({ name: 'zelda', tags: 'Remake,NewGame', match: 'any', date: '2027-03-01' });
+    expect(filtersFromQuery(query as Record<string, string>, new Set(['NewGame', 'Remake']))).toEqual(filters);
+  });
+});
+
+describe('sameQuery', () => {
+  it('ignores the order of keys and unset values', () => {
+    expect(sameQuery({ a: '1', b: '2' }, { b: '2', a: '1', c: undefined })).toBe(true);
+  });
+
+  it('sees a different value', () => {
+    expect(sameQuery({ a: '1' }, { a: '2' })).toBe(false);
   });
 });

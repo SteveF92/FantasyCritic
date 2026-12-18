@@ -166,6 +166,40 @@ public sealed class MasterGamesTests : UiTestBase
     }
 
     [Test]
+    public async Task FiltersGoIntoTheUrlAndComeBackOnReload()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
+
+        await page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" }).FillAsync("charlie");
+        await page.GetByLabel("Release Date", new() { Exact = true }).FillAsync("2027-02-15");
+        await Expect(page).ToHaveURLAsync(new Regex(@"/games\?.*name=charlie"));
+        await Expect(page).ToHaveURLAsync(new Regex(@"date=2027-02-15"));
+
+        await page.ReloadAsync();
+        await Expect(rows).ToHaveCountAsync(1);
+        await Expect(rows).ToContainTextAsync("Charlie Game");
+        await Expect(page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" })).ToHaveValueAsync("charlie");
+        await Expect(page.GetByLabel("Release Date", new() { Exact = true })).ToHaveValueAsync("2027-02-15");
+    }
+
+    [Test]
+    public async Task UrlWithFiltersOpensFiltered()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var table = page.GetByRole(AriaRole.Table);
+
+        // Any of the two tags, so every game but the one tagged only Remaster
+        await page.GotoAsync("/games?tags=NewGame,NewGamingFranchise&match=any");
+        await Expect(Ui.BodyRows(table)).ToHaveCountAsync(5);
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Does.Not.Contain("Echo Game"));
+        await Expect(page.Locator("#tag-match-input input").Last).ToBeCheckedAsync();
+
+        // A plain /games has none
+        await page.GotoAsync("/games");
+        await Expect(Ui.BodyRows(table)).ToHaveCountAsync(PlantedGames.Length);
+    }
+    [Test]
     public async Task PagesThroughTheRealList()
     {
         var page = await NewPageAsync();

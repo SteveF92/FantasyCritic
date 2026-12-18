@@ -123,17 +123,20 @@
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
+import { useRoute, type LocationQuery, type LocationQueryRaw } from 'vue-router';
 import type { BTableSortBy, BTableSortByOrder, TableField } from 'bootstrap-vue-next';
 
 import type { MasterGameTagViewModel, MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate, numericComparer } from '@/globalFunctions';
+import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatPercent, formatScore } from '@/utilities/formatters';
-import { masterGameMatchesFilters, type TagMatch } from '@/utilities/masterGameFilters';
+import { filtersFromQuery, masterGameFilterQueryKeys, masterGameMatchesFilters, queryFromFilters, sameQuery, type MasterGameFilters, type TagMatch } from '@/utilities/masterGameFilters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import DateInput from '@/components/generic/dateInput.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 
 interface MasterGamesTableData {
   currentPage: number;
@@ -192,7 +195,10 @@ export default defineComponent({
       gameFields,
       pageOptions,
       tagMatchOptions,
-      sortOptions
+      sortOptions,
+      tableIsSmall: useMediaQuery('(max-width: 499.98px)'),
+      // The page the filters' query string belongs to. Leaving it changes the route before this table goes, and the new page's query isn't ours.
+      ownRouteName: useRoute().name
     };
   },
   components: {
@@ -217,10 +223,15 @@ export default defineComponent({
     };
   },
   computed: {
+    filters(): MasterGameFilters {
+      return { name: this.nameFilter, tagNames: this.tagFilter.map((x) => x.name), tagMatch: this.tagMatch, releaseDate: this.releaseDateFilter };
+    },
+    filterQuery(): LocationQueryRaw {
+      return queryFromFilters(this.filters);
+    },
     // Filtered here rather than by the table, which runs its filter function only while its filter string is set
     filteredGames(): MasterGameYearViewModel[] {
-      const filters = { name: this.nameFilter, tagNames: this.tagFilter.map((x) => x.name), tagMatch: this.tagMatch, releaseDate: this.releaseDateFilter };
-      return this.masterGames.filter((game) => masterGameMatchesFilters(game, filters));
+      return this.masterGames.filter((game) => masterGameMatchesFilters(game, this.filters));
     },
     totalRows(): number {
       return this.filteredGames.length;
@@ -243,22 +254,49 @@ export default defineComponent({
       set(order: BTableSortByOrder) {
         this.sortBy = [{ key: this.sortKey, order }];
       }
-    },
-    tableIsSmall(): boolean {
-      if (window.innerWidth < 500) {
-        return true;
-      }
-
-      return false;
     }
   },
   watch: {
-    // A new list or new filters start from the first page. The filters stay when the list changes, as for another league.
+    // A new list or new filters start from the first page.
     filteredGames() {
       this.currentPage = 1;
+    },
+    // Replaced, not pushed, so filtering adds no history: Back still leaves the page, and coming back restores the filters.
+    filterQuery(filterQuery: LocationQueryRaw) {
+      if (this.$route.name !== this.ownRouteName) {
+        return;
+      }
+
+      const otherQuery = Object.fromEntries(Object.entries(this.$route.query).filter(([key]) => !(masterGameFilterQueryKeys as readonly string[]).includes(key)));
+      const query = { ...otherQuery, ...filterQuery };
+      if (!sameQuery(query, this.$route.query)) {
+        this.$router.replace({ query });
+      }
+    },
+    // As when the menu's Games link is followed from a filtered list
+    '$route.query'(query: LocationQuery) {
+      if (this.$route.name === this.ownRouteName) {
+        this.applyQuery(query);
+      }
     }
   },
+  // A new year or league reloads the page's table, which comes back with the filters the URL kept.
+  created() {
+    this.applyQuery(this.$route.query);
+  },
   methods: {
+    applyQuery(query: LocationQuery) {
+      const allTags = useInterLeagueStore().allTags;
+      const filters = filtersFromQuery(query, new Set(allTags.map((x) => x.name)));
+      if (sameQuery(queryFromFilters(filters), this.filterQuery)) {
+        return;
+      }
+
+      this.nameFilter = filters.name;
+      this.tagFilter = filters.tagNames.flatMap((tagName) => allTags.filter((tag) => tag.name === tagName));
+      this.tagMatch = filters.tagMatch;
+      this.releaseDateFilter = filters.releaseDate;
+    },
     formatPercent,
     formatScore,
     getReleaseDate(game: MasterGameYearViewModel): string {
