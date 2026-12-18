@@ -1,5 +1,11 @@
 <template>
   <div class="text-well table-controls">
+    <!-- The page's own options, for which games are in the list, come first, set apart from the filters on that list -->
+    <template v-if="$slots.context">
+      <slot name="context"></slot>
+      <hr class="table-controls-divider" />
+    </template>
+
     <!-- What to show: on a phone one per line; from md the name and the dates share a line, and the tags, which grow with each one chosen, get one of their own -->
     <b-row class="g-3">
       <b-col cols="12" md="6">
@@ -40,7 +46,7 @@
 
     <!-- How many games the filters leave, and a way back to all of them once any is set. A status, so a screen reader hears the count change. -->
     <div class="filter-summary">
-      <p v-if="anyFilterSet" id="result-count" role="status" class="mb-0">Matching Games: {{ filteredGames.length }} / {{ masterGames.length }}</p>
+      <p v-if="anyFilterSet && !loading" id="result-count" role="status" class="mb-0">Matching Games: {{ filteredGames.length }} / {{ masterGames.length }}</p>
       <b-button v-if="anyFilterSet" id="clear-filters-button" variant="secondary" size="sm" @click="clearFilters">Reset Filters</b-button>
     </div>
 
@@ -78,7 +84,8 @@
   </div>
 
   <!-- Only when the filters leave nothing: a list that is empty to begin with, as for a year with no games yet, keeps its empty table. -->
-  <p v-if="noGameMatches" id="no-matching-games" class="text-well no-matching-games">No matching games were found.</p>
+  <loadingSpinner v-if="loading" />
+  <p v-else-if="noGameMatches" id="no-matching-games" class="text-well no-matching-games">No matching games were found.</p>
   <template v-else>
     <b-table
       v-model:sort-by="sortBy"
@@ -149,6 +156,7 @@ import { formatPercent, formatScore } from '@/utilities/formatters';
 import { filtersFromQuery, masterGameFilterQueryKeys, masterGameMatchesFilters, queryFromFilters, sameQuery, type MasterGameFilters, type TagMatch } from '@/utilities/masterGameFilters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import DateInput from '@/components/generic/dateInput.vue';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
@@ -220,13 +228,16 @@ export default defineComponent({
   },
   components: {
     DateInput,
+    LoadingSpinner,
     MasterGamePopover,
     MasterGameTagBadge,
     MasterGameTagSelector
   },
   props: {
     masterGames: { type: Array as PropType<MasterGameYearViewModel[]>, required: true },
-    showYearStats: { type: Boolean, required: true }
+    showYearStats: { type: Boolean, required: true },
+    // While the page fetches a new list: the filters stay, and a spinner takes the table's place
+    loading: { type: Boolean, default: false }
   },
   data(): MasterGamesTableData {
     return {

@@ -215,11 +215,12 @@ public sealed class MasterGamesTests : UiTestBase
         var page = await OpenWithPlantedGamesAsync();
         var count = page.Locator("#result-count");
 
-        // Found by its numbers, the games shown and the games in the list, whatever words are put around them
-        await Expect(count).ToHaveTextAsync(new Regex($@"^\s*{PlantedGames.Length}\b.*\b{PlantedGames.Length}\s*$"));
+        // Shown only while a filter is set
+        await Expect(count).ToHaveCountAsync(0);
 
+        // Found by its numbers, the games shown and the games in the list, whatever words are put around them
         await page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" }).FillAsync("charlie");
-        await Expect(count).ToHaveTextAsync(new Regex($@"^\s*1\b.*\b{PlantedGames.Length}\s*$"));
+        await Expect(count).ToHaveTextAsync(new Regex($@"\b1\b.*\b{PlantedGames.Length}\b"));
     }
 
     [Test]

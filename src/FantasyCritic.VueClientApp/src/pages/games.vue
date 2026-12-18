@@ -18,35 +18,51 @@
     </ul>
   </nav>
 
-  <div class="special-selectors text-well">
-    <div v-if="isPlusUser">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <label for="master-games-league" class="form-label mb-0">View Games for League</label>
-        <b-form-select id="master-games-league" v-model="selectedLeague" class="league-selector" @update:model-value="fetchGamesForYear">
-          <template #first>
-            <option :value="null">-- none --</option>
-          </template>
-          <option v-for="league in myLeaguesForYear" :key="league.leagueID" :value="league">
-            {{ league.leagueName }}
-          </option>
-        </b-form-select>
-      </div>
-      <b-button v-show="selectedLeague && (eligibilityFilter || takenStatusFilter)" variant="info" class="clear-league-filter-button" @click="clearLeagueFilter">Clear League Filter</b-button>
-      <b-form-group v-show="selectedLeague" class="mb-3">
-        <b-form-radio v-model="eligibilityFilter" value="eligibleOnly">Show only eligible games</b-form-radio>
-        <b-form-radio v-model="eligibilityFilter" value="eligibleInOpenSlotOnly">Show only games eligible in open slot</b-form-radio>
-        <b-form-radio v-model="eligibilityFilter" value="ineligibleOnly">Show only ineligible games</b-form-radio>
-      </b-form-group>
-      <b-form-group v-show="selectedLeague" class="mb-3">
-        <b-form-radio v-model="takenStatusFilter" value="taken">Show only games currently taken</b-form-radio>
-        <b-form-radio v-model="takenStatusFilter" value="notTaken">Show only games not currently taken</b-form-radio>
-      </b-form-group>
-    </div>
-    <b-form-checkbox v-model="unreleasedOnlyFilter">Show only unreleased games</b-form-checkbox>
-  </div>
+  <!-- The league and release options are the panel's first group; the table's own filters follow them. While a list loads, or
+       if it fails to, the panel stays, so the league just chosen is still there to change. -->
+  <masterGamesTable :master-games="gamesToShow" :show-year-stats="selectedYearIsOpenForPlayOrFinished" :loading="load.isBusy">
+    <template #context>
+      <b-row class="g-3">
+        <b-col v-if="isPlusUser" cols="12" md="6">
+          <b-form-group label="View Games for League" label-for="master-games-league" label-size="sm" class="mb-0">
+            <b-form-select id="master-games-league" v-model="selectedLeague" size="sm" @update:model-value="fetchGamesForYear">
+              <template #first>
+                <option :value="null">-- none --</option>
+              </template>
+              <option v-for="league in myLeaguesForYear" :key="league.leagueID" :value="league">
+                {{ league.leagueName }}
+              </option>
+            </b-form-select>
+          </b-form-group>
+        </b-col>
 
-  <masterGamesTable v-if="!load.isBusy && !load.errorInfo" :master-games="gamesToShow" :show-year-stats="selectedYearIsOpenForPlayOrFinished"></masterGamesTable>
-  <loadingSpinner v-else-if="load.isBusy" />
+        <b-col cols="12" :md="isPlusUser ? 6 : 12" class="d-flex align-items-end">
+          <b-form-checkbox v-model="unreleasedOnlyFilter">Show only unreleased games</b-form-checkbox>
+        </b-col>
+
+        <template v-if="isPlusUser && selectedLeague">
+          <b-col cols="12" md="6">
+            <b-form-group class="mb-0">
+              <b-form-radio v-model="eligibilityFilter" value="eligibleOnly">Show only eligible games</b-form-radio>
+              <b-form-radio v-model="eligibilityFilter" value="eligibleInOpenSlotOnly">Show only games eligible in open slot</b-form-radio>
+              <b-form-radio v-model="eligibilityFilter" value="ineligibleOnly">Show only ineligible games</b-form-radio>
+            </b-form-group>
+          </b-col>
+
+          <b-col cols="12" md="6">
+            <b-form-group class="mb-0">
+              <b-form-radio v-model="takenStatusFilter" value="taken">Show only games currently taken</b-form-radio>
+              <b-form-radio v-model="takenStatusFilter" value="notTaken">Show only games not currently taken</b-form-radio>
+            </b-form-group>
+          </b-col>
+
+          <b-col v-if="eligibilityFilter || takenStatusFilter" cols="12">
+            <b-button variant="info" size="sm" @click="clearLeagueFilter">Clear League Filter</b-button>
+          </b-col>
+        </template>
+      </b-row>
+    </template>
+  </masterGamesTable>
 </template>
 
 <script lang="ts">
@@ -58,7 +74,6 @@ import { gameClient, leagueClient, type LeagueWithStatusViewModel, type MasterGa
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import MasterGamesTable from '@/components/games/masterGamesTable.vue';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -102,8 +117,7 @@ export default defineComponent({
     return { load: useRequest(), loadLeagues: useRequest() };
   },
   components: {
-    MasterGamesTable,
-    LoadingSpinner
+    MasterGamesTable
   },
   data(): GamesData {
     return {
@@ -241,25 +255,5 @@ export default defineComponent({
   margin-left: 0.35rem;
   color: var(--bs-gray-600);
   user-select: none;
-}
-
-.league-selector {
-  width: 250px;
-}
-
-/* Lined up with the table's filters below it, edge to edge and with the same padding */
-.special-selectors {
-  margin: 0 0 15px;
-  padding: 1rem;
-  flex-wrap: wrap;
-}
-
-.special-selectors div {
-  margin-right: 10px;
-}
-
-.clear-league-filter-button {
-  margin-top: 10px;
-  margin-bottom: 10px;
 }
 </style>
