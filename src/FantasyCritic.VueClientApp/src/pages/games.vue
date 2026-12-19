@@ -21,6 +21,15 @@
   <!-- The league and release options are the panel's first group; the table's own filters follow them. While a list loads, or
        if it fails to, the panel stays, so the league just chosen is still there to change. -->
   <masterGamesTable :master-games="gamesToShow" :show-year-stats="selectedYearIsOpenForPlayOrFinished" :loading="load.isBusy">
+    <!-- With the panel closed, the page's options that are set, each with a way to take it off, in the words their controls use -->
+    <template #summary>
+      <filterChip v-if="selectedLeague" :label="selectedLeague.leagueName" @remove="removeLeague" />
+      <filterChip v-if="unreleasedOnlyFilter" :label="unreleasedOnlyText" @remove="unreleasedOnlyFilter = false" />
+      <template v-if="isPlusUser && selectedLeague">
+        <filterChip v-if="eligibilityFilterText" :label="eligibilityFilterText" @remove="eligibilityFilter = null" />
+        <filterChip v-if="takenStatusFilterText" :label="takenStatusFilterText" @remove="takenStatusFilter = null" />
+      </template>
+    </template>
     <template #context>
       <b-row class="g-3">
         <b-col v-if="isPlusUser" cols="12" md="6">
@@ -37,22 +46,19 @@
         </b-col>
 
         <b-col cols="12" :md="isPlusUser ? 6 : 12" class="d-flex align-items-end">
-          <b-form-checkbox v-model="unreleasedOnlyFilter">Show only unreleased games</b-form-checkbox>
+          <b-form-checkbox v-model="unreleasedOnlyFilter">{{ unreleasedOnlyText }}</b-form-checkbox>
         </b-col>
 
         <template v-if="isPlusUser && selectedLeague">
           <b-col cols="12" md="6">
             <b-form-group class="mb-0">
-              <b-form-radio v-model="eligibilityFilter" value="eligibleOnly">Show only eligible games</b-form-radio>
-              <b-form-radio v-model="eligibilityFilter" value="eligibleInOpenSlotOnly">Show only games eligible in open slot</b-form-radio>
-              <b-form-radio v-model="eligibilityFilter" value="ineligibleOnly">Show only ineligible games</b-form-radio>
+              <b-form-radio v-for="option in eligibilityOptions" :key="option.value" v-model="eligibilityFilter" :value="option.value">{{ option.text }}</b-form-radio>
             </b-form-group>
           </b-col>
 
           <b-col cols="12" md="6">
             <b-form-group class="mb-0">
-              <b-form-radio v-model="takenStatusFilter" value="taken">Show only games currently taken</b-form-radio>
-              <b-form-radio v-model="takenStatusFilter" value="notTaken">Show only games not currently taken</b-form-radio>
+              <b-form-radio v-for="option in takenStatusOptions" :key="option.value" v-model="takenStatusFilter" :value="option.value">{{ option.text }}</b-form-radio>
             </b-form-group>
           </b-col>
 
@@ -74,6 +80,7 @@ import { gameClient, leagueClient, type LeagueWithStatusViewModel, type MasterGa
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import MasterGamesTable from '@/components/games/masterGamesTable.vue';
+import FilterChip from '@/components/generic/filterChip.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -112,11 +119,31 @@ const unconditionalNavItems: NavButton[] = [
   { to: { name: 'topBidsAndDrops' }, label: 'Top Bids/Drops' }
 ];
 
+interface FilterOption {
+  value: string;
+  text: string;
+}
+
+// The words of each option, once, for its control and for its chip while the panel is closed
+const eligibilityOptions: FilterOption[] = [
+  { value: 'eligibleOnly', text: 'Show only eligible games' },
+  { value: 'eligibleInOpenSlotOnly', text: 'Show only games eligible in open slot' },
+  { value: 'ineligibleOnly', text: 'Show only ineligible games' }
+];
+
+const takenStatusOptions: FilterOption[] = [
+  { value: 'taken', text: 'Show only games currently taken' },
+  { value: 'notTaken', text: 'Show only games not currently taken' }
+];
+
+const unreleasedOnlyText = 'Show only unreleased games';
+
 export default defineComponent({
   setup() {
-    return { load: useRequest(), loadLeagues: useRequest() };
+    return { load: useRequest(), loadLeagues: useRequest(), eligibilityOptions, takenStatusOptions, unreleasedOnlyText };
   },
   components: {
+    FilterChip,
     MasterGamesTable
   },
   data(): GamesData {
@@ -180,6 +207,12 @@ export default defineComponent({
 
       return [];
     },
+    eligibilityFilterText(): string | undefined {
+      return eligibilityOptions.find((x) => x.value === this.eligibilityFilter)?.text;
+    },
+    takenStatusFilterText(): string | undefined {
+      return takenStatusOptions.find((x) => x.value === this.takenStatusFilter)?.text;
+    },
     selectedYearIsOpenForPlayOrFinished(): boolean {
       const selectedYear = this.supportedYears.filter((x) => x.year === this.selectedYear)[0];
       return selectedYear.openForPlay || selectedYear.finished;
@@ -224,6 +257,10 @@ export default defineComponent({
       this.eligibilityFilter = null;
       this.takenStatusFilter = null;
       await Promise.all([this.fetchGamesForYear(), this.fetchMyLeaguesForYear()]);
+    },
+    async removeLeague() {
+      this.selectedLeague = null;
+      await this.fetchGamesForYear();
     },
     clearLeagueFilter() {
       this.eligibilityFilter = null;

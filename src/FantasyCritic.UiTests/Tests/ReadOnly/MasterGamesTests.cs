@@ -54,6 +54,22 @@ public sealed class MasterGamesTests : UiTestBase
         return page;
     }
 
+    // Below xl the panel starts closed, and its button opens it. From xl the filters sit beside the table, always open.
+    private static async Task OpenFiltersAsync(IPage page)
+    {
+        var toggle = page.Locator("#filter-panel-toggle");
+        await Expect(page.Locator("#filter-panel-body")).ToHaveCountAsync(1);
+        if (await toggle.CountAsync() == 0)
+        {
+            await Expect(page.Locator("#name-filter-input")).ToBeVisibleAsync();
+            return;
+        }
+
+        await Expect(toggle).ToHaveAttributeAsync("aria-expanded", "false");
+        await toggle.ClickAsync();
+        await Expect(page.Locator("#name-filter-input")).ToBeVisibleAsync();
+    }
+
     [Test]
     public async Task HypeFactorSortsNumerically()
     {
@@ -90,6 +106,7 @@ public sealed class MasterGamesTests : UiTestBase
     public async Task NameFilterNarrowsTheRows()
     {
         var page = await OpenWithPlantedGamesAsync();
+        await OpenFiltersAsync(page);
         var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
         var name = page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" });
 
@@ -109,6 +126,7 @@ public sealed class MasterGamesTests : UiTestBase
     public async Task TagFilterNeedsEveryChosenTag()
     {
         var page = await OpenWithPlantedGamesAsync();
+        await OpenFiltersAsync(page);
         var table = page.GetByRole(AriaRole.Table);
         var rows = Ui.BodyRows(table);
         var tags = page.GetByPlaceholder("Add Tags");
@@ -133,6 +151,7 @@ public sealed class MasterGamesTests : UiTestBase
     public async Task TagMatchChoiceWaitsForTwoTags()
     {
         var page = await OpenWithPlantedGamesAsync();
+        await OpenFiltersAsync(page);
         var tagMatch = page.Locator("#tag-match-input input");
         await Expect(tagMatch.First).ToBeDisabledAsync();
 
@@ -149,6 +168,7 @@ public sealed class MasterGamesTests : UiTestBase
     public async Task ReleaseDateRangeKeepsGamesThatCouldReleaseInIt()
     {
         var page = await OpenWithPlantedGamesAsync();
+        await OpenFiltersAsync(page);
         var table = page.GetByRole(AriaRole.Table);
         var rows = Ui.BodyRows(table);
         var from = page.Locator("#release-date-from-input");
@@ -179,6 +199,7 @@ public sealed class MasterGamesTests : UiTestBase
     public async Task FiltersGoIntoTheUrlAndComeBackOnReload()
     {
         var page = await OpenWithPlantedGamesAsync();
+        await OpenFiltersAsync(page);
         var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
 
         await page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" }).FillAsync("charlie");
@@ -189,6 +210,7 @@ public sealed class MasterGamesTests : UiTestBase
         await page.ReloadAsync();
         await Expect(rows).ToHaveCountAsync(1);
         await Expect(rows).ToContainTextAsync("Charlie Game");
+        await OpenFiltersAsync(page);
         await Expect(page.GetByRole(AriaRole.Searchbox, new() { Name = "Name" })).ToHaveValueAsync("charlie");
         await Expect(page.Locator("#release-date-from-input")).ToHaveValueAsync("2027-02-15");
     }
@@ -203,6 +225,7 @@ public sealed class MasterGamesTests : UiTestBase
         await page.GotoAsync("/games?tags=NewGame,NewGamingFranchise&match=any");
         await Expect(Ui.BodyRows(table)).ToHaveCountAsync(5);
         Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Does.Not.Contain("Echo Game"));
+        await OpenFiltersAsync(page);
         await Expect(page.Locator("#tag-match-input input").Last).ToBeCheckedAsync();
 
         // A plain /games has none
@@ -213,6 +236,7 @@ public sealed class MasterGamesTests : UiTestBase
     public async Task CountFollowsTheFilters()
     {
         var page = await OpenWithPlantedGamesAsync();
+        await OpenFiltersAsync(page);
         var count = page.Locator("#result-count");
 
         // Shown only while a filter is set
@@ -227,6 +251,7 @@ public sealed class MasterGamesTests : UiTestBase
     public async Task NoMatchShowsAMessageAndClearFiltersBringsBackEveryGame()
     {
         var page = await OpenWithPlantedGamesAsync();
+        await OpenFiltersAsync(page);
         var clear = page.Locator("#clear-filters-button");
         await Expect(clear).ToHaveCountAsync(0);
 
@@ -245,6 +270,43 @@ public sealed class MasterGamesTests : UiTestBase
         await Expect(clear).ToHaveCountAsync(0);
         await Expect(page).ToHaveURLAsync(new Regex(@"/games$"));
     }
+
+    [Test]
+    public async Task ClosedPanelShowsTheFiltersAsChipsThatRemoveThem()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
+
+        // Narrower than xl, where the panel opens and closes
+        await page.SetViewportSizeAsync(1100, 800);
+        await page.GotoAsync("/games?name=game&tags=NewGamingFranchise&from=2027-03-15");
+        await Expect(rows).ToHaveCountAsync(1);
+        await Expect(page.Locator("#filter-panel-toggle")).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(page.Locator("#name-filter-input")).ToBeHiddenAsync();
+
+        // With a second tag the all-or-any choice joins the chips, and works from there
+        await page.GotoAsync("/games?name=game&tags=NewGamingFranchise,Remaster&from=2027-03-15");
+        await Expect(rows).ToHaveCountAsync(0);
+        await page.Locator("#tag-match-summary-input label").Last.ClickAsync();
+        await Expect(rows).ToHaveCountAsync(2);
+        await Expect(page).ToHaveURLAsync(new Regex("match=any"));
+        await page.Locator("#tag-match-summary-input label").First.ClickAsync();
+        await Expect(page).Not.ToHaveURLAsync(new Regex("match="));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove Remaster" }).ClickAsync();
+        await Expect(page.Locator("#tag-match-summary-input")).ToHaveCountAsync(0);
+        await Expect(rows).ToHaveCountAsync(1);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove New Gaming Franchise" }).ClickAsync();
+        await Expect(rows).ToHaveCountAsync(5);
+        await Expect(page).Not.ToHaveURLAsync(new Regex("tags="));
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove Release Date: 2027-03-15 –" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove Name: game" }).ClickAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length);
+        await Expect(page).ToHaveURLAsync(new Regex(@"/games$"));
+        await Expect(page.Locator(".filter-chips button")).ToHaveCountAsync(0);
+    }
+
     [Test]
     public async Task PagesThroughTheRealList()
     {
@@ -297,6 +359,7 @@ public sealed class MasterGamesTests : UiTestBase
         })));
         await Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYearInLeagueContext/**", _ => Task.FromResult<JsonNode>(new JsonArray()));
         await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString("/games")}");
+        await OpenFiltersAsync(page);
 
         var league = page.GetByRole(AriaRole.Combobox, new() { Name = "View Games for League" });
         await league.SelectOptionAsync(new SelectOptionValue { Label = "Planted League" });
