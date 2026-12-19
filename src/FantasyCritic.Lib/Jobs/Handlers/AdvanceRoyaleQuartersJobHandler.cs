@@ -1,6 +1,7 @@
 using FantasyCritic.Lib.Extensions;
 using FantasyCritic.Lib.Interfaces;
 using FantasyCritic.Lib.Jobs.Utilities;
+using FantasyCritic.Lib.Royale;
 using Microsoft.Extensions.Logging;
 
 namespace FantasyCritic.Lib.Jobs.Handlers;
@@ -24,7 +25,7 @@ internal class AdvanceRoyaleQuartersJobHandler : IFantasyCriticCronJobHandler
 
     public async Task<Result> Run(FantasyCriticJobContext context, CancellationToken cancellationToken)
     {
-        var easternDate = _clock.GetCurrentInstant().InZone(TimeExtensions.EasternTimeZone).Date;
+        var todayEasternDate = _clock.GetCurrentInstant().InZone(TimeExtensions.EasternTimeZone).Date;
 
         //Finish any quarters whose end date has passed.
         var supportedQuarters = await _royaleRepo.GetYearQuarters();
@@ -37,11 +38,11 @@ internal class AdvanceRoyaleQuartersJobHandler : IFantasyCriticCronJobHandler
             }
 
             var endDate = supportedQuarter.YearQuarter.LastDateOfQuarter;
-            if (easternDate > endDate)
+            if (todayEasternDate > endDate)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 _logger.LogInformation("Finishing Royale quarter {YearQuarter}: it ended on {EndDate} and the Eastern date is {EasternDate}.",
-                    supportedQuarter.YearQuarter, endDate.ToISOString(), easternDate.ToISOString());
+                    supportedQuarter.YearQuarter, endDate.ToISOString(), todayEasternDate.ToISOString());
                 await _royaleRepo.FinishQuarter(supportedQuarter);
                 finishedQuarters.Add(supportedQuarter.YearQuarter.ToString());
             }
@@ -58,28 +59,46 @@ internal class AdvanceRoyaleQuartersJobHandler : IFantasyCriticCronJobHandler
         }
 
         //Calculate winners for any quarters past their grace period that don't have one yet.
-        var calculatedQuarters = await RoyaleJobUtilities.CalculateMissingWinners(_royaleRepo, easternDate, _logger, cancellationToken);
+        var calculatedQuarters = await RoyaleJobUtilities.CalculateMissingWinners(_royaleRepo, todayEasternDate, _logger, cancellationToken);
         await context.AppendDetailedStatus(RoyaleJobUtilities.DescribeWinners(calculatedQuarters));
 
         //Start the next quarter as we approach it.
         supportedQuarters = await _royaleRepo.GetYearQuarters();
         var latestQuarter = supportedQuarters.WhereMax(x => x.YearQuarter).Single();
         var nextQuarter = latestQuarter.YearQuarter.NextQuarter;
-        var dayToStartNextQuarter = nextQuarter.FirstDateOfQuarter.Minus(Period.FromDays(15));
-        if (easternDate > dayToStartNextQuarter)
+        var dateToStartNextQuarter = GetDateToStartNextQuarter(nextQuarter);
+        if (todayEasternDate > dateToStartNextQuarter)
         {
             cancellationToken.ThrowIfCancellationRequested();
             _logger.LogInformation("Starting Royale quarter {YearQuarter}: it opens after {OpenAfterDate} and the Eastern date is {EasternDate}.",
-                nextQuarter, dayToStartNextQuarter.ToISOString(), easternDate.ToISOString());
+                nextQuarter, dateToStartNextQuarter.ToISOString(), todayEasternDate.ToISOString());
             await _royaleRepo.StartNewQuarter(nextQuarter);
             await context.AppendDetailedStatus($"Started {nextQuarter}.");
         }
         else
         {
-            _logger.LogDebug("Not starting Royale quarter {YearQuarter} yet: it opens after {OpenAfterDate}.", nextQuarter, dayToStartNextQuarter.ToISOString());
-            await context.AppendDetailedStatus($"{nextQuarter} opens after {dayToStartNextQuarter.ToISOString()}.");
+            _logger.LogDebug("Not starting Royale quarter {YearQuarter} yet: it opens after {OpenAfterDate}.", nextQuarter, dateToStartNextQuarter.ToISOString());
+            await context.AppendDetailedStatus($"{nextQuarter} opens after {dateToStartNextQuarter.ToISOString()}.");
         }
 
         return Result.Success();
+    }
+
+    private static LocalDate GetDateToStartNextQuarter(YearQuarter nextQuarter)
+    {
+        if (nextQuarter.Quarter == 1)
+        {
+            // Special case for Q1. Royale prices are based on standard league drafts, and not many people have drafted by early/mid December.
+            // Setting this to the 27th means that Q1 will open on the 28th.
+            if (nextQuarter.Year == 2027)
+            {
+                return new LocalDate(nextQuarter.Year - 1, 12, 27);
+            }
+
+            //In the future, I may make this data driven with an admin panel. For now, this buys me a year.
+            throw new Exception($"Starting date for Q1 of {nextQuarter.Year} is not known.");
+        }
+
+        return nextQuarter.FirstDateOfQuarter.Minus(Period.FromDays(15));
     }
 }
