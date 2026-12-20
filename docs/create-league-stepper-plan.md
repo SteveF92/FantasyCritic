@@ -269,6 +269,14 @@ Back and Forward walk the steps, and a refresh or a return visit keeps the form.
   - the version differs (bumped whenever the shape of the settings or drafts changes in a deploy);
   - the year differs from the year the page creates;
   - it doesn't parse.
+- The version is a constant in the page that uses the composable, beside the call, bumped by hand. It lives only in
+  client code: the saved form never leaves the browser, and only the code that wrote it reads it. A build ID that
+  changed every deploy would need nothing remembered, but the client has none today, and it would throw away every
+  form in progress on every deploy.
+- A Vitest test guards against forgetting the bump: it builds a default form and compares its field names, nested
+  ones included, with a list recorded beside the version. A field added to or removed from the settings or drafts
+  changes the defaults too, since `computePreset` has to fill every required field to type-check, so the test fails
+  with a message to bump the version and update the list.
 - Cleared when the league is created, and when the manager starts over.
 - Two tabs on the same page: the last save wins. No expiry by date; the year and the version cover staleness.
 
