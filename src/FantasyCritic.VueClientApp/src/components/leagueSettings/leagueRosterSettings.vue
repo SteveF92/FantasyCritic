@@ -31,13 +31,13 @@
 
     <section class="topic-break">
       <h2>Eligibility Settings</h2>
-      <div class="alert alert-info">
+      <explainerBox>
         <p>
           These options let you choose what games are available in your league. These settings can be overridden on a game by game basis, and I recommend you lean towards being more restrictive, and
           allow specific exemptions if your entire league decides on one. The default options are the recommended settings.
         </p>
-        <p>All games have a number of tags associated with them. If you place a tag in the "Banned" column, any game with that tag will not be selectable.</p>
-      </div>
+        <p>Check the box next to a tag to allow it in your league, uncheck it to ban it.</p>
+      </explainerBox>
       <leagueTagSelector v-model="tags"></leagueTagSelector>
     </section>
 
@@ -62,6 +62,7 @@ import { defineComponent, type PropType } from 'vue';
 import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { counterPicksLimit } from '@/utilities/leagueSettingsValidation';
 import { modelValueFields } from '@/utilities/modelValueFields';
+import ExplainerBox from '@/components/generic/explainerBox.vue';
 import LeagueTagSelector from '@/components/leagueSettings/leagueTagSelector.vue';
 import SpecialGameSlotSelector from '@/components/leagueSettings/specialGameSlotSelector.vue';
 import { useRosterSlots } from '@/composables/useRosterSlots';
@@ -70,6 +71,7 @@ const settingsField = modelValueFields<LeagueYearSettingsRequest>();
 
 export default defineComponent({
   components: {
+    ExplainerBox,
     LeagueTagSelector,
     SpecialGameSlotSelector
   },

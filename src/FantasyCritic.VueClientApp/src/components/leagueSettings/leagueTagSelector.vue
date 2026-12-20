@@ -1,7 +1,6 @@
 <template>
   <div>
     <div class="reset-button-flex">
-      <p>Check the box next to a tag to allow it in your league, uncheck it to ban it.</p>
       <b-button variant="warning" class="reset-button" @click="resetValues">Reset Changes</b-button>
     </div>
     <div class="tag-groups">
@@ -183,7 +182,7 @@ export default defineComponent({
 <style scoped>
 .reset-button-flex {
   display: flex;
-  justify-content: space-between;
+  justify-content: end;
   margin-bottom: 10px;
 }
 
