@@ -60,7 +60,7 @@
         </template>
         <template #advanced>
           <validationGroup ref="advancedGroup" v-model:valid="stepValidity.advanced" class="text-well">
-            <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear" :collapsible="false"></leagueAdvancedSettings>
+            <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear" rows></leagueAdvancedSettings>
           </validationGroup>
         </template>
         <template #review>

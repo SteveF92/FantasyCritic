@@ -31,7 +31,7 @@ public abstract class ScoringSystem : IEquatable<ScoringSystem>
 
     public static IReadOnlyList<ScoringSystem> GetAllPossibleValues()
     {
-        return new List<ScoringSystem>() { new LegacyScoringSystem(), new StandardScoringSystem(), new HalfBonusScoringSystem(), new LinearPositiveScoringSystem() };
+        return new List<ScoringSystem>() { new LegacyScoringSystem(), new LinearPositiveScoringSystem(), new HalfBonusScoringSystem(), new StandardScoringSystem() };
     }
 
     public abstract string Name { get; }

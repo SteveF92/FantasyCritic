@@ -73,7 +73,7 @@
           <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
         </section>
         <leagueInSeasonSettings v-model="leagueYearSettings" class="topic-break" :game-mode="presetInput.gameMode" :is-multi-draft="presetInput.gameMode === 'Multi Draft'"></leagueInSeasonSettings>
-        <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear"></leagueAdvancedSettings>
+        <leagueAdvancedSettings v-model="leagueYearSettings" class="topic-break" :year="initialYear"></leagueAdvancedSettings>
       </div>
 
       <template v-if="leagueYearIsValid || leagueYearEverValid">

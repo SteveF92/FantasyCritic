@@ -135,16 +135,10 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
     unlimitedWillNotReleaseDroppableGames: gameMode !== 'One Shot',
     slots: computeSlots(standardGames, counterPicks, experienceLevel),
     tags: { banned: bannedTags, required: [] },
-    counterPickDeadline: `${year}-11-01`,
-    mightReleaseDroppableDate: `${year}-11-01`,
     year: year,
     dropOnlyDraftGames: false,
-    allowMoveIntoIneligible: false,
     bidsOnlyBeforeNextScheduledDraft: false,
-    scoringSystem: 'LinearPositive',
-    tiebreakSystem: 'LowestProjectedPoints',
-    releaseSystem: 'MustBeReleased',
-    ineligibleGameSystem: 'CaseByCase'
+    ...getAdvancedSettingDefaults(year)
   };
 
   let drafts: DraftSettingsRequest[];
@@ -188,6 +182,23 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
   }
 
   return { settings, drafts };
+}
+
+export type AdvancedSettings = Pick<
+  LeagueYearSettingsRequest,
+  'scoringSystem' | 'tiebreakSystem' | 'releaseSystem' | 'ineligibleGameSystem' | 'counterPickDeadline' | 'mightReleaseDroppableDate' | 'allowMoveIntoIneligible'
+>;
+
+export function getAdvancedSettingDefaults(year: number): AdvancedSettings {
+  return {
+    scoringSystem: 'LinearPositive',
+    tiebreakSystem: 'LowestProjectedPoints',
+    releaseSystem: 'MustBeReleased',
+    ineligibleGameSystem: 'DroppableAsWillNotRelease',
+    counterPickDeadline: `${year}-11-01`,
+    mightReleaseDroppableDate: `${year}-11-01`,
+    allowMoveIntoIneligible: false
+  };
 }
 
 export function getDefaultDraftName(draftIndex: number): string {
