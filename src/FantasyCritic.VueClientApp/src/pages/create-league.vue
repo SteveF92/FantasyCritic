@@ -67,8 +67,15 @@
           <div class="text-well">
             <leagueCreationReview :settings="leagueYearSettings" :drafts="drafts"></leagueCreationReview>
             <section class="topic-break">
+              <h2>League Visibility</h2>
+              <optionCards v-model="visibility" :options="visibilityOptions" label="League Visibility" hide-label>
+                <explainerBox>
+                  <p>With a public league, everyone will be able to see your league. Players still need to be invited to join. Private leagues can only be viewed by their members.</p>
+                </explainerBox>
+              </optionCards>
+            </section>
+            <section class="topic-break">
               <h2>Other Options</h2>
-              <optionCards v-model="visibility" :options="visibilityOptions" label="League Visibility"></optionCards>
               <b-form-checkbox v-model="customRulesLeague">
                 <span class="checkbox-label">Will this league be using a very unique ruleset?</span>
                 <p>
