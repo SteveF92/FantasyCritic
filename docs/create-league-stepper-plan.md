@@ -100,7 +100,7 @@ needs a compact form, such as the current step's number and name, since six labe
 | 4 The stepper component | Built (`formStepper`, rules in `utilities/stepper.ts`); its look is reviewed on Create League at the start of Step 5. |
 | 5 Create League on the stepper | Done: plumbing and Steve's layout pass, step by step (last commit `324c56628`). Not yet checked: creating a league in each game mode in the browser. |
 | 6 The model publisher | Done, on Review + Create rather than beside Roster (`ff07ae0cb`). |
-| 7 The step in the URL and saved progress | Not started. |
+| 7 The step in the URL and saved progress | Done, checked in the browser. |
 | 8 Create Conference on the stepper | Not started. |
 | 9 Tests and screenshots | Not started. |
 
@@ -290,6 +290,29 @@ Back and Forward walk the steps, and a refresh or a return visit keeps the form.
 Done when the type-check, lint and Vitest pass, and in the browser: Back and Forward walk the steps; Forward after a
 preset change shows the warning; a refresh on any step keeps the form and the step; a return visit shows the notice and
 both buttons work; creating the league clears what was saved.
+
+How it came out (2026-12-20):
+
+- `formStepper` takes the visited steps as `v-model:visited` and emits every move rather than making it, so the page
+  sends each one through `openStep`. Next, Previous Step and the header push the step into the URL; Back and Forward
+  arrive through a watcher on the query, and a refused move replaces the URL with the current step.
+- `canOpenStep`, `restoredStepKey`, `stepParam` and `stepKeyFromParam` are in `utilities/stepper.ts`, with Vitest
+  coverage.
+- Every move forward runs Next's checks on the current step, including the header's jumps, which before only needed the
+  earlier steps valid.
+- Restoring opens the step in the URL if it was visited and applies, without checking the earlier steps' validity: the
+  validation groups report it only after they render. The header still won't jump past an invalid step, and Create
+  League needs every step valid.
+- The saving is `savedForm` in `utilities/savedForm.ts` rather than a composable, since it holds no Vue state. The
+  form's shape, defaults and `createLeagueFormVersion` are in `utilities/createLeagueForm.ts` rather than the page, so
+  the reminder test can import them.
+- While the resume notice is up nothing is saved, so the old form is still there to resume; Next on Basics counts as
+  starting over.
+- When Forward hits the preset warning and the manager cancels, the URL goes back once the dialog has closed, so for a
+  moment it names the step that was refused.
+- Checked in the browser on the seeded database: Back and Forward, a refresh on the Draft step, the warning on Forward
+  with both answers, resume, start over, a step in the URL with nothing saved, and creating a league ("Step 7 Test
+  League", a test league), which cleared what was saved.
 
 ## Step 8: Create Conference on the stepper (Claude)
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 
 import FormStepper from '@/components/generic/formStepper.vue';
-import { nextStepKey, previousStepKey, stepIsReachable, stepState, type StepperStep } from '@/utilities/stepper';
+import { canOpenStep, nextStepKey, previousStepKey, restoredStepKey, stepIsReachable, stepKeyFromParam, stepParam, stepState, type StepperStep } from '@/utilities/stepper';
 
 const steps: StepperStep[] = [
   { key: 'one', title: 'One', valid: true },
@@ -37,11 +37,40 @@ describe('stepper rules', () => {
     expect(stepState(steps[2], 'two', true)).toBe('disabled');
     expect(stepState(steps[1], 'two', true)).toBe('current');
   });
+
+  it('puts step keys in the URL in kebab case and reads them back', () => {
+    expect(stepParam('inSeason')).toBe('in-season');
+    expect(stepParam('basics')).toBe('basics');
+    const urlSteps: StepperStep[] = [...steps, { key: 'inSeason', title: 'In-Season', valid: true }];
+    expect(stepKeyFromParam(urlSteps, 'in-season')).toBe('inSeason');
+    expect(stepKeyFromParam(urlSteps, 'nowhere')).toBeNull();
+    expect(stepKeyFromParam(urlSteps, undefined)).toBeNull();
+  });
+
+  it('always goes back, and forward only to the next step or a visited one past valid steps', () => {
+    const visited = new Set(['one', 'two']);
+    expect(canOpenStep(steps, 'four', 'one', new Set(['one']))).toBe(true);
+    expect(canOpenStep(steps, 'one', 'two', new Set(['one']))).toBe(true);
+    expect(canOpenStep(steps, 'one', 'four', visited)).toBe(false);
+    expect(canOpenStep(steps, 'one', 'four', new Set(['one', 'two', 'four']))).toBe(true);
+    expect(canOpenStep(steps, 'one', 'three', new Set(['one', 'two', 'three']))).toBe(false);
+
+    const brokenFirst = steps.map((step) => (step.key === 'one' ? { ...step, valid: false } : step));
+    expect(canOpenStep(brokenFirst, 'one', 'two', visited)).toBe(false);
+  });
+
+  it('restores the step asked for if it was visited, otherwise the last visited step', () => {
+    const visited = new Set(['one', 'two', 'three']);
+    expect(restoredStepKey(steps, 'one', visited)).toBe('one');
+    expect(restoredStepKey(steps, 'four', visited)).toBe('two');
+    expect(restoredStepKey(steps, null, visited)).toBe('two');
+    expect(restoredStepKey(steps, null, new Set())).toBe('one');
+  });
 });
 
 describe('formStepper', () => {
   it('shows only the current step, with every body mounted', () => {
-    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'two' }, slots: { one: '<p>Body one</p>', two: '<p>Body two</p>' } });
+    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'two', visited: ['one', 'two'] }, slots: { one: '<p>Body one</p>', two: '<p>Body two</p>' } });
     const bodies = wrapper.findAll('.stepper-body');
     expect(bodies).toHaveLength(4);
     expect(bodies[0].text()).toBe('Body one');
@@ -50,7 +79,7 @@ describe('formStepper', () => {
   });
 
   it('marks the current step and disables steps not yet visited', () => {
-    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'one' } });
+    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'one', visited: ['one'] } });
     const buttons = wrapper.findAll('.stepper-header button');
     expect(buttons[0].attributes('aria-current')).toBe('step');
     expect(buttons[1].attributes('disabled')).toBeDefined();
@@ -58,7 +87,7 @@ describe('formStepper', () => {
   });
 
   it('emits next for the page to handle, and goes back on its own', async () => {
-    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'four' } });
+    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'four', visited: ['one', 'two', 'four'] } });
     const navigation = wrapper.findAll('.stepper-navigation button');
     expect(navigation).toHaveLength(1);
     await navigation[0].trigger('click');
@@ -70,9 +99,15 @@ describe('formStepper', () => {
   });
 
   it('lets the header return to a visited step', async () => {
-    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'one' } });
-    await wrapper.setProps({ modelValue: 'two' });
+    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'two', visited: ['one', 'two'] } });
     await wrapper.findAll('.stepper-header button')[0].trigger('click');
     expect(wrapper.emitted('update:modelValue')).toEqual([['one']]);
+  });
+
+  it('adds a step it moves to to the visited steps', async () => {
+    const wrapper = mount(FormStepper, { props: { steps, modelValue: 'one', visited: ['one'] } });
+    expect(wrapper.emitted('update:visited')).toBeUndefined();
+    await wrapper.setProps({ modelValue: 'two' });
+    expect(wrapper.emitted('update:visited')).toEqual([[['one', 'two']]]);
   });
 });

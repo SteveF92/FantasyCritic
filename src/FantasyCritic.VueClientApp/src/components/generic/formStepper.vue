@@ -33,31 +33,27 @@ import { defineComponent, nextTick, type ComponentPublicInstance, type PropType 
 
 import { nextStepKey, previousStepKey, stepIsReachable, stepState, type StepperStep, type StepState } from '@/utilities/stepper';
 
-interface FormStepperData {
-  visitedKeys: Set<string>;
-}
-
-// The steps of one form. The page owns the current step and decides what Next does, since moving on can mean more than
-// changing steps; Back and the header change steps here. Every step's body stays mounted, so hidden steps keep their
-// fields and validation state.
+// The steps of one form. The page owns the current step and the visited steps, and decides what every move does, since
+// moving on can mean more than changing steps: Next emits next, and Back and the header emit the step they ask for.
+// Every step's body stays mounted, so hidden steps keep their fields and validation state.
 export default defineComponent({
   props: {
     steps: { type: Array as PropType<StepperStep[]>, required: true },
-    modelValue: { type: String, required: true }
+    modelValue: { type: String, required: true },
+    visited: { type: Array as PropType<string[]>, required: true }
   },
   emits: {
     'update:modelValue': (_key: string) => true,
+    'update:visited': (_keys: string[]) => true,
     next: () => true
   },
   setup() {
     return { bodies: new Map<string, HTMLElement>() };
   },
-  data(): FormStepperData {
-    return {
-      visitedKeys: new Set([this.modelValue])
-    };
-  },
   computed: {
+    visitedKeys(): ReadonlySet<string> {
+      return new Set(this.visited);
+    },
     currentStep(): StepperStep | undefined {
       return this.steps.find((step) => this.isCurrent(step));
     },
@@ -75,10 +71,17 @@ export default defineComponent({
     }
   },
   watch: {
-    async modelValue(key: string) {
-      this.visitedKeys.add(key);
-      await nextTick();
-      this.showTop(key);
+    modelValue: {
+      async handler(key: string, previousKey: string | undefined) {
+        if (!this.visitedKeys.has(key)) {
+          this.$emit('update:visited', [...this.visited, key]);
+        }
+        if (previousKey !== undefined) {
+          await nextTick();
+          this.showTop(key);
+        }
+      },
+      immediate: true
     }
   },
   methods: {

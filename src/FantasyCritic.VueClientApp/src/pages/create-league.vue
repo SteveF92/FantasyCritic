@@ -10,8 +10,15 @@
       <div class="alert alert-info" v-if="comeBackToThis">
         If you already have a league and are looking to renew it for a new year, use the "Start New League" link on the sidebar of your league. That will keep your years linked together.
       </div>
-      <formStepper v-model="currentStep" :steps="steps" @next="goToNextStep">
+      <formStepper v-model:visited="visitedSteps" :model-value="currentStep" :steps="steps" @update:model-value="requestStep" @next="goToNextStep">
         <template #basics>
+          <explainerBox v-if="resumePending">
+            <p>Do you want to resume creating the league you didn't finish making?</p>
+            <div class="button-row">
+              <b-button variant="primary" @click="resumeSavedForm">Yes, bring me back to where I left off.</b-button>
+              <b-button variant="secondary" @click="startOver">No, I want to start over.</b-button>
+            </div>
+          </explainerBox>
           <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
             <leagueCreationPresets v-model="presetInput">
               <label for="leagueName" class="form-label">League Name</label>
@@ -120,12 +127,15 @@
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
 
-import { leagueManagerClient, type CreateLeagueRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
+import { leagueManagerClient, type CreateLeagueRequest } from '@/api/clients';
+import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useConfirm } from '@/utilities/confirm';
+import { buildDefaultCreateLeagueForm, createLeagueFormVersion, type CreateLeagueForm } from '@/utilities/createLeagueForm';
 import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
-import { nextStepKey, type StepperStep } from '@/utilities/stepper';
+import { savedForm } from '@/utilities/savedForm';
+import { canOpenStep, isForwardMove, nextStepKey, restoredStepKey, stepKeyFromParam, stepParam, type StepperStep } from '@/utilities/stepper';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import FormStepper from '@/components/generic/formStepper.vue';
 import OptionCards, { type OptionCard } from '@/components/generic/optionCards.vue';
@@ -157,25 +167,24 @@ function presetAnswersMatch(first: PresetInput, second: PresetInput): boolean {
   return first.playerCount === second.playerCount && first.gameMode === second.gameMode && first.experienceLevel === second.experienceLevel;
 }
 
-interface CreateLeagueData {
-  leagueName: string;
+interface CreateLeagueData extends CreateLeagueForm {
   initialYear: number;
-  leagueYearSettings: LeagueYearSettingsRequest;
-  drafts: DraftSettingsRequest[];
-  presetInput: PresetInput;
-  appliedPreset: PresetInput | null;
-  publicLeague: boolean;
-  testLeague: boolean;
-  customRulesLeague: boolean;
   currentStep: string;
   stepValidity: Record<StepKey, boolean>;
+  resumePending: boolean;
+}
+
+function openYear(): number {
+  return Math.max(...useInterLeagueStore().possibleLeagueOptions.openYears);
 }
 
 export default defineComponent({
   setup() {
     //TODO I'm hiding this warning for now.
     const comeBackToThis = false;
-    return { submit: useRequest(), confirm: useConfirm(), comeBackToThis, visibilityOptions };
+    const userID = useAuthStore().userInfo?.userID;
+    const saved = userID ? savedForm<CreateLeagueForm>('createLeague', { version: createLeagueFormVersion, year: openYear(), userID }) : null;
+    return { submit: useRequest(), confirm: useConfirm(), comeBackToThis, visibilityOptions, saved };
   },
   components: {
     FormStepper,
@@ -190,26 +199,13 @@ export default defineComponent({
     OptionCards
   },
   data(): CreateLeagueData {
-    const initialYear = Math.max(...useInterLeagueStore().possibleLeagueOptions.openYears);
-    const defaultGameMode = 'Standard';
-    const defaultExperienceLevel = 'Standard';
-    //We don't actually want to show a default number of players, but we have to choose something here to get default values for everything.
-    //The code is just simpler if we can always assume that leagueYearSettings is valid.
-    const defaultNumberOfPlayers = 6;
-    const defaultSettings = computePreset(defaultGameMode, defaultExperienceLevel, defaultNumberOfPlayers, initialYear);
-
+    const initialYear = openYear();
     return {
-      leagueName: '',
-      initialYear: initialYear,
-      leagueYearSettings: defaultSettings.settings,
-      drafts: defaultSettings.drafts,
-      presetInput: { playerCount: undefined, gameMode: defaultGameMode, experienceLevel: defaultExperienceLevel },
-      appliedPreset: null,
-      publicLeague: true,
-      testLeague: false,
-      customRulesLeague: false,
+      ...buildDefaultCreateLeagueForm(initialYear),
+      initialYear,
       currentStep: 'basics',
-      stepValidity: { basics: false, roster: true, draft: true, inSeason: true, advanced: true }
+      stepValidity: { basics: false, roster: true, draft: true, inSeason: true, advanced: true },
+      resumePending: false
     };
   },
   computed: {
@@ -246,6 +242,19 @@ export default defineComponent({
     },
     allStepsValid(): boolean {
       return this.steps.every((step) => step.disabled || step.valid);
+    },
+    form(): CreateLeagueForm {
+      return {
+        leagueName: this.leagueName,
+        presetInput: this.presetInput,
+        appliedPreset: this.appliedPreset,
+        leagueYearSettings: this.leagueYearSettings,
+        drafts: this.drafts,
+        publicLeague: this.publicLeague,
+        testLeague: this.testLeague,
+        customRulesLeague: this.customRulesLeague,
+        visitedSteps: this.visitedSteps
+      };
     }
   },
   watch: {
@@ -253,7 +262,33 @@ export default defineComponent({
       handler() {
         this.syncOneShotDrafts(this.presetInput.gameMode);
       }
+    },
+    // Nothing is saved while the manager hasn't yet chosen whether to resume, so the saved form is still there to resume.
+    form: {
+      handler(form: CreateLeagueForm) {
+        if (!this.resumePending) {
+          this.saved?.save(form);
+        }
+      },
+      deep: true
+    },
+    '$route.query.step'(param: unknown) {
+      if (this.$route.name === 'createLeague') {
+        this.followUrl(param);
+      }
     }
+  },
+  // A refresh, or Back into the page, has a step in the URL and restores what was saved without asking. Arriving without
+  // one, the manager chooses on Basics.
+  created() {
+    const form = this.saved?.load();
+    if (form && this.$route.query.step !== undefined) {
+      this.applyForm(form);
+      this.currentStep = restoredStepKey(this.steps, stepKeyFromParam(this.steps, this.$route.query.step), new Set(this.visitedSteps));
+    } else if (form) {
+      this.resumePending = true;
+    }
+    this.putStepInUrl('replace');
   },
   methods: {
     playerCountIsValid,
@@ -266,17 +301,94 @@ export default defineComponent({
     setBidsOnlyBeforeNextScheduledDraft(bidsOnlyBeforeNextScheduledDraft: boolean): void {
       this.leagueYearSettings = { ...this.leagueYearSettings, bidsOnlyBeforeNextScheduledDraft };
     },
+    applyForm(form: CreateLeagueForm): void {
+      this.leagueName = form.leagueName;
+      this.presetInput = form.presetInput;
+      this.appliedPreset = form.appliedPreset;
+      this.leagueYearSettings = form.leagueYearSettings;
+      this.drafts = form.drafts;
+      this.publicLeague = form.publicLeague;
+      this.testLeague = form.testLeague;
+      this.customRulesLeague = form.customRulesLeague;
+      this.visitedSteps = form.visitedSteps;
+    },
+    resumeSavedForm(): void {
+      const form = this.saved?.load();
+      this.resumePending = false;
+      if (!form) {
+        return;
+      }
+      this.applyForm(form);
+      this.currentStep = restoredStepKey(this.steps, null, new Set(this.visitedSteps));
+      this.putStepInUrl('push');
+    },
+    startOver(): void {
+      this.saved?.clear();
+      this.resumePending = false;
+    },
+    putStepInUrl(mode: 'push' | 'replace'): void {
+      const step = this.currentStep === 'basics' ? undefined : stepParam(this.currentStep);
+      if (this.$route.query.step === step) {
+        return;
+      }
+      const location = { name: 'createLeague' as const, query: step ? { step } : {} };
+      if (mode === 'push') {
+        this.$router.push(location);
+      } else {
+        this.$router.replace(location);
+      }
+    },
     async goToNextStep(): Promise<void> {
-      const stepKey = this.currentStep as StepKey;
+      if (this.resumePending) {
+        this.startOver();
+      }
+      const nextKey = nextStepKey(this.steps, this.currentStep);
+      if (nextKey) {
+        await this.requestStep(nextKey);
+      }
+    },
+    // Next, Back and the header ask for a step here; it opens if the rules allow and goes in the URL's history.
+    async requestStep(key: string): Promise<void> {
+      if (await this.openStep(key)) {
+        this.putStepInUrl('push');
+      }
+    },
+    // Back and Forward change the URL first, so a move the rules refuse puts the URL back on the current step.
+    async followUrl(param: unknown): Promise<void> {
+      const key = stepKeyFromParam(this.steps, param) ?? 'basics';
+      if (!(await this.openStep(key))) {
+        this.putStepInUrl('replace');
+      }
+    },
+    async openStep(key: string): Promise<boolean> {
+      if (key === this.currentStep) {
+        return true;
+      }
+      if (isForwardMove(this.steps, this.currentStep, key)) {
+        if (!(await this.checkCurrentStep())) {
+          return false;
+        }
+        // The step's validity comes back from its validation group after a render.
+        await this.$nextTick();
+      }
+      if (!canOpenStep(this.steps, this.currentStep, key, new Set(this.visitedSteps))) {
+        return false;
+      }
+      this.currentStep = key;
+      return true;
+    },
+    // What Next checks before leaving a step, which every move forward checks too.
+    async checkCurrentStep(): Promise<boolean> {
+      const stepKey = this.currentStep as StepKey | 'review';
+      if (stepKey === 'review') {
+        return true;
+      }
       const group = this.$refs[`${stepKey}Group`] as { validate(): Promise<{ valid: boolean }> };
       const { valid } = await group.validate();
       if (!valid || (stepKey === 'draft' && this.settingsProblems.length > 0)) {
-        return;
+        return false;
       }
-      if (stepKey === 'basics' && !(await this.applyPreset())) {
-        return;
-      }
-      this.currentStep = nextStepKey(this.steps, this.currentStep) ?? this.currentStep;
+      return stepKey !== 'basics' || (await this.applyPreset());
     },
     // The preset fills in every later step, so it is applied the first time Basics is left, and again only when its
     // answers have changed and the manager agrees to lose what they set since.
@@ -323,6 +435,7 @@ export default defineComponent({
         return;
       }
 
+      this.saved?.clear();
       const newLeagueID = result.value;
       this.$router.push({ name: 'league', params: { leagueid: newLeagueID, year: this.initialYear } });
     }
