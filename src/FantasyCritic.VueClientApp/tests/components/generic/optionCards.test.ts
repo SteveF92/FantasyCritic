@@ -38,4 +38,12 @@ describe('optionCards', () => {
     const secondRadio = wrapper.findAll('input[type="radio"]')[1];
     expect(wrapper.find(`#${secondRadio.attributes('aria-describedby')}`).text()).toBe('About the second.');
   });
+
+  it('cannot be changed while readonly', () => {
+    const wrapper = mount(OptionCards, {
+      props: { options, label: 'Choice', modelValue: 'a', readonly: true },
+      global: { stubs: { FontAwesomeIcon: true } }
+    });
+    expect(wrapper.find('fieldset').element.disabled).toBe(true);
+  });
 });

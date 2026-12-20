@@ -6,12 +6,14 @@ export interface OptionCard<TValue extends string> {
   value: TValue;
   title: string;
   icon: IconProp;
+  mirrorIcon?: boolean;
   description?: string;
 }
 
-const { options, label } = defineProps<{
+const { options, label, readonly } = defineProps<{
   options: readonly OptionCard<T>[];
   label: string;
+  readonly?: boolean;
 }>();
 
 const model = defineModel<T>({ required: true });
@@ -22,12 +24,12 @@ const descriptionID = (index: number) => `${groupID}-description-${index}`;
 </script>
 
 <template>
-  <fieldset class="option-cards">
+  <fieldset class="option-cards" :class="{ readonly }" :disabled="readonly">
     <legend class="option-cards-legend">{{ label }}</legend>
     <div class="option-cards-row" :style="{ '--option-count': options.length }">
       <label v-for="(option, index) in options" :key="option.value" class="option-card" :class="{ selected: option.value === model }">
         <input v-model="model" type="radio" class="visually-hidden" :name="groupID" :value="option.value" :aria-describedby="option.description ? descriptionID(index) : undefined" />
-        <font-awesome-icon :icon="option.icon" class="option-card-icon" />
+        <font-awesome-icon :icon="option.icon" :flip="option.mirrorIcon ? 'horizontal' : undefined" class="option-card-icon" />
         <span class="option-card-title">{{ option.title }}</span>
       </label>
     </div>
@@ -78,6 +80,21 @@ const descriptionID = (index: number) => `${groupID}-description-${index}`;
 .option-card.selected {
   border-color: var(--bs-primary);
   color: var(--bs-primary);
+}
+
+.readonly .option-card {
+  border-color: transparent;
+  background-color: rgba(0, 0, 0, 0.2);
+  color: inherit;
+  cursor: default;
+}
+
+.readonly .option-card:not(.selected) {
+  opacity: 0.4;
+}
+
+.readonly .option-card.selected {
+  border-color: var(--bs-border-color);
 }
 
 .option-card:has(input:focus-visible) {

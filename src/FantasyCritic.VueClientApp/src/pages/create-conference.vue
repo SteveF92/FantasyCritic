@@ -64,7 +64,7 @@
         <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
         <section v-if="presetInput.gameMode !== 'One Shot'" class="topic-break">
           <h2>Draft Settings</h2>
-          <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">These leagues will have multiple drafts. You need to add a least two now, but you can add more later.</div>
+          <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">These leagues will have multiple drafts. You need to add at least two now, but you can add more later.</div>
           <DraftCreationSettings
             v-model="drafts"
             :standard-games="leagueYearSettings.slots.standardGameSlots.length"

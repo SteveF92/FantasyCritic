@@ -29,7 +29,9 @@
         </template>
         <template #draft>
           <validationGroup ref="draftGroup" v-model:valid="stepValidity.draft" class="text-well">
-            <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">This league will have multiple drafts. You need to add a least two now, but you can add more later.</div>
+            <explainerBox v-if="presetInput.gameMode === 'Multi Draft'">
+              <p>This league will have multiple drafts. You need to add at least two now, but you can add more later.</p>
+            </explainerBox>
             <DraftCreationSettings
               v-model="drafts"
               :standard-games="leagueYearSettings.slots.standardGameSlots.length"
@@ -125,6 +127,7 @@ import { useConfirm } from '@/utilities/confirm';
 import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { nextStepKey, type StepperStep } from '@/utilities/stepper';
+import ExplainerBox from '@/components/generic/explainerBox.vue';
 import FormStepper from '@/components/generic/formStepper.vue';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
@@ -172,7 +175,8 @@ export default defineComponent({
     LeagueInSeasonSettings,
     LeagueAdvancedSettings,
     LeagueCreationPresets,
-    DraftCreationSettings
+    DraftCreationSettings,
+    ExplainerBox
   },
   data(): CreateLeagueData {
     const initialYear = Math.max(...useInterLeagueStore().possibleLeagueOptions.openYears);

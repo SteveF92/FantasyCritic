@@ -195,7 +195,9 @@ export function getDefaultDraftName(draftIndex: number): string {
 }
 
 export function buildOneShotDraft(standardGames: number, counterPicks: number, existing?: Partial<DraftSettingsRequest>): DraftSettingsRequest {
-  const defaultCounterPickOrder = getDefaultCounterPickDraftOrderMode(counterPicks);
+  // The counter pick order follows the number of counter picks, unless the manager chose the other one.
+  const choseCounterPickOrder = !!existing?.counterPickDraftOrderMode && existing.counterPickDraftOrderMode !== getDefaultCounterPickDraftOrderMode(existing.counterPicksToDraft ?? 0);
+  const counterPickDraftOrderMode = choseCounterPickOrder ? existing.counterPickDraftOrderMode : undefined;
   return {
     name: getDefaultDraftName(0),
     scheduledDate: existing?.scheduledDate,
@@ -203,7 +205,7 @@ export function buildOneShotDraft(standardGames: number, counterPicks: number, e
     counterPicksToDraft: counterPicks,
     counterPicksMustBeFromThisDraft: true,
     standardGameDraftOrderMode: existing?.standardGameDraftOrderMode ?? 'Snake',
-    counterPickDraftOrderMode: existing?.counterPickDraftOrderMode ?? defaultCounterPickOrder
+    counterPickDraftOrderMode: counterPickDraftOrderMode ?? getDefaultCounterPickDraftOrderMode(counterPicks)
   };
 }
 
@@ -224,4 +226,9 @@ export function getDefaultCounterPickDraftOrderMode(numberOfCounterPicksToDraft:
   // The whole point of the "Linear" order system is that an even number of counter picks is really bad for the person who
   // also drafted last, since they end up with the least desireable counter pick.
   return numberOfCounterPicksToDraft % 2 === 0 ? 'Linear' : 'Snake';
+}
+
+export function usesDefaultDraftOrderModes(draft: DraftSettingsRequest): boolean {
+  const counterPickOrderIsDefault = !(draft.counterPicksToDraft > 0) || draft.counterPickDraftOrderMode === getDefaultCounterPickDraftOrderMode(draft.counterPicksToDraft);
+  return draft.standardGameDraftOrderMode === 'Snake' && counterPickOrderIsDefault;
 }

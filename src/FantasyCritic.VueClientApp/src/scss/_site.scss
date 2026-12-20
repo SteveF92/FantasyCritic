@@ -131,10 +131,11 @@ button.btn:not(.nav-link) {
   border-radius: 5px;
 }
 
-// Two form columns, each as wide as a row of three option cards, stacking when both don't fit.
+// Form columns, stacking when they don't fit. Each is at least as wide as a row of three option cards, unless
+// --form-column-min says otherwise.
 .form-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--form-column-min, 28.5rem)), 1fr));
   column-gap: 3rem;
 }
 
