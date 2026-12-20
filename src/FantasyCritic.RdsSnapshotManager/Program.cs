@@ -88,6 +88,11 @@ public static class Program
                 options,
                 clock)
             : null;
+        ArchivedDumpService? archivedDumpService = options.Destinations.S3.Enabled
+            ? new ArchivedDumpService(
+                new S3DatabaseArchiveLocation(new AmazonS3Client(), options.Destinations.S3.Bucket, string.Empty),
+                options)
+            : null;
 
         Console.MainMenu mainMenu = new Console.MainMenu(
             snapshotCreateService,
@@ -98,6 +103,7 @@ public static class Program
             localDatabaseCleanService,
             manualUploadService,
             snapshotArchiveService,
+            archivedDumpService,
             options);
 
         await mainMenu.Run(CancellationToken.None);

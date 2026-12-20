@@ -16,6 +16,7 @@ public sealed class MainMenu
     private readonly LocalDatabaseCleanService _localDatabaseCleanService;
     private readonly ManualUploadService _manualUploadService;
     private readonly SnapshotArchiveService? _snapshotArchiveService;
+    private readonly ArchivedDumpService? _archivedDumpService;
     private readonly RdsSnapshotManagerOptions _options;
 
     public MainMenu(
@@ -27,6 +28,7 @@ public sealed class MainMenu
         LocalDatabaseCleanService localDatabaseCleanService,
         ManualUploadService manualUploadService,
         SnapshotArchiveService? snapshotArchiveService,
+        ArchivedDumpService? archivedDumpService,
         RdsSnapshotManagerOptions options)
     {
         _snapshotCreateService = snapshotCreateService;
@@ -37,6 +39,7 @@ public sealed class MainMenu
         _localDatabaseCleanService = localDatabaseCleanService;
         _manualUploadService = manualUploadService;
         _snapshotArchiveService = snapshotArchiveService;
+        _archivedDumpService = archivedDumpService;
         _options = options;
     }
 
@@ -53,7 +56,7 @@ public sealed class MainMenu
             System.Console.WriteLine("5. Clean local Docker database (scrub sensitive data)");
             System.Console.WriteLine("6. Upload existing local dump to a destination (retry a failed upload)");
             System.Console.WriteLine("7. Archive manual snapshots to S3 (restores each to a temporary instance)");
-            System.Console.WriteLine("8. Import archived snapshot from S3 to Docker (sanitized)");
+            System.Console.WriteLine("8. Import archived dump from S3 to Docker (sanitized)");
             System.Console.WriteLine("0. Exit");
             System.Console.Write("Select option: ");
 
@@ -82,7 +85,7 @@ public sealed class MainMenu
                     await ArchiveSnapshots(cancellationToken);
                     break;
                 case "8":
-                    await ImportArchivedSnapshot(cancellationToken);
+                    await ImportArchivedDump(cancellationToken);
                     break;
                 case "0":
                     return;
@@ -392,19 +395,26 @@ public sealed class MainMenu
         }
     }
 
-    private async Task ImportArchivedSnapshot(CancellationToken cancellationToken)
+    private async Task ImportArchivedDump(CancellationToken cancellationToken)
     {
-        if (_snapshotArchiveService is null)
+        if (_archivedDumpService is null)
         {
-            System.Console.WriteLine("Importing an archived snapshot needs the S3 destination, which is disabled.");
+            System.Console.WriteLine("Importing an archived dump needs the S3 destination, which is disabled.");
             return;
         }
 
         string? localPath = null;
         try
         {
-            var dumps = await _snapshotArchiveService.GetArchivedDumps(cancellationToken);
-            var dump = ArchivedSnapshotPicker.PickDump(dumps);
+            var folders = await _archivedDumpService.GetFolders(cancellationToken);
+            var folder = ArchivedDumpPicker.PickFolder(folders);
+            if (folder is null)
+            {
+                return;
+            }
+
+            var dumps = await _archivedDumpService.GetDumpsWithTimes(folder, cancellationToken);
+            var dump = ArchivedDumpPicker.PickDump(dumps);
             if (dump is null)
             {
                 return;
@@ -420,23 +430,23 @@ public sealed class MainMenu
             {
                 System.Console.Write(
                     "This dump is in Glacier. Request a restore? It takes 3 to 5 hours, and the dump stays downloadable for " +
-                    $"{SnapshotArchiveService.GlacierRestoreDays} days. (y/N): ");
+                    $"{ArchivedDumpService.GlacierRestoreDays} days. (y/N): ");
                 if (string.Equals(System.Console.ReadLine(), "y", StringComparison.OrdinalIgnoreCase))
                 {
-                    await _snapshotArchiveService.RequestGlacierRestore(dump, cancellationToken);
+                    await _archivedDumpService.RequestGlacierRestore(dump, cancellationToken);
                     System.Console.WriteLine("Restore requested. Run this option again once it finishes.");
                 }
 
                 return;
             }
 
-            localPath = await _snapshotArchiveService.Download(dump, cancellationToken);
+            localPath = await _archivedDumpService.Download(dump, cancellationToken);
             await ImportDump(localPath, cancellationToken);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Importing the archived snapshot failed.");
-            System.Console.WriteLine($"Importing the archived snapshot failed: {ex.Message}");
+            Log.Error(ex, "Importing the archived dump failed.");
+            System.Console.WriteLine($"Importing the archived dump failed: {ex.Message}");
         }
         finally
         {
