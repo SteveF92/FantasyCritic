@@ -12,71 +12,29 @@ export function newSlotRequest(requiredTags: string[] = []): LeagueSlotRequest {
   return { leagueSlotID: undefined, slotName: undefined, requirements: { requiredTags: [...requiredTags] } };
 }
 
-// A standard slot as the roster settings edit it. A special slot with no tags chosen yet is still special here, though
-// the request can't tell it from a regular slot.
-export interface RosterSlotRow {
-  key: number;
-  slot: LeagueSlotRequest;
-  special: boolean;
+// New slots go after the last one without requirements, so special slots that sit at the end stay there.
+function addSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[] {
+  const insertAt = slots.findLastIndex((slot) => !slotHasRequirements(slot.requirements)) + 1;
+  const added = Array.from({ length: count }, () => newSlotRequest());
+  return [...slots.slice(0, insertAt), ...added, ...slots.slice(insertAt)];
 }
 
-export function rosterRowsFromSlots(slots: LeagueSlotRequest[], nextKey: () => number): RosterSlotRow[] {
-  return slots.map((slot) => ({ key: nextKey(), slot, special: slotHasRequirements(slot.requirements) }));
+// The slots nobody has edited go first, then the ones that only have a name, then the ones with requirements.
+function removeLastSlot(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
+  const lastUnedited = slots.findLastIndex((slot) => !slotHasRequirements(slot.requirements) && !slot.slotName);
+  const lastRegular = slots.findLastIndex((slot) => !slotHasRequirements(slot.requirements));
+  const removeAt = [lastUnedited, lastRegular, slots.length - 1].find((index) => index >= 0);
+  return slots.filter((_slot, index) => index !== removeAt);
 }
 
-function indexAfterLastRegularRow(rows: RosterSlotRow[]): number {
-  return rows.findLastIndex((row) => !row.special) + 1;
-}
-
-// New regular slots go after the last regular slot, so special slots that sit at the end stay there. Removed slots are
-// the last regular ones, then the last special ones.
-export function resizeRosterRows(rows: RosterSlotRow[], count: number, nextKey: () => number): RosterSlotRow[] {
-  if (count > rows.length) {
-    const added = Array.from({ length: count - rows.length }, () => ({ key: nextKey(), slot: newSlotRequest(), special: false }));
-    const insertAt = indexAfterLastRegularRow(rows);
-    return [...rows.slice(0, insertAt), ...added, ...rows.slice(insertAt)];
+export function resizeSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[] {
+  if (count >= slots.length) {
+    return addSlots(slots, count - slots.length);
   }
 
-  const remaining = [...rows];
+  let remaining = slots;
   while (remaining.length > count) {
-    const lastRegular = remaining.findLastIndex((row) => !row.special);
-    remaining.splice(lastRegular >= 0 ? lastRegular : remaining.length - 1, 1);
+    remaining = removeLastSlot(remaining);
   }
   return remaining;
-}
-
-// A special slot is made from the last regular slot, moved to the end, so the number of games stays the same.
-export function addSpecialRosterRow(rows: RosterSlotRow[]): RosterSlotRow[] {
-  const lastRegular = rows.findLastIndex((row) => !row.special);
-  if (lastRegular < 0) {
-    return rows;
-  }
-
-  const converted: RosterSlotRow = { ...rows[lastRegular], special: true };
-  return [...rows.slice(0, lastRegular), ...rows.slice(lastRegular + 1), converted];
-}
-
-// A removed special slot becomes a regular slot, moved to sit after the last regular slot.
-export function removeSpecialRosterRow(rows: RosterSlotRow[], key: number): RosterSlotRow[] {
-  const index = rows.findIndex((row) => row.key === key);
-  if (index < 0 || !rows[index].special) {
-    return rows;
-  }
-
-  const converted: RosterSlotRow = { ...rows[index], special: false, slot: { ...rows[index].slot, requirements: { requiredTags: [] } } };
-  const others = [...rows.slice(0, index), ...rows.slice(index + 1)];
-  const insertAt = indexAfterLastRegularRow(others);
-  return [...others.slice(0, insertAt), converted, ...others.slice(insertAt)];
-}
-
-export function setRosterRowTags(rows: RosterSlotRow[], key: number, requiredTags: string[]): RosterSlotRow[] {
-  return rows.map((row) => (row.key === key ? { ...row, slot: { ...row.slot, requirements: { requiredTags: [...requiredTags] } } } : row));
-}
-
-export function resizeCounterPickSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[] {
-  if (count <= slots.length) {
-    return slots.slice(0, count);
-  }
-
-  return [...slots, ...Array.from({ length: count - slots.length }, () => newSlotRequest())];
 }

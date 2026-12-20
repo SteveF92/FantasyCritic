@@ -42,17 +42,17 @@
     </section>
 
     <section class="topic-break">
-      <h2>Special Game Slots</h2>
-      <div class="alert alert-info">
+      <h2>Game Slots</h2>
+      <explainerBox>
         <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
         <p>
           You can read more in the
-          <a href="/faq#drafting" target="_blank">FAQ.</a>, but for example, you can choose to ban 'Yearly Installments' above, but here, specify that one slot
+          <a href="/faq#drafting" target="_blank">FAQ</a>, but for example, you can choose to ban 'Yearly Installments' above, but here, specify that one slot
           <em>must</em>
           be a yearly installment. Then, every player must have exactly one 'Yearly Installment'.
         </p>
-      </div>
-      <specialGameSlotSelector :special-slots="specialSlots" :can-add="canAddSpecialSlot" @add="addSpecialSlot" @remove="removeSpecialSlot" @update-tags="setSpecialSlotTags"></specialGameSlotSelector>
+      </explainerBox>
+      <leagueSlotEditor v-model="slots"></leagueSlotEditor>
     </section>
   </div>
 </template>
@@ -61,19 +61,31 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { counterPicksLimit } from '@/utilities/leagueSettingsValidation';
+import { resizeSlots } from '@/utilities/leagueSlots';
 import { modelValueFields } from '@/utilities/modelValueFields';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
+import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
 import LeagueTagSelector from '@/components/leagueSettings/leagueTagSelector.vue';
-import SpecialGameSlotSelector from '@/components/leagueSettings/specialGameSlotSelector.vue';
-import { useRosterSlots } from '@/composables/useRosterSlots';
+
+type CountInput = number | '';
+
+interface LeagueRosterSettingsData {
+  // What was typed, so the field can show why a count wasn't applied to the slots.
+  standardGamesInput: CountInput;
+  counterPicksInput: CountInput;
+}
 
 const settingsField = modelValueFields<LeagueYearSettingsRequest>();
+
+function isCountWithin(value: CountInput, min: number, max: number): value is number {
+  return Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
+}
 
 export default defineComponent({
   components: {
     ExplainerBox,
-    LeagueTagSelector,
-    SpecialGameSlotSelector
+    LeagueSlotEditor,
+    LeagueTagSelector
   },
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true }
@@ -81,14 +93,45 @@ export default defineComponent({
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true
   },
-  setup(props, { emit }) {
-    return useRosterSlots(
-      () => props.modelValue.slots,
-      (slots) => emit('update:modelValue', { ...props.modelValue, slots })
-    );
+  data(): LeagueRosterSettingsData {
+    return {
+      standardGamesInput: this.modelValue.slots.standardGameSlots.length,
+      counterPicksInput: this.modelValue.slots.counterPickSlots.length
+    };
   },
   computed: {
-    tags: settingsField('tags')
+    tags: settingsField('tags'),
+    slots: settingsField('slots'),
+    standardGames: {
+      get(): CountInput {
+        return this.standardGamesInput;
+      },
+      set(value: CountInput): void {
+        this.standardGamesInput = value;
+        if (isCountWithin(value, 1, 50)) {
+          this.slots = { ...this.slots, standardGameSlots: resizeSlots(this.slots.standardGameSlots, value) };
+        }
+      }
+    },
+    counterPicks: {
+      get(): CountInput {
+        return this.counterPicksInput;
+      },
+      set(value: CountInput): void {
+        this.counterPicksInput = value;
+        if (isCountWithin(value, 0, counterPicksLimit(this.slots.standardGameSlots.length))) {
+          this.slots = { ...this.slots, counterPickSlots: resizeSlots(this.slots.counterPickSlots, value) };
+        }
+      }
+    }
+  },
+  watch: {
+    'modelValue.slots.standardGameSlots'(slots: LeagueYearSettingsRequest['slots']['standardGameSlots']): void {
+      this.standardGamesInput = slots.length;
+    },
+    'modelValue.slots.counterPickSlots'(slots: LeagueYearSettingsRequest['slots']['counterPickSlots']): void {
+      this.counterPicksInput = slots.length;
+    }
   },
   methods: {
     counterPicksLimit,

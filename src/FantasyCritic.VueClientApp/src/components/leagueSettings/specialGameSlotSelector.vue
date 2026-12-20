@@ -41,7 +41,11 @@ import { defineComponent, type PropType } from 'vue';
 
 import { getMatchingTags } from '@/utilities/masterGameTags';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
-import type { SpecialSlotRow } from '@/composables/useRosterSlots';
+
+interface SpecialSlotRow {
+  key: number;
+  requiredTags: string[];
+}
 
 export default defineComponent({
   components: {

@@ -29,7 +29,7 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
-import type { PublisherSlotViewModel } from '@/api/clients';
+import type { LeagueSlotViewModel } from '@/api/clients';
 import type { PopoverContent } from '@/types/vueTypes';
 import { slotHasRequirements } from '@/utilities/leagueSlots';
 import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
@@ -51,7 +51,7 @@ export default defineComponent({
     MasterGameTagBadge
   },
   props: {
-    gameSlot: { type: Object as PropType<PublisherSlotViewModel>, required: true },
+    gameSlot: { type: Object as PropType<{ leagueSlot: Pick<LeagueSlotViewModel, 'counterPick' | 'requirements'> }>, required: true },
     hideBackground: { type: Boolean }
   },
   computed: {
