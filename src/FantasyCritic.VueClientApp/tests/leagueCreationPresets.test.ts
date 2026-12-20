@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOneShotDraft, computeSlots, computeSpecialSlots } from '@/utilities/leagueCreationPresets';
+import { buildOneShotDraft, computePreset, computeSlots, computeSpecialSlots, splitAcrossDrafts } from '@/utilities/leagueCreationPresets';
 
 describe('computeSlots', () => {
   it('puts regular slots first, then special slots', () => {
@@ -45,5 +45,52 @@ describe('buildOneShotDraft', () => {
   it('keeps a counter pick order the manager chose', () => {
     const chosen = { ...buildOneShotDraft(10, 2), counterPickDraftOrderMode: 'Snake' };
     expect(buildOneShotDraft(10, 4, chosen).counterPickDraftOrderMode).toBe('Snake');
+  });
+});
+
+describe('computePreset', () => {
+  it('drafts the whole roster in a multi-draft league, since its bids start off', () => {
+    for (const experienceLevel of ['Beginner', 'Standard', 'Advanced'] as const) {
+      for (const playerCount of [2, 5, 8, 12, 20]) {
+        for (const numberOfDrafts of [2, 3, 4, 6, 10]) {
+          const { settings, drafts } = computePreset('Multi Draft', experienceLevel, playerCount, 2027, numberOfDrafts);
+          expect(settings.enableBids).toBe(false);
+          expect(drafts.length).toBeLessThanOrEqual(numberOfDrafts);
+          expect(drafts.reduce((total, draft) => total + draft.gamesToDraft, 0)).toBe(settings.slots.standardGameSlots.length);
+          expect(drafts.reduce((total, draft) => total + draft.counterPicksToDraft, 0)).toBe(settings.slots.counterPickSlots.length);
+          expect(drafts.every((draft) => draft.gamesToDraft > 0 && draft.counterPicksToDraft <= draft.gamesToDraft)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('holds the number of drafts asked for when the roster allows it', () => {
+    const { drafts } = computePreset('Multi Draft', 'Standard', 8, 2027, 3);
+    expect(drafts.map((draft) => draft.gamesToDraft)).toEqual([5, 3, 2]);
+    expect(drafts.map((draft) => draft.counterPicksToDraft)).toEqual([1, 0, 0]);
+  });
+});
+
+describe('splitAcrossDrafts', () => {
+  it('takes half in the first draft, rounded down, and spreads the rest, earlier drafts first', () => {
+    expect(splitAcrossDrafts(10, 2)).toEqual([5, 5]);
+    expect(splitAcrossDrafts(11, 2)).toEqual([6, 5]);
+    expect(splitAcrossDrafts(12, 3)).toEqual([6, 3, 3]);
+    expect(splitAcrossDrafts(11, 3)).toEqual([5, 3, 3]);
+    expect(splitAcrossDrafts(11, 4)).toEqual([5, 2, 2, 2]);
+  });
+
+  it('never gives a draft more than an earlier one', () => {
+    expect(splitAcrossDrafts(0, 4)).toEqual([0, 0, 0, 0]);
+    expect(splitAcrossDrafts(1, 4)).toEqual([1, 0, 0, 0]);
+    expect(splitAcrossDrafts(2, 4)).toEqual([1, 1, 0, 0]);
+    expect(splitAcrossDrafts(3, 4)).toEqual([1, 1, 1, 0]);
+    expect(splitAcrossDrafts(4, 4)).toEqual([2, 1, 1, 0]);
+    expect(splitAcrossDrafts(5, 4)).toEqual([2, 1, 1, 1]);
+    expect(splitAcrossDrafts(6, 4)).toEqual([3, 1, 1, 1]);
+  });
+
+  it('puts everything in a single draft', () => {
+    expect(splitAcrossDrafts(7, 1)).toEqual([7]);
   });
 });

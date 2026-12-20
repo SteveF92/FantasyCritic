@@ -1,7 +1,7 @@
 <template>
   <tr :class="{ 'table-warning': gameSlot.showWarningRow }" class="minimal-game-row">
     <td>
-      <gameNameColumn :league-year="leagueYear" :publisher-game="game" :game-slot="gameSlot"></gameNameColumn>
+      <gameNameColumn :league-year="leagueYear" :publisher-game="game" :game-slot="gameSlot" :model-line="modelLine"></gameNameColumn>
     </td>
     <td class="score-column">
       <template v-if="scoreColumnMode === 'RealScore'">{{ formatScore(game?.criticScore, decimalsToShow) }}</template>
@@ -22,6 +22,7 @@ import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clien
 import { useAuthStore } from '@/store/authStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import { formatScore } from '@/utilities/formatters';
+import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 
 type ScoreColumnMode = 'RealScore' | 'ProjectedPoints' | 'Empty';
@@ -33,7 +34,8 @@ export default defineComponent({
   props: {
     gameSlot: { type: Object as PropType<PublisherSlotViewModel>, required: true },
     leagueYear: { type: Object as PropType<GameTableLeagueYear>, required: true },
-    showProjections: { type: Boolean }
+    showProjections: { type: Boolean },
+    modelLine: { type: Object as PropType<ModelSlotLine>, default: undefined }
   },
   computed: {
     ...mapState(useAuthStore, ['decimalsToShow']),

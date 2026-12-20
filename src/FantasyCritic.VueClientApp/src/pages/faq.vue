@@ -686,7 +686,7 @@
       <template #body>
         <p>
           After everyone has drafted their roster of games, the players will draft their counter picks. A counter pick is a game from someone else’s roster, but instead of getting points for it, you
-          LOSE points for it. The goal is to choose a game from someone else’s team that you think will be bad, or one that you think won't even release.
+          <em>lose</em> points for it. The goal is to choose a game from someone else’s team that you think will be bad, or one that you think won't even release.
         </p>
       </template>
     </collapseCard>
@@ -784,7 +784,12 @@
       <template #header>What order are counter picks chosen in?</template>
       <template #body>
         <p>
-          Counter picks are chosen in a snake draft - just like the regular games. However, the player who went LAST in the regular draft always goes first when it comes time to draft counter picks.
+          Counter picks are normally drafted in a snake draft - just like the regular games. However, the player who went <em>last</em> in the regular draft always goes first when it comes time to
+          draft counter picks.
+        </p>
+        <p>
+          However, if your league drafts an even number of counter picks, we recommend that you use the new "Linear" option, which prevents the player with the last pick of standard games from also
+          having the final counter pick, which is often the most punishing.
         </p>
       </template>
     </collapseCard>

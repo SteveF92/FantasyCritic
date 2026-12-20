@@ -12,13 +12,13 @@
       </div>
       <formStepper v-model:visited="visitedSteps" :model-value="currentStep" :steps="steps" @update:model-value="requestStep" @next="goToNextStep">
         <template #basics>
-          <explainerBox v-if="resumePending">
+          <b-alert v-if="resumePending" variant="info" :model-value="true">
             <p>Do you want to resume creating the league you didn't finish making?</p>
             <div class="button-row">
               <b-button variant="primary" @click="resumeSavedForm">Yes, bring me back to where I left off.</b-button>
               <b-button variant="secondary" @click="startOver">No, I want to start over.</b-button>
             </div>
-          </explainerBox>
+          </b-alert>
           <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
             <leagueCreationPresets v-model="presetInput">
               <label for="leagueName" class="form-label">League Name</label>
@@ -31,7 +31,7 @@
         </template>
         <template #roster>
           <validationGroup ref="rosterGroup" v-model:valid="stepValidity.roster" class="text-well">
-            <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
+            <leagueRosterSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode"></leagueRosterSettings>
           </validationGroup>
         </template>
         <template #draft>
@@ -44,16 +44,60 @@
               :standard-games="leagueYearSettings.slots.standardGameSlots.length"
               :game-mode="presetInput.gameMode"
               :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-            <div v-if="presetInput.gameMode === 'Multi Draft'" class="mb-3">
-              <b-form-checkbox :model-value="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft" @update:model-value="(checked) => setBidsOnlyBeforeNextScheduledDraft(checked === true)">
-                <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
-                <p>
-                  When enabled, bids can only be placed on games whose maximum known release date falls before your next draft's scheduled date. This ensures the bidding system is used only for games
-                  that no one will have a chance to draft.
-                </p>
-              </b-form-checkbox>
-            </div>
-            <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
+            <section v-if="presetInput.gameMode === 'Multi Draft'" class="topic-break">
+              <h2>Bidding Settings</h2>
+              <div class="mb-3">
+                <b-form-checkbox :model-value="leagueYearSettings.enableBids" @update:model-value="(checked) => setEnableBids(checked === true)">
+                  <span class="checkbox-label">Enable Bids</span>
+                  <p>Allow players to bid on pickup games after the draft.</p>
+                </b-form-checkbox>
+              </div>
+              <div v-if="leagueYearSettings.enableBids" class="mb-3">
+                <b-form-checkbox :model-value="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft" @update:model-value="(checked) => setBidsOnlyBeforeNextScheduledDraft(checked === true)">
+                  <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
+                  <p>
+                    When enabled, bids can only be placed on games whose maximum known release date falls before your next draft's scheduled date. This ensures the bidding system is used only for
+                    games that no one will have a chance to draft.
+                  </p>
+                </b-form-checkbox>
+              </div>
+              <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
+            </section>
+            <section class="topic-break">
+              <h2>Game Breakdown</h2>
+              <dl class="label-value-list roster-split">
+                <div>
+                  <dt>Drafted Games:</dt>
+                  <dd>{{ rosterSplit.draftedGames }}</dd>
+                </div>
+                <template v-if="presetInput.gameMode === 'Multi Draft'">
+                  <div v-for="(draft, index) in drafts" :key="index" class="draft-games">
+                    <dt>{{ draft.name?.trim() || getDefaultDraftName(index) }}:</dt>
+                    <dd>{{ draft.gamesToDraft }}</dd>
+                  </div>
+                </template>
+                <div>
+                  <dt>Pickup Games:</dt>
+                  <dd>{{ rosterSplit.pickupGames }}</dd>
+                </div>
+                <div>
+                  <dt>Drafted Counter Picks:</dt>
+                  <dd>{{ rosterSplit.draftedCounterPicks }}</dd>
+                </div>
+                <div>
+                  <dt>Pickup Counter Picks:</dt>
+                  <dd>{{ rosterSplit.pickupCounterPicks }}</dd>
+                </div>
+              </dl>
+
+              <explainerBox v-if="rosterSplit.pickupCounterPicks > 0">
+                <p>Pickup counter picks have a special rule. If a player doesn't fill the slot, they will lose 15 points at the end of the year.</p>
+              </explainerBox>
+
+              <b-alert v-if="pickupsNeedBids" variant="warning" :model-value="true"
+                >Your current settings leave some slots unfillable, because your number of drafted games doesn't add up to the total roster size, and you have disabled bidding.</b-alert
+              >
+            </section>
           </validationGroup>
         </template>
         <template #inSeason>
@@ -62,7 +106,7 @@
               v-model="leagueYearSettings"
               :game-mode="presetInput.gameMode"
               :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
-              :show-bids-only-before-next-scheduled-draft="false"></leagueInSeasonSettings>
+              :show-bid-toggles="false"></leagueInSeasonSettings>
           </validationGroup>
         </template>
         <template #advanced>
@@ -132,8 +176,9 @@ import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useConfirm } from '@/utilities/confirm';
 import { buildDefaultCreateLeagueForm, createLeagueFormVersion, type CreateLeagueForm } from '@/utilities/createLeagueForm';
-import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
+import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { countRosterSplit, type RosterSplit } from '@/utilities/modelPublisher';
 import { savedForm } from '@/utilities/savedForm';
 import { canOpenStep, isForwardMove, nextStepKey, restoredStepKey, stepKeyFromParam, stepParam, type StepperStep } from '@/utilities/stepper';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
@@ -164,7 +209,8 @@ const visibilityOptions: OptionCard<Visibility>[] = [
 ];
 
 function presetAnswersMatch(first: PresetInput, second: PresetInput): boolean {
-  return first.playerCount === second.playerCount && first.gameMode === second.gameMode && first.experienceLevel === second.experienceLevel;
+  const sameDrafts = first.gameMode !== 'Multi Draft' || first.numberOfDrafts === second.numberOfDrafts;
+  return first.playerCount === second.playerCount && first.gameMode === second.gameMode && first.experienceLevel === second.experienceLevel && sameDrafts;
 }
 
 interface CreateLeagueData extends CreateLeagueForm {
@@ -224,6 +270,14 @@ export default defineComponent({
     draftDatesProblem(): string | null {
       return draftDatesProblem(this.leagueYearSettings, this.presetInput.gameMode, this.drafts);
     },
+    rosterSplit(): RosterSplit {
+      return countRosterSplit(this.leagueYearSettings, this.drafts);
+    },
+    // Without bids, a multi-draft league can only fill its roster in the drafts.
+    pickupsNeedBids(): boolean {
+      const anyPickups = this.rosterSplit.pickupGames > 0 || this.rosterSplit.pickupCounterPicks > 0;
+      return this.presetInput.gameMode === 'Multi Draft' && !this.leagueYearSettings.enableBids && anyPickups;
+    },
     settingsProblems(): string[] {
       return draftSettingsProblems(this.leagueYearSettings, this.presetInput.gameMode, this.drafts);
     },
@@ -234,7 +288,7 @@ export default defineComponent({
       return [
         { key: 'basics', title: 'Basics', valid: this.stepValidity.basics && !this.presetChanged },
         { key: 'roster', title: 'Roster', valid: this.stepValidity.roster },
-        { key: 'draft', title: 'Draft', valid: this.stepValidity.draft && this.settingsProblems.length === 0 },
+        { key: 'draft', title: 'Draft', valid: this.stepValidity.draft && this.settingsProblems.length === 0 && !this.pickupsNeedBids },
         { key: 'inSeason', title: 'In-Season', valid: this.stepValidity.inSeason, disabled: this.presetInput.gameMode === 'One Shot' },
         { key: 'advanced', title: 'Advanced Settings', valid: this.stepValidity.advanced },
         { key: 'review', title: 'Review + Create', valid: true }
@@ -292,11 +346,15 @@ export default defineComponent({
   },
   methods: {
     playerCountIsValid,
+    getDefaultDraftName,
     syncOneShotDrafts(gameMode: GameMode): void {
       if (gameMode !== 'One Shot') {
         return;
       }
       this.drafts = [buildOneShotDraft(this.leagueYearSettings.slots.standardGameSlots.length, this.leagueYearSettings.slots.counterPickSlots.length, this.drafts[0])];
+    },
+    setEnableBids(enableBids: boolean): void {
+      this.leagueYearSettings = { ...this.leagueYearSettings, enableBids };
     },
     setBidsOnlyBeforeNextScheduledDraft(bidsOnlyBeforeNextScheduledDraft: boolean): void {
       this.leagueYearSettings = { ...this.leagueYearSettings, bidsOnlyBeforeNextScheduledDraft };
@@ -385,7 +443,7 @@ export default defineComponent({
       }
       const group = this.$refs[`${stepKey}Group`] as { validate(): Promise<{ valid: boolean }> };
       const { valid } = await group.validate();
-      if (!valid || (stepKey === 'draft' && this.settingsProblems.length > 0)) {
+      if (!valid || (stepKey === 'draft' && (this.settingsProblems.length > 0 || this.pickupsNeedBids))) {
         return false;
       }
       return stepKey !== 'basics' || (await this.applyPreset());
@@ -410,7 +468,7 @@ export default defineComponent({
         }
       }
 
-      const presetValues = computePreset(this.presetInput.gameMode, this.presetInput.experienceLevel, this.presetInput.playerCount, this.initialYear);
+      const presetValues = computePreset(this.presetInput.gameMode, this.presetInput.experienceLevel, this.presetInput.playerCount, this.initialYear, this.presetInput.numberOfDrafts);
       this.leagueYearSettings = presetValues.settings;
       this.drafts = presetValues.drafts;
       this.appliedPreset = { ...this.presetInput };
@@ -446,6 +504,19 @@ export default defineComponent({
 <style scoped>
 label {
   font-size: 18px;
+}
+
+.roster-split {
+  margin-bottom: 1rem;
+}
+
+/* Each draft's share of the drafted games, under them. */
+.draft-games {
+  padding-left: 1.5rem;
+}
+
+.draft-games dt {
+  font-weight: normal;
 }
 
 .create-league-page {

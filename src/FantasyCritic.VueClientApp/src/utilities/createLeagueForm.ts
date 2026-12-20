@@ -1,5 +1,5 @@
 import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
-import { computePreset, type PresetInput } from '@/utilities/leagueCreationPresets';
+import { computePreset, defaultNumberOfDrafts, type PresetInput } from '@/utilities/leagueCreationPresets';
 
 // Bump this whenever the form below changes shape, including the settings and drafts requests inside it, so that forms
 // saved by the old shape are thrown away rather than loaded. createLeagueForm.test.ts fails as a reminder.
@@ -27,7 +27,7 @@ export function buildDefaultCreateLeagueForm(year: number): CreateLeagueForm {
 
   return {
     leagueName: '',
-    presetInput: { playerCount: undefined, gameMode: defaultGameMode, experienceLevel: defaultExperienceLevel },
+    presetInput: { playerCount: undefined, gameMode: defaultGameMode, experienceLevel: defaultExperienceLevel, numberOfDrafts: defaultNumberOfDrafts },
     appliedPreset: null,
     leagueYearSettings: defaultSettings.settings,
     drafts: defaultSettings.drafts,

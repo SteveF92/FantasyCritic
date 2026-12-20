@@ -3,7 +3,11 @@
     <div class="form-columns">
       <div class="mb-3">
         <label for="standardGames" class="form-label">Total Number of Games</label>
-        <p>This is the total number of games that each player will have on their roster.</p>
+        <p v-if="!oneShotLeague">
+          This is the total number of games that each player will have on their roster. Not all of these games will be drafted, you will choose how many to draft vs how many should be picked up after
+          the draft on the next step.
+        </p>
+        <p v-else>This is the total number of games that each player will have on their roster. Since you have chosen a "One Shot" league, this is also the amount of games to be drafted.</p>
 
         <ValidationField v-slot="{ errors }" :model-value="standardGames" name="Total Number of Games" rules="required|min_value:1|max_value:50|integer">
           <input id="standardGames" v-model.lazy="standardGames" name="Total Number of Games" type="number" class="form-control number-input" aria-describedby="standardGames-error" />
@@ -14,8 +18,14 @@
       <div class="mb-3">
         <label for="counterPicks" class="form-label">Total Number of Counter Picks</label>
         <p>
-          Counter picks are essentially bets against a game. For more details,
-          <a href="/faq#scoring" target="_blank">click here.</a>
+          Counter picks are essentially bets against a game. After everyone has drafted their roster of games, the players will draft their counter picks. A counter pick is a game from someone else’s
+          roster, but instead of getting points for it, you <em>lose</em> points for it. The goal is to choose a game from someone else’s team that you think will be bad, or one that you think won't
+          even release.
+        </p>
+
+        <p>
+          It <em>is</em> possible to gain points from a counter pick, but only when the game scores below a 70. If the game loses points for the original player that chose it, then the counter picker
+          will gain points. You can see more examples on the <a href="/faq#scoring" target="_blank">FAQ page.</a>
         </p>
 
         <ValidationField
@@ -46,10 +56,9 @@
       <explainerBox>
         <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
         <p>
-          You can read more in the
-          <a href="/faq#drafting" target="_blank">FAQ</a>, but for example, you can choose to ban 'Expansion Packs' above, but here, specify that one slot
+          For example, you can choose to ban 'Expansion Packs' above, but here, specify that one slot
           <em>must</em>
-          be a expansion pack. Then, every player must have exactly one 'Expansion Pack'.
+          be an expansion pack. Then, every player must have exactly one 'Expansion Pack'.
         </p>
 
         <p>Slot order is only about appearance. There is nothing that says that your first draft pick must go into the top slot, for example.</p>
@@ -62,6 +71,7 @@
 import { defineComponent, type PropType } from 'vue';
 
 import type { LeagueYearSettingsRequest } from '@/api/clients';
+import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { counterPicksLimit } from '@/utilities/leagueSettingsValidation';
 import { resizeSlots } from '@/utilities/leagueSlots';
 import { modelValueFields } from '@/utilities/modelValueFields';
@@ -90,7 +100,8 @@ export default defineComponent({
     LeagueTagSelector
   },
   props: {
-    modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true }
+    modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
+    gameMode: { type: String as PropType<GameMode>, default: 'Standard' }
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true
@@ -102,6 +113,9 @@ export default defineComponent({
     };
   },
   computed: {
+    oneShotLeague(): boolean {
+      return this.gameMode === 'One Shot';
+    },
     tags: settingsField('tags'),
     slots: settingsField('slots'),
     standardGames: {

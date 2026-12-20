@@ -10,7 +10,7 @@
             {{ publisher.publisherName }}
           </h2>
           <div v-if="publisher.publisherSlogan" class="publisher-slogan">"{{ publisher.publisherSlogan }}"</div>
-          <div v-if="!model" v-show="!renderingSnapshot" class="publisher-links">
+          <div v-if="!modelLines" v-show="!renderingSnapshot" class="publisher-links">
             <router-link :to="{ name: 'publisher', params: { publisherid: publisher.publisherID } }">
               <font-awesome-icon icon="info-circle" />
               Details
@@ -83,7 +83,8 @@
           :key="gameSlot.leagueSlot.leagueSlotID"
           :game-slot="gameSlot"
           :league-year="leagueYear"
-          :show-projections="showProjections"></minimalPlayerGameSlotRow>
+          :show-projections="showProjections"
+          :model-line="modelLines?.[gameSlot.leagueSlot.leagueSlotID]"></minimalPlayerGameSlotRow>
         <tr class="minimal-game-row">
           <th scope="row" class="total-description">
             <span v-if="!showProjections" class="total-description-text">
@@ -112,6 +113,7 @@ import { useAuthStore } from '@/store/authStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import type { PopoverContent } from '@/types/vueTypes';
 import { formatCurrency, formatScore } from '@/utilities/formatters';
+import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import { shareElementAsImage } from '@/utilities/shareImage';
 import MinimalPlayerGameSlotRow from '@/components/league/gameTables/minimalPlayerGameSlotRow.vue';
 
@@ -138,8 +140,8 @@ export default defineComponent({
     leagueYear: { type: Object as PropType<GameTableLeagueYear>, required: true },
     showProjections: { type: Boolean },
     draftOrderView: { type: Boolean },
-    // A publisher made up on a settings page, which has no page of its own to link to or share.
-    model: { type: Boolean }
+    // For a publisher made up on a settings page, which has no page of its own to link to or share: what each slot shows.
+    modelLines: { type: Object as PropType<Record<string, ModelSlotLine>>, default: undefined }
   },
   data(): MinimalPlayerGameTableData {
     return {

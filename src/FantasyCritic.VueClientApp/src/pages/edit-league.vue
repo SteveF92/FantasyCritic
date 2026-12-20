@@ -23,7 +23,7 @@
           aria-describedby="leagueYearName-hint" />
         <p id="leagueYearName-hint">If set, this name will be displayed instead of the league name for this specific year only.</p>
       </div>
-      <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
+      <leagueRosterSettings v-model="leagueYearSettings" :game-mode="gameMode"></leagueRosterSettings>
       <section v-if="isMultiDraft" class="topic-break">
         <h2>Draft Settings</h2>
         <div class="alert alert-info">

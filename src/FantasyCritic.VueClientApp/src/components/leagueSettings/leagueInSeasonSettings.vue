@@ -3,7 +3,7 @@
     <section>
       <h2>Bidding Settings</h2>
 
-      <div v-if="!isStandardLeague">
+      <div v-if="showBidToggles && !isStandardLeague">
         <b-form-checkbox v-model="enableBids">
           <span class="checkbox-label">Enable Bids</span>
           <p>Allow players to bid on pickup games after the draft.</p>
@@ -85,7 +85,7 @@
         <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10.</p>
       </div>
 
-      <div v-if="showBidsOnlyBeforeNextScheduledDraft && isMultiDraft && enableBids" class="mb-3">
+      <div v-if="showBidToggles && isMultiDraft && enableBids" class="mb-3">
         <b-form-checkbox v-model="bidsOnlyBeforeNextScheduledDraft">
           <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
           <p>
@@ -104,6 +104,9 @@
           droppable after the game is confirmed to be delayed, as well as how many are droppable that are still scheduled to release.
         </p>
         <p>You can also use the "Any Unreleased" setting, which applies to all unreleased games, delayed or not.</p>
+        <p>
+          Drops are processed in the same cycle as bids, and are processed right before the bids are. That means you can drop a game and immediately replace it with a new bid within the same week.
+        </p>
         <p>
           For more details, check out the
           <a href="/faq#dropping-games" target="_blank">FAQ.</a>
@@ -284,7 +287,8 @@ export default defineComponent({
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
     isMultiDraft: { type: Boolean, default: false },
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
-    showBidsOnlyBeforeNextScheduledDraft: { type: Boolean, default: true }
+    // The create pages ask whether a multi-draft league has bids on the Draft step instead.
+    showBidToggles: { type: Boolean, default: true }
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true

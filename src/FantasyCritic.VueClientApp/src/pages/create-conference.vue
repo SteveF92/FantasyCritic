@@ -61,7 +61,7 @@
           </div>
           <b-button variant="secondary" @click="unlockPresets">Select a different preset</b-button>
         </div>
-        <leagueRosterSettings v-model="leagueYearSettings"></leagueRosterSettings>
+        <leagueRosterSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode"></leagueRosterSettings>
         <section v-if="presetInput.gameMode !== 'One Shot'" class="topic-break">
           <h2>Draft Settings</h2>
           <div v-if="presetInput.gameMode === 'Multi Draft'" class="alert alert-info">These leagues will have multiple drafts. You need to add at least two now, but you can add more later.</div>
@@ -116,7 +116,7 @@ import { mapState } from 'pinia';
 
 import { conferenceClient, type CreateConferenceRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { buildOneShotDraft, computePreset, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
+import { buildOneShotDraft, computePreset, defaultNumberOfDrafts, playerCountIsValid, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
@@ -172,7 +172,7 @@ export default defineComponent({
       initialYear: initialYear,
       leagueYearSettings: defaultSettings.settings,
       drafts: defaultSettings.drafts,
-      presetInput: { playerCount: undefined, gameMode: defaultGameMode, experienceLevel: defaultExperienceLevel },
+      presetInput: { playerCount: undefined, gameMode: defaultGameMode, experienceLevel: defaultExperienceLevel, numberOfDrafts: defaultNumberOfDrafts },
       presetSelected: false,
       customRulesConference: false,
       leagueYearEverValid: false
@@ -215,7 +215,7 @@ export default defineComponent({
     },
     lockPresets() {
       if (!playerCountIsValid(this.presetInput.playerCount)) return;
-      const presetValues = computePreset(this.presetInput.gameMode, this.presetInput.experienceLevel, this.presetInput.playerCount, this.initialYear);
+      const presetValues = computePreset(this.presetInput.gameMode, this.presetInput.experienceLevel, this.presetInput.playerCount, this.initialYear, this.presetInput.numberOfDrafts);
       this.leagueYearSettings = presetValues.settings;
       this.drafts = presetValues.drafts;
       this.presetSelected = true;

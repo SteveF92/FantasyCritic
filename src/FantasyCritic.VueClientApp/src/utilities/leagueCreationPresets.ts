@@ -7,7 +7,11 @@ export interface PresetInput {
   playerCount?: number;
   gameMode: GameMode;
   experienceLevel: ExperienceLevel;
+  // Only asked for a multi-draft league.
+  numberOfDrafts: number;
 }
+
+export const defaultNumberOfDrafts = 2;
 
 export interface PresetResult {
   settings: LeagueYearSettingsRequest;
@@ -94,7 +98,7 @@ function buildNewSlot(requiredTags: string[]): LeagueSlotRequest {
 // Public API
 // ---------------------------------------------------------------------------
 
-export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLevel, playerCount: number, year: number): PresetResult {
+export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLevel, playerCount: number, year: number, numberOfDrafts = defaultNumberOfDrafts): PresetResult {
   let recommendedNumberOfGames: number;
   let draftGameRatio: number;
 
@@ -143,28 +147,18 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
 
   let drafts: DraftSettingsRequest[];
   if (gameMode === 'Multi Draft') {
-    const draft1Games = Math.ceil(gamesToDraft / 2);
-    const draft2Games = gamesToDraft - draft1Games;
-    drafts = [
-      {
-        name: getDefaultDraftName(0),
-        scheduledDate: undefined,
-        gamesToDraft: draft1Games,
-        counterPicksToDraft,
-        counterPicksMustBeFromThisDraft: true,
-        standardGameDraftOrderMode: 'Snake',
-        counterPickDraftOrderMode: getDefaultCounterPickDraftOrderMode(counterPicksToDraft)
-      },
-      {
-        name: getDefaultDraftName(1),
-        scheduledDate: undefined,
-        gamesToDraft: Math.max(1, draft2Games),
-        counterPicksToDraft: 0,
-        counterPicksMustBeFromThisDraft: true,
-        standardGameDraftOrderMode: 'Snake',
-        counterPickDraftOrderMode: 'Snake'
-      }
-    ];
+    // Bids start off for a multi-draft league, so its drafts fill the whole roster, counter picks included.
+    const draftCount = draftsWithGames(standardGames, numberOfDrafts);
+    const counterPicksPerDraft = splitAcrossDrafts(counterPicks, draftCount);
+    drafts = splitAcrossDrafts(standardGames, draftCount).map((gamesInDraft, index) => ({
+      name: getDefaultDraftName(index),
+      scheduledDate: undefined,
+      gamesToDraft: gamesInDraft,
+      counterPicksToDraft: counterPicksPerDraft[index],
+      counterPicksMustBeFromThisDraft: true,
+      standardGameDraftOrderMode: 'Snake',
+      counterPickDraftOrderMode: counterPicksPerDraft[index] > 0 ? getDefaultCounterPickDraftOrderMode(counterPicksPerDraft[index]) : 'Snake'
+    }));
   } else if (gameMode === 'One Shot') {
     drafts = [buildOneShotDraft(standardGames, counterPicks)];
   } else {
@@ -199,6 +193,33 @@ export function getAdvancedSettingDefaults(year: number): AdvancedSettings {
     mightReleaseDroppableDate: `${year}-11-01`,
     allowMoveIntoIneligible: false
   };
+}
+
+// Half of the total in the first draft, rounded down, and the rest spread evenly over the others, ties going to earlier
+// drafts. The first draft is one of those, so no draft gets more than an earlier one: one counter pick over four drafts
+// goes to the first, not the second.
+export function splitAcrossDrafts(total: number, numberOfDrafts: number): number[] {
+  const laterDrafts = numberOfDrafts - 1;
+  if (laterDrafts <= 0) {
+    return [total];
+  }
+
+  let firstDraft = Math.floor(total / 2);
+  while (firstDraft < Math.ceil((total - firstDraft) / laterDrafts)) {
+    firstDraft++;
+  }
+  const remaining = total - firstDraft;
+  const later = Array.from({ length: laterDrafts }, (_draft, index) => Math.floor(remaining / laterDrafts) + (index < remaining % laterDrafts ? 1 : 0));
+  return [firstDraft, ...later];
+}
+
+// The most drafts, up to the number asked for, that leave every draft at least one game.
+function draftsWithGames(standardGames: number, numberOfDrafts: number): number {
+  let count = numberOfDrafts;
+  while (count > 1 && splitAcrossDrafts(standardGames, count).includes(0)) {
+    count--;
+  }
+  return count;
 }
 
 export function getDefaultDraftName(draftIndex: number): string {

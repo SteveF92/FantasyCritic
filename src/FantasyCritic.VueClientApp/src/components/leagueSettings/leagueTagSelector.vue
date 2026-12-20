@@ -25,7 +25,8 @@
       allowing early access games is more of a pitfall than anything else.
     </b-alert>
     <b-alert v-if="showEarlyAccessDanger" variant="warning" :model-value="true"
-      >If you ban 'Planned for Early Access' you must also ban 'Currently in Early Access'. See the FAQ page for an explanation.</b-alert
+      >If you ban 'Planned for Early Access' you must also ban 'Currently in Early Access'. There is not much sense in letting someone bid for a game, but only <em>after</em> they have a chance to
+      play it.</b-alert
     >
     <b-alert v-if="showDanger && !showPortDanger" variant="danger" :model-value="true">
       The settings you have selected are REALLY not recommended, unless you really know what you are doing and want a highly custom league.

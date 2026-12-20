@@ -72,6 +72,7 @@ const recordedFields = [
   'presetInput',
   'presetInput.experienceLevel',
   'presetInput.gameMode',
+  'presetInput.numberOfDrafts',
   'presetInput.playerCount',
   'publicLeague',
   'testLeague',

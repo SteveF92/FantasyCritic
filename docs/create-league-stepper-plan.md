@@ -223,6 +223,19 @@ Left for Steve's layout pass: the order mode labels and hint, the preset warning
 preset copy ("These settings are just to provide a baseline..." and "The following settings are our recommendation
 for..."), what Review + Create reviews, and the "Can't create league" alerts there.
 
+Added after the layout pass (2026-12-20):
+
+- Basics asks a Multi Draft league how many drafts to hold (2 to 10), a preset answer like the others.
+- A Multi Draft preset drafts the whole roster, since its bids start off: half the games and half the counter picks
+  (rounded down) in the first draft, the rest spread evenly, ties to earlier drafts and every draft with a game.
+- Multi Draft's Enable Bids moved to the Draft step, with "only allow bids before the next draft" under it, in a Bidding
+  Settings section. With bids off, any game or counter pick left to pick up blocks the Draft step.
+- The Draft step ends with a Game Breakdown: drafted and pickup games and counter picks, each draft's games for Multi
+  Draft, and the pickup counter pick rule.
+- The example publisher shows "Drafted Game N" and "Pickup Game N" lines (plain "Game N" once any slot is special) and
+  "Drafted" and "Pickup Counter Pick N", with the empty-slot warning only on pickup counter picks.
+- The Roster step's game count text depends on the game mode, and explanations replaced most FAQ pointers.
+
 ## Step 6: The model publisher (Claude)
 
 - `minimalPlayerGameTable` and its row take a flag that turns off the Details link, Share and the drop counts (Step 3

@@ -20,7 +20,23 @@
   </div>
 
   <div class="form-columns">
-    <optionCards v-model="gameMode" :options="gameModeOptions" label="Game Mode"></optionCards>
+    <div>
+      <optionCards v-model="gameMode" :options="gameModeOptions" label="Game Mode"></optionCards>
+      <div v-if="gameMode === 'Multi Draft'" class="mb-3">
+        <label for="numberOfDrafts" class="form-label">How many drafts do you want to hold?</label>
+        <ValidationField v-slot="{ errors }" :model-value="numberOfDrafts" name="Number of Drafts" rules="required|min_value:2|max_value:10|integer">
+          <input
+            id="numberOfDrafts"
+            v-model.number="numberOfDrafts"
+            name="Number of Drafts"
+            type="number"
+            class="form-control number-input"
+            aria-describedby="numberOfDrafts-error numberOfDrafts-hint" />
+          <span id="numberOfDrafts-error" class="text-danger">{{ errors[0] }}</span>
+        </ValidationField>
+        <p id="numberOfDrafts-hint">You aren't locked into this number, you can add more on later pages or during the year.</p>
+      </div>
+    </div>
 
     <optionCards v-model="experienceLevel" :options="experienceLevelOptions" label="Experience Level">
       <p class="mb-0">
@@ -82,7 +98,8 @@ export default defineComponent({
   computed: {
     gameMode: presetField('gameMode'),
     experienceLevel: presetField('experienceLevel'),
-    playerCount: presetField('playerCount')
+    playerCount: presetField('playerCount'),
+    numberOfDrafts: presetField('numberOfDrafts')
   },
   methods: {
     updateModelValue(changes: Partial<PresetInput>): void {

@@ -2,7 +2,7 @@
   <section>
     <h2>Review + Create</h2>
     <div class="review-columns">
-      <minimalPlayerGameTable :publisher="modelPublisher.publisher" :league-year="modelPublisher.leagueYear" model></minimalPlayerGameTable>
+      <minimalPlayerGameTable :publisher="modelPublisher.publisher" :league-year="modelPublisher.leagueYear" :model-lines="modelPublisher.lines"></minimalPlayerGameTable>
       <div>
         <explainerBox>
           <p>
@@ -80,7 +80,7 @@ export default defineComponent({
     ...mapState(useAuthStore, ['userInfo']),
     ...mapState(useInterLeagueStore, ['possibleLeagueOptions']),
     modelPublisher(): ModelPublisher {
-      return buildModelPublisher(this.settings, 'Example Publisher', this.userInfo?.displayName ?? '');
+      return buildModelPublisher(this.settings, this.drafts, 'Example Publisher', this.userInfo?.displayName ?? '');
     }
   },
   methods: {

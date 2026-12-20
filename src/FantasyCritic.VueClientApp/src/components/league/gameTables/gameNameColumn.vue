@@ -1,5 +1,5 @@
 <template>
-  <span class="game-name-column">
+  <span class="game-name-column" :class="{ 'model-game-name-column': modelLine }">
     <span class="game-name-side">
       <b-button
         v-if="moveMode && publisherGame && !heldSlot && gameSlot && !gameSlot.leagueSlot.counterPick"
@@ -15,6 +15,7 @@
         <span aria-hidden="true">DRP</span>
         <span class="visually-hidden">{{ droppedText.title }}</span>
       </span>
+      <span v-if="modelLine" class="model-game-name">{{ modelLine.gameName }}</span>
       <span v-if="publisherGame" class="master-game-popover">
         <masterGamePopover v-if="publisherGame.masterGame" :master-game="publisherGame.masterGame" :show-as-warning="gameSlot?.showWarningRow ?? false"></masterGamePopover>
         <span v-if="!publisherGame.masterGame">{{ publisherGame.gameName }}</span>
@@ -79,7 +80,7 @@
       <font-awesome-icon v-if="gameSlot?.counterPickedGameIsInvalid" v-b-popover.hover.focus="counterPickedGameIsInvalidText" color="white" size="lg" icon="exclamation-triangle" />
     </span>
 
-    <span v-if="gameSlot?.leagueSlot.counterPick && !publisherGame" class="game-status">
+    <span v-if="gameSlot?.leagueSlot.counterPick && !publisherGame && (modelLine?.showCounterPickWarning ?? true)" class="game-status">
       <template v-if="!supportedYear.finished">
         Warning!
         <b-popover title="Warning!" teleport-to="body">
@@ -107,6 +108,7 @@ import { formatLongDate } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import type { PopoverContent } from '@/types/vueTypes';
+import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
@@ -171,7 +173,8 @@ export default defineComponent({
   props: {
     leagueYear: { type: Object as PropType<GameTableLeagueYear>, required: true },
     publisherGame: { type: Object as PropType<PublisherGameViewModel>, default: undefined },
-    gameSlot: { type: [Object, null] as PropType<PublisherSlotViewModel | null>, required: true }
+    gameSlot: { type: [Object, null] as PropType<PublisherSlotViewModel | null>, required: true },
+    modelLine: { type: Object as PropType<ModelSlotLine>, default: undefined }
   },
   computed: {
     ...mapState(usePublisherStore, ['moveMode', 'heldSlot']),
@@ -302,6 +305,16 @@ export default defineComponent({
 .game-status {
   font-style: italic;
   margin-left: auto;
+}
+
+/* A model publisher's placeholder names keep to one line, and a warning beside one moves below it when they don't fit. */
+.model-game-name-column {
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+}
+
+.model-game-name {
+  white-space: nowrap;
 }
 
 .dropped-badge {

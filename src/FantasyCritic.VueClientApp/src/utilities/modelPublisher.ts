@@ -1,10 +1,67 @@
-import type { LeagueSlotRequest, LeagueYearSettingsRequest, PublisherSlotViewModel, PublisherViewModel } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueSlotRequest, LeagueYearSettingsRequest, PublisherSlotViewModel, PublisherViewModel } from '@/api/clients';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import { slotHasRequirements } from '@/utilities/leagueSlots';
+
+// What a model publisher's slot shows in place of a game.
+export interface ModelSlotLine {
+  gameName: string;
+  showCounterPickWarning: boolean;
+}
 
 export interface ModelPublisher {
   publisher: PublisherViewModel;
   leagueYear: GameTableLeagueYear;
+  // Keyed by the slot's leagueSlotID.
+  lines: Record<string, ModelSlotLine>;
+}
+
+// How many of each player's games and counter picks come from the drafts, and how many are left to pick up.
+export interface RosterSplit {
+  draftedGames: number;
+  pickupGames: number;
+  draftedCounterPicks: number;
+  pickupCounterPicks: number;
+}
+
+function draftCount(count: number): number {
+  return Number.isFinite(count) ? Math.max(0, count) : 0;
+}
+
+export function countRosterSplit(settings: LeagueYearSettingsRequest, drafts: DraftSettingsRequest[]): RosterSplit {
+  const standardGames = settings.slots.standardGameSlots.length;
+  const counterPicks = settings.slots.counterPickSlots.length;
+  const draftedGames = Math.min(
+    standardGames,
+    drafts.reduce((total, draft) => total + draftCount(draft.gamesToDraft), 0)
+  );
+  const draftedCounterPicks = Math.min(
+    counterPicks,
+    drafts.reduce((total, draft) => total + draftCount(draft.counterPicksToDraft), 0)
+  );
+  return {
+    draftedGames,
+    pickupGames: standardGames - draftedGames,
+    draftedCounterPicks,
+    pickupCounterPicks: counterPicks - draftedCounterPicks
+  };
+}
+
+// The drafted slots come first, then the pickups, each numbered from one. Only a pickup counter pick can be left empty at
+// the end of the year, so only those warn. With special slots, any game can go in any slot it fits, so the standard
+// games are just numbered rather than shown as drafted or picked up.
+function buildLines(slots: PublisherSlotViewModel[], drafted: number, counterPick: boolean, hasSpecialSlots: boolean): [string, ModelSlotLine][] {
+  const kind = counterPick ? 'Counter Pick' : 'Game';
+  return slots.map((slot, index) => {
+    const isDrafted = index < drafted;
+    let gameName: string;
+    if (!counterPick && hasSpecialSlots) {
+      gameName = `${kind} ${index + 1}`;
+    } else {
+      const number = isDrafted ? index + 1 : index - drafted + 1;
+      gameName = `${isDrafted ? 'Drafted' : 'Pickup'} ${kind} ${number}`;
+    }
+    return [slot.leagueSlot.leagueSlotID, { gameName, showCounterPickWarning: counterPick && !isDrafted }];
+  });
 }
 
 const startingBudget = 100;
@@ -36,10 +93,16 @@ function buildSlot(slot: LeagueSlotRequest, index: number, counterPick: boolean)
 }
 
 // An empty publisher as the league's settings would make one, for settings pages to show before the league exists.
-export function buildModelPublisher(settings: LeagueYearSettingsRequest, publisherName: string, playerName: string): ModelPublisher {
+export function buildModelPublisher(settings: LeagueYearSettingsRequest, drafts: DraftSettingsRequest[], publisherName: string, playerName: string): ModelPublisher {
   const willReleaseDroppableGames = dropCount(settings.willReleaseDroppableGames, settings.unlimitedWillReleaseDroppableGames);
   const willNotReleaseDroppableGames = dropCount(settings.willNotReleaseDroppableGames, settings.unlimitedWillNotReleaseDroppableGames);
   const unrestrictedReleaseStatusDroppableGames = dropCount(settings.unrestrictedReleaseStatusDroppableGames, settings.unlimitedUnrestrictedReleaseStatusDroppableGames);
+
+  const standardSlots = settings.slots.standardGameSlots.map((slot, index) => buildSlot(slot, index, false));
+  const counterPickSlots = settings.slots.counterPickSlots.map((slot, index) => buildSlot(slot, index, true));
+  const split = countRosterSplit(settings, drafts);
+  const hasSpecialSlots = settings.slots.standardGameSlots.some((slot) => slotHasRequirements(slot.requirements));
+  const lines = Object.fromEntries([...buildLines(standardSlots, split.draftedGames, false, hasSpecialSlots), ...buildLines(counterPickSlots, split.draftedCounterPicks, true, hasSpecialSlots)]);
 
   const publisher: PublisherViewModel = {
     publisherID: 'model-publisher',
@@ -53,7 +116,7 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, publish
     onlyAutoDraftFromWatchlist: false,
     games: [],
     formerGames: [],
-    gameSlots: [...settings.slots.standardGameSlots.map((slot, index) => buildSlot(slot, index, false)), ...settings.slots.counterPickSlots.map((slot, index) => buildSlot(slot, index, true))],
+    gameSlots: [...standardSlots, ...counterPickSlots],
     totalFantasyPoints: 0,
     totalProjectedPoints: 0,
     budget: startingBudget,
@@ -76,7 +139,7 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, publish
     supportedYear: { year: settings.year, finished: false },
     settings: {
       counterPickDeadline: settings.counterPickDeadline,
-      hasSpecialSlots: settings.slots.standardGameSlots.some((slot) => slotHasRequirements(slot.requirements)),
+      hasSpecialSlots,
       willReleaseDroppableGames,
       willNotReleaseDroppableGames,
       unrestrictedReleaseStatusDroppableGames
@@ -84,5 +147,5 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, publish
     publishers: [publisher]
   };
 
-  return { publisher, leagueYear };
+  return { publisher, leagueYear, lines };
 }
