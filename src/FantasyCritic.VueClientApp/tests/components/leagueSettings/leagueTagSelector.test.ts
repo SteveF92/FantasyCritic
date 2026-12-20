@@ -58,6 +58,18 @@ describe('leagueTagSelector', () => {
     ]);
   });
 
+  it('gives a help popover only to the groups that have help text', () => {
+    useInterLeagueStore().basicData = {
+      masterGameTags: [tag('NewGame', 'New Game'), tag('BrandNewTag', 'Brand New Tag')]
+    } as unknown as BasicDataViewModel;
+    const wrapper = mountSelector([]);
+    const helpPopovers = wrapper.findAll('.tag-group-heading').map((heading) => ({ label: heading.find('.tag-group-label').text(), hasHelp: heading.find('.popover').exists() }));
+    expect(helpPopovers).toEqual([
+      { label: 'Standards', hasHelp: true },
+      { label: 'Other', hasHelp: false }
+    ]);
+  });
+
   it('bans a tag onto the end of the banned list', async () => {
     const wrapper = mountSelector(['Remaster', 'Port']);
     await setAllowed(wrapper, 'Free to Play', false);

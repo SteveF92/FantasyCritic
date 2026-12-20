@@ -5,7 +5,10 @@
     </div>
     <div class="tag-groups">
       <div v-for="(group, index) in tagGroups" :key="group.label" class="tag-group" role="group" :aria-labelledby="`${idPrefix}-group-${index}`">
-        <span :id="`${idPrefix}-group-${index}`" class="tag-group-label">{{ group.label }}</span>
+        <div class="tag-group-heading">
+          <span :id="`${idPrefix}-group-${index}`" class="tag-group-label">{{ group.label }}</span>
+          <font-awesome-icon v-if="group.helpText" v-b-popover.hover.focus="group.helpText" color="white" icon="info-circle" />
+        </div>
         <ul class="tag-choices">
           <li v-for="tagName in group.tagNames" :key="tagName" class="tag-choice" :class="{ banned: isBanned(tagName) }">
             <input type="checkbox" class="form-check-input" :checked="!isBanned(tagName)" :aria-label="`Allow ${readableName(tagName)}`" @change="toggleTag(tagName)" />
@@ -53,19 +56,36 @@ interface LeagueTagSelectorData {
 interface TagGroup {
   label: string;
   tagNames: string[];
+  helpText?: string;
 }
 
 const tagGroupDefinitions: TagGroup[] = [
-  { label: 'Standards', tagNames: ['NewGamingFranchise', 'NewGame'] },
-  { label: 'Re-Somethings', tagNames: ['Reimagining', 'Remake', 'PartialRemake', 'DirectorsCut', 'Remaster', 'Port'] },
-  { label: 'Iterations', tagNames: ['ExpansionPack', 'YearlyInstallment'] },
-  { label: 'Early Access', tagNames: ['PlannedForEarlyAccess', 'CurrentlyInEarlyAccess'] },
-  { label: 'International Releases', tagNames: ['WillReleaseInternationallyFirst', 'ReleasedInternationally'] },
-  { label: 'Quirky', tagNames: ['FreeToPlay', 'VirtualReality', 'UnannouncedGame'] }
+  { label: 'Standards', tagNames: ['NewGamingFranchise', 'NewGame'], helpText: `These are the core of any Fantasy Critic league, you really shouldn't ban these.` },
+  {
+    label: 'Re-Somethings',
+    tagNames: ['Reimagining', 'Remake', 'PartialRemake', 'DirectorsCut', 'Remaster', 'Port'],
+    helpText: `These tags are listed in order of "how much of a remake" they represent. Partial Remake and Director's Cut don't fall into a clean line, but the rest are in order.`
+  },
+  { label: 'Iterations', tagNames: ['ExpansionPack', 'YearlyInstallment'], helpText: `These games are sometimes considered too predictable to be interesting.` },
+  {
+    label: 'Early Access',
+    tagNames: ['PlannedForEarlyAccess', 'CurrentlyInEarlyAccess'],
+    helpText: `Early Access games are generally not a good fit for Fantasy Critic, period. Early Access games don't get OpenCritic scores, and it's very rare for a game to both enter and leave Early Access within a single year.`
+  },
+  {
+    label: 'International Releases',
+    tagNames: ['WillReleaseInternationallyFirst', 'ReleasedInternationally'],
+    helpText: `If a game is already released in another region (e.g. Japan), players may be able to assess its quality early.`
+  },
+  {
+    label: 'Quirky',
+    tagNames: ['FreeToPlay', 'VirtualReality', 'UnannouncedGame'],
+    helpText: `These tags don't fit in any of the other categories. For different reasons, these games can be pretty high risk.`
+  }
 ];
 
 function groupTagNames(selectable: string[]): TagGroup[] {
-  const groups = tagGroupDefinitions.map((group) => ({ label: group.label, tagNames: group.tagNames.filter((x) => selectable.includes(x)) })).filter((group) => group.tagNames.length > 0);
+  const groups = tagGroupDefinitions.map((group) => ({ ...group, tagNames: group.tagNames.filter((x) => selectable.includes(x)) })).filter((group) => group.tagNames.length > 0);
   const grouped = tagGroupDefinitions.flatMap((group) => group.tagNames);
   const ungrouped = selectable.filter((x) => !grouped.includes(x));
   return ungrouped.length > 0 ? [...groups, { label: 'Other', tagNames: ungrouped }] : groups;
@@ -187,14 +207,18 @@ export default defineComponent({
 }
 
 .tag-groups {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 1.5rem;
   margin-bottom: 1rem;
 }
 
 .tag-group {
   display: grid;
-  grid-template-columns: 8rem 1fr;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 0.5rem 1rem;
+  row-gap: 0.5rem;
   padding: 0.5rem 0;
   border-top: 1px solid var(--bs-border-color);
 }
@@ -203,13 +227,20 @@ export default defineComponent({
   border-bottom: 1px solid var(--bs-border-color);
 }
 
+.tag-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
 .tag-group-label {
   font-weight: bold;
+  white-space: nowrap;
 }
 
 @media (max-width: 575.98px) {
-  .tag-group {
-    grid-template-columns: 1fr;
+  .tag-groups {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
