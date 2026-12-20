@@ -1,5 +1,5 @@
 <template>
-  <div class="preset-row">
+  <div class="form-columns">
     <div v-if="$slots.default" class="mb-3">
       <slot></slot>
     </div>
@@ -11,7 +11,7 @@
           v-model.number="playerCount"
           name="Intended Number of Players"
           type="number"
-          class="form-control player-count-input"
+          class="form-control number-input"
           aria-describedby="intendedNumberOfPlayers-error intendedNumberOfPlayers-hint" />
         <span id="intendedNumberOfPlayers-error" class="text-danger">{{ errors[0] }}</span>
       </ValidationField>
@@ -19,7 +19,7 @@
     </div>
   </div>
 
-  <div class="preset-row">
+  <div class="form-columns">
     <optionCards v-model="gameMode" :options="gameModeOptions" label="Game Mode"></optionCards>
 
     <optionCards v-model="experienceLevel" :options="experienceLevelOptions" label="Experience Level">
@@ -91,15 +91,3 @@ export default defineComponent({
   }
 });
 </script>
-
-<style scoped>
-.preset-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(3 * 9rem + 2 * 0.75rem)), 1fr));
-  column-gap: 3rem;
-}
-
-.player-count-input {
-  max-width: 6rem;
-}
-</style>

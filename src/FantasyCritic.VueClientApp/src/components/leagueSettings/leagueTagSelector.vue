@@ -1,11 +1,19 @@
 <template>
   <div>
     <div class="reset-button-flex">
-      <p class="drag-hint">
-        <font-awesome-icon icon="bars" />
-        Drag and Drop to Re-arrange, or use the "Allow" and "Ban" buttons.
-      </p>
+      <p>Check the box next to a tag to allow it in your league, uncheck it to ban it.</p>
       <b-button variant="warning" class="reset-button" @click="resetValues">Reset Changes</b-button>
+    </div>
+    <div class="tag-groups">
+      <div v-for="(group, index) in tagGroups" :key="group.label" class="tag-group" role="group" :aria-labelledby="`${idPrefix}-group-${index}`">
+        <span :id="`${idPrefix}-group-${index}`" class="tag-group-label">{{ group.label }}</span>
+        <ul class="tag-choices">
+          <li v-for="tagName in group.tagNames" :key="tagName" class="tag-choice" :class="{ banned: isBanned(tagName) }">
+            <input type="checkbox" class="form-check-input" :checked="!isBanned(tagName)" :aria-label="`Allow ${readableName(tagName)}`" @change="toggleTag(tagName)" />
+            <masterGameTagBadge :tag-name="tagName" placement="top"></masterGameTagBadge>
+          </li>
+        </ul>
+      </div>
     </div>
     <b-alert v-if="showWarning && !showDanger && !showPortDanger" variant="warning" :model-value="true">You've chosen slightly non-standard settings. Be sure this is what you want.</b-alert>
     <b-alert v-if="showEarlyAccessWarning" variant="warning" :model-value="true">
@@ -23,45 +31,11 @@
     <b-alert v-if="showPortDanger" variant="danger" :model-value="true">
       Please, please, don't allow the tag 'Port'. These games very very rarely get new OpenCritic pages. You're free to allow the tag, but please be aware that this is an "unsupported" feature.
     </b-alert>
-    <div class="row g-2">
-      <div class="col-12 col-md-6">
-        <div class="tag-drag-list bg-secondary">
-          <h3 id="bannedTagsHeading" class="tag-header">Banned Tags</h3>
-          <VueDraggable v-model="banned" class="tag-drag-items" group="tags" :delay="touchDragDelay" :delay-on-touch-only="true" role="list" aria-labelledby="bannedTagsHeading">
-            <div v-for="element in banned" :key="element" class="tag-drag-item" role="listitem">
-              <font-awesome-icon icon="bars" />
-              <masterGameTagBadge :tag-name="element"></masterGameTagBadge>
-              <b-button size="sm" variant="secondary" class="ms-auto" @click="allowTag(element)">
-                Allow
-                <span class="visually-hidden">{{ readableName(element) }}</span>
-              </b-button>
-            </div>
-          </VueDraggable>
-        </div>
-      </div>
-
-      <div class="col-12 col-md-6">
-        <div class="tag-drag-list bg-secondary">
-          <h3 id="allowedTagsHeading" class="tag-header">Allowed Tags</h3>
-          <VueDraggable v-model="allowed" class="tag-drag-items" group="tags" :delay="touchDragDelay" :delay-on-touch-only="true" role="list" aria-labelledby="allowedTagsHeading">
-            <div v-for="element in allowed" :key="element" class="tag-drag-item" role="listitem">
-              <font-awesome-icon icon="bars" />
-              <masterGameTagBadge :tag-name="element"></masterGameTagBadge>
-              <b-button size="sm" variant="secondary" class="ms-auto" @click="banTag(element)">
-                Ban
-                <span class="visually-hidden">{{ readableName(element) }}</span>
-              </b-button>
-            </div>
-          </VueDraggable>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue';
-import { VueDraggable } from 'vue-draggable-plus';
+import { defineComponent, useId, type PropType } from 'vue';
 
 import type { LeagueTagOptionsViewModel } from '@/api/clients';
 import { intersection } from '@/globalFunctions';
@@ -77,7 +51,26 @@ interface LeagueTagSelectorData {
   initialValue: TagLists;
 }
 
-const touchDragDelay = 300;
+interface TagGroup {
+  label: string;
+  tagNames: string[];
+}
+
+const tagGroupDefinitions: TagGroup[] = [
+  { label: 'Standards', tagNames: ['NewGamingFranchise', 'NewGame'] },
+  { label: 'Re-Somethings', tagNames: ['Reimagining', 'Remake', 'PartialRemake', 'DirectorsCut', 'Remaster', 'Port'] },
+  { label: 'Iterations', tagNames: ['ExpansionPack', 'YearlyInstallment'] },
+  { label: 'Early Access', tagNames: ['PlannedForEarlyAccess', 'CurrentlyInEarlyAccess'] },
+  { label: 'International Releases', tagNames: ['WillReleaseInternationallyFirst', 'ReleasedInternationally'] },
+  { label: 'Quirky', tagNames: ['FreeToPlay', 'VirtualReality', 'UnannouncedGame'] }
+];
+
+function groupTagNames(selectable: string[]): TagGroup[] {
+  const groups = tagGroupDefinitions.map((group) => ({ label: group.label, tagNames: group.tagNames.filter((x) => selectable.includes(x)) })).filter((group) => group.tagNames.length > 0);
+  const grouped = tagGroupDefinitions.flatMap((group) => group.tagNames);
+  const ungrouped = selectable.filter((x) => !grouped.includes(x));
+  return ungrouped.length > 0 ? [...groups, { label: 'Other', tagNames: ungrouped }] : groups;
+}
 
 function selectableTagNames(): string[] {
   return useInterLeagueStore()
@@ -109,7 +102,6 @@ function computeModelValue<K extends keyof LeagueTagOptionsViewModel>(key: K) {
 
 export default defineComponent({
   components: {
-    VueDraggable,
     MasterGameTagBadge
   },
   props: {
@@ -119,7 +111,7 @@ export default defineComponent({
     'update:modelValue': (_value: LeagueTagOptionsViewModel) => true
   },
   setup() {
-    return { touchDragDelay };
+    return { idPrefix: `tag-selector-${useId()}` };
   },
   data(): LeagueTagSelectorData {
     const initialValue = initializeTagLists(this.modelValue);
@@ -131,13 +123,14 @@ export default defineComponent({
     banned: computeModelValue('banned'),
     //required is not used for the time being, but the code is clearer with this here
     required: computeModelValue('required'),
-    allowed: {
-      get(): string[] {
-        return selectableTagNames().filter((x) => !this.banned.includes(x));
-      },
-      set(_allowedValues: string[]) {
-        //There's actually nothing for us to do here, because we don't send allowed values to the server.
-      }
+    tagNames(): string[] {
+      return selectableTagNames();
+    },
+    tagGroups(): TagGroup[] {
+      return groupTagNames(this.tagNames);
+    },
+    allowed(): string[] {
+      return this.tagNames.filter((x) => !this.banned.includes(x));
     },
     showWarning(): boolean {
       let recommendedAllowedTags = ['Reimagining'];
@@ -174,11 +167,11 @@ export default defineComponent({
     resetValues(): void {
       this.$emit('update:modelValue', { banned: this.initialValue.banned, required: [] });
     },
-    banTag(tagName: string): void {
-      this.banned = [...this.banned, tagName];
+    isBanned(tagName: string): boolean {
+      return this.banned.includes(tagName);
     },
-    allowTag(tagName: string): void {
-      this.banned = this.banned.filter((x) => x !== tagName);
+    toggleTag(tagName: string): void {
+      this.banned = this.isBanned(tagName) ? this.banned.filter((x) => x !== tagName) : [...this.banned, tagName];
     },
     readableName(tagName: string): string {
       return useInterLeagueStore().allTags.find((x) => x.name === tagName)?.readableName ?? tagName;
@@ -194,37 +187,56 @@ export default defineComponent({
   margin-bottom: 10px;
 }
 
-.tag-drag-list {
-  border-radius: 10px;
-  padding: 5px;
+.tag-groups {
+  margin-bottom: 1rem;
 }
-.tag-drag-items {
-  min-height: 40px;
+
+.tag-group {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--bs-border-color);
 }
-.tag-drag-item {
-  margin: 10px;
-  position: relative;
+
+.tag-group:last-child {
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.tag-group-label {
+  font-weight: bold;
+}
+
+@media (max-width: 575.98px) {
+  .tag-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tag-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-choice {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 4px 15px;
-  margin-bottom: -1px;
-  background-color: #5b6977 !important;
-  border: 1px solid #ddd;
 }
-.tag-drag-item :deep(.badge) {
-  white-space: normal;
-  text-align: start;
-}
-.tag-drag-item .btn {
+
+.tag-choice .form-check-input {
   flex-shrink: 0;
-}
-.tag-header {
+  width: 1.5rem;
+  height: 1.5rem;
   margin: 0;
-  padding-left: 10px;
-  font-size: 20px;
-  font-weight: bold;
-  line-height: inherit;
-  color: var(--bs-primary);
+}
+
+.tag-choice.banned :deep(.badge) {
+  opacity: 0.5;
 }
 </style>

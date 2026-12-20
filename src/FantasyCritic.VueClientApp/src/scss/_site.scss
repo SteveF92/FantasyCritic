@@ -131,6 +131,17 @@ button.btn:not(.nav-link) {
   border-radius: 5px;
 }
 
+// Two form columns, each as wide as a row of three option cards, stacking when both don't fit.
+.form-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28.5rem), 1fr));
+  column-gap: 3rem;
+}
+
+.number-input {
+  max-width: 6rem;
+}
+
 .framed-box {
   border: 2px solid rgba(var(--bs-primary-rgb), 0.35);
   border-radius: 8px;
