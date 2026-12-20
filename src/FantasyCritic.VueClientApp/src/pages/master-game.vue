@@ -4,28 +4,27 @@
   <b-alert v-if="loadYears.errorInfo" variant="danger" :model-value="true">{{ loadYears.errorInfo }}</b-alert>
   <b-alert v-if="loadLeagues.errorInfo" variant="danger" :model-value="true">{{ loadLeagues.errorInfo }}</b-alert>
   <template v-if="masterGame">
-    <div class="row master-game-section">
-      <div class="col-xl-6 col-lg-12">
-        <div class="game-image-area">
-          <div v-if="ggLink && ggCoverArtLink" class="gg-image-area">
-            <img v-if="ggCoverArtLink" :src="ggCoverArtLink" alt="Cover Image" class="game-image" />
-            <a :href="ggLink" target="_blank">
-              <strong>
-                Image Provided by GG|
-                <font-awesome-icon icon="external-link-alt" />
-              </strong>
-            </a>
-          </div>
-          <div v-else class="no-game-image-area">
-            <font-awesome-layers v-if="!masterGame.ggCoverArtFileName" class="fa-10x no-game-image">
-              <font-awesome-icon :icon="['far', 'square']" />
-              <font-awesome-layers-text transform="shrink-14" value="No image found" />
-            </font-awesome-layers>
-          </div>
+    <!-- The game itself: its cover beside its name and details from md, above them on a phone -->
+    <section class="text-well game-hero">
+      <div class="game-hero-image">
+        <div v-if="ggLink && ggCoverArtLink" class="gg-image-area">
+          <img v-if="ggCoverArtLink" :src="ggCoverArtLink" alt="Cover Image" class="game-image" />
+          <a :href="ggLink" target="_blank">
+            <strong>
+              Image Provided by GG|
+              <font-awesome-icon icon="external-link-alt" />
+            </strong>
+          </a>
+        </div>
+        <div v-else class="no-game-image-area">
+          <font-awesome-layers v-if="!masterGame.ggCoverArtFileName" class="fa-10x no-game-image">
+            <font-awesome-icon :icon="['far', 'square']" />
+            <font-awesome-layers-text transform="shrink-14" value="No image found" />
+          </font-awesome-layers>
         </div>
       </div>
 
-      <div class="col-xl-6 col-lg-12">
+      <div class="game-hero-details">
         <header class="page-header">
           <div>
             <h1>{{ masterGame.gameName }}</h1>
@@ -38,14 +37,20 @@
           </div>
         </header>
 
-        <section class="text-well">
-          <h2>Details</h2>
-          <masterGameDetails :master-game="masterGame"></masterGameDetails>
-        </section>
+        <h2>Details</h2>
+        <masterGameDetails :master-game="masterGame"></masterGameDetails>
+      </div>
+    </section>
 
-        <MasterGameYearStats v-if="masterGameYears.length > 0" :master-game-id="mastergameid" :master-game-years="masterGameYears"></MasterGameYearStats>
+    <!-- From lg the year stats, with their chart, take the wider column and the shorter sections stack beside them. A column
+         with nothing to show isn't drawn, and the other takes the width. Below lg every section stacks in this order. -->
+    <div v-if="hasStats || hasSideSections" class="game-sections" :class="{ 'game-sections-split': hasStats && hasSideSections }">
+      <div v-if="hasStats" class="game-sections-main">
+        <MasterGameYearStats :master-game-id="mastergameid" :master-game-years="masterGameYears"></MasterGameYearStats>
+      </div>
 
-        <section v-if="sortedYears.length > 0" class="text-well league-game-section">
+      <div v-if="hasSideSections" class="game-sections-side">
+        <section v-if="sortedYears.length > 0" class="text-well">
           <h2>Your Leagues with this Game</h2>
 
           <section v-for="year in sortedYears" :key="year">
@@ -59,7 +64,7 @@
           </section>
         </section>
 
-        <section v-if="changeLog && changeLog.length > 0" class="text-well master-game-section">
+        <section v-if="changeLog && changeLog.length > 0" class="text-well">
           <h2>Change Log</h2>
           <b-table :items="changeLog" :fields="changeLogFields" bordered striped responsive small>
             <template #cell(timestamp)="data">
@@ -72,8 +77,7 @@
         </section>
       </div>
     </div>
-
-    <section v-if="masterGame.subGames && masterGame.subGames.length > 0">
+    <section v-if="masterGame.subGames && masterGame.subGames.length > 0" class="text-well sub-games">
       <h2>Sub Games (Episodes)</h2>
       <section v-for="subGame in masterGame.subGames" :key="subGame.masterGameID">
         <h3>{{ subGame.gameName }}</h3>
@@ -171,6 +175,13 @@ export default defineComponent({
 
       return this.baseChangeLogFields;
     },
+    // The stats show for any year the game has stats for; the leagues and the change log only when they have something
+    hasStats(): boolean {
+      return this.masterGameYears.length > 0;
+    },
+    hasSideSections(): boolean {
+      return this.sortedYears.length > 0 || this.changeLog.length > 0;
+    },
     sortedYears(): number[] {
       return Object.keys(this.leaguesWithGameByYear)
         .map((x) => Number(x))
@@ -239,37 +250,84 @@ export default defineComponent({
   margin-right: 4px;
 }
 
-.master-game-section,
-.league-game-section {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.game-image {
-  border-radius: 5%;
-}
-
-.game-image-area {
-  margin: auto;
-}
-
-.gg-image-area {
+.game-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 1.5rem;
+  margin-top: 10px;
 }
 
+.game-hero-image {
+  flex: 0 0 auto;
+  width: min(100%, 15rem);
+}
+
+.game-hero-details {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.game-image {
+  width: 100%;
+  height: auto;
+  border-radius: 5%;
+}
+
+.gg-image-area,
 .no-game-image-area {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 0.25rem;
 }
 
-.master-game-section {
-  margin-top: 10px;
+.game-sections,
+.sub-games {
+  margin-top: 20px;
+}
+
+.game-sections,
+.game-sections-main,
+.game-sections-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* The stats component brings its own top margin for where it stood alone; the column's gap does that here */
+.game-sections-main > :deep(.master-game-year-stats) {
+  margin-top: 0;
 }
 
 .counter-pick-label {
   margin-left: 3px;
+}
+
+@media (min-width: 768px) {
+  .game-hero {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .game-hero-image {
+    width: 14rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .game-sections-split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* The cover's own width, as GG sends it */
+@media (min-width: 1200px) {
+  .game-hero-image {
+    width: 307px;
+  }
 }
 </style>
