@@ -75,6 +75,11 @@
               </b-form-group>
             </b-col>
 
+            <!-- Only where the two groups are one above the other -->
+            <b-col cols="12" class="d-md-none d-xl-block">
+              <hr class="filter-panel-divider my-0" />
+            </b-col>
+
             <b-col cols="12" md="6">
               <b-form-group class="mb-0">
                 <b-form-radio v-for="option in takenStatusOptions" :key="option.value" v-model="takenStatus" :value="option.value">{{ option.text }}</b-form-radio>
@@ -339,6 +344,19 @@ export default defineComponent({
 @media (min-width: 1200px) {
   .filter-panel.filters-beside {
     margin-bottom: 0;
+  }
+
+  /* Tighter than the panel above the table, so that with a league chosen the column fits a 1080p screen */
+  .filters-beside :deep(.row) {
+    --bs-gutter-y: 0.75rem;
+  }
+
+  .filters-beside :deep(.col-form-label-sm) {
+    margin-bottom: 0;
+  }
+
+  .filters-beside .filter-panel-divider {
+    margin: 0.75rem 0;
   }
 
   /* Too narrow for the chosen tags beside the choice: the selector takes the column's width, the choice under it */
