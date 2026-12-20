@@ -7,7 +7,7 @@
       Unfortunately, leagues cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
     </div>
     <form v-else @submit.prevent>
-      <div class="alert alert-info">
+      <div class="alert alert-info" v-if="comeBackToThis">
         If you already have a league and are looking to renew it for a new year, use the "Start New League" link on the sidebar of your league. That will keep your years linked together.
       </div>
       <formStepper v-model="currentStep" :steps="steps" @next="goToNextStep">
@@ -166,7 +166,9 @@ interface CreateLeagueData {
 
 export default defineComponent({
   setup() {
-    return { submit: useRequest(), confirm: useConfirm() };
+    //TODO I'm hiding this warning for now.
+    const comeBackToThis = false;
+    return { submit: useRequest(), confirm: useConfirm(), comeBackToThis };
   },
   components: {
     FormStepper,
