@@ -1,128 +1,111 @@
 <template>
-  <b-row class="text-well table-controls">
-    <b-col sm="12" md="6" class="my-1">
-      <b-form-group label="Filter" label-for="filter-input" label-cols-sm="3" label-align-sm="end" label-size="sm" class="mb-0">
-        <b-input-group size="sm">
-          <b-form-input id="filter-input" v-model="filter" type="search" placeholder="Type to Search" debounce="300"></b-form-input>
-        </b-input-group>
-      </b-form-group>
-    </b-col>
+  <div>
+    <!-- Only when the filters leave nothing: a list that is empty to begin with, as for a year with no games yet, keeps its empty table. -->
+    <loadingSpinner v-if="loading" />
+    <p v-else-if="noGameMatches" id="no-matching-games" class="text-well no-matching-games">No matching games were found.</p>
+    <template v-else>
+      <!-- How to show it, on top of the table it shapes: each label beside its control, and the pages to the right from md -->
+      <div class="table-toolbar">
+        <div class="toolbar-field toolbar-sort">
+          <label for="sort-by-select" class="col-form-label-sm">Sort</label>
+          <b-input-group size="sm" class="sort-group">
+            <b-form-select id="sort-by-select" v-model="sortKey" :options="sortOptions" class="sort-key">
+              <template #first>
+                <option value="">-- none --</option>
+              </template>
+            </b-form-select>
 
-    <b-col sm="12" md="6" class="my-1">
-      <b-form-group v-slot="{ ariaDescribedby }" label="Filter On" description="Leave all unchecked to filter on all data" label-cols-sm="3" label-align-sm="end" label-size="sm" class="mb-0">
-        <b-form-checkbox-group v-model="filterOn" :aria-describedby="ariaDescribedby" class="mt-1">
-          <b-form-checkbox value="gameName">Name</b-form-checkbox>
-          <b-form-checkbox value="estimatedReleaseDate">Release Date</b-form-checkbox>
-          <b-form-checkbox value="readableTags">Tags</b-form-checkbox>
-        </b-form-checkbox-group>
-      </b-form-group>
-    </b-col>
+            <b-form-select v-model="sortOrder" :disabled="!sortKey" aria-label="Sort Direction" size="sm" class="sort-order">
+              <option value="asc">Asc</option>
+              <option value="desc">Desc</option>
+            </b-form-select>
+          </b-input-group>
+        </div>
 
-    <b-col sm="12" md="6" class="my-1">
-      <b-form-group v-slot="{ ariaDescribedby }" label="Sort" label-for="sort-by-select" label-cols-sm="3" label-align-sm="end" label-size="sm" class="mb-0">
-        <b-input-group size="sm">
-          <b-form-select id="sort-by-select" v-model="sortKey" :options="sortOptions" :aria-describedby="ariaDescribedby" class="w-75">
-            <template #first>
-              <option value="">-- none --</option>
-            </template>
-          </b-form-select>
+        <div class="toolbar-field">
+          <label for="per-page-select" class="col-form-label-sm">Per page</label>
+          <b-form-select id="per-page-select" v-model="perPage" :options="pageOptions" size="sm" class="per-page"></b-form-select>
+        </div>
 
-          <b-form-select v-model="sortOrder" :disabled="!sortKey" :aria-describedby="ariaDescribedby" aria-label="Sort Direction" size="sm" class="w-25">
-            <option value="asc">Asc</option>
-            <option value="desc">Desc</option>
-          </b-form-select>
-        </b-input-group>
-      </b-form-group>
-    </b-col>
+        <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" size="sm" class="toolbar-pagination my-0"></b-pagination>
+      </div>
 
-    <b-col sm="12" md="6" class="my-1">
-      <b-form-group label="Per page" label-for="per-page-select" label-cols-sm="6" label-cols-md="4" label-cols-lg="3" label-align-sm="end" label-size="sm" class="mb-0">
-        <b-form-select id="per-page-select" v-model="perPage" :options="pageOptions" size="sm"></b-form-select>
-      </b-form-group>
-    </b-col>
-
-    <b-col sm="12" md="6" offset-md="6" lg="4" offset-lg="8" xl="3" offset-xl="9" class="my-1">
+      <!-- The scroll box is the window's height under the nav, so once scrolled to, the table fits the screen and its header stays in view -->
+      <b-table
+        v-model:sort-by="sortBy"
+        :items="masterGames"
+        :fields="gameFields"
+        bordered
+        :small="tableIsSmall"
+        responsive
+        :per-page="perPage"
+        :current-page="currentPage"
+        striped
+        primary-key="masterGameID"
+        sticky-header="calc(100vh - var(--top-nav-height, 0px))">
+        <template #cell(gameName)="data">
+          <masterGamePopover :master-game="data.item"></masterGamePopover>
+        </template>
+        <template #cell(maximumReleaseDate)="data">
+          {{ getReleaseDate(data.item) }}
+        </template>
+        <template #cell(criticScore)="data">
+          <a v-if="data.item.openCriticID && data.item.criticScore" :href="openCriticLink(data.item)" target="_blank">
+            <strong>
+              OpenCritic
+              <font-awesome-icon icon="external-link-alt" />
+            </strong>
+          </a>
+          <span v-else>--</span>
+        </template>
+        <template #cell(dateAdjustedHypeFactor)="data">
+          <span v-if="showYearStats">{{ formatScore(data.item.dateAdjustedHypeFactor, 1) }}</span>
+          <span v-if="!showYearStats">--</span>
+        </template>
+        <template #cell(projectedOrRealFantasyPoints)="data">
+          <span v-if="data.item.fantasyPoints !== null">{{ formatScore(data.item.fantasyPoints, 1) }}</span>
+          <span v-if="data.item.fantasyPoints === null && showYearStats" class="projected-text">~{{ formatScore(data.item.projectedFantasyPoints, 1) }}</span>
+          <span v-if="data.item.fantasyPoints === null && !showYearStats" class="projected-text">--</span>
+        </template>
+        <template #cell(eligiblePercentStandardGame)="data">
+          <span v-if="showYearStats">{{ formatPercent(data.item.eligiblePercentStandardGame, 1) }}</span>
+          <span v-if="!showYearStats">--</span>
+        </template>
+        <template #cell(adjustedPercentCounterPick)="data">
+          <template v-if="showYearStats">
+            <span v-if="data.item.adjustedPercentCounterPick !== null">
+              {{ formatPercent(data.item.adjustedPercentCounterPick, 1) }}
+            </span>
+            <span v-else>N/A</span>
+          </template>
+          <span v-if="!showYearStats">--</span>
+        </template>
+        <template #cell(tags)="data">
+          <masterGameTagBadge v-for="tag in data.item.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
+        </template>
+      </b-table>
       <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
-    </b-col>
-  </b-row>
-
-  <b-table
-    v-model:sort-by="sortBy"
-    :items="masterGames"
-    :fields="gameFields"
-    :filter="filter"
-    :filter-function="filterGames"
-    bordered
-    :small="tableIsSmall"
-    responsive
-    :per-page="perPage"
-    :current-page="currentPage"
-    striped
-    primary-key="masterGameID"
-    sticky-header="1000px"
-    @filtered="onFiltered">
-    <template #cell(gameName)="data">
-      <masterGamePopover :master-game="data.item"></masterGamePopover>
     </template>
-    <template #cell(maximumReleaseDate)="data">
-      {{ getReleaseDate(data.item) }}
-    </template>
-    <template #cell(criticScore)="data">
-      <a v-if="data.item.openCriticID && data.item.criticScore" :href="openCriticLink(data.item)" target="_blank">
-        <strong>
-          OpenCritic
-          <font-awesome-icon icon="external-link-alt" />
-        </strong>
-      </a>
-      <span v-else>--</span>
-    </template>
-    <template #cell(dateAdjustedHypeFactor)="data">
-      <span v-if="showYearStats">{{ formatScore(data.item.dateAdjustedHypeFactor, 1) }}</span>
-      <span v-if="!showYearStats">--</span>
-    </template>
-    <template #cell(projectedOrRealFantasyPoints)="data">
-      <span v-if="data.item.fantasyPoints !== null">{{ formatScore(data.item.fantasyPoints, 1) }}</span>
-      <span v-if="data.item.fantasyPoints === null && showYearStats" class="projected-text">~{{ formatScore(data.item.projectedFantasyPoints, 1) }}</span>
-      <span v-if="data.item.fantasyPoints === null && !showYearStats" class="projected-text">--</span>
-    </template>
-    <template #cell(eligiblePercentStandardGame)="data">
-      <span v-if="showYearStats">{{ formatPercent(data.item.eligiblePercentStandardGame, 1) }}</span>
-      <span v-if="!showYearStats">--</span>
-    </template>
-    <template #cell(adjustedPercentCounterPick)="data">
-      <template v-if="showYearStats">
-        <span v-if="data.item.adjustedPercentCounterPick !== null">
-          {{ formatPercent(data.item.adjustedPercentCounterPick, 1) }}
-        </span>
-        <span v-else>N/A</span>
-      </template>
-      <span v-if="!showYearStats">--</span>
-    </template>
-    <template #cell(tags)="data">
-      <masterGameTagBadge v-for="tag in data.item.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
-    </template>
-  </b-table>
-  <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
+  </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 import type { BTableSortBy, BTableSortByOrder, TableField } from 'bootstrap-vue-next';
 
-import { MasterGameYearViewModel } from '@/api/clients';
+import type { MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate, numericComparer } from '@/globalFunctions';
 import { formatPercent, formatScore } from '@/utilities/formatters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
+import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 
 interface MasterGamesTableData {
-  totalRows: number;
   currentPage: number;
   perPage: number;
   sortBy: BTableSortBy[];
-  filter: string;
-  filterOn: string[];
 }
 
 interface SortOption {
@@ -167,28 +150,38 @@ export default defineComponent({
     return {
       gameFields,
       pageOptions,
-      sortOptions
+      sortOptions,
+      tableIsSmall: useMediaQuery('(max-width: 499.98px)')
     };
   },
   components: {
+    LoadingSpinner,
     MasterGamePopover,
     MasterGameTagBadge
   },
   props: {
+    // The games the filters leave
     masterGames: { type: Array as PropType<MasterGameYearViewModel[]>, required: true },
-    showYearStats: { type: Boolean, required: true }
+    // How many games there are before any filter
+    totalGames: { type: Number, required: true },
+    showYearStats: { type: Boolean, required: true },
+    // While the page fetches a new list, a spinner takes the table's place
+    loading: { type: Boolean, default: false }
   },
   data(): MasterGamesTableData {
     return {
-      totalRows: 1,
       currentPage: 1,
       perPage: 50,
-      sortBy: [{ key: 'dateAdjustedHypeFactor', order: 'desc' }],
-      filter: '',
-      filterOn: []
+      sortBy: [{ key: 'dateAdjustedHypeFactor', order: 'desc' }]
     };
   },
   computed: {
+    totalRows(): number {
+      return this.masterGames.length;
+    },
+    noGameMatches(): boolean {
+      return this.totalGames > 0 && this.masterGames.length === 0;
+    },
     activeSort(): BTableSortBy | undefined {
       return this.sortBy.find((sort) => sort.order);
     },
@@ -207,29 +200,13 @@ export default defineComponent({
       set(order: BTableSortByOrder) {
         this.sortBy = [{ key: this.sortKey, order }];
       }
-    },
-    tableIsSmall(): boolean {
-      if (window.innerWidth < 500) {
-        return true;
-      }
-
-      return false;
     }
   },
   watch: {
+    // A new list or new filters start from the first page.
     masterGames() {
-      // bootstrap-vue-next emits filtered only when the filter or sort changes, not the items.
-      this.filter = '';
-      this.totalRows = this.masterGames.length;
       this.currentPage = 1;
-    },
-    filterOn() {
-      // Nor when the filter function's answers do.
-      this.onFiltered(this.masterGames.filter(this.filterGames));
     }
-  },
-  created() {
-    this.totalRows = this.masterGames.length;
   },
   methods: {
     formatPercent,
@@ -237,51 +214,72 @@ export default defineComponent({
     getReleaseDate(game: MasterGameYearViewModel): string {
       return formatMasterGameReleaseDate(game, false);
     },
-    openCriticLink,
-    onFiltered(filteredItems: readonly MasterGameYearViewModel[]) {
-      // Trigger pagination to update the number of buttons/pages due to filtering
-      this.totalRows = filteredItems.length;
-      this.currentPage = 1;
-    },
-    filterGames(item: Readonly<MasterGameYearViewModel>) {
-      if (!this.filter) {
-        return true;
-      }
-
-      if (this.filterOn.length === 0 || this.filterOn.includes('gameName')) {
-        let normalizedFilter = this.filter
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase();
-        let normalizedGameName = item.gameName
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase();
-        if (normalizedGameName.includes(normalizedFilter)) {
-          return true;
-        }
-      }
-
-      if (this.filterOn.length === 0 || this.filterOn.includes('estimatedReleaseDate')) {
-        if (item.estimatedReleaseDate.toLowerCase().includes(this.filter.toLowerCase())) {
-          return true;
-        }
-      }
-
-      if (this.filterOn.length === 0 || this.filterOn.includes('readableTags')) {
-        let allTags = item.readableTags.join().toLowerCase();
-        if (allTags.includes(this.filter.toLowerCase())) {
-          return true;
-        }
-      }
-
-      return false;
-    }
+    openCriticLink
   }
 });
 </script>
 <style scoped>
-.table-controls {
-  margin-bottom: 15px;
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.toolbar-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar-field > label {
+  padding: 0;
+  white-space: nowrap;
+}
+
+/* The sort takes the line on a phone, and a set width beside the page size from sm */
+.toolbar-sort {
+  flex: 1 1 100%;
+}
+
+.sort-group {
+  flex: 1 1 auto;
+}
+
+.per-page {
+  width: 5.5rem;
+}
+
+.toolbar-pagination {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+
+@media (min-width: 576px) {
+  .toolbar-sort {
+    flex: 0 1 20rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .toolbar-pagination {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+}
+
+.no-matching-games {
+  text-align: center;
+}
+
+/* The direction keeps room for Desc; the column takes the rest */
+.input-group > .sort-key {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.input-group > .sort-order {
+  flex: 0 0 5.5rem;
 }
 </style>

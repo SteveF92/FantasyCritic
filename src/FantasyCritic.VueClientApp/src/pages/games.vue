@@ -18,47 +18,47 @@
     </ul>
   </nav>
 
-  <div class="special-selectors text-well">
-    <div v-if="isPlusUser">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <label for="master-games-league" class="form-label mb-0">View Games for League</label>
-        <b-form-select id="master-games-league" v-model="selectedLeague" class="league-selector" @update:model-value="fetchGamesForYear">
-          <template #first>
-            <option :value="null">-- none --</option>
-          </template>
-          <option v-for="league in myLeaguesForYear" :key="league.leagueID" :value="league">
-            {{ league.leagueName }}
-          </option>
-        </b-form-select>
-      </div>
-      <b-button v-show="selectedLeague && (eligibilityFilter || takenStatusFilter)" variant="info" class="clear-league-filter-button" @click="clearLeagueFilter">Clear League Filter</b-button>
-      <b-form-group v-show="selectedLeague" class="mb-3">
-        <b-form-radio v-model="eligibilityFilter" value="eligibleOnly">Show only eligible games</b-form-radio>
-        <b-form-radio v-model="eligibilityFilter" value="eligibleInOpenSlotOnly">Show only games eligible in open slot</b-form-radio>
-        <b-form-radio v-model="eligibilityFilter" value="ineligibleOnly">Show only ineligible games</b-form-radio>
-      </b-form-group>
-      <b-form-group v-show="selectedLeague" class="mb-3">
-        <b-form-radio v-model="takenStatusFilter" value="taken">Show only games currently taken</b-form-radio>
-        <b-form-radio v-model="takenStatusFilter" value="notTaken">Show only games not currently taken</b-form-radio>
-      </b-form-group>
-    </div>
-    <b-form-checkbox v-model="unreleasedOnlyFilter">Show only unreleased games</b-form-checkbox>
+  <!-- From xl, as the panel expects, the filters are a column beside the table; below it, a panel above it. While a list
+       loads, or if it fails to, the panel stays, so the league just chosen is still there to change. -->
+  <div class="master-games-layout">
+    <masterGameFilterPanel
+      :filters="filters"
+      :leagues="myLeaguesForYear"
+      :selected-league="selectedLeague"
+      :league-filters="leagueFilters"
+      :matching-games="filteredGames.length"
+      :total-games="totalGames"
+      :loading="load.isBusy"
+      @change-filters="changeFilters"
+      @change-league-filters="changeLeagueFilters"
+      @change-league="changeLeague"
+      @reset-filters="resetFilters" />
+    <masterGamesTable :master-games="filteredGames" :total-games="totalGames" :show-year-stats="selectedYearIsOpenForPlayOrFinished" :loading="load.isBusy" />
   </div>
-
-  <masterGamesTable v-if="!load.isBusy && !load.errorInfo" :master-games="gamesToShow" :show-year-stats="selectedYearIsOpenForPlayOrFinished"></masterGamesTable>
-  <loadingSpinner v-else-if="load.isBusy" />
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
-import { type RouteLocationRaw } from 'vue-router';
+import { type LocationQuery, type LocationQueryRaw, type RouteLocationRaw } from 'vue-router';
 
 import { gameClient, leagueClient, type LeagueWithStatusViewModel, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
+import {
+  defaultLeagueGameFilters,
+  defaultMasterGameFilters,
+  filtersFromQuery,
+  leagueGameMatchesFilters,
+  masterGameFilterQueryKeys,
+  masterGameMatchesFilters,
+  queryFromFilters,
+  sameQuery,
+  type LeagueGameFilters,
+  type MasterGameFilters
+} from '@/utilities/masterGameFilters';
+import MasterGameFilterPanel from '@/components/games/masterGameFilterPanel.vue';
 import MasterGamesTable from '@/components/games/masterGamesTable.vue';
-import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -76,9 +76,10 @@ interface NavButton {
 
 interface GamesData {
   selectedYear: number;
-  eligibilityFilter: string | null;
-  takenStatusFilter: string | null;
-  unreleasedOnlyFilter: boolean;
+  // For every list, and kept in the URL
+  filters: MasterGameFilters;
+  // Only for a league's list, and left out of the URL, as the league is
+  leagueFilters: LeagueGameFilters;
   flatMasterGameYears: MasterGameYearViewModel[] | null;
   possibleMasterGameYears: PossibleMasterGameYearViewModel[] | null;
   myLeaguesForYear: LeagueWithStatusViewModel[];
@@ -102,15 +103,14 @@ export default defineComponent({
     return { load: useRequest(), loadLeagues: useRequest() };
   },
   components: {
-    MasterGamesTable,
-    LoadingSpinner
+    MasterGameFilterPanel,
+    MasterGamesTable
   },
   data(): GamesData {
     return {
       selectedYear: useInterLeagueStore().supportedYears.filter((x) => x.openForPlay)[0].year,
-      eligibilityFilter: null,
-      takenStatusFilter: null,
-      unreleasedOnlyFilter: false,
+      filters: defaultMasterGameFilters(),
+      leagueFilters: defaultLeagueGameFilters(),
       flatMasterGameYears: null,
       possibleMasterGameYears: null,
       myLeaguesForYear: [],
@@ -118,7 +118,7 @@ export default defineComponent({
     };
   },
   computed: {
-    ...mapState(useAuthStore, ['isPlusUser', 'isAuth']),
+    ...mapState(useAuthStore, ['isAuth']),
     ...mapState(useInterLeagueStore, ['supportedYears']),
     selectableYears(): number[] {
       return this.supportedYears.map((x) => x.year);
@@ -131,50 +131,58 @@ export default defineComponent({
       items.push(...unconditionalNavItems);
       return items;
     },
-    gamesToShow(): MasterGameYearViewModel[] {
-      if (this.flatMasterGameYears) {
-        if (!this.unreleasedOnlyFilter) {
-          return this.flatMasterGameYears;
-        }
-
-        return this.flatMasterGameYears.filter((x) => !x.isReleased);
-      }
-
-      if (this.possibleMasterGameYears) {
-        let filteredGames = this.possibleMasterGameYears;
-        if (this.eligibilityFilter === 'eligibleOnly') {
-          filteredGames = filteredGames.filter((x) => x.isEligible);
-        } else if (this.eligibilityFilter === 'eligibleInOpenSlotOnly') {
-          filteredGames = filteredGames.filter((x) => x.isEligibleInOpenSlot);
-        } else if (this.eligibilityFilter === 'ineligibleOnly') {
-          filteredGames = filteredGames.filter((x) => !x.isEligible);
-        }
-
-        if (this.takenStatusFilter === 'taken') {
-          filteredGames = filteredGames.filter((x) => x.taken);
-        } else if (this.takenStatusFilter === 'notTaken') {
-          filteredGames = filteredGames.filter((x) => !x.taken);
-        }
-
-        if (this.unreleasedOnlyFilter) {
-          filteredGames = filteredGames.filter((x) => !x.isReleased);
-        }
-
-        const flattenedGames = filteredGames.map((v) => v.masterGame);
-        return flattenedGames;
-      }
-
-      return [];
+    filterQuery(): LocationQueryRaw {
+      return queryFromFilters(this.filters);
+    },
+    totalGames(): number {
+      return (this.possibleMasterGameYears ?? this.flatMasterGameYears ?? []).length;
+    },
+    filteredGames(): MasterGameYearViewModel[] {
+      const games = this.possibleMasterGameYears
+        ? this.possibleMasterGameYears.filter((x) => leagueGameMatchesFilters(x, this.leagueFilters)).map((x) => x.masterGame)
+        : (this.flatMasterGameYears ?? []);
+      return games.filter((x) => masterGameMatchesFilters(x, this.filters));
     },
     selectedYearIsOpenForPlayOrFinished(): boolean {
       const selectedYear = this.supportedYears.filter((x) => x.year === this.selectedYear)[0];
       return selectedYear.openForPlay || selectedYear.finished;
     }
   },
+  watch: {
+    // Replaced, not pushed, so filtering adds no history: Back still leaves the page, and coming back restores the filters.
+    filterQuery(filterQuery: LocationQueryRaw) {
+      if (!this.isOwnRoute()) {
+        return;
+      }
+
+      const otherQuery = Object.fromEntries(Object.entries(this.$route.query).filter(([key]) => !(masterGameFilterQueryKeys as readonly string[]).includes(key)));
+      const query = { ...otherQuery, ...filterQuery };
+      if (!sameQuery(query, this.$route.query)) {
+        this.$router.replace({ query });
+      }
+    },
+    // As when the menu's Games link is followed from a filtered list
+    '$route.query'(query: LocationQuery) {
+      if (this.isOwnRoute()) {
+        this.applyQuery(query);
+      }
+    }
+  },
   async created() {
+    this.applyQuery(this.$route.query);
     await Promise.all([this.fetchGamesForYear(), this.fetchMyLeaguesForYear()]);
   },
   methods: {
+    // Leaving changes the route before this page goes, and the new page's query isn't ours.
+    isOwnRoute(): boolean {
+      return this.$route.name === 'games';
+    },
+    applyQuery(query: LocationQuery) {
+      const filters = filtersFromQuery(query, new Set(useInterLeagueStore().allTags.map((x) => x.name)));
+      if (!sameQuery(queryFromFilters(filters), this.filterQuery)) {
+        this.filters = filters;
+      }
+    },
     async fetchGamesForYear(): Promise<void> {
       this.flatMasterGameYears = null;
       this.possibleMasterGameYears = null;
@@ -207,14 +215,26 @@ export default defineComponent({
     },
     async changeYear() {
       this.selectedLeague = null;
-      this.eligibilityFilter = null;
-      this.takenStatusFilter = null;
+      this.clearLeagueFilters();
       await Promise.all([this.fetchGamesForYear(), this.fetchMyLeaguesForYear()]);
     },
-    clearLeagueFilter() {
-      this.eligibilityFilter = null;
-      this.takenStatusFilter = null;
-      this.unreleasedOnlyFilter = false;
+    async changeLeague(league: LeagueWithStatusViewModel | null) {
+      this.selectedLeague = league;
+      await this.fetchGamesForYear();
+    },
+    changeFilters(changes: Partial<MasterGameFilters>) {
+      this.filters = { ...this.filters, ...changes };
+    },
+    changeLeagueFilters(changes: Partial<LeagueGameFilters>) {
+      this.leagueFilters = { ...this.leagueFilters, ...changes };
+    },
+    clearLeagueFilters() {
+      this.leagueFilters = defaultLeagueGameFilters();
+    },
+    // The league stays: it is which list to show, not a filter on it
+    resetFilters() {
+      this.filters = defaultMasterGameFilters();
+      this.clearLeagueFilters();
     }
   }
 });
@@ -243,21 +263,12 @@ export default defineComponent({
   user-select: none;
 }
 
-.league-selector {
-  width: 250px;
-}
-
-.special-selectors {
-  margin: 10px;
-  flex-wrap: wrap;
-}
-
-.special-selectors div {
-  margin-right: 10px;
-}
-
-.clear-league-filter-button {
-  margin-top: 10px;
-  margin-bottom: 10px;
+@media (min-width: 1200px) {
+  .master-games-layout {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
 }
 </style>
