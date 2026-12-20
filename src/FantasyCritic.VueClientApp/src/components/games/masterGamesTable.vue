@@ -1,187 +1,91 @@
 <template>
-  <!-- From xl the filters are a column beside the table, always open; below it, a panel above the table that opens and closes -->
-  <div class="master-games-layout" :class="{ 'filters-beside': filtersBeside }">
-    <div class="text-well table-controls">
-      <!-- Closed, the panel is one line: the button that opens it, what is set, the count and the way back to every game -->
-      <div class="panel-summary">
-        <b-button
-          v-if="!filtersBeside"
-          id="filter-panel-toggle"
-          variant="secondary"
-          size="sm"
-          :aria-expanded="panelOpen ? 'true' : 'false'"
-          aria-controls="filter-panel-body"
-          @click="panelOpen = !panelOpen">
-          <font-awesome-icon icon="sliders" />
-          Search &amp; Filters
-          <font-awesome-icon :icon="panelOpen ? 'chevron-up' : 'chevron-down'" />
-        </b-button>
+  <div>
+    <!-- Only when the filters leave nothing: a list that is empty to begin with, as for a year with no games yet, keeps its empty table. -->
+    <loadingSpinner v-if="loading" />
+    <p v-else-if="noGameMatches" id="no-matching-games" class="text-well no-matching-games">No matching games were found.</p>
+    <template v-else>
+      <!-- How to show it, on top of the table it shapes: each label beside its control, and the pages to the right from md -->
+      <div class="table-toolbar">
+        <div class="toolbar-field toolbar-sort">
+          <label for="sort-by-select" class="col-form-label-sm">Sort</label>
+          <b-input-group size="sm" class="sort-group">
+            <b-form-select id="sort-by-select" v-model="sortKey" :options="sortOptions" class="sort-key">
+              <template #first>
+                <option value="">-- none --</option>
+              </template>
+            </b-form-select>
 
-        <!-- With the panel open its controls say the same, so the chips are for when it is closed. The league's come first, as its options do. -->
-        <div v-if="!panelShown" class="filter-chips">
-          <slot name="summary"></slot>
-          <filterChip v-if="filters.name" :label="`Name: ${filters.name}`" @remove="setFilters({ name: '' })" />
-          <!-- The same choice as the panel's, ready to change, for the tags that follow it -->
-          <b-form-radio-group
-            v-if="filters.tagNames.length > 1"
-            id="tag-match-summary-input"
-            v-model="tagMatch"
-            :options="tagMatchOptions"
-            buttons
-            button-variant="outline-primary"
-            size="sm"
-            class="tag-match-summary" />
-          <masterGameTagBadge v-for="tagName in filters.tagNames" :key="tagName" :tag-name="tagName" no-popover :remove="() => removeTag(tagName)" />
-          <filterChip v-if="releaseDateLabel" :label="`Release Date: ${releaseDateLabel}`" @remove="setFilters({ releaseDateFrom: null, releaseDateTo: null })" />
-          <filterChip v-if="filters.unreleasedOnly" :label="unreleasedOnlyText" @remove="setFilters({ unreleasedOnly: false })" />
+            <b-form-select v-model="sortOrder" :disabled="!sortKey" aria-label="Sort Direction" size="sm" class="sort-order">
+              <option value="asc">Asc</option>
+              <option value="desc">Desc</option>
+            </b-form-select>
+          </b-input-group>
         </div>
 
-        <!-- A status, so a screen reader hears the count change -->
-        <div v-if="anyFilterSet" class="filter-summary">
-          <p v-if="!loading" id="result-count" role="status" class="mb-0">Matching Games: {{ masterGames.length }} / {{ totalGames }}</p>
-          <b-button id="clear-filters-button" variant="secondary" size="sm" @click="$emit('resetFilters')">Reset Filters</b-button>
+        <div class="toolbar-field">
+          <label for="per-page-select" class="col-form-label-sm">Per page</label>
+          <b-form-select id="per-page-select" v-model="perPage" :options="pageOptions" size="sm" class="per-page"></b-form-select>
         </div>
+
+        <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" size="sm" class="toolbar-pagination my-0"></b-pagination>
       </div>
 
-      <b-collapse id="filter-panel-body" :model-value="panelShown" @update:model-value="panelOpen = $event">
-        <hr v-if="!filtersBeside || anyFilterSet" class="table-controls-divider" />
-
-        <!-- The page's league options, for which games are in the list, come first, set apart from the filters on any list -->
-        <template v-if="$slots.context">
-          <slot name="context"></slot>
-          <hr class="table-controls-divider" />
+      <!-- The scroll box is the window's height under the nav, so once scrolled to, the table fits the screen and its header stays in view -->
+      <b-table
+        v-model:sort-by="sortBy"
+        :items="masterGames"
+        :fields="gameFields"
+        bordered
+        :small="tableIsSmall"
+        responsive
+        :per-page="perPage"
+        :current-page="currentPage"
+        striped
+        primary-key="masterGameID"
+        sticky-header="calc(100vh - var(--top-nav-height, 0px))">
+        <template #cell(gameName)="data">
+          <masterGamePopover :master-game="data.item"></masterGamePopover>
         </template>
-
-        <!-- What to show: on a phone one per line; from md the name and the dates share a line, and the tags, which grow with each
-         one chosen, get one of their own; in the column beside the table, one per line again -->
-        <b-row class="g-3">
-          <b-col cols="12" md="6">
-            <b-form-group label="Name" label-for="name-filter-input" label-size="sm" class="mb-0">
-              <b-form-input id="name-filter-input" v-model="nameFilter" type="search" placeholder="Type to Search" debounce="300" size="sm"></b-form-input>
-            </b-form-group>
-          </b-col>
-
-          <b-col cols="12" class="order-md-last">
-            <b-form-group label="Tags" label-for="tag-filter-input" label-size="sm" class="mb-0">
-              <div class="tag-filter">
-                <masterGameTagSelector id="tag-filter-input" v-model="selectedTags" include-system size="sm" class="tag-filter-selector" />
-                <!-- With one tag or none, all and any are the same, so the choice waits for two. It stays in place so the field keeps its width. -->
-                <b-form-radio-group
-                  id="tag-match-input"
-                  v-model="tagMatch"
-                  :options="tagMatchOptions"
-                  :disabled="filters.tagNames.length < 2"
-                  buttons
-                  button-variant="outline-primary"
-                  size="sm"
-                  class="tag-match" />
-              </div>
-            </b-form-group>
-          </b-col>
-
-          <b-col cols="12" md="6">
-            <!-- A label like the others; it names the first date, and each date's own name says which end it is -->
-            <b-form-group label="Release Date" label-for="release-date-from-input" label-size="sm" class="mb-0">
-              <div class="release-date-range">
-                <dateInput id="release-date-from-input" v-model="releaseDateFrom" :max="filters.releaseDateTo ?? undefined" aria-label="From Date" class="form-control-sm" />
-                <span aria-hidden="true">&ndash;</span>
-                <dateInput id="release-date-to-input" v-model="releaseDateTo" :min="filters.releaseDateFrom ?? undefined" aria-label="To Date" class="form-control-sm" />
-              </div>
-            </b-form-group>
-            <b-form-checkbox id="unreleased-only-input" v-model="unreleasedOnly" class="mt-2">{{ unreleasedOnlyText }}</b-form-checkbox>
-          </b-col>
-        </b-row>
-      </b-collapse>
-    </div>
-
-    <div class="master-games-main">
-      <!-- Only when the filters leave nothing: a list that is empty to begin with, as for a year with no games yet, keeps its empty table. -->
-      <loadingSpinner v-if="loading" />
-      <p v-else-if="noGameMatches" id="no-matching-games" class="text-well no-matching-games">No matching games were found.</p>
-      <template v-else>
-        <!-- How to show it, on top of the table it shapes: each label beside its control, and the pages to the right from md -->
-        <div class="table-toolbar">
-          <div class="toolbar-field toolbar-sort">
-            <label for="sort-by-select" class="col-form-label-sm">Sort</label>
-            <b-input-group size="sm" class="sort-group">
-              <b-form-select id="sort-by-select" v-model="sortKey" :options="sortOptions" class="sort-key">
-                <template #first>
-                  <option value="">-- none --</option>
-                </template>
-              </b-form-select>
-
-              <b-form-select v-model="sortOrder" :disabled="!sortKey" aria-label="Sort Direction" size="sm" class="sort-order">
-                <option value="asc">Asc</option>
-                <option value="desc">Desc</option>
-              </b-form-select>
-            </b-input-group>
-          </div>
-
-          <div class="toolbar-field">
-            <label for="per-page-select" class="col-form-label-sm">Per page</label>
-            <b-form-select id="per-page-select" v-model="perPage" :options="pageOptions" size="sm" class="per-page"></b-form-select>
-          </div>
-
-          <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" size="sm" class="toolbar-pagination my-0"></b-pagination>
-        </div>
-
-        <!-- The scroll box is the window's height under the nav, so once scrolled to, the table fits the screen and its header stays in view -->
-        <b-table
-          v-model:sort-by="sortBy"
-          :items="masterGames"
-          :fields="gameFields"
-          bordered
-          :small="tableIsSmall"
-          responsive
-          :per-page="perPage"
-          :current-page="currentPage"
-          striped
-          primary-key="masterGameID"
-          sticky-header="calc(100vh - var(--top-nav-height, 0px))">
-          <template #cell(gameName)="data">
-            <masterGamePopover :master-game="data.item"></masterGamePopover>
+        <template #cell(maximumReleaseDate)="data">
+          {{ getReleaseDate(data.item) }}
+        </template>
+        <template #cell(criticScore)="data">
+          <a v-if="data.item.openCriticID && data.item.criticScore" :href="openCriticLink(data.item)" target="_blank">
+            <strong>
+              OpenCritic
+              <font-awesome-icon icon="external-link-alt" />
+            </strong>
+          </a>
+          <span v-else>--</span>
+        </template>
+        <template #cell(dateAdjustedHypeFactor)="data">
+          <span v-if="showYearStats">{{ formatScore(data.item.dateAdjustedHypeFactor, 1) }}</span>
+          <span v-if="!showYearStats">--</span>
+        </template>
+        <template #cell(projectedOrRealFantasyPoints)="data">
+          <span v-if="data.item.fantasyPoints !== null">{{ formatScore(data.item.fantasyPoints, 1) }}</span>
+          <span v-if="data.item.fantasyPoints === null && showYearStats" class="projected-text">~{{ formatScore(data.item.projectedFantasyPoints, 1) }}</span>
+          <span v-if="data.item.fantasyPoints === null && !showYearStats" class="projected-text">--</span>
+        </template>
+        <template #cell(eligiblePercentStandardGame)="data">
+          <span v-if="showYearStats">{{ formatPercent(data.item.eligiblePercentStandardGame, 1) }}</span>
+          <span v-if="!showYearStats">--</span>
+        </template>
+        <template #cell(adjustedPercentCounterPick)="data">
+          <template v-if="showYearStats">
+            <span v-if="data.item.adjustedPercentCounterPick !== null">
+              {{ formatPercent(data.item.adjustedPercentCounterPick, 1) }}
+            </span>
+            <span v-else>N/A</span>
           </template>
-          <template #cell(maximumReleaseDate)="data">
-            {{ getReleaseDate(data.item) }}
-          </template>
-          <template #cell(criticScore)="data">
-            <a v-if="data.item.openCriticID && data.item.criticScore" :href="openCriticLink(data.item)" target="_blank">
-              <strong>
-                OpenCritic
-                <font-awesome-icon icon="external-link-alt" />
-              </strong>
-            </a>
-            <span v-else>--</span>
-          </template>
-          <template #cell(dateAdjustedHypeFactor)="data">
-            <span v-if="showYearStats">{{ formatScore(data.item.dateAdjustedHypeFactor, 1) }}</span>
-            <span v-if="!showYearStats">--</span>
-          </template>
-          <template #cell(projectedOrRealFantasyPoints)="data">
-            <span v-if="data.item.fantasyPoints !== null">{{ formatScore(data.item.fantasyPoints, 1) }}</span>
-            <span v-if="data.item.fantasyPoints === null && showYearStats" class="projected-text">~{{ formatScore(data.item.projectedFantasyPoints, 1) }}</span>
-            <span v-if="data.item.fantasyPoints === null && !showYearStats" class="projected-text">--</span>
-          </template>
-          <template #cell(eligiblePercentStandardGame)="data">
-            <span v-if="showYearStats">{{ formatPercent(data.item.eligiblePercentStandardGame, 1) }}</span>
-            <span v-if="!showYearStats">--</span>
-          </template>
-          <template #cell(adjustedPercentCounterPick)="data">
-            <template v-if="showYearStats">
-              <span v-if="data.item.adjustedPercentCounterPick !== null">
-                {{ formatPercent(data.item.adjustedPercentCounterPick, 1) }}
-              </span>
-              <span v-else>N/A</span>
-            </template>
-            <span v-if="!showYearStats">--</span>
-          </template>
-          <template #cell(tags)="data">
-            <masterGameTagBadge v-for="tag in data.item.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
-          </template>
-        </b-table>
-        <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
-      </template>
-    </div>
+          <span v-if="!showYearStats">--</span>
+        </template>
+        <template #cell(tags)="data">
+          <masterGameTagBadge v-for="tag in data.item.tags" :key="tag" :tag-name="tag" short></masterGameTagBadge>
+        </template>
+      </b-table>
+      <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="perPage" align="fill" size="sm" class="my-0"></b-pagination>
+    </template>
   </div>
 </template>
 
@@ -189,34 +93,25 @@
 import { defineComponent, type PropType } from 'vue';
 import type { BTableSortBy, BTableSortByOrder, TableField } from 'bootstrap-vue-next';
 
-import type { MasterGameTagViewModel, MasterGameYearViewModel } from '@/api/clients';
+import type { MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate, numericComparer } from '@/globalFunctions';
-import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatPercent, formatScore } from '@/utilities/formatters';
-import type { MasterGameFilters, TagMatch } from '@/utilities/masterGameFilters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
-import DateInput from '@/components/generic/dateInput.vue';
-import FilterChip from '@/components/generic/filterChip.vue';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
-import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 
 interface MasterGamesTableData {
   currentPage: number;
   perPage: number;
   sortBy: BTableSortBy[];
-  panelOpen: boolean;
 }
 
 interface SortOption {
   text: string;
   value: string;
 }
-
-// The words of the option, once, for its control and for its chip while the panel is closed
-const unreleasedOnlyText = 'Show only unreleased games';
 
 export default defineComponent({
   setup() {
@@ -245,10 +140,6 @@ export default defineComponent({
       { key: 'tags', label: 'Tags', thClass: ['bg-primary', 'd-none', 'd-lg-table-cell'], tdClass: ['d-none', 'd-lg-table-cell'] }
     ];
     const pageOptions: number[] = [10, 50, 100, 1000];
-    const tagMatchOptions: { text: string; value: TagMatch }[] = [
-      { text: 'ALL', value: 'all' },
-      { text: 'ANY', value: 'any' }
-    ];
 
     const sortOptions: SortOption[] = gameFields
       .filter((f) => f.sortable)
@@ -259,114 +150,34 @@ export default defineComponent({
     return {
       gameFields,
       pageOptions,
-      tagMatchOptions,
       sortOptions,
-      unreleasedOnlyText,
-      tableIsSmall: useMediaQuery('(max-width: 499.98px)'),
-      filtersBeside: useMediaQuery('(min-width: 1200px)')
+      tableIsSmall: useMediaQuery('(max-width: 499.98px)')
     };
   },
   components: {
-    DateInput,
-    FilterChip,
     LoadingSpinner,
     MasterGamePopover,
-    MasterGameTagBadge,
-    MasterGameTagSelector
+    MasterGameTagBadge
   },
   props: {
-    // Already filtered: the page applies the filters, and this shows their controls and what they leave
+    // The games the filters leave
     masterGames: { type: Array as PropType<MasterGameYearViewModel[]>, required: true },
     // How many games there are before any filter
     totalGames: { type: Number, required: true },
-    filters: { type: Object as PropType<MasterGameFilters>, required: true },
-    // Whether any is set, the page's league filters included
-    anyFilterSet: { type: Boolean, required: true },
     showYearStats: { type: Boolean, required: true },
-    // While the page fetches a new list: the filters stay, and a spinner takes the table's place
+    // While the page fetches a new list, a spinner takes the table's place
     loading: { type: Boolean, default: false }
-  },
-  emits: {
-    // Only what changed, for the page to merge. Leaving the name box applies it at once, so two changes can come before the
-    // prop follows the first, and a whole set of filters made from the prop would undo it.
-    changeFilters: (_changes: Partial<MasterGameFilters>) => true,
-    resetFilters: () => true
   },
   data(): MasterGamesTableData {
     return {
       currentPage: 1,
       perPage: 50,
-      sortBy: [{ key: 'dateAdjustedHypeFactor', order: 'desc' }],
-      // Closed to begin with, even when the URL sets filters: their chips show what is applied
-      panelOpen: false
+      sortBy: [{ key: 'dateAdjustedHypeFactor', order: 'desc' }]
     };
   },
   computed: {
-    nameFilter: {
-      get(): string {
-        return this.filters.name;
-      },
-      set(name: string) {
-        this.setFilters({ name });
-      }
-    },
-    // The filters hold the tags' names, and the selector takes the tags themselves
-    selectedTags: {
-      get(): MasterGameTagViewModel[] {
-        const allTags = useInterLeagueStore().allTags;
-        return this.filters.tagNames.flatMap((tagName) => allTags.filter((tag) => tag.name === tagName));
-      },
-      set(tags: MasterGameTagViewModel[]) {
-        this.setFilters({ tagNames: tags.map((x) => x.name) });
-      }
-    },
-    tagMatch: {
-      get(): TagMatch {
-        return this.filters.tagMatch;
-      },
-      set(tagMatch: TagMatch) {
-        this.setFilters({ tagMatch });
-      }
-    },
-    releaseDateFrom: {
-      get(): string | null {
-        return this.filters.releaseDateFrom;
-      },
-      set(releaseDateFrom: string | null) {
-        this.setFilters({ releaseDateFrom });
-      }
-    },
-    releaseDateTo: {
-      get(): string | null {
-        return this.filters.releaseDateTo;
-      },
-      set(releaseDateTo: string | null) {
-        this.setFilters({ releaseDateTo });
-      }
-    },
-    unreleasedOnly: {
-      get(): boolean {
-        return this.filters.unreleasedOnly;
-      },
-      set(unreleasedOnly: boolean) {
-        this.setFilters({ unreleasedOnly });
-      }
-    },
     totalRows(): number {
       return this.masterGames.length;
-    },
-    // Beside the table the filters are always shown; above it, only once opened
-    panelShown(): boolean {
-      return this.filtersBeside || this.panelOpen;
-    },
-    // The range as the panel shows it, an open end left blank
-    releaseDateLabel(): string {
-      const { releaseDateFrom, releaseDateTo } = this.filters;
-      if (!releaseDateFrom && !releaseDateTo) {
-        return '';
-      }
-
-      return `${releaseDateFrom ?? ''} – ${releaseDateTo ?? ''}`.trim();
     },
     noGameMatches(): boolean {
       return this.totalGames > 0 && this.masterGames.length === 0;
@@ -398,12 +209,6 @@ export default defineComponent({
     }
   },
   methods: {
-    setFilters(changes: Partial<MasterGameFilters>) {
-      this.$emit('changeFilters', changes);
-    },
-    removeTag(tagName: string) {
-      this.setFilters({ tagNames: this.filters.tagNames.filter((x) => x !== tagName) });
-    },
     formatPercent,
     formatScore,
     getReleaseDate(game: MasterGameYearViewModel): string {
@@ -414,117 +219,6 @@ export default defineComponent({
 });
 </script>
 <style scoped>
-@media (min-width: 1200px) {
-  .master-games-layout.filters-beside {
-    display: grid;
-    grid-template-columns: 18rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: start;
-  }
-
-  .filters-beside .table-controls {
-    margin-bottom: 0;
-  }
-
-  /* Too narrow for the chosen tags beside the choice: the selector takes the column's width, the choice under it */
-  .filters-beside .tag-filter {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .filters-beside .tag-match {
-    align-self: flex-start;
-  }
-
-  /* The autocomplete keeps its chips to 70% of the field and cuts off what doesn't fit, which in the column is a long
-     tag's name and its ×. Here they get the field's width, wrapping their words, and the typing space goes below them. */
-  .filters-beside .tag-filter :deep(.b-autocomplete-anchor),
-  .filters-beside .tag-filter :deep(.input-group) {
-    flex-wrap: wrap;
-  }
-
-  .filters-beside .tag-filter :deep(.b-autocomplete-selection-tags) {
-    flex: 1 1 100%;
-    max-width: 100%;
-    border-right: var(--bs-border-width) solid var(--bs-border-color);
-    border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0;
-  }
-
-  /* The typing space under the chips: its own left border back, square where it meets them */
-  .filters-beside .tag-filter :deep(.b-autocomplete-selection-tags ~ .b-autocomplete-input-wrapper .form-control) {
-    border-left: var(--bs-border-width) solid var(--bs-border-color);
-    border-top: 0;
-    border-radius: 0 0 0 var(--bs-border-radius);
-  }
-
-  .filters-beside .tag-filter :deep(.b-autocomplete-selection-tags ~ button.b-autocomplete-trigger) {
-    border-top: 0;
-    border-radius: 0 0 var(--bs-border-radius) 0;
-  }
-
-  .filters-beside .tag-filter :deep(.b-autocomplete-selection-tags .badge) {
-    white-space: normal;
-    text-align: left;
-  }
-
-  /* Too narrow for the two dates side by side: one above the other, the dash between */
-  .filters-beside .release-date-range {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.25rem;
-  }
-
-  .filters-beside .release-date-range > span {
-    text-align: center;
-    line-height: 1;
-  }
-
-  /* One control to a line in the column, the page's own options included, whatever widths their columns ask for */
-  .filters-beside .table-controls :deep(.row > *) {
-    flex: 0 0 100%;
-    max-width: 100%;
-  }
-}
-.table-controls {
-  margin-bottom: 0.75rem;
-  padding: 1rem;
-}
-
-/* The button, then the chips taking what is left, then the count and Reset at the end; on a narrow screen they wrap */
-.panel-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-}
-
-.filter-chips {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  min-width: 0;
-}
-
-.filter-chips:empty {
-  display: none;
-}
-
-/* Small enough to sit in the line of chips */
-.tag-match-summary :deep(.btn) {
-  padding: 0 0.4rem;
-  font-size: 0.75rem;
-}
-
-.filter-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-left: auto;
-}
-
 .table-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -577,40 +271,6 @@ export default defineComponent({
 
 .no-matching-games {
   text-align: center;
-}
-
-.table-controls-divider {
-  margin: 1rem 0;
-  border-color: var(--bs-border-color);
-  opacity: 0.5;
-}
-
-.tag-filter {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-/* The selector takes what the match choice leaves, and may shrink, so chips wrap rather than push the choice off the line */
-.tag-filter-selector {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.tag-match {
-  flex: 0 0 auto;
-}
-
-/* The two ends of the range share the line equally, a dash between them */
-.release-date-range {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.release-date-range > input {
-  flex: 1 1 0;
-  min-width: 0;
 }
 
 /* The direction keeps room for Desc; the column takes the rest */

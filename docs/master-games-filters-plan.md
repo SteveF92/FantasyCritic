@@ -72,7 +72,10 @@ out the games they had removed, and a list they emptied showed an empty table in
   clears only those two, no longer unreleased.
 - The league, eligibility and taken stay out of the URL, as a shared link could name a league its reader can't see.
 
-## 6. The panel as its own component
+## 6. The panel as its own component — done
 
 The panel moves out of `masterGamesTable` into `components/games/masterGameFilterPanel.vue`, league options included,
 so the `context` and `summary` slots go and the table is only sort, pages and rows. Nothing the user sees changes.
+
+As built: one thing does. From md to xl, step 5's move of the unreleased checkbox had let the eligibility options slide up
+beside the league, with taken alone below; the two sit side by side under the league again.

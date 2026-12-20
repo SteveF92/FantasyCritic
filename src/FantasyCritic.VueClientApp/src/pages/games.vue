@@ -18,58 +18,23 @@
     </ul>
   </nav>
 
-  <!-- The Plus league options are the panel's first group; the filters for everyone follow them. While a list loads, or
-       if it fails to, the panel stays, so the league just chosen is still there to change. -->
-  <masterGamesTable
-    :filters="filters"
-    :master-games="filteredGames"
-    :total-games="totalGames"
-    :any-filter-set="anyFilterSet"
-    :show-year-stats="selectedYearIsOpenForPlayOrFinished"
-    :loading="load.isBusy"
-    @change-filters="changeFilters"
-    @reset-filters="resetFilters">
-    <!-- With the panel closed, the league options that are set, each with a way to take it off, in the words their controls use -->
-    <template v-if="isPlusUser && selectedLeague" #summary>
-      <filterChip :label="selectedLeague.leagueName" @remove="removeLeague" />
-      <filterChip v-if="eligibilityFilterText" :label="eligibilityFilterText" @remove="leagueFilters.eligibility = null" />
-      <filterChip v-if="takenStatusFilterText" :label="takenStatusFilterText" @remove="leagueFilters.takenStatus = null" />
-    </template>
-    <template v-if="isPlusUser" #context>
-      <b-row class="g-3">
-        <b-col cols="12" md="6">
-          <b-form-group label="View Games for League" label-for="master-games-league" label-size="sm" class="mb-0">
-            <b-form-select id="master-games-league" v-model="selectedLeague" size="sm" @update:model-value="fetchGamesForYear">
-              <template #first>
-                <option :value="null">-- none --</option>
-              </template>
-              <option v-for="league in myLeaguesForYear" :key="league.leagueID" :value="league">
-                {{ league.leagueName }}
-              </option>
-            </b-form-select>
-          </b-form-group>
-        </b-col>
-
-        <template v-if="selectedLeague">
-          <b-col cols="12" md="6">
-            <b-form-group class="mb-0">
-              <b-form-radio v-for="option in eligibilityOptions" :key="option.value" v-model="leagueFilters.eligibility" :value="option.value">{{ option.text }}</b-form-radio>
-            </b-form-group>
-          </b-col>
-
-          <b-col cols="12" md="6">
-            <b-form-group class="mb-0">
-              <b-form-radio v-for="option in takenStatusOptions" :key="option.value" v-model="leagueFilters.takenStatus" :value="option.value">{{ option.text }}</b-form-radio>
-            </b-form-group>
-          </b-col>
-
-          <b-col v-if="anyLeagueFilterSet" cols="12">
-            <b-button variant="info" size="sm" @click="clearLeagueFilters">Clear League Filter</b-button>
-          </b-col>
-        </template>
-      </b-row>
-    </template>
-  </masterGamesTable>
+  <!-- From xl, as the panel expects, the filters are a column beside the table; below it, a panel above it. While a list
+       loads, or if it fails to, the panel stays, so the league just chosen is still there to change. -->
+  <div class="master-games-layout">
+    <masterGameFilterPanel
+      :filters="filters"
+      :leagues="myLeaguesForYear"
+      :selected-league="selectedLeague"
+      :league-filters="leagueFilters"
+      :matching-games="filteredGames.length"
+      :total-games="totalGames"
+      :loading="load.isBusy"
+      @change-filters="changeFilters"
+      @change-league-filters="changeLeagueFilters"
+      @change-league="changeLeague"
+      @reset-filters="resetFilters" />
+    <masterGamesTable :master-games="filteredGames" :total-games="totalGames" :show-year-stats="selectedYearIsOpenForPlayOrFinished" :loading="load.isBusy" />
+  </div>
 </template>
 
 <script lang="ts">
@@ -89,13 +54,11 @@ import {
   masterGameMatchesFilters,
   queryFromFilters,
   sameQuery,
-  type EligibilityFilter,
   type LeagueGameFilters,
-  type MasterGameFilters,
-  type TakenStatusFilter
+  type MasterGameFilters
 } from '@/utilities/masterGameFilters';
+import MasterGameFilterPanel from '@/components/games/masterGameFilterPanel.vue';
 import MasterGamesTable from '@/components/games/masterGamesTable.vue';
-import FilterChip from '@/components/generic/filterChip.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
@@ -135,29 +98,12 @@ const unconditionalNavItems: NavButton[] = [
   { to: { name: 'topBidsAndDrops' }, label: 'Top Bids/Drops' }
 ];
 
-interface FilterOption<T> {
-  value: T;
-  text: string;
-}
-
-// The words of each option, once, for its control and for its chip while the panel is closed
-const eligibilityOptions: FilterOption<EligibilityFilter>[] = [
-  { value: 'eligibleOnly', text: 'Show only eligible games' },
-  { value: 'eligibleInOpenSlotOnly', text: 'Show only games eligible in open slot' },
-  { value: 'ineligibleOnly', text: 'Show only ineligible games' }
-];
-
-const takenStatusOptions: FilterOption<TakenStatusFilter>[] = [
-  { value: 'taken', text: 'Show only games currently taken' },
-  { value: 'notTaken', text: 'Show only games not currently taken' }
-];
-
 export default defineComponent({
   setup() {
-    return { load: useRequest(), loadLeagues: useRequest(), eligibilityOptions, takenStatusOptions };
+    return { load: useRequest(), loadLeagues: useRequest() };
   },
   components: {
-    FilterChip,
+    MasterGameFilterPanel,
     MasterGamesTable
   },
   data(): GamesData {
@@ -172,7 +118,7 @@ export default defineComponent({
     };
   },
   computed: {
-    ...mapState(useAuthStore, ['isPlusUser', 'isAuth']),
+    ...mapState(useAuthStore, ['isAuth']),
     ...mapState(useInterLeagueStore, ['supportedYears']),
     selectableYears(): number[] {
       return this.supportedYears.map((x) => x.year);
@@ -196,19 +142,6 @@ export default defineComponent({
         ? this.possibleMasterGameYears.filter((x) => leagueGameMatchesFilters(x, this.leagueFilters)).map((x) => x.masterGame)
         : (this.flatMasterGameYears ?? []);
       return games.filter((x) => masterGameMatchesFilters(x, this.filters));
-    },
-    // Without a league its filters do nothing, whatever they were left at
-    anyLeagueFilterSet(): boolean {
-      return this.selectedLeague !== null && (this.leagueFilters.eligibility !== null || this.leagueFilters.takenStatus !== null);
-    },
-    anyFilterSet(): boolean {
-      return this.anyLeagueFilterSet || Object.keys(this.filterQuery).length > 0;
-    },
-    eligibilityFilterText(): string | undefined {
-      return eligibilityOptions.find((x) => x.value === this.leagueFilters.eligibility)?.text;
-    },
-    takenStatusFilterText(): string | undefined {
-      return takenStatusOptions.find((x) => x.value === this.leagueFilters.takenStatus)?.text;
     },
     selectedYearIsOpenForPlayOrFinished(): boolean {
       const selectedYear = this.supportedYears.filter((x) => x.year === this.selectedYear)[0];
@@ -285,12 +218,15 @@ export default defineComponent({
       this.clearLeagueFilters();
       await Promise.all([this.fetchGamesForYear(), this.fetchMyLeaguesForYear()]);
     },
-    async removeLeague() {
-      this.selectedLeague = null;
+    async changeLeague(league: LeagueWithStatusViewModel | null) {
+      this.selectedLeague = league;
       await this.fetchGamesForYear();
     },
     changeFilters(changes: Partial<MasterGameFilters>) {
       this.filters = { ...this.filters, ...changes };
+    },
+    changeLeagueFilters(changes: Partial<LeagueGameFilters>) {
+      this.leagueFilters = { ...this.leagueFilters, ...changes };
     },
     clearLeagueFilters() {
       this.leagueFilters = defaultLeagueGameFilters();
@@ -325,5 +261,14 @@ export default defineComponent({
   margin-left: 0.35rem;
   color: var(--bs-gray-600);
   user-select: none;
+}
+
+@media (min-width: 1200px) {
+  .master-games-layout {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
 }
 </style>
