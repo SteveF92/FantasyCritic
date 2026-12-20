@@ -47,10 +47,12 @@
         <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
         <p>
           You can read more in the
-          <a href="/faq#drafting" target="_blank">FAQ</a>, but for example, you can choose to ban 'Yearly Installments' above, but here, specify that one slot
+          <a href="/faq#drafting" target="_blank">FAQ</a>, but for example, you can choose to ban 'Expansion Packs' above, but here, specify that one slot
           <em>must</em>
-          be a yearly installment. Then, every player must have exactly one 'Yearly Installment'.
+          be a expansion pack. Then, every player must have exactly one 'Expansion Pack'.
         </p>
+
+        <p>Slot order is only about appearance. There is nothing that says that your first draft pick must go into the top slot, for example.</p>
       </explainerBox>
       <leagueSlotEditor v-model="slots"></leagueSlotEditor>
     </section>
