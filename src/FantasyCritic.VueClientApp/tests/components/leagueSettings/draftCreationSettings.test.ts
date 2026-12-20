@@ -23,7 +23,7 @@ function mountSettings(drafts: DraftSettingsRequest[]) {
     props: {
       modelValue: drafts,
       standardGames: 12,
-      gameMode: drafts.length > 1 ? 'Multi Draft' : 'Standard',
+      gameMode: drafts.length > 1 ? ('Multi Draft' as const) : ('Standard' as const),
       'onUpdate:modelValue': (modelValue: DraftSettingsRequest[]) => wrapper.setProps({ modelValue })
     },
     global: { components: { ValidationField }, stubs: { FontAwesomeIcon: true } },
