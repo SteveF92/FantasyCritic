@@ -17,13 +17,13 @@
           <font-awesome-icon :icon="panelOpen ? 'chevron-up' : 'chevron-down'" />
         </b-button>
 
-        <!-- With the panel open its controls say the same, so the chips are for when it is closed. The page's own come first, as its options do. -->
+        <!-- With the panel open its controls say the same, so the chips are for when it is closed. The league's come first, as its options do. -->
         <div v-if="!panelShown" class="filter-chips">
           <slot name="summary"></slot>
-          <filterChip v-if="nameFilter" :label="`Name: ${nameFilter}`" @remove="nameFilter = ''" />
+          <filterChip v-if="filters.name" :label="`Name: ${filters.name}`" @remove="setFilters({ name: '' })" />
           <!-- The same choice as the panel's, ready to change, for the tags that follow it -->
           <b-form-radio-group
-            v-if="tagFilter.length > 1"
+            v-if="filters.tagNames.length > 1"
             id="tag-match-summary-input"
             v-model="tagMatch"
             :options="tagMatchOptions"
@@ -31,21 +31,22 @@
             button-variant="outline-primary"
             size="sm"
             class="tag-match-summary" />
-          <masterGameTagBadge v-for="tag in tagFilter" :key="tag.name" :tag-name="tag.name" no-popover :remove="() => removeTag(tag.name)" />
-          <filterChip v-if="releaseDateLabel" :label="`Release Date: ${releaseDateLabel}`" @remove="clearReleaseDates" />
+          <masterGameTagBadge v-for="tagName in filters.tagNames" :key="tagName" :tag-name="tagName" no-popover :remove="() => removeTag(tagName)" />
+          <filterChip v-if="releaseDateLabel" :label="`Release Date: ${releaseDateLabel}`" @remove="setFilters({ releaseDateFrom: null, releaseDateTo: null })" />
+          <filterChip v-if="filters.unreleasedOnly" :label="unreleasedOnlyText" @remove="setFilters({ unreleasedOnly: false })" />
         </div>
 
         <!-- A status, so a screen reader hears the count change -->
         <div v-if="anyFilterSet" class="filter-summary">
-          <p v-if="!loading" id="result-count" role="status" class="mb-0">Matching Games: {{ filteredGames.length }} / {{ masterGames.length }}</p>
-          <b-button id="clear-filters-button" variant="secondary" size="sm" @click="clearFilters">Reset Filters</b-button>
+          <p v-if="!loading" id="result-count" role="status" class="mb-0">Matching Games: {{ masterGames.length }} / {{ totalGames }}</p>
+          <b-button id="clear-filters-button" variant="secondary" size="sm" @click="$emit('resetFilters')">Reset Filters</b-button>
         </div>
       </div>
 
       <b-collapse id="filter-panel-body" :model-value="panelShown" @update:model-value="panelOpen = $event">
         <hr v-if="!filtersBeside || anyFilterSet" class="table-controls-divider" />
 
-        <!-- The page's own options, for which games are in the list, come first, set apart from the filters on that list -->
+        <!-- The page's league options, for which games are in the list, come first, set apart from the filters on any list -->
         <template v-if="$slots.context">
           <slot name="context"></slot>
           <hr class="table-controls-divider" />
@@ -63,13 +64,13 @@
           <b-col cols="12" class="order-md-last">
             <b-form-group label="Tags" label-for="tag-filter-input" label-size="sm" class="mb-0">
               <div class="tag-filter">
-                <masterGameTagSelector id="tag-filter-input" v-model="tagFilter" include-system size="sm" class="tag-filter-selector" />
+                <masterGameTagSelector id="tag-filter-input" v-model="selectedTags" include-system size="sm" class="tag-filter-selector" />
                 <!-- With one tag or none, all and any are the same, so the choice waits for two. It stays in place so the field keeps its width. -->
                 <b-form-radio-group
                   id="tag-match-input"
                   v-model="tagMatch"
                   :options="tagMatchOptions"
-                  :disabled="tagFilter.length < 2"
+                  :disabled="filters.tagNames.length < 2"
                   buttons
                   button-variant="outline-primary"
                   size="sm"
@@ -82,11 +83,12 @@
             <!-- A label like the others; it names the first date, and each date's own name says which end it is -->
             <b-form-group label="Release Date" label-for="release-date-from-input" label-size="sm" class="mb-0">
               <div class="release-date-range">
-                <dateInput id="release-date-from-input" v-model="releaseDateFromFilter" :max="releaseDateToFilter ?? undefined" aria-label="From Date" class="form-control-sm" />
+                <dateInput id="release-date-from-input" v-model="releaseDateFrom" :max="filters.releaseDateTo ?? undefined" aria-label="From Date" class="form-control-sm" />
                 <span aria-hidden="true">&ndash;</span>
-                <dateInput id="release-date-to-input" v-model="releaseDateToFilter" :min="releaseDateFromFilter ?? undefined" aria-label="To Date" class="form-control-sm" />
+                <dateInput id="release-date-to-input" v-model="releaseDateTo" :min="filters.releaseDateFrom ?? undefined" aria-label="To Date" class="form-control-sm" />
               </div>
             </b-form-group>
+            <b-form-checkbox id="unreleased-only-input" v-model="unreleasedOnly" class="mt-2">{{ unreleasedOnlyText }}</b-form-checkbox>
           </b-col>
         </b-row>
       </b-collapse>
@@ -126,7 +128,7 @@
         <!-- The scroll box is the window's height under the nav, so once scrolled to, the table fits the screen and its header stays in view -->
         <b-table
           v-model:sort-by="sortBy"
-          :items="filteredGames"
+          :items="masterGames"
           :fields="gameFields"
           bordered
           :small="tableIsSmall"
@@ -185,14 +187,13 @@
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
-import { useRoute, type LocationQuery, type LocationQueryRaw } from 'vue-router';
 import type { BTableSortBy, BTableSortByOrder, TableField } from 'bootstrap-vue-next';
 
 import type { MasterGameTagViewModel, MasterGameYearViewModel } from '@/api/clients';
 import { formatMasterGameReleaseDate, numericComparer } from '@/globalFunctions';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatPercent, formatScore } from '@/utilities/formatters';
-import { filtersFromQuery, masterGameFilterQueryKeys, masterGameMatchesFilters, queryFromFilters, sameQuery, type MasterGameFilters, type TagMatch } from '@/utilities/masterGameFilters';
+import type { MasterGameFilters, TagMatch } from '@/utilities/masterGameFilters';
 import { openCriticLink } from '@/utilities/openCriticLinks';
 import DateInput from '@/components/generic/dateInput.vue';
 import FilterChip from '@/components/generic/filterChip.vue';
@@ -206,11 +207,6 @@ interface MasterGamesTableData {
   currentPage: number;
   perPage: number;
   sortBy: BTableSortBy[];
-  nameFilter: string;
-  tagFilter: MasterGameTagViewModel[];
-  tagMatch: TagMatch;
-  releaseDateFromFilter: string | null;
-  releaseDateToFilter: string | null;
   panelOpen: boolean;
 }
 
@@ -218,6 +214,9 @@ interface SortOption {
   text: string;
   value: string;
 }
+
+// The words of the option, once, for its control and for its chip while the panel is closed
+const unreleasedOnlyText = 'Show only unreleased games';
 
 export default defineComponent({
   setup() {
@@ -262,10 +261,9 @@ export default defineComponent({
       pageOptions,
       tagMatchOptions,
       sortOptions,
+      unreleasedOnlyText,
       tableIsSmall: useMediaQuery('(max-width: 499.98px)'),
-      filtersBeside: useMediaQuery('(min-width: 1200px)'),
-      // The page the filters' query string belongs to. Leaving it changes the route before this table goes, and the new page's query isn't ours.
-      ownRouteName: useRoute().name
+      filtersBeside: useMediaQuery('(min-width: 1200px)')
     };
   },
   components: {
@@ -277,56 +275,101 @@ export default defineComponent({
     MasterGameTagSelector
   },
   props: {
+    // Already filtered: the page applies the filters, and this shows their controls and what they leave
     masterGames: { type: Array as PropType<MasterGameYearViewModel[]>, required: true },
+    // How many games there are before any filter
+    totalGames: { type: Number, required: true },
+    filters: { type: Object as PropType<MasterGameFilters>, required: true },
+    // Whether any is set, the page's league filters included
+    anyFilterSet: { type: Boolean, required: true },
     showYearStats: { type: Boolean, required: true },
     // While the page fetches a new list: the filters stay, and a spinner takes the table's place
     loading: { type: Boolean, default: false }
+  },
+  emits: {
+    // Only what changed, for the page to merge. Leaving the name box applies it at once, so two changes can come before the
+    // prop follows the first, and a whole set of filters made from the prop would undo it.
+    changeFilters: (_changes: Partial<MasterGameFilters>) => true,
+    resetFilters: () => true
   },
   data(): MasterGamesTableData {
     return {
       currentPage: 1,
       perPage: 50,
       sortBy: [{ key: 'dateAdjustedHypeFactor', order: 'desc' }],
-      nameFilter: '',
-      tagFilter: [],
-      tagMatch: 'all',
-      releaseDateFromFilter: null,
-      releaseDateToFilter: null,
       // Closed to begin with, even when the URL sets filters: their chips show what is applied
       panelOpen: false
     };
   },
   computed: {
-    filters(): MasterGameFilters {
-      return { name: this.nameFilter, tagNames: this.tagFilter.map((x) => x.name), tagMatch: this.tagMatch, releaseDateFrom: this.releaseDateFromFilter, releaseDateTo: this.releaseDateToFilter };
+    nameFilter: {
+      get(): string {
+        return this.filters.name;
+      },
+      set(name: string) {
+        this.setFilters({ name });
+      }
     },
-    filterQuery(): LocationQueryRaw {
-      return queryFromFilters(this.filters);
+    // The filters hold the tags' names, and the selector takes the tags themselves
+    selectedTags: {
+      get(): MasterGameTagViewModel[] {
+        const allTags = useInterLeagueStore().allTags;
+        return this.filters.tagNames.flatMap((tagName) => allTags.filter((tag) => tag.name === tagName));
+      },
+      set(tags: MasterGameTagViewModel[]) {
+        this.setFilters({ tagNames: tags.map((x) => x.name) });
+      }
     },
-    // Filtered here rather than by the table, which runs its filter function only while its filter string is set
-    filteredGames(): MasterGameYearViewModel[] {
-      return this.masterGames.filter((game) => masterGameMatchesFilters(game, this.filters));
+    tagMatch: {
+      get(): TagMatch {
+        return this.filters.tagMatch;
+      },
+      set(tagMatch: TagMatch) {
+        this.setFilters({ tagMatch });
+      }
+    },
+    releaseDateFrom: {
+      get(): string | null {
+        return this.filters.releaseDateFrom;
+      },
+      set(releaseDateFrom: string | null) {
+        this.setFilters({ releaseDateFrom });
+      }
+    },
+    releaseDateTo: {
+      get(): string | null {
+        return this.filters.releaseDateTo;
+      },
+      set(releaseDateTo: string | null) {
+        this.setFilters({ releaseDateTo });
+      }
+    },
+    unreleasedOnly: {
+      get(): boolean {
+        return this.filters.unreleasedOnly;
+      },
+      set(unreleasedOnly: boolean) {
+        this.setFilters({ unreleasedOnly });
+      }
     },
     totalRows(): number {
-      return this.filteredGames.length;
+      return this.masterGames.length;
     },
     // Beside the table the filters are always shown; above it, only once opened
     panelShown(): boolean {
       return this.filtersBeside || this.panelOpen;
     },
-    anyFilterSet(): boolean {
-      return Object.keys(this.filterQuery).length > 0;
-    },
     // The range as the panel shows it, an open end left blank
     releaseDateLabel(): string {
-      if (!this.releaseDateFromFilter && !this.releaseDateToFilter) {
+      const { releaseDateFrom, releaseDateTo } = this.filters;
+      if (!releaseDateFrom && !releaseDateTo) {
         return '';
       }
 
-      return `${this.releaseDateFromFilter ?? ''} – ${this.releaseDateToFilter ?? ''}`.trim();
+      return `${releaseDateFrom ?? ''} – ${releaseDateTo ?? ''}`.trim();
     },
     noGameMatches(): boolean {
-      return this.masterGames.length > 0 && this.filteredGames.length === 0;
+      return this.totalGames > 0 && this.masterGames.length === 0;
     },
     activeSort(): BTableSortBy | undefined {
       return this.sortBy.find((sort) => sort.order);
@@ -350,59 +393,16 @@ export default defineComponent({
   },
   watch: {
     // A new list or new filters start from the first page.
-    filteredGames() {
+    masterGames() {
       this.currentPage = 1;
-    },
-    // Replaced, not pushed, so filtering adds no history: Back still leaves the page, and coming back restores the filters.
-    filterQuery(filterQuery: LocationQueryRaw) {
-      if (this.$route.name !== this.ownRouteName) {
-        return;
-      }
-
-      const otherQuery = Object.fromEntries(Object.entries(this.$route.query).filter(([key]) => !(masterGameFilterQueryKeys as readonly string[]).includes(key)));
-      const query = { ...otherQuery, ...filterQuery };
-      if (!sameQuery(query, this.$route.query)) {
-        this.$router.replace({ query });
-      }
-    },
-    // As when the menu's Games link is followed from a filtered list
-    '$route.query'(query: LocationQuery) {
-      if (this.$route.name === this.ownRouteName) {
-        this.applyQuery(query);
-      }
     }
   },
-  // A new year or league reloads the page's table, which comes back with the filters the URL kept.
-  created() {
-    this.applyQuery(this.$route.query);
-  },
   methods: {
-    clearFilters() {
-      this.nameFilter = '';
-      this.tagFilter = [];
-      this.tagMatch = 'all';
-      this.releaseDateFromFilter = null;
-      this.releaseDateToFilter = null;
+    setFilters(changes: Partial<MasterGameFilters>) {
+      this.$emit('changeFilters', changes);
     },
     removeTag(tagName: string) {
-      this.tagFilter = this.tagFilter.filter((x) => x.name !== tagName);
-    },
-    clearReleaseDates() {
-      this.releaseDateFromFilter = null;
-      this.releaseDateToFilter = null;
-    },
-    applyQuery(query: LocationQuery) {
-      const allTags = useInterLeagueStore().allTags;
-      const filters = filtersFromQuery(query, new Set(allTags.map((x) => x.name)));
-      if (sameQuery(queryFromFilters(filters), this.filterQuery)) {
-        return;
-      }
-
-      this.nameFilter = filters.name;
-      this.tagFilter = filters.tagNames.flatMap((tagName) => allTags.filter((tag) => tag.name === tagName));
-      this.tagMatch = filters.tagMatch;
-      this.releaseDateFromFilter = filters.releaseDateFrom;
-      this.releaseDateToFilter = filters.releaseDateTo;
+      this.setFilters({ tagNames: this.filters.tagNames.filter((x) => x !== tagName) });
     },
     formatPercent,
     formatScore,

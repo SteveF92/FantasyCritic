@@ -27,32 +27,64 @@ public sealed class MasterGamesTests : UiTestBase
         ("Bravo Game", 45m, ["NewGame"], "2027-05-15", "2027-05-15"),
     ];
 
+    private const string ReleasedGame = "Bravo Game";
+
+    private static Task PlantGamesAsync(IPage page) =>
+        Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYear/*", async route => PlantOver((await Ui.FetchJsonAsync(route)).AsArray()));
+
+    private static JsonArray PlantOver(JsonArray realGames)
+    {
+        var planted = new JsonArray();
+        foreach (var ((name, hypeFactor, tags, minimumReleaseDate, maximumReleaseDate), realGame) in PlantedGames.Zip(realGames))
+        {
+            var game = realGame!.DeepClone();
+            game["gameName"] = name;
+            game["dateAdjustedHypeFactor"] = hypeFactor;
+            game["tags"] = new JsonArray(tags.Select(tag => (JsonNode)JsonValue.Create(tag)).ToArray());
+            game["releaseDate"] = null;
+            game["minimumReleaseDate"] = minimumReleaseDate;
+            game["maximumReleaseDate"] = maximumReleaseDate;
+            game["isReleased"] = name == ReleasedGame;
+            planted.Add(game);
+        }
+
+        return planted;
+    }
+
     private async Task<IPage> OpenWithPlantedGamesAsync()
     {
         var page = await NewPageAsync();
-        await Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYear/*", async route =>
-        {
-            var realGames = (await Ui.FetchJsonAsync(route)).AsArray();
-            var planted = new JsonArray();
-            foreach (var ((name, hypeFactor, tags, minimumReleaseDate, maximumReleaseDate), realGame) in PlantedGames.Zip(realGames))
-            {
-                var game = realGame!.DeepClone();
-                game["gameName"] = name;
-                game["dateAdjustedHypeFactor"] = hypeFactor;
-                game["tags"] = new JsonArray(tags.Select(tag => (JsonNode)JsonValue.Create(tag)).ToArray());
-                game["releaseDate"] = null;
-                game["minimumReleaseDate"] = minimumReleaseDate;
-                game["maximumReleaseDate"] = maximumReleaseDate;
-                planted.Add(game);
-            }
-
-            return planted;
-        });
-
+        await PlantGamesAsync(page);
         await page.GotoAsync("/games");
         await Expect(Ui.BodyRows(page.GetByRole(AriaRole.Table))).ToHaveCountAsync(PlantedGames.Length);
         return page;
     }
+
+    private static Task PlantMyLeagueAsync(IPage page) =>
+        Ui.PlantJsonAsync(page, new Regex(@"/api/League/MyLeagues\?"), _ => Task.FromResult<JsonNode>(new JsonArray(new JsonObject
+        {
+            ["leagueID"] = Guid.NewGuid().ToString(),
+            ["leagueName"] = "Planted League",
+            ["testLeague"] = false,
+            ["userIsFollowingLeague"] = false,
+            ["userIsActiveInMostRecentYearForLeague"] = true,
+            ["leagueIsActiveInActiveYear"] = true,
+        })));
+
+    // The planted games in a league where none is taken and only Alpha Game is ineligible
+    private static Task PlantLeagueGamesAsync(IPage page) =>
+        Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYearInLeagueContext/**", async route =>
+        {
+            var gamesUrl = Regex.Replace(route.Request.Url, @"MasterGameYearInLeagueContext/(\d+).*$", "MasterGameYear/$1");
+            var games = PlantOver((await Ui.FetchJsonAsync(route, gamesUrl)).AsArray());
+            return new JsonArray(games.Select(game => (JsonNode)new JsonObject
+            {
+                ["masterGame"] = game!.DeepClone(),
+                ["taken"] = false,
+                ["isEligible"] = game["gameName"]!.GetValue<string>() != "Alpha Game",
+                ["isEligibleInOpenSlot"] = false,
+            }).ToArray());
+        });
 
     // Below xl the panel starts closed, and its button opens it. From xl the filters sit beside the table, always open.
     private static async Task OpenFiltersAsync(IPage page)
@@ -308,6 +340,87 @@ public sealed class MasterGamesTests : UiTestBase
     }
 
     [Test]
+    public async Task UnreleasedOnlyIsAFilterLikeTheOthers()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        await OpenFiltersAsync(page);
+        var table = page.GetByRole(AriaRole.Table);
+        var rows = Ui.BodyRows(table);
+        var unreleasedOnly = page.GetByRole(AriaRole.Checkbox, new() { Name = "Show only unreleased games" });
+
+        // It counts against the whole list, and is in the URL
+        await unreleasedOnly.CheckAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length - 1);
+        Assert.That(await Ui.ColumnTextsAsync(table, "Name"), Does.Not.Contain(ReleasedGame));
+        await Expect(page.Locator("#result-count")).ToHaveTextAsync(new Regex($@"\b{PlantedGames.Length - 1}\b.*\b{PlantedGames.Length}\b"));
+        await Expect(page).ToHaveURLAsync(new Regex("unreleased=true"));
+
+        await page.ReloadAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length - 1);
+        await Expect(unreleasedOnly).ToBeCheckedAsync();
+
+        // It has a chip while the panel is closed
+        await page.SetViewportSizeAsync(1100, 800);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove Show only unreleased games" }).ClickAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length);
+        await Expect(page).ToHaveURLAsync(new Regex(@"/games$"));
+
+        await OpenFiltersAsync(page);
+        await unreleasedOnly.CheckAsync();
+        await page.Locator("#clear-filters-button").ClickAsync();
+        await Expect(unreleasedOnly).Not.ToBeCheckedAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length);
+    }
+
+    [Test]
+    public async Task LeagueFiltersCountAndResetWithTheOthers()
+    {
+        var user = await NewPlusUserAsync();
+        var page = await NewPageAsync();
+        await PlantGamesAsync(page);
+        await PlantMyLeagueAsync(page);
+        await PlantLeagueGamesAsync(page);
+        await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString("/games")}");
+        await OpenFiltersAsync(page);
+
+        var rows = Ui.BodyRows(page.GetByRole(AriaRole.Table));
+        var count = page.Locator("#result-count");
+        var reset = page.Locator("#clear-filters-button");
+        var league = page.GetByRole(AriaRole.Combobox, new() { Name = "View Games for League" });
+        var eligibleOnly = page.GetByRole(AriaRole.Radio, new() { Name = "Show only eligible games" });
+        var takenOnly = page.GetByRole(AriaRole.Radio, new() { Name = "Show only games currently taken" });
+        var unreleasedOnly = page.GetByRole(AriaRole.Checkbox, new() { Name = "Show only unreleased games" });
+
+        // The league is which list to show, not a filter on it
+        await league.SelectOptionAsync(new SelectOptionValue { Label = "Planted League" });
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length);
+        await Expect(reset).ToHaveCountAsync(0);
+
+        await eligibleOnly.CheckAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length - 1);
+        await Expect(count).ToHaveTextAsync(new Regex($@"\b{PlantedGames.Length - 1}\b.*\b{PlantedGames.Length}\b"));
+
+        // The league's own button leaves the filters that aren't the league's
+        await unreleasedOnly.CheckAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length - 2);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Clear League Filter" }).ClickAsync();
+        await Expect(eligibleOnly).Not.ToBeCheckedAsync();
+        await Expect(unreleasedOnly).ToBeCheckedAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length - 1);
+
+        // A league filter that leaves nothing gives the message, not an empty table
+        await takenOnly.CheckAsync();
+        await Expect(page.Locator("#no-matching-games")).ToBeVisibleAsync();
+
+        await reset.ClickAsync();
+        await Expect(rows).ToHaveCountAsync(PlantedGames.Length);
+        await Expect(takenOnly).Not.ToBeCheckedAsync();
+        await Expect(unreleasedOnly).Not.ToBeCheckedAsync();
+        await Expect(league.Locator("option:checked")).ToHaveTextAsync("Planted League");
+        await Expect(reset).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task PagesThroughTheRealList()
     {
         var page = await NewPageAsync();
@@ -348,15 +461,7 @@ public sealed class MasterGamesTests : UiTestBase
     {
         var user = await NewPlusUserAsync();
         var page = await NewPageAsync();
-        await Ui.PlantJsonAsync(page, new Regex(@"/api/League/MyLeagues\?"), _ => Task.FromResult<JsonNode>(new JsonArray(new JsonObject
-        {
-            ["leagueID"] = Guid.NewGuid().ToString(),
-            ["leagueName"] = "Planted League",
-            ["testLeague"] = false,
-            ["userIsFollowingLeague"] = false,
-            ["userIsActiveInMostRecentYearForLeague"] = true,
-            ["leagueIsActiveInActiveYear"] = true,
-        })));
+        await PlantMyLeagueAsync(page);
         await Ui.PlantJsonAsync(page, "**/api/Game/MasterGameYearInLeagueContext/**", _ => Task.FromResult<JsonNode>(new JsonArray()));
         await page.GotoAsync($"/dev/sign-in-as?userId={user.UserID}&returnUrl={Uri.EscapeDataString("/games")}");
         await OpenFiltersAsync(page);

@@ -45,7 +45,7 @@ and that a URL with filters opens filtered.
 As built: the count shows only while a filter is set (Matching Games: n / total), and the button is Reset Filters. A
 list that is empty to begin with, as for a year with no games yet, keeps its empty table rather than the message.
 
-## 4. One panel for all the filtering — done (c2e3ffc77)
+## 4. One panel for all the filtering — done (c2e3ffc77), state since moved by step 5
 
 - The Plus league options (View Games for League, the eligibility and taken radios, Clear League Filter) and Show only
   unreleased games move into the filter panel as a group of their own, above or beside the table's filters.
@@ -55,3 +55,24 @@ list that is empty to begin with, as for a year with no games yet, keeps its emp
 As built: the page passes them to `masterGamesTable` through a `context` slot, at the top of the panel. The table now stays
 mounted while the page fetches a new list, with a `loading` prop putting a spinner in the table's place, so the chosen
 league and the filters stay on screen.
+
+## 5. One set of filters — done
+
+Step 4 put every option in one panel but left the filters in two places: the page applied league, eligibility, taken and
+unreleased, then the table applied the rest to what was left. So Reset Filters missed the page's, the count's total left
+out the games they had removed, and a list they emptied showed an empty table instead of the message.
+
+- `games.vue` holds every filter, keeps them in the URL and filters the list once. `masterGamesTable` gets the filtered
+  games, how many there were, and the filters for its controls, and sends back only what changed. The rules are all in
+  `masterGameFilters.ts`.
+- Show only unreleased games is under Release Date, with the filters for everyone, and in the URL as `unreleased=true`.
+  The league group is only for Plus users now. It isn't a From Date of today, since a game also counts as released when
+  one of its sub-games is, and one that releases today is released.
+- Reset Filters clears eligibility and taken too. The league stays, since it is which list to show. Clear League Filter
+  clears only those two, no longer unreleased.
+- The league, eligibility and taken stay out of the URL, as a shared link could name a league its reader can't see.
+
+## 6. The panel as its own component
+
+The panel moves out of `masterGamesTable` into `components/games/masterGameFilterPanel.vue`, league options included,
+so the `context` and `summary` slots go and the table is only sort, pages and rows. Nothing the user sees changes.

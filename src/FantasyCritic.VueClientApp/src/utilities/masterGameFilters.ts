@@ -1,6 +1,6 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 
-import type { MasterGameYearViewModel } from '@/api/clients';
+import type { MasterGameYearViewModel, PossibleMasterGameYearViewModel } from '@/api/clients';
 
 export type TagMatch = 'all' | 'any';
 
@@ -14,9 +14,28 @@ export interface MasterGameFilters {
   // ISO dates (yyyy-MM-dd), both ends included, the game could release between. Either may be null, for no bound on that side.
   releaseDateFrom: string | null;
   releaseDateTo: string | null;
+  unreleasedOnly: boolean;
 }
 
-type FilterableGame = Pick<MasterGameYearViewModel, 'gameName' | 'tags' | 'releaseDate' | 'minimumReleaseDate' | 'maximumReleaseDate'>;
+export type EligibilityFilter = 'eligibleOnly' | 'eligibleInOpenSlotOnly' | 'ineligibleOnly';
+export type TakenStatusFilter = 'taken' | 'notTaken';
+
+// The filters that only mean something for the games of one league. Null matches every game.
+export interface LeagueGameFilters {
+  eligibility: EligibilityFilter | null;
+  takenStatus: TakenStatusFilter | null;
+}
+
+export function defaultMasterGameFilters(): MasterGameFilters {
+  return { name: '', tagNames: [], tagMatch: 'all', releaseDateFrom: null, releaseDateTo: null, unreleasedOnly: false };
+}
+
+export function defaultLeagueGameFilters(): LeagueGameFilters {
+  return { eligibility: null, takenStatus: null };
+}
+
+type FilterableGame = Pick<MasterGameYearViewModel, 'gameName' | 'tags' | 'releaseDate' | 'minimumReleaseDate' | 'maximumReleaseDate' | 'isReleased'>;
+type FilterableLeagueGame = Pick<PossibleMasterGameYearViewModel, 'isEligible' | 'isEligibleInOpenSlot' | 'taken'>;
 
 function normalize(text: string): string {
   return text
@@ -49,11 +68,36 @@ export function masterGameMatchesFilters(game: FilterableGame, filters: MasterGa
     return false;
   }
 
+  if (filters.unreleasedOnly && game.isReleased) {
+    return false;
+  }
+
   return true;
 }
 
+function matchesEligibility(game: FilterableLeagueGame, eligibility: EligibilityFilter | null): boolean {
+  switch (eligibility) {
+    case 'eligibleOnly':
+      return game.isEligible;
+    case 'eligibleInOpenSlotOnly':
+      return game.isEligibleInOpenSlot;
+    case 'ineligibleOnly':
+      return !game.isEligible;
+    case null:
+      return true;
+  }
+}
+
+export function leagueGameMatchesFilters(game: FilterableLeagueGame, filters: LeagueGameFilters): boolean {
+  if (!matchesEligibility(game, filters.eligibility)) {
+    return false;
+  }
+
+  return filters.takenStatus === null || game.taken === (filters.takenStatus === 'taken');
+}
+
 // The query string keys the filters use, so the page can keep any others it is given.
-export const masterGameFilterQueryKeys = ['name', 'tags', 'match', 'from', 'to'] as const;
+export const masterGameFilterQueryKeys = ['name', 'tags', 'match', 'from', 'to', 'unreleased'] as const;
 
 function firstQueryValue(value: LocationQuery[string] | undefined): string | null {
   const first = Array.isArray(value) ? value[0] : value;
@@ -73,7 +117,8 @@ export function filtersFromQuery(query: LocationQuery, knownTagNames: ReadonlySe
     tagNames: tags ? [...new Set(tags.split(','))].filter((tagName) => knownTagNames.has(tagName)) : [],
     tagMatch: firstQueryValue(query.match) === 'any' ? 'any' : 'all',
     releaseDateFrom: dateQueryValue(query.from),
-    releaseDateTo: dateQueryValue(query.to)
+    releaseDateTo: dateQueryValue(query.to),
+    unreleasedOnly: firstQueryValue(query.unreleased) === 'true'
   };
 }
 
@@ -99,6 +144,10 @@ export function queryFromFilters(filters: MasterGameFilters): LocationQueryRaw {
 
   if (filters.releaseDateTo) {
     query.to = filters.releaseDateTo;
+  }
+
+  if (filters.unreleasedOnly) {
+    query.unreleased = 'true';
   }
 
   return query;
