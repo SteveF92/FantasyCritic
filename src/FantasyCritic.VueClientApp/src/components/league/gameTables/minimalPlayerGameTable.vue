@@ -10,7 +10,7 @@
             {{ publisher.publisherName }}
           </h2>
           <div v-if="publisher.publisherSlogan" class="publisher-slogan">"{{ publisher.publisherSlogan }}"</div>
-          <div v-show="!renderingSnapshot" class="publisher-links">
+          <div v-if="!model" v-show="!renderingSnapshot" class="publisher-links">
             <router-link :to="{ name: 'publisher', params: { publisherid: publisher.publisherID } }">
               <font-awesome-icon icon="info-circle" />
               Details
@@ -137,7 +137,9 @@ export default defineComponent({
     publisher: { type: Object as PropType<PublisherViewModel>, required: true },
     leagueYear: { type: Object as PropType<GameTableLeagueYear>, required: true },
     showProjections: { type: Boolean },
-    draftOrderView: { type: Boolean }
+    draftOrderView: { type: Boolean },
+    // A publisher made up on a settings page, which has no page of its own to link to or share.
+    model: { type: Boolean }
   },
   data(): MinimalPlayerGameTableData {
     return {

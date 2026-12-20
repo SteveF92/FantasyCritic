@@ -64,40 +64,33 @@
           </validationGroup>
         </template>
         <template #review>
-          <section class="text-well">
-            <h2>Other Options</h2>
-            <div>
-              <b-form-checkbox v-model="publicLeague">
-                <span class="checkbox-label">Public League</span>
-                <p>If checked, everyone will be able to see your league. Players still need to be invited to join. If unchecked, your league will only be viewable by its members.</p>
-              </b-form-checkbox>
-            </div>
-            <div>
+          <div class="text-well">
+            <leagueCreationReview :settings="leagueYearSettings" :drafts="drafts"></leagueCreationReview>
+            <section class="topic-break">
+              <h2>Other Options</h2>
+              <optionCards v-model="visibility" :options="visibilityOptions" label="League Visibility"></optionCards>
               <b-form-checkbox v-model="customRulesLeague">
-                <span class="checkbox-label">Custom Rules League</span>
+                <span class="checkbox-label">Will this league be using a very unique ruleset?</span>
                 <p>
                   If checked, this league won't affect the site's overall stats. Please use this if you are running a "highly custom" league, such as a league where you are picking the
                   <em>worst</em>
                   games of the year. If you want to change a custom rules league into a regular league, you'll need to contact us.
                 </p>
               </b-form-checkbox>
-            </div>
-            <div>
               <b-form-checkbox v-model="testLeague">
-                <span class="checkbox-label">Test League</span>
+                <span class="checkbox-label">Is this league just for testing purposes?</span>
                 <p>If checked, this league won't affect the site's overall stats. Please check this if you are just testing out the site.</p>
               </b-form-checkbox>
-            </div>
-
-            <div class="alert alert-info">
-              The difference between a "Custom Rules League" and a "Test League" is that a "Custom Rules League" will still be listed alongside your normal leagues and you will see upcoming games for
-              that league on your home page. There is a dedicated home page tab for test leagues, and the games are not listed in your upcoming games on the home page. You
-              <em>are</em>
-              allowed to change your "Test League" into a "Custom Rules League", since neither affect the site's stats.
-            </div>
-          </section>
-
-          <div class="alert alert-info topic-break">Reminder: All of these settings can always be changed later.</div>
+              <explainerBox>
+                <p>
+                  The difference between a "Custom Rules League" and a "Test League" is that a "Custom Rules League" will still be listed alongside your normal leagues and you will see upcoming games
+                  for that league on your home page. There is a dedicated home page tab for test leagues, and the games are not listed in your upcoming games on the home page. You
+                  <em>are</em>
+                  allowed to change your "Test League" into a "Custom Rules League", since neither affect the site's stats.
+                </p>
+              </explainerBox>
+            </section>
+          </div>
 
           <div v-if="!readyToSetupLeagueYear" class="alert alert-warning">Can't create league. Make sure all the required fields above are filled out.</div>
           <div v-else-if="settingsProblems.length > 0" class="alert alert-warning">
@@ -108,10 +101,9 @@
           </div>
           <div v-else-if="!allStepsValid" class="alert alert-warning">Can't create league. Some of your settings are invalid.</div>
           <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
-
-          <div class="mb-3">
-            <b-button class="col-10 offset-1" variant="primary" :disabled="!allStepsValid || submit.isBusy" @click="postRequest">Create League</b-button>
-          </div>
+        </template>
+        <template #last-step-actions>
+          <b-button variant="primary" :disabled="!allStepsValid || submit.isBusy" @click="postRequest">Create League</b-button>
         </template>
       </formStepper>
     </form>
@@ -129,10 +121,12 @@ import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSett
 import { nextStepKey, type StepperStep } from '@/utilities/stepper';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import FormStepper from '@/components/generic/formStepper.vue';
+import OptionCards, { type OptionCard } from '@/components/generic/optionCards.vue';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
 import LeagueCreationPresets from '@/components/leagueSettings/leagueCreationPresets.vue';
+import LeagueCreationReview from '@/components/leagueSettings/leagueCreationReview.vue';
 import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -145,6 +139,12 @@ definePage({
 });
 
 type StepKey = 'basics' | 'roster' | 'draft' | 'inSeason' | 'advanced';
+type Visibility = 'Public' | 'Private';
+
+const visibilityOptions: OptionCard<Visibility>[] = [
+  { value: 'Public', title: 'Public League', icon: 'globe' },
+  { value: 'Private', title: 'Private League', icon: 'lock' }
+];
 
 function presetAnswersMatch(first: PresetInput, second: PresetInput): boolean {
   return first.playerCount === second.playerCount && first.gameMode === second.gameMode && first.experienceLevel === second.experienceLevel;
@@ -168,7 +168,7 @@ export default defineComponent({
   setup() {
     //TODO I'm hiding this warning for now.
     const comeBackToThis = false;
-    return { submit: useRequest(), confirm: useConfirm(), comeBackToThis };
+    return { submit: useRequest(), confirm: useConfirm(), comeBackToThis, visibilityOptions };
   },
   components: {
     FormStepper,
@@ -177,8 +177,10 @@ export default defineComponent({
     LeagueInSeasonSettings,
     LeagueAdvancedSettings,
     LeagueCreationPresets,
+    LeagueCreationReview,
     DraftCreationSettings,
-    ExplainerBox
+    ExplainerBox,
+    OptionCards
   },
   data(): CreateLeagueData {
     const initialYear = Math.max(...useInterLeagueStore().possibleLeagueOptions.openYears);
@@ -205,6 +207,14 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useInterLeagueStore, ['possibleLeagueOptions']),
+    visibility: {
+      get(): Visibility {
+        return this.publicLeague ? 'Public' : 'Private';
+      },
+      set(value: Visibility): void {
+        this.publicLeague = value === 'Public';
+      }
+    },
     readyToSetupLeagueYear(): boolean {
       return !!this.leagueName.trim();
     },

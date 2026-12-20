@@ -23,6 +23,7 @@
     <div class="button-row stepper-navigation">
       <b-button v-if="previousKey" variant="secondary" @click="$emit('update:modelValue', previousKey)">Previous Step</b-button>
       <b-button v-if="nextKey" variant="primary" @click="$emit('next')">Next Step</b-button>
+      <slot v-else name="last-step-actions"></slot>
     </div>
   </div>
 </template>
