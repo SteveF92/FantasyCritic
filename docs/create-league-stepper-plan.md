@@ -35,7 +35,9 @@ Agreed with Steve on 2026-12-16.
   which is harmless as a default but shouldn't show a recommendation). Standard games default to Snake.
 - **Steps that don't apply** to the game mode (In-Season for One Shot) keep their place in the header, faded and
   disabled, rather than disappearing.
-- **No steps in the URL.** A refresh loses the form anyway, so a step parameter would only make the back button odd.
+- **The step is in the URL, and the form survives a refresh.** Revised 2026-12-20: the decision on 2026-12-16 was no
+  steps in the URL, since a refresh lost the form anyway. With six full steps, losing the form to a refresh or a stray
+  Back hurts too much, so Step 7 puts the step in the URL and saves the form in progress.
 
 ### Moving between steps
 
@@ -96,10 +98,11 @@ needs a compact form, such as the current step's number and name, since six labe
 | 2 Interim roster control | Done. Manage Drafts still fails the type-check; it's Step 5 of the slot editor plan. |
 | 3 Section components and per-step problems | Done, checked in the browser. The screenshot compare is blocked: `IntegrationTestSupport` doesn't build yet. |
 | 4 The stepper component | Built (`formStepper`, rules in `utilities/stepper.ts`); its look is reviewed on Create League at the start of Step 5. |
-| 5 Create League on the stepper | Plumbing done; Steve's step-by-step layout pass next. |
-| 6 The model publisher | Not started. |
-| 7 Create Conference on the stepper | Not started. |
-| 8 Tests and screenshots | Not started. |
+| 5 Create League on the stepper | Done: plumbing and Steve's layout pass, step by step (last commit `324c56628`). Not yet checked: creating a league in each game mode in the browser. |
+| 6 The model publisher | Done, on Review + Create rather than beside Roster (`ff07ae0cb`). |
+| 7 The step in the URL and saved progress | Not started. |
+| 8 Create Conference on the stepper | Not started. |
+| 9 Tests and screenshots | Not started. |
 
 ---
 
@@ -128,7 +131,7 @@ production keeps the bug until `slot-editor` merges, unless main gets the one-li
 It couldn't be reproduced in the browser: main can't run against the shared Docker database, whose `tbl_league_draft`
 now has this branch's order-mode columns with no default, and this branch's Edit League doesn't save yet (it builds the
 first draft without the order modes). An integration test for "editing a single-draft league's date keeps it" goes in
-Step 8, once `IntegrationTestSupport` builds.
+Step 9, once `IntegrationTestSupport` builds.
 
 ## Step 2: Interim roster control (Claude)
 
@@ -227,17 +230,70 @@ for..."), what Review + Create reviews, and the "Can't create league" alerts the
 - Build a publisher on the client from the slot lists and the other settings, with placeholder data, and show it beside
   the Roster step on wide screens and below it on phones.
 
-## Step 7: Create Conference on the stepper (Claude)
+How it came out (2026-12-20), during Steve's layout pass:
+
+- It shows on Review + Create, not beside Roster: beside the draft and in-season summary on wide screens, above it on
+  phones.
+- `buildModelPublisher` (`utilities/modelPublisher.ts`, with Vitest coverage) makes an empty publisher from the settings:
+  the slot lists in order, the starting budget, and the drop counts, unlimited as -1 as the server sends them. Its name
+  is "Example Publisher" and its player is the signed-in user.
+- `minimalPlayerGameTable`'s `model` flag hides Details and Share. The drop counts stay, since they show the drop
+  settings.
+
+## Step 7: The step in the URL and saved progress (Claude)
+
+Back and Forward walk the steps, and a refresh or a return visit keeps the form.
+
+### The step in the URL
+
+- A `step` query parameter on the same route (`/create-league?step=draft`), its values the step keys in kebab case
+  (`in-season`). Basics leaves it off.
+- Next, Previous Step and the header push a history entry. The page watches the query and sets the current step from
+  it; `formStepper` stays unaware of the router.
+- Every change of the query goes through the rules the header and Next use, so Forward can't skip a check. Moving
+  forward needs each step before the target valid and, leaving Basics, the preset applied, with the preset warning if
+  its answers changed. A refused move puts the URL back on the current step with a replace.
+- A step that can't be reached on load (a shared link, a cleared form, In-Season on One Shot) goes to the furthest step
+  that can, with a replace.
+- The rule is a plain function in `utilities/stepper.ts` beside `stepIsReachable`, so it gets Vitest coverage.
+- The header's visited steps decide what's reachable, so they move out of `formStepper` into the page's state (as a
+  `v-model`), where they can be saved with the rest.
+
+### Saving the form in progress
+
+- A composable in `composables/`, used by Create League here and Create Conference in Step 8, each with its own key.
+- It saves to local storage on every change: the league name, the preset answers and the applied preset, the settings,
+  the drafts, Public, Custom Rules and Test League, and the visited steps.
+- What's saved carries a version, the year and the user ID; the key includes the user ID. On load it's discarded,
+  rather than used, when:
+  - the version differs (bumped whenever the shape of the settings or drafts changes in a deploy);
+  - the year differs from the year the page creates;
+  - it doesn't parse.
+- Cleared when the league is created, and when the manager starts over.
+- Two tabs on the same page: the last save wins. No expiry by date; the year and the version cover staleness.
+
+### Resuming
+
+- With a `step` in the URL (a refresh, or Back into the page), a saved form is restored without asking.
+- Arriving at `/create-league` without one, with a saved form, Basics shows a notice with a button to resume, which
+  restores it and goes to the furthest reachable step, and one to start over, which clears it and leaves the defaults.
+  The notice and both buttons are Steve's words (`STEVEWRITES` until then).
+
+Done when the type-check, lint and Vitest pass, and in the browser: Back and Forward walk the steps; Forward after a
+preset change shows the warning; a refresh on any step keeps the form and the step; a return visit shows the notice and
+both buttons work; creating the league clears what was saved.
+
+## Step 8: Create Conference on the stepper (Claude)
 
 The same steps. Basics also has the conference name and the primary league name, and Other Options has Custom Rules
-Conference. Its own Year to Play selector goes too.
+Conference. Its own Year to Play selector goes too. It uses Step 7's URL step and saved progress, under its own key.
 
-## Step 8: Tests and screenshots (Claude)
+## Step 9: Tests and screenshots (Claude)
 
 - UI tests: `CreateLeagueTests`, `ConferenceTests`, `InviteAndPublisherTests` and `HomeTests` walk the steps.
   `NewYearDefaultTests.CreatePagesStartOnTheHighestOpenYear` checks the shown year instead of the select's three
-  options. Add tests for the preset warning, a disabled In-Season step on One Shot, and the header refusing to jump past
-  an invalid step.
+  options. Add tests for the preset warning, a disabled In-Season step on One Shot, the header refusing to jump past
+  an invalid step, Back and Forward between steps, and a refresh keeping the form.
 - The screenshot list takes one shot per step of each create page.
 - An integration test that editing a single-draft league's scheduled date on Edit League keeps it (see Step 1).
 - Integration tests, unit tests and Vitest, all passing; screenshot compare against main.
