@@ -10,9 +10,10 @@ export interface OptionCard<TValue extends string> {
   description?: string;
 }
 
-const { options, label, readonly } = defineProps<{
+const { options, label, hideLabel, readonly } = defineProps<{
   options: readonly OptionCard<T>[];
   label: string;
+  hideLabel?: boolean;
   readonly?: boolean;
 }>();
 
@@ -25,7 +26,7 @@ const descriptionID = (index: number) => `${groupID}-description-${index}`;
 
 <template>
   <fieldset class="option-cards" :class="{ readonly }" :disabled="readonly">
-    <legend class="option-cards-legend">{{ label }}</legend>
+    <legend :class="hideLabel ? 'visually-hidden' : 'option-cards-legend'">{{ label }}</legend>
     <div class="option-cards-row" :style="{ '--option-count': options.length }">
       <label v-for="(option, index) in options" :key="option.value" class="option-card" :class="{ selected: option.value === model }">
         <input v-model="model" type="radio" class="visually-hidden" :name="groupID" :value="option.value" :aria-describedby="option.description ? descriptionID(index) : undefined" />
@@ -56,6 +57,7 @@ const descriptionID = (index: number) => `${groupID}-description-${index}`;
 .option-cards-row {
   display: grid;
   grid-template-columns: repeat(var(--option-count), minmax(0, 9rem));
+  place-items: stretch;
   gap: 0.75rem;
 }
 

@@ -1,6 +1,6 @@
 <template>
   <div v-show="gameMode !== 'One Shot'">
-    <section class="topic-break">
+    <section>
       <h2>Bidding Settings</h2>
 
       <div v-if="!isStandardLeague">
@@ -10,25 +10,53 @@
         </b-form-checkbox>
       </div>
 
-      <div class="alert alert-info">
+      <explainerBox>
         <p>
-          Choosing the "public bidding" option can help balance leagues where some players are more engaged/invested than others. You can read more about it on the
+          This is probably the most consequential choice for your league. Select either bidding system for a description of each. Further details are available on the
           <a href="/faq#bidding-system" target="_blank">FAQ page</a>.
         </p>
-        <p>If you want to keep playing the standard way, with fully secret bidding, you can choose the "secret bidding" option.</p>
-      </div>
+        <p>
+          With either setting, you can think about this very similarly to Free Agency Acquisition Budget (FAAB) rules in fantasy football. Essentially, any player that is interested in a game will
+          place a "bid" for the game, using some of their available budget. Every player starts the year with $100 of budget. Then, on Saturday evenings at 8PM Eastern, the system will process those
+          bids. The top bidder for any given game will receive the game and spend the money that they bid. The other players keep their money but do not get the game.
+        </p>
+        <p>The settings below control if/how those bids are revealed to the other players in the league.</p>
+      </explainerBox>
 
-      <div class="mb-3">
-        <label for="biddingMode" class="form-label">Bidding System</label>
-        <b-form-select id="biddingMode" v-model="biddingMode" :options="biddingModeOptions" :disabled="!enableBids"></b-form-select>
-      </div>
+      <optionCards v-model="biddingMode" :options="biddingModeOptions" label="Bidding System" :readonly="!enableBids">
+        <explainerBox>
+          <template v-if="!publicBiddingSelected">
+            <p>With the "Secret Bidding" system, all bids are completely hidden from other players until they are processed on Saturday night. This matches standard Fantasy Football FAAB rules.</p>
+          </template>
+          <template v-else>
+            <p>
+              The 'public' bidding system is very similar to the standard 'secret' system, with one critical difference. The week is divided into two sections - the 'secret' section, and the 'public'
+              section. From Saturday night, after the previous week of bids process, until Thursday night at 8PM Eastern, all bids are made privately, just like they are in the standard system.
+            </p>
 
-      <div v-if="publicBiddingSelected" class="mb-3">
-        <label for="counterPickHandling" class="form-label">Counter Pick Bids</label>
-        <p>The options below allow you to choose how counter picks are handled within the public bidding system.</p>
-        <b-form-select id="counterPickHandling" v-model="counterPickHandling" :options="counterPickHandlingOptions" :disabled="!enableBids"></b-form-select>
+            <p>
+              Then, on Thursday at 8PM, the names of all of the games that have active bids are made public to the rest of your league. The names of the players and the amounts being bid are not
+              revealed, only the names of the games. From this point until bids process at 8PM on Saturday, players can edit the dollar amounts on the bids they have already made, or bid on a game
+              that someone else has bid on that they haven't. However, players are
+              <strong>not</strong>
+              allowed to bid for a game that no one is currently bidding on. Additionally, any bids placed
+              <em>before</em>
+              the bids are revealed
+              <strong>cannot</strong>
+              be cancelled once they are revealed. However, a bid that was placed
+              <em>during</em>
+              the public bidding window
+              <strong>can</strong>
+              be cancelled.
+            </p>
 
-        <div class="counter-pick-handling-description">
+            <p>The intention of this system is to help prevent one "highly tuned in" player from dominating a league by always being the first to know about new games.</p>
+          </template>
+        </explainerBox>
+      </optionCards>
+
+      <optionCards v-if="publicBiddingSelected" v-model="counterPickHandling" :options="counterPickHandlingOptions" label="Counter Pick Bids" :readonly="!enableBids">
+        <explainerBox>
           <p v-if="counterPickHandling === 'SemiPublicBidding'">
             Counter Pick bids are made visible on Thursday just like standard bids. After that point, further counter pick bids can only be placed on those games.
           </p>
@@ -38,16 +66,23 @@
             until the bids process. If no counter pick bids are placed before the Thursday reveal, then no counter pick bids can be placed for the rest of the week until bids process on Saturday
             night.
           </p>
-        </div>
-      </div>
+        </explainerBox>
+      </optionCards>
 
       <div class="mb-3">
         <label for="minimumBidAmount" class="form-label">Minimum Bid Amount</label>
         <ValidationField v-slot="{ errors }" :model-value="minimumBidAmount" name="Minimum Bid Amount" rules="required|min_value:0|max_value:100|integer">
-          <input id="minimumBidAmount" v-model="minimumBidAmount" name="Minimum Bid Amount" type="number" class="form-control" :disabled="!enableBids" aria-describedby="minimumBidAmount-error" />
+          <input
+            id="minimumBidAmount"
+            v-model="minimumBidAmount"
+            name="Minimum Bid Amount"
+            type="number"
+            class="form-control number-input"
+            :disabled="!enableBids"
+            aria-describedby="minimumBidAmount-error" />
           <span id="minimumBidAmount-error" class="text-danger">{{ errors[0] }}</span>
         </ValidationField>
-        <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10</p>
+        <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10.</p>
       </div>
 
       <div v-if="showBidsOnlyBeforeNextScheduledDraft && isMultiDraft && enableBids" class="mb-3">
@@ -63,7 +98,7 @@
 
     <section class="topic-break">
       <h2>Game Dropping Settings</h2>
-      <div class="alert alert-info">
+      <explainerBox>
         <p>
           If you like, you can allow players to drop a game before it releases. These settings allow you to choose how many such games can be dropped, if any. You can customize how many games are
           droppable after the game is confirmed to be delayed, as well as how many are droppable that are still scheduled to release.
@@ -73,7 +108,7 @@
           For more details, check out the
           <a href="/faq#dropping-games" target="_blank">FAQ.</a>
         </p>
-      </div>
+      </explainerBox>
       <div class="row g-3 mb-3">
         <div class="col-12 col-md-4">
           <div class="drop-limit bg-secondary" role="group" aria-labelledby="willReleaseDroppableGames-label">
@@ -154,7 +189,7 @@
       </div>
       <div>
         <b-form-checkbox v-model="dropOnlyDraftGames">
-          <span class="checkbox-label">Only allow drafted to be dropped</span>
+          <span class="checkbox-label">Only allow drafted games to be dropped</span>
           <p>If this is checked, pickup games will not be droppable, no matter what the above settings are. Counter picks are never droppable.</p>
         </b-form-checkbox>
       </div>
@@ -179,8 +214,7 @@
 
     <section class="topic-break">
       <h2>Trade Settings</h2>
-      <label for="tradingSystem" class="form-label">Trading System</label>
-      <b-form-select id="tradingSystem" v-model="tradingSystem" :options="possibleLeagueOptions.tradingSystems"></b-form-select>
+      <optionCards v-model="tradingSystem" :options="tradingSystemOptions" label="Trade Settings" hide-label></optionCards>
     </section>
   </div>
 </template>
@@ -192,6 +226,8 @@ import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { modelValueFields } from '@/utilities/modelValueFields';
+import ExplainerBox from '@/components/generic/explainerBox.vue';
+import OptionCards, { type OptionCard } from '@/components/generic/optionCards.vue';
 
 const SECRET_BIDDING = 'SecretBidding';
 
@@ -200,10 +236,10 @@ const PUBLIC_BIDDING = 'PublicBidding';
 
 // The pickup systems that count as public bidding, labelled by how they treat counter picks rather than by their full
 // readable names, which all start with "Public Bidding" and read badly as answers to a question about counter picks.
-const COUNTER_PICK_HANDLING_OPTIONS: { value: string; text: string }[] = [
-  { value: 'SemiPublicBidding', text: 'Public Counter Picks' },
-  { value: 'SemiPublicBiddingSecretCounterPicks', text: 'Secret Counter Picks' },
-  { value: 'SemiPublicBiddingSemiPublicCounterPicks', text: 'Semi-Public Counter Picks' }
+const COUNTER_PICK_HANDLING_OPTIONS: OptionCard<string>[] = [
+  { value: 'SemiPublicBidding', title: 'Public Counter Picks', icon: 'bullhorn' },
+  { value: 'SemiPublicBiddingSecretCounterPicks', title: 'Secret Counter Picks', icon: 'user-secret' },
+  { value: 'SemiPublicBiddingSemiPublicCounterPicks', title: 'Semi-Public Counter Picks', icon: 'ghost' }
 ];
 
 const DEFAULT_COUNTER_PICK_HANDLING = 'SemiPublicBiddingSecretCounterPicks';
@@ -215,13 +251,34 @@ interface LeagueInSeasonSettingsData {
 }
 
 export default defineComponent({
+  components: {
+    ExplainerBox,
+    OptionCards
+  },
   setup() {
-    const biddingModeOptions: { value: string; text: string }[] = [
-      { value: SECRET_BIDDING, text: 'Secret Bidding' },
-      { value: PUBLIC_BIDDING, text: 'Public Bidding' }
+    const biddingModeOptions: OptionCard<string>[] = [
+      { value: SECRET_BIDDING, title: 'Secret Bidding', icon: 'user-secret' },
+      { value: PUBLIC_BIDDING, title: 'Public Bidding', icon: 'bullhorn' }
+    ];
+    const tradingSystemOptions: OptionCard<string>[] = [
+      { value: 'NoTrades', title: 'No Trades', icon: 'ban', description: 'Trades are disabled for the league.' },
+      {
+        value: 'Standard',
+        title: 'Standard',
+        icon: 'handshake',
+        description:
+          'Trade proposals are visible to the league as soon as they are proposed. Other league members can see active proposals, and public trade notifications can be sent to Discord if the league has Discord integration enabled.'
+      },
+      {
+        value: 'PrivateUntilAccepted',
+        title: 'Private Until Accepted',
+        icon: 'envelope',
+        description:
+          'New proposals are visible only to the two players involved. If the counterparty accepts the trade, it becomes visible to the rest of the league for the normal review and voting process. Proposals that are rescinded, rejected, or expire before being accepted stay private and do not appear in trade history.'
+      }
     ];
 
-    return { biddingModeOptions };
+    return { biddingModeOptions, tradingSystemOptions };
   },
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
@@ -259,14 +316,14 @@ export default defineComponent({
     unrestrictedReleaseStatusDroppableGames: settingsField('unrestrictedReleaseStatusDroppableGames'),
     willNotReleaseDroppableGames: settingsField('willNotReleaseDroppableGames'),
     willReleaseDroppableGames: settingsField('willReleaseDroppableGames'),
-    counterPickHandlingOptions(): { value: string; text: string }[] {
+    counterPickHandlingOptions(): OptionCard<string>[] {
       const availableSystems = new Set((this.possibleLeagueOptions?.pickupSystems ?? []).map((x) => x.value));
       return COUNTER_PICK_HANDLING_OPTIONS.filter((option) => availableSystems.has(option.value));
     },
     publicBiddingSelected(): boolean {
       return this.biddingMode === PUBLIC_BIDDING;
     },
-    // The two selects are a presentation of one underlying setting - pickupSystem is still the only thing sent to the server.
+    // The two sets of cards are a presentation of one underlying setting - pickupSystem is still the only thing sent to the server.
     biddingMode: {
       get(): string {
         return this.pickupSystem === SECRET_BIDDING ? SECRET_BIDDING : PUBLIC_BIDDING;
@@ -355,9 +412,5 @@ label {
 
 .drop-limit-error:empty {
   display: none;
-}
-
-.counter-pick-handling-description {
-  margin-top: 10px;
 }
 </style>

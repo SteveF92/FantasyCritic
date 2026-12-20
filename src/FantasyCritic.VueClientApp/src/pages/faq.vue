@@ -333,8 +333,8 @@
       <template #header>How does the 'public' bidding system work?</template>
       <template #body>
         <p>
-          The 'public' bidding is very similar to the standard 'secret' system, with one critical difference. The week is divided into two sections - the 'secret' section, and the 'public' section.
-          From Saturday night, after the previous week of bids process, until Thursday night at 8PM Eastern, all bids are made privately, just like they are in the standard system.
+          The 'public' bidding system is very similar to the standard 'secret' system, with one critical difference. The week is divided into two sections - the 'secret' section, and the 'public'
+          section. From Saturday night, after the previous week of bids process, until Thursday night at 8PM Eastern, all bids are made privately, just like they are in the standard system.
         </p>
 
         <p>
@@ -354,9 +354,9 @@
         </p>
 
         <p>
-          The intention of this system to help prevent one "highly tuned in" player from dominating a league by always being the first to know about new games. If half of your players frequently find
-          themselves saying something like: "Hey I didn't even know that game got announced and you already picked it up for $1. I have no shot at winning!", then you should consider this setting. If
-          your leagues are already very competitive, we recommend sticking with the 'secret' bidding system.
+          The intention of this system is to help prevent one "highly tuned in" player from dominating a league by always being the first to know about new games. If half of your players frequently
+          find themselves saying something like: "Hey I didn't even know that game got announced and you already picked it up for $1. I have no shot at winning!", then you should consider this
+          setting. If your leagues are already very competitive, we recommend sticking with the 'secret' bidding system.
         </p>
 
         <p>Since this feature was first added, some players have found ways to "game the system" a bit. Examples include:</p>
@@ -608,7 +608,7 @@
         <ul>
           <li>
             <strong>No Trades:</strong>
-            Trades are disabled for the league year.
+            Trades are disabled for the league.
           </li>
           <li>
             <strong>Standard:</strong>

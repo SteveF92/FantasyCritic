@@ -10,6 +10,7 @@ import {
   faAtom,
   faBackwardFast,
   faBalanceScale,
+  faBan,
   faBars,
   faBell,
   faBook,
@@ -49,6 +50,7 @@ import {
   faGamepad,
   faGavel,
   faGears,
+  faGhost,
   faGlobe,
   faGraduationCap,
   faHand,
@@ -108,6 +110,7 @@ import {
   faUserPen,
   faUserPlus,
   faUsers,
+  faUserSecret,
   faUserXmark,
   faXmark,
   faCircle as solidCircle
@@ -235,7 +238,10 @@ library.add(
   faRss,
   faFortAwesome,
   faChessPawn,
-  faChessKnight
+  faChessKnight,
+  faUserSecret,
+  faGhost,
+  faBan
 );
 
 export { FontAwesomeIcon, FontAwesomeLayers, FontAwesomeLayersText };
