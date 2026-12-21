@@ -67,8 +67,10 @@ public sealed class ConferenceTests : UiTestBase
 
     private static ILocator LeagueTable(IPage page) => page.GetByRole(AriaRole.Table).Filter(new() { Has = page.GetByRole(AriaRole.Columnheader, new() { Name = "League Manager" }) });
 
-    [Test]
-    public async Task CreateAConference()
+    /// <summary>
+    /// Fills Create Conference's Basics and moves on to Roster, which applies the preset.
+    /// </summary>
+    private async Task<(IPage Page, string ConferenceName, string PrimaryLeagueName)> StartCreatingAsync()
     {
         var manager = await NewPlusUserAsync();
         var page = await NewSignedInPageAsync(manager, "/create-conference");
@@ -77,14 +79,20 @@ public sealed class ConferenceTests : UiTestBase
 
         await page.Locator("#conferenceName").FillAsync(conferenceName);
         await page.Locator("#primaryLeagueName").FillAsync(primaryLeagueName);
-        var yearSelect = page.Locator("#initialYear");
-        var year = await yearSelect.Locator("option").First.GetAttributeAsync("value");
-        await yearSelect.SelectOptionAsync(year!);
         await page.Locator("#intendedNumberOfPlayers").FillAsync("4");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Select Preset" }).ClickAsync();
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Select a different preset" })).ToBeVisibleAsync();
+        await Ui.NextStepAsync(page, "Roster");
+        return (page, conferenceName, primaryLeagueName);
+    }
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Create Conference" }).ClickAsync();
+    [Test]
+    public async Task CreateAConference()
+    {
+        var (page, conferenceName, primaryLeagueName) = await StartCreatingAsync();
+        var heading = page.GetByRole(AriaRole.Heading, new() { Level = 1 });
+        var year = Regex.Match(await heading.InnerTextAsync(), @"\d{4}").Value;
+
+        await Ui.GoToStepAsync(page, "Review + Create");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Create Conference", Exact = true }).ClickAsync();
         await Expect(page).ToHaveURLAsync(new Regex($"/conference/[0-9a-f-]{{36}}/{year}$"));
         await Expect(Ui.Heading(page, conferenceName, 1)).ToBeVisibleAsync();
         await Expect(LeagueTable(page)).ToContainTextAsync(primaryLeagueName);
@@ -92,25 +100,35 @@ public sealed class ConferenceTests : UiTestBase
     }
 
     [Test]
-    public async Task InvalidSettingsBlockCreatingAConference()
+    public async Task InvalidSettingsKeepNextStepOnTheirStep()
     {
-        var manager = await NewPlusUserAsync();
-        var page = await NewSignedInPageAsync(manager, "/create-conference");
-        await page.Locator("#conferenceName").FillAsync(UniqueName("UI Conference"));
-        await page.Locator("#primaryLeagueName").FillAsync(UniqueName("UI Primary"));
-        await page.Locator("#intendedNumberOfPlayers").FillAsync("4");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Select Preset" }).ClickAsync();
-        var create = page.GetByRole(AriaRole.Button, new() { Name = "Create Conference" });
-        await Expect(create).ToBeEnabledAsync();
+        var (page, _, _) = await StartCreatingAsync();
         var standardGames = int.Parse(await page.Locator("#standardGames").InputValueAsync());
 
         await page.Locator("#counterPicks").FillAsync((standardGames + 1).ToString());
-
         await page.Locator("#counterPicks").PressAsync("Tab");
-        await Expect(create).ToBeDisabledAsync();
+        await Ui.NextStep(page).ClickAsync();
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync("Roster");
+
         await page.Locator("#counterPicks").FillAsync("1");
         await page.Locator("#counterPicks").PressAsync("Tab");
-        await Expect(create).ToBeEnabledAsync();
+        await Ui.NextStepAsync(page, "Draft");
+    }
+
+    [Test]
+    public async Task ItsSavedFormIsKeptApartFromCreateLeagues()
+    {
+        var (page, conferenceName, _) = await StartCreatingAsync();
+        var resume = page.GetByRole(AriaRole.Button, new() { Name = "Yes, bring me back to where I left off." });
+
+        await page.GotoAsync("/create-league");
+        await Expect(page.Locator("#leagueName")).ToBeVisibleAsync();
+        await Expect(resume).ToHaveCountAsync(0);
+
+        await page.GotoAsync("/create-conference");
+        await resume.ClickAsync();
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync("Roster");
+        await Expect(page.Locator("#conferenceName")).ToHaveValueAsync(conferenceName);
     }
 
     [Test]

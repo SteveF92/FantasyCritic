@@ -5,10 +5,7 @@
       <minimalPlayerGameTable :publisher="modelPublisher.publisher" :league-year="modelPublisher.leagueYear" :model-lines="modelPublisher.lines"></minimalPlayerGameTable>
       <div>
         <explainerBox>
-          <p>
-            Take this time to review the settings you have chosen. After you create the league, you will still be able to change these settings, but after you hold your draft, things get harder to
-            change, from both a technical and fairness perspective.
-          </p>
+          <slot></slot>
         </explainerBox>
         <div v-for="(draft, index) in drafts" :key="index" class="review-group">
           <h3 class="review-group-heading">{{ draft.name }}</h3>

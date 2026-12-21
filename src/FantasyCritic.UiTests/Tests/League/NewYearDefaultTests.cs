@@ -29,15 +29,15 @@ public sealed class NewYearDefaultTests : UiTestBase
     }
 
     [Test]
-    public async Task CreateConferenceStartsOnTheHighestOpenYear()
+    public async Task CreateConferenceCreatesTheHighestOpenYear()
     {
         var user = await NewPlusUserAsync();
         var year = await LeagueTestHelpers.GetOpenYearAsync(user.Session);
 
         var page = await OpenWithTwoMoreYearsAsync(user.UserID, year, "/create-conference");
 
-        await Expect(page.Locator("#initialYear option")).ToHaveCountAsync(3);
-        await Expect(page.Locator("#initialYear")).ToHaveValueAsync((year + 2).ToString());
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToContainTextAsync((year + 2).ToString());
+        await Expect(page.Locator("#initialYear")).ToHaveCountAsync(0);
     }
 
     [Test]

@@ -76,23 +76,33 @@ public sealed class ScreenshotTests : ScreenshotTestBase
     };
 
     /// <summary>
-    /// Create League's steps after Basics, which is the page itself, each reached with Next Step on the preset's defaults.
+    /// The create pages' steps after Basics, which is the page itself, each reached with Next Step on the preset's defaults.
     /// </summary>
-    private static readonly string[] CreateLeagueStepParams = ["roster", "draft", "in-season", "advanced", "review"];
+    private static readonly string[] CreateStepParams = ["roster", "draft", "in-season", "advanced", "review"];
 
-    private static readonly PageState[] CreateLeagueSteps = CreateLeagueStepParams.Select((_, index) => CreateLeagueStep(index + 1)).ToArray();
+    private static readonly PageState[] CreateLeagueSteps = CreateSteps("Create League", async page =>
+        await page.Locator("#leagueName").FillAsync("Screenshot League"));
 
-    private static PageState CreateLeagueStep(int stepsAfterBasics) => new($"step-{CreateLeagueStepParams[stepsAfterBasics - 1]}", async page =>
+    private static readonly PageState[] CreateConferenceSteps = CreateSteps("Create Conference", async page =>
+    {
+        await page.Locator("#conferenceName").FillAsync("Screenshot Conference");
+        await page.Locator("#primaryLeagueName").FillAsync("Screenshot League");
+    });
+
+    private static PageState[] CreateSteps(string pageName, Func<IPage, Task> fillNames) =>
+        CreateStepParams.Select((_, index) => CreateStep(pageName, fillNames, index + 1)).ToArray();
+
+    private static PageState CreateStep(string pageName, Func<IPage, Task> fillNames, int stepsAfterBasics) => new($"step-{CreateStepParams[stepsAfterBasics - 1]}", async page =>
     {
         var next = page.GetByRole(AriaRole.Button, new() { Name = "Next Step", Exact = true });
         if (await next.CountAsync() == 0)
         {
-            throw new InvalidOperationException("This build's Create League has no steps.");
+            throw new InvalidOperationException($"This build's {pageName} has no steps.");
         }
 
-        await page.Locator("#leagueName").FillAsync("Screenshot League");
+        await fillNames(page);
         await page.Locator("#intendedNumberOfPlayers").FillAsync("4");
-        foreach (var step in CreateLeagueStepParams.Take(stepsAfterBasics))
+        foreach (var step in CreateStepParams.Take(stepsAfterBasics))
         {
             await next.ClickAsync();
             await Expect(page).ToHaveURLAsync(new Regex($"step={step}$"));
@@ -127,7 +137,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         new("master-game-request", _ => "/master-game-request", d => d.ManagerUserID),
         new("master-game-change-request", _ => "/master-game-change-request", d => d.ManagerUserID),
         new("create-league", _ => "/create-league", d => d.ManagerUserID, States: CreateLeagueSteps),
-        new("create-conference", _ => "/create-conference", d => d.ManagerUserID),
+        new("create-conference", _ => "/create-conference", d => d.ManagerUserID, States: CreateConferenceSteps),
 
         // Leagues.
         new("league-pre-draft-manager", d => $"/league/{d.PreDraftLeagueID}/{d.Year}", d => d.PreDraftManagerUserID),

@@ -123,6 +123,34 @@ public static class Ui
     public static ILocator LinkButton(IPage page, string text) => LinkButton(page.Locator("body"), text);
 
     /// <summary>
+    /// The current step of a form in steps, such as Create League's.
+    /// </summary>
+    public static ILocator CurrentStep(IPage page) => page.Locator("[aria-current=step]");
+
+    public static ILocator NextStep(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Next Step", Exact = true });
+
+    public static async Task NextStepAsync(IPage page, string expectedStep)
+    {
+        await NextStep(page).ClickAsync();
+        await Assertions.Expect(CurrentStep(page)).ToContainTextAsync(expectedStep);
+    }
+
+    /// <summary>
+    /// Presses Next Step until <paramref name="step"/> is the current step.
+    /// </summary>
+    public static async Task GoToStepAsync(IPage page, string step)
+    {
+        for (var i = 0; i < 6 && !(await CurrentStep(page).InnerTextAsync()).Contains(step); i++)
+        {
+            var before = await CurrentStep(page).InnerTextAsync();
+            await NextStep(page).ClickAsync();
+            await Assertions.Expect(CurrentStep(page)).Not.ToHaveTextAsync(before);
+        }
+
+        await Assertions.Expect(CurrentStep(page)).ToContainTextAsync(step);
+    }
+
+    /// <summary>
     /// A b-pagination page button. bootstrap-vue draws these as menuitemradio, checked on the current page;
     /// bootstrap-vue-next draws them as menuitem and marks the current page only with a class.
     /// </summary>

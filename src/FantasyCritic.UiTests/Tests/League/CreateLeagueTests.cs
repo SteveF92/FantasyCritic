@@ -37,7 +37,7 @@ public sealed class CreateLeagueTests : UiTestBase
         await page.Locator("#leagueName").FillAsync(leagueName);
         await page.Locator("#intendedNumberOfPlayers").FillAsync("4");
         await ChooseAsync(page, "Game Mode", gameMode);
-        await NextStepAsync(page, Roster);
+        await Ui.NextStepAsync(page, Roster);
         return (page, user, leagueName, year);
     }
 
@@ -51,39 +51,14 @@ public sealed class CreateLeagueTests : UiTestBase
     private static Task ChooseAsync(IPage page, string group, string option) =>
         page.GetByRole(AriaRole.Group, new() { Name = group }).GetByText(option, new() { Exact = true }).ClickAsync();
 
-    private static ILocator CurrentStep(IPage page) => page.Locator("[aria-current=step]");
-
     private static ILocator StepButton(IPage page, string title) =>
         page.GetByRole(AriaRole.List).GetByRole(AriaRole.Button).Filter(new() { HasText = title });
 
-    private static ILocator NextStep(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Next Step", Exact = true });
-
     private static ILocator CreateLeague(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Create League", Exact = true });
-
-    private static async Task NextStepAsync(IPage page, string expectedStep)
-    {
-        await NextStep(page).ClickAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(expectedStep);
-    }
-
-    /// <summary>
-    /// Presses Next Step until <paramref name="step"/> is the current step.
-    /// </summary>
-    private static async Task GoToStepAsync(IPage page, string step)
-    {
-        for (var i = 0; i < 6 && !(await CurrentStep(page).InnerTextAsync()).Contains(step); i++)
-        {
-            var before = await CurrentStep(page).InnerTextAsync();
-            await NextStep(page).ClickAsync();
-            await Expect(CurrentStep(page)).Not.ToHaveTextAsync(before);
-        }
-
-        await Expect(CurrentStep(page)).ToContainTextAsync(step);
-    }
 
     private static async Task CreateAsTestLeagueAsync(IPage page, string leagueName, int year)
     {
-        await GoToStepAsync(page, Review);
+        await Ui.GoToStepAsync(page, Review);
         await page.GetByText("Is this league just for testing purposes?").ClickAsync();
         await Expect(page.GetByRole(AriaRole.Checkbox, new() { Name = "testing purposes" })).ToBeCheckedAsync();
 
@@ -110,7 +85,7 @@ public sealed class CreateLeagueTests : UiTestBase
 
         var standardGames = await page.Locator("#standardGames").InputValueAsync();
         var counterPicks = await page.Locator("#counterPicks").InputValueAsync();
-        await NextStepAsync(page, Draft);
+        await Ui.NextStepAsync(page, Draft);
         var gamesToDraft = await page.Locator("#gamesToDraft-0").InputValueAsync();
         using (Assert.EnterMultipleScope())
         {
@@ -136,7 +111,7 @@ public sealed class CreateLeagueTests : UiTestBase
     public async Task MultiDraftLeagueAddsAndRemovesDrafts()
     {
         var (page, user, leagueName, year) = await StartAsync("Multi Draft");
-        await NextStepAsync(page, Draft);
+        await Ui.NextStepAsync(page, Draft);
         await Expect(page.Locator("#draftName-1")).ToBeVisibleAsync();
         await Expect(page.Locator("#draftName-2")).ToHaveCountAsync(0);
 
@@ -171,8 +146,8 @@ public sealed class CreateLeagueTests : UiTestBase
         var (page, user, leagueName, year) = await StartAsync("One Shot");
         await Expect(StepButton(page, InSeason)).ToBeDisabledAsync();
 
-        await NextStepAsync(page, Draft);
-        await NextStepAsync(page, Advanced);
+        await Ui.NextStepAsync(page, Draft);
+        await Ui.NextStepAsync(page, Advanced);
         await Expect(StepButton(page, InSeason)).ToBeDisabledAsync();
 
         await CreateAsTestLeagueAsync(page, leagueName, year);
@@ -195,7 +170,7 @@ public sealed class CreateLeagueTests : UiTestBase
         await page.Locator("#standardGames").PressAsync("Enter");
 
         Assert.That(await page.EvaluateAsync<int>("() => window.submits"), Is.Zero);
-        await Expect(CurrentStep(page)).ToContainTextAsync(Roster);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
     }
 
     [Test]
@@ -204,12 +179,12 @@ public sealed class CreateLeagueTests : UiTestBase
         var (page, _, _, _) = await StartAsync("Classic");
 
         await FillCountAsync(page.Locator("#standardGames"), "60");
-        await NextStep(page).ClickAsync();
+        await Ui.NextStep(page).ClickAsync();
         await Expect(page.Locator("#standardGames-error")).Not.ToBeEmptyAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Roster);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
 
         await FillCountAsync(page.Locator("#standardGames"), "12");
-        await NextStepAsync(page, Draft);
+        await Ui.NextStepAsync(page, Draft);
     }
 
     [Test]
@@ -219,26 +194,26 @@ public sealed class CreateLeagueTests : UiTestBase
         var standardGames = int.Parse(await page.Locator("#standardGames").InputValueAsync());
 
         await FillCountAsync(page.Locator("#counterPicks"), (standardGames + 1).ToString());
-        await NextStep(page).ClickAsync();
+        await Ui.NextStep(page).ClickAsync();
         await Expect(page.Locator("#counterPicks-error")).ToHaveTextAsync($"The Number of Counter picks field must be {standardGames} or less");
-        await Expect(CurrentStep(page)).ToContainTextAsync(Roster);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
 
         await FillCountAsync(page.Locator("#counterPicks"), standardGames.ToString());
-        await NextStepAsync(page, Draft);
+        await Ui.NextStepAsync(page, Draft);
     }
 
     [Test]
     public async Task MinimumBidOver100KeepsNextStepOnInSeason()
     {
         var (page, _, _, _) = await StartAsync("Classic");
-        await GoToStepAsync(page, InSeason);
+        await Ui.GoToStepAsync(page, InSeason);
 
         await page.Locator("#minimumBidAmount").FillAsync("200");
-        await NextStep(page).ClickAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(InSeason);
+        await Ui.NextStep(page).ClickAsync();
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(InSeason);
 
         await page.Locator("#minimumBidAmount").FillAsync("100");
-        await NextStepAsync(page, Advanced);
+        await Ui.NextStepAsync(page, Advanced);
     }
 
     [Test]
@@ -293,7 +268,7 @@ public sealed class CreateLeagueTests : UiTestBase
         var deadlineRow = page.GetByRole(AriaRole.Button).Filter(new() { HasText = "Counter Pick Deadline" });
         await Expect(deadlineRow).ToBeHiddenAsync();
 
-        await GoToStepAsync(page, Advanced);
+        await Ui.GoToStepAsync(page, Advanced);
         await Expect(page.Locator("#counterPickDeadline")).ToBeHiddenAsync();
         await deadlineRow.ClickAsync();
         await Expect(page.Locator("#counterPickDeadline")).ToBeVisibleAsync();
@@ -308,18 +283,18 @@ public sealed class CreateLeagueTests : UiTestBase
         var (page, _, _, _) = await StartAsync("Classic");
         await FillCountAsync(page.Locator("#standardGames"), "13");
         await page.GetByRole(AriaRole.Button, new() { Name = "Previous Step" }).ClickAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Basics);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Basics);
 
         await page.Locator("#intendedNumberOfPlayers").FillAsync("8");
-        await NextStep(page).ClickAsync();
+        await Ui.NextStep(page).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Basics);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Basics);
 
-        await NextStep(page).ClickAsync();
+        await Ui.NextStep(page).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Change Preset" }).ClickAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Roster);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
         await Expect(page.Locator("#standardGames")).Not.ToHaveValueAsync("13");
     }
 
@@ -331,7 +306,7 @@ public sealed class CreateLeagueTests : UiTestBase
         await page.GetByRole(AriaRole.Button, new() { Name = "Previous Step" }).ClickAsync();
 
         await page.Locator("#leagueName").FillAsync(NewLeagueName());
-        await NextStepAsync(page, Roster);
+        await Ui.NextStepAsync(page, Roster);
 
         await Expect(page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
         await Expect(page.Locator("#standardGames")).ToHaveValueAsync("13");
@@ -341,42 +316,42 @@ public sealed class CreateLeagueTests : UiTestBase
     public async Task TheHeaderWontJumpPastAStepThatBecameInvalid()
     {
         var (page, _, _, _) = await StartAsync("Classic");
-        await GoToStepAsync(page, Review);
+        await Ui.GoToStepAsync(page, Review);
         await Expect(StepButton(page, Draft)).ToBeEnabledAsync();
         await Expect(StepButton(page, Review)).ToBeEnabledAsync();
 
         await StepButton(page, Roster).ClickAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Roster);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
         await FillCountAsync(page.Locator("#standardGames"), "1");
         await FillCountAsync(page.Locator("#counterPicks"), "0");
 
         // Games to draft now exceed the roster, so the Draft step is invalid and nothing after it can be reached.
         await StepButton(page, Draft).ClickAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Draft);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Draft);
         await Expect(StepButton(page, Advanced)).ToBeDisabledAsync();
         await Expect(StepButton(page, Review)).ToBeDisabledAsync();
-        await NextStep(page).ClickAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Draft);
+        await Ui.NextStep(page).ClickAsync();
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Draft);
     }
 
     [Test]
     public async Task BackAndForwardWalkTheSteps()
     {
         var (page, _, _, _) = await StartAsync("Classic");
-        await NextStepAsync(page, Draft);
+        await Ui.NextStepAsync(page, Draft);
         await Expect(page).ToHaveURLAsync(new Regex(@"/create-league\?step=draft$"));
 
         await page.GoBackAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Roster);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
         await Expect(page).ToHaveURLAsync(new Regex(@"/create-league\?step=roster$"));
 
         await page.GoBackAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Basics);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Basics);
 
         await page.GoForwardAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Roster);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
         await page.GoForwardAsync();
-        await Expect(CurrentStep(page)).ToContainTextAsync(Draft);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Draft);
     }
 
     [Test]
@@ -384,13 +359,13 @@ public sealed class CreateLeagueTests : UiTestBase
     {
         var (page, _, leagueName, _) = await StartAsync("Classic");
         await FillCountAsync(page.Locator("#standardGames"), "13");
-        await NextStepAsync(page, Draft);
+        await Ui.NextStepAsync(page, Draft);
         await page.Locator("#gamesToDraft-0").FillAsync("9");
         await page.Locator("#gamesToDraft-0").BlurAsync();
 
         await page.ReloadAsync();
 
-        await Expect(CurrentStep(page)).ToContainTextAsync(Draft);
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Draft);
         await Expect(page.Locator("#gamesToDraft-0")).ToHaveValueAsync("9");
         await StepButton(page, Roster).ClickAsync();
         await Expect(page.Locator("#standardGames")).ToHaveValueAsync("13");

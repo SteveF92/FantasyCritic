@@ -1,0 +1,430 @@
+<template>
+  <formStepper v-model:visited="visitedSteps" :model-value="currentStep" :steps="steps" @update:model-value="requestStep" @next="goToNextStep">
+    <template #basics>
+      <b-alert v-if="resumePending" variant="info" :model-value="true">
+        <p>{{ resumeQuestion }}</p>
+        <div class="button-row">
+          <b-button variant="primary" @click="resumeSavedForm">Yes, bring me back to where I left off.</b-button>
+          <b-button variant="secondary" @click="startOver">No, I want to start over.</b-button>
+        </div>
+      </b-alert>
+      <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
+        <leagueCreationPresets v-model="presetInput" :player-count-label="playerCountLabel">
+          <slot name="basics"></slot>
+        </leagueCreationPresets>
+      </validationGroup>
+    </template>
+    <template #roster>
+      <validationGroup ref="rosterGroup" v-model:valid="stepValidity.roster" class="text-well">
+        <leagueRosterSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode"></leagueRosterSettings>
+      </validationGroup>
+    </template>
+    <template #draft>
+      <validationGroup ref="draftGroup" v-model:valid="stepValidity.draft" class="text-well">
+        <explainerBox v-if="presetInput.gameMode === 'Multi Draft'">
+          <slot name="multi-draft-note"></slot>
+        </explainerBox>
+        <DraftCreationSettings
+          v-model="drafts"
+          :standard-games="leagueYearSettings.slots.standardGameSlots.length"
+          :game-mode="presetInput.gameMode"
+          :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+        <section v-if="presetInput.gameMode === 'Multi Draft'" class="topic-break">
+          <h2>Bidding Settings</h2>
+          <div class="mb-3">
+            <b-form-checkbox :model-value="leagueYearSettings.enableBids" @update:model-value="(checked) => setEnableBids(checked === true)">
+              <span class="checkbox-label">Enable Bids</span>
+              <p>Allow players to bid on pickup games after the first draft is complete. This also applies to counter picks if you have chosen more counter pick slots than you are set to draft.</p>
+            </b-form-checkbox>
+          </div>
+          <div v-if="leagueYearSettings.enableBids" class="mb-3">
+            <b-form-checkbox :model-value="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft" @update:model-value="(checked) => setBidsOnlyBeforeNextScheduledDraft(checked === true)">
+              <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
+              <p>
+                When enabled, bids can only be placed on games whose maximum known release date falls before your next draft's scheduled date. This ensures the bidding system is used only for games
+                that no one will have a chance to draft.
+              </p>
+            </b-form-checkbox>
+          </div>
+          <b-alert v-if="datesProblem" variant="warning" :model-value="true">{{ datesProblem }}</b-alert>
+        </section>
+        <section v-if="presetInput.gameMode !== 'One Shot'" class="topic-break">
+          <h2>Game Breakdown</h2>
+          <dl class="label-value-list roster-split">
+            <div>
+              <dt>Drafted Games:</dt>
+              <dd>{{ rosterSplit.draftedGames }}</dd>
+            </div>
+            <template v-if="presetInput.gameMode === 'Multi Draft'">
+              <div v-for="(draft, index) in drafts" :key="index" class="draft-games">
+                <dt>{{ draft.name?.trim() || getDefaultDraftName(index) }}:</dt>
+                <dd>{{ draft.gamesToDraft }}</dd>
+              </div>
+            </template>
+            <div>
+              <dt>Pickup Games:</dt>
+              <dd>{{ rosterSplit.pickupGames }}</dd>
+            </div>
+            <div>
+              <dt>Drafted Counter Picks:</dt>
+              <dd>{{ rosterSplit.draftedCounterPicks }}</dd>
+            </div>
+            <div>
+              <dt>Pickup Counter Picks:</dt>
+              <dd>{{ rosterSplit.pickupCounterPicks }}</dd>
+            </div>
+          </dl>
+
+          <explainerBox v-if="rosterSplit.pickupCounterPicks > 0">
+            <p>Pickup counter picks have a special rule. If a player doesn't fill the slot, they will lose 15 points at the end of the year.</p>
+          </explainerBox>
+
+          <b-alert v-if="pickupsNeedBids" variant="warning" :model-value="true"
+            >Your current settings leave some slots unfillable, because your number of drafted games (or counter picks) doesn't add up to the total roster size, and you have disabled bidding.</b-alert
+          >
+        </section>
+      </validationGroup>
+    </template>
+    <template #inSeason>
+      <validationGroup ref="inSeasonGroup" v-model:valid="stepValidity.inSeason" class="text-well">
+        <leagueInSeasonSettings
+          v-model="leagueYearSettings"
+          :game-mode="presetInput.gameMode"
+          :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
+          :show-bid-toggles="false"></leagueInSeasonSettings>
+      </validationGroup>
+    </template>
+    <template #advanced>
+      <validationGroup ref="advancedGroup" v-model:valid="stepValidity.advanced" class="text-well">
+        <leagueAdvancedSettings v-model="leagueYearSettings" :year="year" :game-mode="presetInput.gameMode" rows></leagueAdvancedSettings>
+      </validationGroup>
+    </template>
+    <template #review>
+      <div class="text-well">
+        <leagueCreationReview :settings="leagueYearSettings" :drafts="drafts" :game-mode="presetInput.gameMode">
+          <slot name="review-intro"></slot>
+        </leagueCreationReview>
+        <slot name="other-options"></slot>
+      </div>
+      <slot name="review-alerts" :all-steps-valid="allStepsValid" :settings-problems="settingsProblems"></slot>
+    </template>
+    <template #last-step-actions>
+      <b-button variant="primary" :disabled="!allStepsValid || creating" @click="runCreate">{{ createTitle }}</b-button>
+    </template>
+  </formStepper>
+</template>
+
+<script setup lang="ts" generic="P">
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
+import { useAuthStore } from '@/store/authStore';
+import { useConfirm } from '@/utilities/confirm';
+import { buildDefaultLeagueCreationSteps, type LeagueCreationForm } from '@/utilities/leagueCreationForm';
+import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type PresetInput } from '@/utilities/leagueCreationPresets';
+import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { countRosterSplit } from '@/utilities/modelPublisher';
+import { savedForm } from '@/utilities/savedForm';
+import { canOpenStep, isForwardMove, nextStepKey, restoredStepKey, stepKeyFromParam, stepParam, type StepperStep } from '@/utilities/stepper';
+import ExplainerBox from '@/components/generic/explainerBox.vue';
+import FormStepper from '@/components/generic/formStepper.vue';
+import ValidationGroup from '@/components/generic/validationGroup.vue';
+import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
+import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
+import LeagueCreationPresets from '@/components/leagueSettings/leagueCreationPresets.vue';
+import LeagueCreationReview from '@/components/leagueSettings/leagueCreationReview.vue';
+import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
+import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
+
+// The steps of Create League and Create Conference: Basics applies a preset, each step checks its own fields before
+// moving on, the step is in the URL, and the form is saved as it goes. The page brings its own fields, kept in
+// pageFields and saved with the rest, and the request that creates what it creates.
+type StepKey = 'basics' | 'roster' | 'draft' | 'inSeason' | 'advanced';
+
+const { routeName, savedFormName, formVersion, year, resumeQuestion, playerCountLabel, createTitle, create } = defineProps<{
+  routeName: 'createLeague' | 'createConference';
+  savedFormName: string;
+  formVersion: number;
+  year: number;
+  resumeQuestion: string;
+  playerCountLabel?: string;
+  createTitle: string;
+  // Sends the request. True when it was created, which clears what was saved.
+  create: (settings: LeagueYearSettingsRequest, drafts: DraftSettingsRequest[]) => Promise<boolean>;
+}>();
+
+const pageFields = defineModel<P>('pageFields', { required: true });
+
+defineSlots<{
+  basics?(): unknown;
+  'multi-draft-note'?(): unknown;
+  'review-intro'?(): unknown;
+  'other-options'?(): unknown;
+  'review-alerts'?(props: { allStepsValid: boolean; settingsProblems: string[] }): unknown;
+}>();
+
+const route = useRoute();
+const router = useRouter();
+const confirm = useConfirm();
+
+const userID = useAuthStore().userInfo?.userID;
+const saved = userID ? savedForm<LeagueCreationForm<P>>(savedFormName, { version: formVersion, year, userID }) : null;
+
+const defaults = buildDefaultLeagueCreationSteps(year);
+const presetInput = ref<PresetInput>(defaults.presetInput);
+const appliedPreset = ref<PresetInput | null>(defaults.appliedPreset);
+const leagueYearSettings = ref<LeagueYearSettingsRequest>(defaults.leagueYearSettings);
+const drafts = ref<DraftSettingsRequest[]>(defaults.drafts);
+const visitedSteps = ref<string[]>(defaults.visitedSteps);
+
+const currentStep = ref('basics');
+const stepValidity = ref<Record<StepKey, boolean>>({ basics: false, roster: true, draft: true, inSeason: true, advanced: true });
+const resumePending = ref(false);
+const creating = ref(false);
+
+const groups = {
+  basics: useTemplateRef<StepGroup>('basicsGroup'),
+  roster: useTemplateRef<StepGroup>('rosterGroup'),
+  draft: useTemplateRef<StepGroup>('draftGroup'),
+  inSeason: useTemplateRef<StepGroup>('inSeasonGroup'),
+  advanced: useTemplateRef<StepGroup>('advancedGroup')
+};
+interface StepGroup {
+  validate(): Promise<{ valid: boolean }>;
+}
+
+function presetAnswersMatch(first: PresetInput, second: PresetInput): boolean {
+  const sameDrafts = first.gameMode !== 'Multi Draft' || first.numberOfDrafts === second.numberOfDrafts;
+  return first.playerCount === second.playerCount && first.gameMode === second.gameMode && first.experienceLevel === second.experienceLevel && sameDrafts;
+}
+
+const datesProblem = computed(() => draftDatesProblem(leagueYearSettings.value, presetInput.value.gameMode, drafts.value));
+const rosterSplit = computed(() => countRosterSplit(leagueYearSettings.value, drafts.value));
+// Without bids, a multi-draft league can only fill its roster in the drafts.
+const pickupsNeedBids = computed(() => {
+  const anyPickups = rosterSplit.value.pickupGames > 0 || rosterSplit.value.pickupCounterPicks > 0;
+  return presetInput.value.gameMode === 'Multi Draft' && !leagueYearSettings.value.enableBids && anyPickups;
+});
+const settingsProblems = computed(() => draftSettingsProblems(leagueYearSettings.value, presetInput.value.gameMode, drafts.value));
+const presetChanged = computed(() => !!appliedPreset.value && !presetAnswersMatch(appliedPreset.value, presetInput.value));
+
+const steps = computed<StepperStep[]>(() => [
+  { key: 'basics', title: 'Basics', valid: stepValidity.value.basics && !presetChanged.value },
+  { key: 'roster', title: 'Roster', valid: stepValidity.value.roster },
+  { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && settingsProblems.value.length === 0 && !pickupsNeedBids.value },
+  { key: 'inSeason', title: 'In-Season', valid: stepValidity.value.inSeason, disabled: presetInput.value.gameMode === 'One Shot' },
+  { key: 'advanced', title: 'Advanced Settings', valid: stepValidity.value.advanced },
+  { key: 'review', title: 'Review + Create', valid: true }
+]);
+const allStepsValid = computed(() => steps.value.every((step) => step.disabled || step.valid));
+
+const form = computed<LeagueCreationForm<P>>(() => ({
+  presetInput: presetInput.value,
+  appliedPreset: appliedPreset.value,
+  leagueYearSettings: leagueYearSettings.value,
+  drafts: drafts.value,
+  visitedSteps: visitedSteps.value,
+  pageFields: pageFields.value
+}));
+
+// A One Shot league's single draft drafts the whole roster, so it follows the roster.
+watch(leagueYearSettings, (settings) => {
+  if (presetInput.value.gameMode === 'One Shot') {
+    drafts.value = [buildOneShotDraft(settings.slots.standardGameSlots.length, settings.slots.counterPickSlots.length, drafts.value[0])];
+  }
+});
+
+// Nothing is saved while the manager hasn't yet chosen whether to resume, so the saved form is still there to resume.
+watch(
+  form,
+  (value) => {
+    if (!resumePending.value) {
+      saved?.save(value);
+    }
+  },
+  { deep: true }
+);
+
+watch(
+  () => route.query.step,
+  (param) => {
+    if (route.name === routeName) {
+      followUrl(param);
+    }
+  }
+);
+
+function setEnableBids(enableBids: boolean): void {
+  leagueYearSettings.value = { ...leagueYearSettings.value, enableBids };
+}
+
+function setBidsOnlyBeforeNextScheduledDraft(bidsOnlyBeforeNextScheduledDraft: boolean): void {
+  leagueYearSettings.value = { ...leagueYearSettings.value, bidsOnlyBeforeNextScheduledDraft };
+}
+
+function applyForm(restored: LeagueCreationForm<P>): void {
+  presetInput.value = restored.presetInput;
+  appliedPreset.value = restored.appliedPreset;
+  leagueYearSettings.value = restored.leagueYearSettings;
+  drafts.value = restored.drafts;
+  visitedSteps.value = restored.visitedSteps;
+  pageFields.value = restored.pageFields;
+}
+
+function resumeSavedForm(): void {
+  const restored = saved?.load();
+  resumePending.value = false;
+  if (!restored) {
+    return;
+  }
+  applyForm(restored);
+  currentStep.value = restoredStepKey(steps.value, null, new Set(visitedSteps.value));
+  putStepInUrl('push');
+}
+
+function startOver(): void {
+  saved?.clear();
+  resumePending.value = false;
+}
+
+function putStepInUrl(mode: 'push' | 'replace'): void {
+  const step = currentStep.value === 'basics' ? undefined : stepParam(currentStep.value);
+  if (route.query.step === step) {
+    return;
+  }
+  const location = { name: routeName, query: step ? { step } : {} };
+  if (mode === 'push') {
+    router.push(location);
+  } else {
+    router.replace(location);
+  }
+}
+
+async function goToNextStep(): Promise<void> {
+  if (resumePending.value) {
+    startOver();
+  }
+  const nextKey = nextStepKey(steps.value, currentStep.value);
+  if (nextKey) {
+    await requestStep(nextKey);
+  }
+}
+
+// Next, Back and the header ask for a step here; it opens if the rules allow and goes in the URL's history.
+async function requestStep(key: string): Promise<void> {
+  if (await openStep(key)) {
+    putStepInUrl('push');
+  }
+}
+
+// Back and Forward change the URL first, so a move the rules refuse puts the URL back on the current step.
+async function followUrl(param: unknown): Promise<void> {
+  const key = stepKeyFromParam(steps.value, param) ?? 'basics';
+  if (!(await openStep(key))) {
+    putStepInUrl('replace');
+  }
+}
+
+async function openStep(key: string): Promise<boolean> {
+  if (key === currentStep.value) {
+    return true;
+  }
+  if (isForwardMove(steps.value, currentStep.value, key)) {
+    if (!(await checkCurrentStep())) {
+      return false;
+    }
+    // The step's validity comes back from its validation group after a render.
+    await nextTick();
+  }
+  if (!canOpenStep(steps.value, currentStep.value, key, new Set(visitedSteps.value))) {
+    return false;
+  }
+  currentStep.value = key;
+  return true;
+}
+
+// What Next checks before leaving a step, which every move forward checks too.
+async function checkCurrentStep(): Promise<boolean> {
+  const stepKey = currentStep.value as StepKey | 'review';
+  if (stepKey === 'review') {
+    return true;
+  }
+  const group = groups[stepKey].value;
+  if (!group) {
+    return false;
+  }
+  const { valid } = await group.validate();
+  if (!valid || (stepKey === 'draft' && (settingsProblems.value.length > 0 || pickupsNeedBids.value))) {
+    return false;
+  }
+  return stepKey !== 'basics' || (await applyPreset());
+}
+
+// The preset fills in every later step, so it is applied the first time Basics is left, and again only when its
+// answers have changed and the manager agrees to lose what they set since.
+async function applyPreset(): Promise<boolean> {
+  if (!playerCountIsValid(presetInput.value.playerCount)) {
+    return false;
+  }
+  if (appliedPreset.value && !presetChanged.value) {
+    return true;
+  }
+  if (appliedPreset.value) {
+    const confirmed = await confirm("Changing your preset will revert any options you've chosen on later steps to the default for your new preset.", {
+      title: 'Are you sure?',
+      okTitle: 'Change Preset',
+      cancelTitle: 'Cancel'
+    });
+    if (!confirmed) {
+      return false;
+    }
+  }
+
+  const presetValues = computePreset(presetInput.value.gameMode, presetInput.value.experienceLevel, presetInput.value.playerCount, year, presetInput.value.numberOfDrafts);
+  leagueYearSettings.value = presetValues.settings;
+  drafts.value = presetValues.drafts;
+  appliedPreset.value = { ...presetInput.value };
+  return true;
+}
+
+async function runCreate(): Promise<void> {
+  if (!allStepsValid.value || creating.value) {
+    return;
+  }
+  creating.value = true;
+  try {
+    if (await create(leagueYearSettings.value, drafts.value)) {
+      saved?.clear();
+    }
+  } finally {
+    creating.value = false;
+  }
+}
+
+// A refresh, or Back into the page, has a step in the URL and restores what was saved without asking. Arriving without
+// one, the manager chooses on Basics.
+const restored = saved?.load();
+if (restored && route.query.step !== undefined) {
+  applyForm(restored);
+  currentStep.value = restoredStepKey(steps.value, stepKeyFromParam(steps.value, route.query.step), new Set(visitedSteps.value));
+} else if (restored) {
+  resumePending.value = true;
+}
+putStepInUrl('replace');
+</script>
+
+<style scoped>
+.roster-split {
+  margin-bottom: 1rem;
+}
+
+/* Each draft's share of the drafted games, under them. */
+.draft-games {
+  padding-left: 1.5rem;
+}
+
+.draft-games dt {
+  font-weight: normal;
+}
+</style>

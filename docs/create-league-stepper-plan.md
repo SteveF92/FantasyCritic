@@ -103,8 +103,8 @@ needs a compact form, such as the current step's number and name, since six labe
 | 5 Create League on the stepper | Done: plumbing, the layout pass step by step, then a Multi Draft and a One Shot pass. A league of each game mode was created in the browser and checked in the database. |
 | 6 The model publisher | Done, on Review + Create rather than beside Roster (`ff07ae0cb`), with drafted and pickup lines. |
 | 7 The step in the URL and saved progress | Done, checked in the browser. |
-| 8 Create Conference on the stepper | Planned: a shared stepper component, decisions in the step. |
-| 9 Tests and screenshots | Create League's part done: its UI tests walk the steps, with the new tests below, and the screenshots take each step. Create Conference's comes with Step 8. |
+| 8 Create Conference on the stepper | Done: both pages on `leagueCreationStepper`, checked in the browser. |
+| 9 Tests and screenshots | Done for both create pages: their UI tests walk the steps and the screenshots take each step. The Edit League date test waits for Edit League's own chat. |
 
 ### What's left, in order
 
@@ -121,7 +121,7 @@ neither plan covers yet:
       until slot editor plan Step 5 (four tests), and the Discord Bot page's button fails colour contrast, on main too
       (four).
 2. **Create Conference on the stepper** (Step 8), pulling out what the two create pages share. Its UI tests come with
-   it.
+   it. Done.
 3. **Start New Year, for a league and a conference** (its own plan and chat). The year is added only once its settings
    are chosen, on a variant of the create page, rather than copied and then edited. Every draft carries over: today a
    league's new year keeps only its first draft, and a conference's clears its drafts' dates.
@@ -403,6 +403,26 @@ Agreed with Steve on 2026-12-20:
 - **Tests:** `ConferenceTests`' two creation tests walk the steps, `NewYearDefaultTests` checks the conference's shown
   year, a new test checks that the conference's saved form is kept apart from the league's, and the screenshot list
   takes each step of Create Conference. The game-mode walks stay in `CreateLeagueTests`, since the steps are shared.
+
+How it came out (2026-12-20):
+
+- The server check is `0ded8580e`, with an integration test beside the other `ValidateDrafts` call sites' tests.
+- `leagueCreationStepper` keeps the steps' state itself and takes only the page's own fields as `v-model:page-fields`.
+  The settings and drafts reach the page as the arguments of its `create` function, which returns whether it created,
+  so the stepper can clear what was saved. The "Can't create" alerts and the server error are the page's, in a
+  `review-alerts` slot that is given the steps' validity and the draft problems.
+- The saved form is the steps' fields plus `pageFields`, in `utilities/leagueCreationForm.ts` (renamed from
+  `createLeagueForm.ts`) with each page's version. Create League's version went to 2, for the new shape.
+- Both pages now start from the same hidden defaults (6 players); Create Conference's were for 10, which no one saw,
+  since no step after Basics opens before the preset is applied.
+- `leagueCreationReview`'s explainer is a slot, and each page brings its own.
+- Created in the browser on the seeded database: "Step 8 Conference", Multi Draft for 8 players, after a refresh and a
+  resume. Its primary league has the two drafts (5 games and a counter pick, then 5 games) and 11 slots the steps
+  showed.
+- The UI tests' stepper helpers moved from `CreateLeagueTests` to `Ui`, for `ConferenceTests` to share.
+- `ConferenceTests`, `CreateLeagueTests`, `NewYearDefaultTests` and `RouteSmokeTests` pass, apart from the known Discord
+  Bot contrast and Manage Drafts failures. The screenshot compare of the create pages shows Create Conference rebuilt,
+  and Create League changed only in which row the mouse hovers on the Advanced step; axe finds nothing on either.
 
 ## Step 9: Tests and screenshots
 

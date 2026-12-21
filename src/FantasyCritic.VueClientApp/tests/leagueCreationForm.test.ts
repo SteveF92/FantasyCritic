@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildDefaultCreateLeagueForm, createLeagueFormVersion } from '@/utilities/createLeagueForm';
+import {
+  buildDefaultCreateConferenceFields,
+  buildDefaultCreateLeagueFields,
+  buildDefaultLeagueCreationSteps,
+  createConferenceFormVersion,
+  createLeagueFormVersion,
+  type LeagueCreationForm
+} from '@/utilities/leagueCreationForm';
 
 // Every field of a value, nested ones as paths, an array's by its first item.
 function fieldPaths(value: unknown, prefix = ''): string[] {
@@ -17,12 +24,9 @@ function fieldPaths(value: unknown, prefix = ''): string[] {
     });
 }
 
-// The fields of the saved form at the version below. When the form changes shape, bump createLeagueFormVersion, so forms
-// saved in the old shape are thrown away, then record the new fields and version here.
-const recordedVersion = 1;
-const recordedFields = [
+// The fields every create page saves for its steps.
+const stepFields = [
   'appliedPreset',
-  'customRulesLeague',
   'drafts',
   'drafts[].counterPickDraftOrderMode',
   'drafts[].counterPicksMustBeFromThisDraft',
@@ -31,7 +35,6 @@ const recordedFields = [
   'drafts[].name',
   'drafts[].scheduledDate',
   'drafts[].standardGameDraftOrderMode',
-  'leagueName',
   'leagueYearSettings',
   'leagueYearSettings.allowMoveIntoIneligible',
   'leagueYearSettings.bidsOnlyBeforeNextScheduledDraft',
@@ -74,16 +77,35 @@ const recordedFields = [
   'presetInput.gameMode',
   'presetInput.numberOfDrafts',
   'presetInput.playerCount',
-  'publicLeague',
-  'testLeague',
   'visitedSteps'
 ];
 
-describe('the saved Create League form', () => {
-  it('has the fields recorded for its version', () => {
-    const fields = fieldPaths(buildDefaultCreateLeagueForm(2027));
-    const message = 'The Create League form changed shape. Bump createLeagueFormVersion, then update recordedFields and recordedVersion.';
-    expect(createLeagueFormVersion, message).toBe(recordedVersion);
-    expect(fields, message).toEqual(recordedFields);
+// The fields of each page's saved form at the version below, its own under pageFields. When a form changes shape, bump
+// its version, so forms saved in the old shape are thrown away, then record the new fields and version here.
+const recordedLeagueVersion = 2;
+const recordedLeagueFields = ['customRulesLeague', 'leagueName', 'publicLeague', 'testLeague'];
+const recordedConferenceVersion = 1;
+const recordedConferenceFields = ['conferenceName', 'customRulesConference', 'primaryLeagueName'];
+
+function savedFields<P>(pageFields: P): string[] {
+  const form: LeagueCreationForm<P> = { ...buildDefaultLeagueCreationSteps(2027), pageFields };
+  return fieldPaths(form);
+}
+
+function expectedFields(pageFields: string[]): string[] {
+  return [...stepFields, 'pageFields', ...pageFields.map((field) => `pageFields.${field}`)].sort((first, second) => first.localeCompare(second));
+}
+
+describe('the saved create forms', () => {
+  it('Create League has the fields recorded for its version', () => {
+    const message = 'The Create League form changed shape. Bump createLeagueFormVersion, then update the recorded fields and version.';
+    expect(createLeagueFormVersion, message).toBe(recordedLeagueVersion);
+    expect(savedFields(buildDefaultCreateLeagueFields()), message).toEqual(expectedFields(recordedLeagueFields));
+  });
+
+  it('Create Conference has the fields recorded for its version', () => {
+    const message = 'The Create Conference form changed shape. Bump createConferenceFormVersion, then update the recorded fields and version.';
+    expect(createConferenceFormVersion, message).toBe(recordedConferenceVersion);
+    expect(savedFields(buildDefaultCreateConferenceFields()), message).toEqual(expectedFields(recordedConferenceFields));
   });
 });
