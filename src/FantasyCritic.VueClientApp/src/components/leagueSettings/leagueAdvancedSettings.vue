@@ -19,7 +19,13 @@
           with 1.
         </p>
       </advancedSetting>
-      <advancedSetting label="Tiebreak System" field-id="tiebreakSystem" :row="rows" :value="optionText('tiebreakSystems', tiebreakSystem)" :changed="isChanged('tiebreakSystem')">
+      <advancedSetting
+        v-if="!oneShotLeague"
+        label="Tiebreak System"
+        field-id="tiebreakSystem"
+        :row="rows"
+        :value="optionText('tiebreakSystems', tiebreakSystem)"
+        :changed="isChanged('tiebreakSystem')">
         <b-form-select id="tiebreakSystem" v-model="tiebreakSystem" :options="possibleLeagueOptions.tiebreakSystems"></b-form-select>
         <p>This setting handles how ties on bids are handled. We recommend you stick with 'Lowest Projected Points', as it keeps leagues more competitive.</p>
       </advancedSetting>
@@ -36,6 +42,7 @@
         </p>
       </advancedSetting>
       <advancedSetting
+        v-if="!oneShotLeague"
         label="Handling of Ineligible Games on Roster"
         field-id="ineligibleGameSystem"
         :row="rows"
@@ -55,7 +62,13 @@
           it will not release, then the game will be droppable as "Will Not Release". The system is always going to give the player the most lenient drop option available.
         </p>
       </advancedSetting>
-      <advancedSetting label="Counter Pick Deadline" field-id="counterPickDeadline" :row="rows" :value="dateText(counterPickDeadline)" :changed="isChanged('counterPickDeadline')">
+      <advancedSetting
+        v-if="!oneShotLeague"
+        label="Counter Pick Deadline"
+        field-id="counterPickDeadline"
+        :row="rows"
+        :value="dateText(counterPickDeadline)"
+        :changed="isChanged('counterPickDeadline')">
         <dateInput id="counterPickDeadline" v-model="counterPickDeadline" />
         <p>
           After this date, a game without a confirmed release date can no longer be counter picked. This is only relevant if your league has "pickup counter picks". The intention for this is to
@@ -65,6 +78,7 @@
         <p>If you set this to December 31st, it will effectively have no relevance.</p>
       </advancedSetting>
       <advancedSetting
+        v-if="!oneShotLeague"
         label="Might Release Droppable Date"
         field-id="mightReleaseDroppableDate"
         :row="rows"
@@ -96,7 +110,7 @@ import { BCollapse } from 'bootstrap-vue-next';
 import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatDateLong, formatYesNo } from '@/utilities/formatters';
-import { getAdvancedSettingDefaults, type AdvancedSettings } from '@/utilities/leagueCreationPresets';
+import { getAdvancedSettingDefaults, type AdvancedSettings, type GameMode } from '@/utilities/leagueCreationPresets';
 import { modelValueFields } from '@/utilities/modelValueFields';
 import DateInput from '@/components/generic/dateInput.vue';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
@@ -113,7 +127,8 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
     year: { type: Number, required: true },
-    rows: { type: Boolean }
+    rows: { type: Boolean },
+    gameMode: { type: String as PropType<GameMode>, default: 'Standard' }
   },
   setup() {
     return { collapse: BCollapse };
@@ -122,6 +137,10 @@ export default defineComponent({
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true
   },
   computed: {
+    // A one shot league has no bids, drops or pickup counter picks, so the settings about them don't apply.
+    oneShotLeague(): boolean {
+      return this.gameMode === 'One Shot';
+    },
     ...mapState(useInterLeagueStore, ['possibleLeagueOptions']),
     allowMoveIntoIneligible: settingsField('allowMoveIntoIneligible'),
     counterPickDeadline: settingsField('counterPickDeadline'),

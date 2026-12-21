@@ -42,7 +42,7 @@
           :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
       </section>
       <leagueInSeasonSettings v-model="leagueYearSettings" class="topic-break" :game-mode="gameMode" :is-multi-draft="isMultiDraft"></leagueInSeasonSettings>
-      <leagueAdvancedSettings v-model="leagueYearSettings" class="topic-break" :year="year"></leagueAdvancedSettings>
+      <leagueAdvancedSettings v-model="leagueYearSettings" class="topic-break" :year="year" :game-mode="gameMode"></leagueAdvancedSettings>
     </div>
 
     <div v-if="settingsProblems.length > 0" class="alert alert-warning">

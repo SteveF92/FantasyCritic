@@ -49,7 +49,9 @@
               <div class="mb-3">
                 <b-form-checkbox :model-value="leagueYearSettings.enableBids" @update:model-value="(checked) => setEnableBids(checked === true)">
                   <span class="checkbox-label">Enable Bids</span>
-                  <p>Allow players to bid on pickup games after the draft.</p>
+                  <p>
+                    Allow players to bid on pickup games after the first draft is complete. This also applies to counter picks if you have chosen more counter pick slots than you are set to draft.
+                  </p>
                 </b-form-checkbox>
               </div>
               <div v-if="leagueYearSettings.enableBids" class="mb-3">
@@ -95,7 +97,8 @@
               </explainerBox>
 
               <b-alert v-if="pickupsNeedBids" variant="warning" :model-value="true"
-                >Your current settings leave some slots unfillable, because your number of drafted games doesn't add up to the total roster size, and you have disabled bidding.</b-alert
+                >Your current settings leave some slots unfillable, because your number of drafted games (or counter picks) doesn't add up to the total roster size, and you have disabled
+                bidding.</b-alert
               >
             </section>
           </validationGroup>
@@ -111,7 +114,7 @@
         </template>
         <template #advanced>
           <validationGroup ref="advancedGroup" v-model:valid="stepValidity.advanced" class="text-well">
-            <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear" rows></leagueAdvancedSettings>
+            <leagueAdvancedSettings v-model="leagueYearSettings" :year="initialYear" :game-mode="presetInput.gameMode" rows></leagueAdvancedSettings>
           </validationGroup>
         </template>
         <template #review>
