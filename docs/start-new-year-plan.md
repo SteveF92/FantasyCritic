@@ -168,7 +168,9 @@ How it came out (2026-12-21):
   league case of `NewYearDefaultTests` moved there.
 
 Wording (2026-12-21, Steve): the page is Renew League. Its heading, tab title, final button and review alerts say so;
-Start New Year stays on the sidebar and bottom bar that open it.
+Start New Year stays on the sidebar and bottom bar that open it. The page moved with it to `renew-league.vue` at
+`/renew-league/:leagueid` (route `renewLeague`, UI tests `RenewLeagueTests`); the API keeps its `StartNewLeagueYear`
+names.
 
 ## Step 3: Legacy settings callouts
 

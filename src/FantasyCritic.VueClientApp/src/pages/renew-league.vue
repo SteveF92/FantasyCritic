@@ -1,5 +1,5 @@
 <template>
-  <div class="start-new-league-year-page">
+  <div class="renew-league-page">
     <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
     <template v-else-if="startingPoint">
       <header class="page-header">
@@ -8,14 +8,14 @@
       <form @submit.prevent>
         <leagueCreationStepper
           v-model:page-fields="fields"
-          :page-route="{ name: 'startNewLeagueYear', params: { leagueid } }"
+          :page-route="{ name: 'renewLeague', params: { leagueid } }"
           :starting-point="startingPoint"
-          :saved-form-name="`startNewLeagueYear:${leagueid}`"
-          :form-version="startNewLeagueYearFormVersion"
+          :saved-form-name="`renewLeague:${leagueid}`"
+          :form-version="renewLeagueFormVersion"
           :year="year"
           resume-question="You previously started this process but didn't finish. Do you want to resume from where you were?"
           create-title="Renew League"
-          :create="startNewLeagueYear">
+          :create="renewLeague">
           <template #basics>
             <label for="leagueYearName" class="form-label">League Year Name (Optional)</label>
             <input
@@ -59,36 +59,30 @@
 import { defineComponent } from 'vue';
 
 import { leagueManagerClient, type DraftSettingsRequest, type LeagueYearSettingsRequest, type StartNewLeagueYearRequest } from '@/api/clients';
-import {
-  buildDefaultStartNewLeagueYearFields,
-  startingPointFromResponse,
-  startNewLeagueYearFormVersion,
-  type LeagueCreationStartingPoint,
-  type StartNewLeagueYearFields
-} from '@/utilities/leagueCreationForm';
+import { buildDefaultRenewLeagueFields, renewLeagueFormVersion, startingPointFromResponse, type LeagueCreationStartingPoint, type RenewLeagueFields } from '@/utilities/leagueCreationForm';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import LeagueCreationStepper from '@/components/shared/leagueCreationStepper.vue';
 import { useRequest } from '@/composables/useRequest';
 
 definePage({
-  name: 'startNewLeagueYear',
-  path: '/start-new-league-year/:leagueid',
+  name: 'renewLeague',
+  path: '/renew-league/:leagueid',
   meta: {
     title: 'Renew League'
   },
   props: true
 });
 
-interface StartNewLeagueYearData {
+interface RenewLeagueData {
   year: number;
   startingPoint: LeagueCreationStartingPoint | null;
-  fields: StartNewLeagueYearFields;
+  fields: RenewLeagueFields;
 }
 
 // A league's next year, on the create steps, starting from last year's settings and drafts.
 export default defineComponent({
   setup() {
-    return { load: useRequest(), submit: useRequest(), startNewLeagueYearFormVersion };
+    return { load: useRequest(), submit: useRequest(), renewLeagueFormVersion };
   },
   components: {
     LeagueCreationStepper,
@@ -97,11 +91,11 @@ export default defineComponent({
   props: {
     leagueid: { type: String, required: true }
   },
-  data(): StartNewLeagueYearData {
+  data(): RenewLeagueData {
     return {
       year: 0,
       startingPoint: null,
-      fields: buildDefaultStartNewLeagueYearFields()
+      fields: buildDefaultRenewLeagueFields()
     };
   },
   async created() {
@@ -113,7 +107,7 @@ export default defineComponent({
     this.startingPoint = startingPointFromResponse(result.value);
   },
   methods: {
-    async startNewLeagueYear(leagueYearSettings: LeagueYearSettingsRequest, drafts: DraftSettingsRequest[]): Promise<boolean> {
+    async renewLeague(leagueYearSettings: LeagueYearSettingsRequest, drafts: DraftSettingsRequest[]): Promise<boolean> {
       const leagueYearName = this.fields.leagueYearName.trim();
       const request: StartNewLeagueYearRequest = {
         leagueID: this.leagueid,
@@ -138,7 +132,7 @@ label {
   font-size: 18px;
 }
 
-.start-new-league-year-page {
+.renew-league-page {
   max-width: 62.5rem;
   margin-inline: auto;
 }

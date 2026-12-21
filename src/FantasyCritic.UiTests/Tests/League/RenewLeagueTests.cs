@@ -12,10 +12,10 @@ using static Microsoft.Playwright.Assertions;
 namespace FantasyCritic.UiTests.Tests.League;
 
 /// <summary>
-/// /start-new-league-year, the create steps starting from last year's settings and drafts. The local database has one
+/// /renew-league, the create steps starting from last year's settings and drafts. The local database has one
 /// open year, so this fixture's app also opens the year before it, and each league here is made in that year.
 /// </summary>
-public sealed class StartNewLeagueYearTests : UiTestBase
+public sealed class RenewLeagueTests : UiTestBase
 {
     private const string Basics = "Basics";
     private const string Roster = "Roster";
@@ -37,7 +37,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
 
         await Ui.ClickSidebarActionAsync(page, "Start New Year");
 
-        await Expect(page).ToHaveURLAsync(new Regex($"/start-new-league-year/{leagueID}$"));
+        await Expect(page).ToHaveURLAsync(new Regex($"/renew-league/{leagueID}$"));
         await Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToContainTextAsync(newYear.ToString());
     }
 
@@ -45,7 +45,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
     public async Task SameRulesStartAMultiDraftYearWithEveryDraft()
     {
         var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(MultiDraftSettings, MultiDraftDrafts);
-        var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
 
         await Ui.NextStep(page).ClickAsync();
         await Expect(page.Locator("#sameRulesAsLastYear-error")).Not.ToBeEmptyAsync();
@@ -80,7 +80,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
     public async Task SameRulesStartAOneShotYear()
     {
         var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(OneShotSettings, OneShotDrafts);
-        var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
 
         await ChooseRulesAsync(page, SameRules);
         await Ui.NextStepAsync(page, Roster);
@@ -100,7 +100,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
     public async Task NewRulesStartFromThePresetOnLastYearsGameMode()
     {
         var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(MultiDraftSettings, MultiDraftDrafts);
-        var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
 
         await ChooseRulesAsync(page, FreshStart);
         await Expect(page.Locator("#intendedNumberOfPlayers")).ToHaveValueAsync("");
@@ -127,7 +127,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
     public async Task ARefreshKeepsTheForm()
     {
         var (manager, leagueID, _, _) = await NewLastYearLeagueAsync(StandardSettings, StandardDrafts);
-        var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
 
         await ChooseRulesAsync(page, SameRules);
         await page.Locator("#leagueYearName").FillAsync("Kept Name");
@@ -145,7 +145,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
     public async Task ChangingTheAnswerRefillsTheLaterStepsWithoutAsking()
     {
         var (manager, leagueID, _, _) = await NewLastYearLeagueAsync(StandardSettings, StandardDrafts);
-        var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
         var lastYearsGames = LeagueScenarios.Standard.StandardGames.ToString();
 
         await ChooseRulesAsync(page, SameRules);

@@ -304,6 +304,13 @@ declare module 'vue-router/auto-routes' {
       { publisherid: ParamValue<false> },
       | never
     >,
+    'renewLeague': RouteRecordInfo<
+      'renewLeague',
+      '/renew-league/:leagueid',
+      { leagueid: ParamValue<true> },
+      { leagueid: ParamValue<false> },
+      | never
+    >,
     'royaleGroup': RouteRecordInfo<
       'royaleGroup',
       '/royale-group/:groupid',
@@ -337,13 +344,6 @@ declare module 'vue-router/auto-routes' {
       '/site-updates',
       Record<never, never>,
       Record<never, never>,
-      | never
-    >,
-    'startNewLeagueYear': RouteRecordInfo<
-      'startNewLeagueYear',
-      '/start-new-league-year/:leagueid',
-      { leagueid: ParamValue<true> },
-      { leagueid: ParamValue<false> },
       | never
     >,
     'topBidsAndDrops': RouteRecordInfo<
@@ -678,6 +678,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/renew-league.vue': {
+      routes:
+        | 'renewLeague'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/royale-group.vue': {
       routes:
         | 'royaleGroup'
@@ -713,14 +721,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/site-updates.vue': {
       routes:
         | 'siteUpdates'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/start-new-league-year.vue': {
-      routes:
-        | 'startNewLeagueYear'
       views:
         | never
       pathParamNames:

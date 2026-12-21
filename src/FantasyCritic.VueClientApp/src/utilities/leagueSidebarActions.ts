@@ -391,7 +391,7 @@ function getStartNewYearAction(leagueYear: LeagueYearViewModel): SidebarAction {
     icon: { fontAwesome: 'calendar-plus' },
     text: 'Start New Year',
     hoverText: 'Start New Year',
-    action: { to: { name: 'startNewLeagueYear', params: { leagueid: leagueYear.leagueID } } }
+    action: { to: { name: 'renewLeague', params: { leagueid: leagueYear.leagueID } } }
   };
 }
 

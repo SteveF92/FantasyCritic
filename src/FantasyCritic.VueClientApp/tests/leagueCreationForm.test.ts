@@ -3,11 +3,11 @@ import {
   buildDefaultCreateConferenceFields,
   buildDefaultCreateLeagueFields,
   buildDefaultLeagueCreationSteps,
-  buildDefaultStartNewLeagueYearFields,
+  buildDefaultRenewLeagueFields,
   createConferenceFormVersion,
   createLeagueFormVersion,
   startingPointFromResponse,
-  startNewLeagueYearFormVersion,
+  renewLeagueFormVersion,
   type LeagueCreationForm
 } from '@/utilities/leagueCreationForm';
 import type { DraftSettingsRequest, NewLeagueYearStartingPointResponse } from '@/api/clients';
@@ -92,8 +92,8 @@ const recordedLeagueVersion = 3;
 const recordedLeagueFields = ['customRulesLeague', 'leagueName', 'publicLeague', 'testLeague'];
 const recordedConferenceVersion = 2;
 const recordedConferenceFields = ['conferenceName', 'customRulesConference', 'primaryLeagueName'];
-const recordedStartNewLeagueYearVersion = 1;
-const recordedStartNewLeagueYearFields = ['leagueYearName'];
+const recordedRenewLeagueVersion = 1;
+const recordedRenewLeagueFields = ['leagueYearName'];
 
 function savedFields<P>(pageFields: P): string[] {
   const form: LeagueCreationForm<P> = { ...buildDefaultLeagueCreationSteps(2027), pageFields };
@@ -117,10 +117,10 @@ describe('the saved create forms', () => {
     expect(savedFields(buildDefaultCreateConferenceFields()), message).toEqual(expectedFields(recordedConferenceFields));
   });
 
-  it('Start New League Year has the fields recorded for its version', () => {
-    const message = 'The Start New League Year form changed shape. Bump startNewLeagueYearFormVersion, then update the recorded fields and version.';
-    expect(startNewLeagueYearFormVersion, message).toBe(recordedStartNewLeagueYearVersion);
-    expect(savedFields(buildDefaultStartNewLeagueYearFields()), message).toEqual(expectedFields(recordedStartNewLeagueYearFields));
+  it('Renew League has the fields recorded for its version', () => {
+    const message = 'The Renew League form changed shape. Bump renewLeagueFormVersion, then update the recorded fields and version.';
+    expect(renewLeagueFormVersion, message).toBe(recordedRenewLeagueVersion);
+    expect(savedFields(buildDefaultRenewLeagueFields()), message).toEqual(expectedFields(recordedRenewLeagueFields));
   });
 });
 
