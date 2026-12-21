@@ -37,7 +37,9 @@ Agreed with Steve on 2026-12-20.
 - **The server sees one request at the end**, carrying the settings and drafts, as Create League's does. It checks them
   the way it checks a new league's.
 
-### Proposed, for Steve to confirm
+### Also agreed
+
+Proposed and confirmed by Steve on 2026-12-20.
 
 - **"Last year" means the league's most recent year**, as today, not necessarily the year before.
 - **The question has no default.** Next on Basics waits for an answer, so the choice is made on purpose.
@@ -57,12 +59,12 @@ Agreed with Steve on 2026-12-20.
 ### Legacy settings
 
 Some settings are still allowed but no longer recommended. A league that still has one gets told so on the step that
-shows it, so that starting from last year doesn't quietly carry it forward. Steve settles the list and the words when we
-get there (Step 3). Candidates, from what the create steps already say:
+shows it, so that starting from last year doesn't quietly carry it forward. Steve writes the words in Step 3. The list:
 
 - the 90+ Points Rule set to anything but 1 (the setting's own text calls the others a "legacy feature");
-- a Tiebreak System other than Lowest Projected Points;
 - Handling of Ineligible Games on Roster set to Case by Case Basis (already a warning when it's chosen).
+
+Not the Tiebreak System: Lowest Projected Points has always been the default, so a league on another one chose it.
 
 ## Workflow
 
@@ -128,7 +130,7 @@ step keeps the form; and the create pages still behave as before.
 
 ## Step 3: Legacy settings callouts
 
-With Steve: which settings count as legacy, and the words. Then a callout on the step that shows each one, and on Review +
+Steve writes the words for the two legacy settings above. Then a callout on the step that shows each one, and on Review +
 Create, when the settings hold one. The rule for each is a plain function with Vitest coverage, so Edit League can use
 it later if wanted.
 
