@@ -89,8 +89,11 @@ public sealed class LeagueSettingsTests : UiTestBase
         var standardGames = LeagueScenarios.TwoPlayerSmall.StandardGames;
 
         await page.Locator("#counterPicks").FillAsync((standardGames + 1).ToString());
+
+        await page.Locator("#counterPicks").PressAsync("Tab");
         await Expect(confirm).ToBeDisabledAsync();
         await page.Locator("#counterPicks").FillAsync(LeagueScenarios.TwoPlayerSmall.CounterPicks.ToString());
+        await page.Locator("#counterPicks").PressAsync("Tab");
         await Expect(confirm).ToBeEnabledAsync();
 
         await page.Locator("#gamesToDraft-0").FillAsync((standardGames + 1).ToString());

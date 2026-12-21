@@ -95,7 +95,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 3 A table that can render outside the League page | Done. |
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
 | 5 Manage Drafts | Not started. Its six type errors are the client's only ones. |
-| 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The UI tests and screenshots are left. |
+| 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The UI tests pass apart from Manage Drafts' (Step 5). |
 
 The order of what's left, this plan's steps and the stepper plan's together, is in
 [the stepper plan](create-league-stepper-plan.md#whats-left-in-order).

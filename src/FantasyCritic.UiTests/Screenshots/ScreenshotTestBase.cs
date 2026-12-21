@@ -137,7 +137,9 @@ public abstract partial class ScreenshotTestBase : UiTestBase
     /// </remarks>
     /// <param name="masks">Parts of the page that show live values, such as a timing, covered on both sides.</param>
     /// <param name="dialogs">Modals the page opens from code, which can't be found through an opener's aria-controls.</param>
-    protected async Task CaptureAsync(string group, string path, Guid? userID, Func<IPage, IEnumerable<ILocator>>? masks = null, IReadOnlyList<CodeOpenedDialog>? dialogs = null)
+    /// <param name="states">Other states of the page, such as a stepper's later steps, each shot as a whole page.</param>
+    protected async Task CaptureAsync(string group, string path, Guid? userID, Func<IPage, IEnumerable<ILocator>>? masks = null, IReadOnlyList<CodeOpenedDialog>? dialogs = null,
+        IReadOnlyList<PageState>? states = null)
     {
         // Contexts are opened one at a time, since the base class keeps them in a list.
         var pages = new List<(ViewportSize Viewport, IPage Base, IPage Head)>();
@@ -153,7 +155,7 @@ public abstract partial class ScreenshotTestBase : UiTestBase
             await SettleAsync(page);
         }));
 
-        await Task.WhenAll(pages.Select(p => CaptureWidthAsync(group, path, p.Viewport, p.Base, p.Head, masks, dialogs ?? [])));
+        await Task.WhenAll(pages.Select(p => CaptureWidthAsync(group, path, p.Viewport, p.Base, p.Head, masks, dialogs ?? [], states ?? [])));
     }
 
     private async Task CaptureWidthAsync(
@@ -163,7 +165,8 @@ public abstract partial class ScreenshotTestBase : UiTestBase
         IPage basePage,
         IPage headPage,
         Func<IPage, IEnumerable<ILocator>>? masks,
-        IReadOnlyList<CodeOpenedDialog> dialogs)
+        IReadOnlyList<CodeOpenedDialog> dialogs,
+        IReadOnlyList<PageState> states)
     {
         var scan = AxeWidths.Contains(viewport.Width);
         var pageShots = await Task.WhenAll(FullPageAsync(basePage, masks), FullPageAsync(headPage, masks));
@@ -201,6 +204,39 @@ public abstract partial class ScreenshotTestBase : UiTestBase
                 CaptureModalAsync(headPage, viewport, () => OpenFromCodeAsync(headPage, codeOpened), path, scan ? dialog => ScanAsync(group, codeOpened.Name, viewport.Width, dialog) : null));
             await ScreenshotRun.RecordAsync(group, codeOpened.Name, viewport.Width, shots[0], shots[1]);
         }
+
+        foreach (var state in states)
+        {
+            var shots = await Task.WhenAll(
+                CaptureStateAsync(basePage, path, state, masks, missingAllowed: true),
+                CaptureStateAsync(headPage, path, state, masks, missingAllowed: false));
+            await ScreenshotRun.RecordAsync(group, state.Name, viewport.Width, shots[0], shots[1]);
+            if (scan)
+            {
+                await ScanAsync(group, state.Name, viewport.Width, headPage.Locator("body"));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Loads the page afresh, reaches the state and shoots the whole page. The base build may not have the state yet, as
+    /// when a page becomes a stepper; then its side is left out of the report rather than failing the run.
+    /// </summary>
+    private async Task<byte[]?> CaptureStateAsync(IPage page, string path, PageState state, Func<IPage, IEnumerable<ILocator>>? masks, bool missingAllowed)
+    {
+        await page.GotoAsync(path);
+        await SettleAsync(page);
+        try
+        {
+            await state.Reach(page);
+        }
+        catch (Exception) when (missingAllowed)
+        {
+            return null;
+        }
+
+        await SettleAsync(page);
+        return await FullPageAsync(page, masks);
     }
 
     private static Task<byte[]> FullPageAsync(IPage page, Func<IPage, IEnumerable<ILocator>>? masks) => SteadyAsync(() => page.ScreenshotAsync(new PageScreenshotOptions
@@ -280,6 +316,11 @@ public abstract partial class ScreenshotTestBase : UiTestBase
     /// report, and the clicks that open it.
     /// </summary>
     protected sealed record CodeOpenedDialog(string Name, Func<IPage, Task> Open);
+
+    /// <summary>
+    /// A state of the page that only clicks reach, named for the report, and the clicks that reach it from a fresh load.
+    /// </summary>
+    protected sealed record PageState(string Name, Func<IPage, Task> Reach);
 
     /// <summary>
     /// The modals the page can open, found through the aria-controls that v-b-modal sets on whatever opens one, including

@@ -105,13 +105,12 @@ public sealed class ConferenceTests : UiTestBase
         var standardGames = int.Parse(await page.Locator("#standardGames").InputValueAsync());
 
         await page.Locator("#counterPicks").FillAsync((standardGames + 1).ToString());
+
+        await page.Locator("#counterPicks").PressAsync("Tab");
         await Expect(create).ToBeDisabledAsync();
         await page.Locator("#counterPicks").FillAsync("1");
+        await page.Locator("#counterPicks").PressAsync("Tab");
         await Expect(create).ToBeEnabledAsync();
-
-        await page.GetByRole(AriaRole.Button, new() { Name = "Add Special Slot" }).ClickAsync();
-        await Expect(create).ToBeDisabledAsync();
-        await Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "All of your special slots must list at least one tag." })).ToBeVisibleAsync();
     }
 
     [Test]

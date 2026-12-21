@@ -104,7 +104,7 @@ needs a compact form, such as the current step's number and name, since six labe
 | 6 The model publisher | Done, on Review + Create rather than beside Roster (`ff07ae0cb`), with drafted and pickup lines. |
 | 7 The step in the URL and saved progress | Done, checked in the browser. |
 | 8 Create Conference on the stepper | Not started. It has fallen behind Create League; see the step. |
-| 9 Tests and screenshots | Not started. |
+| 9 Tests and screenshots | Create League's part done: its UI tests walk the steps, with the new tests below, and the screenshots take each step. Create Conference's comes with Step 8. |
 
 ### What's left, in order
 
@@ -117,7 +117,9 @@ neither plan covers yet:
       and unit tests pass (slot editor plan, Step 6's first part). Done in `fb4cd9754`.
    2. The two compactions, with their integration tests (slot editor plan, Step 1's remainder). Done: the settings edit compacts; a reset turned out not to need it.
    3. The UI tests walk Create League's steps, the new tests Step 9 lists for it, and the screenshot list takes a shot
-      per step. The UI suite and the screenshot compare pass.
+      per step. The UI suite and the screenshot compare pass. Done, apart from eight failures the tests can't fix: Manage Drafts throws
+      until slot editor plan Step 5 (four tests), and the Discord Bot page's button fails colour contrast, on main too
+      (four).
 2. **Create Conference on the stepper** (Step 8), pulling out what the two create pages share. Its UI tests come with
    it.
 3. **Start New Year, for a league and a conference** (its own plan and chat). The year is added only once its settings

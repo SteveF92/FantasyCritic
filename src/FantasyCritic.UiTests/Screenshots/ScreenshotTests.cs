@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FantasyCritic.ApiClient;
 using FantasyCritic.IntegrationTests.Helpers;
 using Microsoft.Playwright;
 using NUnit.Framework;
+using static Microsoft.Playwright.Assertions;
 
 namespace FantasyCritic.UiTests.Screenshots;
 
@@ -42,7 +44,8 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         Func<Data, string> Path,
         Func<Data, Guid?> User,
         Func<IPage, IEnumerable<ILocator>>? Masks = null,
-        IReadOnlyList<CodeOpenedDialog>? Dialogs = null);
+        IReadOnlyList<CodeOpenedDialog>? Dialogs = null,
+        IReadOnlyList<PageState>? States = null);
 
     private static readonly Guid LocalAdminUserID = Guid.Empty;
 
@@ -72,6 +75,30 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         CounterPicksToDraft = 1,
     };
 
+    /// <summary>
+    /// Create League's steps after Basics, which is the page itself, each reached with Next Step on the preset's defaults.
+    /// </summary>
+    private static readonly string[] CreateLeagueStepParams = ["roster", "draft", "in-season", "advanced", "review"];
+
+    private static readonly PageState[] CreateLeagueSteps = CreateLeagueStepParams.Select((_, index) => CreateLeagueStep(index + 1)).ToArray();
+
+    private static PageState CreateLeagueStep(int stepsAfterBasics) => new($"step-{CreateLeagueStepParams[stepsAfterBasics - 1]}", async page =>
+    {
+        var next = page.GetByRole(AriaRole.Button, new() { Name = "Next Step", Exact = true });
+        if (await next.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("This build's Create League has no steps.");
+        }
+
+        await page.Locator("#leagueName").FillAsync("Screenshot League");
+        await page.Locator("#intendedNumberOfPlayers").FillAsync("4");
+        foreach (var step in CreateLeagueStepParams.Take(stepsAfterBasics))
+        {
+            await next.ClickAsync();
+            await Expect(page).ToHaveURLAsync(new Regex($"step={step}$"));
+        }
+    });
+
     private static readonly Item[] Items =
     [
         // Logged out.
@@ -99,7 +126,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         new("public-leagues", _ => "/public-leagues", d => d.ManagerUserID),
         new("master-game-request", _ => "/master-game-request", d => d.ManagerUserID),
         new("master-game-change-request", _ => "/master-game-change-request", d => d.ManagerUserID),
-        new("create-league", _ => "/create-league", d => d.ManagerUserID),
+        new("create-league", _ => "/create-league", d => d.ManagerUserID, States: CreateLeagueSteps),
         new("create-conference", _ => "/create-conference", d => d.ManagerUserID),
 
         // Leagues.
@@ -279,7 +306,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
     public Task Capture(string name)
     {
         var item = Items.Single(i => i.Name == name);
-        return CaptureAsync(item.Name, item.Path(_data), item.User(_data), item.Masks, item.Dialogs);
+        return CaptureAsync(item.Name, item.Path(_data), item.User(_data), item.Masks, item.Dialogs, item.States);
     }
 
     private static async Task OtherJobAsync(IPage page, string job)
