@@ -36,7 +36,7 @@
           </dl>
         </div>
 
-        <dl class="label-value-list review-group">
+        <dl v-if="gameMode !== 'One Shot'" class="label-value-list review-group">
           <div v-if="settings.enableBids">
             <dt>Bidding System:</dt>
             <dd>{{ optionText(possibleLeagueOptions.pickupSystems, settings.pickupSystem) }}</dd>
@@ -63,6 +63,7 @@ import type { DraftSettingsRequest, LeagueYearSettingsRequest, SelectOptionViewM
 import { useAuthStore } from '@/store/authStore';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatDateLong, formatYesNo } from '@/utilities/formatters';
+import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { buildModelPublisher, type ModelPublisher } from '@/utilities/modelPublisher';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import MinimalPlayerGameTable from '@/components/league/gameTables/minimalPlayerGameTable.vue';
@@ -74,7 +75,9 @@ export default defineComponent({
   },
   props: {
     settings: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
-    drafts: { type: Array as PropType<DraftSettingsRequest[]>, required: true }
+    drafts: { type: Array as PropType<DraftSettingsRequest[]>, required: true },
+    // A one shot league never has bids or trades, so the summary leaves them out.
+    gameMode: { type: String as PropType<GameMode>, default: 'Standard' }
   },
   computed: {
     ...mapState(useAuthStore, ['userInfo']),

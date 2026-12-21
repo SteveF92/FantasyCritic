@@ -47,14 +47,14 @@ export function countRosterSplit(settings: LeagueYearSettingsRequest, drafts: Dr
 }
 
 // The drafted slots come first, then the pickups, each numbered from one. Only a pickup counter pick can be left empty at
-// the end of the year, so only those warn. With special slots, any game can go in any slot it fits, so the standard
-// games are just numbered rather than shown as drafted or picked up.
-function buildLines(slots: PublisherSlotViewModel[], drafted: number, counterPick: boolean, hasSpecialSlots: boolean): [string, ModelSlotLine][] {
+// the end of the year, so only those warn. The slots are just numbered when none are picked up, as in a one shot league,
+// and the standard ones too when there are special slots, since then any game can go in any slot it fits.
+function buildLines(slots: PublisherSlotViewModel[], drafted: number, counterPick: boolean, justNumbered: boolean): [string, ModelSlotLine][] {
   const kind = counterPick ? 'Counter Pick' : 'Game';
   return slots.map((slot, index) => {
     const isDrafted = index < drafted;
     let gameName: string;
-    if (!counterPick && hasSpecialSlots) {
+    if (justNumbered || drafted >= slots.length) {
       gameName = `${kind} ${index + 1}`;
     } else {
       const number = isDrafted ? index + 1 : index - drafted + 1;
@@ -102,7 +102,7 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, drafts:
   const counterPickSlots = settings.slots.counterPickSlots.map((slot, index) => buildSlot(slot, index, true));
   const split = countRosterSplit(settings, drafts);
   const hasSpecialSlots = settings.slots.standardGameSlots.some((slot) => slotHasRequirements(slot.requirements));
-  const lines = Object.fromEntries([...buildLines(standardSlots, split.draftedGames, false, hasSpecialSlots), ...buildLines(counterPickSlots, split.draftedCounterPicks, true, hasSpecialSlots)]);
+  const lines = Object.fromEntries([...buildLines(standardSlots, split.draftedGames, false, hasSpecialSlots), ...buildLines(counterPickSlots, split.draftedCounterPicks, true, false)]);
 
   const publisher: PublisherViewModel = {
     publisherID: 'model-publisher',

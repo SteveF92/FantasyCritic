@@ -57,7 +57,20 @@ describe('buildModelPublisher', () => {
     const standardNames = publisher.gameSlots.filter((slot) => !slot.leagueSlot.counterPick).map((slot) => lines[slot.leagueSlot.leagueSlotID].gameName);
     expect(standardNames).toEqual(standardNames.map((_name, index) => `Game ${index + 1}`));
     const counterPickNames = publisher.gameSlots.filter((slot) => slot.leagueSlot.counterPick).map((slot) => lines[slot.leagueSlot.leagueSlotID].gameName);
-    expect(counterPickNames[0]).toBe('Drafted Counter Pick 1');
+    expect(counterPickNames[0]).toBe('Counter Pick 1');
+  });
+});
+
+describe('one shot lines', () => {
+  it('just numbers every slot when nothing is picked up', () => {
+    const { settings, drafts } = computePreset('One Shot', 'Beginner', 8, 2027);
+    const { publisher, lines } = buildModelPublisher(settings, drafts, 'Publisher', 'Player');
+
+    const names = publisher.gameSlots.map((slot) => lines[slot.leagueSlot.leagueSlotID].gameName);
+    const standardCount = settings.slots.standardGameSlots.length;
+    expect(names.slice(0, standardCount)).toEqual(names.slice(0, standardCount).map((_name, index) => `Game ${index + 1}`));
+    expect(names.slice(standardCount)).toEqual(names.slice(standardCount).map((_name, index) => `Counter Pick ${index + 1}`));
+    expect(Object.values(lines).some((line) => line.showCounterPickWarning)).toBe(false);
   });
 });
 

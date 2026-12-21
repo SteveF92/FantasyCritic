@@ -65,7 +65,7 @@
               </div>
               <b-alert v-if="draftDatesProblem" variant="warning" :model-value="true">{{ draftDatesProblem }}</b-alert>
             </section>
-            <section class="topic-break">
+            <section v-if="presetInput.gameMode !== 'One Shot'" class="topic-break">
               <h2>Game Breakdown</h2>
               <dl class="label-value-list roster-split">
                 <div>
@@ -119,7 +119,7 @@
         </template>
         <template #review>
           <div class="text-well">
-            <leagueCreationReview :settings="leagueYearSettings" :drafts="drafts"></leagueCreationReview>
+            <leagueCreationReview :settings="leagueYearSettings" :drafts="drafts" :game-mode="presetInput.gameMode"></leagueCreationReview>
             <section class="topic-break">
               <h2>League Visibility</h2>
               <optionCards v-model="visibility" :options="visibilityOptions" label="League Visibility" hide-label>
