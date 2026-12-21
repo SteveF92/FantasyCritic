@@ -14,7 +14,7 @@
           :form-version="startNewLeagueYearFormVersion"
           :year="year"
           resume-question="You previously started this process but didn't finish. Do you want to resume from where you were?"
-          create-title="Start New Year"
+          create-title="Renew League"
           :create="startNewLeagueYear">
           <template #basics>
             <label for="leagueYearName" class="form-label">League Year Name (Optional)</label>
@@ -74,7 +74,7 @@ definePage({
   name: 'startNewLeagueYear',
   path: '/start-new-league-year/:leagueid',
   meta: {
-    title: 'Start New Year'
+    title: 'Renew League'
   },
   props: true
 });

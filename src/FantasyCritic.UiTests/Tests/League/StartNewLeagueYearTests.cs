@@ -183,7 +183,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
     private static async Task StartAsync(IPage page, Guid leagueID, int newYear)
     {
         await Ui.GoToStepAsync(page, Review);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Start New Year", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Renew League", Exact = true }).ClickAsync();
         await Expect(page).ToHaveURLAsync(new Regex($"/league/{leagueID}/{newYear}$"));
     }
 

@@ -167,6 +167,9 @@ How it came out (2026-12-21):
   and a One Shot year under Yes and a year under No, and check the sidebar action, a refresh and the warning. The
   league case of `NewYearDefaultTests` moved there.
 
+Wording (2026-12-21, Steve): the page is Renew League. Its heading, tab title, final button and review alerts say so;
+Start New Year stays on the sidebar and bottom bar that open it.
+
 ## Step 3: Legacy settings callouts
 
 Steve writes the words for the two legacy settings above. Then a callout on the step that shows each one, and on Review +
