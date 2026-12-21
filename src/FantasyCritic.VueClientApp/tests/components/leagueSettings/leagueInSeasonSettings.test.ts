@@ -41,10 +41,12 @@ describe('leagueInSeasonSettings', () => {
     expect(wrapper.props('modelValue').pickupSystem).toBe('SemiPublicBiddingSemiPublicCounterPicks');
   });
 
-  it('locks the bidding choices, but not the trading system, when bids are off', () => {
+  it('leaves out the bidding choices, but not the trading system, when bids are off', () => {
     const wrapper = mountSettings({ enableBids: false, pickupSystem: 'SemiPublicBidding' });
-    const locked = wrapper.findAll<HTMLFieldSetElement>('fieldset').map((fieldset) => fieldset.element.disabled);
-    expect(locked).toEqual([true, true, false]);
+    const fieldsets = wrapper.findAll<HTMLFieldSetElement>('fieldset');
+    expect(fieldsets).toHaveLength(1);
+    expect(fieldsets[0].element.disabled).toBe(false);
+    expect(wrapper.find('#minimumBidAmount').exists()).toBe(false);
   });
 
   it('sets the trading system', async () => {

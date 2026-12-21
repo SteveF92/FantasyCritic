@@ -203,6 +203,18 @@ Done when the type-check, lint and Vitest pass, and the pages work in the browse
 Add Draft uses the slot editor for the full slot list, and shows which slots are new. `GamesToDraft` and
 `CounterPicksToDraft` stay as they are.
 
+Added 2026-12-20: a multi-draft league with drops but no bids replaces dropped games only if the manager raises a
+later draft's games to draft (players with full rosters are skipped in the extra rounds). The manager learns this at
+creation but has to act months later, so two reminders go where it matters:
+
+- **Manage Drafts.** Beside each upcoming draft, what the rosters need: the most open standard slots any player has,
+  against the games left to draft in this draft and the ones after it. A warning when someone has more open slots
+  than the remaining drafts will fill, and possibly a button that raises this draft's games to draft to cover it.
+- **League page.** Before a later draft, if someone's open slots exceed what the remaining drafts will fill, a
+  non-blocking line for the manager in the draft status area, linking to Manage Drafts. Players don't see it.
+
+Both work from the rosters' open slot counts, which the League page already has. Their words are Steve's.
+
 ## Step 6: Tests and screenshots (Claude)
 
 - UI tests: the settings and draft tests locate the editor by role and label; add tests for adding, removing, moving

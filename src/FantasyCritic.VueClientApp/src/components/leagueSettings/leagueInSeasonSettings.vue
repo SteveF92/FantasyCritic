@@ -10,80 +10,79 @@
         </b-form-checkbox>
       </div>
 
-      <explainerBox>
-        <p>
-          This is probably the most consequential choice for your league. Select either bidding system for a description of each. Further details are available on the
-          <a href="/faq#bidding-system" target="_blank">FAQ page</a>.
-        </p>
-        <p>
-          With either setting, you can think about this very similarly to Free Agency Acquisition Budget (FAAB) rules in fantasy football. Essentially, any player that is interested in a game will
-          place a "bid" for the game, using some of their available budget. Every player starts the year with $100 of budget. Then, on Saturday evenings at 8PM Eastern, the system will process those
-          bids. The top bidder for any given game will receive the game and spend the money that they bid. The other players keep their money but do not get the game.
-        </p>
-        <p>The settings below control if/how those bids are revealed to the other players in the league.</p>
+      <template v-if="enableBids">
+        <explainerBox>
+          <p>
+            This is probably the most consequential choice for your league. Select either bidding system for a description of each. Further details are available on the
+            <a href="/faq#bidding-system" target="_blank">FAQ page</a>.
+          </p>
+          <p>
+            With either setting, you can think about this very similarly to Free Agency Acquisition Budget (FAAB) rules in fantasy football. Essentially, any player that is interested in a game will
+            place a "bid" for the game, using some of their available budget. Every player starts the year with $100 of budget. Then, on Saturday evenings at 8PM Eastern, the system will process those
+            bids. The top bidder for any given game will receive the game and spend the money that they bid. The other players keep their money but do not get the game.
+          </p>
+          <p>The settings below control if/how those bids are revealed to the other players in the league.</p>
+        </explainerBox>
+
+        <optionCards v-model="biddingMode" :options="biddingModeOptions" label="Bidding System">
+          <explainerBox>
+            <template v-if="!publicBiddingSelected">
+              <p>With the "Secret Bidding" system, all bids are completely hidden from other players until they are processed on Saturday night. This matches standard Fantasy Football FAAB rules.</p>
+            </template>
+            <template v-else>
+              <p>
+                The 'public' bidding system is very similar to the standard 'secret' system, with one critical difference. The week is divided into two sections - the 'secret' section, and the
+                'public' section. From Saturday night, after the previous week of bids process, until Thursday night at 8PM Eastern, all bids are made privately, just like they are in the standard
+                system.
+              </p>
+
+              <p>
+                Then, on Thursday at 8PM, the names of all of the games that have active bids are made public to the rest of your league. The names of the players and the amounts being bid are not
+                revealed, only the names of the games. From this point until bids process at 8PM on Saturday, players can edit the dollar amounts on the bids they have already made, or bid on a game
+                that someone else has bid on that they haven't. However, players are
+                <strong>not</strong>
+                allowed to bid for a game that no one is currently bidding on. Additionally, any bids placed
+                <em>before</em>
+                the bids are revealed
+                <strong>cannot</strong>
+                be cancelled once they are revealed. However, a bid that was placed
+                <em>during</em>
+                the public bidding window
+                <strong>can</strong>
+                be cancelled.
+              </p>
+
+              <p>The intention of this system is to help prevent one "highly tuned in" player from dominating a league by always being the first to know about new games.</p>
+            </template>
+          </explainerBox>
+        </optionCards>
+
+        <optionCards v-if="publicBiddingSelected" v-model="counterPickHandling" :options="counterPickHandlingOptions" label="Counter Pick Bids">
+          <explainerBox>
+            <p v-if="counterPickHandling === 'SemiPublicBidding'">
+              Counter Pick bids are made visible on Thursday just like standard bids. After that point, further counter pick bids can only be placed on those games.
+            </p>
+            <p v-else-if="counterPickHandling === 'SemiPublicBiddingSecretCounterPicks'">Counter Pick bids are exempt from the public bidding system and remain secret throughout the week.</p>
+            <p v-else-if="counterPickHandling === 'SemiPublicBiddingSemiPublicCounterPicks'">
+              A middle ground between the previous two options. On Thursday, if at least one counter pick bid was placed, then that will be announced, and players can continue placing counter pick
+              bids until the bids process. If no counter pick bids are placed before the Thursday reveal, then no counter pick bids can be placed for the rest of the week until bids process on
+              Saturday night.
+            </p>
+          </explainerBox>
+        </optionCards>
+
+        <div class="mb-3">
+          <label for="minimumBidAmount" class="form-label">Minimum Bid Amount</label>
+          <ValidationField v-slot="{ errors }" :model-value="minimumBidAmount" name="Minimum Bid Amount" rules="required|min_value:0|max_value:100|integer">
+            <input id="minimumBidAmount" v-model="minimumBidAmount" name="Minimum Bid Amount" type="number" class="form-control number-input" aria-describedby="minimumBidAmount-error" />
+            <span id="minimumBidAmount-error" class="text-danger">{{ errors[0] }}</span>
+          </ValidationField>
+          <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10.</p>
+        </div>
+      </template>
+      <explainerBox v-else-if="!showBidToggles">
+        <p>You have chosen to disable bidding for this league. To see these options, enable bidding on the Draft options page.</p>
       </explainerBox>
-
-      <optionCards v-model="biddingMode" :options="biddingModeOptions" label="Bidding System" :readonly="!enableBids">
-        <explainerBox>
-          <template v-if="!publicBiddingSelected">
-            <p>With the "Secret Bidding" system, all bids are completely hidden from other players until they are processed on Saturday night. This matches standard Fantasy Football FAAB rules.</p>
-          </template>
-          <template v-else>
-            <p>
-              The 'public' bidding system is very similar to the standard 'secret' system, with one critical difference. The week is divided into two sections - the 'secret' section, and the 'public'
-              section. From Saturday night, after the previous week of bids process, until Thursday night at 8PM Eastern, all bids are made privately, just like they are in the standard system.
-            </p>
-
-            <p>
-              Then, on Thursday at 8PM, the names of all of the games that have active bids are made public to the rest of your league. The names of the players and the amounts being bid are not
-              revealed, only the names of the games. From this point until bids process at 8PM on Saturday, players can edit the dollar amounts on the bids they have already made, or bid on a game
-              that someone else has bid on that they haven't. However, players are
-              <strong>not</strong>
-              allowed to bid for a game that no one is currently bidding on. Additionally, any bids placed
-              <em>before</em>
-              the bids are revealed
-              <strong>cannot</strong>
-              be cancelled once they are revealed. However, a bid that was placed
-              <em>during</em>
-              the public bidding window
-              <strong>can</strong>
-              be cancelled.
-            </p>
-
-            <p>The intention of this system is to help prevent one "highly tuned in" player from dominating a league by always being the first to know about new games.</p>
-          </template>
-        </explainerBox>
-      </optionCards>
-
-      <optionCards v-if="publicBiddingSelected" v-model="counterPickHandling" :options="counterPickHandlingOptions" label="Counter Pick Bids" :readonly="!enableBids">
-        <explainerBox>
-          <p v-if="counterPickHandling === 'SemiPublicBidding'">
-            Counter Pick bids are made visible on Thursday just like standard bids. After that point, further counter pick bids can only be placed on those games.
-          </p>
-          <p v-else-if="counterPickHandling === 'SemiPublicBiddingSecretCounterPicks'">Counter Pick bids are exempt from the public bidding system and remain secret throughout the week.</p>
-          <p v-else-if="counterPickHandling === 'SemiPublicBiddingSemiPublicCounterPicks'">
-            A middle ground between the previous two options. On Thursday, if at least one counter pick bid was placed, then that will be announced, and players can continue placing counter pick bids
-            until the bids process. If no counter pick bids are placed before the Thursday reveal, then no counter pick bids can be placed for the rest of the week until bids process on Saturday
-            night.
-          </p>
-        </explainerBox>
-      </optionCards>
-
-      <div class="mb-3">
-        <label for="minimumBidAmount" class="form-label">Minimum Bid Amount</label>
-        <ValidationField v-slot="{ errors }" :model-value="minimumBidAmount" name="Minimum Bid Amount" rules="required|min_value:0|max_value:100|integer">
-          <input
-            id="minimumBidAmount"
-            v-model="minimumBidAmount"
-            name="Minimum Bid Amount"
-            type="number"
-            class="form-control number-input"
-            :disabled="!enableBids"
-            aria-describedby="minimumBidAmount-error" />
-          <span id="minimumBidAmount-error" class="text-danger">{{ errors[0] }}</span>
-        </ValidationField>
-        <p>The minimum dollar amount that a player can bid on a game. The default is $0. A minimum of $1 is probably the best option other than zero, and I don't recommend going above $10.</p>
-      </div>
 
       <div v-if="showBidToggles && isMultiDraft && enableBids" class="mb-3">
         <b-form-checkbox v-model="bidsOnlyBeforeNextScheduledDraft">
@@ -105,11 +104,18 @@
         </p>
         <p>You can also use the "Any Unreleased" setting, which applies to all unreleased games, delayed or not.</p>
         <p>
-          Drops are processed in the same cycle as bids, and are processed right before the bids are. That means you can drop a game and immediately replace it with a new bid within the same week.
+          Drops are processed in the same cycle as bids, and are processed right before the bids are. That means you can drop a game and immediately replace it with a new bid within the same week,
+          provided that your league allows bidding.
         </p>
         <p>
           For more details, check out the
           <a href="/faq#dropping-games" target="_blank">FAQ.</a>
+        </p>
+      </explainerBox>
+      <explainerBox v-if="dropsNeedLaterDrafts">
+        <p>
+          In a Multi Draft league with drops but without bids, the intention is for players who have dropped a game to be able to fill in the holes in their roster in later drafts. The site will
+          remind you of situations like this before you start your drafts later in the season, so it can be handled appropriately.
         </p>
       </explainerBox>
       <div class="row g-3 mb-3">
@@ -344,6 +350,17 @@ export default defineComponent({
         this.lastCounterPickHandling = pickupSystem;
         this.pickupSystem = pickupSystem;
       }
+    },
+    // Without bids, a dropped game in a multi-draft league is only replaced if the manager raises a later draft's games.
+    dropsNeedLaterDrafts(): boolean {
+      const anyDrops =
+        this.unlimitedWillReleaseDroppableGames ||
+        this.unlimitedWillNotReleaseDroppableGames ||
+        this.unlimitedUnrestrictedReleaseStatusDroppableGames ||
+        this.willReleaseDroppableGames > 0 ||
+        this.willNotReleaseDroppableGames > 0 ||
+        this.unrestrictedReleaseStatusDroppableGames > 0;
+      return this.isMultiDraft && !this.enableBids && anyDrops;
     },
     isStandardLeague(): boolean {
       return this.gameMode === 'Standard' && !this.isMultiDraft;
