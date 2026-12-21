@@ -12,8 +12,17 @@
       <explainerBox>
         <p>We recommend you keep these settings to the default options.</p>
       </explainerBox>
-      <advancedSetting label="90+ Points Rule" field-id="scoringSystem" :row="rows" :value="optionText('scoringSystems', scoringSystem)" :changed="isChanged('scoringSystem')">
+      <advancedSetting
+        label="90+ Points Rule"
+        field-id="scoringSystem"
+        :row="rows"
+        :value="optionText('scoringSystems', scoringSystem)"
+        :changed="isChanged('scoringSystem')"
+        :legacy="legacy.includes('scoringSystem')">
         <b-form-select id="scoringSystem" v-model="scoringSystem" :options="possibleLeagueOptions.scoringSystems"></b-form-select>
+        <b-alert v-if="scoringSystem !== 'LinearPositive'" variant="warning" class="mt-2" :model-value="true"
+          >Any option other than "1 Point per Point over 90" ends up feeling very "rich get richer", and I no longer recommend it.</b-alert
+        >
         <p>
           This option controls how many fantasy points each critic score point over 90 counts as. To be truthful, any option other than 1 is a bit of a "legacy feature", and I'd recommend you stick
           with 1.
@@ -47,7 +56,8 @@
         field-id="ineligibleGameSystem"
         :row="rows"
         :value="optionText('ineligibleGameSystems', ineligibleGameSystem)"
-        :changed="isChanged('ineligibleGameSystem')">
+        :changed="isChanged('ineligibleGameSystem')"
+        :legacy="legacy.includes('ineligibleGameSystem')">
         <b-form-select id="ineligibleGameSystem" v-model="ineligibleGameSystem" :options="possibleLeagueOptions.ineligibleGameSystems"></b-form-select>
         <b-alert v-if="ineligibleGameSystem === 'CaseByCase'" variant="warning" class="mt-2" :model-value="true"
           >"Case by Case Basis" is really a legacy option. If you choose this, a game that is ineligible is highlighted in your league so the group can evaluate and make a decision. You're probably
@@ -111,6 +121,7 @@ import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { formatDateLong, formatYesNo } from '@/utilities/formatters';
 import { getAdvancedSettingDefaults, type AdvancedSettings, type GameMode } from '@/utilities/leagueCreationPresets';
+import { legacySettings, type LegacySetting } from '@/utilities/legacySettings';
 import { modelValueFields } from '@/utilities/modelValueFields';
 import DateInput from '@/components/generic/dateInput.vue';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
@@ -142,6 +153,9 @@ export default defineComponent({
       return this.gameMode === 'One Shot';
     },
     ...mapState(useInterLeagueStore, ['possibleLeagueOptions']),
+    legacy(): LegacySetting[] {
+      return legacySettings(this.modelValue, this.gameMode);
+    },
     allowMoveIntoIneligible: settingsField('allowMoveIntoIneligible'),
     counterPickDeadline: settingsField('counterPickDeadline'),
     ineligibleGameSystem: settingsField('ineligibleGameSystem'),

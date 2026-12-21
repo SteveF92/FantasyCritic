@@ -21,6 +21,7 @@ public sealed class RenewLeagueTests : UiTestBase
     private const string Roster = "Roster";
     private const string Draft = "Draft";
     private const string InSeason = "In-Season";
+    private const string Advanced = "Advanced Settings";
     private const string Review = "Review + Create";
 
     private const string RulesQuestion = "What rules do you want to use as a starting point?";
@@ -124,6 +125,80 @@ public sealed class RenewLeagueTests : UiTestBase
     }
 
     [Test]
+    public async Task KeepingLastYearsLegacySettingsLetsNextOn()
+    {
+        var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(LegacySettings, StandardDrafts);
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
+
+        await ChooseRulesAsync(page, SameRules);
+        await Ui.GoToStepAsync(page, Advanced);
+        await Expect(Ui.NextStep(page)).ToBeDisabledAsync();
+
+        await page.Locator("#keepLegacySettings").ClickAsync();
+        await Expect(page.Locator("#keepLegacySettings")).ToHaveCountAsync(0);
+        await Ui.NextStepAsync(page, Review);
+
+        await StartAsync(page, leagueID, newYear);
+
+        var leagueYear = await manager.Session.League.GetLeagueYearAsync(leagueID, newYear, null);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(leagueYear.Settings.ScoringSystem, Is.EqualTo("HalfBonus"));
+            Assert.That(leagueYear.Settings.IneligibleGameSystem, Is.EqualTo("CaseByCase"));
+        }
+    }
+
+    [Test]
+    public async Task LastYearsLegacySettingsCanGoBackToTheDefaults()
+    {
+        var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(LegacySettings, StandardDrafts);
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
+
+        await ChooseRulesAsync(page, SameRules);
+        await Ui.GoToStepAsync(page, Advanced);
+        await Expect(Ui.NextStep(page)).ToBeDisabledAsync();
+
+        await page.Locator("#useDefaultsForLegacySettings").ClickAsync();
+        await Expect(page.Locator("#useDefaultsForLegacySettings")).ToHaveCountAsync(0);
+        await Ui.NextStepAsync(page, Review);
+
+        await StartAsync(page, leagueID, newYear);
+
+        var leagueYear = await manager.Session.League.GetLeagueYearAsync(leagueID, newYear, null);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(leagueYear.Settings.ScoringSystem, Is.EqualTo("LinearPositive"));
+            Assert.That(leagueYear.Settings.IneligibleGameSystem, Is.Not.EqualTo("CaseByCase"));
+        }
+    }
+
+    [Test]
+    public async Task ChoosingALegacyOptionAsksEachTime()
+    {
+        var (manager, leagueID, _, _) = await NewLastYearLeagueAsync(StandardSettings, StandardDrafts);
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
+        var keep = page.Locator("#keepLegacySettings");
+
+        await ChooseRulesAsync(page, SameRules);
+        await Ui.GoToStepAsync(page, Advanced);
+        await Expect(keep).ToHaveCountAsync(0);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "90+ Points Rule" }).ClickAsync();
+        await page.Locator("#scoringSystem").SelectOptionAsync("Standard");
+        await Expect(keep).ToBeVisibleAsync();
+        await Expect(Ui.NextStep(page)).ToBeDisabledAsync();
+
+        await page.Locator("#useDefaultsForLegacySettings").ClickAsync();
+        await Expect(keep).ToHaveCountAsync(0);
+        await Expect(page.Locator("#scoringSystem")).ToHaveValueAsync("LinearPositive");
+
+        await page.Locator("#scoringSystem").SelectOptionAsync("Standard");
+        await Expect(keep).ToBeVisibleAsync();
+        await keep.ClickAsync();
+        await Ui.NextStepAsync(page, Review);
+    }
+
+    [Test]
     public async Task ARefreshKeepsTheForm()
     {
         var (manager, leagueID, _, _) = await NewLastYearLeagueAsync(StandardSettings, StandardDrafts);
@@ -213,6 +288,14 @@ public sealed class RenewLeagueTests : UiTestBase
     private static LeagueYearSettingsRequest StandardSettings(int year) => LeagueScenarios.Standard.BuildSettings(year);
 
     private static IReadOnlyList<DraftSettingsRequest> StandardDrafts(int year) => [NewDraft(null, year, 1, LeagueScenarios.Standard.GamesToDraft, LeagueScenarios.Standard.CounterPicksToDraft)];
+
+    private static LeagueYearSettingsRequest LegacySettings(int year)
+    {
+        var settings = LeagueScenarios.Standard.BuildSettings(year);
+        settings.ScoringSystem = "HalfBonus";
+        settings.IneligibleGameSystem = "CaseByCase";
+        return settings;
+    }
 
     private static LeagueYearSettingsRequest MultiDraftSettings(int year)
     {

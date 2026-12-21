@@ -1,5 +1,11 @@
 <template>
-  <formStepper v-model:visited="visitedSteps" :model-value="currentStep" :steps="steps" @update:model-value="requestStep" @next="goToNextStep">
+  <formStepper
+    v-model:visited="visitedSteps"
+    :model-value="currentStep"
+    :steps="steps"
+    :next-disabled="currentStep === 'advanced' && legacyNeedsAcknowledging"
+    @update:model-value="requestStep"
+    @next="goToNextStep">
     <template #basics>
       <b-alert v-if="resumePending" variant="info" :model-value="true">
         <p>{{ resumeQuestion }}</p>
@@ -118,7 +124,14 @@
     </template>
     <template #advanced>
       <validationGroup ref="advancedGroup" v-model:valid="stepValidity.advanced" class="text-well">
-        <leagueAdvancedSettings v-model="leagueYearSettings" :year="year" :game-mode="presetInput.gameMode" rows></leagueAdvancedSettings>
+        <leagueAdvancedSettings :model-value="leagueYearSettings" :year="year" :game-mode="presetInput.gameMode" rows @update:model-value="updateAdvancedSettings"></leagueAdvancedSettings>
+        <b-alert v-if="legacyNeedsAcknowledging" variant="warning" :model-value="true" class="mt-3 mb-0">
+          <p>You've chosen at least one "legacy" option. You're allowed to choose these, but you should be really sure that this is what you want first.</p>
+          <div class="button-row">
+            <b-button id="keepLegacySettings" variant="secondary" @click="keepLegacySettings">I'm sure this is what I want.</b-button>
+            <b-button id="useDefaultsForLegacySettings" variant="primary" @click="useDefaultsForLegacySettings">Show me what is recommended instead.</b-button>
+          </div>
+        </b-alert>
       </validationGroup>
     </template>
     <template #review>
@@ -146,6 +159,7 @@ import { useConfirm } from '@/utilities/confirm';
 import { buildDefaultLeagueCreationSteps, type LeagueCreationForm, type LeagueCreationPageRoute, type LeagueCreationStartingPoint, type SameRulesAnswer } from '@/utilities/leagueCreationForm';
 import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type PresetInput, type PresetResult } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { legacySettings, withDefaultsFor } from '@/utilities/legacySettings';
 import { countRosterSplit } from '@/utilities/modelPublisher';
 import { savedForm } from '@/utilities/savedForm';
 import { canOpenStep, isForwardMove, nextStepKey, restoredStepKey, stepKeyFromParam, stepParam, type StepperStep } from '@/utilities/stepper';
@@ -220,6 +234,7 @@ const appliedPreset = ref<PresetInput | null>(defaults.appliedPreset);
 const leagueYearSettings = ref<LeagueYearSettingsRequest>(defaults.leagueYearSettings);
 const drafts = ref<DraftSettingsRequest[]>(defaults.drafts);
 const visitedSteps = ref<string[]>(defaults.visitedSteps);
+const legacySettingsAcknowledged = ref(defaults.legacySettingsAcknowledged);
 
 const currentStep = ref('basics');
 const stepValidity = ref<Record<StepKey, boolean>>({ basics: false, roster: true, draft: true, inSeason: true, advanced: true });
@@ -256,13 +271,17 @@ const presetChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYea
 // choice is for.
 const sameRulesChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== appliedSameRulesAsLastYear.value);
 const basicsChanged = computed(() => sameRulesChanged.value || presetChanged.value);
+// Whenever a legacy setting is on, Advanced Settings asks whether to keep it or go back to the default, and holds Next
+// until one is chosen. Choosing a legacy option there asks again.
+const currentLegacySettings = computed(() => legacySettings(leagueYearSettings.value, presetInput.value.gameMode));
+const legacyNeedsAcknowledging = computed(() => currentLegacySettings.value.length > 0 && !legacySettingsAcknowledged.value);
 
 const steps = computed<StepperStep[]>(() => [
   { key: 'basics', title: 'Basics', valid: stepValidity.value.basics && !basicsChanged.value },
   { key: 'roster', title: 'Roster', valid: stepValidity.value.roster },
   { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && settingsProblems.value.length === 0 && !pickupsNeedBids.value },
   { key: 'inSeason', title: 'In-Season', valid: stepValidity.value.inSeason, disabled: presetInput.value.gameMode === 'One Shot' },
-  { key: 'advanced', title: 'Advanced Settings', valid: stepValidity.value.advanced },
+  { key: 'advanced', title: 'Advanced Settings', valid: stepValidity.value.advanced && !legacyNeedsAcknowledging.value },
   { key: 'review', title: 'Review + Create', valid: true }
 ]);
 const allStepsValid = computed(() => steps.value.every((step) => step.disabled || step.valid));
@@ -275,6 +294,7 @@ const form = computed<LeagueCreationForm<P>>(() => ({
   leagueYearSettings: leagueYearSettings.value,
   drafts: drafts.value,
   visitedSteps: visitedSteps.value,
+  legacySettingsAcknowledged: legacySettingsAcknowledged.value,
   pageFields: pageFields.value
 }));
 
@@ -305,6 +325,22 @@ watch(
   }
 );
 
+function updateAdvancedSettings(settings: LeagueYearSettingsRequest): void {
+  const legacyChosen = legacySettings(settings, presetInput.value.gameMode).some((setting) => settings[setting] !== leagueYearSettings.value[setting]);
+  if (legacyChosen) {
+    legacySettingsAcknowledged.value = false;
+  }
+  leagueYearSettings.value = settings;
+}
+
+function useDefaultsForLegacySettings(): void {
+  leagueYearSettings.value = withDefaultsFor(leagueYearSettings.value, currentLegacySettings.value, year);
+}
+
+function keepLegacySettings(): void {
+  legacySettingsAcknowledged.value = true;
+}
+
 function setEnableBids(enableBids: boolean): void {
   leagueYearSettings.value = { ...leagueYearSettings.value, enableBids };
 }
@@ -321,6 +357,7 @@ function applyForm(restored: LeagueCreationForm<P>): void {
   leagueYearSettings.value = restored.leagueYearSettings;
   drafts.value = restored.drafts;
   visitedSteps.value = restored.visitedSteps;
+  legacySettingsAcknowledged.value = restored.legacySettingsAcknowledged;
   pageFields.value = restored.pageFields;
 }
 
@@ -436,6 +473,7 @@ async function applyBasics(): Promise<boolean> {
   }
   appliedSameRulesAsLastYear.value = sameRulesAsLastYear.value;
   appliedPreset.value = { ...presetInput.value };
+  legacySettingsAcknowledged.value = false;
   return true;
 }
 

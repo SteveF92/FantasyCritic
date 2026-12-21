@@ -22,7 +22,7 @@
 
     <div class="button-row stepper-navigation">
       <b-button v-if="previousKey" variant="secondary" @click="$emit('update:modelValue', previousKey)">Previous Step</b-button>
-      <b-button v-if="nextKey" variant="primary" @click="$emit('next')">Next Step</b-button>
+      <b-button v-if="nextKey" variant="primary" :disabled="nextDisabled" @click="$emit('next')">Next Step</b-button>
       <slot v-else name="last-step-actions"></slot>
     </div>
   </div>
@@ -40,7 +40,9 @@ export default defineComponent({
   props: {
     steps: { type: Array as PropType<StepperStep[]>, required: true },
     modelValue: { type: String, required: true },
-    visited: { type: Array as PropType<string[]>, required: true }
+    visited: { type: Array as PropType<string[]>, required: true },
+    // For a step that waits on something before Next can even be tried.
+    nextDisabled: { type: Boolean }
   },
   emits: {
     'update:modelValue': (_key: string) => true,

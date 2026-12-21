@@ -82,7 +82,7 @@ Not the Tiebreak System: Lowest Projected Points has always been the default, so
 |---|---|
 | 1 Server: a league's new year from chosen settings | Done: `NewLeagueYearStartingPoint` and `StartNewLeagueYear`, with `NewLeagueYearTests` |
 | 2 The Start New League Year page | Done: `start-new-league-year.vue` on the stepper, with `StartNewLeagueYearTests` |
-| 3 Legacy settings callouts | Not started |
+| 3 Legacy settings callouts | Done: `legacySettings.ts`, a triangle on each legacy value, and a keep-or-recommended alert on Advanced Settings |
 | 4 Server: a conference's new year from chosen settings | Not started |
 | 5 The Start New Conference Year page | Not started |
 | 6 Tests and screenshots | Not started |
@@ -177,6 +177,19 @@ names.
 Steve writes the words for the two legacy settings above. Then a callout on the step that shows each one, and on Review +
 Create, when the settings hold one. The rule for each is a plain function with Vitest coverage, so Edit League can use
 it later if wanted.
+
+How it came out (2026-12-21, with Steve):
+
+- The rules are `legacySettings` in `utilities/legacySettings.ts`, with Vitest: the 90+ Points Rule at anything but 1, and
+  Case by Case Basis outside a One Shot league, which hides that setting. `withDefaultsFor` puts them back on the
+  defaults.
+- Each legacy value gets a triangle beside it in the value's colour, on every page that shows Advanced Settings (beside
+  the label on Edit League, which shows no values). The 90+ Points Rule has its own alert, as Case by Case had.
+- On the create steps, any legacy setting that's on brings an alert to the bottom of Advanced Settings with two buttons,
+  like the resume prompt: keep it, or go back to the recommended options. Next Step waits for one. It's one saved flag:
+  choosing a legacy option on Advanced Settings, or choosing on Basics, asks again. Steve chose this over a checkbox,
+  which didn't read well inside the orange alert. The create pages get it too; their presets never choose a legacy
+  option.
 
 ## Step 4: Server: a conference's new year from chosen settings
 

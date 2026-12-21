@@ -2,7 +2,13 @@
   <div v-if="row" class="setting-row" :class="{ changed }">
     <button type="button" class="setting-row-header" :aria-expanded="open" :aria-controls="bodyId" @click="open = !open">
       <span class="setting-row-name">{{ label }}</span>
-      <span class="setting-row-value">{{ value }}</span>
+      <span class="setting-row-value">
+        {{ value }}
+        <span v-if="legacy" class="legacy-marker">
+          <font-awesome-icon icon="triangle-exclamation" aria-hidden="true" />
+          <span class="visually-hidden">Legacy Setting</span>
+        </span>
+      </span>
       <font-awesome-icon :icon="open ? 'chevron-up' : 'chevron-down'" class="setting-row-chevron" />
     </button>
     <BCollapse :id="bodyId" v-model="open">
@@ -13,7 +19,13 @@
     </BCollapse>
   </div>
   <div v-else class="setting-field">
-    <label v-if="fieldId" :for="fieldId" class="form-label">{{ label }}</label>
+    <label v-if="fieldId" :for="fieldId" class="form-label">
+      {{ label }}
+      <span v-if="legacy" class="legacy-marker">
+        <font-awesome-icon icon="triangle-exclamation" aria-hidden="true" />
+        <span class="visually-hidden">Legacy Setting</span>
+      </span>
+    </label>
     <slot></slot>
   </div>
 </template>
@@ -31,7 +43,9 @@ export default defineComponent({
     fieldId: { type: String, default: undefined },
     row: { type: Boolean },
     value: { type: String, default: '' },
-    changed: { type: Boolean }
+    changed: { type: Boolean },
+    // Set to an option that's still allowed but no longer recommended.
+    legacy: { type: Boolean }
   },
   setup() {
     return { bodyId: `advanced-setting-${useId()}` };
@@ -91,6 +105,10 @@ label {
 .changed .setting-row-value {
   color: var(--bs-primary);
   font-weight: 500;
+}
+
+.legacy-marker {
+  margin-left: 0.25rem;
 }
 
 .setting-row-body {

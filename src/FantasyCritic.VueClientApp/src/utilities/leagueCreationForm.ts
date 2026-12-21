@@ -18,6 +18,8 @@ export interface LeagueCreationForm<P> {
   leagueYearSettings: LeagueYearSettingsRequest;
   drafts: DraftSettingsRequest[];
   visitedSteps: string[];
+  // Whether the manager agreed to keep the legacy settings on, since they last chose one.
+  legacySettingsAcknowledged: boolean;
   pageFields: P;
 }
 
@@ -52,15 +54,16 @@ export function buildDefaultLeagueCreationSteps(year: number, startingPoint?: Le
     appliedPreset: null,
     leagueYearSettings: defaultSettings.settings,
     drafts: defaultSettings.drafts,
-    visitedSteps: ['basics']
+    visitedSteps: ['basics'],
+    legacySettingsAcknowledged: false
   };
 }
 
 // Bump these whenever a page's saved form changes shape, including the settings and drafts requests inside it, so that
 // forms saved by the old shape are thrown away rather than loaded. leagueCreationForm.test.ts fails as a reminder.
-export const createLeagueFormVersion = 3;
-export const createConferenceFormVersion = 2;
-export const renewLeagueFormVersion = 1;
+export const createLeagueFormVersion = 4;
+export const createConferenceFormVersion = 3;
+export const renewLeagueFormVersion = 2;
 
 export interface CreateLeagueFields {
   leagueName: string;

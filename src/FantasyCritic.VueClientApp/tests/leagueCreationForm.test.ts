@@ -77,6 +77,7 @@ const stepFields = [
   'leagueYearSettings.willNotReleaseDroppableGames',
   'leagueYearSettings.willReleaseDroppableGames',
   'leagueYearSettings.year',
+  'legacySettingsAcknowledged',
   'presetInput',
   'presetInput.experienceLevel',
   'presetInput.gameMode',
@@ -88,11 +89,11 @@ const stepFields = [
 
 // The fields of each page's saved form at the version below, its own under pageFields. When a form changes shape, bump
 // its version, so forms saved in the old shape are thrown away, then record the new fields and version here.
-const recordedLeagueVersion = 3;
+const recordedLeagueVersion = 4;
 const recordedLeagueFields = ['customRulesLeague', 'leagueName', 'publicLeague', 'testLeague'];
-const recordedConferenceVersion = 2;
+const recordedConferenceVersion = 3;
 const recordedConferenceFields = ['conferenceName', 'customRulesConference', 'primaryLeagueName'];
-const recordedRenewLeagueVersion = 1;
+const recordedRenewLeagueVersion = 2;
 const recordedRenewLeagueFields = ['leagueYearName'];
 
 function savedFields<P>(pageFields: P): string[] {
