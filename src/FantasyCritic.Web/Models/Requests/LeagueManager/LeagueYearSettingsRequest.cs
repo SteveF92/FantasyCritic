@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using FantasyCritic.Lib.Domain.Requests;
 using FantasyCritic.Lib.Domain.ScoringSystems;
 using FantasyCritic.Web.Models.RoundTrip;
@@ -7,6 +9,43 @@ namespace FantasyCritic.Web.Models.Requests.LeagueManager;
 
 public class LeagueYearSettingsRequest
 {
+    [JsonConstructor]
+    public LeagueYearSettingsRequest()
+    {
+    }
+
+    [SetsRequiredMembers]
+    public LeagueYearSettingsRequest(LeagueOptions options, int year)
+    {
+        Year = year;
+        LeagueYearName = null;
+        Slots = new LeagueSlotListsRequest(options.StandardGameSlots.Select(NewSlot).ToList(), options.CounterPickSlots.Select(NewSlot).ToList());
+        UnrestrictedReleaseStatusDroppableGames = Math.Max(options.UnrestrictedReleaseStatusDroppableGames, 0);
+        UnlimitedUnrestrictedReleaseStatusDroppableGames = options.UnrestrictedReleaseStatusDroppableGames == -1;
+        WillNotReleaseDroppableGames = Math.Max(options.WillNotReleaseDroppableGames, 0);
+        UnlimitedWillNotReleaseDroppableGames = options.WillNotReleaseDroppableGames == -1;
+        WillReleaseDroppableGames = Math.Max(options.WillReleaseDroppableGames, 0);
+        UnlimitedWillReleaseDroppableGames = options.WillReleaseDroppableGames == -1;
+        DropOnlyDraftGames = options.DropOnlyDraftGames;
+        GrantSuperDrops = options.GrantSuperDrops;
+        CounterPicksBlockDrops = options.CounterPicksBlockDrops;
+        AllowMoveIntoIneligible = options.AllowMoveIntoIneligible;
+        MinimumBidAmount = options.MinimumBidAmount;
+        EnableBids = options.EnableBids;
+        BidsOnlyBeforeNextScheduledDraft = options.BidsOnlyBeforeNextScheduledDraft;
+        PickupSystem = options.PickupSystem.Value;
+        ScoringSystem = options.ScoringSystem.Name;
+        TradingSystem = options.TradingSystem.Value;
+        TiebreakSystem = options.TiebreakSystem.Value;
+        ReleaseSystem = options.ReleaseSystem.Value;
+        IneligibleGameSystem = options.IneligibleGameSystem.Value;
+        CounterPickDeadline = options.CounterPickDeadline.InYear(year);
+        MightReleaseDroppableDate = options.MightReleaseDroppableDate?.InYear(year);
+        Tags = new LeagueTagOptionsViewModel(
+            options.LeagueTags.Where(x => x.Status.Equals(TagStatus.Banned)).Select(x => x.Tag.Name).ToList(),
+            options.LeagueTags.Where(x => x.Status.Equals(TagStatus.Required)).Select(x => x.Tag.Name).ToList());
+    }
+
     public int Year { get; init; }
     public string? LeagueYearName { get; init; }
 
@@ -177,4 +216,5 @@ public class LeagueYearSettingsRequest
         return parameters;
     }
 
+    private static LeagueSlotRequest NewSlot(LeagueSlot slot) => new(null, slot.SlotName, new LeagueSlotRequirementsViewModel(slot));
 }

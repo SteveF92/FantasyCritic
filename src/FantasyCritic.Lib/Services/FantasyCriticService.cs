@@ -92,30 +92,17 @@ public class FantasyCriticService
     public async Task<Result<League>> CreateLeague(LeagueCreationParameters parameters)
     {
         LeagueOptions options = new LeagueOptions(parameters.LeagueYearParameters);
-
-        var validateOptions = options.Validate();
-        if (validateOptions.IsFailure)
-        {
-            return Result.Failure<League>(validateOptions.Error);
-        }
-
-        if (!parameters.LeagueYearParameters.ScoringSystem.SupportedInYear(parameters.LeagueYearParameters.Year))
-        {
-            return Result.Failure<League>("That scoring mode is no longer supported.");
-        }
-
         IEnumerable<MinimalLeagueYearInfo> years = new List<MinimalLeagueYearInfo>() { new MinimalLeagueYearInfo(parameters.LeagueYearParameters.Year, false, false) };
         League newLeague = new League(Guid.NewGuid(), parameters.LeagueName, parameters.Manager.ToMinimal(), null, null, years, parameters.PublicLeague, parameters.TestLeague, parameters.CustomRulesLeague, false, 0);
         var leagueYearKey = new LeagueYearKey(newLeague.LeagueID, parameters.LeagueYearParameters.Year);
-        var drafts = BuildNewDrafts(leagueYearKey, parameters.Drafts);
 
-        var draftValidationResult = DraftFunctions.ValidateDrafts(options, drafts, null);
-        if (draftValidationResult.Any())
+        var drafts = CheckNewLeagueYear(leagueYearKey, options, parameters.Drafts);
+        if (drafts.IsFailure)
         {
-            return Result.Failure<League>(string.Join("\n", draftValidationResult));
+            return Result.Failure<League>(drafts.Error);
         }
 
-        await _fantasyCriticRepo.CreateLeague(newLeague, parameters.LeagueYearParameters.Year, options, drafts);
+        await _fantasyCriticRepo.CreateLeague(newLeague, parameters.LeagueYearParameters.Year, options, drafts.Value);
         return Result.Success(newLeague);
     }
 
@@ -267,27 +254,38 @@ public class FantasyCriticService
     {
         var year = parameters.LeagueYearParameters.Year;
         LeagueOptions options = new LeagueOptions(parameters.LeagueYearParameters);
-        var validateOptions = options.Validate();
-        if (validateOptions.IsFailure)
+        var drafts = CheckNewLeagueYear(new LeagueYearKey(league.LeagueID, year), options, parameters.Drafts);
+        if (drafts.IsFailure)
         {
-            return validateOptions;
-        }
-
-        if (!parameters.LeagueYearParameters.ScoringSystem.SupportedInYear(year))
-        {
-            return Result.Failure("That scoring mode is no longer supported.");
-        }
-
-        var drafts = BuildNewDrafts(new LeagueYearKey(league.LeagueID, year), parameters.Drafts);
-        var draftValidationResult = DraftFunctions.ValidateDrafts(options, drafts, null);
-        if (draftValidationResult.Any())
-        {
-            return Result.Failure(string.Join("\n", draftValidationResult));
+            return drafts;
         }
 
         var mostRecentActivePlayers = await _fantasyCriticRepo.GetActivePlayersForLeagueYear(league.LeagueID, mostRecentLeagueYear.Year);
-        await _fantasyCriticRepo.AddNewLeagueYear(league, year, options, mostRecentActivePlayers, drafts, parameters.LeagueYearParameters.LeagueYearName);
+        await _fantasyCriticRepo.AddNewLeagueYear(league, year, options, mostRecentActivePlayers, drafts.Value, parameters.LeagueYearParameters.LeagueYearName);
         return Result.Success();
+    }
+
+    private static Result<IReadOnlyList<LeagueDraft>> CheckNewLeagueYear(LeagueYearKey leagueYearKey, LeagueOptions options, IReadOnlyList<DraftParameters> draftParameters)
+    {
+        var validateOptions = options.Validate();
+        if (validateOptions.IsFailure)
+        {
+            return Result.Failure<IReadOnlyList<LeagueDraft>>(validateOptions.Error);
+        }
+
+        if (!options.ScoringSystem.SupportedInYear(leagueYearKey.Year))
+        {
+            return Result.Failure<IReadOnlyList<LeagueDraft>>("That scoring mode is no longer supported.");
+        }
+
+        var drafts = BuildNewDrafts(leagueYearKey, draftParameters);
+        var draftValidationResult = DraftFunctions.ValidateDrafts(options, drafts, null);
+        if (draftValidationResult.Any())
+        {
+            return Result.Failure<IReadOnlyList<LeagueDraft>>(string.Join("\n", draftValidationResult));
+        }
+
+        return Result.Success(drafts);
     }
 
     private static IReadOnlyList<LeagueDraft> BuildNewDrafts(LeagueYearKey leagueYearKey, IReadOnlyList<DraftParameters> drafts)
