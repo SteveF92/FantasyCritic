@@ -44,7 +44,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(settings.LeagueYearName, Is.EqualTo("UI Year Name"));
-            Assert.That(settings.StandardGames, Is.EqualTo(4));
+            Assert.That(settings.Slots.StandardGameSlots, Has.Count.EqualTo(4));
             Assert.That(settings.UnlimitedWillReleaseDroppableGames, Is.True);
             Assert.That(settings.WillNotReleaseDroppableGames, Is.EqualTo(2));
         }
@@ -74,8 +74,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         var settings = (await league.GetLeagueYearAsync()).Settings;
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(settings.StandardGames, Is.EqualTo(10));
-            Assert.That(settings.SpecialGameSlots.Select(slot => string.Join(",", slot.RequiredTags)), Is.EqualTo(new[] { "Remake" }));
+            Assert.That(settings.Slots.StandardGameSlots, Has.Count.EqualTo(10));
+            Assert.That(settings.Slots.SpecialSlots().Select(slot => string.Join(",", slot.Requirements.RequiredTags)), Is.EqualTo(new[] { "Remake" }));
         }
     }
 

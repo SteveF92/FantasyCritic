@@ -10,9 +10,9 @@ using static FantasyCritic.IntegrationTests.Helpers.SlotTestHelpers;
 namespace FantasyCritic.IntegrationTests.Tests.League.Slots;
 
 /// <summary>
-/// League year settings edits on a roster with games in it, through the "standard games + counter picks + special
-/// slots" request shape. Each test edits one thing and checks that games stay with the slots they were in: regular
-/// games keep their numbers, the special slot's game stays in that special slot, counter picks stay put.
+/// League year settings edits on a roster with games in it. The request carries the slot lists with their IDs, so each
+/// test edits one thing and checks that games stay with the slots they were in, wherever those slots now sit; only a
+/// game whose slot was removed moves.
 /// </summary>
 [TestFixture]
 public class SlotSettingsEditTests : IntegrationTestBase
@@ -63,7 +63,7 @@ public class SlotSettingsEditTests : IntegrationTestBase
         var placements = GetPlacements(await league.GetLeagueYearAsync());
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(placements[specialSlotGame.PublisherGameID], Is.EqualTo("3 (special 0: NewGame)"),
+            Assert.That(placements[specialSlotGame.PublisherGameID], Is.EqualTo("3 (NewGame)"),
                 "Setup: the New Game should start in the special slot.");
             Assert.That(placements[secondRemake.PublisherGameID], Is.EqualTo("1"), "Setup: slot 2 should be the open one.");
         }
@@ -72,19 +72,20 @@ public class SlotSettingsEditTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task SavingUnchangedSettings_MovesNothing()
+    public async Task SavingUnchangedSettings_MovesNothing_AndKeepsEverySlotID()
     {
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
-        var before = GetPlacements(await league.GetLeagueYearAsync());
+        var before = await league.GetLeagueYearAsync();
 
         await EditSettingsAsync(league, _ => { });
 
         var after = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(GetPlacements(after), Is.EquivalentTo(before));
-            Assert.That(after.Settings.SpecialGameSlots.Single().RequiredTags, Is.EquivalentTo(new[] { NewGame }));
+            Assert.That(GetPlacements(after), Is.EquivalentTo(GetPlacements(before)));
+            Assert.That(SlotIDs(after), Is.EqualTo(SlotIDs(before)));
+            Assert.That(after.Settings.Slots.SpecialSlots().Single().Requirements.RequiredTags, Is.EquivalentTo(new[] { NewGame }));
         }
 
         AssertSlotsAreConsistent(after);
@@ -98,20 +99,20 @@ public class SlotSettingsEditTests : IntegrationTestBase
 
         await EditSettingsAsync(league, s =>
         {
-            s.StandardGames += 2;
-            s.CounterPicks += 1;
+            s.Slots.StandardGameSlots.AddRegularSlots(2);
+            s.Slots.CounterPickSlots.Add(LeagueSlotLists.NewSlot());
         });
 
         var after = await league.GetLeagueYearAsync();
         var placements = GetPlacements(after);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(after.Settings.StandardGames, Is.EqualTo(6));
-            Assert.That(after.Settings.CounterPicks, Is.EqualTo(3));
+            Assert.That(after.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(6));
+            Assert.That(after.Settings.Slots.CounterPickSlots, Has.Count.EqualTo(3));
             Assert.That(placements[roster.FirstRemake.PublisherGameID], Is.EqualTo("0"));
             Assert.That(placements[roster.SecondRemake.PublisherGameID], Is.EqualTo("1"));
-            Assert.That(placements[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("5 (special 0: NewGame)"),
-                "The special slot is still the last slot, and its game goes with it.");
+            Assert.That(placements[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("5 (NewGame)"),
+                "The new regular slots go before the special slot, and its game goes with it.");
             Assert.That(placements[roster.OtherPublisherGame.PublisherGameID], Is.EqualTo("0"));
             Assert.That(placements[roster.CounterPick.PublisherGameID], Is.EqualTo("CP 0"));
         }
@@ -125,16 +126,16 @@ public class SlotSettingsEditTests : IntegrationTestBase
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
 
-        await EditSettingsAsync(league, s => s.StandardGames -= 1);
+        await EditSettingsAsync(league, s => s.Slots.StandardGameSlots.RemoveLastRegularSlot());
 
         var after = await league.GetLeagueYearAsync();
         var placements = GetPlacements(after);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(after.Settings.StandardGames, Is.EqualTo(3));
+            Assert.That(after.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(3));
             Assert.That(placements[roster.FirstRemake.PublisherGameID], Is.EqualTo("0"));
             Assert.That(placements[roster.SecondRemake.PublisherGameID], Is.EqualTo("1"));
-            Assert.That(placements[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("2 (special 0: NewGame)"));
+            Assert.That(placements[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("2 (NewGame)"));
             Assert.That(placements[roster.OtherPublisherGame.PublisherGameID], Is.EqualTo("0"));
             Assert.That(placements[roster.CounterPick.PublisherGameID], Is.EqualTo("CP 0"));
         }
@@ -147,16 +148,20 @@ public class SlotSettingsEditTests : IntegrationTestBase
     {
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
-        var before = GetPlacements(await league.GetLeagueYearAsync());
+        var before = await league.GetLeagueYearAsync();
 
-        var exception = Assert.ThrowsAsync<ApiException>(() => EditSettingsAsync(league, s => s.StandardGames = 2));
+        var exception = Assert.ThrowsAsync<ApiException>(() => EditSettingsAsync(league, s =>
+        {
+            s.Slots.StandardGameSlots.RemoveLastRegularSlot();
+            s.Slots.StandardGameSlots.RemoveLastRegularSlot();
+        }));
 
         var after = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(exception!.StatusCode, Is.EqualTo(400));
-            Assert.That(after.Settings.StandardGames, Is.EqualTo(4));
-            Assert.That(GetPlacements(after), Is.EquivalentTo(before));
+            Assert.That(SlotIDs(after), Is.EqualTo(SlotIDs(before)));
+            Assert.That(GetPlacements(after), Is.EquivalentTo(GetPlacements(before)));
         }
     }
 
@@ -166,14 +171,14 @@ public class SlotSettingsEditTests : IntegrationTestBase
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
 
-        await EditSettingsAsync(league, s => s.SpecialGameSlots.Single().RequiredTags = [NewGame, Remake]);
+        await EditSettingsAsync(league, s => s.Slots.SpecialSlots().Single().Requirements.RequiredTags = [NewGame, Remake]);
 
         var after = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(after.Settings.SpecialGameSlots.Single().RequiredTags, Is.EquivalentTo(new[] { NewGame, Remake }),
+            Assert.That(after.Settings.Slots.SpecialSlots().Single().Requirements.RequiredTags, Is.EquivalentTo(new[] { NewGame, Remake }),
                 "A change to the tags alone must still be saved.");
-            Assert.That(GetPlacements(after)[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("3 (special 0: NewGame,Remake)"));
+            Assert.That(GetPlacements(after)[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("3 (NewGame,Remake)"));
         }
 
         AssertSlotsAreConsistent(after);
@@ -186,13 +191,13 @@ public class SlotSettingsEditTests : IntegrationTestBase
         await using var league = roster.League;
         var before = GetPlacements(await league.GetLeagueYearAsync());
 
-        await EditSettingsAsync(league, s => s.SpecialGameSlots.Single().RequiredTags = [Remaster]);
+        await EditSettingsAsync(league, s => s.Slots.SpecialSlots().Single().Requirements.RequiredTags = [Remaster]);
 
         var after = await league.GetLeagueYearAsync();
         var slot = GetSlotOf(after, roster.SpecialSlotGame.PublisherGameID);
-        var expectedPlacements = new Dictionary<System.Guid, string>(before)
+        var expectedPlacements = new Dictionary<Guid, string>(before)
         {
-            [roster.SpecialSlotGame.PublisherGameID] = "3 (special 0: Remaster)",
+            [roster.SpecialSlotGame.PublisherGameID] = "3 (Remaster)",
         };
         using (Assert.EnterMultipleScope())
         {
@@ -205,27 +210,23 @@ public class SlotSettingsEditTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task AddingASpecialSlot_KeepsTheExistingSpecialSlotGameInItsPosition()
+    public async Task ASpecialSlotAddedMidRoster_StaysThere_AndTheGamesAfterItKeepTheirSlots()
     {
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
 
-        await EditSettingsAsync(league, s => s.SpecialGameSlots.Add(new SpecialGameSlotViewModel
-        {
-            SpecialSlotPosition = 1,
-            RequiredTags = [Remake],
-        }));
+        await EditSettingsAsync(league, s => s.Slots.StandardGameSlots.Insert(1, LeagueSlotLists.NewSlot(Remake)));
+        await EditSettingsAsync(league, _ => { });
 
         var after = await league.GetLeagueYearAsync();
         var placements = GetPlacements(after);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(after.Settings.StandardGames, Is.EqualTo(4));
-            Assert.That(after.Settings.SpecialGameSlots, Has.Count.EqualTo(2));
+            Assert.That(after.Settings.Slots.StandardGameSlots.Select(DescribeSlot), Is.EqualTo(new[] { "0", "1 (Remake)", "2", "3", "4 (NewGame)" }),
+                "The new special slot stays where it was put, through a later save.");
             Assert.That(placements[roster.FirstRemake.PublisherGameID], Is.EqualTo("0"));
-            Assert.That(placements[roster.SecondRemake.PublisherGameID], Is.EqualTo("1"));
-            Assert.That(placements[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("2 (special 0: NewGame)"),
-                "Special slots stay last, so the New Game slot moves up to make room, and its game goes with it.");
+            Assert.That(placements[roster.SecondRemake.PublisherGameID], Is.EqualTo("2"), "The game in slot 1 stays in its slot, now slot 2.");
+            Assert.That(placements[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("4 (NewGame)"));
             Assert.That(placements[roster.OtherPublisherGame.PublisherGameID], Is.EqualTo("0"));
         }
 
@@ -233,7 +234,7 @@ public class SlotSettingsEditTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task RemovingAStandardSlotWithAGameInIt_MovesTheGameIntoAnOpenRegularSlot()
+    public async Task RemovingAStandardSlotWithAGameInIt_MovesOnlyThatGame_IntoAnOpenRegularSlot()
     {
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
@@ -250,17 +251,15 @@ public class SlotSettingsEditTests : IntegrationTestBase
         Assert.That(new[] { before[secondGame.PublisherGameID], before[thirdGame.PublisherGameID] }, Is.EqualTo(new[] { "1", "2" }),
             "Setup: slot 0 should be open and slot 2, which the edit removes, filled.");
 
-        await EditSettingsAsync(league, s => s.StandardGames -= 1);
+        await EditSettingsAsync(league, s => s.Slots.StandardGameSlots.RemoveLastRegularSlot());
 
-        // Today every regular game is renumbered from 0; with slot rows only the displaced game moves, into slot 0.
-        // Either way the two games fill the two regular slots that are left.
         var after = await league.GetLeagueYearAsync();
         var placements = GetPlacements(after);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(new[] { placements[secondGame.PublisherGameID], placements[thirdGame.PublisherGameID] },
-                Is.EquivalentTo(new[] { "0", "1" }));
-            Assert.That(placements[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("2 (special 0: NewGame)"));
+            Assert.That(placements[secondGame.PublisherGameID], Is.EqualTo("1"), "A game whose slot survives doesn't move.");
+            Assert.That(placements[thirdGame.PublisherGameID], Is.EqualTo("0"), "The removed slot's game takes the open regular slot.");
+            Assert.That(placements[roster.SpecialSlotGame.PublisherGameID], Is.EqualTo("2 (NewGame)"));
         }
 
         AssertSlotsAreConsistent(after);
@@ -278,12 +277,12 @@ public class SlotSettingsEditTests : IntegrationTestBase
             PublisherGameID = roster.CounterPick.PublisherGameID,
         });
 
-        await EditSettingsAsync(league, s => s.CounterPicks -= 1);
+        await EditSettingsAsync(league, s => s.Slots.CounterPickSlots.RemoveLast());
 
         var after = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(after.Settings.CounterPicks, Is.EqualTo(1));
+            Assert.That(after.Settings.Slots.CounterPickSlots, Has.Count.EqualTo(1));
             Assert.That(GetPlacements(after)[secondCounterPick.PublisherGameID], Is.EqualTo("CP 0"));
         }
 
@@ -296,15 +295,75 @@ public class SlotSettingsEditTests : IntegrationTestBase
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
 
-        await EditSettingsAsync(league, s => s.CounterPicks -= 1);
+        await EditSettingsAsync(league, s => s.Slots.CounterPickSlots.RemoveLast());
 
         var after = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(after.Settings.CounterPicks, Is.EqualTo(1));
+            Assert.That(after.Settings.Slots.CounterPickSlots, Has.Count.EqualTo(1));
             Assert.That(GetPlacements(after)[roster.CounterPick.PublisherGameID], Is.EqualTo("CP 0"));
         }
 
         AssertSlotsAreConsistent(after);
     }
+
+    [Test]
+    public async Task ASlotIDFromAnotherLeague_IsRefused()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+        await using var otherLeague = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, OneSpecialSlot, NewUser);
+        var otherLeagueSlot = (await otherLeague.GetLeagueYearAsync()).Settings.Slots.StandardGameSlots.First().ToRequest();
+
+        await AssertEditIsRefusedAsync(league, s => s.Slots.StandardGameSlots.Add(otherLeagueSlot));
+    }
+
+    [Test]
+    public async Task TheSameSlotIDTwice_IsRefused()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+
+        await AssertEditIsRefusedAsync(league, s =>
+        {
+            var firstSlot = s.Slots.StandardGameSlots.First();
+            s.Slots.StandardGameSlots.Add(new LeagueSlotRequest
+            {
+                LeagueSlotID = firstSlot.LeagueSlotID,
+                SlotName = null,
+                Requirements = new LeagueSlotRequirementsViewModel { RequiredTags = [] },
+            });
+        });
+    }
+
+    [Test]
+    public async Task ACounterPickSlotIDInTheStandardList_IsRefused()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+
+        await AssertEditIsRefusedAsync(league, s =>
+        {
+            var counterPickSlot = s.Slots.CounterPickSlots.RemoveLast();
+            s.Slots.StandardGameSlots.Add(counterPickSlot);
+        });
+    }
+
+    private static async Task AssertEditIsRefusedAsync(LeagueFixture league, Action<LeagueYearSettingsRequest> change)
+    {
+        var before = await league.GetLeagueYearAsync();
+
+        var exception = Assert.ThrowsAsync<ApiException>(() => EditSettingsAsync(league, change));
+
+        var after = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(exception!.StatusCode, Is.EqualTo(400));
+            Assert.That(SlotIDs(after), Is.EqualTo(SlotIDs(before)));
+            Assert.That(GetPlacements(after), Is.EquivalentTo(GetPlacements(before)));
+        }
+    }
+
+    private static IReadOnlyList<Guid> SlotIDs(LeagueYearViewModel leagueYear) =>
+        leagueYear.Settings.Slots.StandardGameSlots.Concat(leagueYear.Settings.Slots.CounterPickSlots).Select(s => s.LeagueSlotID).ToList();
 }

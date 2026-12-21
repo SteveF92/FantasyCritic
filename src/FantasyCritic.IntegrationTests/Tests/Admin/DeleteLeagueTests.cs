@@ -23,11 +23,7 @@ public class DeleteLeagueTests : IntegrationTestBase
         TiebreakSystem = "LowestProjectedPoints",
         ReleaseSystem = "OnlyNeedsScore",
         IneligibleGameSystem = "DroppableAsWillNotRelease",
-        SpecialGameSlots =
-        [
-            new SpecialGameSlotViewModel { SpecialSlotPosition = 0, RequiredTags = ["NewGame"] },
-            new SpecialGameSlotViewModel { SpecialSlotPosition = 1, RequiredTags = ["NewGame"] },
-        ],
+        SpecialSlotTags = [["NewGame"], ["NewGame"]],
     };
 
     [Test]

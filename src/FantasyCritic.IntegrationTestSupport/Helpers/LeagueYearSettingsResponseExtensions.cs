@@ -14,8 +14,7 @@ public static class LeagueYearSettingsResponseExtensions
         {
             Year = settings.Year,
             LeagueYearName = settings.LeagueYearName,
-            StandardGames = settings.StandardGames,
-            CounterPicks = settings.CounterPicks,
+            Slots = settings.Slots.ToRequest(),
             UnrestrictedReleaseStatusDroppableGames = settings.UnrestrictedReleaseStatusDroppableGames,
             WillNotReleaseDroppableGames = settings.WillNotReleaseDroppableGames,
             WillReleaseDroppableGames = settings.WillReleaseDroppableGames,
@@ -38,8 +37,5 @@ public static class LeagueYearSettingsResponseExtensions
             CounterPickDeadline = settings.CounterPickDeadline,
             MightReleaseDroppableDate = settings.MightReleaseDroppableDate,
             Tags = new LeagueTagOptionsViewModel { Banned = settings.Tags.Banned.ToList(), Required = settings.Tags.Required.ToList() },
-            SpecialGameSlots = settings.SpecialGameSlots
-                .Select(slot => new SpecialGameSlotViewModel { SpecialSlotPosition = slot.SpecialSlotPosition, RequiredTags = slot.RequiredTags.ToList() })
-                .ToList(),
         };
 }

@@ -116,9 +116,9 @@ public sealed class LeagueViewTests : PostDraftTestBase
         await league.DraftToCompletionAsync();
         var player = league.Publishers[1];
 
-        var slots = (await PublisherAsync(league, player)).GameSlots.Where(slot => !slot.CounterPick).OrderBy(slot => slot.SlotNumber).ToList();
+        var slots = (await PublisherAsync(league, player)).GameSlots.Where(slot => !slot.LeagueSlot.CounterPick).OrderBy(slot => slot.LeagueSlot.SlotNumber).ToList();
         var moving = slots.First(slot => slot.PublisherGame is not null);
-        var target = slots.First(slot => slot.PublisherGame is null && slot.SpecialSlot is null);
+        var target = slots.First(slot => slot.PublisherGame is null && !slot.LeagueSlot.IsSpecial());
         var game = moving.PublisherGame!;
 
         var page = await NewSignedInPageAsync(await UserIDOfAsync(player), $"/publisher/{player.PublisherID}");
@@ -128,12 +128,12 @@ public sealed class LeagueViewTests : PostDraftTestBase
         // Every standard slot row now offers "Here", in slot order.
         var here = page.GetByRole(AriaRole.Button, new() { Name = "Here", Exact = true });
         await Expect(here).ToHaveCountAsync(slots.Count);
-        await here.Nth(target.SlotNumber).ClickAsync();
+        await here.Nth(target.LeagueSlot.SlotNumber).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Positions" }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Move Games" })).ToBeVisibleAsync();
 
         var moved = SlotTestHelpers.GetSlotOf(await league.GetLeagueYearAsync(), game.PublisherGameID);
-        Assert.That(moved.SlotNumber, Is.EqualTo(target.SlotNumber));
+        Assert.That(moved.LeagueSlot.SlotNumber, Is.EqualTo(target.LeagueSlot.SlotNumber));
     }
 
     [Test]

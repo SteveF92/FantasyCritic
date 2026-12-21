@@ -56,7 +56,7 @@ public class TradeSlotTests : IntegrationTestBase
             Assert.That(DescribeSlot(received.ByProposer), Is.EqualTo("0"), "The proposer's new game should take the slot its old one left.");
             Assert.That(DescribeSlot(received.ByCounterParty), Is.EqualTo("0"));
             Assert.That(placements[proposerKeeps.PublisherGameID], Is.EqualTo("1"));
-            Assert.That(placements[counterPartyKeeps.PublisherGameID], Is.EqualTo("2 (special 0: NewGame)"));
+            Assert.That(placements[counterPartyKeeps.PublisherGameID], Is.EqualTo("2 (NewGame)"));
         }
 
         AssertSlotsAreConsistent(after);
@@ -81,7 +81,7 @@ public class TradeSlotTests : IntegrationTestBase
         {
             Assert.That(DescribeSlot(received.ByProposer), Is.EqualTo("0"),
                 "A Remake doesn't fit the special slot the New Game left, so it takes the first regular slot.");
-            Assert.That(DescribeSlot(received.ByCounterParty), Is.EqualTo("2 (special 0: NewGame)"),
+            Assert.That(DescribeSlot(received.ByCounterParty), Is.EqualTo("2 (NewGame)"),
                 "A New Game takes the open New Game slot before a regular one.");
         }
 
@@ -122,7 +122,7 @@ public class TradeSlotTests : IntegrationTestBase
     {
         PublisherSlotViewModel SlotHolding(TestPublisher publisher, PublisherGameViewModel game) =>
             GetPublisher(leagueYear, publisher.PublisherID).GameSlots.Single(s =>
-                s.PublisherGame?.MasterGame?.MasterGameID == game.MasterGame!.MasterGameID && s.CounterPick == game.CounterPick);
+                s.PublisherGame?.MasterGame?.MasterGameID == game.MasterGame!.MasterGameID && s.LeagueSlot.CounterPick == game.CounterPick);
 
         return new ReceivedGames(SlotHolding(proposer, counterPartySent), SlotHolding(counterParty, proposerSent));
     }

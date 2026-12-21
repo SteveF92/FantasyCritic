@@ -14,7 +14,8 @@ namespace FantasyCritic.IntegrationTests.Tests.League.Setup;
 [TestFixture]
 public class LeagueSettingsValidationTests : IntegrationTestBase
 {
-    private const string TooManyCounterPicks = "You cannot have more counter picks than standard games.";
+    private const string TooManyCounterPicks = "You cannot have more counter pick slots than standard game slots.";
+    private const string TooManyCounterPicksAfterNewDraft = "You cannot have more counter picks than standard games.";
 
     private static CreateLeagueRequest CreateRequest(LeagueYearSettingsRequest settings) => new()
     {
@@ -40,12 +41,12 @@ public class LeagueSettingsValidationTests : IntegrationTestBase
         using var session = await NewManagerAsync();
         var year = await LeagueTestHelpers.GetOpenYearAsync(session);
         var settings = LeagueScenarios.Standard.BuildSettings(year);
-        settings.CounterPicks = settings.StandardGames;
+        settings.Slots = LeagueSlotLists.New(LeagueScenarios.Standard.StandardGames, LeagueScenarios.Standard.StandardGames);
 
         var leagueID = await session.LeagueManager.CreateLeagueAsync(CreateRequest(settings));
 
         var created = await session.League.GetLeagueYearOptionsAsync(leagueID, year);
-        Assert.That(created.CounterPicks, Is.EqualTo(settings.StandardGames));
+        Assert.That(created.Slots.CounterPickSlots, Has.Count.EqualTo(LeagueScenarios.Standard.StandardGames));
     }
 
     [Test]
@@ -54,7 +55,7 @@ public class LeagueSettingsValidationTests : IntegrationTestBase
         using var session = await NewManagerAsync();
         var year = await LeagueTestHelpers.GetOpenYearAsync(session);
         var settings = LeagueScenarios.Standard.BuildSettings(year);
-        settings.CounterPicks = settings.StandardGames + 1;
+        settings.Slots = LeagueSlotLists.New(LeagueScenarios.Standard.StandardGames, LeagueScenarios.Standard.StandardGames + 1);
 
         var exception = Assert.ThrowsAsync<ApiException>(() => session.LeagueManager.CreateLeagueAsync(CreateRequest(settings)));
 
@@ -89,7 +90,11 @@ public class LeagueSettingsValidationTests : IntegrationTestBase
         var year = await LeagueTestHelpers.GetOpenYearAsync(session);
         var leagueID = await LeagueTestHelpers.CreateLeagueAsync(session, LeagueScenarios.Standard, year);
         var settings = (await session.League.GetLeagueYearOptionsAsync(leagueID, year)).ToRequest();
-        settings.CounterPicks = settings.StandardGames + 1;
+        var counterPicksToAdd = settings.Slots.StandardGameSlots.Count + 1 - settings.Slots.CounterPickSlots.Count;
+        for (var i = 0; i < counterPicksToAdd; i++)
+        {
+            settings.Slots.CounterPickSlots.Add(LeagueSlotLists.NewSlot());
+        }
 
         var exception = Assert.ThrowsAsync<ApiException>(() => session.LeagueManager.EditLeagueYearSettingsAsync(new EditLeagueYearRequest
         {
@@ -105,7 +110,7 @@ public class LeagueSettingsValidationTests : IntegrationTestBase
         {
             Assert.That(exception!.StatusCode, Is.EqualTo(400));
             Assert.That(exception.Response, Does.Contain(TooManyCounterPicks));
-            Assert.That(after.CounterPicks, Is.EqualTo(LeagueScenarios.Standard.CounterPicks));
+            Assert.That(after.Slots.CounterPickSlots, Has.Count.EqualTo(LeagueScenarios.Standard.CounterPicks));
         }
     }
 
@@ -127,18 +132,16 @@ public class LeagueSettingsValidationTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 1,
-            AdditionalCounterPicks = standardGamesAfterDraft,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(1, standardGamesAfterDraft),
         }));
 
         var after = await session.League.GetLeagueYearAsync(leagueID, year, null);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(exception!.StatusCode, Is.EqualTo(400));
-            Assert.That(exception.Response, Does.Contain(TooManyCounterPicks));
+            Assert.That(exception.Response, Does.Contain(TooManyCounterPicksAfterNewDraft));
             Assert.That(after.Drafts, Has.Count.EqualTo(1));
-            Assert.That(after.Settings.CounterPicks, Is.EqualTo(LeagueScenarios.Standard.CounterPicks));
+            Assert.That(after.Settings.Slots.CounterPickSlots, Has.Count.EqualTo(LeagueScenarios.Standard.CounterPicks));
         }
     }
 }

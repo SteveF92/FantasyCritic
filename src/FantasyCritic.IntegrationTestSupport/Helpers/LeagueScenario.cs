@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using FantasyCritic.ApiClient;
 
 namespace FantasyCritic.IntegrationTests.Helpers;
@@ -47,8 +46,8 @@ public sealed class LeagueScenario
     public string ReleaseSystem { get; init; } = "MustBeReleased";
     public string IneligibleGameSystem { get; init; } = "DroppableAsWillNotRelease";
 
-    // Special slots — none by default
-    public IReadOnlyList<SpecialGameSlotViewModel> SpecialGameSlots { get; init; } = [];
+    // Special slots, none by default: each entry is one special slot's required tags. They are the last standard slots.
+    public IReadOnlyList<string[]> SpecialSlotTags { get; init; } = [];
 
     /// <summary>
     /// Builds the <see cref="LeagueYearSettingsRequest"/> request body for the given year.
@@ -58,8 +57,7 @@ public sealed class LeagueScenario
         {
             Year = year,
             LeagueYearName = null,
-            StandardGames = StandardGames,
-            CounterPicks = CounterPicks,
+            Slots = LeagueSlotLists.New(StandardGames, CounterPicks, SpecialSlotTags),
             UnrestrictedReleaseStatusDroppableGames = UnrestrictedReleaseStatusDroppableGames,
             WillNotReleaseDroppableGames = WillNotReleaseDroppableGames,
             WillReleaseDroppableGames = WillReleaseDroppableGames,
@@ -83,7 +81,6 @@ public sealed class LeagueScenario
             CounterPickDeadline = new DateTimeOffset(year, 12, 1, 0, 0, 0, TimeSpan.Zero),
             MightReleaseDroppableDate = null,
             Tags = new LeagueTagOptionsViewModel { Banned = [], Required = [] },
-            SpecialGameSlots = SpecialGameSlots.ToList(),
         };
 
     public IReadOnlyList<DraftSettingsRequest> BuildDraftSettings() =>

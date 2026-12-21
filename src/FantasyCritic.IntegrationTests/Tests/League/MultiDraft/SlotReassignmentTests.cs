@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FantasyCritic.ApiClient;
@@ -8,8 +7,8 @@ using NUnit.Framework;
 namespace FantasyCritic.IntegrationTests.Tests.League.MultiDraft;
 
 /// <summary>
-/// Verifies that adding a second draft with slot expansion re-slots existing publisher games,
-/// especially games that were sitting in special slots before the expansion.
+/// Adding a second draft that adds slots to a drafted roster with special slots. The new slots go after the existing
+/// ones, so no game moves, including the games in the special slots.
 /// </summary>
 [TestFixture]
 public class SlotReassignmentTests : IntegrationTestBase
@@ -37,15 +36,11 @@ public class SlotReassignmentTests : IntegrationTestBase
         TiebreakSystem = "LowestProjectedPoints",
         ReleaseSystem = "OnlyNeedsScore",
         IneligibleGameSystem = "DroppableAsWillNotRelease",
-        SpecialGameSlots =
-        [
-            new SpecialGameSlotViewModel { SpecialSlotPosition = 0, RequiredTags = ["NewGame"] },
-            new SpecialGameSlotViewModel { SpecialSlotPosition = 1, RequiredTags = ["NewGame"] },
-        ],
+        SpecialSlotTags = [["NewGame"], ["NewGame"]],
     };
 
     [Test]
-    public async Task CreateLeagueDraft_WithSlotExpansion_ReassignsSpecialSlotGames()
+    public async Task CreateLeagueDraft_WithSlotExpansion_KeepsEveryGameInItsSlot()
     {
         await using var league = await LeagueFixtureBuilder.CreateAndStartDraftAsync(
             Factory, SpecialSlotExpansion, NewUser);
@@ -54,20 +49,8 @@ public class SlotReassignmentTests : IntegrationTestBase
 
         var before = await league.GetLeagueYearAsync();
         var publisher = before.Publishers.First();
-        var specialSlotGamesBefore = GetFilledSpecialSlotGames(publisher);
-
-        Assert.That(specialSlotGamesBefore, Has.Count.EqualTo(2),
-            "Each publisher should have both special slots filled after a full draft.");
-        Assert.That(specialSlotGamesBefore.Select(slot => slot.SlotNumber), Is.EquivalentTo([6, 7]),
-            "Special slots should occupy the last two standard-game indices before expansion.");
-
-        var trackedGames = specialSlotGamesBefore
-            .Select(slot => new
-            {
-                slot.PublisherGame!.PublisherGameID,
-                OriginalSlotNumber = slot.SlotNumber,
-            })
-            .ToList();
+        Assert.That(publisher.GameSlots.Where(s => s.LeagueSlot.IsSpecial() && s.PublisherGame is not null).Select(SlotTestHelpers.DescribeSlot),
+            Is.EqualTo(new[] { "6 (NewGame)", "7 (NewGame)" }), "Setup: both special slots, the last two, should be filled after a full draft.");
 
         await league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
         {
@@ -79,42 +62,19 @@ public class SlotReassignmentTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 5,
-            AdditionalCounterPicks = 0,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(5, 0),
         });
 
         var after = await league.GetLeagueYearAsync();
         var publisherAfter = after.Publishers.Single(p => p.PublisherID == publisher.PublisherID);
-
-        Assert.That(after.Settings.StandardGames, Is.EqualTo(SpecialSlotExpansion.StandardGames + 5));
-
-        foreach (var trackedGame in trackedGames)
+        using (Assert.EnterMultipleScope())
         {
-            var slotAfter = publisherAfter.GameSlots.Single(s =>
-                s.PublisherGame?.PublisherGameID == trackedGame.PublisherGameID);
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(slotAfter.SpecialSlot, Is.Not.Null,
-                    "Game should still be treated as occupying a special slot after expansion.");
-                Assert.That(slotAfter.SlotNumber, Is.EqualTo(trackedGame.OriginalSlotNumber + 5),
-                    "Special-slot games should shift forward by the number of added standard slots.");
-            });
+            Assert.That(after.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(SpecialSlotExpansion.StandardGames + 5));
+            Assert.That(SlotTestHelpers.GetPlacements(after), Is.EquivalentTo(SlotTestHelpers.GetPlacements(before)), "No game should move.");
+            Assert.That(publisherAfter.GameSlots.Where(s => s.PublisherGame is null).Select(SlotTestHelpers.DescribeSlot),
+                Is.EqualTo(new[] { "8", "9", "10", "11", "12" }), "The new slots should be the open ones, after the special slots.");
         }
 
-        var normalSlotNumbersAfter = publisherAfter.GameSlots
-            .Where(slot => slot.SpecialSlot is null && slot.PublisherGame is not null)
-            .Select(slot => slot.SlotNumber)
-            .ToList();
-
-        Assert.That(normalSlotNumbersAfter, Is.EquivalentTo([0, 1, 2, 3, 4, 5]),
-            "Normal-slot games should remain compacted at the front of the roster.");
+        SlotTestHelpers.AssertSlotsAreConsistent(after);
     }
-
-    private static IReadOnlyList<PublisherSlotViewModel> GetFilledSpecialSlotGames(PublisherViewModel publisher) =>
-        publisher.GameSlots
-            .Where(slot => slot.SpecialSlot is not null && slot.PublisherGame is not null)
-            .OrderBy(slot => slot.SlotNumber)
-            .ToList();
 }

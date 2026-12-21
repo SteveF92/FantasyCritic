@@ -52,9 +52,7 @@ internal static class MultiDraftTestScenario
             CounterPicksToDraft = counterPicksToDraft,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = additionalStandardGames,
-            AdditionalCounterPicks = additionalCounterPicks,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(additionalStandardGames, additionalCounterPicks),
         });
     }
 

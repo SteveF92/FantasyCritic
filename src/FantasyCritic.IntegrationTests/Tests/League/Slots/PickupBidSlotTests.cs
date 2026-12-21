@@ -100,9 +100,9 @@ public class PickupBidSlotTests : IntegrationTestBase
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Placement(_afterDraft, First, "NewGame1"), Is.EqualTo("2 (special 0: NewGame)"));
+            Assert.That(Placement(_afterDraft, First, "NewGame1"), Is.EqualTo("2 (NewGame)"));
             Assert.That(Placement(_afterDraft, Second, "Remake4"), Is.EqualTo("1"));
-            Assert.That(Placement(_afterDraft, Third, "NewGame0"), Is.EqualTo("2 (special 0: NewGame)"),
+            Assert.That(Placement(_afterDraft, Third, "NewGame0"), Is.EqualTo("2 (NewGame)"),
                 "With every slot open, a New Game is drafted into the New Game slot.");
         }
 
@@ -124,7 +124,7 @@ public class PickupBidSlotTests : IntegrationTestBase
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Placement(_afterProcessing, First, "NewGame3"), Is.EqualTo("2 (special 0: NewGame)"));
+            Assert.That(Placement(_afterProcessing, First, "NewGame3"), Is.EqualTo("2 (NewGame)"));
             Assert.That(HasGame(_afterProcessing, First, "NewGame1"), Is.False);
             Assert.That(Placement(_afterProcessing, First, "Remake1"), Is.EqualTo("0"));
         }
@@ -133,7 +133,7 @@ public class PickupBidSlotTests : IntegrationTestBase
     [Test]
     public void Bid_WithOnlyTheSpecialSlotOpen_TakesIt()
     {
-        Assert.That(Placement(_afterProcessing, Second, "NewGame2"), Is.EqualTo("2 (special 0: NewGame)"));
+        Assert.That(Placement(_afterProcessing, Second, "NewGame2"), Is.EqualTo("2 (NewGame)"));
     }
 
     [Test]
@@ -142,7 +142,7 @@ public class PickupBidSlotTests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Placement(_afterProcessing, Third, "Remake6"), Is.EqualTo("0"));
-            Assert.That(Placement(_afterProcessing, Third, "NewGame0"), Is.EqualTo("2 (special 0: NewGame)"));
+            Assert.That(Placement(_afterProcessing, Third, "NewGame0"), Is.EqualTo("2 (NewGame)"));
             Assert.That(Placement(_afterProcessing, Third, "NewGame4"), Is.EqualTo("1"),
                 "The New Game slot was taken in the draft, so the New Game bid lands in the open regular slot.");
         }
@@ -187,7 +187,7 @@ public class PickupBidSlotTests : IntegrationTestBase
     private string Placement(LeagueYearViewModel leagueYear, TestPublisher publisher, string game, bool counterPick = false)
     {
         var slot = GetPublisher(leagueYear, publisher.PublisherID).GameSlots.SingleOrDefault(s =>
-            s.CounterPick == counterPick && s.PublisherGame?.MasterGame?.MasterGameID == _games[game].MasterGameID);
+            s.LeagueSlot.CounterPick == counterPick && s.PublisherGame?.MasterGame?.MasterGameID == _games[game].MasterGameID);
         return slot is null ? "not on the roster" : DescribeSlot(slot);
     }
 

@@ -183,18 +183,22 @@ public class ConferenceCloneTests : IntegrationTestBase
         var secondLeagueID = conference.LeaguesInConference.Single(l => l.LeagueID != conference.PrimaryLeague.LeagueID).LeagueID;
         var secondLeagueYear = await sessionB.League.GetLeagueYearAsync(secondLeagueID, year, null);
 
-        static IReadOnlyList<string> DescribeSpecialSlots(LeagueYearViewModel leagueYear) =>
-            leagueYear.Settings.SpecialGameSlots
-                .OrderBy(s => s.SpecialSlotPosition)
-                .Select(s => $"{s.SpecialSlotPosition}: {string.Join(",", s.RequiredTags.Order())}")
+        static IReadOnlyList<string> DescribeSlots(LeagueYearViewModel leagueYear) =>
+            leagueYear.Settings.Slots.StandardGameSlots.Concat(leagueYear.Settings.Slots.CounterPickSlots)
+                .Select(SlotTestHelpers.DescribeSlot)
+                .ToList();
+
+        static IReadOnlyList<Guid> SlotIDs(LeagueYearViewModel leagueYear) =>
+            leagueYear.Settings.Slots.StandardGameSlots.Concat(leagueYear.Settings.Slots.CounterPickSlots)
+                .Select(s => s.LeagueSlotID)
                 .ToList();
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(DescribeSpecialSlots(primaryLeagueYear), Is.EqualTo(new[] { "0: NewGame", "1: Remake,Remaster" }));
-            Assert.That(secondLeagueYear.Settings.StandardGames, Is.EqualTo(5));
-            Assert.That(secondLeagueYear.Settings.CounterPicks, Is.EqualTo(2));
-            Assert.That(DescribeSpecialSlots(secondLeagueYear), Is.EqualTo(DescribeSpecialSlots(primaryLeagueYear)));
+            Assert.That(DescribeSlots(primaryLeagueYear), Is.EqualTo(new[] { "0", "1", "2", "3 (NewGame)", "4 (Remake,Remaster)", "CP 0", "CP 1" }));
+            Assert.That(DescribeSlots(secondLeagueYear), Is.EqualTo(DescribeSlots(primaryLeagueYear)));
+            Assert.That(SlotIDs(secondLeagueYear).Intersect(SlotIDs(primaryLeagueYear)), Is.Empty,
+                "The copied league has slots of its own.");
         }
     }
 

@@ -47,9 +47,7 @@ public class DraftConfigurationValidationTests : IntegrationTestBase
                 CounterPicksToDraft = 0,
                 StandardGameDraftOrderMode = "Snake",
                 CounterPickDraftOrderMode = "Snake",
-                AdditionalStandardGames = 0,
-                AdditionalCounterPicks = 0,
-                NewSpecialGameSlots = [],
+                AdditionalSlots = LeagueSlotLists.New(0, 0),
             });
         }
         catch (ApiException caught)
@@ -78,9 +76,7 @@ public class DraftConfigurationValidationTests : IntegrationTestBase
                 StandardGameDraftOrderMode = "Snake",
                 CounterPickDraftOrderMode = "Snake",
                 CounterPicksMustBeFromThisDraft = true,
-                AdditionalStandardGames = 3,
-                AdditionalCounterPicks = 3,
-                NewSpecialGameSlots = [],
+                AdditionalSlots = LeagueSlotLists.New(3, 3),
             });
         }
         catch (ApiException caught)
@@ -108,9 +104,7 @@ public class DraftConfigurationValidationTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 2,
-            AdditionalCounterPicks = 0,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(2, 0),
         });
 
         var snapshot = await _league.GetLeagueYearAsync();
@@ -154,9 +148,7 @@ public class DraftConfigurationValidationTests : IntegrationTestBase
             CounterPicksToDraft = 1,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 2,
-            AdditionalCounterPicks = 2,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(2, 2),
         });
 
         var snapshot = await _league.GetLeagueYearAsync();
@@ -214,9 +206,7 @@ public class DraftConfigurationValidationTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 0,
-            AdditionalCounterPicks = 0,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(0, 0),
         });
 
         await MultiDraftTestScenario.SetDraft2OrderAsync(league);
@@ -251,9 +241,7 @@ public class DraftConfigurationValidationTests : IntegrationTestBase
             CounterPicksToDraft = 2,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 1,
-            AdditionalCounterPicks = 0,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(1, 0),
         });
 
         await MultiDraftTestScenario.SetDraft2OrderAsync(league);

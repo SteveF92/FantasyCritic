@@ -44,7 +44,7 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         {
             Assert.That(placements[remake.PublisherGameID], Is.EqualTo("0"), "Setup");
             Assert.That(placements[regularSlotNewGame.PublisherGameID], Is.EqualTo("1"), "Setup");
-            Assert.That(placements[specialSlotNewGame.PublisherGameID], Is.EqualTo("3 (special 0: NewGame)"), "Setup");
+            Assert.That(placements[specialSlotNewGame.PublisherGameID], Is.EqualTo("3 (NewGame)"), "Setup");
         }
 
         return new Roster(league, publisher, remake, regularSlotNewGame, specialSlotNewGame);
@@ -70,7 +70,7 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         {
             Assert.That(placements[roster.RegularSlotNewGame.PublisherGameID], Is.EqualTo("0"));
             Assert.That(placements[roster.Remake.PublisherGameID], Is.EqualTo("1"));
-            Assert.That(placements[roster.SpecialSlotNewGame.PublisherGameID], Is.EqualTo("3 (special 0: NewGame)"));
+            Assert.That(placements[roster.SpecialSlotNewGame.PublisherGameID], Is.EqualTo("3 (NewGame)"));
         }
 
         AssertSlotsAreConsistent(after);
@@ -120,7 +120,7 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(placements[roster.SpecialSlotNewGame.PublisherGameID], Is.EqualTo("1"));
-            Assert.That(placements[roster.RegularSlotNewGame.PublisherGameID], Is.EqualTo("3 (special 0: NewGame)"));
+            Assert.That(placements[roster.RegularSlotNewGame.PublisherGameID], Is.EqualTo("3 (NewGame)"));
         }
 
         AssertSlotsAreConsistent(after);
@@ -156,7 +156,7 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         var remakeSlot = GetSlotOf(after, roster.Remake.PublisherGameID);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(DescribeSlot(remakeSlot), Is.EqualTo("3 (special 0: NewGame)"));
+            Assert.That(DescribeSlot(remakeSlot), Is.EqualTo("3 (NewGame)"));
             Assert.That(remakeSlot.GameMeetsSlotCriteria, Is.False);
             Assert.That(GetPlacements(after)[roster.SpecialSlotNewGame.PublisherGameID], Is.EqualTo("0"));
         }

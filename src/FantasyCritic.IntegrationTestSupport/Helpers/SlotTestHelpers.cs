@@ -19,8 +19,8 @@ public static class SlotTestHelpers
 
     /// <summary>
     /// A three-player league with the given roster. Each entry of <paramref name="specialSlotTags"/> is one special
-    /// slot's required tags, in position order. Bids, trades and drops are on, so one shape serves every slot test.
-    /// The draft takes every standard slot unless <paramref name="gamesToDraft"/> says otherwise.
+    /// slot's required tags; they are the last standard slots, in order. Bids, trades and drops are on, so one shape serves
+    /// every slot test. The draft takes every standard slot unless <paramref name="gamesToDraft"/> says otherwise.
     /// </summary>
     public static LeagueScenario Scenario(string name, int standardGames, int counterPicks, IReadOnlyList<string[]> specialSlotTags,
         int? gamesToDraft = null) =>
@@ -47,9 +47,7 @@ public static class SlotTestHelpers
             TiebreakSystem = "LowestProjectedPoints",
             ReleaseSystem = "MustBeReleased",
             IneligibleGameSystem = "DroppableAsWillNotRelease",
-            SpecialGameSlots = specialSlotTags
-                .Select((tags, position) => new SpecialGameSlotViewModel { SpecialSlotPosition = position, RequiredTags = tags.ToList() })
-                .ToList(),
+            SpecialSlotTags = specialSlotTags,
         };
 
     /// <summary>
@@ -147,10 +145,10 @@ public static class SlotTestHelpers
         leagueYear.Publishers.SelectMany(p => p.GameSlots).Single(s => s.PublisherGame?.PublisherGameID == publisherGameID);
 
     public static PublisherSlotViewModel GetStandardSlot(PublisherViewModel publisher, int slotNumber) =>
-        publisher.GameSlots.Single(s => !s.CounterPick && s.SlotNumber == slotNumber);
+        publisher.GameSlots.Single(s => !s.LeagueSlot.CounterPick && s.LeagueSlot.SlotNumber == slotNumber);
 
     /// <summary>
-    /// Where every game sits, as "slot number, or 'CP n', plus the special slot position if any", keyed by publisher
+    /// Where every game sits, as "slot number, or 'CP n', plus the required tags of a special slot", keyed by publisher
     /// game ID. Two snapshots compare equal when nothing moved.
     /// </summary>
     public static IReadOnlyDictionary<Guid, string> GetPlacements(LeagueYearViewModel leagueYear) =>
@@ -159,71 +157,51 @@ public static class SlotTestHelpers
             .Where(s => s.PublisherGame is not null)
             .ToDictionary(s => s.PublisherGame!.PublisherGameID, DescribeSlot);
 
-    public static string DescribeSlot(PublisherSlotViewModel slot)
+    public static string DescribeSlot(PublisherSlotViewModel slot) => DescribeSlot(slot.LeagueSlot);
+
+    public static string DescribeSlot(LeagueSlotViewModel leagueSlot)
     {
-        var number = slot.CounterPick ? $"CP {slot.SlotNumber}" : slot.SlotNumber.ToString();
-        if (slot.SpecialSlot is null)
+        var number = leagueSlot.CounterPick ? $"CP {leagueSlot.SlotNumber}" : leagueSlot.SlotNumber.ToString();
+        if (!leagueSlot.IsSpecial())
         {
             return number;
         }
 
-        return $"{number} (special {slot.SpecialSlot.SpecialSlotPosition}: {string.Join(",", slot.SpecialSlot.RequiredTags.Order())})";
+        return $"{number} ({string.Join(",", leagueSlot.Requirements.RequiredTags.Order())})";
     }
 
     /// <summary>
-    /// Checks the slot fields of the API contract hold together. Standard slots are numbered 0..n-1 and counter-pick
-    /// slots 0..m-1; overall slot numbers run through both, standard first; the special slots are the last standard
-    /// slots, in position order, and carry the settings' tags; and every game shows in exactly one slot, the one its
-    /// own slot number names.
+    /// Checks the slot fields of the API contract hold together. The settings' standard slots are numbered 0..n-1 in
+    /// list order, and their counter-pick slots 0..m-1; every publisher shows those slots, standard first, with the
+    /// settings' IDs, numbers and tags; and every game shows in exactly one slot, the one its own slot number names.
     /// </summary>
     public static void AssertSlotsAreConsistent(LeagueYearViewModel leagueYear)
     {
-        var settings = leagueYear.Settings;
-        var specialSlots = settings.SpecialGameSlots.OrderBy(s => s.SpecialSlotPosition).ToList();
-        var firstSpecialSlotNumber = settings.StandardGames - specialSlots.Count;
+        var settingsSlots = leagueYear.Settings.Slots;
+        var standardSlots = settingsSlots.StandardGameSlots.ToList();
+        var counterPickSlots = settingsSlots.CounterPickSlots.ToList();
+        var allSlots = standardSlots.Concat(counterPickSlots).ToList();
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(specialSlots.Select(s => s.SpecialSlotPosition), Is.EqualTo(Enumerable.Range(0, specialSlots.Count)),
-                "Special slot positions should run 0..n-1.");
+            Assert.That(standardSlots.Select(s => s.SlotNumber), Is.EqualTo(Enumerable.Range(0, standardSlots.Count)),
+                "The settings' standard slots should be numbered 0..n-1, in order.");
+            Assert.That(counterPickSlots.Select(s => s.SlotNumber), Is.EqualTo(Enumerable.Range(0, counterPickSlots.Count)),
+                "The settings' counter-pick slots should be numbered 0..m-1, in order.");
+            Assert.That(standardSlots.Select(s => s.CounterPick), Has.All.False, "A standard slot is marked as a counter pick.");
+            Assert.That(counterPickSlots.Select(s => s.CounterPick), Has.All.True, "A counter-pick slot isn't marked as one.");
 
             foreach (var publisher in leagueYear.Publishers)
             {
                 var name = publisher.PublisherName;
                 var slots = publisher.GameSlots.ToList();
-                var standardSlots = slots.Where(s => !s.CounterPick).ToList();
-                var counterPickSlots = slots.Where(s => s.CounterPick).ToList();
 
-                Assert.That(standardSlots.Select(s => s.SlotNumber), Is.EqualTo(Enumerable.Range(0, settings.StandardGames)),
-                    $"{name}'s standard slots should be numbered 0..{settings.StandardGames - 1}, in order.");
-                Assert.That(counterPickSlots.Select(s => s.SlotNumber), Is.EqualTo(Enumerable.Range(0, settings.CounterPicks)),
-                    $"{name}'s counter-pick slots should be numbered 0..{settings.CounterPicks - 1}, in order.");
-                Assert.That(slots.Select(s => s.OverallSlotNumber), Is.EqualTo(Enumerable.Range(0, slots.Count)),
-                    $"{name}'s slots should list standard slots then counter picks, with overall numbers 0..n-1.");
-                foreach (var slot in counterPickSlots)
+                Assert.That(slots.Select(s => s.LeagueSlot.LeagueSlotID), Is.EqualTo(allSlots.Select(s => s.LeagueSlotID)),
+                    $"{name}'s slots should be the settings' slots, standard first, in order.");
+                foreach (var (slot, settingsSlot) in slots.Zip(allSlots))
                 {
-                    Assert.That(slot.OverallSlotNumber, Is.EqualTo(settings.StandardGames + slot.SlotNumber),
-                        $"{name}'s counter-pick slot {slot.SlotNumber} should follow every standard slot.");
-                    Assert.That(slot.SpecialSlot, Is.Null, $"{name}'s counter-pick slot {slot.SlotNumber} should not be special.");
-                }
-
-                foreach (var slot in standardSlots)
-                {
-                    if (slot.SlotNumber < firstSpecialSlotNumber)
-                    {
-                        Assert.That(slot.SpecialSlot, Is.Null, $"{name}'s slot {slot.SlotNumber} should be a regular slot.");
-                        continue;
-                    }
-
-                    var expected = specialSlots[slot.SlotNumber - firstSpecialSlotNumber];
-                    Assert.That(slot.SpecialSlot, Is.Not.Null, $"{name}'s slot {slot.SlotNumber} should be special slot {expected.SpecialSlotPosition}.");
-                    if (slot.SpecialSlot is not null)
-                    {
-                        Assert.That(slot.SpecialSlot.SpecialSlotPosition, Is.EqualTo(expected.SpecialSlotPosition),
-                            $"{name}'s slot {slot.SlotNumber} has the wrong special slot position.");
-                        Assert.That(slot.SpecialSlot.RequiredTags, Is.EquivalentTo(expected.RequiredTags),
-                            $"{name}'s slot {slot.SlotNumber} requires different tags than the settings say.");
-                    }
+                    Assert.That(DescribeSlot(slot), Is.EqualTo(DescribeSlot(settingsSlot)),
+                        $"{name}'s slot {settingsSlot.LeagueSlotID} differs from the settings' slot.");
                 }
 
                 foreach (var game in publisher.Games)
@@ -232,10 +210,10 @@ public static class SlotTestHelpers
                     Assert.That(slotsHoldingGame, Has.Count.EqualTo(1), $"{name}'s '{game.GameName}' should be in exactly one slot.");
                     if (slotsHoldingGame.Count == 1)
                     {
-                        Assert.That(slotsHoldingGame[0].CounterPick, Is.EqualTo(game.CounterPick),
+                        Assert.That(slotsHoldingGame[0].LeagueSlot.CounterPick, Is.EqualTo(game.CounterPick),
                             $"{name}'s '{game.GameName}' is in a slot of the wrong kind.");
-                        Assert.That(slotsHoldingGame[0].SlotNumber, Is.EqualTo(game.SlotNumber),
-                            $"{name}'s '{game.GameName}' says slot {game.SlotNumber} but shows in slot {slotsHoldingGame[0].SlotNumber}.");
+                        Assert.That(slotsHoldingGame[0].LeagueSlot.SlotNumber, Is.EqualTo(game.SlotNumber),
+                            $"{name}'s '{game.GameName}' says slot {game.SlotNumber} but shows in slot {slotsHoldingGame[0].LeagueSlot.SlotNumber}.");
                     }
                 }
 

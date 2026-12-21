@@ -8,9 +8,9 @@ using NUnit.Framework;
 namespace FantasyCritic.IntegrationTests.Tests.LeagueManager;
 
 /// <summary>
-/// A manager removing special slots after the draft, with the standard game count unchanged. Special slots are the
-/// last slots of the roster, so dropping two of four turns slots 4-5 into normal slots, and the games that sat in
-/// the removed special slots (6-7) have to land somewhere inside the 8 standard slots.
+/// A manager removing special slots after the draft, with the standard game count unchanged, as the slot editor does:
+/// each removed special slot becomes a regular slot after the last regular one, keeping its ID. The games in the
+/// special slots that are removed stay in those slots, inside the 8 standard slots.
 /// </summary>
 [TestFixture]
 public class SpecialSlotRemovalTests : IntegrationTestBase
@@ -38,13 +38,7 @@ public class SpecialSlotRemovalTests : IntegrationTestBase
         TiebreakSystem = "LowestProjectedPoints",
         ReleaseSystem = "OnlyNeedsScore",
         IneligibleGameSystem = "DroppableAsWillNotRelease",
-        SpecialGameSlots =
-        [
-            new SpecialGameSlotViewModel { SpecialSlotPosition = 0, RequiredTags = ["NewGame"] },
-            new SpecialGameSlotViewModel { SpecialSlotPosition = 1, RequiredTags = ["NewGame"] },
-            new SpecialGameSlotViewModel { SpecialSlotPosition = 2, RequiredTags = ["NewGame"] },
-            new SpecialGameSlotViewModel { SpecialSlotPosition = 3, RequiredTags = ["NewGame"] },
-        ],
+        SpecialSlotTags = [["NewGame"], ["NewGame"], ["NewGame"], ["NewGame"]],
     };
 
     [Test]
@@ -57,7 +51,7 @@ public class SpecialSlotRemovalTests : IntegrationTestBase
         await RemoveSpecialSlotsAsync(league, keep: 2);
 
         var after = await league.GetLeagueYearAsync();
-        Assert.That(after.Settings.SpecialGameSlots, Has.Count.EqualTo(2));
+        Assert.That(after.Settings.Slots.SpecialSlots(), Has.Count.EqualTo(2));
         AssertEveryGameIsInARealSlot(after);
     }
 
@@ -71,7 +65,7 @@ public class SpecialSlotRemovalTests : IntegrationTestBase
         await RemoveSpecialSlotsAsync(league, keep: 2);
 
         var settings = (await league.Manager.League.GetLeagueYearOptionsAsync(league.LeagueID, league.Year)).ToRequest();
-        settings.StandardGames += 2;
+        settings.Slots.StandardGameSlots.AddRegularSlots(2);
         await league.Manager.LeagueManager.EditLeagueYearSettingsAsync(new EditLeagueYearRequest
         {
             LeagueID = league.LeagueID,
@@ -82,14 +76,20 @@ public class SpecialSlotRemovalTests : IntegrationTestBase
         });
 
         var after = await league.GetLeagueYearAsync();
-        Assert.That(after.Settings.StandardGames, Is.EqualTo(FourSpecialSlots.StandardGames + 2));
+        Assert.That(after.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(FourSpecialSlots.StandardGames + 2));
         AssertEveryGameIsInARealSlot(after);
     }
 
     private static async Task RemoveSpecialSlotsAsync(LeagueFixture league, int keep)
     {
         var settings = (await league.Manager.League.GetLeagueYearOptionsAsync(league.LeagueID, league.Year)).ToRequest();
-        settings.SpecialGameSlots = settings.SpecialGameSlots.OrderBy(slot => slot.SpecialSlotPosition).Take(keep).ToList();
+        foreach (var slot in settings.Slots.SpecialSlots().Skip(keep))
+        {
+            settings.Slots.StandardGameSlots.Remove(slot);
+            slot.Requirements.RequiredTags = [];
+            var lastRegularSlotIndex = settings.Slots.StandardGameSlots.ToList().FindLastIndex(x => !x.IsSpecial());
+            settings.Slots.StandardGameSlots.Insert(lastRegularSlotIndex + 1, slot);
+        }
         await league.Manager.LeagueManager.EditLeagueYearSettingsAsync(new EditLeagueYearRequest
         {
             LeagueID = league.LeagueID,
@@ -102,13 +102,13 @@ public class SpecialSlotRemovalTests : IntegrationTestBase
 
     private static void AssertEveryGameIsInARealSlot(LeagueYearViewModel leagueYear)
     {
-        var standardGames = leagueYear.Settings.StandardGames;
+        var standardGames = leagueYear.Settings.Slots.StandardGameSlots.Count;
         using (Assert.EnterMultipleScope())
         {
             foreach (var publisher in leagueYear.Publishers)
             {
                 IReadOnlyList<PublisherGameViewModel> games = publisher.Games.Where(game => !game.CounterPick).ToList();
-                var gamesInSlots = publisher.GameSlots.Count(slot => !slot.CounterPick && slot.PublisherGame is not null);
+                var gamesInSlots = publisher.GameSlots.Count(slot => !slot.LeagueSlot.CounterPick && slot.PublisherGame is not null);
 
                 foreach (var game in games)
                 {

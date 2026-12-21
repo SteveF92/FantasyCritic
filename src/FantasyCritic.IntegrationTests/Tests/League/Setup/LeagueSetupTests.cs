@@ -69,7 +69,7 @@ public class LeagueSetupTests : IntegrationTestBase
         Assert.That(settings, Is.Not.Null);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(settings.StandardGames, Is.EqualTo(LeagueScenarios.Standard.StandardGames));
+            Assert.That(settings.Slots.StandardGameSlots, Has.Count.EqualTo(LeagueScenarios.Standard.StandardGames));
             Assert.That(leagueYear.Drafts, Has.Count.EqualTo(1));
         }
         var firstDraft = leagueYear.Drafts.Single();
@@ -77,7 +77,7 @@ public class LeagueSetupTests : IntegrationTestBase
         {
             Assert.That(firstDraft.GamesToDraft, Is.EqualTo(LeagueScenarios.Standard.GamesToDraft));
             Assert.That(firstDraft.CounterPicksToDraft, Is.EqualTo(LeagueScenarios.Standard.CounterPicksToDraft));
-            Assert.That(settings.CounterPicks, Is.EqualTo(LeagueScenarios.Standard.CounterPicks));
+            Assert.That(settings.Slots.CounterPickSlots, Has.Count.EqualTo(LeagueScenarios.Standard.CounterPicks));
             Assert.That(settings.ScoringSystem, Is.EqualTo(LeagueScenarios.Standard.ScoringSystem));
             Assert.That(settings.IneligibleGameSystem, Is.EqualTo(LeagueScenarios.Standard.IneligibleGameSystem));
         }

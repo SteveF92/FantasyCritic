@@ -54,9 +54,7 @@ public class MultiDraftCrudTests : IntegrationTestBase
             CounterPicksToDraft = counterPicksToDraft,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = additionalStandardGames,
-            AdditionalCounterPicks = additionalCounterPicks,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(additionalStandardGames, additionalCounterPicks),
         });
 
         return await _league.GetLeagueYearAsync();
@@ -90,7 +88,7 @@ public class MultiDraftCrudTests : IntegrationTestBase
             Factory, LeagueScenarios.Standard, NewUser);
 
         var before = await freshLeague.GetLeagueYearAsync();
-        var originalStandardGames = before.Settings.StandardGames;
+        var originalStandardGames = before.Settings.Slots.StandardGameSlots.Count;
 
         await freshLeague.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
         {
@@ -102,13 +100,11 @@ public class MultiDraftCrudTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 3,
-            AdditionalCounterPicks = 0,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(3, 0),
         });
 
         var after = await freshLeague.GetLeagueYearAsync();
-        Assert.That(after.Settings.StandardGames, Is.EqualTo(originalStandardGames + 3));
+        Assert.That(after.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(originalStandardGames + 3));
     }
 
     // ── EditLeagueDraft ──────────────────────────────────────────────────────

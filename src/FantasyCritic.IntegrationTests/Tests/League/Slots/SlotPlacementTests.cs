@@ -49,13 +49,13 @@ public class SlotPlacementTests : IntegrationTestBase
         var leagueYear = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(GetSlotOf(leagueYear, firstRemake.PublisherGameID).SlotNumber, Is.Zero);
-            Assert.That(GetSlotOf(leagueYear, firstNewGame.PublisherGameID).SlotNumber, Is.EqualTo(3),
+            Assert.That(GetSlotOf(leagueYear, firstRemake.PublisherGameID).LeagueSlot.SlotNumber, Is.Zero);
+            Assert.That(GetSlotOf(leagueYear, firstNewGame.PublisherGameID).LeagueSlot.SlotNumber, Is.EqualTo(3),
                 "A New Game should take the New Game slot while it is open.");
-            Assert.That(GetSlotOf(leagueYear, firstNewGame.PublisherGameID).SpecialSlot, Is.Not.Null);
-            Assert.That(GetSlotOf(leagueYear, secondNewGame.PublisherGameID).SlotNumber, Is.EqualTo(1),
+            Assert.That(GetSlotOf(leagueYear, firstNewGame.PublisherGameID).LeagueSlot.IsSpecial(), Is.True);
+            Assert.That(GetSlotOf(leagueYear, secondNewGame.PublisherGameID).LeagueSlot.SlotNumber, Is.EqualTo(1),
                 "With the special slot full, a New Game takes the first open regular slot.");
-            Assert.That(GetSlotOf(leagueYear, secondRemake.PublisherGameID).SlotNumber, Is.EqualTo(2));
+            Assert.That(GetSlotOf(leagueYear, secondRemake.PublisherGameID).LeagueSlot.SlotNumber, Is.EqualTo(2));
         }
 
         AssertSlotsAreConsistent(leagueYear);
@@ -80,7 +80,7 @@ public class SlotPlacementTests : IntegrationTestBase
         {
             Assert.That(refused.Success, Is.False, "A Remake should not be placed in the New Game slot.");
             Assert.That(GetPublisher(leagueYear, publisher.PublisherID).Games, Has.Count.EqualTo(4));
-            Assert.That(GetSlotOf(leagueYear, newGame.PublisherGameID).SlotNumber, Is.EqualTo(3));
+            Assert.That(GetSlotOf(leagueYear, newGame.PublisherGameID).LeagueSlot.SlotNumber, Is.EqualTo(3));
         }
 
         AssertSlotsAreConsistent(leagueYear);
@@ -123,7 +123,7 @@ public class SlotPlacementTests : IntegrationTestBase
         var replacement = await ClaimAsync(league, publisher, games[3]);
 
         var leagueYear = await league.GetLeagueYearAsync();
-        Assert.That(GetSlotOf(leagueYear, replacement.PublisherGameID).SlotNumber, Is.EqualTo(1),
+        Assert.That(GetSlotOf(leagueYear, replacement.PublisherGameID).LeagueSlot.SlotNumber, Is.EqualTo(1),
             "The claim should take the slot the removed game left.");
         AssertSlotsAreConsistent(leagueYear);
     }
@@ -146,10 +146,9 @@ public class SlotPlacementTests : IntegrationTestBase
         var afterTwo = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(GetSlotOf(afterTwo, firstCounterPick.PublisherGameID).SlotNumber, Is.Zero);
-            Assert.That(GetSlotOf(afterTwo, secondCounterPick.PublisherGameID).SlotNumber, Is.EqualTo(1));
-            Assert.That(GetSlotOf(afterTwo, secondCounterPick.PublisherGameID).OverallSlotNumber,
-                Is.EqualTo(OneSpecialSlot.StandardGames + 1));
+            Assert.That(GetSlotOf(afterTwo, firstCounterPick.PublisherGameID).LeagueSlot.SlotNumber, Is.Zero);
+            Assert.That(GetSlotOf(afterTwo, secondCounterPick.PublisherGameID).LeagueSlot.SlotNumber, Is.EqualTo(1));
+            Assert.That(GetSlotOf(afterTwo, secondCounterPick.PublisherGameID).LeagueSlot.CounterPick, Is.True);
         }
 
         AssertSlotsAreConsistent(afterTwo);
@@ -165,7 +164,7 @@ public class SlotPlacementTests : IntegrationTestBase
         // stays where it is. Either way the two counter picks share the two slots.
         var afterReplacement = await league.GetLeagueYearAsync();
         var counterPickSlotNumbers = new[] { secondCounterPick, thirdCounterPick }
-            .Select(g => GetSlotOf(afterReplacement, g.PublisherGameID).SlotNumber);
+            .Select(g => GetSlotOf(afterReplacement, g.PublisherGameID).LeagueSlot.SlotNumber);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(counterPickSlotNumbers, Is.EquivalentTo(new[] { 0, 1 }),
@@ -184,19 +183,13 @@ public class SlotPlacementTests : IntegrationTestBase
         await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, scenario, NewUser);
 
         var leagueYear = await league.GetLeagueYearAsync();
-        var specialSlots = leagueYear.Settings.SpecialGameSlots.OrderBy(s => s.SpecialSlotPosition).ToList();
-        var specialSlotsInRoster = GetPublisher(leagueYear, league.Publishers[0].PublisherID).GameSlots
-            .Where(s => s.SpecialSlot is not null)
-            .ToList();
+        var roster = GetPublisher(leagueYear, league.Publishers[0].PublisherID).GameSlots;
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(leagueYear.Settings.StandardGames, Is.EqualTo(5));
-            Assert.That(leagueYear.Settings.CounterPicks, Is.EqualTo(1));
-            Assert.That(specialSlots, Has.Count.EqualTo(2));
-            Assert.That(specialSlots[0].RequiredTags, Is.EquivalentTo(new[] { NewGame }));
-            Assert.That(specialSlots[1].RequiredTags, Is.EquivalentTo(new[] { Remake, Remaster }));
-            Assert.That(specialSlotsInRoster.Select(s => s.SlotNumber), Is.EqualTo(new[] { 3, 4 }),
-                "Special slots are the last standard slots.");
+            Assert.That(leagueYear.Settings.Slots.StandardGameSlots.Select(DescribeSlot),
+                Is.EqualTo(new[] { "0", "1", "2", "3 (NewGame)", "4 (Remake,Remaster)" }), "The slots are in the order they were sent.");
+            Assert.That(leagueYear.Settings.Slots.CounterPickSlots.Select(DescribeSlot), Is.EqualTo(new[] { "CP 0" }));
+            Assert.That(roster.Select(DescribeSlot), Is.EqualTo(new[] { "0", "1", "2", "3 (NewGame)", "4 (Remake,Remaster)", "CP 0" }));
         }
 
         AssertSlotsAreConsistent(leagueYear);

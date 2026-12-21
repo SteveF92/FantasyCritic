@@ -68,8 +68,8 @@ public sealed class CreateLeagueTests : UiTestBase
         {
             Assert.That(leagueYear.League.LeagueName, Is.EqualTo(leagueName));
             Assert.That(leagueYear.League.TestLeague, Is.True);
-            Assert.That(leagueYear.Settings.StandardGames, Is.EqualTo(int.Parse(standardGames)));
-            Assert.That(leagueYear.Settings.CounterPicks, Is.EqualTo(int.Parse(counterPicks)));
+            Assert.That(leagueYear.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(int.Parse(standardGames)));
+            Assert.That(leagueYear.Settings.Slots.CounterPickSlots, Has.Count.EqualTo(int.Parse(counterPicks)));
             Assert.That(leagueYear.Drafts.Single().GamesToDraft, Is.EqualTo(int.Parse(gamesToDraft)));
         }
     }

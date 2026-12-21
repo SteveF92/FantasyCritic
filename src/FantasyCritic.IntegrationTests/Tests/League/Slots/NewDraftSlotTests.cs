@@ -9,8 +9,8 @@ using static FantasyCritic.IntegrationTests.Helpers.SlotTestHelpers;
 namespace FantasyCritic.IntegrationTests.Tests.League.Slots;
 
 /// <summary>
-/// Creating an additional draft that adds slots, special slots among them. New special slots are numbered after the
-/// existing ones, special slots stay last, and games already in a special slot stay in it.
+/// Creating an additional draft that adds slots, special slots among them. The new slots go after the existing ones, in
+/// the order sent, and games already in a slot stay in it.
 /// </summary>
 [TestFixture]
 public class NewDraftSlotTests : IntegrationTestBase
@@ -34,7 +34,7 @@ public class NewDraftSlotTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task NewDraftWithASpecialSlot_AppendsItAfterTheExistingSpecialSlot_AndKeepsGamesInPlace()
+    public async Task NewDraftSlots_GoAfterTheExistingSlots_AndKeepGamesInPlace()
     {
         await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, OneSpecialSlot, NewUser);
         var games = await GetTaggedGamesAsync(league, Remake, NewGame, Remake);
@@ -43,6 +43,7 @@ public class NewDraftSlotTests : IntegrationTestBase
         var specialSlotGame = await ClaimAsync(league, publisher, games[1]);
         var counterPick = await ClaimAsync(league, league.Publishers[1], games[0], counterPick: true);
         await ClaimAsync(league, league.Publishers[1], games[2]);
+        var before = await league.GetLeagueYearAsync();
 
         await league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
         {
@@ -54,23 +55,25 @@ public class NewDraftSlotTests : IntegrationTestBase
             CounterPicksToDraft = 1,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 2,
-            AdditionalCounterPicks = 1,
-            NewSpecialGameSlots = [new SpecialGameSlotViewModel { SpecialSlotPosition = 0, RequiredTags = [Remake] }],
+            AdditionalSlots = new LeagueSlotListsRequest
+            {
+                StandardGameSlots = [LeagueSlotLists.NewSlot(), LeagueSlotLists.NewSlot(Remake)],
+                CounterPickSlots = [LeagueSlotLists.NewSlot()],
+            },
         });
 
         var after = await league.GetLeagueYearAsync();
-        var specialSlots = after.Settings.SpecialGameSlots.OrderBy(s => s.SpecialSlotPosition).ToList();
+        var standardSlots = after.Settings.Slots.StandardGameSlots.ToList();
         var placements = GetPlacements(after);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(after.Settings.StandardGames, Is.EqualTo(5));
-            Assert.That(after.Settings.CounterPicks, Is.EqualTo(2));
-            Assert.That(specialSlots.Select(s => string.Join(",", s.RequiredTags)), Is.EqualTo(new[] { NewGame, Remake }),
-                "The new special slot is numbered after the existing one.");
+            Assert.That(standardSlots.Select(DescribeSlot), Is.EqualTo(new[] { "0", "1", "2 (NewGame)", "3", "4 (Remake)" }),
+                "The new slots go after the existing ones, in the order sent.");
+            Assert.That(standardSlots.Take(3).Select(s => s.LeagueSlotID),
+                Is.EqualTo(before.Settings.Slots.StandardGameSlots.Select(s => s.LeagueSlotID)), "The existing slots keep their IDs.");
+            Assert.That(after.Settings.Slots.CounterPickSlots, Has.Count.EqualTo(2));
             Assert.That(placements[remake.PublisherGameID], Is.EqualTo("0"));
-            Assert.That(placements[specialSlotGame.PublisherGameID], Is.EqualTo("3 (special 0: NewGame)"),
-                "The New Game slot is still the first special slot, now slot 3, and its game goes with it.");
+            Assert.That(placements[specialSlotGame.PublisherGameID], Is.EqualTo("2 (NewGame)"));
             Assert.That(placements[counterPick.PublisherGameID], Is.EqualTo("CP 0"));
         }
 
@@ -78,9 +81,11 @@ public class NewDraftSlotTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task NewDraftWithMoreSpecialSlotsThanNewStandardSlots_IsRefused()
+    public async Task NewDraftWithAnExistingSlotID_IsRefused()
     {
         await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, OneSpecialSlot, NewUser);
+        var before = await league.GetLeagueYearAsync();
+        var existingSlot = before.Settings.Slots.StandardGameSlots.First().ToRequest();
 
         var exception = Assert.ThrowsAsync<ApiException>(() => league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
         {
@@ -92,9 +97,7 @@ public class NewDraftSlotTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 0,
-            AdditionalCounterPicks = 0,
-            NewSpecialGameSlots = [new SpecialGameSlotViewModel { SpecialSlotPosition = 0, RequiredTags = [Remake] }],
+            AdditionalSlots = new LeagueSlotListsRequest { StandardGameSlots = [existingSlot], CounterPickSlots = [] },
         }));
 
         var after = await league.GetLeagueYearAsync();
@@ -102,7 +105,7 @@ public class NewDraftSlotTests : IntegrationTestBase
         {
             Assert.That(exception!.StatusCode, Is.EqualTo(400));
             Assert.That(after.Drafts, Has.Count.EqualTo(1));
-            Assert.That(after.Settings.SpecialGameSlots, Has.Count.EqualTo(1));
+            Assert.That(after.Settings.Slots.StandardGameSlots.Select(DescribeSlot), Is.EqualTo(before.Settings.Slots.StandardGameSlots.Select(DescribeSlot)));
         }
     }
 }

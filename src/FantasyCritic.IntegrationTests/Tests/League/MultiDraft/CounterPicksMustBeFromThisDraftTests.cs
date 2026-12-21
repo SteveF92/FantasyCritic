@@ -132,9 +132,7 @@ public class CounterPicksMustBeFromThisDraftTests : IntegrationTestBase
             CounterPicksToDraft = 1,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalStandardGames = 2,
-            AdditionalCounterPicks = 1,
-            NewSpecialGameSlots = [],
+            AdditionalSlots = LeagueSlotLists.New(2, 1),
             CounterPicksMustBeFromThisDraft = true,
         });
 
