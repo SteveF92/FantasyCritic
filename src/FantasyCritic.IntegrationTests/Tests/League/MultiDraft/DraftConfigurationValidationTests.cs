@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FantasyCritic.ApiClient;
@@ -8,7 +9,7 @@ namespace FantasyCritic.IntegrationTests.Tests.League.MultiDraft;
 
 /// <summary>
 /// Verifies the server-side validation added to <c>ValidateDrafts</c> in
-/// <c>DraftFunctions</c> and the call sites in <c>FantasyCriticService</c> and
+/// <c>DraftFunctions</c> and the call sites in <c>FantasyCriticService</c>, <c>ConferenceService</c> and
 /// <c>DraftService</c>.
 ///
 /// Configuration-time tests (Create/Edit) use a shared pre-draft fixture.
@@ -86,6 +87,39 @@ public class DraftConfigurationValidationTests : IntegrationTestBase
 
         Assert.That(ex, Is.Not.Null,
             "CounterPicksMustBeFromThisDraft=true with more counter picks than games should be rejected.");
+        Assert.That(ex!.StatusCode, Is.EqualTo(400));
+    }
+
+    // ── CreateConference ─────────────────────────────────────────────────────
+
+    [Test]
+    public async Task CreateConference_ZeroGamesAndCounterPicks_ReturnsBadRequest()
+    {
+        using var admin = new ApiSession(Factory);
+        await LoginAsLocalAdminAsync(admin);
+
+        ApiException? ex = null;
+        try
+        {
+            await admin.Conference.CreateConferenceAsync(new CreateConferenceRequest
+            {
+                ConferenceName = $"TestConf-{Guid.NewGuid():N}"[..30],
+                PrimaryLeagueName = $"Primary-{Guid.NewGuid():N}"[..20],
+                CustomRulesConference = false,
+                LeagueYearSettings = LeagueScenarios.Standard.BuildSettings(_league.Year),
+                Drafts =
+                [
+                    new() { Name = null, ScheduledDate = null, GamesToDraft = 3, CounterPicksToDraft = 1, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
+                    new() { Name = "Zero Draft", ScheduledDate = null, GamesToDraft = 0, CounterPicksToDraft = 0, StandardGameDraftOrderMode = "Snake", CounterPickDraftOrderMode = "Snake" },
+                ],
+            });
+        }
+        catch (ApiException caught)
+        {
+            ex = caught;
+        }
+
+        Assert.That(ex, Is.Not.Null, "A conference with a draft of zero games and zero counter picks should be rejected.");
         Assert.That(ex!.StatusCode, Is.EqualTo(400));
     }
 

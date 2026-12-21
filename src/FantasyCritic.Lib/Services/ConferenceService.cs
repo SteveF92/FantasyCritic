@@ -1,6 +1,7 @@
 using FantasyCritic.Lib.Discord;
 using FantasyCritic.Lib.Domain.Combinations;
 using FantasyCritic.Lib.Domain.Conferences;
+using FantasyCritic.Lib.Domain.Draft;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Interfaces;
 
@@ -59,6 +60,12 @@ public class ConferenceService
             d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
             false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
+
+        var draftValidationResult = DraftFunctions.ValidateDrafts(options, drafts, null);
+        if (draftValidationResult.Any())
+        {
+            return Result.Failure<Conference>(string.Join("\n", draftValidationResult));
+        }
 
         await _conferenceRepo.CreateConference(newConference, primaryLeague, parameters.LeagueYearParameters.Year, options, drafts);
         return Result.Success(newConference);
