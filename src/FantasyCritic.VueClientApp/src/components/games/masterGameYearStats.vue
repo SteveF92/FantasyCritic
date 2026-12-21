@@ -17,7 +17,7 @@
       <li v-if="selectedMasterGameYear.dateAdjustedHypeFactor">Hype Factor: {{ formatScore(selectedMasterGameYear.dateAdjustedHypeFactor, 1) }}</li>
       <li v-else>Hype Factor: Unhyped...</li>
 
-      <template v-if="selectedMasterGameYear.year >= 2022 && selectedMasterGameYear.peakHypeFactor > selectedMasterGameYear.dateAdjustedHypeFactor">
+      <template v-if="year2022FeatureSupported(selectedMasterGameYear.year) && selectedMasterGameYear.peakHypeFactor > selectedMasterGameYear.dateAdjustedHypeFactor">
         <li v-if="selectedMasterGameYear.peakHypeFactor">
           Peak Hype Factor: {{ formatScore(selectedMasterGameYear.peakHypeFactor, 1) }}
           <font-awesome-icon v-b-popover.hover.top="peakHypeFactorText" color="white" size="lg" icon="info-circle" />
@@ -53,6 +53,7 @@ import { Line as LineChartGenerator } from 'vue-chartjs';
 import { gameClient, type MasterGameYearStatisticsViewModel, type MasterGameYearViewModel, type MasterGameYearWithStatisticsViewModel } from '@/api/clients';
 import type { PopoverContent } from '@/types/vueTypes';
 import { formatPercent, formatScore } from '@/utilities/formatters';
+import { year2022FeatureSupported } from '@/utilities/supportedYear';
 import { useRequest } from '@/composables/useRequest';
 
 interface StatisticsChartSeries {
@@ -90,7 +91,7 @@ export default defineComponent({
         "Sometimes a game's hype factor will go down over the course of the year, particularly if it gets delayed and many players drop it. " +
         "This number is the highest this game's hype factor ever was in the year."
     };
-    return { peakHypeFactorText, loadStatistics: useRequest() };
+    return { peakHypeFactorText, loadStatistics: useRequest(), year2022FeatureSupported };
   },
   components: { LineChartGenerator },
   props: {

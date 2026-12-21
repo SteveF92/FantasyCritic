@@ -228,6 +228,7 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
+import { royale2022Q4FeatureSupported, royale2026Q3FeatureSupported, year2026FeatureSupported } from '@/utilities/supportedYear';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
 export default defineComponent({
@@ -241,16 +242,16 @@ export default defineComponent({
   computed: {
     // Secret Roster Rule was introduced in Q4 2022
     hasSecretRoster(): boolean {
-      return this.year !== null && (this.year > 2022 || (this.year === 2022 && this.quarter !== null && this.quarter >= 4));
+      return this.year !== null && royale2022Q4FeatureSupported(this.year, this.quarter);
     },
     isPre2026(): boolean {
-      return this.year !== null && this.year < 2026;
+      return this.year !== null && !year2026FeatureSupported(this.year);
     },
     is2026Q1Q2(): boolean {
-      return this.year === 2026 && this.quarter !== null && this.quarter <= 2;
+      return this.year !== null && this.quarter !== null && year2026FeatureSupported(this.year) && !royale2026Q3FeatureSupported(this.year, this.quarter);
     },
     is2026Q3Plus(): boolean {
-      return this.year !== null && (this.year > 2026 || (this.year === 2026 && this.quarter !== null && this.quarter >= 3));
+      return this.year !== null && royale2026Q3FeatureSupported(this.year, this.quarter);
     }
   }
 });

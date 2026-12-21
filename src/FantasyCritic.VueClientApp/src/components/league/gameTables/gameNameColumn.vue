@@ -109,6 +109,7 @@ import { usePublisherStore } from '@/store/publisherStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import type { PopoverContent } from '@/types/vueTypes';
 import type { ModelSlotLine } from '@/utilities/modelPublisher';
+import { year2022FeatureSupported } from '@/utilities/supportedYear';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
@@ -202,7 +203,7 @@ export default defineComponent({
       return null;
     },
     ineligiblePointsText() {
-      if (this.supportedYear.year < 2022) {
+      if (!year2022FeatureSupported(this.supportedYear.year)) {
         return 'Until you take action, the points the game received will still count.';
       }
       return 'Until you take action, the points the game received will not count.';

@@ -14,11 +14,15 @@
           <optionCards v-model="sameRulesChoice" :options="sameRulesOptions" label="What rules do you want to use as a starting point?" wide>
             <span id="sameRulesAsLastYear-error" class="text-danger">{{ errors[0] }}</span>
           </optionCards>
-          <explainerBox
-            >With either selection, you still have the ability to tweak whatever settings you want before you create the new season. This just sets your starting point. If you are happy with the
-            settings you used last year, it's more than reasonable to stick with them. If you are looking for a different experience, consider starting fresh. For 2027 in particular, this creation
-            process has changed a lot, and there's a good chance you might find a new setting that you like by starting fresh.</explainerBox
-          >
+          <explainerBox>
+            <p>
+              With either selection, you still have the ability to tweak whatever settings you want before you create the new season. This just sets your starting point. If you are happy with the
+              settings you used last year, it's more than reasonable to stick with them. If you are looking for a different experience, consider starting fresh.
+            </p>
+            <p v-if="year2027CreationChangesNote(year)">
+              For 2027 in particular, this creation process has changed a lot, and there's a good chance you might find a new setting that you like by starting fresh.
+            </p>
+          </explainerBox>
         </ValidationField>
         <leagueCreationPresets v-if="!startingPoint || sameRulesAsLastYear === 'No'" v-model="presetInput" :player-count-label="playerCountLabel">
           <template v-if="$slots.basics" #default>
@@ -145,6 +149,7 @@ import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSett
 import { countRosterSplit } from '@/utilities/modelPublisher';
 import { savedForm } from '@/utilities/savedForm';
 import { canOpenStep, isForwardMove, nextStepKey, restoredStepKey, stepKeyFromParam, stepParam, type StepperStep } from '@/utilities/stepper';
+import { year2027CreationChangesNote } from '@/utilities/supportedYear';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import FormStepper from '@/components/generic/formStepper.vue';
 import OptionCards, { type OptionCard } from '@/components/generic/optionCards.vue';
