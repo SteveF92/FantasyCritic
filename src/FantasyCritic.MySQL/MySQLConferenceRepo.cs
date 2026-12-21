@@ -181,7 +181,7 @@ public class MySQLConferenceRepo : IConferenceRepo
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
         var newOptions = primaryLeaguePreviousLeagueYear.Options.CopyForNewLeagueYear(year);
-        await _fantasyCriticRepo.AddNewLeagueYearInTransaction(primaryLeaguePreviousLeagueYear.League, year, newOptions, mostRecentActivePrimaryLeaguePlayers, clonedDrafts, connection, transaction);
+        await _fantasyCriticRepo.AddNewLeagueYearInTransaction(primaryLeaguePreviousLeagueYear.League, year, newOptions, mostRecentActivePrimaryLeaguePlayers, clonedDrafts, null, connection, transaction);
         await transaction.CommitAsync();
         return Result.Success();
     }

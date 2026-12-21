@@ -107,13 +107,7 @@ public class FantasyCriticService
         IEnumerable<MinimalLeagueYearInfo> years = new List<MinimalLeagueYearInfo>() { new MinimalLeagueYearInfo(parameters.LeagueYearParameters.Year, false, false) };
         League newLeague = new League(Guid.NewGuid(), parameters.LeagueName, parameters.Manager.ToMinimal(), null, null, years, parameters.PublicLeague, parameters.TestLeague, parameters.CustomRulesLeague, false, 0);
         var leagueYearKey = new LeagueYearKey(newLeague.LeagueID, parameters.LeagueYearParameters.Year);
-        var drafts = parameters.Drafts.Select((d, i) => new LeagueDraft(
-            Guid.NewGuid(), leagueYearKey, i + 1,
-            d.Name ?? (i == 0 ? "Initial Draft" : $"Draft {i + 1}"),
-            d.ScheduledDate, d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
-            d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
-            false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
-            .ToList();
+        var drafts = BuildNewDrafts(leagueYearKey, parameters.Drafts);
 
         var draftValidationResult = DraftFunctions.ValidateDrafts(options, drafts, null);
         if (draftValidationResult.Any())
@@ -266,7 +260,45 @@ public class FantasyCriticService
             mostRecentLeagueYear.FirstDraft.CounterPicksMustBeFromThisDraft,
             mostRecentLeagueYear.FirstDraft.StandardGameDraftOrderMode, mostRecentLeagueYear.FirstDraft.CounterPickDraftOrderMode,
             false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null);
-        await _fantasyCriticRepo.AddNewLeagueYear(league, year, options, mostRecentActivePlayers, [initialDraft]);
+        await _fantasyCriticRepo.AddNewLeagueYear(league, year, options, mostRecentActivePlayers, [initialDraft], null);
+    }
+
+    public async Task<Result> StartNewLeagueYear(League league, NewLeagueYearParameters parameters, LeagueYear mostRecentLeagueYear)
+    {
+        var year = parameters.LeagueYearParameters.Year;
+        LeagueOptions options = new LeagueOptions(parameters.LeagueYearParameters);
+        var validateOptions = options.Validate();
+        if (validateOptions.IsFailure)
+        {
+            return validateOptions;
+        }
+
+        if (!parameters.LeagueYearParameters.ScoringSystem.SupportedInYear(year))
+        {
+            return Result.Failure("That scoring mode is no longer supported.");
+        }
+
+        var drafts = BuildNewDrafts(new LeagueYearKey(league.LeagueID, year), parameters.Drafts);
+        var draftValidationResult = DraftFunctions.ValidateDrafts(options, drafts, null);
+        if (draftValidationResult.Any())
+        {
+            return Result.Failure(string.Join("\n", draftValidationResult));
+        }
+
+        var mostRecentActivePlayers = await _fantasyCriticRepo.GetActivePlayersForLeagueYear(league.LeagueID, mostRecentLeagueYear.Year);
+        await _fantasyCriticRepo.AddNewLeagueYear(league, year, options, mostRecentActivePlayers, drafts, parameters.LeagueYearParameters.LeagueYearName);
+        return Result.Success();
+    }
+
+    private static IReadOnlyList<LeagueDraft> BuildNewDrafts(LeagueYearKey leagueYearKey, IReadOnlyList<DraftParameters> drafts)
+    {
+        return drafts.Select((d, i) => new LeagueDraft(
+                Guid.NewGuid(), leagueYearKey, i + 1,
+                d.Name ?? (i == 0 ? "Initial Draft" : $"Draft {i + 1}"),
+                d.ScheduledDate, d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
+                d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
+                false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
+            .ToList();
     }
 
     public YearCalculatedStatsSet GetCalculatedStatsForYear(int year, IReadOnlyList<LeagueYear> leagueYears, bool recalculateWinners)

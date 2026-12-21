@@ -18,8 +18,10 @@ public abstract class IntegrationTestBase
     [OneTimeSetUp]
     public void BaseOneTimeSetUp()
     {
-        Factory = new FantasyCriticWebApplicationFactory();
+        Factory = CreateFactory();
     }
+
+    protected virtual FantasyCriticWebApplicationFactory CreateFactory() => new();
 
     [OneTimeTearDown]
     public void BaseOneTimeTearDown()

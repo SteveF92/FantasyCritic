@@ -41,6 +41,48 @@ public class LeagueYearSettingsRequest
 
     public required LeagueTagOptionsViewModel Tags { get; init; }
 
+    public Result CheckNewLeagueYear(IReadOnlyList<DraftSettingsRequest> drafts)
+    {
+        if (!Slots.HasOnlyNewSlots())
+        {
+            return Result.Failure("All slots requested must be new slots.");
+        }
+
+        if (drafts.Count < 1)
+        {
+            return Result.Failure("At least one draft is required.");
+        }
+
+        for (int i = 0; i < drafts.Count; i++)
+        {
+            if (drafts[i].GamesToDraft < 1)
+            {
+                return Result.Failure($"Draft {i + 1}: games to draft must be at least 1.");
+            }
+
+            if (drafts[i].CounterPicksToDraft < 0)
+            {
+                return Result.Failure($"Draft {i + 1}: counter picks to draft cannot be negative.");
+            }
+        }
+
+        int totalStandardGamesToDraft = drafts.Sum(d => d.GamesToDraft);
+        var totalStandardGames = Slots.StandardGameSlots.Count;
+        if (totalStandardGamesToDraft > totalStandardGames)
+        {
+            return Result.Failure($"Total games to draft across all drafts ({totalStandardGamesToDraft}) cannot exceed standard games ({totalStandardGames}).");
+        }
+
+        int totalCounterPicksToDraft = drafts.Sum(d => d.CounterPicksToDraft);
+        var totalCounterPicks = Slots.CounterPickSlots.Count;
+        if (totalCounterPicksToDraft > totalCounterPicks)
+        {
+            return Result.Failure($"Total counter picks to draft across all drafts ({totalCounterPicksToDraft}) cannot exceed counter picks ({totalCounterPicks}).");
+        }
+
+        return Result.Success();
+    }
+
     private Result IsValid()
     {
         if (Tags.Required.Any())

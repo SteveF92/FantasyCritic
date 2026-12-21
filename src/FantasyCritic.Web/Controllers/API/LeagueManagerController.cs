@@ -98,21 +98,117 @@ public class LeagueManagerController : BaseLeagueController
             return leagueRecord.FailedResult;
         }
         var validResult = leagueRecord.ValidResult!;
-        var currentUser = validResult.CurrentUser!;
+
+        var availableYears = await GetYearsLeagueCanStart(validResult.League, validResult.CurrentUser!);
+        return availableYears.ToList();
+    }
+
+    [HttpGet("{id}")]
+    [ProducesResponseType<NewLeagueYearStartingPointResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<NewLeagueYearStartingPointResponse>> NewLeagueYearStartingPoint(Guid id)
+    {
+        var leagueRecord = await GetExistingLeague(id, RequiredRelationship.LeagueManager);
+        if (leagueRecord.FailedResult is not null)
+        {
+            return leagueRecord.FailedResult;
+        }
+        var validResult = leagueRecord.ValidResult!;
         var league = validResult.League;
 
-        IReadOnlyList<SupportedYear> supportedYears = await _interLeagueService.GetSupportedYears();
-        var openYears = supportedYears.Where(x => x.OpenForCreation).Select(x => x.Year);
-        var availableYears = openYears.Except(league.Years.Select(x => x.Year));
-
-        var userIsBetaUser = await _userManager.IsInRoleAsync(currentUser, "BetaTester");
-        if (userIsBetaUser)
+        if (league.ConferenceID.HasValue)
         {
-            var betaYears = supportedYears.Where(x => x.OpenForBetaUsers).Select(x => x.Year);
-            availableYears = availableYears.Concat(betaYears).Distinct();
+            return BadRequest("This league is part of a conference. The conference manager must add the new year via the conference controls.");
         }
 
-        return availableYears.ToList();
+        var availableYears = await GetYearsLeagueCanStart(league, validResult.CurrentUser!);
+        if (!availableYears.Any())
+        {
+            return BadRequest();
+        }
+
+        var mostRecentLeagueYear = await GetMostRecentLeagueYear(league);
+        return new NewLeagueYearStartingPointResponse(mostRecentLeagueYear, availableYears.Max());
+    }
+
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> StartNewLeagueYear([FromBody] StartNewLeagueYearRequest request)
+    {
+        var leagueRecord = await GetExistingLeague(request.LeagueID, RequiredRelationship.LeagueManager);
+        if (leagueRecord.FailedResult is not null)
+        {
+            return leagueRecord.FailedResult;
+        }
+        var validResult = leagueRecord.ValidResult!;
+        var league = validResult.League;
+        var year = request.LeagueYearSettings.Year;
+
+        if (league.Years.Any(x => x.Year == year))
+        {
+            return BadRequest();
+        }
+
+        if (league.ConferenceID.HasValue)
+        {
+            return BadRequest("This league is part of a conference. The conference manager must add the new year via the conference controls.");
+        }
+
+        var availableYears = await GetYearsLeagueCanStart(league, validResult.CurrentUser!);
+        if (!availableYears.Contains(year))
+        {
+            return BadRequest("That year is not open for league creation.");
+        }
+
+        var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
+        var domainRequest = request.ToDomain(tagDictionary);
+        if (domainRequest.IsFailure)
+        {
+            return BadRequest(domainRequest.Error);
+        }
+
+        var mostRecentLeagueYear = await GetMostRecentLeagueYear(league);
+        var result = await _fantasyCriticService.StartNewLeagueYear(league, domainRequest.Value, mostRecentLeagueYear);
+        if (result.IsFailure)
+        {
+            return BadRequest(result.Error);
+        }
+
+        return Ok();
+    }
+
+    private async Task<IReadOnlyList<int>> GetYearsLeagueCanStart(League league, FantasyCriticUser currentUser)
+    {
+        var supportedYears = await _interLeagueService.GetSupportedYears();
+        var userIsBetaUser = await _userManager.IsInRoleAsync(currentUser, "BetaTester");
+        var leagueYears = league.Years.Select(x => x.Year).ToHashSet();
+        return supportedYears
+            .Where(x => x.OpenForCreation || (userIsBetaUser && x.OpenForBetaUsers))
+            .Select(x => x.Year)
+            .Where(x => !leagueYears.Contains(x))
+            .ToList();
+    }
+
+    private async Task<LeagueYear> GetMostRecentLeagueYear(League league)
+    {
+        if (!league.Years.Any())
+        {
+            throw new Exception("League has no initial year.");
+        }
+
+        var mostRecentYear = league.Years.Max(x => x.Year);
+        var mostRecentLeagueYear = await _fantasyCriticService.GetLeagueYear(league.LeagueID, mostRecentYear);
+        if (mostRecentLeagueYear is null)
+        {
+            throw new Exception("Most recent league year could not be found");
+        }
+
+        return mostRecentLeagueYear;
     }
 
     [HttpPost]

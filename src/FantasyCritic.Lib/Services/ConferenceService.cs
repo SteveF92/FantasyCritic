@@ -132,7 +132,7 @@ public class ConferenceService
                 d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
-        await _fantasyCriticRepo.AddNewLeagueYear(leagueToRenew, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year), mostRecentActivePlayers, clonedDrafts);
+        await _fantasyCriticRepo.AddNewLeagueYear(leagueToRenew, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year), mostRecentActivePlayers, clonedDrafts, null);
         return Result.Success();
     }
 

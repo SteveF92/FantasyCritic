@@ -25,6 +25,13 @@ public class FantasyCriticWebApplicationFactory : WebApplicationFactory<Program>
     /// extract the confirmation link and call <see cref="ApiSession.ConfirmEmailAsync"/>.
     /// </summary>
     public CapturingEmailSender CapturingEmailSender { get; } = new CapturingEmailSender();
+
+    /// <summary>
+    /// Opens the year before the first open year for creation, through <see cref="PreviousYearOpenRepo"/>, for tests
+    /// that start a league's next year.
+    /// </summary>
+    public bool OpenPreviousYearForCreation { get; init; }
+
     // Called once before any instance is created — safe to call repeatedly (idempotent).
     static FantasyCriticWebApplicationFactory()
     {
@@ -93,6 +100,13 @@ public class FantasyCriticWebApplicationFactory : WebApplicationFactory<Program>
 
             // TestServer gives requests no remote address, and /dev/sign-in-as answers only loopback ones.
             services.AddSingleton<IStartupFilter, TestRemoteAddressStartupFilter>();
+
+            if (OpenPreviousYearForCreation)
+            {
+                var repo = services.Single(descriptor => descriptor.ServiceType == typeof(IFantasyCriticRepo));
+                services.Remove(repo);
+                services.AddScoped(provider => PreviousYearOpenRepo.Wrap((IFantasyCriticRepo)ActivatorUtilities.CreateInstance(provider, repo.ImplementationType!)));
+            }
         });
     }
 

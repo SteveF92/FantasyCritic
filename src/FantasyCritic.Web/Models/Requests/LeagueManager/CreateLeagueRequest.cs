@@ -30,45 +30,7 @@ public class CreateLeagueRequest
             return Result.Failure("You cannot have a blank league name.");
         }
 
-        var onlyNewSlots = LeagueYearSettings.Slots.HasOnlyNewSlots();
-        if (!onlyNewSlots)
-        {
-            return Result.Failure("All slots requested must be new slots.");
-        }
-
-        if (Drafts.Count < 1)
-        {
-            return Result.Failure("At least one draft is required.");
-        }
-
-        for (int i = 0; i < Drafts.Count; i++)
-        {
-            if (Drafts[i].GamesToDraft < 1)
-            {
-                return Result.Failure($"Draft {i + 1}: games to draft must be at least 1.");
-            }
-
-            if (Drafts[i].CounterPicksToDraft < 0)
-            {
-                return Result.Failure($"Draft {i + 1}: counter picks to draft cannot be negative.");
-            }
-        }
-
-        int totalStandardGamesToDraft = Drafts.Sum(d => d.GamesToDraft);
-        var totalStandardGames = LeagueYearSettings.Slots.StandardGameSlots.Count;
-        if (totalStandardGamesToDraft > totalStandardGames)
-        {
-            return Result.Failure($"Total games to draft across all drafts ({totalStandardGamesToDraft}) cannot exceed standard games ({totalStandardGames}).");
-        }
-
-        int totalCounterPicksToDraft = Drafts.Sum(d => d.CounterPicksToDraft);
-        var totalCounterPicks = LeagueYearSettings.Slots.CounterPickSlots.Count;
-        if (totalCounterPicksToDraft > totalCounterPicks)
-        {
-            return Result.Failure($"Total counter picks to draft across all drafts ({totalCounterPicksToDraft}) cannot exceed counter picks ({totalCounterPicks}).");
-        }
-
-        return Result.Success();
+        return LeagueYearSettings.CheckNewLeagueYear(Drafts);
     }
 
     public Result<LeagueCreationParameters> ToDomain(FantasyCriticUser manager, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)

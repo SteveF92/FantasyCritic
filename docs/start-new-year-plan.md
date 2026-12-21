@@ -80,7 +80,7 @@ Not the Tiebreak System: Lowest Projected Points has always been the default, so
 
 | Step | State |
 |---|---|
-| 1 Server: a league's new year from chosen settings | Not started |
+| 1 Server: a league's new year from chosen settings | Done: `NewLeagueYearStartingPoint` and `StartNewLeagueYear`, with `NewLeagueYearTests` |
 | 2 The Start New League Year page | Not started |
 | 3 Legacy settings callouts | Not started |
 | 4 Server: a conference's new year from chosen settings | Not started |
@@ -109,6 +109,24 @@ Added beside today's endpoints, which go in Step 2 with the modal, so every step
   roster.
 
 Done when the integration tests pass and the API clients are regenerated.
+
+How it came out (2026-12-20):
+
+- `LeagueManager/NewLeagueYearStartingPoint/{id}` returns `NewLeagueYearStartingPointResponse`: the year, and the
+  settings and drafts in the shape of the request that starts it (`LeagueYearSettingsRequest` and `DraftSettingsRequest`),
+  so the page can send them back as they are. Built from `CopyForNewLeagueYear`, then the slots lose their IDs and the
+  two dates are placed in the new year. With no year to start it answers 400 with no message.
+- `LeagueManager/StartNewLeagueYear` takes `StartNewLeagueYearRequest`; `FantasyCriticService.StartNewLeagueYear` makes
+  the checks Create League makes and saves every draft and the league year name, which the repo's new-year insert now
+  writes (the conference paths pass none, as before).
+- The repeated request checks are `LeagueYearSettingsRequest.CheckNewLeagueYear(drafts)`, used by both create requests
+  and the new one. The draft list Create League built is `BuildNewDrafts`, shared with the new year.
+- The years a league can start are worked out in one place for `AvailableYears` and both new endpoints. On the way it
+  stops offering a beta tester a beta year the league already has.
+- The tests need a league with a year before the open one, and the local database has one open year. The test factory's
+  `OpenPreviousYearForCreation` wraps `IFantasyCriticRepo` in `PreviousYearOpenRepo`, which reports the year before the
+  first open year as open too, so `NewLeagueYearTests` makes its leagues there and starts the open year. Nothing is
+  written to the database to do it, but those test leagues do sit in the previous year.
 
 ## Step 2: The Start New League Year page
 
