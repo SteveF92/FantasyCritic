@@ -81,7 +81,7 @@ Not the Tiebreak System: Lowest Projected Points has always been the default, so
 | Step | State |
 |---|---|
 | 1 Server: a league's new year from chosen settings | Done: `NewLeagueYearStartingPoint` and `StartNewLeagueYear`, with `NewLeagueYearTests` |
-| 2 The Start New League Year page | Not started |
+| 2 The Start New League Year page | Done: `start-new-league-year.vue` on the stepper, with `StartNewLeagueYearTests` |
 | 3 Legacy settings callouts | Not started |
 | 4 Server: a conference's new year from chosen settings | Not started |
 | 5 The Start New Conference Year page | Not started |
@@ -145,6 +145,27 @@ How it came out (2026-12-20):
 Done when the type-check, lint and Vitest pass, and in the browser on the seeded database: a Standard, a Multi Draft and
 a One Shot league each start a new year under Yes, with their drafts carried over; one starts under No; a refresh on any
 step keeps the form; and the create pages still behave as before.
+
+How it came out (2026-12-21):
+
+- `leagueCreationStepper` takes `pageRoute` (a route location, which may carry params) in place of `routeName`, and an
+  optional `startingPoint`: last year's settings, drafts and game mode. With one, Basics asks the question as radio
+  buttons, then shows the preset questions under No, or only the page's own Basics fields under Yes. Leaving Basics
+  under Yes fills the later steps with a copy of the starting point and sets the game mode, and the number of drafts for
+  Multi Draft, to last year's.
+- The saved form holds the answer and the answer last applied (`sameRulesAsLastYear`, `appliedSameRulesAsLastYear`).
+  A changed answer asks with its own warning; a changed preset under No asks with Create League's. That changed the
+  create pages' saved form, so their versions went up: Create League to 3, Create Conference to 2.
+- The starting point response gained `OneShotMode`, last year's `LeagueYear.OneShotMode`, so the page doesn't repeat
+  the server's One Shot rule. Multi Draft is two or more drafts.
+- Under No, the experience level starts on Standard, as on Create League, since the option cards always have one
+  chosen.
+- The league year name is a page field, beside the player count under No and alone under Yes, with Edit League's label,
+  placeholder and hint. It goes into the settings when the request is sent, so applying a preset doesn't clear it.
+- The seeded database has no league that can start a year, so the browser check is the UI tests: their fixture opens
+  the year before the open one, as `NewLeagueYearTests` does (`UiTestBase.CreateFactory`). They start a Multi Draft year
+  and a One Shot year under Yes and a year under No, and check the sidebar action, a refresh and the warning. The
+  league case of `NewYearDefaultTests` moved there.
 
 ## Step 3: Legacy settings callouts
 

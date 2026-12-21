@@ -24,6 +24,9 @@ Steve wants another look at this page once it's deployed. What to know:
 - **Fixed** (Steve, 2026-12-07) by not using it: Start New Year, for a league or a conference, opens the page as any other edit does. That also
   brings back a renewed multi-draft conference's link to Manage Drafts (OB7).
   `LeagueSettingsTests.ChangingTheNumberOfGamesKeepsTheSpecialSlots` covers it.
+- **Since then** (2026-12-21), a league's Start New Year doesn't go through Edit League: it is its own page on the create
+  steps, and the year is created only at the end ([plan](start-new-year-plan.md)). A conference's new year still opens
+  Edit League until that plan's Step 5.
 - **To decide then:** what the number of games should do to special slots in a new year, if anything. Only the create pages
   recompute them now.
 - **Also on that page**, not changed:

@@ -8,7 +8,7 @@
 
   <template v-else-if="yearIsFinished">
     <sidebarBarItem v-if="userPublisher" :action="actions.myPublisher(userPublisher)" />
-    <sidebarBarItem v-if="isManager && canStartNewYear" :action="actions.startNewYear()" />
+    <sidebarBarItem v-if="isManager && canStartNewYear" :action="actions.startNewYear(requiredLeagueYear)" />
     <sidebarBarItem :action="actions.leagueHistory(requiredLeagueYear)" />
     <sidebarBarItem v-if="requiredLeague.years.length > 2" :action="actions.allTimeStats(requiredLeague)" />
     <sidebarBarItem :action="actions.leagueOptions(requiredLeagueYear)" />

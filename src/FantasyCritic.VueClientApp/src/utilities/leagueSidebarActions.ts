@@ -385,13 +385,13 @@ function getSpecialAuctionsAction(): SidebarAction {
   };
 }
 
-function getStartNewYearAction(): SidebarAction {
+function getStartNewYearAction(leagueYear: LeagueYearViewModel): SidebarAction {
   return {
     key: 'start-new-year',
     icon: { fontAwesome: 'calendar-plus' },
     text: 'Start New Year',
     hoverText: 'Start New Year',
-    action: { modalId: 'add-new-league-year-form' }
+    action: { to: { name: 'startNewLeagueYear', params: { leagueid: leagueYear.leagueID } } }
   };
 }
 

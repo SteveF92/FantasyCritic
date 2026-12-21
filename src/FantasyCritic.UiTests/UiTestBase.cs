@@ -44,9 +44,14 @@ public abstract class UiTestBase
     [OneTimeSetUp]
     public void StartApp()
     {
-        Factory = new UiWebApplicationFactory(UiRun.Dist);
+        Factory = CreateFactory();
         Factory.Start();
     }
+
+    /// <summary>
+    /// The fixture's copy of the app, for a fixture that needs it set up differently.
+    /// </summary>
+    protected virtual UiWebApplicationFactory CreateFactory() => new(UiRun.Dist);
 
     [OneTimeTearDown]
     public void StopApp()

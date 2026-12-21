@@ -37,7 +37,6 @@
   </template>
 
   <template v-if="requiredLeague.isManager">
-    <addNewLeagueYearForm></addNewLeagueYearForm>
     <invitePlayerForm></invitePlayerForm>
     <manageActivePlayersForm></manageActivePlayersForm>
     <createPublisherForUserForm></createPublisherForUserForm>
@@ -75,7 +74,6 @@ import { mapState } from 'pinia';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { useLeagueStore } from '@/store/leagueStore';
 import ActiveTradesModal from '@/components/league/modals/activeTradesModal.vue';
-import AddNewLeagueYearForm from '@/components/league/modals/addNewLeagueYearForm.vue';
 import BidCounterPickForm from '@/components/league/modals/bidCounterPickForm.vue';
 import BidGameForm from '@/components/league/modals/bidGameForm.vue';
 import ChangeLeagueOptionsForm from '@/components/league/modals/changeLeagueOptionsForm.vue';
@@ -127,7 +125,6 @@ import LeagueOptionsModal from '@/components/leagueSettings/modals/leagueOptions
 export default defineComponent({
   components: {
     ActiveTradesModal,
-    AddNewLeagueYearForm,
     BidCounterPickForm,
     BidGameForm,
     ChangeLeagueOptionsForm,

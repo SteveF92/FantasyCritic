@@ -10,11 +10,24 @@
       </b-alert>
       <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
         <slot name="basics-full-width"></slot>
-        <leagueCreationPresets v-model="presetInput" :player-count-label="playerCountLabel">
+        <ValidationField v-if="startingPoint" v-slot="{ errors }" :model-value="sameRulesAsLastYear" name="sameRulesAsLastYear" rules="required">
+          <fieldset class="mb-3" aria-describedby="sameRulesAsLastYear-error">
+            <legend class="same-rules-question">What rules do you want to use as a starting point?</legend>
+            <b-form-radio id="sameRulesAsLastYear-yes" v-model="sameRulesAsLastYear" name="sameRulesAsLastYear" value="Yes">The same rules the league used last year.</b-form-radio>
+            <b-form-radio id="sameRulesAsLastYear-no" v-model="sameRulesAsLastYear" name="sameRulesAsLastYear" value="No">Take me through the options from a fresh start.</b-form-radio>
+            <span id="sameRulesAsLastYear-error" class="text-danger">{{ errors[0] }}</span>
+          </fieldset>
+        </ValidationField>
+        <leagueCreationPresets v-if="!startingPoint || sameRulesAsLastYear === 'No'" v-model="presetInput" :player-count-label="playerCountLabel">
           <template v-if="$slots.basics" #default>
             <slot name="basics"></slot>
           </template>
         </leagueCreationPresets>
+        <div v-else-if="sameRulesAsLastYear === 'Yes' && $slots.basics" class="form-columns">
+          <div class="mb-3">
+            <slot name="basics"></slot>
+          </div>
+        </div>
       </validationGroup>
     </template>
     <template #roster>
@@ -118,14 +131,14 @@
 </template>
 
 <script setup lang="ts" generic="P">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useConfirm } from '@/utilities/confirm';
-import { buildDefaultLeagueCreationSteps, type LeagueCreationForm } from '@/utilities/leagueCreationForm';
-import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type PresetInput } from '@/utilities/leagueCreationPresets';
+import { buildDefaultLeagueCreationSteps, type LeagueCreationForm, type LeagueCreationPageRoute, type LeagueCreationStartingPoint, type SameRulesAnswer } from '@/utilities/leagueCreationForm';
+import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type PresetInput, type PresetResult } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { countRosterSplit } from '@/utilities/modelPublisher';
 import { savedForm } from '@/utilities/savedForm';
@@ -140,13 +153,16 @@ import LeagueCreationReview from '@/components/leagueSettings/leagueCreationRevi
 import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
 
-// The steps of Create League and Create Conference: Basics applies a preset, each step checks its own fields before
-// moving on, the step is in the URL, and the form is saved as it goes. The page brings its own fields, kept in
-// pageFields and saved with the rest, and the request that creates what it creates.
+// The steps of Create League, Create Conference and Start New League Year: Basics applies a preset, or last year's
+// rules when starting a new year, each step checks its own fields before moving on, the step is in the URL, and the
+// form is saved as it goes. The page brings its own fields, kept in pageFields and saved with the rest, and the request
+// that creates what it creates.
 type StepKey = 'basics' | 'roster' | 'draft' | 'inSeason' | 'advanced';
 
-const { routeName, savedFormName, formVersion, year, resumeQuestion, playerCountLabel, createTitle, create } = defineProps<{
-  routeName: 'createLeague' | 'createConference';
+const { pageRoute, startingPoint, savedFormName, formVersion, year, resumeQuestion, playerCountLabel, createTitle, create } = defineProps<{
+  pageRoute: LeagueCreationPageRoute;
+  // Last year's settings and drafts, when starting a new year. Basics then asks whether to start from them.
+  startingPoint?: LeagueCreationStartingPoint;
   savedFormName: string;
   formVersion: number;
   year: number;
@@ -177,8 +193,10 @@ const confirm = useConfirm();
 const userID = useAuthStore().userInfo?.userID;
 const saved = userID ? savedForm<LeagueCreationForm<P>>(savedFormName, { version: formVersion, year, userID }) : null;
 
-const defaults = buildDefaultLeagueCreationSteps(year);
+const defaults = buildDefaultLeagueCreationSteps(year, startingPoint);
+const sameRulesAsLastYear = ref<SameRulesAnswer | null>(defaults.sameRulesAsLastYear);
 const presetInput = ref<PresetInput>(defaults.presetInput);
+const appliedSameRulesAsLastYear = ref<SameRulesAnswer | null>(defaults.appliedSameRulesAsLastYear);
 const appliedPreset = ref<PresetInput | null>(defaults.appliedPreset);
 const leagueYearSettings = ref<LeagueYearSettingsRequest>(defaults.leagueYearSettings);
 const drafts = ref<DraftSettingsRequest[]>(defaults.drafts);
@@ -213,10 +231,13 @@ const pickupsNeedBids = computed(() => {
   return presetInput.value.gameMode === 'Multi Draft' && !leagueYearSettings.value.enableBids && anyPickups;
 });
 const settingsProblems = computed(() => draftSettingsProblems(leagueYearSettings.value, presetInput.value.gameMode, drafts.value));
-const presetChanged = computed(() => !!appliedPreset.value && !presetAnswersMatch(appliedPreset.value, presetInput.value));
+const sameRulesChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== appliedSameRulesAsLastYear.value);
+// Under last year's rules, the preset answers aren't asked, so they can't have changed.
+const presetChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== 'Yes' && !presetAnswersMatch(appliedPreset.value, presetInput.value));
+const basicsChanged = computed(() => sameRulesChanged.value || presetChanged.value);
 
 const steps = computed<StepperStep[]>(() => [
-  { key: 'basics', title: 'Basics', valid: stepValidity.value.basics && !presetChanged.value },
+  { key: 'basics', title: 'Basics', valid: stepValidity.value.basics && !basicsChanged.value },
   { key: 'roster', title: 'Roster', valid: stepValidity.value.roster },
   { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && settingsProblems.value.length === 0 && !pickupsNeedBids.value },
   { key: 'inSeason', title: 'In-Season', valid: stepValidity.value.inSeason, disabled: presetInput.value.gameMode === 'One Shot' },
@@ -226,7 +247,9 @@ const steps = computed<StepperStep[]>(() => [
 const allStepsValid = computed(() => steps.value.every((step) => step.disabled || step.valid));
 
 const form = computed<LeagueCreationForm<P>>(() => ({
+  sameRulesAsLastYear: sameRulesAsLastYear.value,
   presetInput: presetInput.value,
+  appliedSameRulesAsLastYear: appliedSameRulesAsLastYear.value,
   appliedPreset: appliedPreset.value,
   leagueYearSettings: leagueYearSettings.value,
   drafts: drafts.value,
@@ -255,7 +278,7 @@ watch(
 watch(
   () => route.query.step,
   (param) => {
-    if (route.name === routeName) {
+    if (route.name === pageRoute.name) {
       followUrl(param);
     }
   }
@@ -270,7 +293,9 @@ function setBidsOnlyBeforeNextScheduledDraft(bidsOnlyBeforeNextScheduledDraft: b
 }
 
 function applyForm(restored: LeagueCreationForm<P>): void {
+  sameRulesAsLastYear.value = restored.sameRulesAsLastYear;
   presetInput.value = restored.presetInput;
+  appliedSameRulesAsLastYear.value = restored.appliedSameRulesAsLastYear;
   appliedPreset.value = restored.appliedPreset;
   leagueYearSettings.value = restored.leagueYearSettings;
   drafts.value = restored.drafts;
@@ -299,7 +324,7 @@ function putStepInUrl(mode: 'push' | 'replace'): void {
   if (route.query.step === step) {
     return;
   }
-  const location = { name: routeName, query: step ? { step } : {} };
+  const location = { ...pageRoute, query: step ? { step } : {} };
   if (mode === 'push') {
     router.push(location);
   } else {
@@ -364,34 +389,59 @@ async function checkCurrentStep(): Promise<boolean> {
   if (!valid || (stepKey === 'draft' && (settingsProblems.value.length > 0 || pickupsNeedBids.value))) {
     return false;
   }
-  return stepKey !== 'basics' || (await applyPreset());
+  return stepKey !== 'basics' || (await applyBasics());
 }
 
-// The preset fills in every later step, so it is applied the first time Basics is left, and again only when its
-// answers have changed and the manager agrees to lose what they set since.
-async function applyPreset(): Promise<boolean> {
-  if (!playerCountIsValid(presetInput.value.playerCount)) {
+// Basics fills in every later step, from last year's rules or from the preset, so it is applied the first time Basics
+// is left, and again only when its answers have changed and the manager agrees to lose what they set since.
+async function applyBasics(): Promise<boolean> {
+  const filled = stepsFromBasics();
+  if (!filled) {
     return false;
   }
-  if (appliedPreset.value && !presetChanged.value) {
+  if (appliedPreset.value && !basicsChanged.value) {
     return true;
   }
-  if (appliedPreset.value) {
-    const confirmed = await confirm("Changing your preset will revert any options you've chosen on later steps to the default for your new preset.", {
-      title: 'Are you sure?',
-      okTitle: 'Change Preset',
-      cancelTitle: 'Cancel'
-    });
-    if (!confirmed) {
-      return false;
-    }
+  if (appliedPreset.value && !(await confirmBasicsChange())) {
+    return false;
   }
 
-  const presetValues = computePreset(presetInput.value.gameMode, presetInput.value.experienceLevel, presetInput.value.playerCount, year, presetInput.value.numberOfDrafts);
-  leagueYearSettings.value = presetValues.settings;
-  drafts.value = presetValues.drafts;
+  leagueYearSettings.value = filled.settings;
+  drafts.value = filled.drafts;
+  // Last year's rules come with last year's game mode, which decides what the later steps show.
+  if (startingPoint && sameRulesAsLastYear.value === 'Yes') {
+    const numberOfDrafts = startingPoint.gameMode === 'Multi Draft' ? startingPoint.drafts.length : presetInput.value.numberOfDrafts;
+    presetInput.value = { ...presetInput.value, gameMode: startingPoint.gameMode, numberOfDrafts };
+  }
+  appliedSameRulesAsLastYear.value = sameRulesAsLastYear.value;
   appliedPreset.value = { ...presetInput.value };
   return true;
+}
+
+// What Basics' answers fill the later steps with, or null while they're incomplete.
+function stepsFromBasics(): PresetResult | null {
+  if (startingPoint && sameRulesAsLastYear.value === 'Yes') {
+    return { settings: structuredClone(toRaw(startingPoint.settings)), drafts: structuredClone(toRaw(startingPoint.drafts)) };
+  }
+  if (startingPoint && !sameRulesAsLastYear.value) {
+    return null;
+  }
+  const { gameMode, experienceLevel, playerCount, numberOfDrafts } = presetInput.value;
+  if (!playerCountIsValid(playerCount)) {
+    return null;
+  }
+  return computePreset(gameMode, experienceLevel, playerCount, year, numberOfDrafts);
+}
+
+function confirmBasicsChange(): Promise<boolean> {
+  if (sameRulesChanged.value) {
+    return confirm('STEVEWRITES', { title: 'Are you sure?', okTitle: 'STEVEWRITES', cancelTitle: 'Cancel' });
+  }
+  return confirm("Changing your preset will revert any options you've chosen on later steps to the default for your new preset.", {
+    title: 'Are you sure?',
+    okTitle: 'Change Preset',
+    cancelTitle: 'Cancel'
+  });
 }
 
 async function runCreate(): Promise<void> {
@@ -423,6 +473,10 @@ putStepInUrl('replace');
 <style scoped>
 .roster-split {
   margin-bottom: 1rem;
+}
+
+.same-rules-question {
+  font-size: 18px;
 }
 
 /* Each draft's share of the drafted games, under them. */

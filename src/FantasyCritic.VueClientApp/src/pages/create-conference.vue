@@ -9,7 +9,7 @@
     <form v-else @submit.prevent>
       <leagueCreationStepper
         v-model:page-fields="fields"
-        route-name="createConference"
+        :page-route="{ name: 'createConference' }"
         saved-form-name="createConference"
         :form-version="createConferenceFormVersion"
         :year="initialYear"

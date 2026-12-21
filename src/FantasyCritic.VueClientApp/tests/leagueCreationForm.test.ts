@@ -3,10 +3,14 @@ import {
   buildDefaultCreateConferenceFields,
   buildDefaultCreateLeagueFields,
   buildDefaultLeagueCreationSteps,
+  buildDefaultStartNewLeagueYearFields,
   createConferenceFormVersion,
   createLeagueFormVersion,
+  startingPointFromResponse,
+  startNewLeagueYearFormVersion,
   type LeagueCreationForm
 } from '@/utilities/leagueCreationForm';
+import type { DraftSettingsRequest, NewLeagueYearStartingPointResponse } from '@/api/clients';
 
 // Every field of a value, nested ones as paths, an array's by its first item.
 function fieldPaths(value: unknown, prefix = ''): string[] {
@@ -27,6 +31,7 @@ function fieldPaths(value: unknown, prefix = ''): string[] {
 // The fields every create page saves for its steps.
 const stepFields = [
   'appliedPreset',
+  'appliedSameRulesAsLastYear',
   'drafts',
   'drafts[].counterPickDraftOrderMode',
   'drafts[].counterPicksMustBeFromThisDraft',
@@ -77,15 +82,18 @@ const stepFields = [
   'presetInput.gameMode',
   'presetInput.numberOfDrafts',
   'presetInput.playerCount',
+  'sameRulesAsLastYear',
   'visitedSteps'
 ];
 
 // The fields of each page's saved form at the version below, its own under pageFields. When a form changes shape, bump
 // its version, so forms saved in the old shape are thrown away, then record the new fields and version here.
-const recordedLeagueVersion = 2;
+const recordedLeagueVersion = 3;
 const recordedLeagueFields = ['customRulesLeague', 'leagueName', 'publicLeague', 'testLeague'];
-const recordedConferenceVersion = 1;
+const recordedConferenceVersion = 2;
 const recordedConferenceFields = ['conferenceName', 'customRulesConference', 'primaryLeagueName'];
+const recordedStartNewLeagueYearVersion = 1;
+const recordedStartNewLeagueYearFields = ['leagueYearName'];
 
 function savedFields<P>(pageFields: P): string[] {
   const form: LeagueCreationForm<P> = { ...buildDefaultLeagueCreationSteps(2027), pageFields };
@@ -107,5 +115,44 @@ describe('the saved create forms', () => {
     const message = 'The Create Conference form changed shape. Bump createConferenceFormVersion, then update the recorded fields and version.';
     expect(createConferenceFormVersion, message).toBe(recordedConferenceVersion);
     expect(savedFields(buildDefaultCreateConferenceFields()), message).toEqual(expectedFields(recordedConferenceFields));
+  });
+
+  it('Start New League Year has the fields recorded for its version', () => {
+    const message = 'The Start New League Year form changed shape. Bump startNewLeagueYearFormVersion, then update the recorded fields and version.';
+    expect(startNewLeagueYearFormVersion, message).toBe(recordedStartNewLeagueYearVersion);
+    expect(savedFields(buildDefaultStartNewLeagueYearFields()), message).toEqual(expectedFields(recordedStartNewLeagueYearFields));
+  });
+});
+
+function startingPointResponse(oneShotMode: boolean, numberOfDrafts: number): NewLeagueYearStartingPointResponse {
+  const draft: DraftSettingsRequest = {
+    gamesToDraft: 2,
+    counterPicksToDraft: 0,
+    counterPicksMustBeFromThisDraft: false,
+    standardGameDraftOrderMode: 'Snake',
+    counterPickDraftOrderMode: 'Snake'
+  };
+  const defaults = buildDefaultLeagueCreationSteps(2028);
+  return { year: 2028, oneShotMode, leagueYearSettings: defaults.leagueYearSettings, drafts: Array.from({ length: numberOfDrafts }, () => ({ ...draft })) };
+}
+
+describe("a new year's starting point", () => {
+  it('is One Shot when last year was', () => {
+    expect(startingPointFromResponse(startingPointResponse(true, 1)).gameMode).toBe('One Shot');
+  });
+
+  it('is Multi Draft when last year had two drafts or more', () => {
+    expect(startingPointFromResponse(startingPointResponse(false, 3)).gameMode).toBe('Multi Draft');
+  });
+
+  it('is Standard otherwise', () => {
+    expect(startingPointFromResponse(startingPointResponse(false, 1)).gameMode).toBe('Standard');
+  });
+
+  it("starts the preset answers on last year's game mode and number of drafts", () => {
+    const steps = buildDefaultLeagueCreationSteps(2028, startingPointFromResponse(startingPointResponse(false, 3)));
+    expect(steps.presetInput.gameMode).toBe('Multi Draft');
+    expect(steps.presetInput.numberOfDrafts).toBe(3);
+    expect(steps.presetInput.playerCount).toBeUndefined();
   });
 });

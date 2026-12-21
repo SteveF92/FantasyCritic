@@ -30,6 +30,7 @@ public class NewLeagueYearTests : IntegrationTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(startingPoint.Year, Is.EqualTo(newYear));
+            Assert.That(startingPoint.OneShotMode, Is.False);
             Assert.That(settings.Year, Is.EqualTo(newYear));
             Assert.That(settings.LeagueYearName, Is.Null);
             Assert.That(settings.MinimumBidAmount, Is.EqualTo(3));
@@ -46,6 +47,29 @@ public class NewLeagueYearTests : IntegrationTestBase
                 Is.EqualTo(new[] { ("Initial Draft", 3, 1), ("Draft 2", 2, 0), ("Last Draft", 2, 1) }));
             Assert.That(startingPoint.Drafts.Select(x => x.ScheduledDate), Has.All.Null);
         }
+    }
+
+    [Test]
+    public async Task StartingPoint_SaysWhenLastYearWasOneShot()
+    {
+        using var manager = await NewSessionAsync();
+        var (lastYear, _) = await GetYearsAsync(manager);
+        var settings = LeagueScenarios.Standard.BuildSettings(lastYear);
+        settings.Slots = LeagueSlotLists.New(4, 1);
+        settings.EnableBids = false;
+        settings.UnrestrictedReleaseStatusDroppableGames = 0;
+        settings.UnlimitedUnrestrictedReleaseStatusDroppableGames = false;
+        settings.WillNotReleaseDroppableGames = 0;
+        settings.UnlimitedWillNotReleaseDroppableGames = false;
+        settings.WillReleaseDroppableGames = 0;
+        settings.UnlimitedWillReleaseDroppableGames = false;
+        settings.GrantSuperDrops = false;
+        settings.TradingSystem = "NoTrades";
+        var leagueID = await CreateLeagueAsync(manager, lastYear, settings, [Draft(null, new DateTimeOffset(lastYear, 1, 15, 0, 0, 0, TimeSpan.Zero), 4, 1)]);
+
+        var startingPoint = await manager.LeagueManager.NewLeagueYearStartingPointAsync(leagueID);
+
+        Assert.That(startingPoint.OneShotMode, Is.True);
     }
 
     [Test]

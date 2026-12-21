@@ -12,7 +12,7 @@
       </div>
       <leagueCreationStepper
         v-model:page-fields="fields"
-        route-name="createLeague"
+        :page-route="{ name: 'createLeague' }"
         saved-form-name="createLeague"
         :form-version="createLeagueFormVersion"
         :year="initialYear"

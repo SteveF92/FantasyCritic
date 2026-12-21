@@ -239,17 +239,6 @@ public class FantasyCriticService
         return Result.Success();
     }
 
-    public async Task AddNewLeagueYear(League league, int year, LeagueOptions options, LeagueYear mostRecentLeagueYear)
-    {
-        var mostRecentActivePlayers = await _fantasyCriticRepo.GetActivePlayersForLeagueYear(league.LeagueID, mostRecentLeagueYear.Year);
-        var initialDraft = new LeagueDraft(Guid.NewGuid(), new LeagueYearKey(league.LeagueID, year), 1,
-            "Initial Draft", null, mostRecentLeagueYear.FirstDraft.GamesToDraft, mostRecentLeagueYear.FirstDraft.CounterPicksToDraft,
-            mostRecentLeagueYear.FirstDraft.CounterPicksMustBeFromThisDraft,
-            mostRecentLeagueYear.FirstDraft.StandardGameDraftOrderMode, mostRecentLeagueYear.FirstDraft.CounterPickDraftOrderMode,
-            false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null);
-        await _fantasyCriticRepo.AddNewLeagueYear(league, year, options, mostRecentActivePlayers, [initialDraft], null);
-    }
-
     public async Task<Result> StartNewLeagueYear(League league, NewLeagueYearParameters parameters, LeagueYear mostRecentLeagueYear)
     {
         var year = parameters.LeagueYearParameters.Year;

@@ -1,7 +1,7 @@
 <template>
   <div class="league-sidebar">
     <sidebarSection>
-      <sidebarItem v-if="isManager && canStartNewYear" :action="actions.startNewYear()" />
+      <sidebarItem v-if="isManager && canStartNewYear" :action="actions.startNewYear(requiredLeagueYear)" />
       <sidebarItem v-if="userPublisher" :action="actions.myPublisher(userPublisher)" />
       <sidebarItem v-if="requiredLeague.years.length > 2" :action="actions.allTimeStats(requiredLeague)" />
       <sidebarItem v-if="royale && 'link' in royale" :action="actions.royaleGroup(royale.link)" />

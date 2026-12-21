@@ -339,6 +339,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    'startNewLeagueYear': RouteRecordInfo<
+      'startNewLeagueYear',
+      '/start-new-league-year/:leagueid',
+      { leagueid: ParamValue<true> },
+      { leagueid: ParamValue<false> },
+      | never
+    >,
     'topBidsAndDrops': RouteRecordInfo<
       'topBidsAndDrops',
       '/top-bids-and-drops/:processDate?',
@@ -706,6 +713,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/site-updates.vue': {
       routes:
         | 'siteUpdates'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/start-new-league-year.vue': {
+      routes:
+        | 'startNewLeagueYear'
       views:
         | never
       pathParamNames:

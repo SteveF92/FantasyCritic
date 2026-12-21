@@ -41,17 +41,6 @@ public sealed class NewYearDefaultTests : UiTestBase
     }
 
     [Test]
-    public async Task StartNewYearStartsOnTheHighestAvailableYear()
-    {
-        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
-        var page = await OpenWithTwoMoreYearsAsync(managerUserID, league.Year, $"/league/{league.LeagueID}/{league.Year}");
-
-        await Ui.ClickSidebarActionAsync(page, "Start New Year");
-
-        await ExpectHighestYearChosenAsync(Ui.Dialog(page, "Start New Year"), league.Year + 2, "Start New Year");
-    }
-
-    [Test]
     public async Task AddNewConferenceYearStartsOnTheHighestAvailableYear()
     {
         var manager = await NewPlusUserAsync();
