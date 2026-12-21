@@ -106,6 +106,30 @@ needs a compact form, such as the current step's number and name, since six labe
 | 8 Create Conference on the stepper | Not started. It has fallen behind Create League; see the step. |
 | 9 Tests and screenshots | Not started. |
 
+### What's left, in order
+
+Agreed with Steve on 2026-12-20, across this plan, [the slot editor plan](publisher-slot-editor-plan.md) and work
+neither plan covers yet:
+
+1. **Tests first.** The test projects build and pass again, so everything after can run the UI suite and the screenshot
+   compare. In three commits, each stopping for review:
+   1. `IntegrationTestSupport`, the integration tests and the UI tests build on the slot lists, and the integration
+      and unit tests pass (slot editor plan, Step 6's first part).
+   2. The two compactions, with their integration tests (slot editor plan, Step 1's remainder).
+   3. The UI tests walk Create League's steps, the new tests Step 9 lists for it, and the screenshot list takes a shot
+      per step. The UI suite and the screenshot compare pass.
+2. **Create Conference on the stepper** (Step 8), pulling out what the two create pages share. Its UI tests come with
+   it.
+3. **Start New Year, for a league and a conference** (its own plan and chat). The year is added only once its settings
+   are chosen, on a variant of the create page, rather than copied and then edited. Every draft carries over: today a
+   league's new year keeps only its first draft, and a conference's clears its drafts' dates.
+4. **The "already have a league" alert** on Create League, pointing a manager who probably meant to start a new year
+   there. The classic case is someone with no league older than one year.
+5. **Edit League and Manage Drafts** (its own chat): Edit League for mid-year edits only, the Vue 3 final review's
+   items on it, and slot editor plan Step 5.
+6. **A full run** of every suite, and the screenshot compare against main.
+7. Then, in a later chat, new requirement options for special slots, closing out the slot plans.
+
 ---
 
 ## Step 1: The scheduledDate report

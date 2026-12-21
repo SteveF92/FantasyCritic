@@ -96,6 +96,10 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
 | 5 Manage Drafts | Not started. Its six type errors are the client's only ones. |
 | 6 Tests and screenshots | Not started. `IntegrationTestSupport` doesn't build, so the UI tests can't run. |
+
+The order of what's left, this plan's steps and the stepper plan's together, is in
+[the stepper plan](create-league-stepper-plan.md#whats-left-in-order).
+
 ---
 
 ## Step 0: Close out the old plan
