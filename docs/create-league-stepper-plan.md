@@ -103,7 +103,7 @@ needs a compact form, such as the current step's number and name, since six labe
 | 5 Create League on the stepper | Done: plumbing, the layout pass step by step, then a Multi Draft and a One Shot pass. A league of each game mode was created in the browser and checked in the database. |
 | 6 The model publisher | Done, on Review + Create rather than beside Roster (`ff07ae0cb`), with drafted and pickup lines. |
 | 7 The step in the URL and saved progress | Done, checked in the browser. |
-| 8 Create Conference on the stepper | Not started. It has fallen behind Create League; see the step. |
+| 8 Create Conference on the stepper | Planned: a shared stepper component, decisions in the step. |
 | 9 Tests and screenshots | Create League's part done: its UI tests walk the steps, with the new tests below, and the screenshots take each step. Create Conference's comes with Step 8. |
 
 ### What's left, in order
@@ -381,6 +381,28 @@ By 2026-12-20 Create Conference shares the section components, so it has the new
 layouts, and passes the game mode and number of drafts to the preset. What it doesn't have yet, all on Create League:
 the number of drafts on Basics, Enable Bids on the Draft step for Multi Draft, the Game Breakdown, the review step with
 the example publisher, and the URL step and saved form.
+
+Agreed with Steve on 2026-12-20:
+
+- **One shared component** holds the steps for both pages: `components/shared/leagueCreationStepper.vue`, a
+  `<script setup lang="ts" generic>` component, since the saved form carries each page's own fields. It owns the step
+  logic Create League has now: the preset and its warning, per-step validation, the step in the URL, the saved form and
+  resume, the One Shot sync, the Draft step's Bidding Settings and Game Breakdown, and Review + Create.
+- The page owns the whole form as a `v-model`, typed as the shared fields (preset answers, applied preset, settings,
+  drafts, visited steps) plus its own. It supplies, through slots, its Basics fields, the Multi Draft note on the Draft
+  step, the review's opening explainer, and its Other Options with the "Can't create" alerts and its server error. It
+  also passes its route name, saved-form name and version, the year, the resume question, the create button's title
+  and the create request itself.
+- **Create Conference's own parts:** the heading shows the year ("Create a Conference for the {year} season"), and the
+  Year to Play selector and its text go. The "intended for large groups" alert stays above the steps and the primary
+  league alert stays on Basics. Review + Create keeps Custom Rules Conference and the "Reminder" alert, with no
+  visibility or test league options, since the server makes the primary league public and not a test league. The
+  resume question and the review's explainer are `STEVEWRITES` until Steve writes them.
+- **The server** checks a conference's drafts with `DraftFunctions.ValidateDrafts`, as it does a league's. Its own
+  commit, ahead of the page.
+- **Tests:** `ConferenceTests`' two creation tests walk the steps, `NewYearDefaultTests` checks the conference's shown
+  year, a new test checks that the conference's saved form is kept apart from the league's, and the screenshot list
+  takes each step of Create Conference. The game-mode walks stay in `CreateLeagueTests`, since the steps are shared.
 
 ## Step 9: Tests and screenshots
 
