@@ -50,10 +50,18 @@ export default defineComponent({
   setup() {
     return { bodyId: `advanced-setting-${useId()}` };
   },
+  // A row set to a legacy option starts open, and opens when it becomes one, so its warning is seen.
   data() {
     return {
-      open: false
+      open: this.legacy
     };
+  },
+  watch: {
+    legacy(legacy: boolean): void {
+      if (legacy) {
+        this.open = true;
+      }
+    }
   }
 });
 </script>

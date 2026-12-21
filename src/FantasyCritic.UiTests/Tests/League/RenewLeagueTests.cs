@@ -133,6 +133,9 @@ public sealed class RenewLeagueTests : UiTestBase
         await ChooseRulesAsync(page, SameRules);
         await Ui.GoToStepAsync(page, Advanced);
         await Expect(Ui.NextStep(page)).ToBeDisabledAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "90+ Points Rule" })).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Handling of Ineligible Games on Roster" })).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Tiebreak System" })).ToHaveAttributeAsync("aria-expanded", "false");
 
         await page.Locator("#keepLegacySettings").ClickAsync();
         await Expect(page.Locator("#keepLegacySettings")).ToHaveCountAsync(0);
