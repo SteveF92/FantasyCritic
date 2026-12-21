@@ -22,11 +22,11 @@ Agreed with Steve on 2026-12-16.
 | # | Step | Contents |
 |---|---|---|
 | 1 | Basics | League name, the intended number of players, game mode, experience level. The year is shown, not chosen. |
-| 2 | Roster Settings | Number of games, number of counter picks, eligible tags, special slots (later the slot editor). The model publisher shows beside them. |
+| 2 | Roster Settings | Number of games, number of counter picks, eligible tags, special slots (later the slot editor). The model publisher shows beside them. (Built: the slot editor; the model publisher went to the last step.) |
 | 3 | Draft Settings | Today's draft settings, plus the draft order modes, which no page shows yet. |
 | 4 | In-Season | Bids, drops and trades, one step. |
 | 5 | Advanced Settings | Today's Advanced Settings, as a step rather than a collapse. |
-| 6 | Other Options, review and create | Public, custom rules and test league, a review of the settings, and the Create League button. |
+| 6 | Other Options, review and create | Public, custom rules and test league, a review of the settings, and the Create League button. (Built as Review + Create, with the model publisher.) |
 
 - **No year selector.** The page takes the highest open year, as it already does by default. In practice only one year
   is open for creation at a time. The year is still shown somewhere in the process.
@@ -70,6 +70,8 @@ two count inputs and today's special slot selector. A count change adds unrestri
 from the end; existing slots keep their IDs, which matters on Edit League. The slot editor later replaces this control
 and nothing else.
 
+It has since come: the slot editor replaced the interim control in `d6b001c56`.
+
 ### Splitting leagueYearSettings
 
 It becomes section components, one per step's worth of settings: Roster, Draft, In-Season and Advanced. Each takes the
@@ -95,18 +97,18 @@ needs a compact form, such as the current step's number and name, since six labe
 | Step | State |
 |---|---|
 | 1 The scheduledDate report | Done: the cause is on main's Edit League path, already fixed on this branch in `d1a43bbf1`. |
-| 2 Interim roster control | Done. Manage Drafts still fails the type-check; it's Step 5 of the slot editor plan. |
+| 2 Interim roster control | Done, and since replaced by the slot editor (`d6b001c56`). Manage Drafts still fails the type-check; it's Step 5 of the slot editor plan. |
 | 3 Section components and per-step problems | Done, checked in the browser. The screenshot compare is blocked: `IntegrationTestSupport` doesn't build yet. |
-| 4 The stepper component | Built (`formStepper`, rules in `utilities/stepper.ts`); its look is reviewed on Create League at the start of Step 5. |
-| 5 Create League on the stepper | Done: plumbing and Steve's layout pass, step by step (last commit `324c56628`). Not yet checked: creating a league in each game mode in the browser. |
-| 6 The model publisher | Done, on Review + Create rather than beside Roster (`ff07ae0cb`). |
+| 4 The stepper component | Done (`formStepper`, rules in `utilities/stepper.ts`), its look settled on Create League. |
+| 5 Create League on the stepper | Done: plumbing, the layout pass step by step, then a Multi Draft and a One Shot pass. A league of each game mode was created in the browser and checked in the database. |
+| 6 The model publisher | Done, on Review + Create rather than beside Roster (`ff07ae0cb`), with drafted and pickup lines. |
 | 7 The step in the URL and saved progress | Done, checked in the browser. |
-| 8 Create Conference on the stepper | Not started. |
+| 8 Create Conference on the stepper | Not started. It has fallen behind Create League; see the step. |
 | 9 Tests and screenshots | Not started. |
 
 ---
 
-## Step 1: The scheduledDate report (Claude)
+## Step 1: The scheduledDate report
 
 A draft's scheduled date was reported as not persisting. Reproduce it before changing anything, on the seeded database:
 create a Standard and a Multi Draft league with dates, then edit a Standard league's date on Edit League, and check the
@@ -133,7 +135,7 @@ now has this branch's order-mode columns with no default, and this branch's Edit
 first draft without the order modes). An integration test for "editing a single-draft league's date keeps it" goes in
 Step 9, once `IntegrationTestSupport` builds.
 
-## Step 2: Interim roster control (Claude)
+## Step 2: Interim roster control
 
 - A roster component that edits the two slot lists through the count inputs and today's special slot selector, as in
   the decisions. It replaces the count inputs and `specialGameSlotSelector` usage in `leagueYearSettings`.
@@ -158,7 +160,7 @@ How it came out (2026-12-16):
   database: a save with no change, then one more game and a draft date, kept every existing slot ID, put the new slot
   after the last regular one, and saved the date.
 
-## Step 3: Section components and per-step problems (Claude)
+## Step 3: Section components and per-step problems
 
 - Split `leagueYearSettings` into the Roster, Draft, In-Season and Advanced sections. Edit League stacks them.
 - Split `leagueSettingsProblems` into per-step functions, with Vitest coverage.
@@ -182,16 +184,16 @@ How it came out (2026-12-16):
 - Not run: the screenshot compare. The UI tests reference `IntegrationTestSupport`, which still uses
   `SpecialGameSlotViewModel` and the count fields (slot editor plan, Step 1), so they don't build.
 
-## Step 4: The stepper component (Steve reviews the look, Claude builds)
+## Step 4: The stepper component
 
 A generic stepper in `components/generic/`, as in the decisions: header with done, current, upcoming and disabled
 states; Back and Next; bodies kept mounted; a compact header on phones. The header is a list of buttons with
 `aria-current="step"` on the current one. It knows nothing about leagues: the page tells it each step's title, whether
 it's disabled and whether it's valid, and handles Next.
 
-Built against a small Vitest test, then shown to Steve on Create League in Step 5 before the rest of that step.
+Built against a small Vitest test, then looked at together on Create League in Step 5 before the rest of that step.
 
-## Step 5: Create League on the stepper (Claude)
+## Step 5: Create League on the stepper
 
 - Basics: name and the preset questions; the year shown; Next applies the preset, with the warning in the decisions.
 - Roster Settings: the roster control and eligible tags.
@@ -236,7 +238,24 @@ Added after the layout pass (2026-12-20):
   "Drafted" and "Pickup Counter Pick N", with the empty-slot warning only on pickup counter picks.
 - The Roster step's game count text depends on the game mode, and explanations replaced most FAQ pointers.
 
-## Step 6: The model publisher (Claude)
+The Multi Draft and One Shot passes (2026-12-20):
+
+- With bids off, In-Season's Bidding Settings leaves out the bidding system, counter pick bids and minimum bid. Create
+  League points back to Enable Bids on the Draft step; Edit League and Create Conference keep only the checkbox.
+- A Multi Draft league with drops but no bids gets a note on In-Season: dropped games are made up by raising a later
+  draft's games to draft. The reminders for when that happens are slot editor plan Step 5.
+- The Advanced section takes the game mode and leaves out, for One Shot, the four settings about bids, drops and pickup
+  counter picks, on all three pages.
+- One Shot leaves out the Game Breakdown and the review's bids and trades lines. The example publisher says drafted or
+  pickup only when that kind of slot has pickups, so a One Shot roster reads plain "Game N" and "Counter Pick N".
+- Created in the browser on the seeded database, as test leagues: "Multi Draft Pass" (three drafts of 5, 3 and 2 games,
+  1 counter pick in the first, bids off) and "One Shot Pass" (7 games, 1 counter pick, no bids, trades or drops). The
+  server saved both as built.
+- Found on the way, already on main: every new league's League page says "No player has any open standard game
+  slots" and the same for counter picks. `DraftFunctions` asks whether any publisher has an open slot, and a new league
+  has no publishers yet.
+
+## Step 6: The model publisher
 
 - `minimalPlayerGameTable` and its row take a flag that turns off the Details link, Share and the drop counts (Step 3
   of the slot editor plan).
@@ -253,7 +272,7 @@ How it came out (2026-12-20), during Steve's layout pass:
 - `minimalPlayerGameTable`'s `model` flag hides Details and Share. The drop counts stay, since they show the drop
   settings.
 
-## Step 7: The step in the URL and saved progress (Claude)
+## Step 7: The step in the URL and saved progress
 
 Back and Forward walk the steps, and a refresh or a return visit keeps the form.
 
@@ -327,12 +346,17 @@ How it came out (2026-12-20):
   with both answers, resume, start over, a step in the URL with nothing saved, and creating a league ("Step 7 Test
   League", a test league), which cleared what was saved.
 
-## Step 8: Create Conference on the stepper (Claude)
+## Step 8: Create Conference on the stepper
 
 The same steps. Basics also has the conference name and the primary league name, and Other Options has Custom Rules
 Conference. Its own Year to Play selector goes too. It uses Step 7's URL step and saved progress, under its own key.
 
-## Step 9: Tests and screenshots (Claude)
+By 2026-12-20 Create Conference shares the section components, so it has the new Roster, In-Season and Advanced
+layouts, and passes the game mode and number of drafts to the preset. What it doesn't have yet, all on Create League:
+the number of drafts on Basics, Enable Bids on the Draft step for Multi Draft, the Game Breakdown, the review step with
+the example publisher, and the URL step and saved form.
+
+## Step 9: Tests and screenshots
 
 - UI tests: `CreateLeagueTests`, `ConferenceTests`, `InviteAndPublisherTests` and `HomeTests` walk the steps.
   `NewYearDefaultTests.CreatePagesStartOnTheHighestOpenYear` checks the shown year instead of the select's three

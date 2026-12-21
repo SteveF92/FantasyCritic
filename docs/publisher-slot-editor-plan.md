@@ -90,16 +90,15 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | Step | State |
 |---|---|
 | 0 Close out the old plan | Done. The `MakeSlotsConsistent` job stays. |
-| 1 Server contract | Not started. |
-| 2 Client read side | Not started. |
-| 3 A table that can render outside the League page | Not started. |
-| 4 Slot editor and model publisher | The page structure and model publisher moved to [the stepper plan](create-league-stepper-plan.md). The slot editor's own design is still to come. |
-| 5 Manage Drafts | Not started. |
-| 6 Tests and screenshots | Not started. |
-
+| 1 Server contract | Built, with changes from the plan (see "How it came out"). Not done: the two new compactions, and the test projects. |
+| 2 Client read side | Done. |
+| 3 A table that can render outside the League page | Done. |
+| 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
+| 5 Manage Drafts | Not started. Its six type errors are the client's only ones. |
+| 6 Tests and screenshots | Not started. `IntegrationTestSupport` doesn't build, so the UI tests can't run. |
 ---
 
-## Step 0: Close out the old plan (Claude)
+## Step 0: Close out the old plan
 
 - Bring `publisher-slot-plan.md` up to date: Steps 3 to 5 are done, merged in `d812a6495` (2026-10-27). Point to this
   plan as what comes next.
@@ -110,7 +109,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 
 Done: docs only, in `9cec4fa50` and the commit after it.
 
-## Step 1: Server contract (Claude)
+## Step 1: Server contract
 
 - The three slot types from the decisions above already exist, unused. Put them to work.
 - `LeagueYearSettingsRequest` and `LeagueYearSettingsResponse`: `LeagueSlots` in place of `StandardGames`,
@@ -146,7 +145,19 @@ Done: docs only, in `9cec4fa50` and the commit after it.
 Done when the solution builds with zero warnings, the unit tests pass, and the integration tests pass (apart from the
 December counter-pick-deadline ones). The client's type-check fails, which is the inventory for Steps 2 and 4.
 
-## Step 2: Client read side (Claude)
+How it came out (checked against the code 2026-12-20):
+
+- Requests and responses carry two lists, `standardGameSlots` and `counterPickSlots` (`LeagueSlotListsRequest`,
+  `LeagueSlotListsViewModel`), rather than one ordered list with a counter-pick flag on each slot. `LeagueSlotRequest`
+  has no `counterPick`; the list it's in says which kind it is.
+- `CreateLeagueDraftRequest` takes `additionalSlots`, the new slots to add, rather than the full resulting list.
+- `ReorderPublisherGamesRequest.slotStates` is keyed by slot ID. The "former slots" response property went
+  (`a0327ccd8`). `PublisherGameViewModel` still has `slotNumber`.
+- `ReconcileOldAndNewSlots` and `SpecialGameSlotViewModel` are gone from Web and Lib.
+- Not done: the two compactions above. `ResetDraft` and `EditLeagueYear` in the repo don't compact. Also not done:
+  `IntegrationTestSupport` and the integration tests still use the old types, so neither builds (Step 6).
+
+## Step 2: Client read side
 
 Everything that reads slots, but not the settings editor:
 
@@ -159,7 +170,10 @@ Everything that reads slots, but not the settings editor:
 
 Done when every type-check error left is in the settings pages and components that Step 4 replaces.
 
-## Step 3: A table that can render outside the League page (Claude)
+Done: the game tables read `PublisherSlotViewModel.leagueSlot`, and move mode keys `desiredPositions` by slot ID. Counts
+come from the two lists' lengths, so no shared counting helper was needed.
+
+## Step 3: A table that can render outside the League page
 
 `minimalPlayerGameTable` and `minimalPlayerGameSlotRow` read the league store (`requiredLeagueYear`,
 `requiredSupportedYear`, `showProjections`, `draftOrderView`) and link to the publisher's page. To show a model
@@ -169,14 +183,17 @@ Share and the drop counts.
 
 This step changes no behaviour on the League page, so the screenshot compare should show no difference there.
 
-## Step 4: Slot editor and model publisher (Steve designs, Claude builds)
+Done in `28e255623` and `4d7d0ecc0`: the tables take a `GameTableLeagueYear` instead of reading the league store. The
+model publisher's flag came later, as `modelLines` (stepper plan, Step 6), which also gives each slot a placeholder line.
+
+## Step 4: Slot editor and model publisher
 
 Revised 2026-12-16: [the stepper plan](create-league-stepper-plan.md) rebuilds Create League and Create Conference as
 steps, splits `leagueYearSettings`, and puts the model publisher beside the Roster step, with an interim count-based
 roster control. That answers the layout question below and the presets, validation and model publisher items. What is
 left here is the slot editor itself, which replaces the interim control.
 
-Steve decides how the editor looks and behaves before Claude builds it. Questions for that conversation:
+Steve decides how the editor looks and behaves, then it's built. Questions for that conversation:
 
 - Layout: the model publisher beside the settings on wide screens (the sidebar layout from `92be9f93e` may fit) and
   where on phones.
@@ -198,10 +215,17 @@ Then:
 
 Done when the type-check, lint and Vitest pass, and the pages work in the browser.
 
-## Step 5: Manage Drafts (Claude)
+Done: the slot editor is a table like a publisher's (`leagueSlotEditor`, with `leagueSlotForm` for a slot's name and
+tags), on the Roster step of the create pages and on Edit League (`d6b001c56`). It replaced the interim count control.
+Presets build slot lists. `specialGameSlotSelector.vue` stays only because Manage Drafts still imports it.
+
+## Step 5: Manage Drafts
 
 Add Draft uses the slot editor for the full slot list, and shows which slots are new. `GamesToDraft` and
 `CounterPicksToDraft` stay as they are.
+
+Also, from the stepper work: the draft order modes (Manage Drafts' requests don't send them yet, one of its type
+errors), the counter pick checkbox that means nothing on the first draft, and deleting `specialGameSlotSelector.vue`.
 
 Added 2026-12-20: a multi-draft league with drops but no bids replaces dropped games only if the manager raises a
 later draft's games to draft (players with full rosters are skipped in the extra rounds). The manager learns this at
@@ -215,7 +239,7 @@ creation but has to act months later, so two reminders go where it matters:
 
 Both work from the rosters' open slot counts, which the League page already has. Their words are Steve's.
 
-## Step 6: Tests and screenshots (Claude)
+## Step 6: Tests and screenshots
 
 - UI tests: the settings and draft tests locate the editor by role and label; add tests for adding, removing, moving
   and retagging slots, a special slot mid-roster, and an edit that moves games.
