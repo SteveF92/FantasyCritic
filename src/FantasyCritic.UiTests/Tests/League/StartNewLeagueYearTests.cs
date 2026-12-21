@@ -23,6 +23,10 @@ public sealed class StartNewLeagueYearTests : UiTestBase
     private const string InSeason = "In-Season";
     private const string Review = "Review + Create";
 
+    private const string RulesQuestion = "What rules do you want to use as a starting point?";
+    private const string SameRules = "The same rules the league used last year.";
+    private const string FreshStart = "Take me through the options from a fresh start.";
+
     protected override UiWebApplicationFactory CreateFactory() => new(UiRun.Dist) { OpenPreviousYearForCreation = true };
 
     [Test]
@@ -47,7 +51,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
         await Expect(page.Locator("#sameRulesAsLastYear-error")).Not.ToBeEmptyAsync();
         await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Basics);
 
-        await page.Locator("#sameRulesAsLastYear-yes").CheckAsync();
+        await ChooseRulesAsync(page, SameRules);
         await Expect(page.Locator("#intendedNumberOfPlayers")).ToHaveCountAsync(0);
         await page.Locator("#leagueYearName").FillAsync("Season Two");
         await Ui.NextStepAsync(page, Roster);
@@ -78,7 +82,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
         var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(OneShotSettings, OneShotDrafts);
         var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
 
-        await page.Locator("#sameRulesAsLastYear-yes").CheckAsync();
+        await ChooseRulesAsync(page, SameRules);
         await Ui.NextStepAsync(page, Roster);
         await Expect(StepButton(page, InSeason)).ToBeDisabledAsync();
 
@@ -98,7 +102,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
         var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(MultiDraftSettings, MultiDraftDrafts);
         var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
 
-        await page.Locator("#sameRulesAsLastYear-no").CheckAsync();
+        await ChooseRulesAsync(page, FreshStart);
         await Expect(page.Locator("#intendedNumberOfPlayers")).ToHaveValueAsync("");
         await Expect(page.Locator("#numberOfDrafts")).ToHaveValueAsync("3");
         await page.Locator("#intendedNumberOfPlayers").FillAsync("4");
@@ -125,7 +129,7 @@ public sealed class StartNewLeagueYearTests : UiTestBase
         var (manager, leagueID, _, _) = await NewLastYearLeagueAsync(StandardSettings, StandardDrafts);
         var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
 
-        await page.Locator("#sameRulesAsLastYear-yes").CheckAsync();
+        await ChooseRulesAsync(page, SameRules);
         await page.Locator("#leagueYearName").FillAsync("Kept Name");
         await Ui.NextStepAsync(page, Roster);
 
@@ -133,29 +137,36 @@ public sealed class StartNewLeagueYearTests : UiTestBase
         await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
 
         await StepButton(page, Basics).ClickAsync();
-        await Expect(page.Locator("#sameRulesAsLastYear-yes")).ToBeCheckedAsync();
+        await Expect(page.GetByRole(AriaRole.Radio, new() { Name = SameRules, Exact = true })).ToBeCheckedAsync();
         await Expect(page.Locator("#leagueYearName")).ToHaveValueAsync("Kept Name");
     }
 
     [Test]
-    public async Task ChangingTheAnswerAsksFirst()
+    public async Task ChangingTheAnswerRefillsTheLaterStepsWithoutAsking()
     {
         var (manager, leagueID, _, _) = await NewLastYearLeagueAsync(StandardSettings, StandardDrafts);
         var page = await NewSignedInPageAsync(manager, $"/start-new-league-year/{leagueID}");
+        var lastYearsGames = LeagueScenarios.Standard.StandardGames.ToString();
 
-        await page.Locator("#sameRulesAsLastYear-yes").CheckAsync();
+        await ChooseRulesAsync(page, SameRules);
         await Ui.NextStepAsync(page, Roster);
+        await Expect(page.Locator("#standardGames")).ToHaveValueAsync(lastYearsGames);
+
         await StepButton(page, Basics).ClickAsync();
-
-        await page.Locator("#sameRulesAsLastYear-no").CheckAsync();
+        await ChooseRulesAsync(page, FreshStart);
         await page.Locator("#intendedNumberOfPlayers").FillAsync("4");
-        await Ui.NextStep(page).ClickAsync();
-        var dialog = Ui.Dialog(page, "Are you sure?");
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel", Exact = true }).ClickAsync();
+        await Ui.NextStepAsync(page, Roster);
+        await Expect(page.Locator("#standardGames")).Not.ToHaveValueAsync(lastYearsGames);
 
-        await Expect(dialog).ToBeHiddenAsync();
-        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Basics);
+        await StepButton(page, Basics).ClickAsync();
+        await ChooseRulesAsync(page, SameRules);
+        await Ui.NextStepAsync(page, Roster);
+        await Expect(page.Locator("#standardGames")).ToHaveValueAsync(lastYearsGames);
+        await Expect(page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
     }
+
+    private static Task ChooseRulesAsync(IPage page, string option) =>
+        page.GetByRole(AriaRole.Group, new() { Name = RulesQuestion }).GetByText(option, new() { Exact = true }).ClickAsync();
 
     private static ILocator StepButton(IPage page, string title) =>
         page.GetByRole(AriaRole.List).GetByRole(AriaRole.Button).Filter(new() { HasText = title });
