@@ -7,18 +7,19 @@
       Unfortunately, conferences cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
     </div>
     <form v-else @submit.prevent>
-      <div class="alert alert-info">Conferences are intended for large groups that do not fit into one league. For more details, see the FAQ page.</div>
       <leagueCreationStepper
         v-model:page-fields="fields"
         route-name="createConference"
         saved-form-name="createConference"
         :form-version="createConferenceFormVersion"
         :year="initialYear"
-        resume-question="STEVEWRITES"
+        resume-question="Do you want to resume creating the conference you didn't finish making?"
         player-count-label="How many players do you think will be in each league in this conference?"
         create-title="Create Conference"
         :create="createConference">
         <template #basics>
+          <explainerBox>Conferences are intended for large groups that do not fit into one league. For more details, see the <a href="/faq#conferences" target="_blank">FAQ page.</a></explainerBox>
+
           <div class="mb-3">
             <label for="conferenceName" class="form-label">Conference Name</label>
             <ValidationField v-slot="{ errors }" :model-value="fields.conferenceName" name="Conference Name" rules="required">
@@ -27,10 +28,10 @@
             </ValidationField>
           </div>
 
-          <div class="alert alert-info">
+          <explainerBox>
             The first step in setting up a conference is to set up your "primary league". By default, you will be in this league as its league manager. All other leagues that you create in this
             conference will have the same options as this league automatically set.
-          </div>
+          </explainerBox>
 
           <label for="primaryLeagueName" class="form-label">Primary League Name</label>
           <ValidationField v-slot="{ errors }" :model-value="fields.primaryLeagueName" name="Primary League Name" rules="required">
@@ -42,7 +43,10 @@
           <p>These leagues will have multiple drafts. You need to add at least two now, but you can add more later.</p>
         </template>
         <template #review-intro>
-          <p>STEVEWRITES</p>
+          <p>
+            Take this time to review the settings you have chosen. After you create the conference, you will still be able to change these settings, but after your leagues start drafting, things get
+            harder to change, from both a technical and fairness perspective.
+          </p>
         </template>
         <template #other-options>
           <section class="topic-break">
@@ -59,7 +63,6 @@
           </section>
         </template>
         <template #review-alerts="{ allStepsValid, settingsProblems }">
-          <div class="alert alert-info">Reminder: All of these settings can always be changed later.</div>
           <div v-if="!namesFilledIn" class="alert alert-warning">Can't create conference. Make sure all the required fields above are filled out.</div>
           <div v-else-if="settingsProblems.length > 0" class="alert alert-warning">
             <p>Can't create conference.</p>
@@ -81,6 +84,7 @@ import { mapState } from 'pinia';
 import { conferenceClient, type CreateConferenceRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { buildDefaultCreateConferenceFields, createConferenceFormVersion, type CreateConferenceFields } from '@/utilities/leagueCreationForm';
+import ExplainerBox from '@/components/generic/explainerBox.vue';
 import LeagueCreationStepper from '@/components/shared/leagueCreationStepper.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -101,7 +105,8 @@ export default defineComponent({
     return { submit: useRequest(), createConferenceFormVersion };
   },
   components: {
-    LeagueCreationStepper
+    LeagueCreationStepper,
+    ExplainerBox
   },
   data(): CreateConferenceData {
     return {
