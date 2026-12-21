@@ -10,11 +10,13 @@ export interface OptionCard<TValue extends string> {
   description?: string;
 }
 
-const { options, label, hideLabel, readonly } = defineProps<{
+const { options, label, hideLabel, readonly, wide } = defineProps<{
   options: readonly OptionCard<T>[];
   label: string;
   hideLabel?: boolean;
   readonly?: boolean;
+  // Across the whole width, stacked on a phone, for a few options with long titles.
+  wide?: boolean;
 }>();
 
 const model = defineModel<T>({ required: true });
@@ -25,7 +27,7 @@ const descriptionID = (index: number) => `${groupID}-description-${index}`;
 </script>
 
 <template>
-  <fieldset class="option-cards" :class="{ readonly }" :disabled="readonly">
+  <fieldset class="option-cards" :class="{ readonly, wide }" :disabled="readonly">
     <legend :class="hideLabel ? 'visually-hidden' : 'option-cards-legend'">{{ label }}</legend>
     <div class="option-cards-row" :style="{ '--option-count': options.length }">
       <label v-for="(option, index) in options" :key="option.value" class="option-card" :class="{ selected: option.value === model }">
@@ -73,6 +75,21 @@ const descriptionID = (index: number) => `${groupID}-description-${index}`;
   border-radius: var(--bs-border-radius);
   text-align: center;
   cursor: pointer;
+}
+
+.wide .option-cards-row {
+  grid-template-columns: repeat(var(--option-count), minmax(0, 1fr));
+}
+
+.wide .option-card {
+  aspect-ratio: auto;
+  padding: 1rem;
+}
+
+@media (max-width: 575.98px) {
+  .wide .option-cards-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .option-card:hover {

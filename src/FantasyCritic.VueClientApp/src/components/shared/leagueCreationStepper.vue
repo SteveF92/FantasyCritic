@@ -10,13 +10,15 @@
       </b-alert>
       <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
         <slot name="basics-full-width"></slot>
-        <ValidationField v-if="startingPoint" v-slot="{ errors }" :model-value="sameRulesAsLastYear" name="sameRulesAsLastYear" rules="required">
-          <fieldset class="mb-3" aria-describedby="sameRulesAsLastYear-error">
-            <legend class="same-rules-question">What rules do you want to use as a starting point?</legend>
-            <b-form-radio id="sameRulesAsLastYear-yes" v-model="sameRulesAsLastYear" name="sameRulesAsLastYear" value="Yes">The same rules the league used last year.</b-form-radio>
-            <b-form-radio id="sameRulesAsLastYear-no" v-model="sameRulesAsLastYear" name="sameRulesAsLastYear" value="No">Take me through the options from a fresh start.</b-form-radio>
+        <ValidationField v-if="startingPoint" v-slot="{ errors }" :model-value="sameRulesAsLastYear" name="Same rules as last year?" rules="required">
+          <optionCards v-model="sameRulesChoice" :options="sameRulesOptions" label="What rules do you want to use as a starting point?" wide>
             <span id="sameRulesAsLastYear-error" class="text-danger">{{ errors[0] }}</span>
-          </fieldset>
+          </optionCards>
+          <explainerBox
+            >With either selection, you still have the ability to tweak whatever settings you want before you create the new season. This just sets your starting point. If you are happy with the
+            settings you used last year, it's more than reasonable to stick with them. If you are looking for a different experience, consider starting fresh. For 2027 in particular, this creation
+            process has changed a lot, and there's a good chance you might find a new setting that you like by starting fresh.</explainerBox
+          >
         </ValidationField>
         <leagueCreationPresets v-if="!startingPoint || sameRulesAsLastYear === 'No'" v-model="presetInput" :player-count-label="playerCountLabel">
           <template v-if="$slots.basics" #default>
@@ -145,6 +147,7 @@ import { savedForm } from '@/utilities/savedForm';
 import { canOpenStep, isForwardMove, nextStepKey, restoredStepKey, stepKeyFromParam, stepParam, type StepperStep } from '@/utilities/stepper';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import FormStepper from '@/components/generic/formStepper.vue';
+import OptionCards, { type OptionCard } from '@/components/generic/optionCards.vue';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
@@ -195,6 +198,17 @@ const saved = userID ? savedForm<LeagueCreationForm<P>>(savedFormName, { version
 
 const defaults = buildDefaultLeagueCreationSteps(year, startingPoint);
 const sameRulesAsLastYear = ref<SameRulesAnswer | null>(defaults.sameRulesAsLastYear);
+const sameRulesOptions: OptionCard<SameRulesAnswer>[] = [
+  { value: 'Yes', title: 'The same rules the league used last year.', icon: 'repeat' },
+  { value: 'No', title: 'Take me through the options from a fresh start.', icon: 'sliders' }
+];
+// The option cards hold a value, so an unanswered question is the empty string there.
+const sameRulesChoice = computed<SameRulesAnswer | ''>({
+  get: () => sameRulesAsLastYear.value ?? '',
+  set: (value) => {
+    sameRulesAsLastYear.value = value || null;
+  }
+});
 const presetInput = ref<PresetInput>(defaults.presetInput);
 const appliedSameRulesAsLastYear = ref<SameRulesAnswer | null>(defaults.appliedSameRulesAsLastYear);
 const appliedPreset = ref<PresetInput | null>(defaults.appliedPreset);
@@ -231,9 +245,11 @@ const pickupsNeedBids = computed(() => {
   return presetInput.value.gameMode === 'Multi Draft' && !leagueYearSettings.value.enableBids && anyPickups;
 });
 const settingsProblems = computed(() => draftSettingsProblems(leagueYearSettings.value, presetInput.value.gameMode, drafts.value));
-const sameRulesChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== appliedSameRulesAsLastYear.value);
 // Under last year's rules, the preset answers aren't asked, so they can't have changed.
 const presetChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== 'Yes' && !presetAnswersMatch(appliedPreset.value, presetInput.value));
+// Switching between last year's rules and a fresh start refills the later steps without asking, since that's what the
+// choice is for.
+const sameRulesChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== appliedSameRulesAsLastYear.value);
 const basicsChanged = computed(() => sameRulesChanged.value || presetChanged.value);
 
 const steps = computed<StepperStep[]>(() => [
@@ -402,7 +418,7 @@ async function applyBasics(): Promise<boolean> {
   if (appliedPreset.value && !basicsChanged.value) {
     return true;
   }
-  if (appliedPreset.value && !(await confirmBasicsChange())) {
+  if (appliedPreset.value && !sameRulesChanged.value && !(await confirmPresetChange())) {
     return false;
   }
 
@@ -433,10 +449,7 @@ function stepsFromBasics(): PresetResult | null {
   return computePreset(gameMode, experienceLevel, playerCount, year, numberOfDrafts);
 }
 
-function confirmBasicsChange(): Promise<boolean> {
-  if (sameRulesChanged.value) {
-    return confirm('STEVEWRITES', { title: 'Are you sure?', okTitle: 'STEVEWRITES', cancelTitle: 'Cancel' });
-  }
+function confirmPresetChange(): Promise<boolean> {
   return confirm("Changing your preset will revert any options you've chosen on later steps to the default for your new preset.", {
     title: 'Are you sure?',
     okTitle: 'Change Preset',
@@ -473,10 +486,6 @@ putStepInUrl('replace');
 <style scoped>
 .roster-split {
   margin-bottom: 1rem;
-}
-
-.same-rules-question {
-  font-size: 18px;
 }
 
 /* Each draft's share of the drafted games, under them. */

@@ -13,7 +13,7 @@
           :saved-form-name="`startNewLeagueYear:${leagueid}`"
           :form-version="startNewLeagueYearFormVersion"
           :year="year"
-          resume-question="STEVEWRITES"
+          resume-question="You previously started this process but didn't finish. Do you want to resume from where you were?"
           create-title="Start New Year"
           :create="startNewLeagueYear">
           <template #basics>
@@ -26,22 +26,27 @@
               class="form-control"
               placeholder="Leave blank to use the league name"
               aria-describedby="leagueYearName-hint" />
-            <p id="leagueYearName-hint">If set, this name will be displayed instead of the league name for this specific year only.</p>
+            <p id="leagueYearName-hint">
+              If set, this name will be displayed instead of the league name for this specific year only. Some leagues like to have year-specific names as "flavor", but it's entirely optional.
+            </p>
           </template>
           <template #multi-draft-note>
             <p>This league will have multiple drafts. You need to add at least two now, but you can add more later.</p>
           </template>
           <template #review-intro>
-            <p>STEVEWRITES</p>
+            <p>
+              Take this time to review the settings you have chosen. After you create the new season, you will still be able to change these settings, but after you hold your draft, things get harder
+              to change, from both a technical and fairness perspective.
+            </p>
           </template>
           <template #review-alerts="{ allStepsValid, settingsProblems }">
             <div v-if="settingsProblems.length > 0" class="alert alert-warning">
-              <p>STEVEWRITES</p>
+              <p>Can't renew league.</p>
               <ul class="mb-0">
                 <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
               </ul>
             </div>
-            <div v-else-if="!allStepsValid" class="alert alert-warning">STEVEWRITES</div>
+            <div v-else-if="!allStepsValid" class="alert alert-warning">Can't renew league. Some of your settings are invalid.</div>
             <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
           </template>
         </leagueCreationStepper>
