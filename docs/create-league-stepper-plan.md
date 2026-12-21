@@ -114,7 +114,7 @@ neither plan covers yet:
 1. **Tests first.** The test projects build and pass again, so everything after can run the UI suite and the screenshot
    compare. In three commits, each stopping for review:
    1. `IntegrationTestSupport`, the integration tests and the UI tests build on the slot lists, and the integration
-      and unit tests pass (slot editor plan, Step 6's first part).
+      and unit tests pass (slot editor plan, Step 6's first part). Done in `fb4cd9754`.
    2. The two compactions, with their integration tests (slot editor plan, Step 1's remainder).
    3. The UI tests walk Create League's steps, the new tests Step 9 lists for it, and the screenshot list takes a shot
       per step. The UI suite and the screenshot compare pass.
