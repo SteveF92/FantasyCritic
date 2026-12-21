@@ -266,6 +266,40 @@ public class SlotSettingsEditTests : IntegrationTestBase
     }
 
     [Test]
+    public async Task RemovingTheLastSpecialSlot_ClosesTheGapsLeftWhileTheLeagueHadOne()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+        var otherPublisher = league.Publishers[1];
+        var games = await GetTaggedGamesAsync(league, Remake, Remake);
+        var secondGame = await ClaimAsync(league, otherPublisher, games[0]);
+        var thirdGame = await ClaimAsync(league, otherPublisher, games[1]);
+        await league.Manager.LeagueManager.RemovePublisherGameAsync(new GameRemoveRequest
+        {
+            PublisherID = otherPublisher.PublisherID,
+            PublisherGameID = roster.OtherPublisherGame.PublisherGameID,
+        });
+        var before = GetPlacements(await league.GetLeagueYearAsync());
+        Assert.That(new[] { before[secondGame.PublisherGameID], before[thirdGame.PublisherGameID] }, Is.EqualTo(new[] { "1", "2" }),
+            "Setup: with a special slot, removing the game in slot 0 leaves a gap.");
+
+        await EditSettingsAsync(league, s => s.Slots.SpecialSlots().Single().Requirements.RequiredTags = []);
+
+        var after = await league.GetLeagueYearAsync();
+        var placements = GetPlacements(after);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(after.Settings.Slots.SpecialSlots(), Is.Empty);
+            Assert.That(new[] { placements[secondGame.PublisherGameID], placements[thirdGame.PublisherGameID] }, Is.EqualTo(new[] { "0", "1" }),
+                "Without special slots every slot is the same, so the gap closes.");
+            Assert.That(new[] { roster.FirstRemake, roster.SecondRemake, roster.SpecialSlotGame }.Select(g => placements[g.PublisherGameID]),
+                Is.EquivalentTo(new[] { "0", "1", "2" }), "The first publisher's games close the gap at slot 2.");
+        }
+
+        AssertSlotsAreConsistent(after);
+    }
+
+    [Test]
     public async Task RemovingACounterPickSlotWithACounterPickInIt_MovesItIntoTheOpenCounterPickSlot()
     {
         var roster = await BuildRosterAsync();

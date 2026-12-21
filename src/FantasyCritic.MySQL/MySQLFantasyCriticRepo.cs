@@ -1251,6 +1251,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await connection.ExecuteAsync(deleteTagsSQL, yearQuery, transaction);
         await SaveLeagueSlots(leagueYear.Key, leagueYear.Options.LeagueSlots, slotAssignments, connection, transaction);
         await connection.BulkInsertAsync<LeagueYearTagEntity>(tagEntities, "tbl_league_yearusestag", 500, transaction);
+        await MakePublisherGameSlotsConsistent(leagueYear, leagueYear.Publishers, connection, transaction);
         await AddLeagueManagerAction(settingsChangeAction, connection, transaction);
         await transaction.CommitAsync();
     }

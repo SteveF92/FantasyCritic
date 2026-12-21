@@ -90,7 +90,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | Step | State |
 |---|---|
 | 0 Close out the old plan | Done. The `MakeSlotsConsistent` job stays. |
-| 1 Server contract | Built, with changes from the plan (see "How it came out"). Not done: the two new compactions, and the test projects. |
+| 1 Server contract | Done, with changes from the plan (see "How it came out"). |
 | 2 Client read side | Done. |
 | 3 A table that can render outside the League page | Done. |
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
@@ -158,8 +158,13 @@ How it came out (checked against the code 2026-12-20):
 - `ReorderPublisherGamesRequest.slotStates` is keyed by slot ID. The "former slots" response property went
   (`a0327ccd8`). `PublisherGameViewModel` still has `slotNumber`.
 - `ReconcileOldAndNewSlots` and `SpecialGameSlotViewModel` are gone from Web and Lib.
-- Not done: the two compactions above. `ResetDraft` and `EditLeagueYear` in the repo don't compact. Also not done:
-  `IntegrationTestSupport` and the integration tests still use the old types, so neither builds (Step 6).
+- `IntegrationTestSupport` and the integration tests moved to the slot lists in `fb4cd9754`, with the ID tests above.
+- `EditLeagueYear` in the repo compacts every publisher after saving the slots (2026-12-20). Removing a league's last
+  special slot closes the gaps left while it had one; `SlotSettingsEditTests` covers it, and fails without the line.
+- `ResetDraft` needed no compaction. Draft picks and pickups both take the lowest open slot, nothing is picked up
+  while a draft is active, and removals already compact, so a reset draft's games are always each publisher's last.
+  `MultiDraftResetTests` pins that: resetting a later draft after a pickup leaves no gap. Compacting there anyway
+  would only reorder games by acquisition time.
 
 ## Step 2: Client read side
 

@@ -115,7 +115,7 @@ neither plan covers yet:
    compare. In three commits, each stopping for review:
    1. `IntegrationTestSupport`, the integration tests and the UI tests build on the slot lists, and the integration
       and unit tests pass (slot editor plan, Step 6's first part). Done in `fb4cd9754`.
-   2. The two compactions, with their integration tests (slot editor plan, Step 1's remainder).
+   2. The two compactions, with their integration tests (slot editor plan, Step 1's remainder). Done: the settings edit compacts; a reset turned out not to need it.
    3. The UI tests walk Create League's steps, the new tests Step 9 lists for it, and the screenshot list takes a shot
       per step. The UI suite and the screenshot compare pass.
 2. **Create Conference on the stepper** (Step 8), pulling out what the two create pages share. Its UI tests come with
