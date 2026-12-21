@@ -17,7 +17,7 @@
         player-count-label="How many players do you think will be in each league in this conference?"
         create-title="Create Conference"
         :create="createConference">
-        <template #basics>
+        <template #basics-full-width>
           <explainerBox>Conferences are intended for large groups that do not fit into one league. For more details, see the <a href="/faq#conferences" target="_blank">FAQ page.</a></explainerBox>
 
           <div class="mb-3">
@@ -33,11 +33,13 @@
             conference will have the same options as this league automatically set.
           </explainerBox>
 
-          <label for="primaryLeagueName" class="form-label">Primary League Name</label>
-          <ValidationField v-slot="{ errors }" :model-value="fields.primaryLeagueName" name="Primary League Name" rules="required">
-            <input id="primaryLeagueName" v-model="fields.primaryLeagueName" name="primaryLeagueName" type="text" class="form-control" aria-describedby="primaryLeagueName-error" />
-            <span id="primaryLeagueName-error" class="text-danger">{{ errors[0] }}</span>
-          </ValidationField>
+          <div class="mb-3">
+            <label for="primaryLeagueName" class="form-label">Primary League Name</label>
+            <ValidationField v-slot="{ errors }" :model-value="fields.primaryLeagueName" name="Primary League Name" rules="required">
+              <input id="primaryLeagueName" v-model="fields.primaryLeagueName" name="primaryLeagueName" type="text" class="form-control" aria-describedby="primaryLeagueName-error" />
+              <span id="primaryLeagueName-error" class="text-danger">{{ errors[0] }}</span>
+            </ValidationField>
+          </div>
         </template>
         <template #multi-draft-note>
           <p>These leagues will have multiple drafts. You need to add at least two now, but you can add more later.</p>

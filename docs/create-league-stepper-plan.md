@@ -416,6 +416,9 @@ How it came out (2026-12-20):
 - Both pages now start from the same hidden defaults (6 players); Create Conference's were for 10, which no one saw,
   since no step after Basics opens before the preset is applied.
 - `leagueCreationReview`'s explainer is a slot, and each page brings its own.
+- Basics has two slots: `basics`, beside the number of players (Create League's name), and `basics-full-width`, across
+  the step above the preset questions. Create Conference puts its names and both explainers in the full-width one
+  (Steve's `d4d968217` moved the explainers onto Basics and dropped the Reminder alert).
 - Created in the browser on the seeded database: "Step 8 Conference", Multi Draft for 8 players, after a refresh and a
   resume. Its primary league has the two drafts (5 games and a counter pick, then 5 games) and 11 slots the steps
   showed.

@@ -9,8 +9,11 @@
         </div>
       </b-alert>
       <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
+        <slot name="basics-full-width"></slot>
         <leagueCreationPresets v-model="presetInput" :player-count-label="playerCountLabel">
-          <slot name="basics"></slot>
+          <template v-if="$slots.basics" #default>
+            <slot name="basics"></slot>
+          </template>
         </leagueCreationPresets>
       </validationGroup>
     </template>
@@ -157,6 +160,9 @@ const { routeName, savedFormName, formVersion, year, resumeQuestion, playerCount
 const pageFields = defineModel<P>('pageFields', { required: true });
 
 defineSlots<{
+  // Above the preset questions, across the step.
+  'basics-full-width'?(): unknown;
+  // Beside the number of players.
   basics?(): unknown;
   'multi-draft-note'?(): unknown;
   'review-intro'?(): unknown;
