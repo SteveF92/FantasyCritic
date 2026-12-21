@@ -1,0 +1,154 @@
+# Start New Year on the stepper
+
+## Context
+
+Item 3 of "What's left, in order" in [the stepper plan](create-league-stepper-plan.md). Today Start New Year is a modal
+(`addNewLeagueYearForm.vue`, and `addNewConferenceYear.vue` for a conference) with a year selector. Its button creates
+the year at once, copying last year's settings, and opens Edit League to change them. Two problems with that, beyond the
+modal itself:
+
+- A league's new year keeps only its first draft (`FantasyCriticService.AddNewLeagueYear`), so a multi-draft league
+  comes back as a single draft.
+- The year exists, with last year's settings, before the manager has looked at any of them.
+
+The new version is a page on the create stepper. Nothing reaches the server until the last step. The steps start from
+last year's settings, and the manager walks every step to review them before the year is created.
+
+League first, then conference.
+
+## Decisions
+
+Agreed with Steve on 2026-12-20.
+
+- **Pages, not modals.** Start New Year on the league page (sidebar and bottom bar) goes to a Start New League Year page;
+  Add New Conference Year on the conference page goes to a Start New Conference Year page. Both modals go.
+- **The steps are Create League's**, on `leagueCreationStepper`: Basics, Roster, Draft, In-Season, Advanced Settings,
+  Review + Create.
+- **Basics starts with one question: "Do you want to start with the same rules as last year?"**
+  - Yes: the later steps are filled from last year's settings and drafts. Basics then has nothing else but the league
+    year name.
+  - No: Basics shows Create League's preset questions, and the preset fills the later steps as it does there.
+  - Changing the answer after leaving Basics, or changing a preset answer under No, replaces the later steps, with the
+    warning Create League gives for a preset change.
+- **Every draft carries over**, with its name, games and counter picks to draft, order modes and "counter picks must be
+  from this draft". **Their dates are cleared**, since last year's dates are in last year; the Draft step is where to set
+  new ones.
+- **The year is the highest one open to the league**, shown, not chosen, as on the create pages.
+- **The server sees one request at the end**, carrying the settings and drafts, as Create League's does. It checks them
+  the way it checks a new league's.
+
+### Proposed, for Steve to confirm
+
+- **"Last year" means the league's most recent year**, as today, not necessarily the year before.
+- **The question has no default.** Next on Basics waits for an answer, so the choice is made on purpose.
+- **Under Yes, the game mode follows last year's**: One Shot if last year was one, Multi Draft with last year's number of
+  drafts if it had two or more, otherwise Standard. The steps show what that game mode shows.
+- **Under No, the game mode and number of drafts start from last year's**; the number of players and experience level
+  start empty, as on Create League.
+- **The step is in the URL and the form is saved as it goes**, as on the create pages, under a key per league (and per
+  conference), so two leagues' new years don't share one saved form.
+- **After starting, the page opens the new year's League page** (or Conference page), not Edit League. Edit League goes
+  back to being for changes during the year. This retires the "Edit League after Start New Year" item in
+  [the Vue 3 final review](vue3-final-review.md) for new years.
+- **Last year's settings are copied on the server**, which already knows how to: `LeagueOptions.CopyForNewLeagueYear`
+  swaps a scoring system the new year doesn't support for that year's default, and the two dates are month and day,
+  which the server places in the new year.
+
+### Legacy settings
+
+Some settings are still allowed but no longer recommended. A league that still has one gets told so on the step that
+shows it, so that starting from last year doesn't quietly carry it forward. Steve settles the list and the words when we
+get there (Step 3). Candidates, from what the create steps already say:
+
+- the 90+ Points Rule set to anything but 1 (the setting's own text calls the others a "legacy feature");
+- a Tiebreak System other than Lowest Projected Points;
+- Handling of Ineligible Games on Roster set to Case by Case Basis (already a warning when it's chosen).
+
+## Workflow
+
+- Branch: `slot-editor`, with the rest of the slot and stepper work.
+- Commit this plan first, and again whenever it's revised.
+- One step at a time: build, test, commit, then stop for review.
+- New words the site shows use the `STEVEWRITES` marker, listed in the reply (see CLAUDE.md). The question on Basics is
+  Steve's. Its two answers, the page headings (with the year), the warning when the answer changes, the review's
+  explainer, the resume question and the legacy callouts are markers until Steve writes them. Start New Year and Add New
+  Conference Year stay as the create buttons' titles.
+
+## Status
+
+| Step | State |
+|---|---|
+| 1 Server: a league's new year from chosen settings | Not started |
+| 2 The Start New League Year page | Not started |
+| 3 Legacy settings callouts | Not started |
+| 4 Server: a conference's new year from chosen settings | Not started |
+| 5 The Start New Conference Year page | Not started |
+| 6 Tests and screenshots | Not started |
+
+---
+
+## Step 1: Server: a league's new year from chosen settings
+
+Added beside today's endpoints, which go in Step 2 with the modal, so every step builds.
+
+- **A GET for the starting point**, for the league manager: the year the league would start (the highest open to it,
+  from today's `AvailableYears` logic, beta years included), last year's settings copied for that year, and last year's
+  drafts without dates. Nothing when no year is open. Its slots have no IDs, since the new year's slots are new.
+- **A POST that starts the year**: the league, the settings request and the drafts, like `CreateLeagueRequest`. It
+  refuses what today's endpoint refuses (a year the league already has, a conference's league, a year not open), then
+  checks the settings and drafts as Create League does: only new slots, at least one draft, the totals within the roster,
+  `LeagueOptions.Validate` and `DraftFunctions.ValidateDrafts`. `CreateLeagueRequest` and `CreateConferenceRequest`
+  already repeat those request checks word for word; they move into one shared place that all three use.
+- **The service** builds the options from the request, every draft from the request, the league year name, and last
+  year's active players as today, and calls `AddNewLeagueYear` on the repo.
+- **Integration tests** (there are none for a new year today): the GET returns the open year, last year's settings with
+  fresh slots and every draft without dates; the POST starts a year with changed settings and three drafts, and the
+  League page's data shows them; it refuses a conference's league, a year the league has, and drafts that overfill the
+  roster.
+
+Done when the integration tests pass and the API clients are regenerated.
+
+## Step 2: The Start New League Year page
+
+- **The stepper takes a starting point.** `leagueCreationStepper` gets the Basics question and, for Yes, fills the later
+  steps from the starting point the page passes in. It takes a route location with params, not just a route name, since
+  this page's URL has the league in it. Create League and Create Conference don't pass a starting point and are
+  unchanged.
+- **The page**, `start-new-league-year.vue` at `/start-new-league-year/:leagueid`: loads the starting point, shows the
+  year in its heading, the league year name on Basics under Yes, and sends the POST on Review + Create. Its saved form
+  has its own version and a key with the league ID.
+- **Start New Year** in the sidebar and bottom bar goes to the page. `addNewLeagueYearForm.vue`, the old
+  `AddNewLeagueYear` endpoint, its request and `LeagueManager.AvailableYears` go.
+- **UI tests**: `NewYearDefaultTests.StartNewYearStartsOnTheHighestAvailableYear` checks the page's heading instead of
+  the modal's select. A new test starts a year under Yes, changing one setting on the way, and one under No.
+
+Done when the type-check, lint and Vitest pass, and in the browser on the seeded database: a Standard, a Multi Draft and
+a One Shot league each start a new year under Yes, with their drafts carried over; one starts under No; a refresh on any
+step keeps the form; and the create pages still behave as before.
+
+## Step 3: Legacy settings callouts
+
+With Steve: which settings count as legacy, and the words. Then a callout on the step that shows each one, and on Review +
+Create, when the settings hold one. The rule for each is a plain function with Vitest coverage, so Edit League can use
+it later if wanted.
+
+## Step 4: Server: a conference's new year from chosen settings
+
+As Step 1, for the conference manager: a GET with the starting point from the primary league's most recent year, and a
+POST that adds the conference year and starts the primary league's year from the chosen settings and drafts, in one
+transaction as today. The active players carry over as today. Renewing the conference's other leagues is unchanged: they
+copy the primary league's new year, drafts and dates included. Integration tests as Step 1's, plus that a league renewed
+afterwards gets the chosen settings.
+
+## Step 5: The Start New Conference Year page
+
+As Step 2: `start-new-conference-year.vue` at `/start-new-conference-year/:conferenceid`, the conference and primary
+league names shown on Basics, Add New Conference Year in Manager Actions going to it, and `addNewConferenceYear.vue`, the
+old endpoint and its request going. `ConferenceController.AvailableYears` goes too if nothing else uses it.
+`NewYearDefaultTests.AddNewConferenceYearStartsOnTheHighestAvailableYear` checks the page, and a new test starts a
+conference year.
+
+## Step 6: Tests and screenshots
+
+The screenshot list takes each step of both pages, and drops the two modals. Integration tests, unit tests, Vitest and
+the UI suite pass, apart from the known failures in the stepper plan; screenshot compare against the commit before Step 1.
