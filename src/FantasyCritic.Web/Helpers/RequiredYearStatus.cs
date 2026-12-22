@@ -12,6 +12,7 @@ public class RequiredYearStatus : TypeSafeEnum<RequiredYearStatus>
     public static readonly RequiredYearStatus DraftPaused = new RequiredYearStatus("DraftPaused");
     public static readonly RequiredYearStatus ActiveDraft = new RequiredYearStatus("ActiveDraft");
     public static readonly RequiredYearStatus YearNotFinishedNoDraftsActive = new RequiredYearStatus("YearNotFinishedNoDraftsActive");
+    public static readonly RequiredYearStatus YearNotFinishedOrUnderReview = new RequiredYearStatus("YearNotFinishedOrUnderReview");
     public static readonly RequiredYearStatus YearNotFinishedOrUnderReviewNoDraftsActive = new RequiredYearStatus("YearNotFinishedOrUnderReviewNoDraftsActive");
     public static readonly RequiredYearStatus YearFinishedNoDraftsActive = new RequiredYearStatus("YearFinishedNoDraftsActive");
 
@@ -116,6 +117,12 @@ public class RequiredYearStatus : TypeSafeEnum<RequiredYearStatus>
                 if (leagueYear.IsAnyDraftInProgress)
                 {
                     return Result.Failure("That action can't be taken while there is a draft active.");
+                }
+                break;
+            case { } status when YearNotFinishedOrUnderReview.Equals(status):
+                if (leagueYear.SupportedYear.Finished && !leagueYear.UnderReview)
+                {
+                    return Result.Failure("That year is finished.");
                 }
                 break;
             case { } status when YearNotFinishedOrUnderReviewNoDraftsActive.Equals(status):

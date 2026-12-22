@@ -697,7 +697,7 @@ public class LeagueManagerController : BaseLeagueController
     public async Task<ActionResult<ManagerClaimResultViewModel>> ManagerAssociateGame([FromBody] AssociateGameRequest request)
     {
         var leagueYearPublisherGameRecord = await GetExistingLeagueYearAndPublisherGame(request.PublisherID, request.PublisherGameID, ActionProcessingModeBehavior.Ban,
-            RequiredRelationship.LeagueManager, RequiredYearStatus.YearNotFinishedOrUnderReviewNoDraftsActive);
+            RequiredRelationship.LeagueManager, RequiredYearStatus.YearNotFinishedOrUnderReview);
         if (leagueYearPublisherGameRecord.FailedResult is not null)
         {
             return leagueYearPublisherGameRecord.FailedResult;
@@ -719,6 +719,11 @@ public class LeagueManagerController : BaseLeagueController
         var viewModel = new ManagerClaimResultViewModel(result);
 
         await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear);
+
+        if (result.Success && leagueYear.IsAnyDraftInProgress)
+        {
+            await _hubContext.Clients.Group(leagueYear.GetGroupName).SendAsync("RefreshLeagueYear");
+        }
 
         return viewModel;
     }

@@ -86,6 +86,7 @@
           <sidebarItem :action="actions.addPublisherGame()" />
           <sidebarItem :action="actions.removePublisherGame()" />
         </template>
+        <sidebarItem v-if="postDraftEditable || activeDraft" :action="actions.associateUnlinkedGame()" />
         <template v-if="!yearIsFinished && !activeDraft">
           <sidebarItem :action="actions.reassignPublisher()" />
           <sidebarItem v-if="disconnectablePublishers.length > 0" :action="actions.disconnectPlayer()" />
@@ -95,7 +96,6 @@
       </sidebarActionGroup>
       <sidebarActionGroup v-if="!yearIsFinished || postDraftEditable" text="Override Actions" :icon="{ fontAwesome: 'screwdriver-wrench' }">
         <template v-if="postDraftEditable">
-          <sidebarItem :action="actions.associateUnlinkedGame()" />
           <sidebarItem :action="actions.scoreGameManually()" />
         </template>
         <sidebarItem v-if="!yearIsFinished" :action="actions.overrideWillNotRelease()" />
