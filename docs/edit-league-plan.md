@@ -146,7 +146,7 @@ How it came out (2026-12-21):
 - Its Change Settings button appears once something has changed, as the year's does. Both use a new generic `saveBar.vue`.
 - An emptied League Name now shows an error, as on Create League. The modal only disabled its button.
 - A line sets its pill apart from the year's, in place of a heading, and the pill is named General League Options.
-- Steve renamed the year's group to "Settings for 2027". The League page now has one link for a manager, Edit League
+- Steve renamed the year's group to "Settings for 2027". The League page now has one link for a manager, Change League
   Options, which opens Roster, or the league's own options for a finished year.
 - The tests for both forms at once and for a finished year are in already, and `LeagueHeaderTests` uses the page. The
   finished year is planted in the page's response, since a new league can't be in one.

@@ -253,21 +253,21 @@ function getManageDraftsAction(leagueYear: LeagueYearViewModel): SidebarAction {
   };
 }
 
-function getEditLeagueOptionsAction(leagueYear: LeagueYearViewModel, yearFinished: boolean): SidebarAction {
+function getChangeLeagueOptionsAction(leagueYear: LeagueYearViewModel, yearFinished: boolean): SidebarAction {
   if (yearFinished) {
     return {
-      key: 'edit-league-options',
+      key: 'change-league-options',
       icon: { fontAwesome: 'gears' },
-      text: 'Edit League Options',
-      hoverText: 'Edit League Options',
+      text: 'Change League Options',
+      hoverText: 'Change League Options',
       action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year }, query: { section: 'general' } } }
     };
   }
   return {
-    key: 'edit-league-options',
+    key: 'change-league-options',
     icon: { fontAwesome: 'sliders' },
-    text: 'Edit League Options',
-    hoverText: 'Edit League Options',
+    text: 'Change League Options',
+    hoverText: 'Change League Options',
     action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year } } }
   };
 }
@@ -589,7 +589,7 @@ export const leagueSidebarActions = {
   invitePlayer: getInvitePlayerAction,
   editDraftOrder: getEditDraftOrderAction,
   manageDrafts: getManageDraftsAction,
-  editLeagueOptions: getEditLeagueOptionsAction,
+  changeLeagueOptions: getChangeLeagueOptionsAction,
   manageActivePlayers: getManageActivePlayersAction,
   specialAuctions: getSpecialAuctionsAction,
   startNewYear: getStartNewYearAction,
