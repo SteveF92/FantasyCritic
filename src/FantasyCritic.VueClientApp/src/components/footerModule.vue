@@ -1,8 +1,10 @@
 <template>
   <footer class="footer bg-dark">
+    <!-- The logo, then the site's own pages in two columns, then the community links set apart. On a phone the logo is
+         left out, and the two lists sit side by side. -->
     <div class="footer-columns">
       <img class="footer-logo" src="@/assets/logo-white.png" alt="" />
-      <ul class="list-unstyled mb-0" role="list">
+      <ul class="list-unstyled mb-0 footer-site-links" role="list">
         <li>
           <router-link :to="{ name: 'howtoplay' }">
             <font-awesome-icon icon="book-open" size="lg" fixed-width />
@@ -46,7 +48,7 @@
           </router-link>
         </li>
       </ul>
-      <ul class="list-unstyled mb-0" role="list">
+      <ul class="list-unstyled mb-0 footer-community-links" role="list">
         <li>
           <a href="https://patreon.com/fantasycritic" target="_blank">
             <font-awesome-icon :icon="['fab', 'patreon']" size="lg" class="patreon-icon" fixed-width />
@@ -79,29 +81,72 @@
 <style scoped>
 .footer {
   line-height: 30px;
-  padding-top: 10px;
-  height: 240px;
+  padding: 2rem 0;
 }
 
 .footer-columns {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas: 'site community';
+  gap: 1.5rem 1rem;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 30px;
+}
+
+.footer-logo {
+  display: none;
+  grid-area: logo;
+}
+
+.footer-site-links {
+  grid-area: site;
+}
+
+.footer-community-links {
+  grid-area: community;
+}
+
+/* The icon and its words as one, with a set space between */
+.footer-columns a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .fc-plus-nav {
   height: 24px;
   padding-bottom: 3px;
   padding-left: 2px;
-  margin-right: 5px;
+  margin-right: 1px;
 }
 
-@media only screen and (max-width: 575.98px) {
+/* From md: logo, the site's pages in two columns, then the community links behind a faint line */
+@media (min-width: 768px) {
+  .footer-columns {
+    grid-template-columns: auto auto auto;
+    grid-template-areas: 'logo site community';
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+  }
+
   .footer-logo {
-    display: none;
+    display: block;
+    height: 140px;
+  }
+
+  .footer-site-links {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(4, auto);
+    column-gap: 3rem;
+  }
+
+  .footer-community-links {
+    padding-left: 2rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.15);
   }
 }
 </style>
