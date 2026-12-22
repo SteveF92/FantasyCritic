@@ -89,6 +89,11 @@ tr.table-warning td {
   }
 }
 
+// So it stands out from the items, now that it's as white as they are.
+.dropdown-header {
+  font-weight: bold;
+}
+
 // The site's pill tabs (Home, Top Bids and Drops, Critics Royale) are bold, and white until selected. They're outlined
 // while unselected, so they read as tabs to pick from rather than plain text.
 .nav-pills {

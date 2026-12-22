@@ -13,8 +13,8 @@
   // Text and ticks on the brand orange of active tabs, checkboxes, dropdown items and pages. White is unreadable on it.
   $component-active-color: #000,
 
-  // Bootstrap's grey for a dark menu. Its default is for a white one.
-  $dropdown-header-color: #adb5bd,
+  // Bootstrap's grey is too muted. The header is bold too, in the overrides, since that has no variable.
+  $dropdown-header-color: #fff,
 
   $card-bg: #3a3a3a,
   $btn-border-radius: 0.4rem,
