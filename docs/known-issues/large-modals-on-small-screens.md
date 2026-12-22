@@ -24,7 +24,8 @@ from 768 to 991px (see below); from 576 to 767px one that isn't full screen stil
   opened over another, stays a box.
 - **The page behind holds still** (2026-12-06). Dragging on a modal's header or empty space scrolled the page under it.
   `html` had `overflow-y: scroll`, which kept the `overflow: hidden` that bootstrap-vue-next puts on the body from
-  reaching the page. It has `scrollbar-gutter: stable` instead, for every modal and the League page's phone sheet.
+  reaching the page. It has neither now, for every modal and the League page's phone sheet: `--scrollbar-space` in
+  `_site.scss` keeps the content still as the scrollbar goes.
 - **720px boxes from 768 to 991px** (Steve, 2026-12-06), for every `lg` and `xl` modal, in `_modal.scss`.
 - **Back closes a full screen modal** (Steve, 2026-12-06). It looks like a page, and Back used to leave the page under
   it. While one is open it has a history entry of its own, which the router never sees (`modalHistory.ts`,

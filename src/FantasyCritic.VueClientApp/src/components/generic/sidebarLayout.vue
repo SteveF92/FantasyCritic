@@ -214,7 +214,7 @@ export default defineComponent({
   z-index: 990;
   display: flex;
   min-height: 3.25rem;
-  padding: 0.25rem;
+  padding: 0.25rem calc(0.25rem + var(--scrollbar-space)) 0.25rem 0.25rem;
   background-color: rgb(var(--bs-dark-rgb));
   touch-action: none;
   transition:

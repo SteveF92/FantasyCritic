@@ -9,6 +9,7 @@ import { pinia } from '@/store/pinia';
 import App from './App.vue';
 import { FontAwesomeIcon, FontAwesomeLayers, FontAwesomeLayersText } from './icons';
 import router from './router/index';
+import { trackScrollbarWidth } from './utilities/scrollbarWidth';
 import { ValidationField, ValidationForm } from './validation';
 
 const app = createApp(App);
@@ -26,5 +27,7 @@ app.component('FontAwesomeLayers', FontAwesomeLayers);
 app.component('FontAwesomeLayersText', FontAwesomeLayersText);
 
 ChartJS.register(Title, Tooltip, Legend, LineElement, LinearScale, CategoryScale, PointElement, Filler, annotationPlugin);
+
+trackScrollbarWidth();
 
 app.mount('#app');

@@ -81,7 +81,7 @@
 <style scoped>
 .footer {
   line-height: 30px;
-  padding: 2rem 0;
+  padding: 2rem var(--scrollbar-space) 2rem 0;
 }
 
 .footer-columns {

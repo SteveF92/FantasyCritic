@@ -85,8 +85,8 @@ public abstract partial class ScreenshotTestBase : UiTestBase
         await context.RouteAsync(IsOtherHost, route => route.AbortAsync());
         await context.RouteAsync(url => !IsOtherHost(url) && new Uri(url).AbsolutePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase), ServeJpegAsPngAsync);
         await context.Clock.SetFixedTimeAsync(PinnedTime.ToDateTimeUtc());
-        // Headless Chrome hides its scrollbars but still keeps the space the site's scrollbar-gutter reserves for one, which
-        // would be an empty strip down every capture.
+        // Headless Chrome hides its scrollbars but still keeps the space a scrollbar-gutter reserves for one, which would be an
+        // empty strip down every capture. The site no longer sets one, but a base commit may.
         await context.AddInitScriptAsync(
             """
             const styles = new CSSStyleSheet();

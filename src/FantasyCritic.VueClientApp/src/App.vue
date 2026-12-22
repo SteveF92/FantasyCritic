@@ -4,7 +4,7 @@
       <a href="#main-content" class="skip-link btn btn-primary visually-hidden-focusable" @click.prevent="skipToContent">Skip to content</a>
       <topNavbar class="slides-with-modal" />
       <!-- Down to the footer on a short page, the row and main with it, so a page can fill the space. -->
-      <div class="container-fluid flex-grow-1 d-flex flex-column">
+      <div class="page-container container-fluid flex-grow-1 d-flex flex-column">
         <div class="row flex-grow-1">
           <main id="main-content" ref="main" class="main-content slides-with-modal" :class="$route.meta.fullWidth ? 'col-12' : 'col-md-10 offset-md-1'" tabindex="-1">
             <!-- The first page waits for the site's own data and the user's, so if either fails there's no page. -->
@@ -71,6 +71,10 @@ export default defineComponent({
   flex-direction: column;
   /* The small viewport, so a short page's footer is on screen with a phone's address bar showing. */
   min-height: 100svh;
+}
+
+.page-container {
+  padding-right: calc(var(--bs-gutter-x) * 0.5 + var(--scrollbar-space));
 }
 
 .skip-link {

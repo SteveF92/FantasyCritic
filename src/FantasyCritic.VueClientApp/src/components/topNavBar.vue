@@ -139,6 +139,7 @@ export default defineComponent({
 }
 
 .main-nav {
+  padding-right: var(--scrollbar-space);
   padding-top: 0;
   padding-bottom: 0;
 }

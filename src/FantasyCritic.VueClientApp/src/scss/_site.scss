@@ -1,8 +1,11 @@
-/* Keeps the scrollbar's space on a short page. Not overflow-y: scroll, which would stop an open modal's overflow: hidden on
-   the body from holding the page still. */
+/* --scrollbar-space is the scrollbar's width while there's no scrollbar, on a short page or behind an open modal, and nothing
+   while there is one (100vw counts the scrollbar, 100% doesn't). As right padding on what spans the window, it keeps the
+   content where it is as the scrollbar comes and goes, with the background still reaching the window's edge. Not
+   scrollbar-gutter: stable, since only a plain colour shows in the space that keeps. Not overflow-y: scroll, which would stop
+   an open modal's overflow: hidden on the body from holding the page still. */
 html {
   min-width: 375px;
-  scrollbar-gutter: stable;
+  --scrollbar-space: clamp(0px, var(--scrollbar-width, 0px) - (100vw - 100%), var(--scrollbar-width, 0px));
 }
 
 /* From lg up a link to a spot on the page, or a scroll to bring one into view, stops below the top nav, which stays

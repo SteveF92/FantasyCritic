@@ -1,5 +1,5 @@
 <template>
-  <div class="toast-container toast-host position-fixed end-0 p-3">
+  <div class="toast-container toast-host position-fixed p-3">
     <b-toast
       v-for="toast in toasts"
       :key="toast.id"
@@ -44,6 +44,7 @@ export default defineComponent({
    the bottom: at the top it would cover a full screen modal's header and its way back. */
 .toast-host {
   top: 0;
+  right: var(--scrollbar-space);
 }
 
 @media (max-width: 767.98px) {
