@@ -1,5 +1,5 @@
 <template>
-  <nav :aria-labelledby="headingId">
+  <nav class="section-nav" :aria-labelledby="headingId">
     <h2 :id="headingId" class="section-nav-heading">{{ heading }}</h2>
     <ul class="section-nav-list">
       <li v-for="section in sections" :key="section.key">
@@ -48,13 +48,17 @@ export default defineComponent({
 </script>
 
 <style scoped>
+/* The site's outlined pills: wrapping rows above the content on a narrow screen, a column beside it on a wide one. */
 .section-nav-heading {
-  margin-bottom: 0.5rem;
+  margin: 0 0 0.5rem;
   font-size: 1rem;
   font-weight: bold;
 }
 
 .section-nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -66,19 +70,20 @@ export default defineComponent({
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid transparent;
-  color: inherit;
+  border: 1px solid var(--bs-primary);
+  border-radius: 0.4rem;
+  color: var(--bs-white);
+  font-weight: bolder;
   text-decoration: none;
 }
 
 .section-nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgba(var(--bs-primary-rgb), 0.15);
 }
 
-.section-nav-link.current {
-  border-left-color: var(--bs-primary);
-  background-color: rgba(255, 255, 255, 0.1);
-  font-weight: bold;
+.section-nav-link:focus-visible {
+  outline: 2px solid var(--bs-white);
+  outline-offset: 2px;
 }
 
 .section-nav-marker svg {
@@ -91,5 +96,21 @@ export default defineComponent({
 
 .changed {
   color: var(--bs-primary);
+}
+
+.section-nav-link.current {
+  background-color: var(--bs-primary);
+  color: black;
+}
+
+.current .section-nav-marker {
+  color: inherit;
+}
+
+@media (min-width: 992px) {
+  .section-nav-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
 }
 </style>

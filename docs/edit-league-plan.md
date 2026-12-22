@@ -113,6 +113,8 @@ How it came out (2026-12-21):
 
 - `sectionNav.vue` (generic) is one headed group of links; Step 3 adds the second. `editLeagueForm.ts` says which sections
   have changed, and `useUnsavedChanges.ts` asks before leaving. The section is in the URL as `?section=in-season`.
+- The sections are the site's outlined pills, which Steve picked over a boxed list: a column beside the settings on a wide
+  screen, wrapping rows above them on a narrow one.
 - Advanced Settings shows the create pages' rows. That was the collapse's last use, so the setting that chose between
   them is gone from `leagueAdvancedSettings.vue` and `advancedSetting.vue`.
 - League Year Name is the create pages' field, whose hint has one more sentence than the page's own had.
