@@ -10,8 +10,10 @@
   <div v-if="leagueYear && !isManager" class="alert alert-danger">Only league managers can edit the league settings.</div>
   <div v-else-if="leagueYear" class="edit-league">
     <div class="section-sidebar">
-      <sectionNav v-if="form" :heading="`Settings for ${year}`" :sections="yearSections" :current="currentSection"></sectionNav>
-      <sectionNav aria-label="General League Options" :sections="[generalSection]" :current="currentSection"></sectionNav>
+      <div class="section-groups">
+        <sectionNav v-if="form" :heading="`Settings for ${year}`" :sections="yearSections" :current="currentSection"></sectionNav>
+        <sectionNav aria-label="General League Options" :sections="[generalSection]" :current="currentSection"></sectionNav>
+      </div>
     </div>
     <!-- Every section stays mounted, so the hidden ones keep their fields and validation. New settings from the server
          start them all again. -->
@@ -387,14 +389,45 @@ export default defineComponent({
 }
 
 .section-sidebar {
+  container-type: inline-size;
+}
+
+.section-groups {
   display: grid;
   gap: 1rem;
 }
 
 /* Sets the league's own options apart from the year's. A finished year has only the league's, so no line. */
-.section-sidebar > nav + nav {
+.section-groups > nav + nav {
   padding-top: 1rem;
   border-top: 1px solid var(--bs-white);
+}
+
+/* Room for every pill in one row, which the sidebar and a phone don't have. The markers can still make them too wide, and
+   then the league's pill wraps, leaving its line outside the edge, where it's clipped. */
+@container (min-width: 42.5rem) {
+  .section-groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem 2rem;
+    clip-path: inset(-0.5rem);
+  }
+
+  .section-groups > nav + nav {
+    position: relative;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .section-groups > nav + nav::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1rem;
+    border-left: 1px solid var(--bs-white);
+  }
 }
 
 @media (min-width: 992px) {
