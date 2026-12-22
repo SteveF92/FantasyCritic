@@ -142,6 +142,36 @@ public sealed class LeagueSettingsTests : UiTestBase
         }
     }
 
+    /// <summary>
+    /// Nothing else on this page saves a draft's date, and a save used to drop it without a word.
+    /// </summary>
+    [Test]
+    public async Task ASingleDraftsScheduledDateIsKept()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}?section=draft");
+        var scheduledDate = page.Locator("#scheduledDate-0");
+        var date = $"{league.Year}-11-15";
+        await Expect(scheduledDate).ToHaveValueAsync("");
+
+        await scheduledDate.FillAsync(date);
+        await SaveAsync(page);
+        await Expect(scheduledDate).ToHaveValueAsync(date);
+        await page.ReloadAsync();
+        await Expect(scheduledDate).ToHaveValueAsync(date);
+
+        // A later save of something else keeps it too.
+        await OpenSectionAsync(page, Roster);
+        await page.Locator("#leagueYearName").FillAsync("Dated");
+        await SaveAsync(page);
+        var leagueYear = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(leagueYear.Settings.LeagueYearName, Is.EqualTo("Dated"));
+            Assert.That(leagueYear.Drafts.Single().ScheduledDate?.ToString("yyyy-MM-dd"), Is.EqualTo(date));
+        }
+    }
+
     [Test]
     public async Task UndoingAChangeByHandLeavesNothingToSave()
     {

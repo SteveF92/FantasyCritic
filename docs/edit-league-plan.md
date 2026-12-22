@@ -63,7 +63,7 @@ from words already on the site.
 | 2 The sidebar and the year's save | Done |
 | 3 General League Options | Done |
 | 4 Leaving One Shot | Done |
-| 5 Tests and screenshots | Not started |
+| 5 Tests and screenshots | Done |
 
 ---
 
@@ -184,3 +184,14 @@ How it came out (2026-12-21):
 - The date test the stepper plan left for here: editing a single-draft league's scheduled date keeps it.
 - `LeagueHeaderTests.ChangeLeagueOptionsRenamesAndPublishes` moves from the modal to the page.
 - A screenshot of each section, and the compare against the commit before Step 1.
+
+How it came out (2026-12-22):
+
+- Only the date test and the screenshots were left; earlier steps had added the rest.
+- `edit-league` is captured in each section, and once with an edit and an emptied field.
+- The compare against `dae688b29` covered every page. What changed is Edit League, Renew League's new message, the League
+  page's link and its old modal. The rest was noise: a button or row under the mouse on one side. Manage Drafts can't
+  be captured until the slot editor plan's Step 5.
+- The new capture is axe's first of a drop limit's error, which fails colour contrast: the site's `text-danger` red on a
+  dark background. That's the whole site's colour for field errors, not this page's.
+- When the save bar grows to say something is invalid, it can cover a field just above it that's being typed in.

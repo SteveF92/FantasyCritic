@@ -109,6 +109,34 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         }
     });
 
+    /// <summary>
+    /// Edit League's sections after Roster, which is the page itself, and In-Season with an edit and an emptied field.
+    /// </summary>
+    private static readonly PageState[] EditLeagueStates =
+    [
+        .. new[] { "draft", "in-season", "advanced", "general" }.Select(section => new PageState($"section-{section}", page => OpenEditLeagueSectionAsync(page, section))),
+        new("invalid-change", async page =>
+        {
+            await OpenEditLeagueSectionAsync(page, "in-season");
+            await page.Locator("#minimumBidAmount").FillAsync("5");
+            await page.Locator("#willReleaseDroppableGames").FillAsync("");
+            await Expect(page.Locator("#saveBar")).ToBeVisibleAsync();
+            // The bar sticks to the window's bottom, which would draw it across the middle of a shot of the whole page.
+            await page.EvaluateAsync("() => window.scrollTo(0, document.documentElement.scrollHeight)");
+        }),
+    ];
+
+    private static async Task OpenEditLeagueSectionAsync(IPage page, string section)
+    {
+        await page.GotoAsync($"{new Uri(page.Url).AbsolutePath}?section={section}");
+        var leagueYearName = page.Locator("#leagueYearName");
+        await leagueYearName.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        if (await leagueYearName.IsVisibleAsync())
+        {
+            throw new InvalidOperationException("This build's Edit League has no sections, or didn't open the one asked for.");
+        }
+    }
+
     private static readonly Item[] Items =
     [
         // Logged out.
@@ -145,7 +173,7 @@ public sealed class ScreenshotTests : ScreenshotTestBase
         new("league-drafting-next-player", d => $"/league/{d.DraftingLeagueID}/{d.Year}", d => d.NextToDraftUserID),
         new("league-manager", d => $"/league/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
         new("league-player", d => $"/league/{d.LeagueID}/{d.Year}", d => d.PlayerUserID),
-        new("edit-league", d => $"/edit-league/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
+        new("edit-league", d => $"/edit-league/{d.LeagueID}/{d.Year}", d => d.ManagerUserID, States: EditLeagueStates),
         new("manage-drafts", d => $"/manage-drafts/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
         new("league-history", d => $"/league-history/{d.LeagueID}/{d.Year}", d => d.ManagerUserID),
         new("league-all-time-stats", d => $"/league-all-time-stats/{d.LeagueID}", d => d.ManagerUserID),

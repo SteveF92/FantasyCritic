@@ -104,7 +104,7 @@ needs a compact form, such as the current step's number and name, since six labe
 | 6 The model publisher | Done, on Review + Create rather than beside Roster (`ff07ae0cb`), with drafted and pickup lines. |
 | 7 The step in the URL and saved progress | Done, checked in the browser. |
 | 8 Create Conference on the stepper | Done: both pages on `leagueCreationStepper`, checked in the browser. |
-| 9 Tests and screenshots | Done for both create pages: their UI tests walk the steps and the screenshots take each step. The Edit League date test waits for Edit League's own chat. |
+| 9 Tests and screenshots | Done for both create pages: their UI tests walk the steps and the screenshots take each step. The Edit League date test is in, with [Edit League's own plan](edit-league-plan.md). |
 
 ### What's left, in order
 
@@ -162,8 +162,8 @@ production keeps the bug until `slot-editor` merges, unless main gets the one-li
 
 It couldn't be reproduced in the browser: main can't run against the shared Docker database, whose `tbl_league_draft`
 now has this branch's order-mode columns with no default, and this branch's Edit League doesn't save yet (it builds the
-first draft without the order modes). An integration test for "editing a single-draft league's date keeps it" goes in
-Step 9, once `IntegrationTestSupport` builds.
+first draft without the order modes). The test for "editing a single-draft league's date keeps it" is
+`LeagueSettingsTests.ASingleDraftsScheduledDateIsKept`, through the page.
 
 ## Step 2: Interim roster control
 
