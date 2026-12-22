@@ -12,7 +12,7 @@ using static Microsoft.Playwright.Assertions;
 namespace FantasyCritic.UiTests.Screenshots;
 
 /// <summary>
-/// Renew League and Renew Conference, from both builds. They need a league and a conference made in the year before the
+/// Renew League, Renew Conference, and Create League offering a league to renew, from both builds. They need a league and a conference made in the year before the
 /// open one, so this fixture's apps open that year too, which would change other pages if they were captured here.
 /// </summary>
 [Explicit("Run through scripts/Compare-Screenshots.ps1.")]
@@ -51,7 +51,7 @@ public sealed class RenewScreenshotTests : ScreenshotTestBase
         {
             LeagueName = "Screenshot League",
             PublicLeague = false,
-            TestLeague = true,
+            TestLeague = false,
             CustomRulesLeague = false,
             LeagueYearSettings = legacySettings,
             Drafts = NewYearTestHelpers.DatedDrafts(lastYear).ToList(),
@@ -68,6 +68,9 @@ public sealed class RenewScreenshotTests : ScreenshotTestBase
 
     [Test]
     public Task RenewLeague() => CaptureAsync("renew-league", $"/renew-league/{_leagueID}", _managerUserID, states: States);
+
+    [Test]
+    public Task CreateLeagueWithALeagueToRenew() => CaptureAsync("create-league-with-one-to-renew", "/create-league", _managerUserID);
 
     [Test]
     public Task RenewConference() => CaptureAsync("renew-conference", $"/renew-conference/{_conferenceID}", _managerUserID, states: States);

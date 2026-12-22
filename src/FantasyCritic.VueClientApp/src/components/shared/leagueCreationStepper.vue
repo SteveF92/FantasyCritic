@@ -14,6 +14,7 @@
           <b-button variant="secondary" @click="startOver">No, I want to start over.</b-button>
         </div>
       </b-alert>
+      <slot v-else name="basics-alert"></slot>
       <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
         <slot name="basics-full-width"></slot>
         <ValidationField v-if="startingPoint" v-slot="{ errors }" :model-value="sameRulesAsLastYear" name="Rules Starting Point" rules="required">
@@ -198,6 +199,8 @@ const { pageRoute, startingPoint, savedFormName, formVersion, year, resumeQuesti
 const pageFields = defineModel<P>('pageFields', { required: true });
 
 defineSlots<{
+  // At the top of Basics, except while it asks whether to resume.
+  'basics-alert'?(): unknown;
   // Above the preset questions, across the step.
   'basics-full-width'?(): unknown;
   // Beside the number of players.

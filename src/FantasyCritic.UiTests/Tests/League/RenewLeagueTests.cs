@@ -39,6 +39,33 @@ public sealed class RenewLeagueTests : UiTestBase
     }
 
     [Test]
+    public async Task CreateLeagueOffersToRenewLastYearsLeague()
+    {
+        var (manager, leagueID, _, _) = await NewLastYearLeagueAsync(StandardSettings, StandardDrafts, testLeague: false);
+        var page = await NewSignedInPageAsync(manager, "/create-league");
+        var leaguesToRenew = page.Locator("#leaguesToRenew");
+
+        await Expect(leaguesToRenew.GetByRole(AriaRole.Link)).ToHaveCountAsync(1);
+
+        // Not beside the question about resuming a form.
+        await page.Locator("#leagueName").FillAsync("Second League");
+        await page.ReloadAsync();
+        await Expect(page.Locator("#leagueName")).ToBeVisibleAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Expect(leaguesToRenew).ToHaveCountAsync(0);
+        await page.GetByRole(AriaRole.Button, new() { Name = "No, I want to start over." }).ClickAsync();
+
+        // Dismissed, it stays away until the page is opened again.
+        await leaguesToRenew.GetByRole(AriaRole.Button, new() { Name = "Close" }).ClickAsync();
+        await Expect(leaguesToRenew).ToHaveCountAsync(0);
+        await page.ReloadAsync();
+
+        await leaguesToRenew.GetByRole(AriaRole.Link).ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"/renew-league/{leagueID}$"));
+        await Expect(page.GetByRole(AriaRole.Radio, new() { Name = Ui.SameRules, Exact = true })).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task SameRulesStartAMultiDraftYearWithEveryDraft()
     {
         var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(MultiDraftSettings, MultiDraftDrafts);
@@ -262,7 +289,7 @@ public sealed class RenewLeagueTests : UiTestBase
     /// A league in the year before the open one, made by a new user, who manages it.
     /// </summary>
     private async Task<(TestUser Manager, Guid LeagueID, int LastYear, int NewYear)> NewLastYearLeagueAsync(
-        Func<int, LeagueYearSettingsRequest> settings, Func<int, IReadOnlyList<DraftSettingsRequest>> drafts)
+        Func<int, LeagueYearSettingsRequest> settings, Func<int, IReadOnlyList<DraftSettingsRequest>> drafts, bool testLeague = true)
     {
         var manager = await NewUserAsync();
         var openYears = (await manager.Session.League.LeagueOptionsAsync()).OpenYears;
@@ -273,7 +300,7 @@ public sealed class RenewLeagueTests : UiTestBase
         {
             LeagueName = $"UI League {Guid.NewGuid():N}"[..20],
             PublicLeague = false,
-            TestLeague = true,
+            TestLeague = testLeague,
             CustomRulesLeague = false,
             LeagueYearSettings = settings(lastYear),
             Drafts = drafts(lastYear).ToList(),

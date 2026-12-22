@@ -127,7 +127,10 @@ neither plan covers yet:
    league's new year keeps only its first draft, and a conference's clears its drafts' dates. Plan:
    [start-new-year-plan.md](start-new-year-plan.md). Done.
 4. **The "already have a league" alert** on Create League, pointing a manager who probably meant to start a new year
-   there. The classic case is someone with no league older than one year.
+   there. The classic case is someone with no league older than one year. Done: at the top of Basics, dismissible, a link
+   to Renew League for each league its manager can renew that has last year and not the new one (`leaguesToRenew.ts`).
+   It leaves out archived and test leagues and a conference's. Create Conference doesn't get one: conference managers are
+   very unlikely to make the mistake.
 5. **Edit League and Manage Drafts** (its own chat): Edit League for mid-year edits only, the Vue 3 final review's
    items on it, and slot editor plan Step 5.
 6. **A full run** of every suite, and the screenshot compare against main.

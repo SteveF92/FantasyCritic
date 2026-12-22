@@ -7,9 +7,6 @@
       Unfortunately, leagues cannot be created right now, as the current year is closed and the next year is not open yet. Check Discord for updates.
     </div>
     <form v-else @submit.prevent>
-      <div class="alert alert-info" v-if="comeBackToThis">
-        If you already have a league and are looking to renew it for a new year, use the "Start New League" link on the sidebar of your league. That will keep your years linked together.
-      </div>
       <leagueCreationStepper
         v-model:page-fields="fields"
         :page-route="{ name: 'createLeague' }"
@@ -19,6 +16,21 @@
         resume-question="Do you want to resume creating the league you didn't finish making?"
         create-title="Create League"
         :create="createLeague">
+        <template #basics-alert>
+          <b-alert v-if="leaguesToRenew.length > 0" id="leaguesToRenew" variant="info" :model-value="true" dismissible @close="leaguesToRenew = []">
+            <p>
+              This page is used to create a new league. You have at least one league from last year that has not yet been renewed for {{ initialYear }}. Click on
+              {{ leaguesToRenew.length === 1 ? ' the button ' : ' one of the buttons ' }} below to be taken to the page to renew that league for {{ initialYear }}. That will keep your years linked
+              together.
+            </p>
+            <div class="button-row">
+              <router-link v-for="league in leaguesToRenew" :key="league.leagueID" class="btn btn-primary" :to="{ name: 'renewLeague', params: { leagueid: league.leagueID } }">
+                {{ league.leagueName }}
+              </router-link>
+            </div>
+            <p class="mt-3">If creating a fully new league is indeed what you want, disregard this warning.</p>
+          </b-alert>
+        </template>
         <template #basics>
           <label for="leagueName" class="form-label">League Name</label>
           <ValidationField v-slot="{ errors }" :model-value="fields.leagueName" name="League Name" rules="required">
@@ -87,9 +99,10 @@
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
 
-import { leagueManagerClient, type CreateLeagueRequest, type DraftSettingsRequest, type LeagueYearSettingsRequest } from '@/api/clients';
+import { leagueClient, leagueManagerClient, type CreateLeagueRequest, type DraftSettingsRequest, type LeagueWithStatusViewModel, type LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { buildDefaultCreateLeagueFields, createLeagueFormVersion, type CreateLeagueFields } from '@/utilities/leagueCreationForm';
+import { getLeaguesToRenew } from '@/utilities/leaguesToRenew';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import OptionCards, { type OptionCard } from '@/components/generic/optionCards.vue';
 import LeagueCreationStepper from '@/components/shared/leagueCreationStepper.vue';
@@ -112,13 +125,12 @@ const visibilityOptions: OptionCard<Visibility>[] = [
 interface CreateLeagueData {
   initialYear: number;
   fields: CreateLeagueFields;
+  leaguesToRenew: LeagueWithStatusViewModel[];
 }
 
 export default defineComponent({
   setup() {
-    //TODO I'm hiding this warning for now.
-    const comeBackToThis = false;
-    return { submit: useRequest(), comeBackToThis, visibilityOptions, createLeagueFormVersion };
+    return { loadLeagues: useRequest(), submit: useRequest(), visibilityOptions, createLeagueFormVersion };
   },
   components: {
     LeagueCreationStepper,
@@ -128,7 +140,8 @@ export default defineComponent({
   data(): CreateLeagueData {
     return {
       initialYear: Math.max(...useInterLeagueStore().possibleLeagueOptions.openYears),
-      fields: buildDefaultCreateLeagueFields()
+      fields: buildDefaultCreateLeagueFields(),
+      leaguesToRenew: []
     };
   },
   computed: {
@@ -140,6 +153,13 @@ export default defineComponent({
       set(value: Visibility): void {
         this.fields.publicLeague = value === 'Public';
       }
+    }
+  },
+  async created() {
+    // If this fails, the page only loses its suggestion, so it says nothing.
+    const result = await this.loadLeagues.makeRequest(() => leagueClient.myLeagues(undefined), 'Something went wrong when fetching your leagues.');
+    if (result.ok) {
+      this.leaguesToRenew = getLeaguesToRenew(result.value, this.initialYear);
     }
   },
   methods: {
