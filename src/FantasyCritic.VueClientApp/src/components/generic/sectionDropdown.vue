@@ -2,7 +2,7 @@
   <b-dropdown class="section-dropdown" variant="outline-primary" toggle-class="section-dropdown-toggle" menu-class="w-100">
     <template #button-content>
       <span class="section-dropdown-title">{{ currentTitle }}</span>
-      <sectionMarker :changed="othersHaveChanges" :problem="othersHaveProblem" />
+      <sectionMarker :changed="othersHaveChanges" :problem="othersHaveProblem" for-other-sections />
     </template>
     <template v-for="(group, index) in groups" :key="index">
       <b-dropdown-divider v-if="index > 0"></b-dropdown-divider>

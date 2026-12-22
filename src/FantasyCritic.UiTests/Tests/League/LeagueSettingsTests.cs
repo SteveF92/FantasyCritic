@@ -289,6 +289,8 @@ public sealed class LeagueSettingsTests : UiTestBase
 
         await Expect(menu).ToBeHiddenAsync();
         await Expect(Toggle(InSeason)).ToBeVisibleAsync();
+        // The change is in Roster, so what's said beside In-Season isn't what's said beside a section with changes of its own.
+        await Expect(Toggle(InSeason)).Not.ToContainTextAsync("These options");
         await Expect(page).ToHaveURLAsync(new Regex(@"\?section=in-season$"));
         await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
         await SaveAsync(page);
