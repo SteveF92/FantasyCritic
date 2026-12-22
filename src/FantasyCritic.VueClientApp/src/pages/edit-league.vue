@@ -10,7 +10,7 @@
   <div v-if="leagueYear && !isManager" class="alert alert-danger">Only league managers can edit the league settings.</div>
   <div v-else-if="form && leagueYear" class="edit-league">
     <div class="section-sidebar">
-      <sectionNav heading="Year-Specific Options" :sections="yearSections" :current="currentSection"></sectionNav>
+      <sectionNav :heading="`Settings for ${year}`" :sections="yearSections" :current="currentSection"></sectionNav>
     </div>
     <!-- Every section stays mounted, so the hidden ones keep their fields and validation. New settings from the server
          start them all again. -->
