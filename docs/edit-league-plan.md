@@ -192,7 +192,7 @@ How it came out (2026-12-22):
 - The compare against `dae688b29` covered every page. What changed is Edit League, Renew League's new message, the League
   page's link and its old modal. The rest was noise: a button or row under the mouse on one side. Manage Drafts can't
   be captured until the slot editor plan's Step 5.
-- The new capture is axe's first of a drop limit's error, which fails colour contrast: the site's `text-danger` red on a
-  dark background. That's the whole site's colour for field errors, not this page's.
+- The new capture is axe's first of a field error, whose dark red failed colour contrast. That was the whole site's
+  `text-danger`, so it's now `#ff7c7c` everywhere, which Steve picked.
 - The save bar covered the field being typed in when it appeared or grew just below it. `saveBar.vue` now scrolls the
   page to keep the field and its error clear.
