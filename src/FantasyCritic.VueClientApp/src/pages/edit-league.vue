@@ -394,7 +394,7 @@ export default defineComponent({
 /* Sets the league's own options apart from the year's. A finished year has only the league's, so no line. */
 .section-sidebar > nav + nav {
   padding-top: 1rem;
-  border-top: 1px solid var(--bs-border-color);
+  border-top: 1px solid var(--bs-white);
 }
 
 @media (min-width: 992px) {

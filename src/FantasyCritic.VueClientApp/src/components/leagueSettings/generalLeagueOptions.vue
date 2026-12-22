@@ -2,6 +2,7 @@
   <form @submit.prevent="saveOptions">
     <div ref="options" class="text-well" tabindex="-1" :inert="submit.isBusy">
       <h2>General League Options</h2>
+      <explainerBox>These options apply to your entire league, across all years.</explainerBox>
       <div class="mb-3">
         <label for="leagueName" class="form-label">League Name</label>
         <ValidationField v-slot="{ errors }" :model-value="form.leagueName" name="League Name" rules="required">
@@ -57,6 +58,7 @@ import { defineComponent, type PropType } from 'vue';
 
 import { leagueManagerClient, type ChangeLeagueOptionsRequest, type LeagueViewModel } from '@/api/clients';
 import { makeToast } from '@/utilities/toast';
+import ExplainerBox from '@/components/generic/explainerBox.vue';
 import SaveBar from '@/components/generic/saveBar.vue';
 import { useRequest } from '@/composables/useRequest';
 import { ValidationField } from '@/validation';
@@ -67,6 +69,7 @@ export type GeneralLeagueOptions = Omit<ChangeLeagueOptionsRequest, 'leagueID'>;
 // league once, so its edits stay if the page loads the league again.
 export default defineComponent({
   components: {
+    ExplainerBox,
     SaveBar,
     ValidationField
   },

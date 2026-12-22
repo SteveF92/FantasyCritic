@@ -49,7 +49,8 @@ export default defineComponent({
 </script>
 
 <style scoped>
-/* The site's outlined pills: wrapping rows above the content on a narrow screen, a column beside it on a wide one. */
+/* The site's outlined pills, on grey so they stand out from the page's pattern: wrapping rows above the content on a
+   narrow screen, a column beside it on a wide one. */
 .section-nav-heading {
   margin: 0 0 0.5rem;
   font-size: 1rem;
@@ -73,13 +74,14 @@ export default defineComponent({
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--bs-primary);
   border-radius: 0.4rem;
+  background-color: rgba(50, 50, 50, 0.6);
   color: var(--bs-white);
   font-weight: bolder;
   text-decoration: none;
 }
 
 .section-nav-link:hover {
-  background-color: rgba(var(--bs-primary-rgb), 0.15);
+  background-color: color-mix(in srgb, var(--bs-primary) 15%, rgba(50, 50, 50, 0.6));
 }
 
 .section-nav-link:focus-visible {
