@@ -1,4 +1,4 @@
-import type { DraftSettingsRequest, LeagueYearSettingsRequest, NewLeagueYearStartingPointResponse } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueViewModel, LeagueYearSettingsRequest, NewLeagueYearStartingPointResponse } from '@/api/clients';
 import { computePreset, defaultNumberOfDrafts, type GameMode, type PresetInput } from '@/utilities/leagueCreationPresets';
 
 export type SameRulesAnswer = 'Yes' | 'No';
@@ -28,6 +28,7 @@ export type LeagueCreationSteps = Omit<LeagueCreationForm<never>, 'pageFields'>;
 
 // Last year's settings and drafts, which a new year's steps can start from, and the game mode they make.
 export interface LeagueCreationStartingPoint {
+  league: LeagueViewModel;
   settings: LeagueYearSettingsRequest;
   drafts: DraftSettingsRequest[];
   gameMode: GameMode;
@@ -35,7 +36,7 @@ export interface LeagueCreationStartingPoint {
 
 export function startingPointFromResponse(response: NewLeagueYearStartingPointResponse): LeagueCreationStartingPoint {
   const gameMode: GameMode = response.oneShotMode ? 'One Shot' : response.drafts.length >= 2 ? 'Multi Draft' : 'Standard';
-  return { settings: response.leagueYearSettings, drafts: response.drafts, gameMode };
+  return { league: response.league, settings: response.leagueYearSettings, drafts: response.drafts, gameMode };
 }
 
 // A new year's game mode and number of drafts start from last year's.

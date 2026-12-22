@@ -12,6 +12,7 @@ public class NewLeagueYearStartingPointResponse
     {
         Year = year;
         OneShotMode = lastLeagueYear.OneShotMode;
+        League = new LeagueViewModel(lastLeagueYear.League, true, true, false);
         var optionsForNewYear = lastLeagueYear.Options.CopyForNewLeagueYear(year);
         LeagueYearSettings = new LeagueYearSettingsRequest(optionsForNewYear, year);
         Drafts = lastLeagueYear.Drafts
@@ -22,6 +23,7 @@ public class NewLeagueYearStartingPointResponse
 
     public int Year { get; }
     public bool OneShotMode { get; }
+    public LeagueViewModel League { get; }
     public LeagueYearSettingsRequest LeagueYearSettings { get; }
     public IReadOnlyList<DraftSettingsRequest> Drafts { get; }
 }

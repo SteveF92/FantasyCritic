@@ -142,7 +142,26 @@ function startingPointResponse(oneShotMode: boolean, numberOfDrafts: number): Ne
     counterPickDraftOrderMode: 'Snake'
   };
   const defaults = buildDefaultLeagueCreationSteps(2028);
-  return { year: 2028, oneShotMode, leagueYearSettings: defaults.leagueYearSettings, drafts: Array.from({ length: numberOfDrafts }, () => ({ ...draft })) };
+  return { league: {
+    leagueID: '',
+    leagueName: '',
+    leagueManager: {
+      leagueID: '',
+      leagueName: '',
+      userID: '',
+      displayName: ''
+    },
+    isManager: false,
+    years: [],
+    activeYear: 0,
+    publicLeague: false,
+    testLeague: false,
+    customRulesLeague: false,
+    archived: false,
+    userIsInLeague: false,
+    userIsFollowingLeague: false,
+    numberOfFollowers: 0
+  }, year: 2028, oneShotMode, leagueYearSettings: defaults.leagueYearSettings, drafts: Array.from({ length: numberOfDrafts }, () => ({ ...draft })) };
 }
 
 describe("a new year's starting point", () => {

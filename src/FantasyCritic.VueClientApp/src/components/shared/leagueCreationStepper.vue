@@ -17,6 +17,9 @@
       <slot v-else name="basics-alert"></slot>
       <validationGroup ref="basicsGroup" v-model:valid="stepValidity.basics" class="text-well">
         <slot name="basics-full-width"></slot>
+        <explainerBox v-if="startingPoint"
+          >This page will renew <strong>{{ startingPoint.league.leagueName }}</strong> for {{ year }}.</explainerBox
+        >
         <ValidationField v-if="startingPoint" v-slot="{ errors }" :model-value="sameRulesAsLastYear" name="Rules Starting Point" rules="required">
           <optionCards v-model="sameRulesChoice" :options="sameRulesOptions" label="What rules do you want to use as a starting point?" wide>
             <span id="sameRulesAsLastYear-error" class="text-danger">{{ errors[0] }}</span>
