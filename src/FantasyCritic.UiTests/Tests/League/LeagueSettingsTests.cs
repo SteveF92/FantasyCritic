@@ -17,6 +17,40 @@ public sealed class LeagueSettingsTests : UiTestBase
     private static ILocator UnlimitedSwitch(IPage page, string dropLimit) =>
         page.GetByRole(AriaRole.Group, new() { Name = dropLimit, Exact = true }).GetByRole(AriaRole.Switch, new() { Name = "Unlimited" });
 
+    private const string Roster = "Roster";
+    private const string Draft = "Draft";
+    private const string InSeason = "In-Season";
+    private const string Advanced = "Advanced Settings";
+
+    private static ILocator SectionLink(IPage page, string section) =>
+        page.GetByRole(AriaRole.Navigation, new() { Name = "Year-Specific Options" }).GetByRole(AriaRole.Link).Filter(new() { HasText = section });
+
+    private static async Task OpenSectionAsync(IPage page, string section)
+    {
+        await SectionLink(page, section).ClickAsync();
+        await Expect(SectionLink(page, section)).ToHaveAttributeAsync("aria-current", "page");
+    }
+
+    private static ILocator Confirm(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" });
+
+    /// <summary>
+    /// The page stays open, and has nothing to save once the saved settings are loaded again.
+    /// </summary>
+    private static async Task SaveAsync(IPage page)
+    {
+        await Confirm(page).ClickAsync();
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
+    }
+
+    /// <summary>
+    /// The count inputs apply on change, which a fill alone doesn't fire, so this leaves the field as a person would.
+    /// </summary>
+    private static async Task FillCountAsync(ILocator input, string value)
+    {
+        await input.FillAsync(value);
+        await input.PressAsync("Tab");
+    }
+
     [Test]
     public async Task EditLeagueLoadsAndSavesSettings()
     {
@@ -27,18 +61,19 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(Ui.Heading(page, "Edit League Year Settings")).ToBeVisibleAsync();
         await Expect(page.Locator("#standardGames")).ToHaveValueAsync(LeagueScenarios.TwoPlayerSmall.StandardGames.ToString());
         await Expect(page.Locator("#counterPicks")).ToHaveValueAsync(LeagueScenarios.TwoPlayerSmall.CounterPicks.ToString());
-        await Expect(page.Locator("#gamesToDraft-0")).ToHaveValueAsync(LeagueScenarios.TwoPlayerSmall.GamesToDraft.ToString());
-        await Expect(page.Locator("#willReleaseDroppableGames")).ToBeVisibleAsync();
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
 
-        await page.Locator("#standardGames").FillAsync("4");
+        await page.Locator("#leagueYearName").FillAsync("UI Year Name");
+        await FillCountAsync(page.Locator("#standardGames"), "4");
+        await OpenSectionAsync(page, Draft);
+        await Expect(page.Locator("#gamesToDraft-0")).ToHaveValueAsync(LeagueScenarios.TwoPlayerSmall.GamesToDraft.ToString());
+        await OpenSectionAsync(page, InSeason);
+        await Expect(page.Locator("#willReleaseDroppableGames")).ToBeVisibleAsync();
         await UnlimitedSwitch(page, "Will Release").CheckAsync(new() { Force = true });
         await Expect(page.Locator("#willReleaseDroppableGames")).ToHaveCountAsync(0);
         await page.Locator("#willNotReleaseDroppableGames").FillAsync("2");
-        await page.Locator("#leagueYearName").FillAsync("UI Year Name");
-
-        await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" }).ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
-        await Expect(Ui.Heading(page, "UI Year Name", 1)).ToBeVisibleAsync();
+        await SaveAsync(page);
+        await Expect(page).ToHaveURLAsync(new Regex($"{editPath}\\?section=in-season$"));
 
         var settings = (await league.GetLeagueYearAsync()).Settings;
         using (Assert.EnterMultipleScope())
@@ -52,6 +87,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await page.GotoAsync(editPath);
         await Expect(page.Locator("#standardGames")).ToHaveValueAsync("4");
         await Expect(page.Locator("#leagueYearName")).ToHaveValueAsync("UI Year Name");
+        await OpenSectionAsync(page, InSeason);
         await Expect(UnlimitedSwitch(page, "Will Release")).ToBeCheckedAsync();
         await Expect(page.Locator("#willReleaseDroppableGames")).ToHaveCountAsync(0);
         await Expect(page.Locator("#willNotReleaseDroppableGames")).ToHaveValueAsync("2");
@@ -64,22 +100,112 @@ public sealed class LeagueSettingsTests : UiTestBase
         var editPath = $"/edit-league/{league.LeagueID}/{league.Year}";
         var page = await NewSignedInPageAsync(managerUserID, editPath);
         var enableBids = page.GetByRole(AriaRole.Checkbox, new() { Name = "Enable Bids" });
+        await OpenSectionAsync(page, InSeason);
         await Expect(enableBids).Not.ToBeCheckedAsync();
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" }).ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
+        await OpenSectionAsync(page, Roster);
+        await page.Locator("#leagueYearName").FillAsync("No Bids");
+        await SaveAsync(page);
         Assert.That((await league.GetLeagueYearAsync()).Settings.EnableBids, Is.False);
 
-        await page.GotoAsync(editPath);
+        await OpenSectionAsync(page, InSeason);
         await enableBids.CheckAsync();
         await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" }).ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
-        Assert.That((await league.GetLeagueYearAsync()).Settings.EnableBids, Is.True);
-
-        await page.GotoAsync(editPath);
+        await SaveAsync(page);
         await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
         await Expect(enableBids).ToHaveCountAsync(0);
+        Assert.That((await league.GetLeagueYearAsync()).Settings.EnableBids, Is.True);
+    }
+
+    /// <summary>
+    /// New slots get their IDs when they're saved, so the page has to load them before it saves again.
+    /// </summary>
+    [Test]
+    public async Task SavingTwiceKeepsTheSlotsAddedByTheFirstSave()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
+
+        await FillCountAsync(page.Locator("#standardGames"), "4");
+        await SaveAsync(page);
+        var slotIDs = (await league.GetLeagueYearAsync()).Settings.Slots.StandardGameSlots.Select(x => x.LeagueSlotID).ToList();
+        Assert.That(slotIDs, Has.Count.EqualTo(4));
+
+        await page.Locator("#leagueYearName").FillAsync("Saved Twice");
+        await SaveAsync(page);
+        var settings = (await league.GetLeagueYearAsync()).Settings;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.LeagueYearName, Is.EqualTo("Saved Twice"));
+            Assert.That(settings.Slots.StandardGameSlots.Select(x => x.LeagueSlotID), Is.EqualTo(slotIDs));
+        }
+    }
+
+    [Test]
+    public async Task UndoingAChangeByHandLeavesNothingToSave()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}?section=in-season");
+        await Expect(SectionLink(page, InSeason)).ToHaveAttributeAsync("aria-current", "page");
+
+        await page.Locator("#minimumBidAmount").FillAsync("5");
+        await Expect(Confirm(page)).ToBeEnabledAsync();
+        await OpenSectionAsync(page, Advanced);
+        await Expect(Confirm(page)).ToBeEnabledAsync();
+        await OpenSectionAsync(page, InSeason);
+        await page.Locator("#minimumBidAmount").FillAsync(LeagueScenarios.TwoPlayerSmall.MinimumBidAmount.ToString());
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    public async Task LeavingWithUnsavedChangesAsksFirst()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
+        var back = page.GetByRole(AriaRole.Link, new() { Name = "Back to League" });
+        var dialog = Ui.Dialog(page, "Are you sure?");
+
+        await page.Locator("#leagueYearName").FillAsync("Unsaved");
+        await back.ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(dialog).ToBeHiddenAsync();
+        await Expect(page.Locator("#leagueYearName")).ToHaveValueAsync("Unsaved");
+        await Expect(page).ToHaveURLAsync(new Regex("/edit-league/"));
+
+        await back.ClickAsync();
+        await dialog.GetByRole(AriaRole.Button).Filter(new() { HasNotText = "Cancel" }).Last.ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
+        Assert.That((await league.GetLeagueYearAsync()).Settings.LeagueYearName, Is.Null);
+    }
+
+    [Test]
+    public async Task EmptiedFieldsAreCaughtBeforeSaving()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}?section=advanced");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Counter Pick Deadline" }).ClickAsync();
+        var deadline = page.Locator("#counterPickDeadline");
+        var original = await deadline.InputValueAsync();
+        await deadline.FillAsync("");
+        await Expect(page.Locator("#counterPickDeadline-error")).Not.ToBeEmptyAsync();
+        await Expect(Confirm(page)).ToBeDisabledAsync();
+        await deadline.FillAsync(original);
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
+
+        await OpenSectionAsync(page, InSeason);
+        await page.Locator("#willReleaseDroppableGames").FillAsync("");
+        await Expect(Confirm(page)).ToBeDisabledAsync();
+
+        // By keyboard: tabbing to the switch keeps it clear of the save bar.
+        await page.Locator("#willReleaseDroppableGames").PressAsync("Tab");
+        var unlimited = UnlimitedSwitch(page, "Will Release");
+        await Expect(unlimited).ToBeFocusedAsync();
+        await page.WaitForFunctionAsync("() => document.activeElement.getBoundingClientRect().bottom <= document.querySelector('#saveBar').getBoundingClientRect().top");
+        await unlimited.PressAsync("Space");
+        await SaveAsync(page);
+        Assert.That((await league.GetLeagueYearAsync()).Settings.UnlimitedWillReleaseDroppableGames, Is.True);
     }
 
     /// <summary>
@@ -92,9 +218,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         var (league, managerUserID) = await NewLeagueAsync(SlotTestHelpers.Scenario("OneSpecialSlot", 4, 1, [["Remake"]]));
         var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}?freshSettings=true");
 
-        await page.Locator("#standardGames").FillAsync("10");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" }).ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
+        await FillCountAsync(page.Locator("#standardGames"), "10");
+        await SaveAsync(page);
 
         var settings = (await league.GetLeagueYearAsync()).Settings;
         using (Assert.EnterMultipleScope())
@@ -109,8 +234,7 @@ public sealed class LeagueSettingsTests : UiTestBase
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
         var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
-        var confirm = page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" });
-        await Expect(confirm).ToBeEnabledAsync();
+        var confirm = Confirm(page);
         var standardGames = LeagueScenarios.TwoPlayerSmall.StandardGames;
 
         await page.Locator("#counterPicks").FillAsync((standardGames + 1).ToString());
@@ -119,8 +243,9 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(confirm).ToBeDisabledAsync();
         await page.Locator("#counterPicks").FillAsync(LeagueScenarios.TwoPlayerSmall.CounterPicks.ToString());
         await page.Locator("#counterPicks").PressAsync("Tab");
-        await Expect(confirm).ToBeEnabledAsync();
+        await Expect(confirm).ToHaveCountAsync(0);
 
+        await OpenSectionAsync(page, Draft);
         await page.Locator("#gamesToDraft-0").FillAsync((standardGames + 1).ToString());
         await Expect(confirm).ToBeDisabledAsync();
         await Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = $"cannot exceed standard games ({standardGames})" })).ToBeVisibleAsync();

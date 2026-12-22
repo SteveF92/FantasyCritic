@@ -129,7 +129,7 @@
                 v-slot="{ errors }"
                 :model-value="willReleaseDroppableGames"
                 name="Will Release Droppable Games"
-                rules="required|max_value:100|integer">
+                rules="required|min_value:0|max_value:100|integer">
                 <input
                   id="willReleaseDroppableGames"
                   v-model="willReleaseDroppableGames"
@@ -153,7 +153,7 @@
                 v-slot="{ errors }"
                 :model-value="willNotReleaseDroppableGames"
                 name="Will Not Release Droppable Games"
-                rules="required|max_value:100|integer">
+                rules="required|min_value:0|max_value:100|integer">
                 <input
                   id="willNotReleaseDroppableGames"
                   v-model="willNotReleaseDroppableGames"
@@ -179,7 +179,7 @@
                 v-slot="{ errors }"
                 :model-value="unrestrictedReleaseStatusDroppableGames"
                 name="Unrestricted Droppable Games"
-                rules="required|max_value:100|integer">
+                rules="required|min_value:0|max_value:100|integer">
                 <input
                   id="unrestrictedReleaseStatusDroppableGames"
                   v-model="unrestrictedReleaseStatusDroppableGames"
@@ -255,6 +255,28 @@ const DEFAULT_COUNTER_PICK_HANDLING = 'SemiPublicBiddingSecretCounterPicks';
 
 const settingsField = modelValueFields<LeagueYearSettingsRequest>();
 
+type UnlimitedField = 'unlimitedWillReleaseDroppableGames' | 'unlimitedWillNotReleaseDroppableGames' | 'unlimitedUnrestrictedReleaseStatusDroppableGames';
+type LimitField = 'willReleaseDroppableGames' | 'willNotReleaseDroppableGames' | 'unrestrictedReleaseStatusDroppableGames';
+
+// Turning Unlimited on hides the limit, which is still sent, so one that was left empty or invalid goes to 0.
+function unlimitedField(unlimited: UnlimitedField, limit: LimitField) {
+  return {
+    get(this: { modelValue: LeagueYearSettingsRequest }): boolean {
+      return this.modelValue[unlimited];
+    },
+    set(this: { modelValue: LeagueYearSettingsRequest; updateModelValue(changes: Partial<LeagueYearSettingsRequest>): void }, value: boolean): void {
+      const current = this.modelValue[limit];
+      const limitIsValid = Number.isInteger(current) && current >= 0 && current <= 100;
+      const changes: Partial<LeagueYearSettingsRequest> = {};
+      changes[unlimited] = value;
+      if (value && !limitIsValid) {
+        changes[limit] = 0;
+      }
+      this.updateModelValue(changes);
+    }
+  };
+}
+
 interface LeagueInSeasonSettingsData {
   lastCounterPickHandling: string;
 }
@@ -322,9 +344,9 @@ export default defineComponent({
     minimumBidAmount: settingsField('minimumBidAmount'),
     tradingSystem: settingsField('tradingSystem'),
     pickupSystem: settingsField('pickupSystem'),
-    unlimitedUnrestrictedReleaseStatusDroppableGames: settingsField('unlimitedUnrestrictedReleaseStatusDroppableGames'),
-    unlimitedWillNotReleaseDroppableGames: settingsField('unlimitedWillNotReleaseDroppableGames'),
-    unlimitedWillReleaseDroppableGames: settingsField('unlimitedWillReleaseDroppableGames'),
+    unlimitedUnrestrictedReleaseStatusDroppableGames: unlimitedField('unlimitedUnrestrictedReleaseStatusDroppableGames', 'unrestrictedReleaseStatusDroppableGames'),
+    unlimitedWillNotReleaseDroppableGames: unlimitedField('unlimitedWillNotReleaseDroppableGames', 'willNotReleaseDroppableGames'),
+    unlimitedWillReleaseDroppableGames: unlimitedField('unlimitedWillReleaseDroppableGames', 'willReleaseDroppableGames'),
     unrestrictedReleaseStatusDroppableGames: settingsField('unrestrictedReleaseStatusDroppableGames'),
     willNotReleaseDroppableGames: settingsField('willNotReleaseDroppableGames'),
     willReleaseDroppableGames: settingsField('willReleaseDroppableGames'),

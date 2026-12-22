@@ -6,67 +6,68 @@
     </div>
   </header>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
-  <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
 
   <div v-if="leagueYear && !isManager" class="alert alert-danger">Only league managers can edit the league settings.</div>
-  <form v-else-if="leagueYearSettings && leagueYear" @submit.prevent>
-    <div class="text-well league-options">
-      <div class="mb-3">
-        <label for="leagueYearName" class="form-label">League Year Name (Optional)</label>
-        <input
-          id="leagueYearName"
-          v-model="leagueYearName"
-          name="League Year Name"
-          type="text"
-          class="form-control"
-          placeholder="Leave blank to use the league name"
-          aria-describedby="leagueYearName-hint" />
-        <p id="leagueYearName-hint">If set, this name will be displayed instead of the league name for this specific year only.</p>
+  <div v-else-if="form && leagueYear" class="edit-league">
+    <div class="section-sidebar">
+      <sectionNav heading="Year-Specific Options" :sections="yearSections" :current="currentSection"></sectionNav>
+    </div>
+    <!-- Every section stays mounted, so the hidden ones keep their fields and validation. New settings from the server
+         start them all again. -->
+    <form :key="timesLoaded" @submit.prevent>
+      <div ref="sections" class="text-well" tabindex="-1" :inert="saving">
+        <validationGroup v-show="currentSection === 'roster'" v-model:valid="sectionValidity.roster">
+          <div class="mb-3">
+            <leagueYearNameField v-model="form.leagueYearName"></leagueYearNameField>
+          </div>
+          <leagueRosterSettings v-model="form.leagueYearSettings" :game-mode="gameMode"></leagueRosterSettings>
+        </validationGroup>
+        <template v-if="!oneShotMode">
+          <validationGroup v-show="currentSection === 'draft'" v-model:valid="sectionValidity.draft">
+            <h2>Draft Settings</h2>
+            <div v-if="isMultiDraft" class="alert alert-info mb-0">
+              This league has multiple drafts.
+              <router-link :to="{ name: 'manageDrafts', params: { leagueid: leagueid, year: year } }">Visit the Manage Drafts page</router-link>
+              to configure draft settings (games to draft, counter picks, etc.).
+            </div>
+            <DraftCreationSettings
+              v-else-if="form.firstDraft"
+              v-model="firstDraftAsList"
+              :standard-games="form.leagueYearSettings.slots.standardGameSlots.length"
+              game-mode="Standard"
+              edit-mode
+              :bids-only-before-next-scheduled-draft="form.leagueYearSettings.enableBids && form.leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+          </validationGroup>
+          <validationGroup v-show="currentSection === 'inSeason'" v-model:valid="sectionValidity.inSeason">
+            <leagueInSeasonSettings
+              v-model="form.leagueYearSettings"
+              :game-mode="gameMode"
+              :is-multi-draft="isMultiDraft"
+              :loaded-without-bids="!leagueYear.settings.enableBids"></leagueInSeasonSettings>
+          </validationGroup>
+        </template>
+        <validationGroup v-show="currentSection === 'advanced'" v-model:valid="sectionValidity.advanced">
+          <leagueAdvancedSettings v-model="form.leagueYearSettings" :year="year" :game-mode="gameMode"></leagueAdvancedSettings>
+        </validationGroup>
       </div>
-      <leagueRosterSettings v-model="leagueYearSettings" :game-mode="gameMode"></leagueRosterSettings>
-      <section v-if="isMultiDraft" class="topic-break">
-        <h2>Draft Settings</h2>
-        <div class="alert alert-info">
-          This league has multiple drafts.
-          <router-link :to="{ name: 'manageDrafts', params: { leagueid: leagueid, year: year } }">Visit the Manage Drafts page</router-link>
-          to configure draft settings (games to draft, counter picks, etc.).
+
+      <div v-if="hasUnsavedChanges || !yearIsValid" id="saveBar" class="save-bar">
+        <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
+        <div v-if="!yearIsValid" class="alert alert-warning">
+          <p :class="{ 'mb-0': settingsProblems.length === 0 }">Some of your settings are invalid.</p>
+          <ul v-if="settingsProblems.length > 0" class="mb-0">
+            <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
+          </ul>
         </div>
-      </section>
-      <section v-else-if="firstDraft && !oneShotMode" class="topic-break">
-        <h2>Draft Settings</h2>
-        <DraftCreationSettings
-          v-model="firstDraftAsList"
-          :standard-games="leagueYearSettings.slots.standardGameSlots.length"
-          game-mode="Standard"
-          edit-mode
-          :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-      </section>
-      <leagueInSeasonSettings
-        v-model="leagueYearSettings"
-        class="topic-break"
-        :game-mode="gameMode"
-        :is-multi-draft="isMultiDraft"
-        :loaded-without-bids="!leagueYear.settings.enableBids"></leagueInSeasonSettings>
-      <leagueAdvancedSettings v-model="leagueYearSettings" class="topic-break" :year="year" :game-mode="gameMode"></leagueAdvancedSettings>
-    </div>
-
-    <div v-if="settingsProblems.length > 0" class="alert alert-warning">
-      <p>Some of your settings are invalid.</p>
-      <ul class="mb-0">
-        <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
-      </ul>
-    </div>
-    <div v-else-if="!formMeta.valid" class="alert alert-warning">Some of your settings are invalid.</div>
-
-    <div class="mb-3">
-      <b-button class="col-10 offset-1" variant="primary" :disabled="!leagueYearIsValid || submit.isBusy" @click="postRequest">Confirm Settings</b-button>
-    </div>
-  </form>
+        <b-button class="w-100" variant="primary" :disabled="!yearIsValid || saving" @click="saveYear">Confirm Settings</b-button>
+      </div>
+    </form>
+  </div>
   <loadingSpinner v-else-if="load.isBusy" />
 </template>
 <script lang="ts">
 import { defineComponent } from 'vue';
-import type { RouteLocationNormalized } from 'vue-router';
+import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router';
 
 import {
   leagueClient,
@@ -77,17 +78,23 @@ import {
   type LeagueYearSettingsResponse,
   type LeagueYearViewModel
 } from '@/api/clients';
+import { changedSections, type EditLeagueYearForm, type YearSectionKey } from '@/utilities/editLeagueForm';
 import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
 import { draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
+import { stepParam } from '@/utilities/stepper';
+import { makeToast } from '@/utilities/toast';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import SectionNav, { type NavSection } from '@/components/generic/sectionNav.vue';
+import ValidationGroup from '@/components/generic/validationGroup.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
 import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
 import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
+import LeagueYearNameField from '@/components/leagueSettings/leagueYearNameField.vue';
 import { useRequest } from '@/composables/useRequest';
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import { parseNumberParam } from '@/router';
-import { useValidationForm } from '@/validation';
 
 definePage({
   name: 'editLeague',
@@ -138,24 +145,55 @@ function settingsRequestFromResponse(settings: LeagueYearSettingsResponse): Leag
   };
 }
 
+function firstDraftFromLeagueYear(leagueYear: LeagueYearViewModel): DraftSettingsRequest | null {
+  if (leagueYear.drafts.length !== 1) {
+    return null;
+  }
+  const { slots } = leagueYear.settings;
+  const [draft] = leagueYear.drafts;
+  const firstDraft = {
+    name: draft.name,
+    scheduledDate: draft.scheduledDate ?? undefined,
+    gamesToDraft: draft.gamesToDraft,
+    counterPicksToDraft: draft.counterPicksToDraft,
+    counterPicksMustBeFromThisDraft: draft.counterPicksMustBeFromThisDraft,
+    standardGameDraftOrderMode: draft.standardGameDraftOrderMode,
+    counterPickDraftOrderMode: draft.counterPickDraftOrderMode
+  };
+  return leagueYear.settings.oneShotMode ? buildOneShotDraft(slots.standardGameSlots.length, slots.counterPickSlots.length, firstDraft) : firstDraft;
+}
+
+function formFromLeagueYear(leagueYear: LeagueYearViewModel): EditLeagueYearForm {
+  return {
+    leagueYearName: leagueYear.settings.leagueYearName ?? '',
+    leagueYearSettings: settingsRequestFromResponse(leagueYear.settings),
+    firstDraft: firstDraftFromLeagueYear(leagueYear)
+  };
+}
+
 interface EditLeagueData {
-  leagueYearSettings: LeagueYearSettingsRequest | null;
-  leagueYearName: string | null;
   leagueYear: LeagueYearViewModel | null;
-  firstDraft: DraftSettingsRequest | null;
+  form: EditLeagueYearForm | null;
+  // Counts each time the form is filled from the server.
+  timesLoaded: number;
+  sectionValidity: Record<YearSectionKey, boolean>;
+  // From the save until the saved settings are loaded again.
+  saving: boolean;
 }
 
 export default defineComponent({
   setup() {
-    const { meta: formMeta } = useValidationForm();
-    return { load: useRequest(), submit: useRequest(), formMeta };
+    return { unsavedChanges: useUnsavedChanges('STEVEWRITES', 'STEVEWRITES'), load: useRequest(), submit: useRequest() };
   },
   components: {
-    LoadingSpinner,
-    LeagueRosterSettings,
-    LeagueInSeasonSettings,
+    DraftCreationSettings,
     LeagueAdvancedSettings,
-    DraftCreationSettings
+    LeagueInSeasonSettings,
+    LeagueRosterSettings,
+    LeagueYearNameField,
+    LoadingSpinner,
+    SectionNav,
+    ValidationGroup
   },
   props: {
     leagueid: { type: String, required: true },
@@ -163,54 +201,85 @@ export default defineComponent({
   },
   data(): EditLeagueData {
     return {
-      leagueYearSettings: null,
-      leagueYearName: null,
       leagueYear: null,
-      firstDraft: null
+      form: null,
+      timesLoaded: 0,
+      sectionValidity: { roster: true, draft: true, inSeason: true, advanced: true },
+      saving: false
     };
   },
   computed: {
-    settingsProblems(): string[] {
-      if (!this.leagueYearSettings || !this.leagueYear) {
-        return [];
-      }
-
-      const drafts = !this.isMultiDraft && this.firstDraft ? [this.firstDraft] : this.leagueYear.drafts;
-      return draftSettingsProblems(this.leagueYearSettings, this.gameMode, drafts);
-    },
-    leagueYearIsValid(): boolean {
-      return !!this.leagueYearSettings && this.formMeta.valid && this.settingsProblems.length === 0;
-    },
     isManager(): boolean {
       return this.leagueYear?.league.isManager ?? false;
     },
     oneShotMode(): boolean {
       return this.leagueYear?.settings.oneShotMode ?? false;
     },
+    isMultiDraft(): boolean {
+      return (this.leagueYear?.drafts.length ?? 0) >= 2;
+    },
     gameMode(): GameMode {
       return this.oneShotMode ? 'One Shot' : this.isMultiDraft ? 'Multi Draft' : 'Standard';
     },
     firstDraftAsList: {
       get(): DraftSettingsRequest[] {
-        return this.firstDraft ? [this.firstDraft] : [];
+        return this.form?.firstDraft ? [this.form.firstDraft] : [];
       },
-      set(val: DraftSettingsRequest[]) {
-        this.firstDraft = val[0] ?? null;
+      set(drafts: DraftSettingsRequest[]) {
+        if (this.form) {
+          this.form.firstDraft = drafts[0] ?? null;
+        }
       }
     },
-    isMultiDraft(): boolean {
-      return (this.leagueYear?.drafts?.length ?? 0) >= 2;
+    settingsProblems(): string[] {
+      if (!this.form || !this.leagueYear) {
+        return [];
+      }
+      const drafts = this.form.firstDraft ? [this.form.firstDraft] : this.leagueYear.drafts;
+      return draftSettingsProblems(this.form.leagueYearSettings, this.gameMode, drafts);
+    },
+    yearIsValid(): boolean {
+      return Object.values(this.sectionValidity).every((valid) => valid) && this.settingsProblems.length === 0;
+    },
+    changedYearSections(): YearSectionKey[] {
+      return this.form && this.leagueYear ? changedSections(formFromLeagueYear(this.leagueYear), this.form) : [];
+    },
+    hasUnsavedChanges(): boolean {
+      return this.changedYearSections.length > 0;
+    },
+    yearSections(): NavSection[] {
+      const sections: { key: YearSectionKey; title: string }[] = [
+        { key: 'roster', title: 'Roster' },
+        { key: 'draft', title: 'Draft' },
+        { key: 'inSeason', title: 'In-Season' },
+        { key: 'advanced', title: 'Advanced Settings' }
+      ];
+      return sections
+        .filter(({ key }) => !this.oneShotMode || (key !== 'draft' && key !== 'inSeason'))
+        .map(({ key, title }) => ({
+          key,
+          title,
+          to: this.sectionRoute(key),
+          changed: this.changedYearSections.includes(key),
+          problem: !this.sectionValidity[key] || (key === 'draft' && this.settingsProblems.length > 0)
+        }));
+    },
+    currentSection(): string {
+      return this.yearSections.find((section) => stepParam(section.key) === this.$route.query.section)?.key ?? 'roster';
     }
   },
   watch: {
-    leagueYearSettings: {
-      deep: true,
-      handler() {
-        this.syncOneShotDraft();
+    // A One Shot league's draft takes its whole roster.
+    'form.leagueYearSettings.slots'(slots: LeagueYearSettingsRequest['slots'] | undefined) {
+      if (this.oneShotMode && this.form && slots) {
+        this.form.firstDraft = buildOneShotDraft(slots.standardGameSlots.length, slots.counterPickSlots.length, this.form.firstDraft ?? undefined);
       }
     },
-    oneShotMode() {
-      this.syncOneShotDraft();
+    hasUnsavedChanges: {
+      flush: 'sync',
+      handler(hasUnsavedChanges: boolean) {
+        this.unsavedChanges = hasUnsavedChanges;
+      }
     },
     leagueid() {
       this.startOver();
@@ -223,84 +292,99 @@ export default defineComponent({
     await this.fetchLeagueYear();
   },
   methods: {
+    sectionRoute(key: YearSectionKey): RouteLocationRaw {
+      return { name: 'editLeague', params: { leagueid: this.leagueid, year: this.year }, query: key === 'roster' ? {} : { section: stepParam(key) } };
+    },
     async startOver(): Promise<void> {
       this.leagueYear = null;
-      this.leagueYearSettings = null;
-      this.leagueYearName = null;
-      this.firstDraft = null;
+      this.form = null;
+      this.saving = false;
       this.submit.reset();
       await this.fetchLeagueYear();
     },
-    syncOneShotDraft(): void {
-      if (!this.oneShotMode || !this.leagueYearSettings) {
-        return;
-      }
-      this.firstDraft = buildOneShotDraft(this.leagueYearSettings.slots.standardGameSlots.length, this.leagueYearSettings.slots.counterPickSlots.length, this.firstDraft ?? undefined);
-    },
-    async fetchLeagueYear(): Promise<void> {
+    async fetchLeagueYear(): Promise<boolean> {
       const result = await this.load.makeRequest(() => leagueClient.getLeagueYear(this.leagueid, this.year, undefined), 'Something went wrong when loading the league.');
-      if (!result.ok) {
-        return;
+      if (result.ok) {
+        this.leagueYear = result.value;
+        this.form = formFromLeagueYear(result.value);
+        this.timesLoaded++;
       }
-
-      const leagueYear = result.value;
-      this.leagueYear = leagueYear;
-      this.leagueYearSettings = settingsRequestFromResponse(leagueYear.settings);
-      this.leagueYearName = leagueYear.settings.leagueYearName ?? null;
-      if (!this.isMultiDraft && leagueYear.drafts && leagueYear.drafts.length > 0) {
-        const d = leagueYear.drafts[0];
-        this.firstDraft = {
-          name: d.name,
-          scheduledDate: d.scheduledDate ?? undefined,
-          gamesToDraft: d.gamesToDraft,
-          counterPicksToDraft: d.counterPicksToDraft,
-          counterPicksMustBeFromThisDraft: d.counterPicksMustBeFromThisDraft,
-          standardGameDraftOrderMode: d.standardGameDraftOrderMode,
-          counterPickDraftOrderMode: d.counterPickDraftOrderMode
-        };
-      }
-      this.syncOneShotDraft();
+      return result.ok;
     },
-    async postRequest(): Promise<void> {
-      if (!this.leagueYear || !this.leagueYearSettings) {
-        throw new Error('League Year settings not initialized');
-      }
-      if (!this.leagueYearIsValid) {
+    async saveYear(): Promise<void> {
+      if (!this.form || !this.yearIsValid || this.saving) {
         return;
-      }
-
-      let firstDraft: DraftSettingsRequest | undefined;
-      if (!this.isMultiDraft) {
-        if (!this.firstDraft) {
-          throw new Error('Draft settings are not properly configured.');
-        }
-        firstDraft = this.firstDraft;
       }
 
       const request: EditLeagueYearRequest = {
         leagueID: this.leagueid,
         year: this.year,
-        leagueYearName: this.leagueYearName || undefined,
-        leagueYearSettings: this.leagueYearSettings,
-        firstDraft: firstDraft
+        leagueYearName: this.form.leagueYearName.trim() || undefined,
+        leagueYearSettings: this.form.leagueYearSettings,
+        firstDraft: this.form.firstDraft ?? undefined
       };
+      this.saving = true;
       const result = await this.submit.makeRequest(() => leagueManagerClient.editLeagueYearSettings(request), 'Something went wrong when saving the settings.');
       if (!result.ok) {
-        window.scroll({
-          top: 0,
-          left: 0,
-          behavior: 'smooth'
-        });
+        this.saving = false;
         return;
       }
 
-      this.$router.push({ name: 'league', params: { leagueid: this.leagueid, year: this.year } });
+      makeToast('STEVEWRITES', 'success');
+      // The new slots have their IDs only now, and saving again without them would replace those slots.
+      const reloaded = await this.fetchLeagueYear();
+      this.saving = false;
+      if (!reloaded) {
+        // Another league or year being loaded overtakes this one without an error.
+        if (this.load.errorInfo) {
+          this.form = null;
+        }
+        return;
+      }
+      await this.$nextTick();
+      (this.$refs.sections as HTMLElement | undefined)?.focus({ preventScroll: true });
     }
   }
 });
 </script>
 <style scoped>
-.league-options {
-  margin-bottom: 10px;
+.edit-league {
+  display: grid;
+  gap: 1rem;
+}
+
+.edit-league > form {
+  min-width: 0;
+}
+
+.text-well:focus {
+  outline: none;
+}
+
+/* Tabbing to a control scrolls it clear of the save bar. */
+.text-well :deep(:is(a, button, input, select, textarea)) {
+  scroll-margin-bottom: 11rem;
+}
+
+/* In view however long the section is. */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding: 1rem 0;
+  background-color: rgb(var(--bs-dark-rgb));
+}
+
+@media (min-width: 992px) {
+  .edit-league {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .section-sidebar {
+    position: sticky;
+    top: calc(var(--top-nav-height, 0px) + 1rem);
+    align-self: start;
+  }
 }
 </style>

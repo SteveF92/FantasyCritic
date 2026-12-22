@@ -1,5 +1,5 @@
 <template>
-  <div v-if="row" class="setting-row" :class="{ changed }">
+  <div class="setting-row" :class="{ changed }">
     <button type="button" class="setting-row-header" :aria-expanded="open" :aria-controls="bodyId" @click="open = !open">
       <span class="setting-row-name">{{ label }}</span>
       <span class="setting-row-value">
@@ -18,16 +18,6 @@
       </div>
     </BCollapse>
   </div>
-  <div v-else class="setting-field">
-    <label v-if="fieldId" :for="fieldId" class="form-label">
-      {{ label }}
-      <span v-if="legacy" class="legacy-marker">
-        <font-awesome-icon icon="triangle-exclamation" aria-hidden="true" />
-        <span class="visually-hidden">Legacy Setting</span>
-      </span>
-    </label>
-    <slot></slot>
-  </div>
 </template>
 
 <script lang="ts">
@@ -41,7 +31,6 @@ export default defineComponent({
   props: {
     label: { type: String, required: true },
     fieldId: { type: String, default: undefined },
-    row: { type: Boolean },
     value: { type: String, default: '' },
     changed: { type: Boolean },
     // Set to an option that's still allowed but no longer recommended.
@@ -67,14 +56,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-label {
-  font-size: 18px;
-}
-
-.setting-field:not(:last-child) {
-  margin-bottom: 1rem;
-}
-
 .setting-row {
   border-top: 1px solid var(--bs-border-color);
 }

@@ -125,7 +125,7 @@
     </template>
     <template #advanced>
       <validationGroup ref="advancedGroup" v-model:valid="stepValidity.advanced" class="text-well">
-        <leagueAdvancedSettings :model-value="leagueYearSettings" :year="year" :game-mode="presetInput.gameMode" rows @update:model-value="updateAdvancedSettings"></leagueAdvancedSettings>
+        <leagueAdvancedSettings :model-value="leagueYearSettings" :year="year" :game-mode="presetInput.gameMode" @update:model-value="updateAdvancedSettings"></leagueAdvancedSettings>
         <b-alert v-if="legacyNeedsAcknowledging" variant="warning" :model-value="true" class="mt-3 mb-0">
           <p>You've chosen at least one "legacy" option. You're allowed to choose these, but you should be really sure that this is what you want first.</p>
           <div class="button-row">

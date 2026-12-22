@@ -18,7 +18,7 @@ function mountSettings(settings: Partial<LeagueYearSettingsRequest>, props: Part
       ...props,
       'onUpdate:modelValue': (modelValue: LeagueYearSettingsRequest) => wrapper.setProps({ modelValue })
     },
-    global: { components: { ValidationField }, stubs: { FontAwesomeIcon: true, BFormCheckbox: { template: '<div><slot /></div>' } } }
+    global: { components: { ValidationField }, stubs: { FontAwesomeIcon: true, BFormCheckbox: { name: 'BFormCheckbox', template: '<div><slot /></div>' } } }
   });
   return wrapper;
 }
@@ -64,6 +64,18 @@ describe('leagueInSeasonSettings', () => {
     expect(mountSettings({}, oneDraft).text()).not.toContain('Enable Bids');
     expect(mountSettings({ enableBids: false }, { ...oneDraft, loadedWithoutBids: true }).text()).toContain('Enable Bids');
     expect(mountSettings({ enableBids: true }, { ...oneDraft, loadedWithoutBids: true }).text()).toContain('Enable Bids');
+  });
+
+  it('clears an emptied drop limit when Unlimited hides it, but keeps a good one', async () => {
+    const wrapper = mountSettings({ willReleaseDroppableGames: 2, willNotReleaseDroppableGames: 3 });
+    await wrapper.find('#willReleaseDroppableGames').setValue('');
+    for (const checkbox of wrapper.findAllComponents({ name: 'BFormCheckbox' }).filter((x) => x.text() === 'Unlimited')) {
+      checkbox.vm.$emit('update:modelValue', true);
+      await wrapper.vm.$nextTick();
+    }
+    const settings = wrapper.props('modelValue');
+    expect(settings.unlimitedWillReleaseDroppableGames && settings.unlimitedWillNotReleaseDroppableGames).toBe(true);
+    expect([settings.willReleaseDroppableGames, settings.willNotReleaseDroppableGames]).toEqual([0, 3]);
   });
 
   it('sets the trading system', async () => {

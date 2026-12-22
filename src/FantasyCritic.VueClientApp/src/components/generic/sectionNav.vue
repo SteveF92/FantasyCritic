@@ -1,0 +1,95 @@
+<template>
+  <nav :aria-labelledby="headingId">
+    <h2 :id="headingId" class="section-nav-heading">{{ heading }}</h2>
+    <ul class="section-nav-list">
+      <li v-for="section in sections" :key="section.key">
+        <router-link v-slot="{ href, navigate }" :to="section.to" custom>
+          <a :href="href" class="section-nav-link" :class="{ current: section.key === current }" :aria-current="section.key === current ? 'page' : undefined" @click="navigate">
+            <span>{{ section.title }}</span>
+            <span v-if="section.problem" class="section-nav-marker problem">
+              <font-awesome-icon icon="exclamation-triangle" aria-hidden="true" />
+              <span class="visually-hidden">STEVEWRITES</span>
+            </span>
+            <span v-else-if="section.changed" class="section-nav-marker changed">
+              <font-awesome-icon icon="pen" aria-hidden="true" />
+              <span class="visually-hidden">STEVEWRITES</span>
+            </span>
+          </a>
+        </router-link>
+      </li>
+    </ul>
+  </nav>
+</template>
+
+<script lang="ts">
+import { defineComponent, useId, type PropType } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
+
+export interface NavSection {
+  key: string;
+  title: string;
+  to: RouteLocationRaw;
+  changed?: boolean;
+  problem?: boolean;
+}
+
+// One headed group of links to a page's sections, marking those with unsaved changes or a problem. router-link's own
+// aria-current ignores the query, where the section is, so the page says which one is current.
+export default defineComponent({
+  props: {
+    heading: { type: String, required: true },
+    sections: { type: Array as PropType<NavSection[]>, required: true },
+    current: { type: String, required: true }
+  },
+  setup() {
+    return { headingId: useId() };
+  }
+});
+</script>
+
+<style scoped>
+.section-nav-heading {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.section-nav-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid transparent;
+  color: inherit;
+  text-decoration: none;
+}
+
+.section-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.section-nav-link.current {
+  border-left-color: var(--bs-primary);
+  background-color: rgba(255, 255, 255, 0.1);
+  font-weight: bold;
+}
+
+.section-nav-marker svg {
+  margin-right: 0;
+}
+
+.problem {
+  color: var(--bs-warning);
+}
+
+.changed {
+  color: var(--bs-primary);
+}
+</style>

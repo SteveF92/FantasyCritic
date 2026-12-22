@@ -60,7 +60,7 @@ from words already on the site.
 | Step | State |
 |---|---|
 | 1 Opening the page changes nothing | Done |
-| 2 The sidebar and the year's save | Not started |
+| 2 The sidebar and the year's save | Done, with its words left for Steve |
 | 3 General League Options | Not started |
 | 4 Leaving One Shot | Not started |
 | 5 Tests and screenshots | Not started |
@@ -108,6 +108,19 @@ How it came out (2026-12-21):
   now see which section is the problem.
 
 Done when each section saves, a hand-undone edit hides the bar, and leaving with changes asks.
+
+How it came out (2026-12-21):
+
+- `sectionNav.vue` (generic) is one headed group of links; Step 3 adds the second. `editLeagueForm.ts` says which sections
+  have changed, and `useUnsavedChanges.ts` asks before leaving. The section is in the URL as `?section=in-season`.
+- Advanced Settings shows the create pages' rows. That was the collapse's last use, so the setting that chose between
+  them is gone from `leagueAdvancedSettings.vue` and `advancedSetting.vue`.
+- League Year Name is the create pages' field, whose hint has one more sentence than the page's own had.
+- Until Step 4, a One Shot league lists only Roster and Advanced Settings: the page hid the other two before as well.
+- The two checks for FB8 are in the shared sections, so the create and renew pages have them too. A drop limit below 0 is
+  now caught in the page as well.
+- Controls keep clear of the save bar when tabbed to.
+- The tests that could have waited for Step 5 are in already: a second save, undoing by hand, leaving, and emptied fields.
 
 ## Step 3: General League Options
 
