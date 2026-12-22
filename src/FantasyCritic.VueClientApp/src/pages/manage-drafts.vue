@@ -14,7 +14,7 @@
 
     <template v-else>
       <div v-for="draft in leagueYear.drafts" :key="draft.draftID" class="mb-3">
-        <b-card>
+        <div class="text-well">
           <div class="draft-card-header">
             <h2>Draft {{ draft.draftNumber }}: {{ draft.name }}</h2>
             <b-badge :variant="statusVariant(draft)">{{ statusLabel(draft) }}</b-badge>
@@ -34,12 +34,20 @@
                 <dt>Counter Picks to Draft:</dt>
                 <dd>{{ draft.counterPicksToDraft }}</dd>
               </div>
-              <div v-if="leagueYear.drafts.length > 1 && draft.counterPicksToDraft > 0">
+              <div>
+                <dt>Draft Style for Standard Games:</dt>
+                <dd>{{ draft.standardGameDraftOrderMode }}</dd>
+              </div>
+              <div v-if="draft.counterPicksToDraft > 0">
+                <dt>Draft Style for Counter Picks:</dt>
+                <dd>{{ draft.counterPickDraftOrderMode }}</dd>
+              </div>
+              <div v-if="draft.draftNumber > 1 && draft.counterPicksToDraft > 0">
                 <dt>Counter Picks From This Draft Only:</dt>
                 <dd>{{ draft.counterPicksMustBeFromThisDraft ? 'Yes' : 'No' }}</dd>
               </div>
             </dl>
-            <div class="button-row mt-2">
+            <div v-if="!yearFinished" class="button-row mt-2">
               <b-button v-if="editingDraftId === null" size="sm" variant="info" @click="startEdit(draft)">Edit</b-button>
               <b-button
                 v-if="editingDraftId === null && deletingDraftId === null && draft.draftNumber > 1 && draft.playStatus === 'NotStartedDraft'"
@@ -68,6 +76,7 @@
           <ValidationForm v-else v-slot="{ meta }" as="">
             <form class="mt-2" @submit.prevent="submitEdit(draft, meta.valid)">
               <b-alert v-if="edit.errorInfo" variant="danger" :model-value="true">{{ edit.errorInfo }}</b-alert>
+              <b-alert v-if="editTooManyGames" variant="warning" :model-value="true">{{ editTooManyGames }}</b-alert>
               <div class="mb-3">
                 <label class="form-label" for="editDraftName">Draft Name</label>
                 <ValidationField v-slot="{ errors }" :model-value="editForm.name" name="Draft Name" rules="required">
@@ -75,66 +84,32 @@
                   <span id="editDraftName-error" class="text-danger">{{ errors[0] }}</span>
                 </ValidationField>
               </div>
-              <div class="mb-3">
-                <label class="form-label" for="editDraftScheduledDate">Scheduled Date (optional)</label>
-                <input id="editDraftScheduledDate" v-model="editForm.scheduledDate" type="date" class="form-control" />
-              </div>
-              <div class="mb-3">
-                <label class="form-label" for="editDraftGamesToDraft">Games to Draft</label>
-                <ValidationField v-slot="{ errors }" :model-value="editForm.gamesToDraft" name="Games to Draft" rules="required|min_value:0|max_value:50|integer">
-                  <input
-                    id="editDraftGamesToDraft"
-                    v-model.number="editForm.gamesToDraft"
-                    type="number"
-                    class="form-control"
-                    :disabled="draft.playStatus !== 'NotStartedDraft'"
-                    aria-describedby="editDraftGamesToDraft-error editDraftStarted-hint" />
-                  <span id="editDraftGamesToDraft-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-                <small v-if="draft.playStatus !== 'NotStartedDraft'" id="editDraftStarted-hint" class="text-body-secondary">Cannot change after draft has started.</small>
-              </div>
-              <div class="mb-3">
-                <label class="form-label" for="editDraftCounterPicksToDraft">Counter Picks to Draft</label>
-                <ValidationField
-                  v-slot="{ errors }"
-                  :model-value="editForm.counterPicksToDraft"
-                  name="Counter Picks to Draft"
-                  :rules="`required|min_value:0|max_value:${counterPicksToDraftLimit(editForm)}|integer`">
-                  <input
-                    id="editDraftCounterPicksToDraft"
-                    v-model.number="editForm.counterPicksToDraft"
-                    type="number"
-                    class="form-control"
-                    :disabled="draft.playStatus !== 'NotStartedDraft'"
-                    aria-describedby="editDraftCounterPicksToDraft-error" />
-                  <span id="editDraftCounterPicksToDraft-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </div>
-              <div v-if="leagueYear.drafts.length > 1 && editForm.counterPicksToDraft > 0" class="mb-3">
-                <b-form-checkbox v-model="editForm.counterPicksMustBeFromThisDraft" :disabled="draft.playStatus !== 'NotStartedDraft'">
-                  <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
-                  <p>
-                    If checked, all of the counter picks included in this draft must be of the standard games taken in this draft. If you don't enable this, players will be able to counter pick a game
-                    that was drafted in a previous draft. It's recommended that you keep this enabled.
-                  </p>
-                </b-form-checkbox>
-              </div>
-              <div v-if="editDraftProblem" class="alert alert-warning">{{ editDraftProblem }}</div>
+              <draftFields
+                v-model:styles-unlocked="editStylesUnlocked"
+                :model-value="editForm"
+                id-suffix="edit"
+                :first-draft="draft.draftNumber === 1"
+                :date-required="draft.draftNumber > 1 && laterDraftsNeedDates"
+                allow-no-games
+                :started="draft.playStarted"
+                @update:model-value="(changed) => Object.assign(editForm, changed)"></draftFields>
+              <div v-for="problem in editDraftProblems" :key="problem" class="alert alert-warning">{{ problem }}</div>
               <div class="button-row">
-                <b-button type="submit" size="sm" variant="primary" :disabled="!meta.valid || !!editDraftProblem || edit.isBusy">Save</b-button>
+                <b-button type="submit" size="sm" variant="primary" :disabled="!meta.valid || editDraftProblems.length > 0 || edit.isBusy">Save</b-button>
                 <b-button size="sm" variant="secondary" :disabled="edit.isBusy" @click="cancelEdit()">Cancel</b-button>
               </div>
             </form>
           </ValidationForm>
-        </b-card>
+        </div>
       </div>
 
-      <section v-if="!activeDraft" class="topic-break">
+      <section v-if="!yearFinished && !activeDraft" class="topic-break">
         <h2>Add Another Draft</h2>
         <b-alert v-if="create.errorInfo" variant="danger" :model-value="true">{{ create.errorInfo }}</b-alert>
         <ValidationForm v-slot="{ meta, resetForm }" as="">
           <form @submit.prevent>
-            <b-card>
+            <div class="text-well">
+              <b-alert v-if="newTooManyGames" variant="warning" :model-value="true">{{ newTooManyGames }}</b-alert>
               <div class="mb-3">
                 <label class="form-label" for="newDraftName">Draft Name</label>
                 <ValidationField v-slot="{ errors }" :model-value="newDraft.name" name="Draft Name" rules="required">
@@ -142,52 +117,24 @@
                   <span id="newDraftName-error" class="text-danger">{{ errors[0] }}</span>
                 </ValidationField>
               </div>
-              <div class="mb-3">
-                <label class="form-label" for="newDraftScheduledDate">Scheduled Date (optional)</label>
-                <input id="newDraftScheduledDate" v-model="newDraft.scheduledDate" type="date" class="form-control" />
-              </div>
-              <div class="mb-3">
-                <label class="form-label" for="newDraftGamesToDraft">Games to Draft</label>
-                <ValidationField v-slot="{ errors }" :model-value="newDraft.gamesToDraft" name="Games to Draft" rules="required|min_value:0|max_value:50|integer">
-                  <input id="newDraftGamesToDraft" v-model.number="newDraft.gamesToDraft" type="number" min="0" class="form-control" aria-describedby="newDraftGamesToDraft-error" />
-                  <span id="newDraftGamesToDraft-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </div>
-              <div class="mb-3">
-                <label class="form-label" for="newDraftCounterPicksToDraft">Counter Picks to Draft</label>
-                <ValidationField
-                  v-slot="{ errors }"
-                  :model-value="newDraft.counterPicksToDraft"
-                  name="Counter Picks to Draft"
-                  :rules="`required|min_value:0|max_value:${counterPicksToDraftLimit(newDraft)}|integer`">
-                  <input
-                    id="newDraftCounterPicksToDraft"
-                    v-model.number="newDraft.counterPicksToDraft"
-                    type="number"
-                    min="0"
-                    class="form-control"
-                    aria-describedby="newDraftCounterPicksToDraft-error" />
-                  <span id="newDraftCounterPicksToDraft-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </div>
-              <div v-if="newDraft.counterPicksToDraft > 0" class="mb-3">
-                <b-form-checkbox v-model="newDraft.counterPicksMustBeFromThisDraft">
-                  <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
-                  <p>
-                    If checked, all of the counter picks included in this draft must be of the standard games taken in this draft. If you don't enable this, players will be able to counter pick a game
-                    that was drafted in a previous draft. It's recommended that you keep this enabled.
-                  </p>
-                </b-form-checkbox>
-              </div>
+              <draftFields
+                v-model:styles-unlocked="newStylesUnlocked"
+                :model-value="newDraft"
+                id-suffix="new"
+                :first-draft="false"
+                :date-required="laterDraftsNeedDates"
+                allow-no-games
+                explain-styles
+                @update:model-value="(changed) => Object.assign(newDraft, changed)"></draftFields>
               <div class="mb-3">
                 <label class="form-label" for="newDraftAdditionalStandardGames">Additional Standard Games</label>
                 <div id="newDraftAdditionalStandardGames-hint" class="alert alert-info">
                   If you want, you can expand the total roster size to make room for this draft's picks. If you already have all the slots you want set up, you can leave this at 0.
                 </div>
-                <ValidationField v-slot="{ errors }" :model-value="newDraft.additionalStandardGames" name="Additional Standard Games" rules="required|min_value:0|integer">
+                <ValidationField v-slot="{ errors }" :model-value="additionalStandardGames" name="Additional Standard Games" rules="required|min_value:0|integer">
                   <input
                     id="newDraftAdditionalStandardGames"
-                    v-model.number="newDraft.additionalStandardGames"
+                    v-model.number="additionalStandardGames"
                     type="number"
                     min="0"
                     class="form-control"
@@ -199,12 +146,12 @@
                 <label class="form-label" for="newDraftAdditionalCounterPicks">Additional Counter Picks</label>
                 <ValidationField
                   v-slot="{ errors }"
-                  :model-value="newDraft.additionalCounterPicks"
+                  :model-value="additionalCounterPicks"
                   name="Additional Counter Picks"
-                  :rules="`required|min_value:0|max_value:${additionalCounterPicksLimit(leagueYear.settings, newDraft.additionalStandardGames)}|integer`">
+                  :rules="`required|min_value:0|max_value:${additionalCounterPicksLimit(currentSlotCounts, additionalStandardGames)}|integer`">
                   <input
                     id="newDraftAdditionalCounterPicks"
-                    v-model.number="newDraft.additionalCounterPicks"
+                    v-model.number="additionalCounterPicks"
                     type="number"
                     min="0"
                     class="form-control"
@@ -212,26 +159,15 @@
                   <span id="newDraftAdditionalCounterPicks-error" class="text-danger">{{ errors[0] }}</span>
                 </ValidationField>
               </div>
-              <div class="mb-3" role="group" aria-labelledby="newSpecialSlots-label">
-                <span id="newSpecialSlots-label" class="form-label d-inline-block fw-bold">New Special Slots (optional)</span>
-                <specialGameSlotSelector v-model="newDraft.newSpecialGameSlots"></specialGameSlotSelector>
-                <b-alert :model-value="true" variant="warning" v-if="specialSlotsExceedStandardGames" class="mt-2">
-                  You are adding {{ newSpecialSlotCount }} special slot{{ newSpecialSlotCount !== 1 ? 's' : '' }} but only {{ newDraft.additionalStandardGames }} additional standard game{{
-                    newDraft.additionalStandardGames !== 1 ? 's' : ''
-                  }}. You must add at least as many 'Additional Standard Games' as new special slots, otherwise the new special slots would convert existing standard slots into special slots.
-                </b-alert>
-              </div>
               <div v-for="problem in newDraftProblems" :key="problem" class="alert alert-warning">{{ problem }}</div>
               <div class="text-end">
-                <b-button variant="success" :disabled="!meta.valid || newDraftProblems.length > 0 || specialSlotsExceedStandardGames || create.isBusy" @click="submitNewDraft(meta.valid, resetForm)">
-                  Add Draft
-                </b-button>
+                <b-button variant="success" :disabled="!meta.valid || newDraftProblems.length > 0 || create.isBusy" @click="submitNewDraft(meta.valid, resetForm)"> Add Draft </b-button>
               </div>
-            </b-card>
+            </div>
           </form>
         </ValidationForm>
       </section>
-      <div v-else class="alert alert-info topic-break">You cannot add a draft while one is in progress.</div>
+      <div v-else-if="!yearFinished" class="alert alert-info topic-break">You cannot add a draft while one is in progress.</div>
     </template>
   </div>
 
@@ -248,13 +184,16 @@ import {
   leagueManagerClient,
   type CreateLeagueDraftRequest,
   type DeleteLeagueDraftRequest,
+  type DraftSettingsRequest,
   type EditLeagueDraftRequest,
   type LeagueDraftViewModel,
   type LeagueYearViewModel
 } from '@/api/clients';
-import { additionalCounterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem } from '@/utilities/leagueSettingsValidation';
+import { usesDefaultDraftOrderModes } from '@/utilities/leagueCreationPresets';
+import { additionalCounterPicksLimit, bidsStopAtNextDraft, draftDatesProblem, emptyDraftProblem, tooManyGamesToDraftWarning } from '@/utilities/leagueSettingsValidation';
+import { newSlotRequest } from '@/utilities/leagueSlots';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
-import SpecialGameSlotSelector from '@/components/leagueSettings/specialGameSlotSelector.vue';
+import DraftFields from '@/components/leagueSettings/draftFields.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
@@ -288,26 +227,30 @@ const DRAFT_STATUS_VARIANTS: Record<string, ColorVariant> = {
   DraftFinal: 'info'
 };
 
-interface EditDraftForm {
-  name: string;
-  scheduledDate: string | null;
-  gamesToDraft: number;
-  counterPicksToDraft: number;
-  counterPicksMustBeFromThisDraft: boolean;
-}
+type DraftForm = DraftSettingsRequest & { name: string };
 
-interface NewDraftForm extends EditDraftForm {
-  additionalStandardGames: number;
-  additionalCounterPicks: number;
-  newSpecialGameSlots: SpecialGameSlotViewModel[];
+function emptyDraftForm(): DraftForm {
+  return {
+    name: '',
+    scheduledDate: undefined,
+    gamesToDraft: 1,
+    counterPicksToDraft: 0,
+    counterPicksMustBeFromThisDraft: true,
+    standardGameDraftOrderMode: 'Snake',
+    counterPickDraftOrderMode: 'Snake'
+  };
 }
 
 interface ManageDraftsData {
   leagueYear: LeagueYearViewModel | null;
   editingDraftId: string | null;
-  editForm: EditDraftForm;
+  editForm: DraftForm;
+  editStylesUnlocked: boolean;
   deletingDraftId: string | null;
-  newDraft: NewDraftForm;
+  newDraft: DraftForm;
+  newStylesUnlocked: boolean;
+  additionalStandardGames: number;
+  additionalCounterPicks: number;
   successMessage: string | null;
 }
 
@@ -316,7 +259,7 @@ export default defineComponent({
     return { load: useRequest(), edit: useRequest(), remove: useRequest(), create: useRequest() };
   },
   components: {
-    SpecialGameSlotSelector,
+    DraftFields,
     LoadingSpinner
   },
   props: {
@@ -327,24 +270,13 @@ export default defineComponent({
     return {
       leagueYear: null,
       editingDraftId: null,
-      editForm: {
-        name: '',
-        scheduledDate: null,
-        gamesToDraft: 1,
-        counterPicksToDraft: 0,
-        counterPicksMustBeFromThisDraft: true
-      },
+      editForm: emptyDraftForm(),
+      editStylesUnlocked: false,
       deletingDraftId: null,
-      newDraft: {
-        name: '',
-        scheduledDate: null,
-        gamesToDraft: 1,
-        counterPicksToDraft: 0,
-        counterPicksMustBeFromThisDraft: true,
-        additionalStandardGames: 0,
-        additionalCounterPicks: 0,
-        newSpecialGameSlots: []
-      },
+      newDraft: emptyDraftForm(),
+      newStylesUnlocked: false,
+      additionalStandardGames: 0,
+      additionalCounterPicks: 0,
       successMessage: null
     };
   },
@@ -355,17 +287,42 @@ export default defineComponent({
     activeDraft(): LeagueDraftViewModel | null {
       return this.leagueYear?.drafts?.find((d) => d.draftIsActive || d.draftIsPaused) ?? null;
     },
-    newSpecialSlotCount(): number {
-      return this.newDraft.newSpecialGameSlots?.length ?? 0;
+    yearFinished(): boolean {
+      return this.leagueYear?.supportedYear.finished ?? false;
     },
-    specialSlotsExceedStandardGames(): boolean {
-      return this.newSpecialSlotCount > this.newDraft.additionalStandardGames;
+    currentSlotCounts(): { standardGames: number; counterPicks: number } {
+      const slots = this.leagueYear?.settings.slots;
+      return { standardGames: slots?.standardGameSlots.length ?? 0, counterPicks: slots?.counterPickSlots.length ?? 0 };
     },
-    editDraftProblem(): string | null {
-      return emptyDraftProblem(this.editForm);
+    laterDraftsNeedDates(): boolean {
+      return !!this.leagueYear && bidsStopAtNextDraft(this.leagueYear.settings);
+    },
+    editingDraft(): LeagueDraftViewModel | null {
+      return this.leagueYear?.drafts.find((draft) => draft.draftID === this.editingDraftId) ?? null;
+    },
+    editDraftProblems(): string[] {
+      // Only a started draft's name can change.
+      if (!this.editingDraft || this.editingDraft.playStarted) {
+        return [];
+      }
+      return this.draftProblems(this.editForm, this.editingDraft.draftNumber > 1);
     },
     newDraftProblems(): string[] {
-      return [emptyDraftProblem(this.newDraft), untaggedSpecialSlotProblem(this.newDraft.newSpecialGameSlots)].filter((problem): problem is string => problem !== null);
+      return this.draftProblems(this.newDraft, true);
+    },
+    editTooManyGames(): string | null {
+      if (!this.leagueYear || !this.editingDraft || this.editingDraft.playStarted) {
+        return null;
+      }
+      const drafts = this.leagueYear.drafts.map((draft) => (draft.draftID === this.editingDraftId ? this.editForm : draft));
+      return tooManyGamesToDraftWarning(drafts, this.currentSlotCounts.standardGames);
+    },
+    newTooManyGames(): string | null {
+      // Not on an untouched form, whose one game would already be too many for a roster that's all drafted.
+      if (!this.leagueYear || !this.newDraft.name.trim()) {
+        return null;
+      }
+      return tooManyGamesToDraftWarning([...this.leagueYear.drafts, this.newDraft], this.currentSlotCounts.standardGames + (this.additionalStandardGames || 0));
     }
   },
   async created() {
@@ -373,7 +330,10 @@ export default defineComponent({
   },
   methods: {
     additionalCounterPicksLimit,
-    counterPicksToDraftLimit,
+    draftProblems(draft: DraftForm, isLaterDraft: boolean): string[] {
+      const datesProblem = this.leagueYear && isLaterDraft ? draftDatesProblem(this.leagueYear.settings, 'Multi Draft', [this.leagueYear.drafts[0], draft]) : null;
+      return [emptyDraftProblem(draft), datesProblem].filter((problem) => problem !== null);
+    },
     async fetchLeagueYear(): Promise<void> {
       const result = await this.load.makeRequest(() => leagueClient.getLeagueYear(this.leagueid, this.year, undefined), 'Failed to load league data.');
       if (result.ok) {
@@ -399,11 +359,14 @@ export default defineComponent({
       this.editingDraftId = draft.draftID;
       this.editForm = {
         name: draft.name,
-        scheduledDate: draft.scheduledDate ?? null,
+        scheduledDate: draft.scheduledDate,
         gamesToDraft: draft.gamesToDraft,
         counterPicksToDraft: draft.counterPicksToDraft,
-        counterPicksMustBeFromThisDraft: draft.counterPicksMustBeFromThisDraft ?? true
+        counterPicksMustBeFromThisDraft: draft.counterPicksMustBeFromThisDraft,
+        standardGameDraftOrderMode: draft.standardGameDraftOrderMode,
+        counterPickDraftOrderMode: draft.counterPickDraftOrderMode
       };
+      this.editStylesUnlocked = !usesDefaultDraftOrderModes(this.editForm);
       this.deletingDraftId = null;
       this.edit.reset();
     },
@@ -412,7 +375,7 @@ export default defineComponent({
       this.edit.reset();
     },
     async submitEdit(draft: LeagueDraftViewModel, formValid: boolean): Promise<void> {
-      if (!formValid || this.editDraftProblem) {
+      if (!formValid || this.editDraftProblems.length > 0) {
         return;
       }
 
@@ -420,11 +383,8 @@ export default defineComponent({
         draftID: draft.draftID,
         leagueID: this.leagueid,
         year: this.year,
-        name: this.editForm.name.trim(),
-        scheduledDate: this.editForm.scheduledDate || undefined,
-        gamesToDraft: this.editForm.gamesToDraft,
-        counterPicksToDraft: this.editForm.counterPicksToDraft,
-        counterPicksMustBeFromThisDraft: this.editForm.counterPicksMustBeFromThisDraft
+        ...this.editForm,
+        name: this.editForm.name.trim()
       };
       const result = await this.edit.makeRequest(() => leagueManagerClient.editLeagueDraft(request), 'An error occurred saving the draft.');
       if (result.ok) {
@@ -454,19 +414,13 @@ export default defineComponent({
       }
     },
     resetNewDraftForm(): void {
-      this.newDraft = {
-        name: '',
-        scheduledDate: null,
-        gamesToDraft: 1,
-        counterPicksToDraft: 0,
-        counterPicksMustBeFromThisDraft: true,
-        additionalStandardGames: 0,
-        additionalCounterPicks: 0,
-        newSpecialGameSlots: []
-      };
+      this.newDraft = emptyDraftForm();
+      this.newStylesUnlocked = false;
+      this.additionalStandardGames = 0;
+      this.additionalCounterPicks = 0;
     },
     async submitNewDraft(formValid: boolean, resetForm: () => void): Promise<void> {
-      if (!formValid || this.newDraftProblems.length > 0 || this.specialSlotsExceedStandardGames) {
+      if (!formValid || this.newDraftProblems.length > 0) {
         return;
       }
 
@@ -475,14 +429,12 @@ export default defineComponent({
       const request: CreateLeagueDraftRequest = {
         leagueID: this.leagueid,
         year: this.year,
+        ...this.newDraft,
         name: draftName,
-        scheduledDate: this.newDraft.scheduledDate || undefined,
-        gamesToDraft: this.newDraft.gamesToDraft,
-        counterPicksToDraft: this.newDraft.counterPicksToDraft,
-        additionalStandardGames: this.newDraft.additionalStandardGames,
-        additionalCounterPicks: this.newDraft.additionalCounterPicks,
-        newSpecialGameSlots: this.newDraft.newSpecialGameSlots,
-        counterPicksMustBeFromThisDraft: this.newDraft.counterPicksMustBeFromThisDraft
+        additionalSlots: {
+          standardGameSlots: Array.from({ length: this.additionalStandardGames }, () => newSlotRequest()),
+          counterPickSlots: Array.from({ length: this.additionalCounterPicks }, () => newSlotRequest())
+        }
       };
 
       const result = await this.create.makeRequest(() => leagueManagerClient.createLeagueDraft(request), 'An error occurred adding the draft.');

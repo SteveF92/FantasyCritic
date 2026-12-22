@@ -35,9 +35,21 @@ export function emptyDraftProblem(draft: { name: string; gamesToDraft: number; c
   return `Draft '${draft.name.trim()}': must draft at least one game.`;
 }
 
+export function totalGamesToDraft(drafts: Pick<DraftSettingsRequest, 'gamesToDraft'>[]): number {
+  return drafts.reduce((sum, draft) => sum + (draft.gamesToDraft || 0), 0);
+}
+
+export function tooManyGamesToDraftWarning(drafts: Pick<DraftSettingsRequest, 'gamesToDraft'>[], standardGames: number): string | null {
+  const total = totalGamesToDraft(drafts);
+  return total > standardGames ? `Total games to draft across all drafts (${total}) exceeds the total number of games (${standardGames}). Please adjust the numbers below.` : null;
+}
+
+export function bidsStopAtNextDraft(settings: Pick<SettingsToCheck, 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft'>): boolean {
+  return settings.enableBids && settings.bidsOnlyBeforeNextScheduledDraft;
+}
+
 export function draftDatesProblem(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string | null {
-  const bidsStopAtNextDraft = settings.enableBids && settings.bidsOnlyBeforeNextScheduledDraft;
-  if (gameMode !== 'Multi Draft' || !bidsStopAtNextDraft || drafts.slice(1).every((draft) => draft.scheduledDate)) {
+  if (gameMode !== 'Multi Draft' || !bidsStopAtNextDraft(settings) || drafts.slice(1).every((draft) => draft.scheduledDate)) {
     return null;
   }
 
@@ -53,9 +65,9 @@ export function draftSettingsProblems(settings: SettingsToCheck, gameMode: GameM
     problems.push('Multi Draft Leagues need to have at least 2 drafts.');
   }
 
-  const totalGamesToDraft = drafts.reduce((sum, draft) => sum + draft.gamesToDraft, 0);
-  if (totalGamesToDraft > settings.slots.standardGameSlots.length) {
-    problems.push(`Total games to draft across all drafts (${totalGamesToDraft}) cannot exceed standard games (${settings.slots.standardGameSlots.length}).`);
+  const total = totalGamesToDraft(drafts);
+  if (total > settings.slots.standardGameSlots.length) {
+    problems.push(`Total games to draft across all drafts (${total}) cannot exceed standard games (${settings.slots.standardGameSlots.length}).`);
   }
 
   const datesProblem = draftDatesProblem(settings, gameMode, drafts);

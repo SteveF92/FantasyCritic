@@ -94,7 +94,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 2 Client read side | Done. |
 | 3 A table that can render outside the League page | Done. |
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
-| 5 Manage Drafts | Part 1 of 4 in progress. |
+| 5 Manage Drafts | Part 1 of 4 done: the page works again. |
 | 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The UI tests pass apart from Manage Drafts' (Step 5). |
 
 The order of what's left, this plan's steps and the stepper plan's together, is in
@@ -233,7 +233,7 @@ Presets build slot lists. `specialGameSlotSelector.vue` stays only because Manag
 Looked over 2026-12-22. The page is blank for a manager: a call to a function that no longer exists stops it rendering.
 Its design mostly stands. The work, in order, each part its own commit:
 
-1. **Get the page working.** One draft's date, counts, draft styles and counter pick checkbox move out of
+1. **Get the page working.** Done. One draft's date, counts, draft styles and counter pick checkbox move out of
    `DraftCreationSettings` into a component that Create League, Edit League and both of this page's forms share. The
    requests send the draft styles, and Add sends `additionalSlots` from its two counts. `specialGameSlotSelector.vue`
    goes. Fixed along the way:
