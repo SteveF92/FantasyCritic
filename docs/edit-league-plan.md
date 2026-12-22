@@ -21,7 +21,7 @@ Agreed with Steve on 2026-12-21:
   its own form, validation, button and errors. Saving one never touches unsaved edits in the other.
 - **A save button appears when something has changed** from what was loaded, or is invalid. Undoing the edit by hand
   hides it again.
-- **Leaving the page with unsaved changes asks first.** Moving between sections doesn't, and keeps the edits.
+- **Leaving the page doesn't ask about unsaved changes** (Steve, after trying it). Moving between sections keeps the edits.
 - **A finished year shows only General.** Taking an old league private or renaming it is reasonable. The server already
   allows it, and already refuses year settings for a finished year.
 - **Opening the page never changes a setting.** Today it can turn bids on (Step 1).
@@ -60,9 +60,9 @@ from words already on the site.
 | Step | State |
 |---|---|
 | 1 Opening the page changes nothing | Done |
-| 2 The sidebar and the year's save | Done, with its words left for Steve |
+| 2 The sidebar and the year's save | Done |
 | 3 General League Options | Done |
-| 4 Leaving One Shot | Done, with its warning's words left for Steve |
+| 4 Leaving One Shot | Done |
 | 5 Tests and screenshots | Not started |
 
 ---
@@ -112,7 +112,8 @@ Done when each section saves, a hand-undone edit hides the bar, and leaving with
 How it came out (2026-12-21):
 
 - `sectionNav.vue` (generic) is one headed group of links; Step 3 adds the second. `editLeagueForm.ts` says which sections
-  have changed, and `useUnsavedChanges.ts` asks before leaving. The section is in the URL as `?section=in-season`.
+  have changed. The section is in the URL as `?section=in-season`.
+- A prompt before leaving with unsaved changes was built, and Steve took it out: it isn't worth blocking navigation for.
 - The sections are the site's outlined pills, which Steve picked over a boxed list, in a column beside the settings. Below
   992px they're a dropdown instead (`sectionDropdown.vue`), named for the current section and marked when another one has
   changes or a problem. Wrapping rows of pills were tried first, and took too much of a phone's screen.
@@ -123,7 +124,7 @@ How it came out (2026-12-21):
 - The two checks for FB8 are in the shared sections, so the create and renew pages have them too. A drop limit below 0 is
   now caught in the page as well.
 - Controls keep clear of the save bar when tabbed to.
-- The tests that could have waited for Step 5 are in already: a second save, undoing by hand, leaving, and emptied fields.
+- The tests that could have waited for Step 5 are in already: a second save, undoing by hand, and emptied fields.
 
 ## Step 3: General League Options
 
@@ -145,7 +146,8 @@ How it came out (2026-12-21):
 - Its Change Settings button appears once something has changed, as the year's does. Both use a new generic `saveBar.vue`.
 - An emptied League Name now shows an error, as on Create League. The modal only disabled its button.
 - A line sets its pill apart from the year's, in place of a heading, and the pill is named General League Options.
-- Steve renamed the year's group to "Settings for 2027". The League page's link is still Year-Specific Options.
+- Steve renamed the year's group to "Settings for 2027". The League page now has one link for a manager, League Options,
+  which opens Roster, or the league's own options for a finished year.
 - The tests for both forms at once and for a finished year are in already, and `LeagueHeaderTests` uses the page. The
   finished year is planted in the page's response, since a new league can't be in one.
 
@@ -177,7 +179,7 @@ How it came out (2026-12-21):
 
 ## Step 5: Tests and screenshots
 
-- `LeagueSettingsTests` walks the sections. New tests: changes and the save bar, leaving with changes, both forms at once,
+- `LeagueSettingsTests` walks the sections. New tests: changes and the save bar, both forms at once,
   a finished year, and leaving One Shot.
 - The date test the stepper plan left for here: editing a single-draft league's scheduled date keeps it.
 - `LeagueHeaderTests.ChangeLeagueOptionsRenamesAndPublishes` moves from the modal to the page.

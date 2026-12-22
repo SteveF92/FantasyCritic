@@ -71,9 +71,10 @@ public static class Ui
     /// Clicks a League page sidebar action, the button or link with exactly this name, opening the sidebar and the
     /// group it's in first if they're closed. Some actions share their text with buttons elsewhere on the page (Draft
     /// Game), so it's found within the sidebar: what the sidebar's toggle controls. Desktop widths only, where the
-    /// toggle shows; on a phone the sidebar is a sheet.
+    /// toggle shows; on a phone the sidebar is a sheet. The role tells apart a modal's button and a page's link that share
+    /// their text, as a manager's two League Options do.
     /// </summary>
-    public static async Task ClickSidebarActionAsync(IPage page, string text)
+    public static async Task ClickSidebarActionAsync(IPage page, string text, AriaRole? role = null)
     {
         var toggle = page.GetByRole(AriaRole.Button, new() { Name = "Hide Sidebar", Exact = true })
             .Or(page.GetByRole(AriaRole.Button, new() { Name = "Show Sidebar", Exact = true }))
@@ -82,8 +83,8 @@ public static class Ui
         var sidebar = page.Locator($"[id='{sidebarID}']");
 
         // Hidden too, since a closed group keeps its items in the page.
-        var action = sidebar.GetByRole(AriaRole.Button, new() { Name = text, Exact = true, IncludeHidden = true })
-            .Or(sidebar.GetByRole(AriaRole.Link, new() { Name = text, Exact = true, IncludeHidden = true }));
+        ILocator WithRole(AriaRole itsRole) => sidebar.GetByRole(itsRole, new() { Name = text, Exact = true, IncludeHidden = true });
+        var action = role is null ? WithRole(AriaRole.Button).Or(WithRole(AriaRole.Link)) : WithRole(role.Value);
         await Assertions.Expect(action).ToHaveCountAsync(1);
 
         // The closed things around it, innermost first: a group, or the collapsed sidebar itself.

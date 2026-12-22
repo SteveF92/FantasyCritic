@@ -261,9 +261,6 @@ export default defineComponent({
     changedYearSections(): YearSectionKey[] {
       return this.form && this.leagueYear ? changedSections(formFromLeagueYear(this.leagueYear), this.form) : [];
     },
-    hasUnsavedChanges(): boolean {
-      return this.changedYearSections.length > 0 || this.generalHasChanges;
-    },
     yearHeading(): string {
       return `Settings for ${this.year}`;
     },

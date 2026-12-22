@@ -158,27 +158,6 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(Confirm(page)).ToHaveCountAsync(0);
     }
 
-    [Test]
-    public async Task LeavingWithUnsavedChangesAsksFirst()
-    {
-        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
-        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
-        var back = page.GetByRole(AriaRole.Link, new() { Name = "Back to League" });
-        var dialog = Ui.Dialog(page, "Are you sure?");
-
-        await page.Locator("#leagueYearName").FillAsync("Unsaved");
-        await back.ClickAsync();
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
-        await Expect(dialog).ToBeHiddenAsync();
-        await Expect(page.Locator("#leagueYearName")).ToHaveValueAsync("Unsaved");
-        await Expect(page).ToHaveURLAsync(new Regex("/edit-league/"));
-
-        await back.ClickAsync();
-        await dialog.GetByRole(AriaRole.Button).Filter(new() { HasNotText = "Cancel" }).Last.ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
-        Assert.That((await league.GetLeagueYearAsync()).Settings.LeagueYearName, Is.Null);
-    }
-
     private static ILocator GeneralLink(IPage page) => page.GetByRole(AriaRole.Navigation, new() { Name = "General League Options" }).GetByRole(AriaRole.Link);
 
     private static ILocator ChangeSettings(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Change Settings" });
@@ -219,8 +198,6 @@ public sealed class LeagueSettingsTests : UiTestBase
         await GeneralLink(page).ClickAsync();
         await Expect(page.Locator("#leagueName")).ToHaveValueAsync("Second Name");
         await Expect(ChangeSettings(page)).ToBeEnabledAsync();
-        await page.GetByRole(AriaRole.Link, new() { Name = "Back to League" }).ClickAsync();
-        await Expect(Ui.Dialog(page, "Are you sure?")).ToBeVisibleAsync();
     }
 
     /// <summary>
