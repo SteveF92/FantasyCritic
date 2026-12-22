@@ -59,7 +59,7 @@ from words already on the site.
 
 | Step | State |
 |---|---|
-| 1 Opening the page changes nothing | Not started |
+| 1 Opening the page changes nothing | Done |
 | 2 The sidebar and the year's save | Not started |
 | 3 General League Options | Not started |
 | 4 Leaving One Shot | Not started |
@@ -77,7 +77,16 @@ from words already on the site.
   is the case to check.
 - The component shows Enable Bids for a multi-draft league, as now, and for any league that was loaded with bids off.
 
-Done when a league with one draft and bids off opens and saves with bids still off, and the create and renew UI tests pass.
+Done when a league with one draft and bids off opens and saves with bids still off, and the create and renew UI tests
+pass.
+
+How it came out (2026-12-21):
+
+- Nothing had to move to the stepper: every preset already sets bids for its mode.
+- Renewing such a league under last year's rules was inconsistent. Bids stayed off, with In-Season pointing to a checkbox
+  on the Draft step that wasn't there, and a page refresh turned them on. Now they stay off, and the Draft step shows
+  Enable Bids for that league.
+- The checkbox stays on the page after it's ticked, and goes once the league has been saved with bids on.
 
 ## Step 2: The sidebar and the year's save
 

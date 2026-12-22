@@ -57,6 +57,31 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.Locator("#willNotReleaseDroppableGames")).ToHaveValueAsync("2");
     }
 
+    [Test]
+    public async Task ALeagueWithoutBidsKeepsThemOffUntilTheManagerTurnsThemOn()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.Standard);
+        var editPath = $"/edit-league/{league.LeagueID}/{league.Year}";
+        var page = await NewSignedInPageAsync(managerUserID, editPath);
+        var enableBids = page.GetByRole(AriaRole.Checkbox, new() { Name = "Enable Bids" });
+        await Expect(enableBids).Not.ToBeCheckedAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" }).ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
+        Assert.That((await league.GetLeagueYearAsync()).Settings.EnableBids, Is.False);
+
+        await page.GotoAsync(editPath);
+        await enableBids.CheckAsync();
+        await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" }).ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
+        Assert.That((await league.GetLeagueYearAsync()).Settings.EnableBids, Is.True);
+
+        await page.GotoAsync(editPath);
+        await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
+        await Expect(enableBids).ToHaveCountAsync(0);
+    }
+
     /// <summary>
     /// The query is the one Start New Year used to open the page with, which had each change to the number of games replace
     /// last year's special slots with a preset's.

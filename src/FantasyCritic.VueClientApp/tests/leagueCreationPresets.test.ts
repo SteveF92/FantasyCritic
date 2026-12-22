@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOneShotDraft, computePreset, computeSlots, computeSpecialSlots, splitAcrossDrafts } from '@/utilities/leagueCreationPresets';
+import { buildOneShotDraft, computePreset, computeSlots, computeSpecialSlots, splitAcrossDrafts, type GameMode } from '@/utilities/leagueCreationPresets';
 
 describe('computeSlots', () => {
   it('puts regular slots first, then special slots', () => {
@@ -49,6 +49,11 @@ describe('buildOneShotDraft', () => {
 });
 
 describe('computePreset', () => {
+  it('has bids on only for a standard league', () => {
+    const enableBids = (gameMode: GameMode) => computePreset(gameMode, 'Standard', 6, 2027, 3).settings.enableBids;
+    expect([enableBids('Standard'), enableBids('Multi Draft'), enableBids('One Shot')]).toEqual([true, false, false]);
+  });
+
   it('drafts the whole roster in a multi-draft league, since its bids start off', () => {
     for (const experienceLevel of ['Beginner', 'Standard', 'Advanced'] as const) {
       for (const playerCount of [2, 5, 8, 12, 20]) {

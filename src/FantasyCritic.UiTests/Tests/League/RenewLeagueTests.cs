@@ -120,6 +120,30 @@ public sealed class RenewLeagueTests : UiTestBase
         }
     }
 
+    /// <summary>
+    /// One draft and no bids, but with trades, so not a one shot.
+    /// </summary>
+    [Test]
+    public async Task SameRulesKeepBidsOffAndOfferThem()
+    {
+        var (manager, leagueID, _, newYear) = await NewLastYearLeagueAsync(StandardSettings, StandardDrafts);
+        var page = await NewSignedInPageAsync(manager, $"/renew-league/{leagueID}");
+
+        await Ui.ChooseRulesAsync(page, Ui.SameRules);
+        await Ui.NextStepAsync(page, Roster);
+        await Ui.NextStepAsync(page, Draft);
+        var enableBids = page.GetByRole(AriaRole.Checkbox, new() { Name = "Enable Bids" });
+        await Expect(enableBids).Not.ToBeCheckedAsync();
+
+        // A reload restores the form, and doesn't turn them on either.
+        await page.ReloadAsync();
+        await Expect(enableBids).Not.ToBeCheckedAsync();
+        await StartAsync(page, leagueID, newYear);
+
+        var leagueYear = await manager.Session.League.GetLeagueYearAsync(leagueID, newYear, null);
+        Assert.That(leagueYear.Settings.EnableBids, Is.False);
+    }
+
     [Test]
     public async Task NewRulesStartFromThePresetOnLastYearsGameMode()
     {

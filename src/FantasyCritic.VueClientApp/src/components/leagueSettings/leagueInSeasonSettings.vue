@@ -3,7 +3,7 @@
     <section>
       <h2>Bidding Settings</h2>
 
-      <div v-if="showBidToggles && !isStandardLeague">
+      <div v-if="showBidToggles && (isMultiDraft || loadedWithoutBids)">
         <b-form-checkbox v-model="enableBids">
           <span class="checkbox-label">Enable Bids</span>
           <p>Allow players to bid on pickup games after the draft.</p>
@@ -294,7 +294,9 @@ export default defineComponent({
     isMultiDraft: { type: Boolean, default: false },
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
     // The create pages ask whether a multi-draft league has bids on the Draft step instead.
-    showBidToggles: { type: Boolean, default: true }
+    showBidToggles: { type: Boolean, default: true },
+    // A league with one draft normally has bids, so it's only offered them when it was saved without.
+    loadedWithoutBids: { type: Boolean }
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true
@@ -361,31 +363,6 @@ export default defineComponent({
         this.willNotReleaseDroppableGames > 0 ||
         this.unrestrictedReleaseStatusDroppableGames > 0;
       return this.isMultiDraft && !this.enableBids && anyDrops;
-    },
-    isStandardLeague(): boolean {
-      return this.gameMode === 'Standard' && !this.isMultiDraft;
-    }
-  },
-  watch: {
-    gameMode(newMode: GameMode) {
-      if (newMode === 'One Shot') {
-        this.enableBids = false;
-      } else if (this.isStandardLeague) {
-        this.enableBids = true;
-      }
-    },
-    isMultiDraft(isMultiDraft: boolean) {
-      if (isMultiDraft) {
-        return;
-      }
-      if (this.gameMode === 'Standard') {
-        this.enableBids = true;
-      }
-    }
-  },
-  created() {
-    if (this.isStandardLeague && !this.enableBids) {
-      this.enableBids = true;
     }
   },
   methods: {

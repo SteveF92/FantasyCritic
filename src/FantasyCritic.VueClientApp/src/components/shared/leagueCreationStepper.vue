@@ -58,7 +58,7 @@
           :standard-games="leagueYearSettings.slots.standardGameSlots.length"
           :game-mode="presetInput.gameMode"
           :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-        <section v-if="presetInput.gameMode === 'Multi Draft'" class="topic-break">
+        <section v-if="asksAboutBids" class="topic-break">
           <h2>Bidding Settings</h2>
           <div class="mb-3">
             <b-form-checkbox :model-value="leagueYearSettings.enableBids" @update:model-value="(checked) => setEnableBids(checked === true)">
@@ -66,7 +66,7 @@
               <p>Allow players to bid on pickup games after the first draft is complete. This also applies to counter picks if you have chosen more counter pick slots than you are set to draft.</p>
             </b-form-checkbox>
           </div>
-          <div v-if="leagueYearSettings.enableBids" class="mb-3">
+          <div v-if="presetInput.gameMode === 'Multi Draft' && leagueYearSettings.enableBids" class="mb-3">
             <b-form-checkbox :model-value="leagueYearSettings.bidsOnlyBeforeNextScheduledDraft" @update:model-value="(checked) => setBidsOnlyBeforeNextScheduledDraft(checked === true)">
               <span class="checkbox-label">Only allow bids for games that release before the next scheduled draft</span>
               <p>
@@ -266,6 +266,11 @@ const rosterSplit = computed(() => countRosterSplit(leagueYearSettings.value, dr
 const pickupsNeedBids = computed(() => {
   const anyPickups = rosterSplit.value.pickupGames > 0 || rosterSplit.value.pickupCounterPicks > 0;
   return presetInput.value.gameMode === 'Multi Draft' && !leagueYearSettings.value.enableBids && anyPickups;
+});
+// A league with one draft normally has bids, so it's only asked when last year's rules had none.
+const asksAboutBids = computed(() => {
+  const lastYearHadNoBids = sameRulesAsLastYear.value === 'Yes' && startingPoint?.settings.enableBids === false;
+  return presetInput.value.gameMode === 'Multi Draft' || (presetInput.value.gameMode === 'Standard' && lastYearHadNoBids);
 });
 const settingsProblems = computed(() => draftSettingsProblems(leagueYearSettings.value, presetInput.value.gameMode, drafts.value));
 // Under last year's rules, the preset answers aren't asked, so they can't have changed.
