@@ -18,7 +18,7 @@
           :create="renewLeague">
           <template #basics-full-width>
             <explainerBox
-              >This page will renew <strong>{{ startingPoint.league.leagueName }}</strong> for {{ year }}.</explainerBox
+              >This page will renew <strong>{{ startingPoint.leagueName }}</strong> for {{ year }}.</explainerBox
             >
           </template>
           <template #basics>
