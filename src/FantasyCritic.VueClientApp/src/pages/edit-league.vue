@@ -11,7 +11,7 @@
   <div v-else-if="leagueYear" class="edit-league">
     <div class="section-sidebar">
       <sectionNav v-if="form" :heading="`Settings for ${year}`" :sections="yearSections" :current="currentSection"></sectionNav>
-      <sectionNav heading="General League Options" :sections="[generalSection]" :current="currentSection"></sectionNav>
+      <sectionNav aria-label="General League Options" :sections="[generalSection]" :current="currentSection"></sectionNav>
     </div>
     <!-- Every section stays mounted, so the hidden ones keep their fields and validation. New settings from the server
          start them all again. -->
@@ -275,7 +275,7 @@ export default defineComponent({
         }));
     },
     generalSection(): NavSection {
-      return { key: 'general', title: 'STEVEWRITES', to: this.sectionRoute('general'), changed: this.generalHasChanges, problem: false };
+      return { key: 'general', title: 'General League Options', to: this.sectionRoute('general'), changed: this.generalHasChanges, problem: false };
     },
     currentSection(): string {
       const sections = this.form ? [...this.yearSections, this.generalSection] : [this.generalSection];
@@ -391,9 +391,15 @@ export default defineComponent({
   gap: 1rem;
 }
 
+/* Sets the league's own options apart from the year's. A finished year has only the league's, so no line. */
+.section-sidebar > nav + nav {
+  padding-top: 1rem;
+  border-top: 1px solid var(--bs-border-color);
+}
+
 @media (min-width: 992px) {
   .edit-league {
-    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-columns: 15rem minmax(0, 1fr);
     column-gap: 1.5rem;
   }
 

@@ -1,6 +1,6 @@
 <template>
-  <nav class="section-nav" :aria-labelledby="headingId">
-    <h2 :id="headingId" class="section-nav-heading">{{ heading }}</h2>
+  <nav class="section-nav" :aria-labelledby="heading ? headingId : undefined">
+    <h2 v-if="heading" :id="headingId" class="section-nav-heading">{{ heading }}</h2>
     <ul class="section-nav-list">
       <li v-for="section in sections" :key="section.key">
         <router-link v-slot="{ href, navigate }" :to="section.to" custom>
@@ -33,11 +33,12 @@ export interface NavSection {
   problem?: boolean;
 }
 
-// One headed group of links to a page's sections, marking those with unsaved changes or a problem. router-link's own
+// One group of links, headed or not, to a page's sections, marking those with unsaved changes or a problem. router-link's own
 // aria-current ignores the query, where the section is, so the page says which one is current.
 export default defineComponent({
   props: {
-    heading: { type: String, required: true },
+    // Without one, the page gives the nav an aria-label.
+    heading: { type: String, default: undefined },
     sections: { type: Array as PropType<NavSection[]>, required: true },
     current: { type: String, required: true }
   },

@@ -61,7 +61,7 @@ from words already on the site.
 |---|---|
 | 1 Opening the page changes nothing | Done |
 | 2 The sidebar and the year's save | Done, with its words left for Steve |
-| 3 General League Options | Done, with its pill's name left for Steve |
+| 3 General League Options | Done |
 | 4 Leaving One Shot | Not started |
 | 5 Tests and screenshots | Not started |
 
@@ -143,6 +143,7 @@ How it came out (2026-12-21):
   league itself rather than loading the league again, so that can't fail.
 - Its Change Settings button appears once something has changed, as the year's does. Both use a new generic `saveBar.vue`.
 - An emptied League Name now shows an error, as on Create League. The modal only disabled its button.
+- A line sets its pill apart from the year's, in place of a heading, and the pill is named General League Options.
 - Steve renamed the year's group to "Settings for 2027". The League page's link is still Year-Specific Options.
 - The tests for both forms at once and for a finished year are in already, and `LeagueHeaderTests` uses the page. The
   finished year is planted in the page's response, since a new league can't be in one.
