@@ -1,11 +1,11 @@
 <template>
   <span v-if="problem" class="section-marker problem" :class="{ 'on-primary': onPrimary }">
     <font-awesome-icon icon="exclamation-triangle" aria-hidden="true" />
-    <span class="visually-hidden">STEVEWRITES</span>
+    <span class="visually-hidden">There's a problem with these options</span>
   </span>
   <span v-else-if="changed" class="section-marker changed" :class="{ 'on-primary': onPrimary }">
     <font-awesome-icon icon="pen" aria-hidden="true" />
-    <span class="visually-hidden">STEVEWRITES</span>
+    <span class="visually-hidden">These options have been changed</span>
   </span>
 </template>
 

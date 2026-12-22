@@ -97,7 +97,6 @@ import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettin
 import LeagueYearNameField from '@/components/leagueSettings/leagueYearNameField.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useRequest } from '@/composables/useRequest';
-import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import { parseNumberParam } from '@/router';
 
 definePage({
@@ -188,7 +187,6 @@ interface EditLeagueData {
 export default defineComponent({
   setup() {
     return {
-      unsavedChanges: useUnsavedChanges('STEVEWRITES', 'STEVEWRITES'),
       confirm: useConfirm(),
       load: useRequest(),
       submit: useRequest(),
@@ -293,12 +291,6 @@ export default defineComponent({
     }
   },
   watch: {
-    hasUnsavedChanges: {
-      flush: 'sync',
-      handler(hasUnsavedChanges: boolean) {
-        this.unsavedChanges = hasUnsavedChanges;
-      }
-    },
     leagueid() {
       this.startOver();
     },
@@ -337,7 +329,18 @@ export default defineComponent({
     },
     // Bids, drops, trades and games that weren't drafted change a One Shot league's rules, perhaps after it has drafted.
     async confirmLeavingOneShot(): Promise<boolean> {
-      return !this.leavesOneShot || (await this.confirm('STEVEWRITES', { title: 'Are you sure?', okTitle: 'Confirm Settings', cancelTitle: 'Cancel' }));
+      return (
+        !this.leavesOneShot ||
+        (await this.confirm(
+          `This league was created as a "One Shot" League, but with your changes, it will no longer be. ` +
+            `This affects the play experience for the people in your league, so you should make sure everyone is on board before you do this.`,
+          {
+            title: 'Are you sure?',
+            okTitle: 'Confirm Settings',
+            cancelTitle: 'Cancel'
+          }
+        ))
+      );
     },
     async saveYear(): Promise<void> {
       if (!this.yearIsValid || this.saving || !(await this.confirmLeavingOneShot()) || !this.form) {
@@ -358,7 +361,7 @@ export default defineComponent({
         return;
       }
 
-      makeToast('STEVEWRITES', 'success');
+      makeToast(`League settings for ${this.year} have been changed.`, 'success');
       // The new slots have their IDs only now, and saving again without them would replace those slots.
       const reloaded = await this.fetchLeagueYear();
       this.saving = false;
