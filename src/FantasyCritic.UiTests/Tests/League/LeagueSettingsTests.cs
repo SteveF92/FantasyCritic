@@ -589,4 +589,36 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true })).ToHaveCountAsync(0);
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Add Draft" })).ToHaveCountAsync(0);
     }
+
+    /// <summary>
+    /// A One Shot league has one draft, which fills the roster, so a smaller draft or a second one ends it.
+    /// </summary>
+    [Test]
+    public async Task ManageDraftsAsksBeforeLeavingOneShot()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerOneShot);
+        var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
+        var dialog = Ui.Dialog(page, "Are you sure?");
+        var save = page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true });
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).ClickAsync();
+        await page.Locator("#editDraftName").FillAsync("Still One Shot");
+        await save.ClickAsync();
+        await Expect(page.GetByText("Draft 1: Still One Shot")).ToBeVisibleAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).ClickAsync();
+        await page.Locator("#gamesToDraft-edit").FillAsync("1");
+        await save.ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(dialog).ToBeHiddenAsync();
+        await Expect(page.Locator("#gamesToDraft-edit")).ToHaveValueAsync("1");
+
+        await page.Locator("#newDraftName").FillAsync("Second Draft");
+        await page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Button, new() { Name = "Add Draft" }).ClickAsync();
+        await Expect(dialog).ToBeVisibleAsync();
+        Assert.That((await league.GetLeagueYearAsync()).Settings.OneShotMode, Is.True);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Add Draft" }).ClickAsync();
+        await Expect(page.GetByText("Draft 2: Second Draft")).ToBeVisibleAsync();
+        Assert.That((await league.GetLeagueYearAsync()).Settings.OneShotMode, Is.False);
+    }
 }

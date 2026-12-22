@@ -189,9 +189,11 @@ import {
   type LeagueDraftViewModel,
   type LeagueYearViewModel
 } from '@/api/clients';
+import { useConfirm } from '@/utilities/confirm';
 import { usesDefaultDraftOrderModes } from '@/utilities/leagueCreationPresets';
 import { additionalCounterPicksLimit, bidsStopAtNextDraft, draftDatesProblem, emptyDraftProblem, tooManyGamesToDraftWarning } from '@/utilities/leagueSettingsValidation';
 import { newSlotRequest } from '@/utilities/leagueSlots';
+import { confirmLeavingOneShot } from '@/utilities/leavingOneShot';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
 import { useRequest } from '@/composables/useRequest';
@@ -256,7 +258,7 @@ interface ManageDraftsData {
 
 export default defineComponent({
   setup() {
-    return { load: useRequest(), edit: useRequest(), remove: useRequest(), create: useRequest() };
+    return { confirm: useConfirm(), load: useRequest(), edit: useRequest(), remove: useRequest(), create: useRequest() };
   },
   components: {
     DraftFields,
@@ -309,6 +311,14 @@ export default defineComponent({
     },
     newDraftProblems(): string[] {
       return this.draftProblems(this.newDraft, true);
+    },
+    isOneShot(): boolean {
+      return this.leagueYear?.settings.oneShotMode ?? false;
+    },
+    // A One Shot league's only draft fills the whole roster.
+    editLeavesOneShot(): boolean {
+      const { standardGames, counterPicks } = this.currentSlotCounts;
+      return this.isOneShot && (this.editForm.gamesToDraft !== standardGames || this.editForm.counterPicksToDraft !== counterPicks);
     },
     editTooManyGames(): string | null {
       if (!this.leagueYear || !this.editingDraft || this.editingDraft.playStarted) {
@@ -379,6 +389,10 @@ export default defineComponent({
         return;
       }
 
+      if (this.editLeavesOneShot && !(await confirmLeavingOneShot(this.confirm, 'Save'))) {
+        return;
+      }
+
       const request: EditLeagueDraftRequest = {
         draftID: draft.draftID,
         leagueID: this.leagueid,
@@ -421,6 +435,10 @@ export default defineComponent({
     },
     async submitNewDraft(formValid: boolean, resetForm: () => void): Promise<void> {
       if (!formValid || this.newDraftProblems.length > 0) {
+        return;
+      }
+
+      if (this.isOneShot && !(await confirmLeavingOneShot(this.confirm, 'Add Draft'))) {
         return;
       }
 

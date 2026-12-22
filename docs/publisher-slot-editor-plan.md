@@ -94,7 +94,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 2 Client read side | Done. |
 | 3 A table that can render outside the League page | Done. |
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
-| 5 Manage Drafts | Part 1 done: the page works again. Part 2, choosing a new draft's slots, is deferred to the next plan. |
+| 5 Manage Drafts | Parts 1 and 3 done: the page works again, and asks before a league stops being One Shot. Part 2, choosing a new draft's slots, is deferred to the next plan. Part 4, the drop reminders, is left. |
 | 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The UI tests pass apart from Manage Drafts' (Step 5). |
 
 The order of what's left, this plan's steps and the stepper plan's together, is in
@@ -245,7 +245,8 @@ Its design mostly stands. The work, in order, each part its own commit:
    - A finished year offered Edit, Delete and Add, which the server refuses.
 2. **Add Draft's slots.** Deferred 2026-12-22 to the plan for new slot requirements, which should settle what choosing a
    new draft's slots looks like. Until then the two counts add plain slots, and Edit League sets their tags afterwards.
-3. **The One Shot warning**, below.
+3. **The One Shot warning**, below. Done. It also asks when an edit leaves the only draft smaller or larger than the
+   roster, which ends One Shot too.
 4. **The drop reminders**, below. First to decide: the server's check on starting a draft compares the games planned so
    far with the roster size, not with open slots, so raising a full league's later draft to replace drops stops it from
    starting. It should probably count open slots instead.

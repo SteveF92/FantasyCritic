@@ -82,6 +82,7 @@ import { changedSections, isOneShot, type EditLeagueYearForm, type YearSectionKe
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
+import { confirmLeavingOneShot } from '@/utilities/leavingOneShot';
 import { stepParam } from '@/utilities/stepper';
 import { makeToast } from '@/utilities/toast';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
@@ -324,23 +325,8 @@ export default defineComponent({
         Object.assign(this.leagueYear.league, options);
       }
     },
-    // Bids, drops, trades and games that weren't drafted change a One Shot league's rules, perhaps after it has drafted.
-    async confirmLeavingOneShot(): Promise<boolean> {
-      return (
-        !this.leavesOneShot ||
-        (await this.confirm(
-          `This league is configured as a "One Shot" League, but with your changes, it will no longer be. ` +
-            `This affects the play experience for the people in your league, so you should make sure everyone is on board before you do this.`,
-          {
-            title: 'Are you sure?',
-            okTitle: 'Confirm Settings',
-            cancelTitle: 'Cancel'
-          }
-        ))
-      );
-    },
     async saveYear(): Promise<void> {
-      if (!this.yearIsValid || this.saving || !(await this.confirmLeavingOneShot()) || !this.form) {
+      if (!this.yearIsValid || this.saving || (this.leavesOneShot && !(await confirmLeavingOneShot(this.confirm, 'Confirm Settings'))) || !this.form) {
         return;
       }
 
