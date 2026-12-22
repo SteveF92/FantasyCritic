@@ -36,6 +36,9 @@
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageReference Include="Serilog.Sinks.Grafana.Loki" Version="8.3.2" />
+    <!-- Not used directly. NSwag.AspNetCore brings in 16.3.0, which has a known vulnerability (GHSA-r5w3-c3gf-w53h).
+         Remove once NSwag depends on 18.1.2 or later. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <PropertyGroup>
