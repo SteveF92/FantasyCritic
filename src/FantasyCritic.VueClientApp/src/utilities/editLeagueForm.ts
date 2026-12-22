@@ -8,6 +8,26 @@ export interface EditLeagueYearForm {
   firstDraft: DraftSettingsRequest | null;
 }
 
+// Whether saving the form would leave the league One Shot, which isn't stored: the server works it out the same way, in
+// LeagueYear.OneShotMode.
+export function isOneShot({ leagueYearSettings: settings, firstDraft }: EditLeagueYearForm): boolean {
+  const { standardGameSlots, counterPickSlots } = settings.slots;
+  return (
+    firstDraft !== null &&
+    !settings.enableBids &&
+    standardGameSlots.length === firstDraft.gamesToDraft &&
+    counterPickSlots.length === firstDraft.counterPicksToDraft &&
+    !settings.unlimitedUnrestrictedReleaseStatusDroppableGames &&
+    settings.unrestrictedReleaseStatusDroppableGames === 0 &&
+    !settings.unlimitedWillNotReleaseDroppableGames &&
+    settings.willNotReleaseDroppableGames === 0 &&
+    !settings.unlimitedWillReleaseDroppableGames &&
+    settings.willReleaseDroppableGames === 0 &&
+    !settings.grantSuperDrops &&
+    settings.tradingSystem === 'NoTrades'
+  );
+}
+
 export type YearSectionKey = 'roster' | 'draft' | 'inSeason' | 'advanced';
 
 // Each section's part of the form. A setting that isn't placed in another section counts as In-Season's.

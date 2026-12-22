@@ -116,11 +116,7 @@
     </template>
     <template #inSeason>
       <validationGroup ref="inSeasonGroup" v-model:valid="stepValidity.inSeason" class="text-well">
-        <leagueInSeasonSettings
-          v-model="leagueYearSettings"
-          :game-mode="presetInput.gameMode"
-          :is-multi-draft="presetInput.gameMode === 'Multi Draft'"
-          :show-bid-toggles="false"></leagueInSeasonSettings>
+        <leagueInSeasonSettings v-model="leagueYearSettings" :is-multi-draft="presetInput.gameMode === 'Multi Draft'" :show-bid-toggles="false"></leagueInSeasonSettings>
       </validationGroup>
     </template>
     <template #advanced>

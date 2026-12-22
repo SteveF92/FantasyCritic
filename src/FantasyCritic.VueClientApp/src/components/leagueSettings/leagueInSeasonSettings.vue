@@ -1,5 +1,5 @@
 <template>
-  <div v-show="gameMode !== 'One Shot'">
+  <div>
     <section>
       <h2>Bidding Settings</h2>
 
@@ -233,7 +233,6 @@ import { mapState } from 'pinia';
 
 import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { modelValueFields } from '@/utilities/modelValueFields';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import OptionCards, { type OptionCard } from '@/components/generic/optionCards.vue';
@@ -314,7 +313,6 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
     isMultiDraft: { type: Boolean, default: false },
-    gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
     // The create pages ask whether a multi-draft league has bids on the Draft step instead.
     showBidToggles: { type: Boolean, default: true },
     // A league with one draft normally has bids, so it's only offered them when it was saved without.

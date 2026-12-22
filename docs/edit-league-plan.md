@@ -62,7 +62,7 @@ from words already on the site.
 | 1 Opening the page changes nothing | Done |
 | 2 The sidebar and the year's save | Done, with its words left for Steve |
 | 3 General League Options | Done |
-| 4 Leaving One Shot | Not started |
+| 4 Leaving One Shot | Done, with its warning's words left for Steve |
 | 5 Tests and screenshots | Not started |
 
 ---
@@ -164,6 +164,16 @@ How it came out (2026-12-21):
 - An integration test: a One Shot league that has drafted turns on bids and gains a roster slot, and a bid is processed.
 
 Done when that test passes and the page can make the same change, with the warning.
+
+How it came out (2026-12-21):
+
+- `isOneShot` in `editLeagueForm.ts` mirrors the server. The warning is a dialog when Confirm Settings is clicked.
+- Resizing a One Shot league takes two edits now, the roster and the draft. It only asks if they're saved apart.
+- Lowering Total Number of Counter Picks below the draft's own number can be saved, and only stops the draft from
+  starting. That was already so for a league that isn't One Shot, whose draft never followed the roster.
+- `leagueInSeasonSettings.vue` no longer takes a game mode. The create pages disable its step for One Shot.
+- The browser tests for leaving One Shot and for resizing are in already.
+- Manage Drafts' warning is noted in the slot editor plan's Step 5.
 
 ## Step 5: Tests and screenshots
 

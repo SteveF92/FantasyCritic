@@ -236,6 +236,9 @@ Add Draft uses the slot editor for the full slot list, and shows which slots are
 Also, from the stepper work: the draft order modes (Manage Drafts' requests don't send them yet, one of its type
 errors), the counter pick checkbox that means nothing on the first draft, and deleting `specialGameSlotSelector.vue`.
 
+From [the Edit League plan](edit-league-plan.md)'s Step 4: adding a draft to a One Shot league asks first, with the same
+warning as Edit League, since the league stops being One Shot.
+
 Added 2026-12-20: a multi-draft league with drops but no bids replaces dropped games only if the manager raises a
 later draft's games to draft (players with full rosters are skipped in the extra rounds). The manager learns this at
 creation but has to act months later, so two reminders go where it matters:

@@ -221,6 +221,21 @@ public static class LeagueScenarios
     };
 
     /// <summary>
+    /// A 2-player One Shot league: the draft fills the roster, and there are no bids, drops or trades.
+    /// </summary>
+    public static readonly LeagueScenario TwoPlayerOneShot = new()
+    {
+        Name = "TwoPlayerOneShot",
+        PlayerCount = 2,
+        StandardGames = 2,
+        GamesToDraft = 2,
+        CounterPicks = 1,
+        CounterPicksToDraft = 1,
+        TradingSystem = "NoTrades",
+        EnableBids = false
+    };
+
+    /// <summary>
     /// A 4-player league configured for bid-processing tests: 6 standard slots (3 drafted, 3 open for bids)
     /// and 2 counter-pick slots (1 drafted, 1 open for counter-pick bids).
     /// </summary>

@@ -224,6 +224,73 @@ public sealed class LeagueSettingsTests : UiTestBase
     }
 
     /// <summary>
+    /// The league stops being One Shot by what it allows, so the page asks before saving that.
+    /// </summary>
+    [Test]
+    public async Task LeavingOneShotAsksFirst()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerOneShot);
+        Assert.That((await league.GetLeagueYearAsync()).Settings.OneShotMode, Is.True);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
+        var dialog = Ui.Dialog(page, "Are you sure?");
+        var enableBids = page.GetByRole(AriaRole.Checkbox, new() { Name = "Enable Bids" });
+
+        await page.Locator("#leagueYearName").FillAsync("Still One Shot");
+        await SaveAsync(page);
+        Assert.That((await league.GetLeagueYearAsync()).Settings.LeagueYearName, Is.EqualTo("Still One Shot"));
+
+        await OpenSectionAsync(page, InSeason);
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Private Until Accepted" }).CheckAsync(new() { Force = true });
+        await Expect(enableBids).Not.ToBeCheckedAsync();
+        await enableBids.CheckAsync();
+        await Confirm(page).ClickAsync();
+        await Accessibility.ExpectNoViolationsAsync(page);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(dialog).ToBeHiddenAsync();
+        await Expect(enableBids).ToBeCheckedAsync();
+        Assert.That((await league.GetLeagueYearAsync()).Settings.OneShotMode, Is.True);
+
+        await Confirm(page).ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Confirm Settings" }).ClickAsync();
+        await Expect(dialog).ToBeHiddenAsync();
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
+        var settings = (await league.GetLeagueYearAsync()).Settings;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.OneShotMode, Is.False);
+            Assert.That(settings.EnableBids, Is.True);
+            Assert.That(settings.TradingSystem, Is.EqualTo("PrivateUntilAccepted"));
+        }
+
+        await page.Locator("#minimumBidAmount").FillAsync("1");
+        await SaveAsync(page);
+    }
+
+    /// <summary>
+    /// The roster and the draft are resized apart, and the league is One Shot again once they match.
+    /// </summary>
+    [Test]
+    public async Task AOneShotLeagueCanBeResized()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerOneShot);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
+
+        await FillCountAsync(page.Locator("#standardGames"), "3");
+        await OpenSectionAsync(page, Draft);
+        await Expect(page.Locator("#gamesToDraft-0")).ToHaveValueAsync("2");
+        await page.Locator("#gamesToDraft-0").FillAsync("3");
+        await SaveAsync(page);
+
+        var leagueYear = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(leagueYear.Settings.OneShotMode, Is.True);
+            Assert.That(leagueYear.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(3));
+            Assert.That(leagueYear.Drafts.Single().GamesToDraft, Is.EqualTo(3));
+        }
+    }
+
+    /// <summary>
     /// A phone has no room for the sidebar, so a dropdown named for the current section opens the others.
     /// </summary>
     [Test]

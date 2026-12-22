@@ -14,7 +14,6 @@ function mountSettings(settings: Partial<LeagueYearSettingsRequest>, props: Part
     props: {
       modelValue: { enableBids: true, minimumBidAmount: 0, pickupSystem: 'SecretBidding', tradingSystem: 'Standard', ...settings } as LeagueYearSettingsRequest,
       isMultiDraft: true,
-      gameMode: 'Multi Draft' as const,
       ...props,
       'onUpdate:modelValue': (modelValue: LeagueYearSettingsRequest) => wrapper.setProps({ modelValue })
     },
@@ -51,16 +50,13 @@ describe('leagueInSeasonSettings', () => {
   });
 
   it('never turns bids on by itself, for a league with one draft and none', async () => {
-    const wrapper = mountSettings({ enableBids: false }, { isMultiDraft: false, gameMode: 'One Shot' });
-    await wrapper.setProps({ gameMode: 'Standard' });
+    const wrapper = mountSettings({ enableBids: false }, { isMultiDraft: false });
+    await wrapper.find('input[value="PrivateUntilAccepted"]').setValue();
     expect(wrapper.props('modelValue').enableBids).toBe(false);
-
-    const standard = mountSettings({ enableBids: false }, { isMultiDraft: false, gameMode: 'Standard' });
-    expect(standard.props('modelValue').enableBids).toBe(false);
   });
 
   it('offers bids to a league with one draft only when it was loaded without them', () => {
-    const oneDraft = { isMultiDraft: false, gameMode: 'Standard' as const };
+    const oneDraft = { isMultiDraft: false };
     expect(mountSettings({}, oneDraft).text()).not.toContain('Enable Bids');
     expect(mountSettings({ enableBids: false }, { ...oneDraft, loadedWithoutBids: true }).text()).toContain('Enable Bids');
     expect(mountSettings({ enableBids: true }, { ...oneDraft, loadedWithoutBids: true }).text()).toContain('Enable Bids');

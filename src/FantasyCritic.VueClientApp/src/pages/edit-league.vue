@@ -25,30 +25,24 @@
           </div>
           <leagueRosterSettings v-model="form.leagueYearSettings" :game-mode="gameMode"></leagueRosterSettings>
         </validationGroup>
-        <template v-if="!oneShotMode">
-          <validationGroup v-show="currentSection === 'draft'" v-model:valid="sectionValidity.draft">
-            <h2>Draft Settings</h2>
-            <div v-if="isMultiDraft" class="alert alert-info mb-0">
-              This league has multiple drafts.
-              <router-link :to="{ name: 'manageDrafts', params: { leagueid: leagueid, year: year } }">Visit the Manage Drafts page</router-link>
-              to configure draft settings (games to draft, counter picks, etc.).
-            </div>
-            <DraftCreationSettings
-              v-else-if="form.firstDraft"
-              v-model="firstDraftAsList"
-              :standard-games="form.leagueYearSettings.slots.standardGameSlots.length"
-              game-mode="Standard"
-              edit-mode
-              :bids-only-before-next-scheduled-draft="form.leagueYearSettings.enableBids && form.leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
-          </validationGroup>
-          <validationGroup v-show="currentSection === 'inSeason'" v-model:valid="sectionValidity.inSeason">
-            <leagueInSeasonSettings
-              v-model="form.leagueYearSettings"
-              :game-mode="gameMode"
-              :is-multi-draft="isMultiDraft"
-              :loaded-without-bids="!leagueYear.settings.enableBids"></leagueInSeasonSettings>
-          </validationGroup>
-        </template>
+        <validationGroup v-show="currentSection === 'draft'" v-model:valid="sectionValidity.draft">
+          <h2>Draft Settings</h2>
+          <div v-if="isMultiDraft" class="alert alert-info mb-0">
+            This league has multiple drafts.
+            <router-link :to="{ name: 'manageDrafts', params: { leagueid: leagueid, year: year } }">Visit the Manage Drafts page</router-link>
+            to configure draft settings (games to draft, counter picks, etc.).
+          </div>
+          <DraftCreationSettings
+            v-else-if="form.firstDraft"
+            v-model="firstDraftAsList"
+            :standard-games="form.leagueYearSettings.slots.standardGameSlots.length"
+            game-mode="Standard"
+            edit-mode
+            :bids-only-before-next-scheduled-draft="form.leagueYearSettings.enableBids && form.leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+        </validationGroup>
+        <validationGroup v-show="currentSection === 'inSeason'" v-model:valid="sectionValidity.inSeason">
+          <leagueInSeasonSettings v-model="form.leagueYearSettings" :is-multi-draft="isMultiDraft" :loaded-without-bids="!leagueYear.settings.enableBids"></leagueInSeasonSettings>
+        </validationGroup>
         <validationGroup v-show="currentSection === 'advanced'" v-model:valid="sectionValidity.advanced">
           <leagueAdvancedSettings v-model="form.leagueYearSettings" :year="year" :game-mode="gameMode"></leagueAdvancedSettings>
         </validationGroup>
@@ -83,8 +77,9 @@ import {
   type LeagueYearSettingsResponse,
   type LeagueYearViewModel
 } from '@/api/clients';
-import { changedSections, type EditLeagueYearForm, type YearSectionKey } from '@/utilities/editLeagueForm';
-import { buildOneShotDraft, type GameMode } from '@/utilities/leagueCreationPresets';
+import { useConfirm } from '@/utilities/confirm';
+import { changedSections, isOneShot, type EditLeagueYearForm, type YearSectionKey } from '@/utilities/editLeagueForm';
+import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import { stepParam } from '@/utilities/stepper';
@@ -158,9 +153,8 @@ function firstDraftFromLeagueYear(leagueYear: LeagueYearViewModel): DraftSetting
   if (leagueYear.drafts.length !== 1) {
     return null;
   }
-  const { slots } = leagueYear.settings;
   const [draft] = leagueYear.drafts;
-  const firstDraft = {
+  return {
     name: draft.name,
     scheduledDate: draft.scheduledDate ?? undefined,
     gamesToDraft: draft.gamesToDraft,
@@ -169,7 +163,6 @@ function firstDraftFromLeagueYear(leagueYear: LeagueYearViewModel): DraftSetting
     standardGameDraftOrderMode: draft.standardGameDraftOrderMode,
     counterPickDraftOrderMode: draft.counterPickDraftOrderMode
   };
-  return leagueYear.settings.oneShotMode ? buildOneShotDraft(slots.standardGameSlots.length, slots.counterPickSlots.length, firstDraft) : firstDraft;
 }
 
 function formFromLeagueYear(leagueYear: LeagueYearViewModel): EditLeagueYearForm {
@@ -196,6 +189,7 @@ export default defineComponent({
   setup() {
     return {
       unsavedChanges: useUnsavedChanges('STEVEWRITES', 'STEVEWRITES'),
+      confirm: useConfirm(),
       load: useRequest(),
       submit: useRequest(),
       // The width the styles below put it at.
@@ -233,14 +227,18 @@ export default defineComponent({
     isManager(): boolean {
       return this.leagueYear?.league.isManager ?? false;
     },
-    oneShotMode(): boolean {
-      return this.leagueYear?.settings.oneShotMode ?? false;
-    },
     isMultiDraft(): boolean {
       return (this.leagueYear?.drafts.length ?? 0) >= 2;
     },
+    // The mode as the form now has it, so the sections follow its edits.
     gameMode(): GameMode {
-      return this.oneShotMode ? 'One Shot' : this.isMultiDraft ? 'Multi Draft' : 'Standard';
+      if (this.isMultiDraft) {
+        return 'Multi Draft';
+      }
+      return this.form && isOneShot(this.form) ? 'One Shot' : 'Standard';
+    },
+    leavesOneShot(): boolean {
+      return !!this.leagueYear?.settings.oneShotMode && this.gameMode !== 'One Shot';
     },
     firstDraftAsList: {
       get(): DraftSettingsRequest[] {
@@ -278,15 +276,13 @@ export default defineComponent({
         { key: 'inSeason', title: 'In-Season' },
         { key: 'advanced', title: 'Advanced Settings' }
       ];
-      return sections
-        .filter(({ key }) => !this.oneShotMode || (key !== 'draft' && key !== 'inSeason'))
-        .map(({ key, title }) => ({
-          key,
-          title,
-          to: this.sectionRoute(key),
-          changed: this.changedYearSections.includes(key),
-          problem: !this.sectionValidity[key] || (key === 'draft' && this.settingsProblems.length > 0)
-        }));
+      return sections.map(({ key, title }) => ({
+        key,
+        title,
+        to: this.sectionRoute(key),
+        changed: this.changedYearSections.includes(key),
+        problem: !this.sectionValidity[key] || (key === 'draft' && this.settingsProblems.length > 0)
+      }));
     },
     generalSection(): NavSection {
       return { key: 'general', title: 'General League Options', to: this.sectionRoute('general'), changed: this.generalHasChanges, problem: false };
@@ -297,12 +293,6 @@ export default defineComponent({
     }
   },
   watch: {
-    // A One Shot league's draft takes its whole roster.
-    'form.leagueYearSettings.slots'(slots: LeagueYearSettingsRequest['slots'] | undefined) {
-      if (this.oneShotMode && this.form && slots) {
-        this.form.firstDraft = buildOneShotDraft(slots.standardGameSlots.length, slots.counterPickSlots.length, this.form.firstDraft ?? undefined);
-      }
-    },
     hasUnsavedChanges: {
       flush: 'sync',
       handler(hasUnsavedChanges: boolean) {
@@ -345,8 +335,12 @@ export default defineComponent({
         Object.assign(this.leagueYear.league, options);
       }
     },
+    // Bids, drops, trades and games that weren't drafted change a One Shot league's rules, perhaps after it has drafted.
+    async confirmLeavingOneShot(): Promise<boolean> {
+      return !this.leavesOneShot || (await this.confirm('STEVEWRITES', { title: 'Are you sure?', okTitle: 'Confirm Settings', cancelTitle: 'Cancel' }));
+    },
     async saveYear(): Promise<void> {
-      if (!this.form || !this.yearIsValid || this.saving) {
+      if (!this.yearIsValid || this.saving || !(await this.confirmLeavingOneShot()) || !this.form) {
         return;
       }
 
