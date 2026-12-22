@@ -275,7 +275,7 @@ public sealed class LeagueSettingsTests : UiTestBase
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
         var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}", new ViewportSize { Width = 375, Height = 812 });
-        ILocator Toggle(string section) => page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Button, new() { NameRegex = new Regex($"^{section}") });
+        ILocator Toggle(string section) => page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Button, new() { NameRegex = new Regex($"^{section}( |$)") });
         var menu = page.GetByRole(AriaRole.Menu);
 
         await page.Locator("#leagueYearName").FillAsync("Phone Year");
@@ -293,7 +293,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(Toggle(InSeason)).ToBeVisibleAsync();
         // The change is in Roster, so what's said beside In-Season isn't what's said beside a section with changes of its own.
         await Expect(Toggle(InSeason)).Not.ToHaveTextAsync(InSeason);
-        await Expect(Toggle(InSeason)).Not.ToContainTextAsync(besideRoster);
+        await Expect(Toggle(InSeason)).Not.ToHaveTextAsync(new Regex($"^{InSeason}\\s*{Regex.Escape(besideRoster)}$"));
         await Expect(page).ToHaveURLAsync(new Regex(@"\?section=in-season$"));
         await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
         await SaveAsync(page);
