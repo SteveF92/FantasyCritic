@@ -49,11 +49,18 @@ public abstract partial class ScreenshotTestBase : UiTestBase
 
     protected override bool TraceContexts => false;
 
+    protected sealed override UiWebApplicationFactory CreateFactory() => CreateFactory(UiRun.Dist);
+
+    /// <summary>
+    /// One side's copy of the app, for a fixture that needs both set up differently.
+    /// </summary>
+    protected virtual UiWebApplicationFactory CreateFactory(string dist) => new(dist);
+
     [OneTimeSetUp]
     public void StartBaseAppAndPinClocks()
     {
         ScreenshotRun.Start();
-        BaseFactory = new UiWebApplicationFactory(ScreenshotRun.BaseDist);
+        BaseFactory = CreateFactory(ScreenshotRun.BaseDist);
         BaseFactory.Start();
 
         var today = SystemClock.Instance.GetCurrentInstant().ToEasternDate();

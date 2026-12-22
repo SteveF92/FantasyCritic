@@ -43,8 +43,16 @@ public static class ScreenshotRun
 
     public static string BaseDescription { get; private set; } = null!;
 
+    /// <summary>
+    /// Clears the last run's captures, once: the fixtures in a run share one report.
+    /// </summary>
     public static void Start()
     {
+        if (BaseDist is not null)
+        {
+            return;
+        }
+
         var baseDist = Environment.GetEnvironmentVariable("UI_SCREENSHOTS_BASE_DIST");
         BaseDist = string.IsNullOrEmpty(baseDist) ? UiRun.Dist : baseDist;
         BaseDescription = Environment.GetEnvironmentVariable("UI_SCREENSHOTS_BASE_DESCRIPTION") ?? (string.IsNullOrEmpty(baseDist) ? "the working tree (compared with itself)" : baseDist);

@@ -125,7 +125,7 @@ neither plan covers yet:
 3. **Start New Year, for a league and a conference** (its own plan and chat). The year is added only once its settings
    are chosen, on a variant of the create page, rather than copied and then edited. Every draft carries over: today a
    league's new year keeps only its first draft, and a conference's clears its drafts' dates. Plan:
-   [start-new-year-plan.md](start-new-year-plan.md).
+   [start-new-year-plan.md](start-new-year-plan.md). Done.
 4. **The "already have a league" alert** on Create League, pointing a manager who probably meant to start a new year
    there. The classic case is someone with no league older than one year.
 5. **Edit League and Manage Drafts** (its own chat): Edit League for mid-year edits only, the Vue 3 final review's

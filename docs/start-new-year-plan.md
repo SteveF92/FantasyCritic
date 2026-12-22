@@ -85,7 +85,7 @@ Not the Tiebreak System: Lowest Projected Points has always been the default, so
 | 3 Legacy settings callouts | Done: `legacySettings.ts`, a triangle on each legacy value, and a keep-or-recommended alert on Advanced Settings |
 | 4 Server: a conference's new year from chosen settings | Done: `NewConferenceYearStartingPoint` and `StartNewConferenceYear`, with `NewConferenceYearTests` |
 | 5 The Start New Conference Year page | Done: `renew-conference.vue` on the stepper, with `RenewConferenceTests`; the old modal and endpoints are gone |
-| 6 Tests and screenshots | Not started |
+| 6 Tests and screenshots | Done |
 
 ---
 
@@ -241,3 +241,15 @@ How it came out (2026-12-21):
 
 The screenshot list takes each step of both pages, and drops the two modals. Integration tests, unit tests, Vitest and
 the UI suite pass, apart from the known failures in the stepper plan; screenshot compare against the commit before Step 1.
+
+How it came out (2026-12-21):
+
+- Both pages are captured by a fixture of their own, `RenewScreenshotTests`, whose apps open the year before the open
+  one: Basics before and after each answer, then every later step on last year's rules. The league has both legacy
+  settings, so its Advanced Settings shows the callouts. axe finds nothing on either page.
+- The two old modals were never in the list, since the seeded database has no year left to start.
+- Integration (417), unit and Vitest (293) tests all pass. The UI suite passes 242 of 250; the other 8 are the known
+  failures, 4 on Manage Drafts and 4 on the Discord Bot button's contrast.
+- Compared with cfae98da3, the commit before Step 1, no page or modal changed apart from the two new pages. The create
+  steps are the same, as their presets never choose a legacy setting. The run ends in one failure, Manage Drafts' known
+  error.
