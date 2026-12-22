@@ -94,7 +94,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 2 Client read side | Done. |
 | 3 A table that can render outside the League page | Done. |
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
-| 5 Manage Drafts | Not started. Its six type errors are the client's only ones. |
+| 5 Manage Drafts | Part 1 of 4 in progress. |
 | 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The UI tests pass apart from Manage Drafts' (Step 5). |
 
 The order of what's left, this plan's steps and the stepper plan's together, is in
@@ -230,11 +230,29 @@ Presets build slot lists. `specialGameSlotSelector.vue` stays only because Manag
 
 ## Step 5: Manage Drafts
 
-Add Draft uses the slot editor for the full slot list, and shows which slots are new. `GamesToDraft` and
-`CounterPicksToDraft` stay as they are.
+Looked over 2026-12-22. The page is blank for a manager: a call to a function that no longer exists stops it rendering.
+Its design mostly stands. The work, in order, each part its own commit:
 
-Also, from the stepper work: the draft order modes (Manage Drafts' requests don't send them yet, one of its type
-errors), the counter pick checkbox that means nothing on the first draft, and deleting `specialGameSlotSelector.vue`.
+1. **Get the page working.** One draft's date, counts, draft styles and counter pick checkbox move out of
+   `DraftCreationSettings` into a component that Create League, Edit League and both of this page's forms share. The
+   requests send the draft styles, and Add sends `additionalSlots` from its two counts. `specialGameSlotSelector.vue`
+   goes. Fixed along the way:
+   - A started draft's scheduled date could be edited, and the server refused the save. It locks with the rest.
+   - Nothing said when the drafts add up to more games than the roster. The create pages' warning shows. It doesn't
+     block, since the server allows it until the draft starts and more slots can come later.
+   - When bids stop at the next scheduled draft, a later draft needs a date, as Edit League requires.
+   - The counter pick checkbox shows only for a draft after the first, where it means something.
+   - A finished year offered Edit, Delete and Add, which the server refuses.
+2. **Add Draft's slots.** The two counts stay, and the slot editor below them shows only the new slots, numbered after
+   the existing ones. Not the full list, as first planned: the request takes only new slots, and Edit League edits the
+   others.
+3. **The One Shot warning**, below.
+4. **The drop reminders**, below. First to decide: the server's check on starting a draft compares the games planned so
+   far with the roster size, not with open slots, so raising a full league's later draft to replace drops stops it from
+   starting. It should probably count open slots instead.
+
+Also, from the stepper work: the draft order modes, the counter pick checkbox that means nothing on the first draft, and
+deleting `specialGameSlotSelector.vue`. All in part 1.
 
 From [the Edit League plan](edit-league-plan.md)'s Step 4: adding a draft to a One Shot league asks first, with the same
 warning as Edit League, since the league stops being One Shot.
