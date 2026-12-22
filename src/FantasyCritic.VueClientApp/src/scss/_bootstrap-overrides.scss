@@ -139,7 +139,19 @@ $secondary-control: #5c5c5c;
     --#{bs.$prefix}alert-border-color: #{$value};
     --#{bs.$prefix}alert-color: #{bs.color-contrast($value)};
     --#{bs.$prefix}alert-link-color: #{bs.color-contrast($value)};
+    // The close button's × matches the text. Dark mode makes it white on every alert, which hardly shows on the light ones.
+    @if bs.color-contrast($value) == bs.$black {
+      --#{bs.$prefix}btn-close-filter: none;
+    } @else {
+      --#{bs.$prefix}btn-close-filter: #{bs.$btn-close-white-filter};
+    }
   }
+}
+
+// Bootstrap's × is half transparent, too faint on a coloured alert.
+.alert .btn-close {
+  --#{bs.$prefix}btn-close-opacity: 0.75;
+  --#{bs.$prefix}btn-close-hover-opacity: 1;
 }
 
 // A link on an alert is the alert's text color, underlined: the brand orange is unreadable on the info and primary

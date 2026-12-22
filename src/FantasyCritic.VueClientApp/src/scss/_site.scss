@@ -65,7 +65,9 @@ button.btn:not(.nav-link) {
 }
 
 // Paragraphs and lists in an alert or popover: the box's padding is the space below the last one.
+// b-alert puts an alert's contents in an .alert-body.
 .alert,
+.alert-body,
 .popover-body {
   > :last-child {
     margin-bottom: 0;
