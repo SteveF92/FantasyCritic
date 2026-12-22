@@ -20,6 +20,10 @@
             <b-badge :variant="statusVariant(draft)">{{ statusLabel(draft) }}</b-badge>
           </div>
 
+          <div v-if="unfilledSlots && draft.draftID === nextDraft?.draftID" id="unfilledSlotsReminder" class="alert alert-warning mt-2 mb-0">
+            STEVEWRITES {{ unfilledSlots.openSlots }} {{ unfilledSlots.gamesLeftToDraft }}
+          </div>
+
           <div v-if="editingDraftId !== draft.draftID" class="mt-2">
             <dl class="label-value-list mb-0">
               <div>
@@ -190,6 +194,7 @@ import {
   type LeagueYearViewModel
 } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
+import { mostOpenStandardSlots, slotsLeftUnfilled, type UnfilledSlots } from '@/utilities/draftSlots';
 import { usesDefaultDraftOrderModes } from '@/utilities/leagueCreationPresets';
 import { additionalCounterPicksLimit, bidsStopAtNextDraft, draftDatesProblem, emptyDraftProblem, tooManyGamesToDraftWarning } from '@/utilities/leagueSettingsValidation';
 import { newSlotRequest } from '@/utilities/leagueSlots';
@@ -296,6 +301,15 @@ export default defineComponent({
       const slots = this.leagueYear?.settings.slots;
       return { standardGames: slots?.standardGameSlots.length ?? 0, counterPicks: slots?.counterPickSlots.length ?? 0 };
     },
+    openSlots(): number {
+      return this.leagueYear ? mostOpenStandardSlots(this.leagueYear) : 0;
+    },
+    unfilledSlots(): UnfilledSlots | null {
+      return this.leagueYear && slotsLeftUnfilled(this.leagueYear);
+    },
+    nextDraft(): LeagueDraftViewModel | null {
+      return this.leagueYear?.drafts.find((draft) => !draft.playStarted) ?? null;
+    },
     laterDraftsNeedDates(): boolean {
       return !!this.leagueYear && bidsStopAtNextDraft(this.leagueYear.settings);
     },
@@ -325,14 +339,15 @@ export default defineComponent({
         return null;
       }
       const drafts = this.leagueYear.drafts.map((draft) => (draft.draftID === this.editingDraftId ? this.editForm : draft));
-      return tooManyGamesToDraftWarning(drafts, this.currentSlotCounts.standardGames);
+      return tooManyGamesToDraftWarning(drafts, this.currentSlotCounts.standardGames, this.openSlots);
     },
     newTooManyGames(): string | null {
       // Not on an untouched form, whose one game would already be too many for a roster that's all drafted.
       if (!this.leagueYear || !this.newDraft.name.trim()) {
         return null;
       }
-      return tooManyGamesToDraftWarning([...this.leagueYear.drafts, this.newDraft], this.currentSlotCounts.standardGames + (this.additionalStandardGames || 0));
+      const addedSlots = this.additionalStandardGames || 0;
+      return tooManyGamesToDraftWarning([...this.leagueYear.drafts, this.newDraft], this.currentSlotCounts.standardGames + addedSlots, this.openSlots + addedSlots);
     }
   },
   async created() {

@@ -4,7 +4,8 @@ import type { GameMode } from '@/utilities/leagueCreationPresets';
 const maxCounterPicks = 50;
 
 type SettingsToCheck = Pick<LeagueYearSettingsRequest, 'slots' | 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft'>;
-type DraftToCheck = Pick<DraftSettingsRequest, 'gamesToDraft' | 'scheduledDate'>;
+type DraftGames = Pick<DraftSettingsRequest, 'gamesToDraft'> & { playStarted?: boolean };
+type DraftToCheck = DraftGames & Pick<DraftSettingsRequest, 'scheduledDate'>;
 
 export function counterPicksLimit(standardGames: number): number {
   if (!Number.isInteger(standardGames) || standardGames < 0) {
@@ -35,13 +36,21 @@ export function emptyDraftProblem(draft: { name: string; gamesToDraft: number; c
   return `Draft '${draft.name.trim()}': must draft at least one game.`;
 }
 
-export function totalGamesToDraft(drafts: Pick<DraftSettingsRequest, 'gamesToDraft'>[]): number {
+export function totalGamesToDraft(drafts: DraftGames[]): number {
   return drafts.reduce((sum, draft) => sum + (draft.gamesToDraft || 0), 0);
 }
 
-export function tooManyGamesToDraftWarning(drafts: Pick<DraftSettingsRequest, 'gamesToDraft'>[], standardGames: number): string | null {
-  const total = totalGamesToDraft(drafts);
-  return total > standardGames ? `Total games to draft across all drafts (${total}) exceeds the total number of games (${standardGames}). Please adjust the numbers below.` : null;
+// As the server decides whether a draft can start: drafts can add up to more than the roster when they replace dropped
+// games, so long as someone has the open slots for the ones left.
+function tooManyGamesToDraft(drafts: DraftGames[], standardGames: number, openSlots: number): boolean {
+  const gamesLeftToDraft = totalGamesToDraft(drafts.filter((draft) => !draft.playStarted));
+  return totalGamesToDraft(drafts) > standardGames && gamesLeftToDraft > openSlots;
+}
+
+export function tooManyGamesToDraftWarning(drafts: DraftGames[], standardGames: number, openSlots = 0): string | null {
+  return tooManyGamesToDraft(drafts, standardGames, openSlots)
+    ? `Total games to draft across all drafts (${totalGamesToDraft(drafts)}) exceeds the total number of games (${standardGames}). Please adjust the numbers below.`
+    : null;
 }
 
 export function bidsStopAtNextDraft(settings: Pick<SettingsToCheck, 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft'>): boolean {
@@ -56,7 +65,7 @@ export function draftDatesProblem(settings: SettingsToCheck, gameMode: GameMode,
   return "'Only allow bids before next scheduled draft' is enabled — all drafts after the first must have a scheduled date.";
 }
 
-export function draftSettingsProblems(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[]): string[] {
+export function draftSettingsProblems(settings: SettingsToCheck, gameMode: GameMode, drafts: DraftToCheck[], openSlots = 0): string[] {
   const problems: string[] = [];
 
   if (drafts.length === 0) {
@@ -65,9 +74,8 @@ export function draftSettingsProblems(settings: SettingsToCheck, gameMode: GameM
     problems.push('Multi Draft Leagues need to have at least 2 drafts.');
   }
 
-  const total = totalGamesToDraft(drafts);
-  if (total > settings.slots.standardGameSlots.length) {
-    problems.push(`Total games to draft across all drafts (${total}) cannot exceed standard games (${settings.slots.standardGameSlots.length}).`);
+  if (tooManyGamesToDraft(drafts, settings.slots.standardGameSlots.length, openSlots)) {
+    problems.push(`Total games to draft across all drafts (${totalGamesToDraft(drafts)}) cannot exceed standard games (${settings.slots.standardGameSlots.length}).`);
   }
 
   const datesProblem = draftDatesProblem(settings, gameMode, drafts);

@@ -78,6 +78,7 @@ import {
   type LeagueYearViewModel
 } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
+import { mostOpenStandardSlots } from '@/utilities/draftSlots';
 import { changedSections, isOneShot, type EditLeagueYearForm, type YearSectionKey } from '@/utilities/editLeagueForm';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
@@ -254,7 +255,8 @@ export default defineComponent({
         return [];
       }
       const drafts = this.form.firstDraft ? [this.form.firstDraft] : this.leagueYear.drafts;
-      return draftSettingsProblems(this.form.leagueYearSettings, this.gameMode, drafts);
+      const addedSlots = this.form.leagueYearSettings.slots.standardGameSlots.length - this.leagueYear.settings.slots.standardGameSlots.length;
+      return draftSettingsProblems(this.form.leagueYearSettings, this.gameMode, drafts, mostOpenStandardSlots(this.leagueYear) + addedSlots);
     },
     yearIsValid(): boolean {
       return Object.values(this.sectionValidity).every((valid) => valid) && this.settingsProblems.length === 0;

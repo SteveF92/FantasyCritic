@@ -2,6 +2,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using FantasyCritic.ApiClient;
 using FantasyCritic.IntegrationTests.Helpers;
 using Microsoft.Playwright;
 using NUnit.Framework;
@@ -620,5 +621,59 @@ public sealed class LeagueSettingsTests : UiTestBase
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Add Draft" }).ClickAsync();
         await Expect(page.GetByText("Draft 2: Second Draft")).ToBeVisibleAsync();
         Assert.That((await league.GetLeagueYearAsync()).Settings.OneShotMode, Is.False);
+    }
+
+    /// <summary>
+    /// Without bids, a dropped game is replaced only by raising a later draft, past what the drafts were planned to fill.
+    /// </summary>
+    [Test]
+    public async Task ADraftCanBeRaisedToReplaceARemovedGame()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerOneShot, startDraft: true);
+        await league.DraftToCompletionAsync();
+        await league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            Name = "Later Draft",
+            GamesToDraft = 1,
+            CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
+            AdditionalSlots = LeagueSlotLists.New(1, 0),
+        });
+        var leaguePath = $"/league/{league.LeagueID}/{league.Year}";
+        var page = await NewSignedInPageAsync(managerUserID, leaguePath);
+        var reminder = page.Locator("#unfilledSlotsReminder");
+        await Expect(page.GetByText("There is no scheduled date set for this draft")).ToBeVisibleAsync();
+        await Expect(reminder).ToHaveCountAsync(0);
+
+        var publishers = (await league.GetLeagueYearAsync()).Publishers;
+        var counterPicked = publishers.SelectMany(publisher => publisher.Games).Where(game => game.CounterPick).Select(game => game.MasterGame!.MasterGameID).ToHashSet();
+        var (publisherID, removed) = publishers.SelectMany(publisher => publisher.Games.Select(game => (publisher.PublisherID, Game: game)))
+            .First(x => !x.Game.CounterPick && !counterPicked.Contains(x.Game.MasterGame!.MasterGameID));
+        await league.Manager.LeagueManager.RemovePublisherGameAsync(new GameRemoveRequest { PublisherID = publisherID, PublisherGameID = removed.PublisherGameID });
+
+        await page.ReloadAsync();
+        await Expect(reminder).ToBeVisibleAsync();
+        await reminder.GetByRole(AriaRole.Link, new() { Name = "Manage Drafts" }).ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex("/manage-drafts/"));
+        await Expect(reminder).ToBeVisibleAsync();
+        await Accessibility.ExpectNoViolationsAsync(page);
+
+        var tooManyGames = page.GetByText("Total games to draft across all drafts");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).Last.ClickAsync();
+        await page.Locator("#gamesToDraft-edit").FillAsync("3");
+        await Expect(tooManyGames).ToBeVisibleAsync();
+        await page.Locator("#gamesToDraft-edit").FillAsync("2");
+        await Expect(tooManyGames).ToHaveCountAsync(0);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await Expect(page.Locator("#gamesToDraft-edit")).ToHaveCountAsync(0);
+        await Expect(reminder).ToHaveCountAsync(0);
+
+        // The drafts now add up to more games than the roster, which mustn't stop the other settings being saved.
+        await page.GotoAsync($"/edit-league/{league.LeagueID}/{league.Year}");
+        await page.Locator("#leagueYearName").FillAsync("Raised");
+        await SaveAsync(page);
     }
 }
