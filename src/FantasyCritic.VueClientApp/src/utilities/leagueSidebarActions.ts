@@ -251,12 +251,21 @@ function getManageDraftsAction(leagueYear: LeagueYearViewModel): SidebarAction {
   };
 }
 
-function getChangeYearSpecificOptionsAction(leagueYear: LeagueYearViewModel): SidebarAction {
+function getChangeLeagueOptions(leagueYear: LeagueYearViewModel, yearFinished: boolean): SidebarAction {
+  if (yearFinished) {
+    return {
+      key: 'change-league-options',
+      icon: { fontAwesome: 'gears' },
+      text: 'League Options',
+      hoverText: 'League Options',
+      action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year }, query: { section: 'general' } } }
+    };
+  }
   return {
-    key: 'change-year-specific-options',
+    key: 'change-league-options',
     icon: { fontAwesome: 'sliders' },
-    text: 'Year-Specific Options',
-    hoverText: 'Year-Specific Options',
+    text: 'League Options',
+    hoverText: 'League Options',
     action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year } } }
   };
 }
@@ -362,16 +371,6 @@ function getUseSuperDropAction(): SidebarAction {
     text: 'Use a Super Drop',
     hoverText: 'Use a Super Drop',
     action: { modalId: 'super-drop-game-form' }
-  };
-}
-
-function getChangeGeneralLeagueOptionsAction(leagueYear: LeagueYearViewModel): SidebarAction {
-  return {
-    key: 'change-general-league-options',
-    icon: { fontAwesome: 'gears' },
-    text: 'General League Options',
-    hoverText: 'General League Options',
-    action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year }, query: { section: 'general' } } }
   };
 }
 
@@ -588,9 +587,8 @@ export const leagueSidebarActions = {
   invitePlayer: getInvitePlayerAction,
   editDraftOrder: getEditDraftOrderAction,
   manageDrafts: getManageDraftsAction,
-  changeYearSpecificOptions: getChangeYearSpecificOptionsAction,
+  getChangeLeagueOptions: getChangeLeagueOptions,
   manageActivePlayers: getManageActivePlayersAction,
-  changeGeneralLeagueOptions: getChangeGeneralLeagueOptionsAction,
   specialAuctions: getSpecialAuctionsAction,
   startNewYear: getStartNewYearAction,
   postMessage: getPostMessageAction,

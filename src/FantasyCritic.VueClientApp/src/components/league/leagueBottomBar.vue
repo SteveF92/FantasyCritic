@@ -51,7 +51,7 @@
   <!-- In season, for a manager who doesn't play. -->
   <template v-else>
     <sidebarBarItem :action="actions.postMessage()" />
-    <sidebarBarItem :action="actions.changeYearSpecificOptions(requiredLeagueYear)" />
+    <sidebarBarItem :action="actions.getChangeLeagueOptions(requiredLeagueYear, yearIsFinished)" />
     <sidebarBarItem :action="actions.leagueHistory(requiredLeagueYear)" />
     <sidebarBarItem :action="actions.leagueOptions(requiredLeagueYear)" />
   </template>
