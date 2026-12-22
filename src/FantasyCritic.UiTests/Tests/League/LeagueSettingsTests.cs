@@ -284,13 +284,16 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(menu.GetByRole(AriaRole.Menuitem)).ToHaveCountAsync(5);
         await Expect(menu.Locator("[aria-current]")).ToHaveCountAsync(1);
         await Expect(menu.Locator("[aria-current]")).ToContainTextAsync(Roster);
+        var besideRoster = (await menu.Locator("[aria-current]").TextContentAsync())!.Replace(Roster, "").Trim();
+        Assert.That(besideRoster, Is.Not.Empty);
         await Accessibility.ExpectNoViolationsAsync(page);
         await menu.GetByRole(AriaRole.Menuitem, new() { Name = InSeason }).ClickAsync();
 
         await Expect(menu).ToBeHiddenAsync();
         await Expect(Toggle(InSeason)).ToBeVisibleAsync();
         // The change is in Roster, so what's said beside In-Season isn't what's said beside a section with changes of its own.
-        await Expect(Toggle(InSeason)).Not.ToContainTextAsync("These options");
+        await Expect(Toggle(InSeason)).Not.ToHaveTextAsync(InSeason);
+        await Expect(Toggle(InSeason)).Not.ToContainTextAsync(besideRoster);
         await Expect(page).ToHaveURLAsync(new Regex(@"\?section=in-season$"));
         await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
         await SaveAsync(page);
