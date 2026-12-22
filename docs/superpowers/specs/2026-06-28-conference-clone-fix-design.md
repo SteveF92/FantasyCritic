@@ -1,7 +1,7 @@
 # Conference Clone Fix — Design Spec (Phase 2 Slice 5)
 
 **Date:** 2026-06-28  
-**Status:** Approved for implementation  
+**Status:** Done (confirmed 2026-12-22)  
 **Branch:** `multi-draft-leagues`  
 **Prerequisite:** Phase 2 Slices 1–4 complete (draft CRUD, read path, execution, create-league presets)
 

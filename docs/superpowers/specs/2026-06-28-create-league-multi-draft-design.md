@@ -1,7 +1,7 @@
 # Create League as Multi Draft — Design Spec
 
 **Date:** 2026-06-28  
-**Status:** Approved for implementation  
+**Status:** Done (confirmed 2026-12-22)  
 **Branch:** `multi-draft-leagues`  
 **Prerequisite:** Phase 2 Slice 1 (Draft CRUD endpoints) complete
 

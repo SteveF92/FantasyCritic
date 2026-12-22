@@ -1,5 +1,7 @@
 # Client refresh (second pass)
 
+**Status: done** (confirmed 2026-12-22). The Vue 3 site is live in production.
+
 The TypeScript conversion ([typescript-conversion-plan.md](typescript-conversion-plan.md)) finished the move
 to Vue 3, bootstrap-vue-next and Bootstrap 5. This pass leaves the transition period behind: make the best
 codebase we can with the packages we have now, instead of one that imitates Vue 2, Bootstrap 4 and

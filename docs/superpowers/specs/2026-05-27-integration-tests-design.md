@@ -1,7 +1,7 @@
 # End-to-End Integration Tests — Design Spec
 
 **Date:** 2026-05-27  
-**Status:** Approved, pending implementation
+**Status:** Done (confirmed 2026-12-22)
 
 ---
 

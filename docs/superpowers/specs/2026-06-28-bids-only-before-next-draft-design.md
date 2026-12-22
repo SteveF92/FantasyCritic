@@ -1,7 +1,7 @@
 # Design: "Bids Only Before Next Scheduled Draft" Option
 
 **Date:** 2026-06-28  
-**Status:** Approved
+**Status:** Done (confirmed 2026-12-22)
 
 ---
 

@@ -1,5 +1,7 @@
 # Vue 3: read-only pages pass
 
+**Status: done** (confirmed 2026-12-22). The Vue 3 site is live in production.
+
 The home page pass (7c5d16f9f, 04091b6a1, 1cf4faf08) made the logged-in home page match main.
 This pass does the same for the read-only pages, overnight, without Steve.
 

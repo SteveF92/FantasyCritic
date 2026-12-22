@@ -1,7 +1,7 @@
 # Design: Per-Draft Status on LeagueDraftViewModel
 
 **Date:** 2026-06-24  
-**Status:** Approved
+**Status:** Done (confirmed 2026-12-22)
 
 ## Problem
 

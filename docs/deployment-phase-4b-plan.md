@@ -5,7 +5,11 @@ The plan for
 sketched as "Hangfire worker". It is not Hangfire. This document records what replaced it and
 why, the decisions already made, and what is left to build.
 
-Written September 2026. The schema is committed; everything else is ahead of us.
+**Status: done** (confirmed 2026-12-22). Running in production, automated action processing included. Item 12, the nginx
+overrides, is left for Phase 5. [The review](deployment-phase-4b-review.md) says how the rest was built, and where it
+differs from this plan.
+
+Written September 2026, before any of it but the schema was built.
 
 ---
 

@@ -1,5 +1,7 @@
 # League Creation Presets Fix — Design Spec
 
+**Status:** Done (confirmed 2026-12-22)
+
 **Date:** 2026-06-28
 
 ## Problem Summary

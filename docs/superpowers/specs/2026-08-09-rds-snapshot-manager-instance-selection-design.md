@@ -1,5 +1,7 @@
 # RDS Snapshot Manager: generalized instance selection
 
+**Status:** Done (confirmed 2026-12-22)
+
 ## Problem
 
 `FantasyCritic.RdsSnapshotManager` supports four conceptual admin actions against MySQL RDS instances: create a snapshot, dump-and-publish a raw backup, restore a snapshot onto another instance (with PII scrubbing), and pull a dump into local Docker (with PII scrubbing). In practice, picking "which server" barely works:

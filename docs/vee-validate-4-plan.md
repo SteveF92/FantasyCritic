@@ -1,5 +1,7 @@
 # vee-validate 3 to 4
 
+**Status: done** (confirmed 2026-12-22). The Vue 3 site is live in production.
+
 ## Context
 
 `docs/vue3-upgrade-plan.md` left vee-validate for the flip. vee-validate 3 supports only Vue 2;

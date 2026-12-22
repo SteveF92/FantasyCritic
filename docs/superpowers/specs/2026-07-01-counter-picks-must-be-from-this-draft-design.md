@@ -1,7 +1,7 @@
 # Counter Picks Must Be From This Draft — Design Spec
 
 **Date:** 2026-07-01  
-**Status:** Approved for implementation
+**Status:** Done (confirmed 2026-12-22)
 
 ---
 

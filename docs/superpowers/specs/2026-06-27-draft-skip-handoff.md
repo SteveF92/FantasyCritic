@@ -1,5 +1,7 @@
 # Draft Skip — Implementation Handoff
 
+**Status:** Done (confirmed 2026-12-22)
+
 ## What Was Built
 
 This session designed and implemented the core draft-status engine that supports skipped turns in multi-draft leagues. The key insight driving the whole design: skips must be **explicitly stored** in the database (not inferred), so that past turns are always definitive facts and future turns can be projected forward cleanly.

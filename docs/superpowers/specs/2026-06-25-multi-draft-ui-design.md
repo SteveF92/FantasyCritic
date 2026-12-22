@@ -1,7 +1,7 @@
 # Design: Multi-Draft League UI
 
 **Date:** 2026-06-25  
-**Status:** Approved  
+**Status:** Done (confirmed 2026-12-22)  
 **Branch:** `multi-draft-leagues`  
 **Context:** Slice 3 of [multi-draft-leagues-design](2026-06-17-multi-draft-leagues-design.md). Per-draft status (the previous mini-spec) is already implemented. The backend APIs (`CreateLeagueDraft`, `EditLeagueDraft`, `DeleteLeagueDraft`, `SetDraftOrder` with `draftID`, `ResetDraft` with `draftID`) are already implemented. The home-page league table already shows the multi-draft icon. This spec covers the remaining frontend work needed to add, edit, and run multiple drafts.
 

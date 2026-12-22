@@ -1,12 +1,9 @@
 # Patreon: our own API client, and a v2 OAuth client
 
-## Status: done (2026-09-27)
+## Status: done (2026-09-27, last checks confirmed 2026-12-22)
 
-Steps 0–5 shipped to production on 2026-09-27, and `RefreshPatreonInfo` succeeds. Still to come:
-
-- **The first API refresh on the v2 client**, about a month after 2026-09-27. A new
-  `tbl_system_patreonkeys` row with the job still succeeding proves that path.
-- **Delete the old v1 client** once that refresh has worked.
+Steps 0–5 shipped to production on 2026-09-27, and `RefreshPatreonInfo` succeeds. The first API
+refresh on the v2 client worked, and the old v1 client is deleted.
 
 **Root cause.** A token refreshed through a **v1 client** is v1-only. Patreon issues the new pair, and
 the portal shows it as current, but every v2 endpoint rejects it with 401 (even `identity`), while

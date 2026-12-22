@@ -1,5 +1,7 @@
 # Automated action processing
 
+**Status: done** (confirmed 2026-12-22). FullAutomatedActionsProcess runs in production every week.
+
 ## Context
 
 The last round of job moves, after [remaining-jobs-plan.md](remaining-jobs-plan.md). It covers the three weekly action processing jobs:

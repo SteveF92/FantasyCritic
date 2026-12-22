@@ -1,5 +1,7 @@
 # Draft Edge Cases + Auto-Draft Integration Tests — Design
 
+**Status:** Done (confirmed 2026-12-22)
+
 **Date:** 2026-06-07  
 **Builds on:** `2026-06-07-league-integration-tests-design.md`
 

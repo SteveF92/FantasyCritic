@@ -1,5 +1,7 @@
 # Pending master game updates go through the database
 
+**Status: done** (confirmed 2026-12-22). Running in production.
+
 ## Context
 
 `DiscordPushService` is a singleton that batches three kinds of game news in memory and sends them at the end of `RefreshCaches`. That worked while everything ran in the web process. Since data-refresh-jobs moved `RefreshCaches` to the worker, the queues and the sender live in different processes:

@@ -1,5 +1,7 @@
 # RDS Snapshot Manager: Generalized Instance Selection Implementation Plan
 
+**Status:** Done (confirmed 2026-12-22). The step checkboxes were never ticked.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the flat, buggy production/beta configuration in `FantasyCritic.RdsSnapshotManager` with a generic, named `rdsInstances` dictionary so every action (create snapshot, restore+scrub, dump-and-publish) correctly targets the instance you actually pick, with `enableWriteOperations` and `defaultSnapshotSource` safety flags enforced by fail-fast startup validation and defense-in-depth checks.

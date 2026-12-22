@@ -1,5 +1,7 @@
 # Vitest for the client app
 
+**Status: done** (confirmed 2026-12-22). The step passes in CI on GitHub.
+
 ## Context
 
 `docs/vue3-upgrade-plan.md` lists **Tests** under "Before the flip": there are none in the
@@ -84,7 +86,7 @@ committed to `docs/client-tests-plan.md` first.
   dependencies (`vue-template-compiler`, and `js-beautify` → `glob`/`editorconfig`). There's no
   fixed v1; they leave with it at the flip.
 
-### 4. CI and docs — done, CI run unverified
+### 4. CI and docs — done
 
 - `.github/actions/build-and-test/action.yml`: a "Client unit tests" step after "Unit tests",
   in `src/FantasyCritic.VueClientApp`, running
@@ -99,8 +101,8 @@ committed to `docs/client-tests-plan.md` first.
 - `.cursor/rules/fantasy-critic-frontend.mdc`: a Tests section (where they live, how store tests
   are set up), and "mixins" dropped from the folders it names.
 - `docs/vue3-upgrade-plan.md`: Tests moved from "Before the flip" to the Done table.
-- Verified locally: the CI command passes and writes a 33-test `client.xml`. **Left:** push the
-  branch and confirm the step runs on GitHub and the results artifact contains `client.xml`.
+- Verified locally: the CI command passes and writes a 33-test `client.xml`. The step has since
+  passed on GitHub.
 
 ## Files
 

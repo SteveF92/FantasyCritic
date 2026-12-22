@@ -1,5 +1,7 @@
 # The remaining jobs own their logic
 
+**Status: done** (confirmed 2026-12-22). Running in production.
+
 ## Context
 
 The third round after [job-handler-logic-plan.md](job-handler-logic-plan.md) (the Royale quarter jobs) and [data-refresh-jobs-plan.md](data-refresh-jobs-plan.md) (the data refresh jobs). This round covers every job left except the two weekly action processing jobs, PrepareForActionProcessing and ProcessActions, which come last in a round of their own. Same order as before: lift and shift, call repos directly, cancellation, then status and logging.

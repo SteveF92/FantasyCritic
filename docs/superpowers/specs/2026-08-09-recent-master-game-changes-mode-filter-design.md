@@ -1,5 +1,7 @@
 # Recent Master Game Changes Mode Filter
 
+**Status:** Done (confirmed 2026-12-22)
+
 ## Goal
 
 Let users view the Recent Master Game Changes feed as **new games only**, **edits only**, or **all** (default), via an API query parameter and mode buttons on the page.

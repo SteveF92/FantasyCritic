@@ -1,5 +1,7 @@
 # Recent Master Game Changes Mode Filter Implementation Plan
 
+**Status:** Done (confirmed 2026-12-22). The step checkboxes were never ticked.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a `mode` query parameter and Vue radio group so the recent master-game feed can show Both (default), NewGames only, or Changes only — each capped at 100 newest rows for that mode.

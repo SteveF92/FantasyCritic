@@ -1,5 +1,7 @@
 # Worker/bot health, worker off/on, and drain-before-deploy
 
+**Status: done** (confirmed 2026-12-22). Running in production.
+
 ## Context
 
 The job system is live on beta. Two gaps remain: the worker and Discord bot give no sign of

@@ -3,9 +3,8 @@
 Written 2026-09-22 on the `typed-configuration` branch (first called `config-redo`), which branches from
 `991787042` ("Group the loose config keys under Discord and Patreon").
 
-**Done 2026-09-25.** All eight steps are on `typed-configuration`, merged into `job-system`. Before it deploys,
-the secret store needs the changes under "Secret store and user secrets" below: from step 5 on, a host missing
-one refuses to start.
+**Done 2026-09-25.** All eight steps are on `typed-configuration`, merged into `job-system`, and
+running in production (confirmed 2026-12-22), so the changes under "Secret store and user secrets" below are made.
 
 ## Goal
 

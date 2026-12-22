@@ -1,7 +1,7 @@
 # Multi-Draft Leagues — Phase 2 Design Spec
 
 **Date:** 2026-06-17  
-**Status:** Approved for implementation  
+**Status:** Done (confirmed 2026-12-22)  
 **Branch:** `multi-draft-leagues`  
 **Prerequisite:** Phase 1 complete (see `.cursor/plans/multi-draft-phase1-complete.md`)
 

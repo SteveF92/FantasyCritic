@@ -1,5 +1,7 @@
 # Support Ticket Resolved History for Users
 
+**Status:** Done (confirmed 2026-12-22)
+
 ## Goal
 
 Let users see admin resolution notes for closed support tickets. Today admins enter `ResolutionNotes` when closing a ticket in the admin console, but the user-facing Support Ticket page never loads or displays that field—and closed tickets disappear entirely once `ClosedAt` is set.

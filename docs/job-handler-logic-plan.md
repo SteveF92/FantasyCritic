@@ -1,5 +1,7 @@
 # Job handlers own their logic — starting with AdvanceRoyaleQuarters
 
+**Status: done** (confirmed 2026-12-22). Running in production.
+
 ## Context
 
 Job handlers are mostly one-line wrappers around `AdminService` methods. That leaves the handler unable to report progress (`context.UpdateDetailedStatus`), unable to check the cancellation token between steps, and logging through `AdminService`'s logger instead of its own. The idea: move job-only logic out of `AdminService` and into the handler, using `AdvanceRoyaleQuarters` as the first, easy case. If it works, the same pattern goes to every handler.

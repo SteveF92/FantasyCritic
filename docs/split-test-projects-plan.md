@@ -1,5 +1,7 @@
 # Split the unit test project
 
+**Status: done** (confirmed 2026-12-22). Every test project passes in CI on GitHub.
+
 ## Context
 
 `FantasyCritic.Test` grew to reference every host, so Lib cannot be tested on its own. The first

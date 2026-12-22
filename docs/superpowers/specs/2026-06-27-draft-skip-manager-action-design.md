@@ -1,7 +1,7 @@
 # Design: Manager Skip Current Draft Pick
 
 **Date:** 2026-06-27  
-**Status:** Approved  
+**Status:** Done (confirmed 2026-12-22)  
 **Related:** [2026-06-27-draft-skip-handoff.md](./2026-06-27-draft-skip-handoff.md)
 
 ## Problem

@@ -10,26 +10,28 @@ todos:
     status: completed
   - id: lib-compile
     content: "Fix all compile errors inside FantasyCritic.Lib only (LeagueYearEntity, DraftFunctions, DraftService, FantasyCriticService, PublisherService, PublisherStateSet, ActionProcessor, Discord commands) — all using FirstDraft assumption"
-    status: pending
+    status: completed
   - id: stored-procs
     content: "Update sp_getleagueyear, sp_getconferenceyeardata, sp_getleaguesforuser for new tables and EnableBids"
-    status: pending
+    status: completed
   - id: mysql-impl
     content: "MySQLFantasyCriticRepo: LeagueDraftEntity/LeagueDraftPublisherEntity, load drafts in QueryMultiple, build Publisher.DraftInfos, update SetDraftOrder to tbl_league_draftpublisher, update draft lifecycle SQL"
-    status: pending
+    status: completed
   - id: web-and-other-projects
     content: "Fix compile errors in FantasyCritic.Web, FantasyCritic.MySQL, FantasyCritic.DiscordBot, FantasyCritic.FakeRepo etc. — all using FirstDraft assumption"
-    status: pending
+    status: completed
   - id: phase1-validation
     content: "Confirm entire app builds and behaves exactly as before. All existing league functionality intact."
-    status: pending
+    status: completed
   - id: phase2-multi-draft
     content: "Phase 2 (future): add CurrentDraft logic, CreateNextDraft, DeleteDraft, multi-draft UI — after Phase 1 is confirmed working"
-    status: pending
+    status: completed
 isProject: false
 ---
 
 # Multi Draft Leagues
+
+**Status:** Done (confirmed 2026-12-22)
 
 ## Strategy
 

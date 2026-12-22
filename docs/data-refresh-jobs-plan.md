@@ -1,5 +1,7 @@
 # Data refresh jobs own their logic
 
+**Status: done** (confirmed 2026-12-22). Running in production.
+
 ## Context
 
 The second round of [job-handler-logic-plan.md](job-handler-logic-plan.md), which moved AdvanceRoyaleQuarters and RecalculateRoyaleWinners out of `AdminService`. This round covers the data refresh jobs: FullDataRefresh, RefreshCriticScores, RefreshGGInfo and RefreshCaches. As before, a straight lift and shift comes first, then cancellation, then status and logging.

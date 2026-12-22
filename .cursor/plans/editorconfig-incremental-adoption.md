@@ -1,5 +1,7 @@
 # EditorConfig incremental adoption
 
+**Status:** Done (confirmed 2026-12-22)
+
 Adopting rules from `orig-editorconfig-branch` one at a time via format, not manual edits.
 
 ## Workflow

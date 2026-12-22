@@ -35,4 +35,4 @@ costs against what it shows.
 
 ## Status
 
-All five steps are committed. Steps 2 to 5 are each waiting on a keep-or-revert decision.
+Done. All five steps are committed, and Steve is keeping all of them (decided 2026-12-22).

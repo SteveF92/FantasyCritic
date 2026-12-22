@@ -1,7 +1,7 @@
 # League / League Manager Integration Tests — Brainstorm Notes
 
 **Date:** 2026-06-07  
-**Status:** In progress — decisions locked below, open questions noted
+**Status:** Done (confirmed 2026-12-22)
 
 This document captures the design discussion for the largest integration test block: league
 creation, member management, the draft, and post-draft operations. It is a working notes file,

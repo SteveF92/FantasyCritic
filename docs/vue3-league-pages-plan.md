@@ -1,5 +1,7 @@
 # Vue 3: league and conference pages pass
 
+**Status: done** (confirmed 2026-12-22). The Vue 3 site is live in production.
+
 The last ten pages, compared with main and fixed. Everything that doesn't submit a POST is in scope
 here. Testing the requests themselves is the next step.
 

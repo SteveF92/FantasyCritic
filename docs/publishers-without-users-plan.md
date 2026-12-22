@@ -1,5 +1,7 @@
 # Publishers with no user: replacing Remove Player / Remove Publisher
 
+**Status: done** (confirmed 2026-12-22). In use in production.
+
 ## Context
 
 Today "Remove a Player" and "Delete A User's Publisher" both go through `FullyRemovePublisher`. It hard-deletes the publisher's games, former games, league actions, bids, drops, queue and statistics, and nulls it out of trades. "Remove a Player" then has two paths:

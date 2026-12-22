@@ -1,5 +1,8 @@
 # Archive manual RDS snapshots to S3 as restorable dumps
 
+**Status: done** (confirmed 2026-12-22). All 72 MySQL snapshots were archived by 2026-10-04. The leftover snapshots,
+the 5 Postgres ones included, are dealt with. Pruning `predeploy-*` snapshots, under Follow-up, isn't built.
+
 ## Context
 
 The account has 76 manual RDS snapshots in us-east-1, close to the 100-snapshot quota. `predeploy-*` (from every deploy) and `adminsnap-*` snapshots keep adding to that count. Steve wants all 76 archived to S3 so he can delete them, and the archives must be **restorable**. AWS's native "Export to S3" writes Parquet files that can't be restored, so it's out. Each snapshot is restored to a temporary instance, dumped with mysqldump to `.sql.gz` (the same format the `ArchiveDatabase` job uses), uploaded, and the instance is deleted.

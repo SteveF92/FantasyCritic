@@ -1,5 +1,7 @@
 # Draft Skip — Status Header Display
 
+**Status:** Done (confirmed 2026-12-22)
+
 ## Summary
 
 When draft picks are skipped — automatically (publisher has no open slots) or manually (league manager action) — the `draftStatusHeader.vue` should show a clear message explaining what happened. This requires bubbling up the ordered skip history from the draft engine to the frontend.

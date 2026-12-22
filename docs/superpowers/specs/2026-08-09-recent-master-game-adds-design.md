@@ -1,5 +1,7 @@
 # Recent Master Game Adds on Changes Feed
 
+**Status:** Done (confirmed 2026-12-22)
+
 ## Goal
 
 Show newly added master games on the existing Recent Master Game Changes page, without changing what is stored in the database. New games are surfaced using `tbl_mastergame.AddedTimestamp` (and `AddedByUserID`), mixed into the same feed as changelog edits.

@@ -1,5 +1,7 @@
 # UI automation suite (Playwright .NET)
 
+**Status: done** (confirmed 2026-12-22). The Vue 3 site is live in production.
+
 ## Context
 
 The Vue 3 migration (`vue3-migration`, 45 commits ahead of `main`, and `main` hasn't moved

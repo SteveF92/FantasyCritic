@@ -1,7 +1,7 @@
 # Production Game Stats Cache — Design Spec
 
 **Date:** 2026-05-31  
-**Status:** Approved
+**Status:** Done (confirmed 2026-12-22)
 
 ---
 

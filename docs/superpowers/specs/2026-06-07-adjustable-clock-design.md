@@ -1,7 +1,7 @@
 # Adjustable Clock for Integration Tests — Design Spec
 
 **Date:** 2026-06-07
-**Status:** Approved
+**Status:** Done (confirmed 2026-12-22)
 
 ## Overview
 

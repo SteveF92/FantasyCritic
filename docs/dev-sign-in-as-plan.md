@@ -16,6 +16,8 @@ database.
 
 ## Status (2026-11-04)
 
+*Since then:* sign-in-as has been used against a snapshot, throughout the Vue 3 page comparison, so nothing is left.
+
 All four steps are done, each in its own commit on `sign-in-as`. Step 4's browser run used the seeded database:
 sign-in as LocalAdmin, as a league manager (the league and its 2026 year load, with `isManager` true), and as a deleted
 user. It covered the server-rendered Account pages and the API only, because the installed `node_modules` was from

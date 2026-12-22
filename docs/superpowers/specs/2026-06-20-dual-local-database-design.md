@@ -1,7 +1,7 @@
 # Dual local MySQL databases design
 
 **Date:** 2026-06-20  
-**Status:** Approved
+**Status:** Done (confirmed 2026-12-22)
 
 ## Problem
 

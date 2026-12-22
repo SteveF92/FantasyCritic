@@ -1,5 +1,7 @@
 # Button spacing
 
+**Status: done** (confirmed 2026-12-22). The Vue 3 site is live in production.
+
 Settles the known issue `known-issues/button-spacing.md`, deleted in step 6: every button's global 5px right margin is
 the only thing spacing buttons that sit side by side, so wrapped rows touch, centred and right-aligned buttons sit
 off, and modal footers get the space twice.

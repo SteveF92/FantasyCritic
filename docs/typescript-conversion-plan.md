@@ -1,5 +1,7 @@
 # TypeScript conversion and generated client
 
+**Status: done** (confirmed 2026-12-22). The Vue 3 site is live in production.
+
 Convert every component in the client app to `<script lang="ts">` and replace every direct `axios` call
 with the NSwag-generated client. 4 of the 173 `.vue` files are already TypeScript; 96 import axios.
 

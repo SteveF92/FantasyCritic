@@ -1,7 +1,7 @@
 # Role Management API + FactChecker Integration Tests
 
 **Date:** 2026-06-06  
-**Status:** Approved
+**Status:** Done (confirmed 2026-12-22)
 
 ---
 

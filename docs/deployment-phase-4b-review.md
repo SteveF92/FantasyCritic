@@ -437,6 +437,7 @@ work synchronously in the web process:
 Every `/api/factchecker` action is now an enqueue or a single database operation (none was
 timed), so that override looks safe to remove first. Time the other two, then either make them
 jobs or keep one override. Best settled with R2.
+*Decided (2026-12-22):* left for Phase 5.
 
 **R4. Phase 6 (ECS) text is stale.**
 - The deploy sequence must drain the worker first, and stop the worker and bot as well as web
@@ -485,7 +486,7 @@ Suggested order: findings → production deploy → alerting → 7a → 5 → 6 
 
 ## Decisions for Steve
 
-1. Has 4b been deployed to production? (R0)
+1. ~~Has 4b been deployed to production? (R0)~~ Yes (confirmed 2026-12-22).
 2. Which findings close the phase? Suggested: F1, F3 and F5, plus the day-check half of F4.
 3. ~~F2: retry like the runner, or keep the crash?~~ Retry, and report through health. See F2.
 4. ~~F3a: fix the guard only, or also update points before `FinishYear`?~~ The guard only. See F3.

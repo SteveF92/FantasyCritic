@@ -1,7 +1,7 @@
 # Bid Processing Integration Tests — Design Spec
 
 **Date:** 2026-06-08
-**Status:** Approved
+**Status:** Done (confirmed 2026-12-22)
 
 ---
 

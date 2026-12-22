@@ -1,5 +1,7 @@
 # OpenCritic request resilience
 
+**Status: done** (confirmed 2026-12-22). The refresh jobs no longer fail with the 100-second timeout.
+
 ## Context
 
 The critic score refresh (inside `FullDataRefresh` and `FullAutomatedActionsProcess`) fails now

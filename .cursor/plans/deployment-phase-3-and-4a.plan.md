@@ -1,5 +1,7 @@
 # Phase 3 (Docker) + Phase 4a (Discord bot process), together
 
+**Status:** Done (confirmed 2026-12-22)
+
 Implements [Phase 3](../../docs/deployment-modernization-roadmap.md#phase-3-docker-on-the-box)
 and [Phase 4a](../../docs/deployment-modernization-roadmap.md#phase-4a-discord-bot-as-its-own-container)
 of the deployment modernization roadmap in one pass.

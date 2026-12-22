@@ -7,11 +7,11 @@ A weekly copy of the production database, kept somewhere other than AWS, made by
 The weekly pre-bids RDS snapshot stays as it is. It is the quick restore when bids go wrong. This archive is different: a
 portable `mysqldump` file, kept forever, in a place that a compromised or lost AWS account cannot reach.
 
-## Status (2026-10-03)
+## Status (2026-12-22)
 
-Steps 1 to 5 are done, each in its own commit on `archive-database`. Step 6 is partly done: everything that can be
-checked without the buckets has been checked locally (see step 6). What's left is Steve's manual setup below, then the
-production run.
+In production: the job writes its weekly dump to both S3 and Google Cloud, and a dump from S3 has been restored.
+
+**Left:** download a Google Cloud copy and import it, the last item in step 6. Only the S3 copy has been restored so far.
 
 ## Decisions
 
@@ -157,7 +157,7 @@ Each step is built, tested and committed alone, then stops for review.
     - No temp files were left.
     - The archive restored into a fresh database with the same table, routine and user counts.
     - The beta cleaner set the job to `Disabled`.
-  - *Still to do:* real S3 and GCS uploads. They need the setup below.
+  - The real S3 and GCS uploads have since been done by the production job.
   - Running this branch's worker against the local Docker database needs the new migration applied first
     (`docker compose -f infrastructure/docker-compose-mysql.yaml up`). The worker refuses to start if a job type has no
     `tbl_job_type` row.

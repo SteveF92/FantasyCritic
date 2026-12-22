@@ -1,7 +1,7 @@
 # RDS Snapshot Manager — Design Spec
 
 **Date:** 2026-06-18  
-**Status:** Approved
+**Status:** Done (confirmed 2026-12-22)
 
 ---
 

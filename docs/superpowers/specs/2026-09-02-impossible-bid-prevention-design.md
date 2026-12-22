@@ -1,5 +1,7 @@
 # Impossible Bid Prevention
 
+**Status:** Done (confirmed 2026-12-22)
+
 ## Goal
 
 Prevent publishers from placing or keeping bids that cannot possibly win because they have no roster slot path at processing time. This closes a gap where full-roster players can spam public bids to bait opponents, and blocks the exploit of placing a drop, placing a bid, then cancelling the drop.

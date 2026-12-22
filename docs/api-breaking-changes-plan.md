@@ -21,7 +21,7 @@ viewers who could see the game, and was `false` for everyone else whether or not
 it to sell or set a budget, and checks `details` once. `royalePublisher`'s table cells check `details` for
 "Hidden Until Release".
 
-## 2. Remove `PublisherGameViewModel.Linked`
+## 2. Remove `PublisherGameViewModel.Linked` (done)
 
 **Where:** `PublisherGameViewModel` (`FantasyCritic.Web`).
 

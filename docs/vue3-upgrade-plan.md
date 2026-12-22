@@ -5,8 +5,9 @@
 > which planned a second Vue 3 site on `new.fantasycritic.games`.
 
 Started October 2026. The flip, the UI swap and the TypeScript conversion are done, on `vue3-migration`, and so is the
-[second pass](client-refresh-plan.md) after them (December 2026). What follows is the plan as it was written; it was not
-shipped on the compat build, which is gone.
+[second pass](client-refresh-plan.md) after them (December 2026). It is live in production
+(confirmed 2026-12-22). What follows is the plan as it was written; it was not shipped on the compat build, which
+is gone.
 
 ---
 

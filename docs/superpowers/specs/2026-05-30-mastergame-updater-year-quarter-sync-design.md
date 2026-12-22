@@ -1,5 +1,7 @@
 # Design: MasterGameUpdater — Supported Year & Royale Quarter Sync
 
+**Status:** Done (confirmed 2026-12-22)
+
 **Date:** 2026-05-30
 
 ## Problem

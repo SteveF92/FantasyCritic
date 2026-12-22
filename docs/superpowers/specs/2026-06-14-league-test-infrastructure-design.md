@@ -1,5 +1,7 @@
 # League Integration Test Infrastructure — Design
 
+**Status:** Done (confirmed 2026-12-22)
+
 **Date:** 2026-06-14
 
 ## Goal
