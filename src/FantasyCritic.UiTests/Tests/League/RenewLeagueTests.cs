@@ -36,6 +36,8 @@ public sealed class RenewLeagueTests : UiTestBase
 
         await Expect(page).ToHaveURLAsync(new Regex($"/renew-league/{leagueID}$"));
         await Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToContainTextAsync(newYear.ToString());
+        var leagueName = (await manager.Session.League.GetLeagueYearAsync(leagueID, lastYear, null)).League.LeagueName;
+        await Expect(page.GetByRole(AriaRole.Main).GetByText(leagueName)).ToBeVisibleAsync();
     }
 
     [Test]

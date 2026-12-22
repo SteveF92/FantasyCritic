@@ -16,6 +16,11 @@
           resume-question="You previously started this process but didn't finish. Do you want to resume from where you were?"
           create-title="Renew League"
           :create="renewLeague">
+          <template #basics-full-width>
+            <explainerBox
+              >This page will renew <strong>{{ startingPoint.league.leagueName }}</strong> for {{ year }}.</explainerBox
+            >
+          </template>
           <template #basics>
             <leagueYearNameField v-model="fields.leagueYearName"></leagueYearNameField>
           </template>
@@ -49,6 +54,7 @@ import { defineComponent } from 'vue';
 
 import { leagueManagerClient, type DraftSettingsRequest, type LeagueYearSettingsRequest, type StartNewLeagueYearRequest } from '@/api/clients';
 import { buildDefaultRenewLeagueFields, renewLeagueFormVersion, startingPointFromResponse, type LeagueCreationStartingPoint, type RenewLeagueFields } from '@/utilities/leagueCreationForm';
+import ExplainerBox from '@/components/generic/explainerBox.vue';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import LeagueYearNameField from '@/components/leagueSettings/leagueYearNameField.vue';
 import LeagueCreationStepper from '@/components/shared/leagueCreationStepper.vue';
@@ -75,6 +81,7 @@ export default defineComponent({
     return { load: useRequest(), submit: useRequest(), renewLeagueFormVersion };
   },
   components: {
+    ExplainerBox,
     LeagueCreationStepper,
     LeagueYearNameField,
     LoadingSpinner
