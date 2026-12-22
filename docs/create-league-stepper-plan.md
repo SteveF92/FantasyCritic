@@ -132,7 +132,7 @@ neither plan covers yet:
    It leaves out archived and test leagues and a conference's. Create Conference doesn't get one: conference managers are
    very unlikely to make the mistake.
 5. **Edit League and Manage Drafts** (its own chat): Edit League for mid-year edits only, the Vue 3 final review's
-   items on it, and slot editor plan Step 5.
+   items on it, and slot editor plan Step 5. Plan for Edit League: [edit-league-plan.md](edit-league-plan.md).
 6. **A full run** of every suite, and the screenshot compare against main.
 7. Then, in a later chat, new requirement options for special slots, closing out the slot plans.
 
