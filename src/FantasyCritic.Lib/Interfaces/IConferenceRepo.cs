@@ -8,7 +8,6 @@ public interface IConferenceRepo
     Task<IReadOnlyList<MinimalConference>> GetConferencesForUser(FantasyCriticUser user);
     Task CreateConference(Conference conference, League primaryLeague, int year, LeagueOptions options, IReadOnlyList<LeagueDraft> drafts);
     Task AddLeagueToConference(Conference conference, int year, LeagueOptions options, League newLeague, IReadOnlyList<LeagueDraft> drafts);
-    Task<Result> AddNewConferenceYear(Conference conference, int year);
     Task AddNewConferenceYear(Conference conference, int year, IReadOnlyList<MinimalFantasyCriticUser> activeConferencePlayers,
         League primaryLeague, LeagueOptions options, IReadOnlyList<FantasyCriticUser> activePrimaryLeaguePlayers, IReadOnlyList<LeagueDraft> drafts, string? leagueYearName);
     Task SetPlayerActiveStatus(ConferenceYear conferenceYear, IReadOnlyDictionary<MinimalFantasyCriticUser, bool> usersToChange);

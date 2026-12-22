@@ -4,7 +4,8 @@ import { computePreset, defaultNumberOfDrafts, type GameMode, type PresetInput }
 export type SameRulesAnswer = 'Yes' | 'No';
 
 // Where each page that uses the create steps lives, which the steps put in the URL with the current step.
-export type LeagueCreationPageRoute = { name: 'createLeague' } | { name: 'createConference' } | { name: 'renewLeague'; params: { leagueid: string } };
+export type LeagueCreationPageRoute =
+  { name: 'createLeague' } | { name: 'createConference' } | { name: 'renewLeague'; params: { leagueid: string } } | { name: 'renewConference'; params: { conferenceid: string } };
 
 // What the create pages' steps hold, saved as the form goes. Each page saves its own fields beside them in pageFields.
 export interface LeagueCreationForm<P> {
@@ -64,6 +65,7 @@ export function buildDefaultLeagueCreationSteps(year: number, startingPoint?: Le
 export const createLeagueFormVersion = 4;
 export const createConferenceFormVersion = 3;
 export const renewLeagueFormVersion = 2;
+export const renewConferenceFormVersion = 1;
 
 export interface CreateLeagueFields {
   leagueName: string;
@@ -86,6 +88,7 @@ export function buildDefaultCreateConferenceFields(): CreateConferenceFields {
   return { conferenceName: '', primaryLeagueName: '', customRulesConference: false };
 }
 
+// The fields of both Renew League and Renew Conference, whose name is for the primary league.
 export interface RenewLeagueFields {
   leagueYearName: string;
 }

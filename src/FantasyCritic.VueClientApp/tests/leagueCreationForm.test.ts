@@ -6,8 +6,9 @@ import {
   buildDefaultRenewLeagueFields,
   createConferenceFormVersion,
   createLeagueFormVersion,
-  startingPointFromResponse,
+  renewConferenceFormVersion,
   renewLeagueFormVersion,
+  startingPointFromResponse,
   type LeagueCreationForm
 } from '@/utilities/leagueCreationForm';
 import type { DraftSettingsRequest, NewLeagueYearStartingPointResponse } from '@/api/clients';
@@ -95,6 +96,7 @@ const recordedConferenceVersion = 3;
 const recordedConferenceFields = ['conferenceName', 'customRulesConference', 'primaryLeagueName'];
 const recordedRenewLeagueVersion = 2;
 const recordedRenewLeagueFields = ['leagueYearName'];
+const recordedRenewConferenceVersion = 1;
 
 function savedFields<P>(pageFields: P): string[] {
   const form: LeagueCreationForm<P> = { ...buildDefaultLeagueCreationSteps(2027), pageFields };
@@ -121,6 +123,12 @@ describe('the saved create forms', () => {
   it('Renew League has the fields recorded for its version', () => {
     const message = 'The Renew League form changed shape. Bump renewLeagueFormVersion, then update the recorded fields and version.';
     expect(renewLeagueFormVersion, message).toBe(recordedRenewLeagueVersion);
+    expect(savedFields(buildDefaultRenewLeagueFields()), message).toEqual(expectedFields(recordedRenewLeagueFields));
+  });
+
+  it('Renew Conference has the fields recorded for its version', () => {
+    const message = 'The Renew Conference form changed shape. Bump renewConferenceFormVersion, then update the recorded fields and version.';
+    expect(renewConferenceFormVersion, message).toBe(recordedRenewConferenceVersion);
     expect(savedFields(buildDefaultRenewLeagueFields()), message).toEqual(expectedFields(recordedRenewLeagueFields));
   });
 });

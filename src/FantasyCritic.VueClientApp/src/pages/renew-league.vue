@@ -17,18 +17,7 @@
           create-title="Renew League"
           :create="renewLeague">
           <template #basics>
-            <label for="leagueYearName" class="form-label">League Year Name (Optional)</label>
-            <input
-              id="leagueYearName"
-              v-model="fields.leagueYearName"
-              name="League Year Name"
-              type="text"
-              class="form-control"
-              placeholder="Leave blank to use the league name"
-              aria-describedby="leagueYearName-hint" />
-            <p id="leagueYearName-hint">
-              If set, this name will be displayed instead of the league name for this specific year only. Some leagues like to have year-specific names as "flavor", but it's entirely optional.
-            </p>
+            <leagueYearNameField v-model="fields.leagueYearName"></leagueYearNameField>
           </template>
           <template #multi-draft-note>
             <p>This league will have multiple drafts. You need to add at least two now, but you can add more later.</p>
@@ -61,6 +50,7 @@ import { defineComponent } from 'vue';
 import { leagueManagerClient, type DraftSettingsRequest, type LeagueYearSettingsRequest, type StartNewLeagueYearRequest } from '@/api/clients';
 import { buildDefaultRenewLeagueFields, renewLeagueFormVersion, startingPointFromResponse, type LeagueCreationStartingPoint, type RenewLeagueFields } from '@/utilities/leagueCreationForm';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import LeagueYearNameField from '@/components/leagueSettings/leagueYearNameField.vue';
 import LeagueCreationStepper from '@/components/shared/leagueCreationStepper.vue';
 import { useRequest } from '@/composables/useRequest';
 
@@ -86,6 +76,7 @@ export default defineComponent({
   },
   components: {
     LeagueCreationStepper,
+    LeagueYearNameField,
     LoadingSpinner
   },
   props: {
@@ -128,10 +119,6 @@ export default defineComponent({
 </script>
 
 <style scoped>
-label {
-  font-size: 18px;
-}
-
 .renew-league-page {
   max-width: 62.5rem;
   margin-inline: auto;

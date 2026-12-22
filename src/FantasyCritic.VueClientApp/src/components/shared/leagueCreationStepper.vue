@@ -175,7 +175,7 @@ import LeagueCreationReview from '@/components/leagueSettings/leagueCreationRevi
 import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
 
-// The steps of Create League, Create Conference and Start New League Year: Basics applies a preset, or last year's
+// The steps of Create League, Create Conference, Renew League and Renew Conference: Basics applies a preset, or last year's
 // rules when starting a new year, each step checks its own fields before moving on, the step is in the URL, and the
 // form is saved as it goes. The page brings its own fields, kept in pageFields and saved with the rest, and the request
 // that creates what it creates.

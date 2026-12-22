@@ -127,6 +127,15 @@ public static class Ui
     /// </summary>
     public static ILocator CurrentStep(IPage page) => page.Locator("[aria-current=step]");
 
+    /// <summary>
+    /// The answers to what rules a renewed league or conference starts from, asked on Basics.
+    /// </summary>
+    public const string SameRules = "The same rules the league used last year.";
+    public const string FreshStart = "Take me through the options from a fresh start.";
+
+    public static Task ChooseRulesAsync(IPage page, string option) =>
+        page.GetByRole(AriaRole.Group, new() { Name = "What rules do you want to use as a starting point?" }).GetByText(option, new() { Exact = true }).ClickAsync();
+
     public static ILocator NextStep(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Next Step", Exact = true });
 
     public static async Task NextStepAsync(IPage page, string expectedStep)

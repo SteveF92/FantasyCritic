@@ -129,63 +129,6 @@ public class MySQLConferenceRepo : IConferenceRepo
         await transaction.CommitAsync();
     }
 
-    public async Task<Result> AddNewConferenceYear(Conference conference, int year)
-    {
-        var previousYear = conference.Years.Where(x => x.Year < year).MaxBy(x => x.Year)?.Year;
-        if (!previousYear.HasValue)
-        {
-            return Result.Failure("Conference has no previous years.");
-        }
-
-        var previousConferenceYear = await _combinedDataRepo.GetConferenceYearData(conference.ConferenceID, previousYear.Value);
-        if (previousConferenceYear is null)
-        {
-            return Result.Failure("Cannot find previous conference year.");
-        }
-
-        var primaryLeaguePreviousLeagueYear = await _combinedDataRepo.GetLeagueYear(conference.PrimaryLeagueID, previousYear.Value);
-        if (primaryLeaguePreviousLeagueYear is null)
-        {
-            return Result.Failure("Cannot find previous league year for primary league.");
-        }
-
-        ConferenceYearEntity conferenceYearEntity = new ConferenceYearEntity(conference, year);
-
-        var newActivePlayersToAdd = previousConferenceYear.PlayersInConference
-            .Where(x => x.YearsActiveIn.Contains(previousConferenceYear.ConferenceYear.Year)).Select(x => x.User)
-            .Select(x => new ConferenceActivePlayerEntity()
-            {
-                UserID = x.UserID,
-                ConferenceID = conference.ConferenceID,
-                Year = year
-            })
-            .ToList();
-        var mostRecentActivePrimaryLeaguePlayers = primaryLeaguePreviousLeagueYear.Publishers.Where(x => x.User is not null).Select(x => x.User!).ToList();
-
-        const string createConferenceYearSQL =
-            """
-            insert into tbl_conference_year(ConferenceID,Year) VALUES
-            (@ConferenceID,@Year)
-            """;
-
-        await using var connection = new MySqlConnection(_connectionString);
-        await connection.OpenAsync();
-        await using var transaction = await connection.BeginTransactionAsync();
-        await connection.ExecuteAsync(createConferenceYearSQL, conferenceYearEntity, transaction);
-        await connection.BulkInsertAsync(newActivePlayersToAdd, "tbl_conference_activeplayer", 500, transaction, insertIgnore: true);
-        var clonedDrafts = primaryLeaguePreviousLeagueYear.Drafts
-            .Select(d => new LeagueDraft(Guid.NewGuid(), new LeagueYearKey(primaryLeaguePreviousLeagueYear.League.LeagueID, year),
-                d.DraftNumber, d.Name, null,
-                d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
-                d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
-                false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
-            .ToList();
-        var newOptions = primaryLeaguePreviousLeagueYear.Options.CopyForNewLeagueYear(year);
-        await _fantasyCriticRepo.AddNewLeagueYearInTransaction(primaryLeaguePreviousLeagueYear.League, year, newOptions, mostRecentActivePrimaryLeaguePlayers, clonedDrafts, null, connection, transaction);
-        await transaction.CommitAsync();
-        return Result.Success();
-    }
-
     public async Task AddNewConferenceYear(Conference conference, int year, IReadOnlyList<MinimalFantasyCriticUser> activeConferencePlayers,
         League primaryLeague, LeagueOptions options, IReadOnlyList<FantasyCriticUser> activePrimaryLeaguePlayers, IReadOnlyList<LeagueDraft> drafts, string? leagueYearName)
     {

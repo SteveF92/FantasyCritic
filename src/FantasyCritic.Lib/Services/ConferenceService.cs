@@ -86,11 +86,6 @@ public class ConferenceService
         return Result.Success();
     }
 
-    public Task<Result> AddNewConferenceYear(Conference conference, int year)
-    {
-        return _conferenceRepo.AddNewConferenceYear(conference, year);
-    }
-
     public async Task<Result> StartNewConferenceYear(Conference conference, NewLeagueYearParameters parameters, LeagueYear mostRecentPrimaryLeagueYear)
     {
         var year = parameters.LeagueYearParameters.Year;

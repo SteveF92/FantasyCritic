@@ -304,6 +304,13 @@ declare module 'vue-router/auto-routes' {
       { publisherid: ParamValue<false> },
       | never
     >,
+    'renewConference': RouteRecordInfo<
+      'renewConference',
+      '/renew-conference/:conferenceid',
+      { conferenceid: ParamValue<true> },
+      { conferenceid: ParamValue<false> },
+      | never
+    >,
     'renewLeague': RouteRecordInfo<
       'renewLeague',
       '/renew-league/:leagueid',
@@ -673,6 +680,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/publisher.vue': {
       routes:
         | 'publisher'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/renew-conference.vue': {
+      routes:
+        | 'renewConference'
       views:
         | never
       pathParamNames:

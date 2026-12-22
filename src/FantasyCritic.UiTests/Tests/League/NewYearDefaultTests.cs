@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FantasyCritic.IntegrationTests.Helpers;
 using Microsoft.Playwright;
@@ -11,7 +10,7 @@ using static Microsoft.Playwright.Assertions;
 namespace FantasyCritic.UiTests.Tests.League;
 
 /// <summary>
-/// Everywhere a year is created starts on the highest one available. The local database has one open year, so the pages
+/// The create pages create the highest open year. The local database has one open year, so the pages
 /// are shown two more.
 /// </summary>
 public sealed class NewYearDefaultTests : UiTestBase
@@ -40,27 +39,6 @@ public sealed class NewYearDefaultTests : UiTestBase
         await Expect(page.Locator("#initialYear")).ToHaveCountAsync(0);
     }
 
-    [Test]
-    public async Task AddNewConferenceYearStartsOnTheHighestAvailableYear()
-    {
-        var manager = await NewPlusUserAsync();
-        var year = await LeagueTestHelpers.GetOpenYearAsync(manager.Session);
-        var conferenceID = await ConferenceFixtureBuilder.CreateAsync(manager.Session, LeagueScenarios.TwoPlayerSmall, year,
-            $"UI Conference {Guid.NewGuid():N}"[..22], $"UI Primary {Guid.NewGuid():N}"[..19]);
-        var page = await OpenWithTwoMoreYearsAsync(manager.UserID, year, $"/conference/{conferenceID}/{year}");
-
-        await page.GetByRole(AriaRole.Button, new() { Name = "Manager Actions" }).ClickAsync();
-        await page.GetByRole(AriaRole.Menuitem, new() { Name = "Add New Conference Year" }).ClickAsync();
-
-        await ExpectHighestYearChosenAsync(Ui.Dialog(page, "Add New Conference Year"), year + 2, "Add New Conference Year");
-    }
-
-    private static async Task ExpectHighestYearChosenAsync(ILocator dialog, int highestYear, string submitName)
-    {
-        await Expect(dialog.GetByRole(AriaRole.Combobox, new() { Name = "New Year to Play" })).ToHaveValueAsync(highestYear.ToString());
-        await Expect(dialog.GetByRole(AriaRole.Button, new() { Name = submitName, Exact = true })).ToBeEnabledAsync();
-    }
-
     private async Task<IPage> OpenWithTwoMoreYearsAsync(Guid userID, int year, string path)
     {
         var newYears = new[] { year + 1, year + 2 };
@@ -79,7 +57,6 @@ public sealed class NewYearDefaultTests : UiTestBase
             }
             return basicData;
         });
-        await Ui.PlantJsonAsync(page, new Regex("/AvailableYears/"), _ => Task.FromResult<JsonNode>(new JsonArray(newYears.Select(x => (JsonNode)x).ToArray())));
         await page.GotoAsync($"/dev/sign-in-as?userId={userID}&returnUrl={Uri.EscapeDataString(path)}");
         return page;
     }

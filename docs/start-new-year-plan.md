@@ -84,7 +84,7 @@ Not the Tiebreak System: Lowest Projected Points has always been the default, so
 | 2 The Start New League Year page | Done: `start-new-league-year.vue` on the stepper, with `StartNewLeagueYearTests` |
 | 3 Legacy settings callouts | Done: `legacySettings.ts`, a triangle on each legacy value, and a keep-or-recommended alert on Advanced Settings |
 | 4 Server: a conference's new year from chosen settings | Done: `NewConferenceYearStartingPoint` and `StartNewConferenceYear`, with `NewConferenceYearTests` |
-| 5 The Start New Conference Year page | Not started |
+| 5 The Start New Conference Year page | Done: `renew-conference.vue` on the stepper, with `RenewConferenceTests`; the old modal and endpoints are gone |
 | 6 Tests and screenshots | Not started |
 
 ---
@@ -223,6 +223,19 @@ old endpoint, its request, and the old `AddNewConferenceYear` in the service and
 `ConferenceController.AvailableYears` goes too if nothing else uses it.
 `NewYearDefaultTests.AddNewConferenceYearStartsOnTheHighestAvailableYear` checks the page, and a new test starts a
 conference year.
+
+How it came out (2026-12-21):
+
+- The page is Renew Conference, to match Renew League: `renew-conference.vue` at `/renew-conference/:conferenceid` (route
+  `renewConference`). Add New Conference Year stays in Manager Actions as the way in, and after renewing, the page opens
+  the conference's new year, where Renew A League for New Year is.
+- Basics shows the conference and the primary league, and the old modal's paragraph about the primary league's settings
+  going to every league renewed after it. The league year name is there too, for the primary league only; its field is now
+  `leagueYearNameField.vue`, shared with Renew League. The rest of the words are Renew League's or Create Conference's.
+- `addNewConferenceYear.vue`, `Conference/AddNewConferenceYear`, `Conference/AvailableYears`, `NewConferenceYearRequest`
+  and the old service and repo methods are gone.
+- The conference case of `NewYearDefaultTests` moved to `RenewConferenceTests`, whose fixture opens the year before the
+  open one. They start a year under last year's rules and under a fresh start.
 
 ## Step 6: Tests and screenshots
 
