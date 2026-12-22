@@ -53,7 +53,7 @@ public sealed class LeagueHeaderTests : UiTestBase
         var page = await NewSignedInPageAsync(managerUserID, LeaguePath(league));
         var originalName = (await league.GetLeagueYearAsync()).League.LeagueName;
 
-        await Ui.ClickSidebarActionAsync(page, "League Options", AriaRole.Link);
+        await Ui.ClickSidebarActionAsync(page, "Edit League Options");
         await Expect(page).ToHaveURLAsync(new Regex($"/edit-league/{league.LeagueID}/{league.Year}$"));
         await page.GetByRole(AriaRole.Link, new() { Name = "General League Options" }).ClickAsync();
         var name = page.Locator("#leagueName");

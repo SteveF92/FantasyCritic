@@ -141,12 +141,14 @@ function getPendingDropsAction(): SidebarAction {
   };
 }
 
+// A manager can edit them too, on a page of its own, so theirs says it's only for viewing.
 function getLeagueOptionsAction(leagueYear: LeagueYearViewModel): SidebarAction {
+  const text = leagueYear.league.isManager ? 'View League Options' : 'League Options';
   return {
     key: 'league-options',
     icon: { fontAwesome: 'scroll' },
-    text: 'League Options',
-    hoverText: 'See League Options',
+    text,
+    hoverText: text,
     action: { modalId: `leagueOptionsModal_${leagueYear.leagueID}-${leagueYear.year}` }
   };
 }
@@ -251,21 +253,21 @@ function getManageDraftsAction(leagueYear: LeagueYearViewModel): SidebarAction {
   };
 }
 
-function getChangeLeagueOptions(leagueYear: LeagueYearViewModel, yearFinished: boolean): SidebarAction {
+function getEditLeagueOptionsAction(leagueYear: LeagueYearViewModel, yearFinished: boolean): SidebarAction {
   if (yearFinished) {
     return {
-      key: 'change-league-options',
+      key: 'edit-league-options',
       icon: { fontAwesome: 'gears' },
-      text: 'League Options',
-      hoverText: 'League Options',
+      text: 'Edit League Options',
+      hoverText: 'Edit League Options',
       action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year }, query: { section: 'general' } } }
     };
   }
   return {
-    key: 'change-league-options',
+    key: 'edit-league-options',
     icon: { fontAwesome: 'sliders' },
-    text: 'League Options',
-    hoverText: 'League Options',
+    text: 'Edit League Options',
+    hoverText: 'Edit League Options',
     action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year } } }
   };
 }
@@ -587,7 +589,7 @@ export const leagueSidebarActions = {
   invitePlayer: getInvitePlayerAction,
   editDraftOrder: getEditDraftOrderAction,
   manageDrafts: getManageDraftsAction,
-  getChangeLeagueOptions: getChangeLeagueOptions,
+  editLeagueOptions: getEditLeagueOptionsAction,
   manageActivePlayers: getManageActivePlayersAction,
   specialAuctions: getSpecialAuctionsAction,
   startNewYear: getStartNewYearAction,

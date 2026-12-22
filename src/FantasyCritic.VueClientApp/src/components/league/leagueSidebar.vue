@@ -67,7 +67,7 @@
     <sidebarSection v-if="isManager">
       <sidebarActionGroup text="League Management" :icon="{ fontAwesome: 'gear' }">
         <sidebarItem :action="actions.postMessage()" />
-        <sidebarItem :action="actions.getChangeLeagueOptions(requiredLeagueYear, yearIsFinished)" />
+        <sidebarItem :action="actions.editLeagueOptions(requiredLeagueYear, yearIsFinished)" />
         <template v-if="playStarted">
           <sidebarItem v-if="!yearIsFinished" :action="actions.manageDrafts(requiredLeagueYear)" />
           <sidebarItem v-if="readyToSetDraftOrder" :action="actions.editDraftOrder()" />

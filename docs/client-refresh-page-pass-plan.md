@@ -967,6 +967,10 @@ steps 4 on added as Steve saw each one working. Done 2026-12-06; its tests and w
     Eligibility and Override Game Tags show only while the year is live, and the Override Actions group shows only
     while it has something in it (the year live, or finished and under review), as in the old list.
 
+    Then (Steve, 2026-12-22): a manager's two are View League Options and Edit League Options, and the bar never has
+    both. The manager who doesn't play, in season, gets Post Message, Edit League Options, League History, All-Time
+    Stats\*.
+
     Then (Steve): opening a group in the phone's sheet closed the sheet, since any button or link in it closed it
     for step 1's close-on-action. Now a button that controls something inside the sheet (`aria-controls`, a group's
     content) and a disabled action leave it open. `aria-expanded` alone wouldn't do: BVN's `v-b-modal` puts it on every
