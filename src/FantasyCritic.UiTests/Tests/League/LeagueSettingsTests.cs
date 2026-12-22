@@ -224,6 +224,34 @@ public sealed class LeagueSettingsTests : UiTestBase
     }
 
     /// <summary>
+    /// A phone has no room for the sidebar, so a dropdown named for the current section opens the others.
+    /// </summary>
+    [Test]
+    public async Task OnAPhoneTheSectionsAreInADropdown()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}", new ViewportSize { Width = 375, Height = 812 });
+        ILocator Toggle(string section) => page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Button, new() { NameRegex = new Regex($"^{section}") });
+        var menu = page.GetByRole(AriaRole.Menu);
+
+        await page.Locator("#leagueYearName").FillAsync("Phone Year");
+        await Expect(page.GetByRole(AriaRole.Navigation, new() { NameRegex = new Regex("^Settings for ") })).ToHaveCountAsync(0);
+        await Toggle(Roster).ClickAsync();
+        await Expect(menu.GetByRole(AriaRole.Menuitem)).ToHaveCountAsync(5);
+        await Expect(menu.Locator("[aria-current]")).ToHaveCountAsync(1);
+        await Expect(menu.Locator("[aria-current]")).ToContainTextAsync(Roster);
+        await Accessibility.ExpectNoViolationsAsync(page);
+        await menu.GetByRole(AriaRole.Menuitem, new() { Name = InSeason }).ClickAsync();
+
+        await Expect(menu).ToBeHiddenAsync();
+        await Expect(Toggle(InSeason)).ToBeVisibleAsync();
+        await Expect(page).ToHaveURLAsync(new Regex(@"\?section=in-season$"));
+        await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
+        await SaveAsync(page);
+        Assert.That((await league.GetLeagueYearAsync()).Settings.LeagueYearName, Is.EqualTo("Phone Year"));
+    }
+
+    /// <summary>
     /// No year a new league can be in has finished, so the finished year is planted.
     /// </summary>
     [Test]

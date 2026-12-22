@@ -9,12 +9,12 @@
 
   <div v-if="leagueYear && !isManager" class="alert alert-danger">Only league managers can edit the league settings.</div>
   <div v-else-if="leagueYear" class="edit-league">
-    <div class="section-sidebar">
-      <div class="section-groups">
-        <sectionNav v-if="form" :heading="`Settings for ${year}`" :sections="yearSections" :current="currentSection"></sectionNav>
-        <sectionNav aria-label="General League Options" :sections="[generalSection]" :current="currentSection"></sectionNav>
-      </div>
+    <div v-if="hasSidebar" class="section-sidebar">
+      <sectionNav v-if="form" :heading="yearHeading" :sections="yearSections" :current="currentSection"></sectionNav>
+      <sectionNav aria-label="General League Options" :sections="[generalSection]" :current="currentSection"></sectionNav>
     </div>
+    <!-- A finished year has only one section, so nothing to choose. -->
+    <sectionDropdown v-else-if="form" :groups="[{ heading: yearHeading, sections: yearSections }, { sections: [generalSection] }]" :current="currentSection"></sectionDropdown>
     <!-- Every section stays mounted, so the hidden ones keep their fields and validation. New settings from the server
          start them all again. -->
     <form v-if="form" v-show="currentSection !== 'general'" :key="timesLoaded" @submit.prevent>
@@ -91,6 +91,7 @@ import { stepParam } from '@/utilities/stepper';
 import { makeToast } from '@/utilities/toast';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import SaveBar from '@/components/generic/saveBar.vue';
+import SectionDropdown from '@/components/generic/sectionDropdown.vue';
 import SectionNav, { type NavSection } from '@/components/generic/sectionNav.vue';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
@@ -99,6 +100,7 @@ import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSe
 import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
 import LeagueYearNameField from '@/components/leagueSettings/leagueYearNameField.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useRequest } from '@/composables/useRequest';
 import { useUnsavedChanges } from '@/composables/useUnsavedChanges';
 import { parseNumberParam } from '@/router';
@@ -192,7 +194,13 @@ interface EditLeagueData {
 
 export default defineComponent({
   setup() {
-    return { unsavedChanges: useUnsavedChanges('STEVEWRITES', 'STEVEWRITES'), load: useRequest(), submit: useRequest() };
+    return {
+      unsavedChanges: useUnsavedChanges('STEVEWRITES', 'STEVEWRITES'),
+      load: useRequest(),
+      submit: useRequest(),
+      // The width the styles below put it at.
+      hasSidebar: useMediaQuery('(min-width: 992px)')
+    };
   },
   components: {
     DraftCreationSettings,
@@ -203,6 +211,7 @@ export default defineComponent({
     LeagueYearNameField,
     LoadingSpinner,
     SaveBar,
+    SectionDropdown,
     SectionNav,
     ValidationGroup
   },
@@ -258,6 +267,9 @@ export default defineComponent({
     },
     hasUnsavedChanges(): boolean {
       return this.changedYearSections.length > 0 || this.generalHasChanges;
+    },
+    yearHeading(): string {
+      return `Settings for ${this.year}`;
     },
     yearSections(): NavSection[] {
       const sections: { key: YearSectionKey; title: string }[] = [
@@ -389,45 +401,14 @@ export default defineComponent({
 }
 
 .section-sidebar {
-  container-type: inline-size;
-}
-
-.section-groups {
   display: grid;
   gap: 1rem;
 }
 
 /* Sets the league's own options apart from the year's. A finished year has only the league's, so no line. */
-.section-groups > nav + nav {
+.section-sidebar > nav + nav {
   padding-top: 1rem;
   border-top: 1px solid var(--bs-white);
-}
-
-/* Room for every pill in one row, which the sidebar and a phone don't have. The markers can still make them too wide, and
-   then the league's pill wraps, leaving its line outside the edge, where it's clipped. */
-@container (min-width: 42.5rem) {
-  .section-groups {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.5rem 2rem;
-    clip-path: inset(-0.5rem);
-  }
-
-  .section-groups > nav + nav {
-    position: relative;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .section-groups > nav + nav::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -1rem;
-    border-left: 1px solid var(--bs-white);
-  }
 }
 
 @media (min-width: 992px) {

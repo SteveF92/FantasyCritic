@@ -6,14 +6,7 @@
         <router-link v-slot="{ href, navigate }" :to="section.to" custom>
           <a :href="href" class="section-nav-link" :class="{ current: section.key === current }" :aria-current="section.key === current ? 'page' : undefined" @click="navigate">
             <span>{{ section.title }}</span>
-            <span v-if="section.problem" class="section-nav-marker problem">
-              <font-awesome-icon icon="exclamation-triangle" aria-hidden="true" />
-              <span class="visually-hidden">STEVEWRITES</span>
-            </span>
-            <span v-else-if="section.changed" class="section-nav-marker changed">
-              <font-awesome-icon icon="pen" aria-hidden="true" />
-              <span class="visually-hidden">STEVEWRITES</span>
-            </span>
+            <sectionMarker :changed="section.changed" :problem="section.problem" :on-primary="section.key === current" />
           </a>
         </router-link>
       </li>
@@ -25,6 +18,8 @@
 import { defineComponent, useId, type PropType } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 
+import SectionMarker from '@/components/generic/sectionMarker.vue';
+
 export interface NavSection {
   key: string;
   title: string;
@@ -33,9 +28,13 @@ export interface NavSection {
   problem?: boolean;
 }
 
-// One group of links, headed or not, to a page's sections, marking those with unsaved changes or a problem. router-link's own
-// aria-current ignores the query, where the section is, so the page says which one is current.
+// One group of links, headed or not, to a page's sections, marking those with unsaved changes or a problem. It's a column
+// beside the page's content; sectionDropdown is for a screen too narrow for that. router-link's own aria-current ignores
+// the query, where the section is, so the page says which one is current.
 export default defineComponent({
+  components: {
+    SectionMarker
+  },
   props: {
     // Without one, the page gives the nav an aria-label.
     heading: { type: String, default: undefined },
@@ -49,8 +48,7 @@ export default defineComponent({
 </script>
 
 <style scoped>
-/* The site's outlined pills, on grey so they stand out from the page's pattern: wrapping rows above the content on a
-   narrow screen, a column beside it on a wide one. */
+/* The site's outlined pills, on grey so they stand out from the page's pattern. */
 .section-nav-heading {
   margin: 0 0 0.5rem;
   font-size: 1rem;
@@ -59,7 +57,7 @@ export default defineComponent({
 
 .section-nav-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.5rem;
   margin: 0;
   padding: 0;
@@ -89,31 +87,8 @@ export default defineComponent({
   outline-offset: 2px;
 }
 
-.section-nav-marker svg {
-  margin-right: 0;
-}
-
-.problem {
-  color: var(--bs-warning);
-}
-
-.changed {
-  color: var(--bs-primary);
-}
-
 .section-nav-link.current {
   background-color: var(--bs-primary);
   color: black;
-}
-
-.current .section-nav-marker {
-  color: inherit;
-}
-
-@media (min-width: 992px) {
-  .section-nav-list {
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
 }
 </style>
