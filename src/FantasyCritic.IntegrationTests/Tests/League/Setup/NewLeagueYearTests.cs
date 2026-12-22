@@ -21,8 +21,8 @@ public class NewLeagueYearTests : IntegrationTestBase
     public async Task StartingPoint_IsTheOpenYear_WithLastYearsSettingsAndEveryDraftUndated()
     {
         using var manager = await NewSessionAsync();
-        var (lastYear, newYear) = await GetYearsAsync(manager);
-        var leagueID = await CreateLeagueAsync(manager, lastYear, MultiDraftSettings(lastYear), DatedDrafts(lastYear));
+        var (lastYear, newYear) = await NewYearTestHelpers.GetYearsAsync(manager);
+        var leagueID = await CreateLeagueAsync(manager, lastYear, NewYearTestHelpers.MultiDraftSettings(lastYear), NewYearTestHelpers.DatedDrafts(lastYear));
 
         var startingPoint = await manager.LeagueManager.NewLeagueYearStartingPointAsync(leagueID);
 
@@ -53,7 +53,7 @@ public class NewLeagueYearTests : IntegrationTestBase
     public async Task StartingPoint_SaysWhenLastYearWasOneShot()
     {
         using var manager = await NewSessionAsync();
-        var (lastYear, _) = await GetYearsAsync(manager);
+        var (lastYear, _) = await NewYearTestHelpers.GetYearsAsync(manager);
         var settings = LeagueScenarios.Standard.BuildSettings(lastYear);
         settings.Slots = LeagueSlotLists.New(4, 1);
         settings.EnableBids = false;
@@ -65,7 +65,7 @@ public class NewLeagueYearTests : IntegrationTestBase
         settings.UnlimitedWillReleaseDroppableGames = false;
         settings.GrantSuperDrops = false;
         settings.TradingSystem = "NoTrades";
-        var leagueID = await CreateLeagueAsync(manager, lastYear, settings, [Draft(null, new DateTimeOffset(lastYear, 1, 15, 0, 0, 0, TimeSpan.Zero), 4, 1)]);
+        var leagueID = await CreateLeagueAsync(manager, lastYear, settings, [NewYearTestHelpers.Draft(null, new DateTimeOffset(lastYear, 1, 15, 0, 0, 0, TimeSpan.Zero), 4, 1)]);
 
         var startingPoint = await manager.LeagueManager.NewLeagueYearStartingPointAsync(leagueID);
 
@@ -77,8 +77,8 @@ public class NewLeagueYearTests : IntegrationTestBase
     {
         using var manager = await NewSessionAsync();
         using var player = await NewSessionAsync();
-        var (lastYear, newYear) = await GetYearsAsync(manager);
-        var leagueID = await CreateLeagueAsync(manager, lastYear, MultiDraftSettings(lastYear), DatedDrafts(lastYear));
+        var (lastYear, newYear) = await NewYearTestHelpers.GetYearsAsync(manager);
+        var leagueID = await CreateLeagueAsync(manager, lastYear, NewYearTestHelpers.MultiDraftSettings(lastYear), NewYearTestHelpers.DatedDrafts(lastYear));
         await LeagueTestHelpers.InviteAndAcceptAsync(manager, player, leagueID);
 
         var startingPoint = await manager.LeagueManager.NewLeagueYearStartingPointAsync(leagueID);
@@ -117,7 +117,7 @@ public class NewLeagueYearTests : IntegrationTestBase
     public async Task StartNewLeagueYear_RefusesAYearTheLeagueAlreadyHas()
     {
         using var manager = await NewSessionAsync();
-        var (lastYear, _) = await GetYearsAsync(manager);
+        var (lastYear, _) = await NewYearTestHelpers.GetYearsAsync(manager);
         var leagueID = await CreateLeagueAsync(manager, lastYear, LeagueScenarios.Standard.BuildSettings(lastYear), LeagueScenarios.Standard.BuildDraftSettings());
 
         var exception = Assert.ThrowsAsync<ApiException>(() => manager.LeagueManager.StartNewLeagueYearAsync(new StartNewLeagueYearRequest
@@ -134,7 +134,7 @@ public class NewLeagueYearTests : IntegrationTestBase
     public async Task StartNewLeagueYear_RefusesDraftsThatOverfillTheRoster()
     {
         using var manager = await NewSessionAsync();
-        var (lastYear, _) = await GetYearsAsync(manager);
+        var (lastYear, _) = await NewYearTestHelpers.GetYearsAsync(manager);
         var leagueID = await CreateLeagueAsync(manager, lastYear, LeagueScenarios.Standard.BuildSettings(lastYear), LeagueScenarios.Standard.BuildDraftSettings());
         var startingPoint = await manager.LeagueManager.NewLeagueYearStartingPointAsync(leagueID);
         var drafts = startingPoint.Drafts.ToList();
@@ -159,7 +159,7 @@ public class NewLeagueYearTests : IntegrationTestBase
     {
         using var manager = await NewSessionAsync();
         await GrantPlusUserAsync(manager);
-        var (lastYear, newYear) = await GetYearsAsync(manager);
+        var (lastYear, newYear) = await NewYearTestHelpers.GetYearsAsync(manager);
         var conferenceID = await ConferenceFixtureBuilder.CreateAsync(manager, LeagueScenarios.Standard, lastYear,
             $"Conference-{Guid.NewGuid():N}"[..25], $"Primary-{Guid.NewGuid():N}"[..20]);
         var conference = await manager.Conference.GetConferenceAsync(conferenceID);
@@ -197,13 +197,6 @@ public class NewLeagueYearTests : IntegrationTestBase
         await session.SignInAsAsync(me.UserID);
     }
 
-    private static async Task<(int LastYear, int NewYear)> GetYearsAsync(ApiSession session)
-    {
-        var openYears = (await session.League.LeagueOptionsAsync()).OpenYears;
-        Assert.That(openYears, Has.Count.EqualTo(2), "This fixture opens the year before the open year, so two should be open.");
-        return (openYears.Min(), openYears.Max());
-    }
-
     private static Task<Guid> CreateLeagueAsync(ApiSession manager, int year, LeagueYearSettingsRequest settings, IReadOnlyList<DraftSettingsRequest> drafts) =>
         manager.LeagueManager.CreateLeagueAsync(new CreateLeagueRequest
         {
@@ -214,32 +207,4 @@ public class NewLeagueYearTests : IntegrationTestBase
             LeagueYearSettings = settings,
             Drafts = drafts.ToList(),
         });
-
-    private static LeagueYearSettingsRequest MultiDraftSettings(int year)
-    {
-        var settings = LeagueScenarios.Standard.BuildSettings(year);
-        settings.Slots = LeagueSlotLists.New(8, 2, [[SlotTestHelpers.NewGame]]);
-        settings.EnableBids = true;
-        settings.MinimumBidAmount = 3;
-        settings.UnlimitedWillNotReleaseDroppableGames = true;
-        return settings;
-    }
-
-    private static IReadOnlyList<DraftSettingsRequest> DatedDrafts(int year) =>
-    [
-        Draft(null, new DateTimeOffset(year, 1, 15, 0, 0, 0, TimeSpan.Zero), 3, 1),
-        Draft(null, new DateTimeOffset(year, 5, 1, 0, 0, 0, TimeSpan.Zero), 2, 0),
-        Draft("Last Draft", new DateTimeOffset(year, 9, 1, 0, 0, 0, TimeSpan.Zero), 2, 1),
-    ];
-
-    private static DraftSettingsRequest Draft(string? name, DateTimeOffset scheduledDate, int gamesToDraft, int counterPicksToDraft) => new()
-    {
-        Name = name,
-        ScheduledDate = scheduledDate,
-        GamesToDraft = gamesToDraft,
-        CounterPicksToDraft = counterPicksToDraft,
-        CounterPicksMustBeFromThisDraft = true,
-        StandardGameDraftOrderMode = "Snake",
-        CounterPickDraftOrderMode = "Snake",
-    };
 }

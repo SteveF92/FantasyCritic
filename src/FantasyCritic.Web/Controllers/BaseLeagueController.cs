@@ -444,6 +444,17 @@ public abstract class BaseLeagueController : FantasyCriticController
             conferenceYearData.PlayersInConference, relationship, conferenceYearData.LeagueYears, conferenceYearData.ConferenceYearStandings, conferenceYearData.ManagerMessages), null);
     }
 
+    protected async Task<IReadOnlyList<int>> GetYearsThatCanStart(IEnumerable<int> yearsAlreadyStarted, FantasyCriticUser currentUser)
+    {
+        var supportedYears = await _interLeagueService.GetSupportedYears();
+        var userIsBetaUser = await _userManager.IsInRoleAsync(currentUser, "BetaTester");
+        return supportedYears
+            .Where(x => x.OpenForCreation || (userIsBetaUser && x.OpenForBetaUsers))
+            .Select(x => x.Year)
+            .Except(yearsAlreadyStarted)
+            .ToList();
+    }
+
     protected async Task PushDraftMessages(LeagueYear leagueYear, bool draftComplete)
     {
         await _hubContext.Clients.Group(leagueYear.GetGroupName).SendAsync("RefreshLeagueYear");

@@ -186,6 +186,33 @@ public class MySQLConferenceRepo : IConferenceRepo
         return Result.Success();
     }
 
+    public async Task AddNewConferenceYear(Conference conference, int year, IReadOnlyList<MinimalFantasyCriticUser> activeConferencePlayers,
+        League primaryLeague, LeagueOptions options, IReadOnlyList<FantasyCriticUser> activePrimaryLeaguePlayers, IReadOnlyList<LeagueDraft> drafts, string? leagueYearName)
+    {
+        ConferenceYearEntity conferenceYearEntity = new ConferenceYearEntity(conference, year);
+        var activePlayerEntities = activeConferencePlayers
+            .Select(x => new ConferenceActivePlayerEntity()
+            {
+                UserID = x.UserID,
+                ConferenceID = conference.ConferenceID,
+                Year = year
+            })
+            .ToList();
+
+        const string createConferenceYearSQL =
+            """
+            insert into tbl_conference_year(ConferenceID,Year) VALUES
+            (@ConferenceID,@Year)
+            """;
+
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        await connection.ExecuteAsync(createConferenceYearSQL, conferenceYearEntity, transaction);
+        await connection.BulkInsertAsync(activePlayerEntities, "tbl_conference_activeplayer", 500, transaction, insertIgnore: true);
+        await _fantasyCriticRepo.AddNewLeagueYearInTransaction(primaryLeague, year, options, activePrimaryLeaguePlayers, drafts, leagueYearName, connection, transaction);
+        await transaction.CommitAsync();
+    }
 
     public async Task SetPlayerActiveStatus(ConferenceYear conferenceYear, IReadOnlyDictionary<MinimalFantasyCriticUser, bool> usersToChange)
     {

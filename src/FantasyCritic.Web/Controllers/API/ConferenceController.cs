@@ -7,6 +7,7 @@ using FantasyCritic.Lib.Utilities;
 using FantasyCritic.Web.Helpers;
 using FantasyCritic.Web.Hubs;
 using FantasyCritic.Web.Models.Requests.Conferences;
+using FantasyCritic.Web.Models.Responses;
 using FantasyCritic.Web.Models.Responses.Conferences;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -201,6 +202,89 @@ public class ConferenceController : BaseLeagueController
         }
 
         return Ok();
+    }
+
+    [HttpGet("{id}")]
+    [Authorize("PlusUser")]
+    [ProducesResponseType<NewLeagueYearStartingPointResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<NewLeagueYearStartingPointResponse>> NewConferenceYearStartingPoint(Guid id)
+    {
+        var conferenceRecord = await GetExistingConference(id, ConferenceRequiredRelationship.ConferenceManager);
+        if (conferenceRecord.FailedResult is not null)
+        {
+            return conferenceRecord.FailedResult;
+        }
+        var validResult = conferenceRecord.ValidResult!;
+        var conference = validResult.Conference;
+
+        var availableYears = await GetYearsThatCanStart(conference.Years.Select(x => x.Year), validResult.CurrentUser!);
+        if (!availableYears.Any())
+        {
+            return BadRequest();
+        }
+
+        var mostRecentPrimaryLeagueYear = await GetMostRecentPrimaryLeagueYear(conference);
+        return new NewLeagueYearStartingPointResponse(mostRecentPrimaryLeagueYear, availableYears.Max());
+    }
+
+    [HttpPost]
+    [Authorize("PlusUser")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> StartNewConferenceYear([FromBody] StartNewConferenceYearRequest request)
+    {
+        var conferenceRecord = await GetExistingConference(request.ConferenceID, ConferenceRequiredRelationship.ConferenceManager);
+        if (conferenceRecord.FailedResult is not null)
+        {
+            return conferenceRecord.FailedResult;
+        }
+        var validResult = conferenceRecord.ValidResult!;
+        var conference = validResult.Conference;
+        var year = request.LeagueYearSettings.Year;
+
+        if (conference.Years.Any(x => x.Year == year))
+        {
+            return BadRequest();
+        }
+
+        var availableYears = await GetYearsThatCanStart(conference.Years.Select(x => x.Year), validResult.CurrentUser!);
+        if (!availableYears.Contains(year))
+        {
+            return BadRequest("That year is not open for league creation.");
+        }
+
+        var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
+        var domainRequest = request.ToDomain(tagDictionary);
+        if (domainRequest.IsFailure)
+        {
+            return BadRequest(domainRequest.Error);
+        }
+
+        var mostRecentPrimaryLeagueYear = await GetMostRecentPrimaryLeagueYear(conference);
+        var result = await _conferenceService.StartNewConferenceYear(conference, domainRequest.Value, mostRecentPrimaryLeagueYear);
+        if (result.IsFailure)
+        {
+            return BadRequest(result.Error);
+        }
+
+        return Ok();
+    }
+
+    private async Task<LeagueYear> GetMostRecentPrimaryLeagueYear(Conference conference)
+    {
+        var mostRecentYear = conference.Years.Max(x => x.Year);
+        var mostRecentPrimaryLeagueYear = await _fantasyCriticService.GetLeagueYear(conference.PrimaryLeagueID, mostRecentYear);
+        if (mostRecentPrimaryLeagueYear is null)
+        {
+            throw new Exception("The primary league's most recent year could not be found");
+        }
+
+        return mostRecentPrimaryLeagueYear;
     }
 
     [HttpPost]

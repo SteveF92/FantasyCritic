@@ -105,7 +105,7 @@ public class LeagueManagerController : BaseLeagueController
             return BadRequest("This league is part of a conference. The conference manager must add the new year via the conference controls.");
         }
 
-        var availableYears = await GetYearsLeagueCanStart(league, validResult.CurrentUser!);
+        var availableYears = await GetYearsThatCanStart(league.Years.Select(x => x.Year), validResult.CurrentUser!);
         if (!availableYears.Any())
         {
             return BadRequest();
@@ -141,7 +141,7 @@ public class LeagueManagerController : BaseLeagueController
             return BadRequest("This league is part of a conference. The conference manager must add the new year via the conference controls.");
         }
 
-        var availableYears = await GetYearsLeagueCanStart(league, validResult.CurrentUser!);
+        var availableYears = await GetYearsThatCanStart(league.Years.Select(x => x.Year), validResult.CurrentUser!);
         if (!availableYears.Contains(year))
         {
             return BadRequest("That year is not open for league creation.");
@@ -162,18 +162,6 @@ public class LeagueManagerController : BaseLeagueController
         }
 
         return Ok();
-    }
-
-    private async Task<IReadOnlyList<int>> GetYearsLeagueCanStart(League league, FantasyCriticUser currentUser)
-    {
-        var supportedYears = await _interLeagueService.GetSupportedYears();
-        var userIsBetaUser = await _userManager.IsInRoleAsync(currentUser, "BetaTester");
-        var leagueYears = league.Years.Select(x => x.Year).ToHashSet();
-        return supportedYears
-            .Where(x => x.OpenForCreation || (userIsBetaUser && x.OpenForBetaUsers))
-            .Select(x => x.Year)
-            .Where(x => !leagueYears.Contains(x))
-            .ToList();
     }
 
     private async Task<LeagueYear> GetMostRecentLeagueYear(League league)

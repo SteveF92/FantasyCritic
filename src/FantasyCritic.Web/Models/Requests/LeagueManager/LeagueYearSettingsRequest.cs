@@ -216,5 +216,23 @@ public class LeagueYearSettingsRequest
         return parameters;
     }
 
+    public Result<NewLeagueYearParameters> ToNewLeagueYear(IReadOnlyList<DraftSettingsRequest> drafts, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    {
+        var requestValid = CheckNewLeagueYear(drafts);
+        if (requestValid.IsFailure)
+        {
+            return Result.Failure<NewLeagueYearParameters>(requestValid.Error);
+        }
+
+        var leagueYearParameters = ToDomain(tagDictionary);
+        if (leagueYearParameters.IsFailure)
+        {
+            return Result.Failure<NewLeagueYearParameters>(leagueYearParameters.Error);
+        }
+
+        var draftParams = drafts.Select((d, i) => d.ToDomain(i)).ToList();
+        return new NewLeagueYearParameters(leagueYearParameters.Value, draftParams);
+    }
+
     private static LeagueSlotRequest NewSlot(LeagueSlot slot) => new(null, slot.SlotName, new LeagueSlotRequirementsViewModel(slot));
 }

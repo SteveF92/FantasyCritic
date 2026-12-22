@@ -1,7 +1,8 @@
+using FantasyCritic.Lib.BusinessLogicFunctions;
 using FantasyCritic.Lib.Discord;
 using FantasyCritic.Lib.Domain.Combinations;
 using FantasyCritic.Lib.Domain.Conferences;
-using FantasyCritic.Lib.Domain.Draft;
+using FantasyCritic.Lib.Domain.Requests;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Interfaces;
 
@@ -35,39 +36,19 @@ public class ConferenceService
     public async Task<Result<Conference>> CreateConference(ConferenceCreationParameters parameters)
     {
         LeagueOptions options = new LeagueOptions(parameters.LeagueYearParameters);
-
-        var validateOptions = options.Validate();
-        if (validateOptions.IsFailure)
-        {
-            return Result.Failure<Conference>(validateOptions.Error);
-        }
-
-        if (!parameters.LeagueYearParameters.ScoringSystem.SupportedInYear(parameters.LeagueYearParameters.Year))
-        {
-            return Result.Failure<Conference>("That scoring mode is no longer supported.");
-        }
-
         IEnumerable<MinimalConferenceYearInfo> conferenceYears = new List<MinimalConferenceYearInfo>() { new MinimalConferenceYearInfo(parameters.LeagueYearParameters.Year, false, false) };
         IEnumerable<MinimalLeagueYearInfo> leagueYears = new List<MinimalLeagueYearInfo>() { new MinimalLeagueYearInfo(parameters.LeagueYearParameters.Year, false, false) };
         //Primary league's conferenceID must start out null so that the database foreign keys work. It'll get set in a moment.
         League primaryLeague = new League(Guid.NewGuid(), parameters.PrimaryLeagueName, parameters.Manager, null, parameters.ConferenceName, leagueYears, true, false, parameters.CustomRulesConference, false, 0);
         Conference newConference = new Conference(Guid.NewGuid(), parameters.ConferenceName, parameters.Manager, conferenceYears, parameters.CustomRulesConference, primaryLeague.LeagueID, new List<Guid>() { primaryLeague.LeagueID });
         var leagueYearKey = new LeagueYearKey(primaryLeague.LeagueID, parameters.LeagueYearParameters.Year);
-        var drafts = parameters.Drafts.Select((d, i) => new LeagueDraft(
-            Guid.NewGuid(), leagueYearKey, i + 1,
-            d.Name ?? (i == 0 ? "Initial Draft" : $"Draft {i + 1}"),
-            d.ScheduledDate, d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
-            d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
-            false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
-            .ToList();
-
-        var draftValidationResult = DraftFunctions.ValidateDrafts(options, drafts, null);
-        if (draftValidationResult.Any())
+        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(leagueYearKey, options, parameters.Drafts);
+        if (drafts.IsFailure)
         {
-            return Result.Failure<Conference>(string.Join("\n", draftValidationResult));
+            return Result.Failure<Conference>(drafts.Error);
         }
 
-        await _conferenceRepo.CreateConference(newConference, primaryLeague, parameters.LeagueYearParameters.Year, options, drafts);
+        await _conferenceRepo.CreateConference(newConference, primaryLeague, parameters.LeagueYearParameters.Year, options, drafts.Value);
         return Result.Success(newConference);
     }
 
@@ -108,6 +89,26 @@ public class ConferenceService
     public Task<Result> AddNewConferenceYear(Conference conference, int year)
     {
         return _conferenceRepo.AddNewConferenceYear(conference, year);
+    }
+
+    public async Task<Result> StartNewConferenceYear(Conference conference, NewLeagueYearParameters parameters, LeagueYear mostRecentPrimaryLeagueYear)
+    {
+        var year = parameters.LeagueYearParameters.Year;
+        var primaryLeague = mostRecentPrimaryLeagueYear.League;
+        LeagueOptions options = new LeagueOptions(parameters.LeagueYearParameters);
+        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(new LeagueYearKey(primaryLeague.LeagueID, year), options, parameters.Drafts);
+        if (drafts.IsFailure)
+        {
+            return drafts;
+        }
+
+        var playersInConference = await _conferenceRepo.GetPlayersInConference(conference);
+        var activeConferencePlayers = playersInConference.Where(x => x.YearsActiveIn.Contains(mostRecentPrimaryLeagueYear.Year)).Select(x => x.User).ToList();
+        var activePrimaryLeaguePlayers = mostRecentPrimaryLeagueYear.Publishers.Where(x => x.User is not null).Select(x => x.User!).ToList();
+
+        await _conferenceRepo.AddNewConferenceYear(conference, year, activeConferencePlayers, primaryLeague, options, activePrimaryLeaguePlayers,
+            drafts.Value, parameters.LeagueYearParameters.LeagueYearName);
+        return Result.Success();
     }
 
     public async Task<Result> AddNewLeagueYear(Conference conference, int year, League leagueToRenew)

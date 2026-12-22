@@ -15,21 +15,6 @@ public class StartNewLeagueYearRequest
     public LeagueYearSettingsRequest LeagueYearSettings { get; }
     public IReadOnlyList<DraftSettingsRequest> Drafts { get; }
 
-    public Result<NewLeagueYearParameters> ToDomain(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
-    {
-        var requestValid = LeagueYearSettings.CheckNewLeagueYear(Drafts);
-        if (requestValid.IsFailure)
-        {
-            return Result.Failure<NewLeagueYearParameters>(requestValid.Error);
-        }
-
-        var leagueYearParameters = LeagueYearSettings.ToDomain(tagDictionary);
-        if (leagueYearParameters.IsFailure)
-        {
-            return Result.Failure<NewLeagueYearParameters>(leagueYearParameters.Error);
-        }
-
-        var draftParams = Drafts.Select((d, i) => d.ToDomain(i)).ToList();
-        return new NewLeagueYearParameters(leagueYearParameters.Value, draftParams);
-    }
+    public Result<NewLeagueYearParameters> ToDomain(IReadOnlyDictionary<string, MasterGameTag> tagDictionary) =>
+        LeagueYearSettings.ToNewLeagueYear(Drafts, tagDictionary);
 }

@@ -83,7 +83,7 @@ Not the Tiebreak System: Lowest Projected Points has always been the default, so
 | 1 Server: a league's new year from chosen settings | Done: `NewLeagueYearStartingPoint` and `StartNewLeagueYear`, with `NewLeagueYearTests` |
 | 2 The Start New League Year page | Done: `start-new-league-year.vue` on the stepper, with `StartNewLeagueYearTests` |
 | 3 Legacy settings callouts | Done: `legacySettings.ts`, a triangle on each legacy value, and a keep-or-recommended alert on Advanced Settings |
-| 4 Server: a conference's new year from chosen settings | Not started |
+| 4 Server: a conference's new year from chosen settings | Done: `NewConferenceYearStartingPoint` and `StartNewConferenceYear`, with `NewConferenceYearTests` |
 | 5 The Start New Conference Year page | Not started |
 | 6 Tests and screenshots | Not started |
 
@@ -199,11 +199,28 @@ transaction as today. The active players carry over as today. Renewing the confe
 copy the primary league's new year, drafts and dates included. Integration tests as Step 1's, plus that a league renewed
 afterwards gets the chosen settings.
 
+How it came out (2026-12-21):
+
+- `Conference/NewConferenceYearStartingPoint/{id}` answers with Step 1's `NewLeagueYearStartingPointResponse`, made from
+  the primary league's year in the conference's most recent year. `Conference/StartNewConferenceYear` takes
+  `StartNewConferenceYearRequest`: the conference, the settings and the drafts. Both need Fantasy Critic Plus, as adding a
+  conference year does today, so the page finds that out when it loads rather than at its last step.
+- Both use Step 1's code, moved to where they can: `NewLeagueYearFunctions.CheckNewLeagueYear` (which `CreateConference`
+  now uses too, in place of its own copy), `LeagueYearSettingsRequest.ToNewLeagueYear`, and `GetYearsThatCanStart` on the
+  base controller.
+- The repo's new `AddNewConferenceYear` overload only writes. The old one, which looks up last year itself and copies it,
+  stays until Step 5 with its endpoint.
+- Who carries over is unchanged: the conference's active players, and for the primary league, the players who had a
+  publisher in it.
+- A beta tester can start a conference's beta year, as for a league. Today `AvailableYears` offers it and the POST refuses
+  it. Adding or renewing the conference's other leagues still waits for the year to open for creation.
+
 ## Step 5: The Start New Conference Year page
 
 As Step 2: `start-new-conference-year.vue` at `/start-new-conference-year/:conferenceid`, the conference and primary
 league names shown on Basics, Add New Conference Year in Manager Actions going to it, and `addNewConferenceYear.vue`, the
-old endpoint and its request going. `ConferenceController.AvailableYears` goes too if nothing else uses it.
+old endpoint, its request, and the old `AddNewConferenceYear` in the service and repo going.
+`ConferenceController.AvailableYears` goes too if nothing else uses it.
 `NewYearDefaultTests.AddNewConferenceYearStartsOnTheHighestAvailableYear` checks the page, and a new test starts a
 conference year.
 
