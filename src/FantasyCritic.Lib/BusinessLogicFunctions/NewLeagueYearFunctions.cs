@@ -19,7 +19,7 @@ public static class NewLeagueYearFunctions
         }
 
         var drafts = BuildNewDrafts(leagueYearKey, draftParameters);
-        var draftValidationResult = DraftFunctions.ValidateDrafts(options, drafts, null);
+        var draftValidationResult = DraftFunctions.ValidateDrafts(drafts);
         if (draftValidationResult.Any())
         {
             return Result.Failure<IReadOnlyList<LeagueDraft>>(string.Join("\n", draftValidationResult));

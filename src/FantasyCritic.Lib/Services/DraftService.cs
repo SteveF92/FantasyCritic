@@ -454,7 +454,7 @@ public class DraftService
         }
 
         var allDrafts = leagueYear.Drafts.Concat([draft]).ToList();
-        var draftValidationResult = DraftFunctions.ValidateDrafts(leagueOptions, allDrafts, null);
+        var draftValidationResult = DraftFunctions.ValidateDrafts(allDrafts);
         if (draftValidationResult.Any())
         {
             return Result.Failure(string.Join("\n", draftValidationResult));
@@ -504,7 +504,7 @@ public class DraftService
         }
 
         var updatedDraftList = leagueYear.Drafts.ReplaceElement(x => x.DraftID == updatedDraft.DraftID, updatedDraft).ToList();
-        var draftValidationResult = DraftFunctions.ValidateDrafts(leagueYear.Options, updatedDraftList, null);
+        var draftValidationResult = DraftFunctions.ValidateDrafts(updatedDraftList);
         if (draftValidationResult.Any())
         {
             return Result.Failure(string.Join("\n", draftValidationResult));

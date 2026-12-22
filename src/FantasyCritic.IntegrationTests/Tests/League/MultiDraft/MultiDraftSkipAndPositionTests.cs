@@ -231,6 +231,53 @@ public class MultiDraftSkipExecutionTests : IntegrationTestBase
         }
     }
 
+    /// <summary>
+    /// The drafts were planned to fill the roster exactly, so replacing a removed game takes a round more than planned.
+    /// </summary>
+    [Test]
+    public async Task RaisingDraft2_ToReplaceARemovedGame_SkipsFullPublisherAndCompletes()
+    {
+        await using var league = await LeagueFixtureBuilder.CreateAndStartDraftAsync(Factory, MultiDraftTestScenario.TwoPlayer, NewUser);
+        await league.DraftToCompletionAsync();
+        await MultiDraftTestScenario.CreateSecondDraftAsync(league, gamesToDraft: 1, counterPicksToDraft: 0, additionalStandardGames: 1, additionalCounterPicks: 0);
+        await MultiDraftTestScenario.SetDraft2OrderAsync(league);
+
+        var afterDraft1 = await league.GetLeagueYearAsync();
+        var counterPicked = afterDraft1.Publishers.SelectMany(p => p.Games).Where(g => g.CounterPick).Select(g => g.MasterGame!.MasterGameID).ToHashSet();
+        var publisher = afterDraft1.Publishers.First(p => p.Games.Any(g => !g.CounterPick && !counterPicked.Contains(g.MasterGame!.MasterGameID)));
+        var removedGame = publisher.Games.First(g => !g.CounterPick && !counterPicked.Contains(g.MasterGame!.MasterGameID));
+        await league.Manager.LeagueManager.RemovePublisherGameAsync(new GameRemoveRequest
+        {
+            PublisherID = publisher.PublisherID,
+            PublisherGameID = removedGame.PublisherGameID,
+        });
+
+        var draft2 = afterDraft1.Drafts.Single(d => d.DraftNumber == 2);
+        await league.Manager.LeagueManager.EditLeagueDraftAsync(new EditLeagueDraftRequest
+        {
+            DraftID = draft2.DraftID,
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            Name = draft2.Name,
+            ScheduledDate = null,
+            GamesToDraft = 2,
+            CounterPicksToDraft = 0,
+            CounterPicksMustBeFromThisDraft = draft2.CounterPicksMustBeFromThisDraft,
+            StandardGameDraftOrderMode = draft2.StandardGameDraftOrderMode,
+            CounterPickDraftOrderMode = draft2.CounterPickDraftOrderMode,
+        });
+
+        await MultiDraftTestScenario.StartDraft2Async(league);
+        await league.DraftToCompletionAsync();
+
+        var after = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(after.Drafts.All(d => d.PlayStatus == "DraftFinal"), Is.True, "The player without an open slot is skipped, and the draft completes.");
+            Assert.That(after.Publishers.Select(p => p.Games.Count(g => !g.CounterPick)), Is.All.EqualTo(3), "Everyone ends with a full roster.");
+        }
+    }
+
     [Test]
     public async Task ManualDraft_WithUnequalSlots_SkipsFullPublisherAndCompletes()
     {

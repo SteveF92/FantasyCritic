@@ -208,7 +208,7 @@ public class FantasyCriticService
                 firstDraft.CounterPicksMustBeFromThisDraft, firstDraft.StandardGameDraftOrderMode, firstDraft.CounterPickDraftOrderMode)];
         }
 
-        var draftValidationResult = DraftFunctions.ValidateDrafts(newLeagueOptions, leagueDrafts, null);
+        var draftValidationResult = DraftFunctions.ValidateDrafts(leagueDrafts);
         if (draftValidationResult.Any())
         {
             return Result.Failure(string.Join("\n", draftValidationResult));

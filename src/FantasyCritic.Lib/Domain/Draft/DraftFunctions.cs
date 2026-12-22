@@ -84,16 +84,49 @@ public static class DraftFunctions
             errors.Add("The conference manager has not enabled drafting yet.");
         }
 
-        var draftValidationResult = ValidateDrafts(leagueYear.Options, leagueYear.Drafts, leagueDraft);
-        if (draftValidationResult.Any())
+        errors.AddRange(ValidateDrafts(leagueYear.Drafts));
+        errors.AddRange(GetNotEnoughSlotsErrors(leagueYear, leagueDraft));
+
+        return errors;
+    }
+
+    /// <summary>
+    /// A draft fits if the earlier drafts left room for it, or if some player has enough open slots to use every round.
+    /// The second lets a manager raise a later draft to replace dropped games. Players whose rosters fill up are skipped.
+    /// </summary>
+    private static IReadOnlyList<string> GetNotEnoughSlotsErrors(LeagueYear leagueYear, LeagueDraft draftStartingNow)
+    {
+        List<string> errors = [];
+        var options = leagueYear.Options;
+        var earlierDrafts = leagueYear.Drafts.Where(x => x.DraftNumber < draftStartingNow.DraftNumber).ToList();
+
+        var mostOpenStandardSlots = GetMostOpenSlots(leagueYear, false);
+        var remainingSlots = Math.Max(options.StandardGames - earlierDrafts.Sum(x => x.GamesToDraft), mostOpenStandardSlots);
+        if (draftStartingNow.GamesToDraft > remainingSlots)
         {
-            errors.AddRange(draftValidationResult);
+            errors.Add($"This draft is configured to draft {draftStartingNow.GamesToDraft} standard games, but the league only has {remainingSlots} standard game slots remaining. Add more slots or reduce the number of games to draft.");
+        }
+
+        var mostOpenCounterPickSlots = GetMostOpenSlots(leagueYear, true);
+        var remainingCounterPickSlots = Math.Max(options.CounterPicks - earlierDrafts.Sum(x => x.CounterPicksToDraft), mostOpenCounterPickSlots);
+        if (draftStartingNow.CounterPicksToDraft > remainingCounterPickSlots)
+        {
+            errors.Add($"This draft is configured to draft {draftStartingNow.CounterPicksToDraft} counter picks, but the league only has {remainingCounterPickSlots} counter pick slots remaining. Add more slots or reduce the number of counter picks to draft.");
         }
 
         return errors;
     }
 
-    public static IReadOnlyList<string> ValidateDrafts(LeagueOptions leagueOptions, IReadOnlyList<LeagueDraft> leagueDrafts, LeagueDraft? draftStartingNow)
+    private static int GetMostOpenSlots(LeagueYear leagueYear, bool counterPick)
+    {
+        var totalSlots = counterPick ? leagueYear.Options.CounterPicks : leagueYear.Options.StandardGames;
+        return leagueYear.Publishers
+            .Select(x => totalSlots - x.PublisherGames.Count(g => g.CounterPick == counterPick))
+            .DefaultIfEmpty(0)
+            .Max();
+    }
+
+    public static IReadOnlyList<string> ValidateDrafts(IReadOnlyList<LeagueDraft> leagueDrafts)
     {
         List<string> errors = [];
 
@@ -117,23 +150,6 @@ public static class DraftFunctions
             if (draft.CounterPicksMustBeFromThisDraft && draft.CounterPicksToDraft > draft.GamesToDraft)
             {
                 errors.Add($"Draft '{draft.Name}': can't have more drafted counter picks than drafted games if they must come from this draft.");
-            }
-        }
-
-        if (draftStartingNow != null)
-        {
-            var gamesDraftedSoFar = leagueDrafts.Where(x => x.DraftNumber < draftStartingNow.DraftNumber).Sum(x => x.GamesToDraft);
-            var remainingSlots = leagueOptions.StandardGames - gamesDraftedSoFar;
-            if (draftStartingNow.GamesToDraft > remainingSlots)
-            {
-                errors.Add($"This draft is configured to draft {draftStartingNow.GamesToDraft} standard games, but the league only has {remainingSlots} standard game slots remaining. Add more slots or reduce the number of games to draft.");
-            }
-
-            var counterPicksDraftedSoFar = leagueDrafts.Where(x => x.DraftNumber < draftStartingNow.DraftNumber).Sum(x => x.CounterPicksToDraft);
-            var remainingCounterPickSlots = leagueOptions.CounterPicks - counterPicksDraftedSoFar;
-            if (draftStartingNow.CounterPicksToDraft > remainingCounterPickSlots)
-            {
-                errors.Add($"This draft is configured to draft {draftStartingNow.CounterPicksToDraft} counter picks, but the league only has {remainingCounterPickSlots} counter pick slots remaining. Add more slots or reduce the number of counter picks to draft.");
             }
         }
 
