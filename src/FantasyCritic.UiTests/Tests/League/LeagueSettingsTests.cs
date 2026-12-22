@@ -23,7 +23,7 @@ public sealed class LeagueSettingsTests : UiTestBase
     private const string Advanced = "Advanced Settings";
 
     private static ILocator SectionLink(IPage page, string section) =>
-        page.GetByRole(AriaRole.Navigation, new() { Name = "Year-Specific Options" }).GetByRole(AriaRole.Link).Filter(new() { HasText = section });
+        page.GetByRole(AriaRole.Navigation, new() { NameRegex = new Regex("^Settings for ") }).GetByRole(AriaRole.Link).Filter(new() { HasText = section });
 
     private static async Task OpenSectionAsync(IPage page, string section)
     {
@@ -58,7 +58,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         var editPath = $"/edit-league/{league.LeagueID}/{league.Year}";
         var page = await NewSignedInPageAsync(managerUserID, editPath);
 
-        await Expect(Ui.Heading(page, "Edit League Year Settings")).ToBeVisibleAsync();
+        await Expect(Ui.Heading(page, "Edit League")).ToBeVisibleAsync();
         await Expect(page.Locator("#standardGames")).ToHaveValueAsync(LeagueScenarios.TwoPlayerSmall.StandardGames.ToString());
         await Expect(page.Locator("#counterPicks")).ToHaveValueAsync(LeagueScenarios.TwoPlayerSmall.CounterPicks.ToString());
         await Expect(Confirm(page)).ToHaveCountAsync(0);
@@ -177,6 +177,79 @@ public sealed class LeagueSettingsTests : UiTestBase
         await dialog.GetByRole(AriaRole.Button).Filter(new() { HasNotText = "Cancel" }).Last.ClickAsync();
         await Expect(page).ToHaveURLAsync(new Regex($"/league/{league.LeagueID}/{league.Year}$"));
         Assert.That((await league.GetLeagueYearAsync()).Settings.LeagueYearName, Is.Null);
+    }
+
+    private static ILocator GeneralLink(IPage page) => page.GetByRole(AriaRole.Navigation, new() { Name = "General League Options" }).GetByRole(AriaRole.Link);
+
+    private static ILocator ChangeSettings(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Change Settings" });
+
+    /// <summary>
+    /// The year's settings and the league's own options are saved apart, so each form's edits outlive the other's save.
+    /// </summary>
+    [Test]
+    public async Task EachFormKeepsItsEditsWhenTheOtherSaves()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
+
+        await page.Locator("#leagueYearName").FillAsync("Year Edit");
+        await GeneralLink(page).ClickAsync();
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
+        await page.Locator("#leagueName").FillAsync("First Name");
+        await ChangeSettings(page).ClickAsync();
+        await Expect(ChangeSettings(page)).ToHaveCountAsync(0);
+        var leagueYear = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(leagueYear.League.LeagueName, Is.EqualTo("First Name"));
+            Assert.That(leagueYear.Settings.LeagueYearName, Is.Null);
+        }
+
+        await page.Locator("#leagueName").FillAsync("Second Name");
+        await OpenSectionAsync(page, Roster);
+        await Expect(page.Locator("#leagueYearName")).ToHaveValueAsync("Year Edit");
+        await SaveAsync(page);
+        leagueYear = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(leagueYear.League.LeagueName, Is.EqualTo("First Name"));
+            Assert.That(leagueYear.Settings.LeagueYearName, Is.EqualTo("Year Edit"));
+        }
+
+        await GeneralLink(page).ClickAsync();
+        await Expect(page.Locator("#leagueName")).ToHaveValueAsync("Second Name");
+        await Expect(ChangeSettings(page)).ToBeEnabledAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Back to League" }).ClickAsync();
+        await Expect(Ui.Dialog(page, "Are you sure?")).ToBeVisibleAsync();
+    }
+
+    /// <summary>
+    /// No year a new league can be in has finished, so the finished year is planted.
+    /// </summary>
+    [Test]
+    public async Task AFinishedYearHasOnlyTheLeaguesOwnOptions()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewPageAsync();
+        await Ui.PlantJsonAsync(page, new Regex("/api/League/GetLeagueYear\\?"), async route =>
+        {
+            var leagueYear = await Ui.FetchJsonAsync(route);
+            leagueYear["supportedYear"]!["finished"] = true;
+            return leagueYear;
+        });
+        await page.GotoAsync($"/dev/sign-in-as?userId={managerUserID}&returnUrl=/edit-league/{league.LeagueID}/{league.Year}?section=roster");
+
+        await Expect(GeneralLink(page)).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(page.GetByRole(AriaRole.Navigation, new() { NameRegex = new Regex("^Settings for ") })).ToHaveCountAsync(0);
+        await Expect(page.Locator("#leagueYearName")).ToHaveCountAsync(0);
+
+        await page.Locator("#leagueName").FillAsync("");
+        await Expect(page.Locator("#leagueName-error")).Not.ToBeEmptyAsync();
+        await Expect(ChangeSettings(page)).ToBeDisabledAsync();
+        await page.Locator("#leagueName").FillAsync("Old League");
+        await ChangeSettings(page).ClickAsync();
+        await Expect(ChangeSettings(page)).ToHaveCountAsync(0);
+        Assert.That((await league.GetLeagueYearAsync()).League.LeagueName, Is.EqualTo("Old League"));
     }
 
     [Test]

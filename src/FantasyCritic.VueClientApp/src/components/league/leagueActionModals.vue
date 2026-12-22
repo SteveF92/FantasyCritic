@@ -54,7 +54,6 @@
     <removeGameForm></removeGameForm>
     <manuallyScoreGameForm></manuallyScoreGameForm>
     <manuallySetWillNotReleaseForm></manuallySetWillNotReleaseForm>
-    <changeLeagueOptionsForm></changeLeagueOptionsForm>
     <manageEligibilityOverridesModal></manageEligibilityOverridesModal>
     <manageTagOverridesModal></manageTagOverridesModal>
     <reassignPublisherModal></reassignPublisherModal>
@@ -76,7 +75,6 @@ import { useLeagueStore } from '@/store/leagueStore';
 import ActiveTradesModal from '@/components/league/modals/activeTradesModal.vue';
 import BidCounterPickForm from '@/components/league/modals/bidCounterPickForm.vue';
 import BidGameForm from '@/components/league/modals/bidGameForm.vue';
-import ChangeLeagueOptionsForm from '@/components/league/modals/changeLeagueOptionsForm.vue';
 import ChangePublisherIconForm from '@/components/league/modals/changePublisherIconForm.vue';
 import ChangePublisherNameForm from '@/components/league/modals/changePublisherNameForm.vue';
 import ChangePublisherSloganForm from '@/components/league/modals/changePublisherSloganForm.vue';
@@ -127,7 +125,6 @@ export default defineComponent({
     ActiveTradesModal,
     BidCounterPickForm,
     BidGameForm,
-    ChangeLeagueOptionsForm,
     ChangePublisherIconForm,
     ChangePublisherNameForm,
     ChangePublisherSloganForm,

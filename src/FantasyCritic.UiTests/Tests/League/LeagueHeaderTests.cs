@@ -54,17 +54,20 @@ public sealed class LeagueHeaderTests : UiTestBase
         var originalName = (await league.GetLeagueYearAsync()).League.LeagueName;
 
         await Ui.ClickSidebarActionAsync(page, "General League Options");
-        var dialog = Ui.Dialog(page, "Change League Options");
-        var name = dialog.Locator("#newLeagueName");
+        await Expect(page).ToHaveURLAsync(new Regex($"/edit-league/{league.LeagueID}/{league.Year}\\?section=general$"));
+        var name = page.Locator("#leagueName");
+        var changeSettings = page.GetByRole(AriaRole.Button, new() { Name = "Change Settings" });
         await Expect(name).ToHaveValueAsync(originalName);
-        await Expect(dialog.GetByRole(AriaRole.Checkbox, new() { Name = "Public League" })).Not.ToBeCheckedAsync();
+        await Expect(page.GetByRole(AriaRole.Checkbox, new() { Name = "Public League" })).Not.ToBeCheckedAsync();
+        await Expect(changeSettings).ToHaveCountAsync(0);
 
         await name.FillAsync("UI Renamed League");
-        await dialog.GetByText("Public League", new() { Exact = true }).ClickAsync();
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Change Settings" }).ClickAsync();
+        await page.GetByText("Public League", new() { Exact = true }).ClickAsync();
+        await changeSettings.ClickAsync();
 
-        await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.GetByText("League options have been updated.")).ToBeVisibleAsync();
+        await Expect(changeSettings).ToHaveCountAsync(0);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Back to League" }).ClickAsync();
         await Expect(Ui.Heading(page, "UI Renamed League", 1)).ToBeVisibleAsync();
         var updated = (await league.GetLeagueYearAsync()).League;
         using (Assert.EnterMultipleScope())

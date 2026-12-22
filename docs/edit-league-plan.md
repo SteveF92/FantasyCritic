@@ -61,7 +61,7 @@ from words already on the site.
 |---|---|
 | 1 Opening the page changes nothing | Done |
 | 2 The sidebar and the year's save | Done, with its words left for Steve |
-| 3 General League Options | Not started |
+| 3 General League Options | Done, with its pill's name left for Steve |
 | 4 Leaving One Shot | Not started |
 | 5 Tests and screenshots | Not started |
 
@@ -136,6 +136,16 @@ How it came out (2026-12-21):
 
 Done when either form saves while the other has unsaved edits and those edits survive, and a finished year's league can be
 renamed and made private.
+
+How it came out (2026-12-21):
+
+- The section is `generalLeagueOptions.vue`, at `?section=general`. After it saves, the page puts the saved options on its
+  league itself rather than loading the league again, so that can't fail.
+- Its Change Settings button appears once something has changed, as the year's does. Both use a new generic `saveBar.vue`.
+- An emptied League Name now shows an error, as on Create League. The modal only disabled its button.
+- Steve renamed the year's group to "Settings for 2027". The League page's link is still Year-Specific Options.
+- The tests for both forms at once and for a finished year are in already, and `LeagueHeaderTests` uses the page. The
+  finished year is planted in the page's response, since a new league can't be in one.
 
 ## Step 4: Leaving One Shot
 

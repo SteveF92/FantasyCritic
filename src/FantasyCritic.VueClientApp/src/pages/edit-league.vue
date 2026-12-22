@@ -1,20 +1,21 @@
 <template>
   <header class="page-header">
     <div>
-      <h1>Edit League Year Settings</h1>
+      <h1>Edit League</h1>
       <router-link :to="{ name: 'league', params: { leagueid: leagueid, year: year } }"><span aria-hidden="true">←</span> Back to League</router-link>
     </div>
   </header>
   <b-alert v-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
 
   <div v-if="leagueYear && !isManager" class="alert alert-danger">Only league managers can edit the league settings.</div>
-  <div v-else-if="form && leagueYear" class="edit-league">
+  <div v-else-if="leagueYear" class="edit-league">
     <div class="section-sidebar">
-      <sectionNav :heading="`Settings for ${year}`" :sections="yearSections" :current="currentSection"></sectionNav>
+      <sectionNav v-if="form" :heading="`Settings for ${year}`" :sections="yearSections" :current="currentSection"></sectionNav>
+      <sectionNav heading="General League Options" :sections="[generalSection]" :current="currentSection"></sectionNav>
     </div>
     <!-- Every section stays mounted, so the hidden ones keep their fields and validation. New settings from the server
          start them all again. -->
-    <form :key="timesLoaded" @submit.prevent>
+    <form v-if="form" v-show="currentSection !== 'general'" :key="timesLoaded" @submit.prevent>
       <div ref="sections" class="text-well" tabindex="-1" :inert="saving">
         <validationGroup v-show="currentSection === 'roster'" v-model:valid="sectionValidity.roster">
           <div class="mb-3">
@@ -51,7 +52,7 @@
         </validationGroup>
       </div>
 
-      <div v-if="hasUnsavedChanges || !yearIsValid" id="saveBar" class="save-bar">
+      <saveBar v-if="changedYearSections.length > 0 || !yearIsValid" id="saveBar">
         <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true">{{ submit.errorInfo }}</b-alert>
         <div v-if="!yearIsValid" class="alert alert-warning">
           <p :class="{ 'mb-0': settingsProblems.length === 0 }">Some of your settings are invalid.</p>
@@ -60,8 +61,10 @@
           </ul>
         </div>
         <b-button class="w-100" variant="primary" :disabled="!yearIsValid || saving" @click="saveYear">Confirm Settings</b-button>
-      </div>
+      </saveBar>
     </form>
+    <!-- Saved on its own, so neither form's save touches the other's edits. -->
+    <generalLeagueOptions v-show="currentSection === 'general'" v-model:changed="generalHasChanges" :league="leagueYear.league" @saved="updateLeague"></generalLeagueOptions>
   </div>
   <loadingSpinner v-else-if="load.isBusy" />
 </template>
@@ -85,9 +88,11 @@ import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import { stepParam } from '@/utilities/stepper';
 import { makeToast } from '@/utilities/toast';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
+import SaveBar from '@/components/generic/saveBar.vue';
 import SectionNav, { type NavSection } from '@/components/generic/sectionNav.vue';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
+import GeneralLeagueOptionsForm, { type GeneralLeagueOptions } from '@/components/leagueSettings/generalLeagueOptions.vue';
 import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
 import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
@@ -173,12 +178,14 @@ function formFromLeagueYear(leagueYear: LeagueYearViewModel): EditLeagueYearForm
 
 interface EditLeagueData {
   leagueYear: LeagueYearViewModel | null;
+  // Null for a finished year, whose settings can't change.
   form: EditLeagueYearForm | null;
   // Counts each time the form is filled from the server.
   timesLoaded: number;
   sectionValidity: Record<YearSectionKey, boolean>;
   // From the save until the saved settings are loaded again.
   saving: boolean;
+  generalHasChanges: boolean;
 }
 
 export default defineComponent({
@@ -187,11 +194,13 @@ export default defineComponent({
   },
   components: {
     DraftCreationSettings,
+    GeneralLeagueOptions: GeneralLeagueOptionsForm,
     LeagueAdvancedSettings,
     LeagueInSeasonSettings,
     LeagueRosterSettings,
     LeagueYearNameField,
     LoadingSpinner,
+    SaveBar,
     SectionNav,
     ValidationGroup
   },
@@ -205,7 +214,8 @@ export default defineComponent({
       form: null,
       timesLoaded: 0,
       sectionValidity: { roster: true, draft: true, inSeason: true, advanced: true },
-      saving: false
+      saving: false,
+      generalHasChanges: false
     };
   },
   computed: {
@@ -245,7 +255,7 @@ export default defineComponent({
       return this.form && this.leagueYear ? changedSections(formFromLeagueYear(this.leagueYear), this.form) : [];
     },
     hasUnsavedChanges(): boolean {
-      return this.changedYearSections.length > 0;
+      return this.changedYearSections.length > 0 || this.generalHasChanges;
     },
     yearSections(): NavSection[] {
       const sections: { key: YearSectionKey; title: string }[] = [
@@ -264,8 +274,12 @@ export default defineComponent({
           problem: !this.sectionValidity[key] || (key === 'draft' && this.settingsProblems.length > 0)
         }));
     },
+    generalSection(): NavSection {
+      return { key: 'general', title: 'STEVEWRITES', to: this.sectionRoute('general'), changed: this.generalHasChanges, problem: false };
+    },
     currentSection(): string {
-      return this.yearSections.find((section) => stepParam(section.key) === this.$route.query.section)?.key ?? 'roster';
+      const sections = this.form ? [...this.yearSections, this.generalSection] : [this.generalSection];
+      return (sections.find((section) => stepParam(section.key) === this.$route.query.section) ?? sections[0]).key;
     }
   },
   watch: {
@@ -292,13 +306,14 @@ export default defineComponent({
     await this.fetchLeagueYear();
   },
   methods: {
-    sectionRoute(key: YearSectionKey): RouteLocationRaw {
+    sectionRoute(key: YearSectionKey | 'general'): RouteLocationRaw {
       return { name: 'editLeague', params: { leagueid: this.leagueid, year: this.year }, query: key === 'roster' ? {} : { section: stepParam(key) } };
     },
     async startOver(): Promise<void> {
       this.leagueYear = null;
       this.form = null;
       this.saving = false;
+      this.generalHasChanges = false;
       this.submit.reset();
       await this.fetchLeagueYear();
     },
@@ -306,10 +321,15 @@ export default defineComponent({
       const result = await this.load.makeRequest(() => leagueClient.getLeagueYear(this.leagueid, this.year, undefined), 'Something went wrong when loading the league.');
       if (result.ok) {
         this.leagueYear = result.value;
-        this.form = formFromLeagueYear(result.value);
+        this.form = result.value.supportedYear.finished ? null : formFromLeagueYear(result.value);
         this.timesLoaded++;
       }
       return result.ok;
+    },
+    updateLeague(options: GeneralLeagueOptions): void {
+      if (this.leagueYear) {
+        Object.assign(this.leagueYear.league, options);
+      }
     },
     async saveYear(): Promise<void> {
       if (!this.form || !this.yearIsValid || this.saving) {
@@ -362,17 +382,13 @@ export default defineComponent({
 }
 
 /* Tabbing to a control scrolls it clear of the save bar. */
-.text-well :deep(:is(a, button, input, select, textarea)) {
+.edit-league :deep(.text-well :is(a, button, input, select, textarea)) {
   scroll-margin-bottom: 11rem;
 }
 
-/* In view however long the section is. */
-.save-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
-  padding: 1rem 0;
-  background-color: rgb(var(--bs-dark-rgb));
+.section-sidebar {
+  display: grid;
+  gap: 1rem;
 }
 
 @media (min-width: 992px) {

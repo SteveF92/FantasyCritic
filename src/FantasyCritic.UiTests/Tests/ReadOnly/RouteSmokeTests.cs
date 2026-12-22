@@ -220,7 +220,7 @@ public sealed class RouteSmokeTests : UiTestBase
             "royaleGroupQuarter" => ($"/royale-group/{_royaleGroupID}/{_royaleYear}/{_royaleQuarter}", _royaleGroupName),
             "createLeague" => ("/create-league", $"Create a League for the {_league.Year} season"),
             "createConference" => ("/create-conference", $"Create a Conference for the {_league.Year} season"),
-            "editLeague" => ($"/edit-league/{_league.LeagueID}/{_league.Year}", "Edit League Year Settings"),
+            "editLeague" => ($"/edit-league/{_league.LeagueID}/{_league.Year}", "Edit League"),
             "manageDrafts" => ($"/manage-drafts/{_league.LeagueID}/{_league.Year}", $"Manage Drafts — {_leagueName} {_league.Year}"),
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
         };

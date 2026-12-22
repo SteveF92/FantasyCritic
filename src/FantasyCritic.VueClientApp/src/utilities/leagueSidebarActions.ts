@@ -365,13 +365,13 @@ function getUseSuperDropAction(): SidebarAction {
   };
 }
 
-function getChangeGeneralLeagueOptionsAction(): SidebarAction {
+function getChangeGeneralLeagueOptionsAction(leagueYear: LeagueYearViewModel): SidebarAction {
   return {
     key: 'change-general-league-options',
     icon: { fontAwesome: 'gears' },
     text: 'General League Options',
     hoverText: 'General League Options',
-    action: { modalId: 'change-league-options-form' }
+    action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year }, query: { section: 'general' } } }
   };
 }
 
