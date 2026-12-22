@@ -254,18 +254,11 @@ function getManageDraftsAction(leagueYear: LeagueYearViewModel): SidebarAction {
 }
 
 function getChangeLeagueOptionsAction(leagueYear: LeagueYearViewModel, yearFinished: boolean): SidebarAction {
-  if (yearFinished) {
-    return {
-      key: 'change-league-options',
-      icon: { fontAwesome: 'gears' },
-      text: 'Change League Options',
-      hoverText: 'Change League Options',
-      action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year }, query: { section: 'general' } } }
-    };
-  }
+  // If the year is finished, General League Options will be the only thing on this page.
+  // In that case, the gears are a better icon than the sliders, since there's nothing to really "tweak".
   return {
     key: 'change-league-options',
-    icon: { fontAwesome: 'sliders' },
+    icon: { fontAwesome: yearFinished ? 'gears' : 'sliders' },
     text: 'Change League Options',
     hoverText: 'Change League Options',
     action: { to: { name: 'editLeague', params: { leagueid: leagueYear.leagueID, year: leagueYear.year } } }

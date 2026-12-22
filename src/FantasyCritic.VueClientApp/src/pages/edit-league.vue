@@ -329,8 +329,8 @@ export default defineComponent({
       return (
         !this.leavesOneShot ||
         (await this.confirm(
-          `This league was created as a "One Shot" League, but with your changes, it will no longer be. ` +
-            `This affects the play experience for the people in your league, so you should make sure everyone is on board before you do this. STEVEWRITES`,
+          `This league is configured as a "One Shot" League, but with your changes, it will no longer be. ` +
+            `This affects the play experience for the people in your league, so you should make sure everyone is on board before you do this.`,
           {
             title: 'Are you sure?',
             okTitle: 'Confirm Settings',
