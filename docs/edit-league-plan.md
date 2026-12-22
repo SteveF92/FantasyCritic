@@ -194,4 +194,5 @@ How it came out (2026-12-22):
   be captured until the slot editor plan's Step 5.
 - The new capture is axe's first of a drop limit's error, which fails colour contrast: the site's `text-danger` red on a
   dark background. That's the whole site's colour for field errors, not this page's.
-- When the save bar grows to say something is invalid, it can cover a field just above it that's being typed in.
+- The save bar covered the field being typed in when it appeared or grew just below it. `saveBar.vue` now scrolls the
+  page to keep the field and its error clear.

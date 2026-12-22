@@ -389,6 +389,30 @@ public sealed class LeagueSettingsTests : UiTestBase
     }
 
     /// <summary>
+    /// The save bar appears, and grows for a problem, under the field being typed in, so the page scrolls to keep both the
+    /// field and its error in view. By mouse, since a field focused any other way is already scrolled clear of the bar.
+    /// </summary>
+    [Test]
+    public async Task TheSaveBarDoesNotCoverTheFieldBeingEdited()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}?section=in-season", new ViewportSize { Width = 375, Height = 812 });
+        var field = page.Locator("#willReleaseDroppableGames");
+        await Expect(field).ToBeVisibleAsync();
+        await field.EvaluateAsync("field => window.scrollBy(0, field.getBoundingClientRect().bottom - window.innerHeight + 5)");
+        var box = (await field.BoundingBoxAsync())!;
+        await page.Mouse.ClickAsync(box.X + 15, box.Y + box.Height / 2);
+        await Expect(field).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.PressAsync("Backspace");
+
+        await Expect(page.Locator("#willReleaseDroppableGames-error")).Not.ToBeEmptyAsync();
+        await page.WaitForFunctionAsync(
+            "() => document.querySelector('#willReleaseDroppableGames-error').getBoundingClientRect().bottom <= document.querySelector('#saveBar').getBoundingClientRect().top",
+            null, new() { Timeout = 5000 });
+    }
+
+    /// <summary>
     /// The query is the one Start New Year used to open the page with, which had each change to the number of games replace
     /// last year's special slots with a preset's.
     /// </summary>
