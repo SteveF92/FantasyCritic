@@ -8,15 +8,23 @@ ALTER TABLE `tbl_league_slotenforcestag`
     ALTER COLUMN `Status` DROP DEFAULT;
 
 ALTER TABLE `tbl_league_slot`
-	ADD COLUMN `SlotShortName` VARCHAR(36) NULL DEFAULT NULL AFTER `SlotName`,
+	ADD COLUMN `SlotShortName` VARCHAR(3) NULL DEFAULT NULL AFTER `SlotName`,
 	ADD COLUMN `SlotColor` CHAR(6) NULL DEFAULT NULL AFTER `SlotShortName`,
 	ADD COLUMN `UsesCustomScores` BIT(1) NOT NULL DEFAULT 0 AFTER `SlotColor`,
-	ADD COLUMN `DraftID` CHAR(36) NULL AFTER `UsesCustomScores`,
-	ADD COLUMN `MustBeFilledBeforeDate` DATE NULL AFTER `DraftID`,
-	ADD COLUMN `MustBeFilledAfterDate` DATE NULL AFTER `MustBeFilledBeforeDate`,
-	ADD COLUMN `MustBeReleasedBeforeDate` DATE NULL AFTER `MustBeFilledAfterDate`,
-	ADD COLUMN `MustBeReleasedAfterDate` DATE NULL AFTER `MustBeReleasedBeforeDate`,
-	ADD CONSTRAINT `FK_tbl_league_slot_tbl_league_draft` FOREIGN KEY (`DraftID`) REFERENCES `tbl_league_draft` (`DraftID`) ON UPDATE NO ACTION ON DELETE NO ACTION;
+	ADD COLUMN `OpensStartingWithDraftID` CHAR(36) NULL AFTER `UsesCustomScores`,
+	ADD COLUMN `CanBeFilledStartingOnDate` DATE NULL AFTER `OpensStartingWithDraftID`,
+	ADD COLUMN `CannotBeFilledStartingOnDate` DATE NULL AFTER `CanBeFilledStartingOnDate`,
+	ADD COLUMN `MustBeReleasedBeforeOrOnDate` DATE NULL AFTER `CannotBeFilledStartingOnDate`,
+	ADD COLUMN `MustBeReleasedAfterOrOnDate` DATE NULL AFTER `MustBeReleasedBeforeOrOnDate`,
+	ADD CONSTRAINT `FK_tbl_league_slot_tbl_league_draft` FOREIGN KEY (`OpensStartingWithDraftID`, `LeagueID`, `Year`) REFERENCES `tbl_league_draft` (`DraftID`, `LeagueID`, `Year`) ON UPDATE NO ACTION ON DELETE NO ACTION;
 
 ALTER TABLE `tbl_league_slot`
     ALTER COLUMN `UsesCustomScores` DROP DEFAULT;
+
+-- This field is added on top of normal or manual critic score points, if they exist. A game without a critic score can be given an exact amount of fantasy points,
+-- or a game with a critic score can be given a "bonus" for any reason a league decides.
+ALTER TABLE `tbl_league_publishergame`
+	ADD COLUMN `ManualBonusFantasyPoints` DECIMAL(7,4) NULL DEFAULT NULL AFTER `ManualCriticScore`;
+
+ALTER TABLE `tbl_league_formerpublishergame`
+	ADD COLUMN `ManualBonusFantasyPoints` DECIMAL(7,4) NULL DEFAULT NULL AFTER `ManualCriticScore`;
