@@ -71,12 +71,6 @@
       </div>
     </template>
 
-    <!-- Dropped games that no later draft will replace -->
-    <div v-if="unfilledSlots && isManager" id="unfilledSlotsReminder" class="alert alert-secondary">
-      STEVEWRITES {{ unfilledSlots.openSlots }} {{ unfilledSlots.gamesLeftToDraft }}
-      <router-link :to="manageDraftsRoute">Manage Drafts</router-link>
-    </div>
-
     <!-- Soft nudge: no scheduled date and not yet imminent -->
     <div v-if="!pendingDraft.scheduledDate && !pendingDraftIsImminent && isManager && !activeDraft && !requiredLeagueYear.supportedYear.finished" class="alert alert-secondary">
       There is no scheduled date set for this draft —
@@ -93,7 +87,6 @@ import { type RouteLocationRaw } from 'vue-router';
 import { DateTime } from 'luxon';
 
 import { useLeagueStore } from '@/store/leagueStore';
-import { slotsLeftUnfilled, type UnfilledSlots } from '@/utilities/draftSlots';
 
 export default defineComponent({
   computed: {
@@ -111,9 +104,6 @@ export default defineComponent({
     ]),
     bannerClass(): string {
       return this.pendingDraft?.readyToDraft ? 'alert alert-success' : 'alert alert-warning';
-    },
-    unfilledSlots(): UnfilledSlots | null {
-      return slotsLeftUnfilled(this.requiredLeagueYear);
     },
     mustSetDraftOrder(): boolean {
       return (this.pendingDraft?.readyToSetDraftOrder ?? false) && (this.pendingDraft?.startDraftErrors ?? []).includes('You must set the draft order.');

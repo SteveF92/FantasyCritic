@@ -132,8 +132,11 @@ neither plan covers yet:
    It leaves out archived and test leagues and a conference's. Create Conference doesn't get one: conference managers are
    very unlikely to make the mistake.
 5. **Edit League and Manage Drafts** (its own chat): Edit League for mid-year edits only, the Vue 3 final review's
-   items on it, and slot editor plan Step 5. Plan for Edit League: [edit-league-plan.md](edit-league-plan.md).
-6. **A full run** of every suite, and the screenshot compare against main.
+   items on it, and slot editor plan Step 5. Plan for Edit League: [edit-league-plan.md](edit-league-plan.md). Done.
+6. **A full run** of every suite, and the screenshot compare against main. Done 2026-12-22. Everything passed but the
+   Discord Bot page's four contrast failures, which main has too. Six of the compare's 54 captures couldn't be made
+   on main's side, whose client can't read the new slot data; this branch's client had no errors. Manage Drafts'
+   unfilled slots and skipped rounds came after it, with the client tests and the league settings UI tests run again.
 7. Then, in a later chat, new requirement options for special slots, and choosing a new draft's slots on Manage Drafts, closing out the slot plans.
 
 ---

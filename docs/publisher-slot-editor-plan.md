@@ -94,8 +94,8 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 2 Client read side | Done. |
 | 3 A table that can render outside the League page | Done. |
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
-| 5 Manage Drafts | Parts 1 and 3 done: the page works again, and asks before a league stops being One Shot. Part 2, choosing a new draft's slots, is deferred to the next plan. Part 4, the drop reminders, is done but for Steve's words. |
-| 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The UI tests pass apart from Manage Drafts' (Step 5). |
+| 5 Manage Drafts | Done, apart from part 2, choosing a new draft's slots, which is deferred to the next plan. |
+| 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The full run on 2026-12-22 passed, apart from the Discord Bot page's contrast failures, which main has too. |
 
 The order of what's left, this plan's steps and the stepper plan's together, is in
 [the stepper plan](create-league-stepper-plan.md#whats-left-in-order).
@@ -247,13 +247,23 @@ Its design mostly stands. The work, in order, each part its own commit:
    new draft's slots looks like. Until then the two counts add plain slots, and Edit League sets their tags afterwards.
 3. **The One Shot warning**, below. Done. It also asks when an edit leaves the only draft smaller or larger than the
    roster, which ends One Shot too.
-4. **The drop reminders**, below. Done 2026-12-22:
+4. **The drop reminders**, below. Done 2026-12-23, not as first planned:
    - A draft can start with as many games as any one player has open slots, even past what the drafts were planned to
      fill. Before, a full league's later draft couldn't be raised to replace drops. Anything that fits the plan still
      starts, whatever was picked up in between. Edit League and Manage Drafts judge "too many games" the same way.
-   - The reminders show between drafts, with bids off, when a player has more open slots than the drafts left have
-     games. On Manage Drafts it's on the next draft's panel, whose Edit button is the fix, so there's no other button.
-     Nothing shows when the numbers match.
+   - **Unfilled slots.** An alert at the top of the page has a table with a row each for standard games and counter
+     picks: roster slots, drafted so far, to be drafted, and the gap. When drops change the gap, another column has
+     the gap for the player with the most open slots. Below it is how many more games the drafts need. It shows with
+     bids off whenever someone will be left short, including before the first draft and after the last, but not during
+     a draft or once the year is finished.
+   - **Skipped rounds.** A draft with more games than a player has open slots skips that player's later rounds. The
+     card of a draft that hasn't started names those players, for standard games and counter picks separately, taking
+     the drafts before it to fill their slots first. It shows with bids on too, and when nobody is left short, as after
+     raising a draft to replace one player's drops. The table has the same message on an (i).
+   - Publishers without users count for neither, since the draft always skips them.
+   - Nothing shows on the League page: a gap never stops a draft from starting, so it doesn't belong with the draft
+     readiness messages.
+   - The new draft form opens from a button, and has a Cancel.
 
 Also, from the stepper work: the draft order modes, the counter pick checkbox that means nothing on the first draft, and
 deleting `specialGameSlotSelector.vue`. All in part 1.
@@ -263,7 +273,8 @@ warning as Edit League, since the league stops being One Shot.
 
 Added 2026-12-20: a multi-draft league with drops but no bids replaces dropped games only if the manager raises a
 later draft's games to draft (players with full rosters are skipped in the extra rounds). The manager learns this at
-creation but has to act months later, so two reminders go where it matters:
+creation but has to act months later, so two reminders go where it matters (as first planned; part 4 above is what was
+built):
 
 - **Manage Drafts.** Beside each upcoming draft, what the rosters need: the most open standard slots any player has,
   against the games left to draft in this draft and the ones after it. A warning when someone has more open slots

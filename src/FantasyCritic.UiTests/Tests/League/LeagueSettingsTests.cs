@@ -53,6 +53,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         await input.PressAsync("Tab");
     }
 
+    private static Task OpenNewDraftFormAsync(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Add Another Draft" }).ClickAsync();
+
     [Test]
     public async Task EditLeagueLoadsAndSavesSettings()
     {
@@ -464,6 +466,13 @@ public sealed class LeagueSettingsTests : UiTestBase
         var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
         await Expect(page.GetByText("Draft 1:")).ToBeVisibleAsync();
 
+        await OpenNewDraftFormAsync(page);
+        await page.Locator("#newDraftName").FillAsync("Cancelled Draft");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Cancel", Exact = true }).ClickAsync();
+        await Expect(page.Locator("#newDraftName")).ToHaveCountAsync(0);
+        await OpenNewDraftFormAsync(page);
+        await Expect(page.Locator("#newDraftName")).ToHaveValueAsync("");
+
         await page.GetByPlaceholder("e.g. Summer Draft").FillAsync("UI Second Draft");
         await page.Locator("#gamesToDraft-new").FillAsync("2");
         await page.Locator("#counterPicksToDraft-new").FillAsync("2");
@@ -474,8 +483,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await page.Locator("#newDraftAdditionalCounterPicks").FillAsync("2");
         await page.GetByRole(AriaRole.Button, new() { Name = "Add Draft" }).ClickAsync();
         await Expect(page.GetByText("Draft 2: UI Second Draft")).ToBeVisibleAsync();
-        await Expect(page.Locator("#newDraftName")).ToHaveValueAsync("");
-        await Expect(page.Locator("#newDraftName-error")).ToHaveTextAsync("");
+        await Expect(page.Locator("#newDraftName")).ToHaveCountAsync(0);
 
         var added = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
@@ -511,6 +519,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
         var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
         var add = page.GetByRole(AriaRole.Button, new() { Name = "Add Draft" });
+        await OpenNewDraftFormAsync(page);
         await page.Locator("#newDraftName").FillAsync("UI Second Draft");
         await Expect(add).ToBeEnabledAsync();
 
@@ -554,6 +563,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
         var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
         var add = page.GetByRole(AriaRole.Button, new() { Name = "Add Draft" });
+        await OpenNewDraftFormAsync(page);
         await page.Locator("#newDraftName").FillAsync("Dated Draft");
         await page.Locator("#scheduledDate-new").FillAsync($"{league.Year}-11-15");
         await add.ClickAsync();
@@ -566,6 +576,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await SaveAsync(page);
 
         await page.GotoAsync($"/manage-drafts/{league.LeagueID}/{league.Year}");
+        await OpenNewDraftFormAsync(page);
         await page.Locator("#newDraftName").FillAsync("Undated Draft");
         await Expect(add).ToBeDisabledAsync();
         await page.Locator("#scheduledDate-new").FillAsync($"{league.Year}-12-01");
@@ -588,7 +599,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await page.GotoAsync($"/manage-drafts/{league.LeagueID}/{league.Year}");
         await Expect(page.GetByText("Draft 1:")).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true })).ToHaveCountAsync(0);
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Add Draft" })).ToHaveCountAsync(0);
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Add Another Draft" })).ToHaveCountAsync(0);
     }
 
     /// <summary>
@@ -614,6 +625,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(dialog).ToBeHiddenAsync();
         await Expect(page.Locator("#gamesToDraft-edit")).ToHaveValueAsync("1");
 
+        await OpenNewDraftFormAsync(page);
         await page.Locator("#newDraftName").FillAsync("Second Draft");
         await page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Button, new() { Name = "Add Draft" }).ClickAsync();
         await Expect(dialog).ToBeVisibleAsync();
@@ -621,6 +633,43 @@ public sealed class LeagueSettingsTests : UiTestBase
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Add Draft" }).ClickAsync();
         await Expect(page.GetByText("Draft 2: Second Draft")).ToBeVisibleAsync();
         Assert.That((await league.GetLeagueYearAsync()).Settings.OneShotMode, Is.False);
+    }
+
+    /// <summary>
+    /// A draft can have more games than a player has open slots, whose later turns are then skipped.
+    /// </summary>
+    [Test]
+    public async Task ManageDraftsNamesThePlayersADraftWillSkip()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerOneShot, startDraft: true);
+        await league.DraftToCompletionAsync();
+        await league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            Name = "Later Draft",
+            GamesToDraft = 2,
+            CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
+            AdditionalSlots = LeagueSlotLists.New(1, 1),
+        });
+        var publisherNames = (await league.GetLeagueYearAsync()).Publishers.Select(publisher => publisher.PublisherName);
+
+        var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
+        var rows = page.Locator("#unfilledSlotsReminder").GetByRole(AriaRole.Row);
+        var standardGames = rows.Filter(new() { HasText = "Standard Games" });
+        await Expect(standardGames.GetByRole(AriaRole.Cell).Last).ToHaveTextAsync("0");
+        await Expect(rows.Filter(new() { HasText = "Counter Picks" }).GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+
+        await standardGames.GetByRole(AriaRole.Button).HoverAsync();
+        foreach (var publisherName in publisherNames)
+        {
+            await Expect(page.Locator(".popover").Filter(new() { HasText = publisherName })).ToBeVisibleAsync();
+            await Expect(page.Locator("#skippedPlayers-2")).ToContainTextAsync(publisherName);
+        }
+        await Expect(page.Locator("#skippedPlayers-1")).ToHaveCountAsync(0);
+        await Accessibility.ExpectNoViolationsAsync(page);
     }
 
     /// <summary>
@@ -642,10 +691,9 @@ public sealed class LeagueSettingsTests : UiTestBase
             CounterPickDraftOrderMode = "Snake",
             AdditionalSlots = LeagueSlotLists.New(1, 0),
         });
-        var leaguePath = $"/league/{league.LeagueID}/{league.Year}";
-        var page = await NewSignedInPageAsync(managerUserID, leaguePath);
+        var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
         var reminder = page.Locator("#unfilledSlotsReminder");
-        await Expect(page.GetByText("There is no scheduled date set for this draft")).ToBeVisibleAsync();
+        await Expect(page.GetByText("Draft 2: Later Draft")).ToBeVisibleAsync();
         await Expect(reminder).ToHaveCountAsync(0);
 
         var publishers = (await league.GetLeagueYearAsync()).Publishers;
@@ -655,10 +703,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         await league.Manager.LeagueManager.RemovePublisherGameAsync(new GameRemoveRequest { PublisherID = publisherID, PublisherGameID = removed.PublisherGameID });
 
         await page.ReloadAsync();
-        await Expect(reminder).ToBeVisibleAsync();
-        await reminder.GetByRole(AriaRole.Link, new() { Name = "Manage Drafts" }).ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex("/manage-drafts/"));
-        await Expect(reminder).ToBeVisibleAsync();
+        await Expect(reminder.GetByRole(AriaRole.Row).Filter(new() { HasText = "Standard Games" }).GetByRole(AriaRole.Cell)).ToHaveTextAsync(["Standard Games", "3", "2", "1", "0", "1"]);
+        await Expect(reminder.GetByRole(AriaRole.Listitem)).ToHaveTextAsync(["1 more Standard Game"]);
         await Accessibility.ExpectNoViolationsAsync(page);
 
         var tooManyGames = page.GetByText("Total games to draft across all drafts");
@@ -670,6 +716,10 @@ public sealed class LeagueSettingsTests : UiTestBase
         await page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
         await Expect(page.Locator("#gamesToDraft-edit")).ToHaveCountAsync(0);
         await Expect(reminder).ToHaveCountAsync(0);
+
+        // Only the player with the removed game has a slot for the added one.
+        await Expect(page.Locator("#skippedPlayers-2")).ToContainTextAsync(publishers.Single(publisher => publisher.PublisherID != publisherID).PublisherName);
+        await Expect(page.Locator("#skippedPlayers-2")).Not.ToContainTextAsync(publishers.Single(publisher => publisher.PublisherID == publisherID).PublisherName);
 
         // The drafts now add up to more games than the roster, which mustn't stop the other settings being saved.
         await page.GotoAsync($"/edit-league/{league.LeagueID}/{league.Year}");

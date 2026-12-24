@@ -13,18 +13,75 @@
     <div v-if="!isManager" class="alert alert-danger">You do not have permission to manage drafts for this league.</div>
 
     <template v-else>
-      <div v-for="draft in leagueYear.drafts" :key="draft.draftID" class="mb-3">
+      <b-alert v-if="draftGaps" id="unfilledSlotsReminder" :model-value="true" variant="warning">
+        <p>
+          Your league does not allow bids, which means that drafts are the only way for players to obtain games. The drafts you have created so far do not add up to enough games for your players to
+          fill their rosters. Here are the specific numbers:
+        </p>
+
+        <table class="table table-bordered table-striped card-table">
+          <thead>
+            <tr class="bg-primary">
+              <th scope="col">Type</th>
+              <th scope="col">Roster Slots</th>
+              <th scope="col"># drafted so far</th>
+              <th scope="col"># to be drafted</th>
+              <th scope="col">Gap</th>
+              <th v-if="dropsAffectUnfilledNumbers" scope="col">Gap (accounting for drops)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in draftGapRows" :key="row.type">
+              <td class="card-table-title">{{ row.type }}</td>
+              <td data-label="Roster Slots">{{ row.rosterSlots }}</td>
+              <td data-label="# drafted so far">{{ row.drafted }}</td>
+              <td data-label="# to be drafted" :class="{ 'skips-players': row.publishersToSkip.length > 0 }">
+                <span>
+                  {{ row.toBeDrafted }}
+                  <b-popover v-if="row.publishersToSkip.length > 0" placement="top" teleport-to="body">
+                    <template #target>
+                      <button type="button" class="link-button">
+                        <font-awesome-icon icon="info-circle" />
+                        <span class="visually-hidden"><skippedPicksMessage :counter-pick="row.counterPick" :publisher-names="row.publishersToSkip" /></span>
+                      </button>
+                    </template>
+                    <skippedPicksMessage :counter-pick="row.counterPick" :publisher-names="row.publishersToSkip" />
+                  </b-popover>
+                </span>
+              </td>
+              <td data-label="Gap">
+                {{ row.gap }}
+              </td>
+              <td v-if="dropsAffectUnfilledNumbers" data-label="Gap (accounting for drops)">{{ row.gapWithDrops }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p v-if="hasDraftsNotStarted">
+          With these numbers in mind, it is recommended that before the end of the year, you either create more drafts or increase the number of games to be drafted in the drafts you haven't started
+          yet. Specifically, your players need to be able to fill:
+        </p>
+        <p v-else>With these numbers in mind, it is recommended that before the end of the year, you create enough drafts for your players to fill:</p>
+        <ul>
+          <li v-for="row in draftGapRows.filter((gapRow) => gapRow.gapWithDrops > 0)" :key="row.type">
+            <strong>{{ row.gapWithDrops }}</strong> more {{ row.gapWithDrops === 1 ? row.singular : row.type }}
+          </li>
+        </ul>
+      </b-alert>
+
+      <div v-for="(draft, index) in leagueYear.drafts" :key="draft.draftID" class="mb-3">
         <div class="text-well">
           <div class="draft-card-header">
             <h2>Draft {{ draft.draftNumber }}: {{ draft.name }}</h2>
             <b-badge :variant="statusVariant(draft)">{{ statusLabel(draft) }}</b-badge>
           </div>
 
-          <div v-if="unfilledSlots && draft.draftID === nextDraft?.draftID" id="unfilledSlotsReminder" class="alert alert-warning mt-2 mb-0">
-            STEVEWRITES {{ unfilledSlots.openSlots }} {{ unfilledSlots.gamesLeftToDraft }}
-          </div>
-
           <div v-if="editingDraftId !== draft.draftID" class="mt-2">
+            <div v-if="skippedByDraft[index].length > 0" :id="`skippedPlayers-${draft.draftNumber}`" class="alert alert-info">
+              <p v-for="skipped in skippedByDraft[index]" :key="String(skipped.counterPick)">
+                <skippedPicksMessage :counter-pick="skipped.counterPick" :publisher-names="skipped.publisherNames" in-this-draft />
+              </p>
+            </div>
             <dl class="label-value-list mb-0">
               <div>
                 <dt>{{ draftDateLabel(draft) }}:</dt>
@@ -108,68 +165,75 @@
       </div>
 
       <section v-if="!yearFinished && !activeDraft" class="topic-break">
-        <h2>Add Another Draft</h2>
-        <b-alert v-if="create.errorInfo" variant="danger" :model-value="true">{{ create.errorInfo }}</b-alert>
-        <ValidationForm v-slot="{ meta, resetForm }" as="">
-          <form @submit.prevent>
-            <div class="text-well">
-              <b-alert v-if="newTooManyGames" variant="warning" :model-value="true">{{ newTooManyGames }}</b-alert>
-              <div class="mb-3">
-                <label class="form-label" for="newDraftName">Draft Name</label>
-                <ValidationField v-slot="{ errors }" :model-value="newDraft.name" name="Draft Name" rules="required">
-                  <input id="newDraftName" v-model="newDraft.name" type="text" class="form-control" placeholder="e.g. Summer Draft" aria-describedby="newDraftName-error" />
-                  <span id="newDraftName-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </div>
-              <draftFields
-                v-model:styles-unlocked="newStylesUnlocked"
-                :model-value="newDraft"
-                id-suffix="new"
-                :first-draft="false"
-                :date-required="laterDraftsNeedDates"
-                allow-no-games
-                explain-styles
-                @update:model-value="(changed) => Object.assign(newDraft, changed)"></draftFields>
-              <div class="mb-3">
-                <label class="form-label" for="newDraftAdditionalStandardGames">Additional Standard Games</label>
-                <div id="newDraftAdditionalStandardGames-hint" class="alert alert-info">
-                  If you want, you can expand the total roster size to make room for this draft's picks. If you already have all the slots you want set up, you can leave this at 0.
+        <b-button v-if="!showNewDraftForm" variant="primary" @click="startCreateNewDraft()">
+          <font-awesome-icon icon="plus-circle" />
+          Add Another Draft</b-button
+        >
+        <template v-else>
+          <h2>Add Another Draft</h2>
+          <b-alert v-if="create.errorInfo" variant="danger" :model-value="true">{{ create.errorInfo }}</b-alert>
+          <ValidationForm v-slot="{ meta, resetForm }" as="">
+            <form @submit.prevent>
+              <div class="text-well">
+                <b-alert v-if="newTooManyGames" variant="warning" :model-value="true">{{ newTooManyGames }}</b-alert>
+                <div class="mb-3">
+                  <label class="form-label" for="newDraftName">Draft Name</label>
+                  <ValidationField v-slot="{ errors }" :model-value="newDraft.name" name="Draft Name" rules="required">
+                    <input id="newDraftName" v-model="newDraft.name" type="text" class="form-control" placeholder="e.g. Summer Draft" aria-describedby="newDraftName-error" />
+                    <span id="newDraftName-error" class="text-danger">{{ errors[0] }}</span>
+                  </ValidationField>
                 </div>
-                <ValidationField v-slot="{ errors }" :model-value="additionalStandardGames" name="Additional Standard Games" rules="required|min_value:0|integer">
-                  <input
-                    id="newDraftAdditionalStandardGames"
-                    v-model.number="additionalStandardGames"
-                    type="number"
-                    min="0"
-                    class="form-control"
-                    aria-describedby="newDraftAdditionalStandardGames-hint newDraftAdditionalStandardGames-error" />
-                  <span id="newDraftAdditionalStandardGames-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
+                <draftFields
+                  v-model:styles-unlocked="newStylesUnlocked"
+                  :model-value="newDraft"
+                  id-suffix="new"
+                  :first-draft="false"
+                  :date-required="laterDraftsNeedDates"
+                  allow-no-games
+                  explain-styles
+                  @update:model-value="(changed) => Object.assign(newDraft, changed)"></draftFields>
+                <div class="mb-3">
+                  <label class="form-label" for="newDraftAdditionalStandardGames">Additional Standard Games</label>
+                  <div id="newDraftAdditionalStandardGames-hint" class="alert alert-info">
+                    If you want, you can expand the total roster size to make room for this draft's picks. If you already have all the slots you want set up, you can leave this at 0.
+                  </div>
+                  <ValidationField v-slot="{ errors }" :model-value="additionalStandardGames" name="Additional Standard Games" rules="required|min_value:0|integer">
+                    <input
+                      id="newDraftAdditionalStandardGames"
+                      v-model.number="additionalStandardGames"
+                      type="number"
+                      min="0"
+                      class="form-control"
+                      aria-describedby="newDraftAdditionalStandardGames-hint newDraftAdditionalStandardGames-error" />
+                    <span id="newDraftAdditionalStandardGames-error" class="text-danger">{{ errors[0] }}</span>
+                  </ValidationField>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="newDraftAdditionalCounterPicks">Additional Counter Picks</label>
+                  <ValidationField
+                    v-slot="{ errors }"
+                    :model-value="additionalCounterPicks"
+                    name="Additional Counter Picks"
+                    :rules="`required|min_value:0|max_value:${additionalCounterPicksLimit(currentSlotCounts, additionalStandardGames)}|integer`">
+                    <input
+                      id="newDraftAdditionalCounterPicks"
+                      v-model.number="additionalCounterPicks"
+                      type="number"
+                      min="0"
+                      class="form-control"
+                      aria-describedby="newDraftAdditionalCounterPicks-error" />
+                    <span id="newDraftAdditionalCounterPicks-error" class="text-danger">{{ errors[0] }}</span>
+                  </ValidationField>
+                </div>
+                <div v-for="problem in newDraftProblems" :key="problem" class="alert alert-warning">{{ problem }}</div>
+                <div class="button-row justify-content-end">
+                  <b-button variant="secondary" :disabled="create.isBusy" @click="cancelNewDraft()">Cancel</b-button>
+                  <b-button variant="success" :disabled="!meta.valid || newDraftProblems.length > 0 || create.isBusy" @click="submitNewDraft(meta.valid, resetForm)"> Add Draft </b-button>
+                </div>
               </div>
-              <div class="mb-3">
-                <label class="form-label" for="newDraftAdditionalCounterPicks">Additional Counter Picks</label>
-                <ValidationField
-                  v-slot="{ errors }"
-                  :model-value="additionalCounterPicks"
-                  name="Additional Counter Picks"
-                  :rules="`required|min_value:0|max_value:${additionalCounterPicksLimit(currentSlotCounts, additionalStandardGames)}|integer`">
-                  <input
-                    id="newDraftAdditionalCounterPicks"
-                    v-model.number="additionalCounterPicks"
-                    type="number"
-                    min="0"
-                    class="form-control"
-                    aria-describedby="newDraftAdditionalCounterPicks-error" />
-                  <span id="newDraftAdditionalCounterPicks-error" class="text-danger">{{ errors[0] }}</span>
-                </ValidationField>
-              </div>
-              <div v-for="problem in newDraftProblems" :key="problem" class="alert alert-warning">{{ problem }}</div>
-              <div class="text-end">
-                <b-button variant="success" :disabled="!meta.valid || newDraftProblems.length > 0 || create.isBusy" @click="submitNewDraft(meta.valid, resetForm)"> Add Draft </b-button>
-              </div>
-            </div>
-          </form>
-        </ValidationForm>
+            </form>
+          </ValidationForm>
+        </template>
       </section>
       <div v-else-if="!yearFinished" class="alert alert-info topic-break">You cannot add a draft while one is in progress.</div>
     </template>
@@ -194,13 +258,14 @@ import {
   type LeagueYearViewModel
 } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
-import { mostOpenStandardSlots, slotsLeftUnfilled, type UnfilledSlots } from '@/utilities/draftSlots';
+import { gapsLeftByDrafts, mostOpenStandardSlots, picksSkippedByDraft, type DraftGap, type DraftGaps, type SkippedPicks } from '@/utilities/draftSlots';
 import { usesDefaultDraftOrderModes } from '@/utilities/leagueCreationPresets';
 import { additionalCounterPicksLimit, bidsStopAtNextDraft, draftDatesProblem, emptyDraftProblem, tooManyGamesToDraftWarning } from '@/utilities/leagueSettingsValidation';
 import { newSlotRequest } from '@/utilities/leagueSlots';
 import { confirmLeavingOneShot } from '@/utilities/leavingOneShot';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
+import SkippedPicksMessage from '@/components/leagueSettings/skippedPicksMessage.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
 
@@ -248,12 +313,19 @@ function emptyDraftForm(): DraftForm {
   };
 }
 
+interface DraftGapRow extends DraftGap {
+  type: string;
+  singular: string;
+  counterPick: boolean;
+}
+
 interface ManageDraftsData {
   leagueYear: LeagueYearViewModel | null;
   editingDraftId: string | null;
   editForm: DraftForm;
   editStylesUnlocked: boolean;
   deletingDraftId: string | null;
+  showNewDraftForm: boolean;
   newDraft: DraftForm;
   newStylesUnlocked: boolean;
   additionalStandardGames: number;
@@ -267,7 +339,8 @@ export default defineComponent({
   },
   components: {
     DraftFields,
-    LoadingSpinner
+    LoadingSpinner,
+    SkippedPicksMessage
   },
   props: {
     leagueid: { type: String, required: true },
@@ -280,6 +353,7 @@ export default defineComponent({
       editForm: emptyDraftForm(),
       editStylesUnlocked: false,
       deletingDraftId: null,
+      showNewDraftForm: false,
       newDraft: emptyDraftForm(),
       newStylesUnlocked: false,
       additionalStandardGames: 0,
@@ -304,11 +378,26 @@ export default defineComponent({
     openSlots(): number {
       return this.leagueYear ? mostOpenStandardSlots(this.leagueYear) : 0;
     },
-    unfilledSlots(): UnfilledSlots | null {
-      return this.leagueYear && slotsLeftUnfilled(this.leagueYear);
+    draftGaps(): DraftGaps | null {
+      return this.leagueYear && gapsLeftByDrafts(this.leagueYear);
     },
-    nextDraft(): LeagueDraftViewModel | null {
-      return this.leagueYear?.drafts.find((draft) => !draft.playStarted) ?? null;
+    draftGapRows(): DraftGapRow[] {
+      if (!this.draftGaps) {
+        return [];
+      }
+      return [
+        { type: 'Standard Games', singular: 'Standard Game', counterPick: false, ...this.draftGaps.standardGames },
+        { type: 'Counter Picks', singular: 'Counter Pick', counterPick: true, ...this.draftGaps.counterPicks }
+      ];
+    },
+    skippedByDraft(): SkippedPicks[][] {
+      return this.leagueYear ? picksSkippedByDraft(this.leagueYear) : [];
+    },
+    dropsAffectUnfilledNumbers(): boolean {
+      return this.draftGapRows.some((row) => row.gapWithDrops !== row.gap);
+    },
+    hasDraftsNotStarted(): boolean {
+      return this.leagueYear?.drafts.some((draft) => !draft.playStarted) ?? false;
     },
     laterDraftsNeedDates(): boolean {
       return !!this.leagueYear && bidsStopAtNextDraft(this.leagueYear.settings);
@@ -443,10 +532,18 @@ export default defineComponent({
       }
     },
     resetNewDraftForm(): void {
+      this.showNewDraftForm = false;
       this.newDraft = emptyDraftForm();
       this.newStylesUnlocked = false;
       this.additionalStandardGames = 0;
       this.additionalCounterPicks = 0;
+    },
+    startCreateNewDraft(): void {
+      this.showNewDraftForm = true;
+    },
+    cancelNewDraft(): void {
+      this.resetNewDraftForm();
+      this.create.reset();
     },
     async submitNewDraft(formValid: boolean, resetForm: () => void): Promise<void> {
       if (!formValid || this.newDraftProblems.length > 0) {
@@ -494,8 +591,22 @@ export default defineComponent({
   gap: 0.5rem;
 }
 
+.alert > p:last-child {
+  margin-bottom: 0;
+}
+
 .draft-card-header h2 {
   margin: 0;
   font-size: 25px;
+}
+
+.card-table > tbody > tr > .skips-players {
+  background-color: var(--bs-info);
+  color: black;
+  box-shadow: none;
+}
+
+.skips-players .link-button {
+  color: inherit;
 }
 </style>
