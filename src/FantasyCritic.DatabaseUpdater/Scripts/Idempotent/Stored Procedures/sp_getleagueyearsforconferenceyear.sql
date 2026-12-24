@@ -89,9 +89,9 @@ BEGIN
     AND YEAR = P_Year;
   
   
-  SELECT tbl_league_slotrequirestag.*
-  FROM tbl_league_slotrequirestag
-  JOIN tbl_league_slot ON tbl_league_slot.LeagueSlotID = tbl_league_slotrequirestag.LeagueSlotID
+  SELECT tbl_league_slotenforcestag.*
+  FROM tbl_league_slotenforcestag
+  JOIN tbl_league_slot ON tbl_league_slot.LeagueSlotID = tbl_league_slotenforcestag.LeagueSlotID
   JOIN tbl_league on tbl_league.LeagueID = tbl_league_slot.LeagueID
   WHERE ConferenceID = P_ConferenceID
     AND tbl_league_slot.YEAR = P_Year;
