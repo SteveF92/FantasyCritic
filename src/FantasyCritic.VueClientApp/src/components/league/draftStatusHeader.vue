@@ -17,7 +17,7 @@
         <div v-if="activeDraft.draftingCounterPicks">It's time to draft Counter Picks!</div>
         <div v-else>The draft is currently in progress!</div>
         <div><strong>It is your turn to draft!</strong></div>
-        <div v-if="skippedPicksMessage" class="mt-1">{{ skippedPicksMessage }}</div>
+        <recentlySkippedPicksMessage v-if="activeDraft.skippedPicksSinceLastRealPick.length > 0" :skipped-picks="activeDraft.skippedPicksSinceLastRealPick" class="d-block mt-1" />
       </div>
       <div>
         <b-button v-if="activeDraft.draftingCounterPicks" v-b-modal="'player-draft-counter-pick-form'" variant="primary">Draft Counter Pick</b-button>
@@ -31,7 +31,7 @@
         Next to draft:
         <strong>{{ nextPublisherUp.publisherName }}</strong>
       </div>
-      <div v-if="skippedPicksMessage" class="mt-1">{{ skippedPicksMessage }}</div>
+      <recentlySkippedPicksMessage v-if="activeDraft.skippedPicksSinceLastRealPick.length > 0" :skipped-picks="activeDraft.skippedPicksSinceLastRealPick" class="d-block mt-1" />
       <div v-if="isManager">To select the next player's game for them, select 'Draft Game for Next Player' in the sidebar!</div>
     </div>
   </template>
@@ -42,8 +42,12 @@ import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
 
 import { useLeagueStore } from '@/store/leagueStore';
+import RecentlySkippedPicksMessage from '@/components/league/recentlySkippedPicksMessage.vue';
 
 export default defineComponent({
+  components: {
+    RecentlySkippedPicksMessage
+  },
   computed: {
     ...mapState(useLeagueStore, ['userPublisher', 'isManager', 'activeDraft', 'nextPublisherUp', 'userIsNextInDraft', 'pendingDraftCalloutVisible']),
     userHasAutoDraft(): boolean {
@@ -51,37 +55,6 @@ export default defineComponent({
       if (this.userPublisher.autoDraftMode === 'Off') return false;
       if (this.activeDraft) return true;
       return this.pendingDraftCalloutVisible;
-    },
-    skippedPicksMessage(): string {
-      const skips = this.activeDraft?.skippedPicksSinceLastRealPick;
-      if (!skips || skips.length === 0) return '';
-
-      const counts: Record<string, number> = {};
-      for (const skip of skips) {
-        counts[skip.publisherName] = (counts[skip.publisherName] || 0) + 1;
-      }
-
-      const distinctNames = Object.keys(counts);
-
-      if (distinctNames.length === 1) {
-        const name = distinctNames[0];
-        const count = counts[name];
-        const hasManual = skips.some((s) => s.publisherName === name && s.isManualSkip);
-
-        if (hasManual) {
-          return `${name}'s pick was skipped by the league manager.`;
-        }
-
-        if (count === 1) {
-          return `${name}'s pick was auto-skipped because they have no open slots.`;
-        }
-
-        const timesWord = count === 2 ? 'twice' : `${count} times`;
-        return `${name}'s pick was auto-skipped ${timesWord} because they have no open slots.`;
-      }
-
-      const nameList = distinctNames.join(', ');
-      return `The following players had their draft picks skipped: ${nameList}. See the History page for more information.`;
     }
   }
 });
