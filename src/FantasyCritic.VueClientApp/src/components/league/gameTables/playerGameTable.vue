@@ -60,7 +60,7 @@
 
     <template #cell(publisherGame.timestamp)="data">
       <template v-if="data.item.publisherGame">
-        {{ getAcquiredDate(data.item.publisherGame) }}
+        <publisherGameAcquiredMessage :publisher-game="data.item.publisherGame" :drafts="leagueYear.drafts" />
         <div v-if="data.item.publisherGame.removedTimestamp">{{ data.item.publisherGame.removedNote }} on {{ getRemovedDate(data.item.publisherGame) }}</div>
       </template>
     </template>
@@ -84,10 +84,11 @@ import { mapState } from 'pinia';
 import type { BTableSortBy, TableField, TableRowType, TableStrictClassValue } from 'bootstrap-vue-next';
 
 import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clients';
-import { formatPublisherGameAcquiredDate, formatPublisherGameReleaseDate, formatPublisherGameRemovedDate, numericComparer } from '@/globalFunctions';
+import { formatPublisherGameReleaseDate, formatPublisherGameRemovedDate, numericComparer } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import { formatScore } from '@/utilities/formatters';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
+import PublisherGameAcquiredMessage from '@/components/league/gameTables/publisherGameAcquiredMessage.vue';
 
 type PlayerGameTableRow =
   | { key: string; slot: PublisherSlotViewModel; publisherGame: PublisherGameViewModel | undefined; projectedFantasyPoints: number | undefined }
@@ -99,7 +100,8 @@ interface PlayerGameTableData {
 
 export default defineComponent({
   components: {
-    GameNameColumn
+    GameNameColumn,
+    PublisherGameAcquiredMessage
   },
   data(): PlayerGameTableData {
     return {
@@ -187,13 +189,6 @@ export default defineComponent({
     },
     getReleaseDate(publisherGame: PublisherGameViewModel): string {
       return formatPublisherGameReleaseDate(publisherGame, false);
-    },
-    getAcquiredDate(publisherGame: PublisherGameViewModel): string {
-      if (!this.leagueYear) {
-        throw new Error('League year not initialized yet.');
-      }
-
-      return formatPublisherGameAcquiredDate(publisherGame, this.leagueYear.drafts);
     },
     getRemovedDate(publisherGame: PublisherGameViewModel): string {
       return formatPublisherGameRemovedDate(publisherGame);

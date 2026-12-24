@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-import type { LeagueDraftViewModel, MasterGameViewModel, MasterGameYearViewModel, PublisherGameViewModel } from '@/api/clients';
+import type { MasterGameViewModel, MasterGameYearViewModel, PublisherGameViewModel } from '@/api/clients';
 
 export function publisherIconIsValid(publisherIcon: string | undefined): boolean {
   if (!publisherIcon) {
@@ -46,28 +46,6 @@ export function formatMasterGameReleaseDate(masterGame: MasterGameViewModel | Ma
   }
 
   return masterGame.estimatedReleaseDate + ' (Estimated)';
-}
-
-export function formatPublisherGameAcquiredDate(publisherGame: PublisherGameViewModel, drafts: LeagueDraftViewModel[]): string {
-  let type: string;
-  if (publisherGame.overallPickNumber) {
-    if (drafts.length >= 2 && publisherGame.draftID) {
-      const draft = drafts.find((d) => d.draftID === publisherGame.draftID);
-      const draftLabel = draft ? ` in ${draft.name}` : '';
-      type = `Drafted ${ordinal_suffix_of(publisherGame.overallPickNumber)}${draftLabel}`;
-    } else {
-      type = `Drafted ${ordinal_suffix_of(publisherGame.overallPickNumber)}`;
-    }
-  } else if (publisherGame.bidAmount || publisherGame.bidAmount === 0) {
-    type = 'Picked up for $' + publisherGame.bidAmount;
-  } else if (publisherGame.acquiredInTradeID) {
-    type = 'Acquired in a trade';
-  } else {
-    type = 'Acquired';
-  }
-
-  const date = DateTime.fromISO(publisherGame.timestamp).toFormat('MMMM dd, yyyy');
-  return type + ' on ' + date;
 }
 
 export function formatPublisherGameRemovedDate(publisherGame: PublisherGameViewModel): string {
