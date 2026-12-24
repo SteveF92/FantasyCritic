@@ -55,11 +55,26 @@ describe('leagueInSeasonSettings', () => {
     expect(wrapper.props('modelValue').enableBids).toBe(false);
   });
 
-  it('offers bids to a league with one draft only when it was loaded without them', () => {
-    const oneDraft = { isMultiDraft: false };
-    expect(mountSettings({}, oneDraft).text()).not.toContain('Enable Bids');
-    expect(mountSettings({ enableBids: false }, { ...oneDraft, loadedWithoutBids: true }).text()).toContain('Enable Bids');
-    expect(mountSettings({ enableBids: true }, { ...oneDraft, loadedWithoutBids: true }).text()).toContain('Enable Bids');
+  it.each([true, false])('has the Enable Bids checkbox with bids %s, unless the page asks elsewhere', (enableBids) => {
+    for (const isMultiDraft of [true, false]) {
+      expect(mountSettings({ enableBids }, { isMultiDraft }).text()).toContain('Enable Bids');
+      expect(mountSettings({ enableBids }, { isMultiDraft, showBidToggles: false }).text()).not.toContain('Enable Bids');
+    }
+  });
+
+  it('puts the bid settings back to the saved ones when bids are turned off, and keeps them when turned on', async () => {
+    const savedBidSettings = { minimumBidAmount: 5, pickupSystem: 'SecretBidding' };
+    const wrapper = mountSettings({ minimumBidAmount: 5 }, { isMultiDraft: false, savedBidSettings });
+    const enableBids = wrapper.findAllComponents({ name: 'BFormCheckbox' }).find((x) => x.text().includes('Enable Bids'));
+    await wrapper.find('#minimumBidAmount').setValue('');
+    await wrapper.find('input[value="PublicBidding"]').setValue();
+    expect(wrapper.props('modelValue').pickupSystem).not.toBe('SecretBidding');
+
+    for (const checked of [false, true]) {
+      enableBids?.vm.$emit('update:modelValue', checked);
+      await wrapper.vm.$nextTick();
+      expect(wrapper.props('modelValue')).toMatchObject({ enableBids: checked, ...savedBidSettings });
+    }
   });
 
   it('clears an emptied drop limit when Unlimited hides it, but keeps a good one', async () => {

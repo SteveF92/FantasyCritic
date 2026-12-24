@@ -98,7 +98,7 @@ public sealed class LeagueSettingsTests : UiTestBase
     }
 
     [Test]
-    public async Task ALeagueWithoutBidsKeepsThemOffUntilTheManagerTurnsThemOn()
+    public async Task ALeagueWithOneDraftOnlyChangesBidsWhenTheManagerDoes()
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.Standard);
         var editPath = $"/edit-league/{league.LeagueID}/{league.Year}";
@@ -118,8 +118,26 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
         await SaveAsync(page);
         await Expect(page.Locator("#minimumBidAmount")).ToBeVisibleAsync();
-        await Expect(enableBids).ToHaveCountAsync(0);
+        await Expect(enableBids).ToBeCheckedAsync();
         Assert.That((await league.GetLeagueYearAsync()).Settings.EnableBids, Is.True);
+
+        await page.Locator("#minimumBidAmount").FillAsync("5");
+        await SaveAsync(page);
+
+        // Turning bids off hides the minimum bid, so an edit to it that wasn't saved is undone.
+        await page.Locator("#minimumBidAmount").FillAsync("");
+        await enableBids.UncheckAsync();
+        await SaveAsync(page);
+        await Expect(enableBids).Not.ToBeCheckedAsync();
+        var settings = (await league.GetLeagueYearAsync()).Settings;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.EnableBids, Is.False);
+            Assert.That(settings.MinimumBidAmount, Is.EqualTo(5));
+        }
+
+        await enableBids.CheckAsync();
+        await Expect(page.Locator("#minimumBidAmount")).ToHaveValueAsync("5");
     }
 
     /// <summary>

@@ -3,7 +3,7 @@
     <section>
       <h2>Bidding Settings</h2>
 
-      <div v-if="showBidToggles && (isMultiDraft || loadedWithoutBids)">
+      <div v-if="showBidToggles">
         <b-form-checkbox v-model="enableBids">
           <span class="checkbox-label">Enable Bids</span>
           <p>Allow players to bid on pickup games after the draft.</p>
@@ -315,8 +315,8 @@ export default defineComponent({
     isMultiDraft: { type: Boolean, default: false },
     // The create pages ask whether a multi-draft league has bids on the Draft step instead.
     showBidToggles: { type: Boolean, default: true },
-    // A league with one draft normally has bids, so it's only offered them when it was saved without.
-    loadedWithoutBids: { type: Boolean }
+    // What the league has saved. Turning bids off hides these settings, so they go back to it.
+    savedBidSettings: { type: Object as PropType<Pick<LeagueYearSettingsRequest, 'minimumBidAmount' | 'pickupSystem'>>, default: undefined }
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true
@@ -337,7 +337,19 @@ export default defineComponent({
     bidsOnlyBeforeNextScheduledDraft: settingsField('bidsOnlyBeforeNextScheduledDraft'),
     counterPicksBlockDrops: settingsField('counterPicksBlockDrops'),
     dropOnlyDraftGames: settingsField('dropOnlyDraftGames'),
-    enableBids: settingsField('enableBids'),
+    enableBids: {
+      get(): boolean {
+        return this.modelValue.enableBids;
+      },
+      set(enableBids: boolean) {
+        if (enableBids || !this.savedBidSettings) {
+          this.updateModelValue({ enableBids });
+          return;
+        }
+        const { minimumBidAmount, pickupSystem } = this.savedBidSettings;
+        this.updateModelValue({ enableBids, minimumBidAmount, pickupSystem });
+      }
+    },
     grantSuperDrops: settingsField('grantSuperDrops'),
     minimumBidAmount: settingsField('minimumBidAmount'),
     tradingSystem: settingsField('tradingSystem'),

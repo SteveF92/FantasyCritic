@@ -31,12 +31,17 @@ Agreed with Steve on 2026-12-21:
 - **League Year Name** goes at the top of Roster.
 - **The section is in the URL**, so the League page's two links each open their own.
 
-### Proposed, to confirm in review
+### Accepted after review
 
 - Saving stays on the page rather than going to the League page.
 - The One Shot warning is a confirm dialog when Confirm Settings is clicked, not an alert in the page.
-- A single-draft league that already has bids on gets no Enable Bids checkbox, as today. So once a One Shot league has
-  saved with bids on, this page can't turn them off again.
+
+Changed on 2026-12-23:
+
+- **Enable Bids always shows on this page**, for a league with one draft too, whether bids are on or off. The create and
+  renew pages keep their own rules for when to ask.
+- **Turning bids off puts the minimum bid and bidding system back to what's saved**, since it hides them. A league can
+  turn bids on and off through the year and keep both.
 
 ## How One Shot works
 
@@ -86,7 +91,8 @@ How it came out (2026-12-21):
 - Renewing such a league under last year's rules was inconsistent. Bids stayed off, with In-Season pointing to a checkbox
   on the Draft step that wasn't there, and a page refresh turned them on. Now they stay off, and the Draft step shows
   Enable Bids for that league.
-- The checkbox stays on the page after it's ticked, and goes once the league has been saved with bids on.
+- The checkbox stayed on the page after it was ticked, and went once the league had been saved with bids on. Since
+  2026-12-23 it always shows.
 
 ## Step 2: The sidebar and the year's save
 

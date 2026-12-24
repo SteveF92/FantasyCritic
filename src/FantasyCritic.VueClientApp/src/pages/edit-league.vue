@@ -41,7 +41,7 @@
             :bids-only-before-next-scheduled-draft="form.leagueYearSettings.enableBids && form.leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
         </validationGroup>
         <validationGroup v-show="currentSection === 'inSeason'" v-model:valid="sectionValidity.inSeason">
-          <leagueInSeasonSettings v-model="form.leagueYearSettings" :is-multi-draft="isMultiDraft" :loaded-without-bids="!leagueYear.settings.enableBids"></leagueInSeasonSettings>
+          <leagueInSeasonSettings v-model="form.leagueYearSettings" :is-multi-draft="isMultiDraft" :saved-bid-settings="leagueYear.settings"></leagueInSeasonSettings>
         </validationGroup>
         <validationGroup v-show="currentSection === 'advanced'" v-model:valid="sectionValidity.advanced">
           <leagueAdvancedSettings v-model="form.leagueYearSettings" :year="year" :game-mode="gameMode"></leagueAdvancedSettings>
