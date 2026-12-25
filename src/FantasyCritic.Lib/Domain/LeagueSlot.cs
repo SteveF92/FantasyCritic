@@ -3,24 +3,63 @@ namespace FantasyCritic.Lib.Domain;
 public class LeagueSlot : IEquatable<LeagueSlot>
 {
     public LeagueSlot(Guid leagueSlotID, bool counterPick, int slotNumber, string? slotName,
-        IEnumerable<MasterGameTag> requiredTags)
+        string? slotShortName, string? slotColor, bool usesCustomScores, Guid? opensStartingWithDraftID,
+        LocalDate? canBeFilledStartingOnDate, LocalDate? cannotBeFilledStartingOnDate,
+        LocalDate? mustBeReleasedBeforeOrOnDate, LocalDate? mustBeReleasedAfterOrOnDate,
+        IEnumerable<MasterGameTag> requiredTags, IEnumerable<MasterGameTag> bannedTags)
     {
         LeagueSlotID = leagueSlotID;
         CounterPick = counterPick;
         SlotNumber = slotNumber;
+
         SlotName = slotName;
+        SlotShortName = slotShortName;
+        SlotColor = slotColor;
+        UsesCustomScores = usesCustomScores;
+        OpensStartingWithDraftID = opensStartingWithDraftID;
+        CanBeFilledStartingOnDate = canBeFilledStartingOnDate;
+        CannotBeFilledStartingOnDate = cannotBeFilledStartingOnDate;
+        MustBeReleasedBeforeOrOnDate = mustBeReleasedBeforeOrOnDate;
+        MustBeReleasedAfterOrOnDate = mustBeReleasedAfterOrOnDate;
+
         RequiredTags = requiredTags.ToList();
+        BannedTags = bannedTags.ToList();
     }
 
     public Guid LeagueSlotID { get; }
     public bool CounterPick { get; }
     public int SlotNumber { get; }
     public string? SlotName { get; }
+    public string? SlotShortName { get; set; }
+    public string? SlotColor { get; set; }
+    public bool UsesCustomScores { get; set; }
+    public Guid? OpensStartingWithDraftID { get; set; }
+    public LocalDate? CanBeFilledStartingOnDate { get; set; }
+    public LocalDate? CannotBeFilledStartingOnDate { get; set; }
+    public LocalDate? MustBeReleasedBeforeOrOnDate { get; set; }
+    public LocalDate? MustBeReleasedAfterOrOnDate { get; set; }
+
     public IReadOnlyList<MasterGameTag> RequiredTags { get; }
+    public IReadOnlyList<MasterGameTag> BannedTags { get; }
 
-    public bool IsSpecial => RequiredTags.Any();
+    public bool IsSpecial
+    {
+        get
+        {
+            return UsesCustomScores || MustBeReleasedBeforeOrOnDate.HasValue || MustBeReleasedAfterOrOnDate.HasValue ||
+                RequiredTags.Any() || BannedTags.Any();
+        }
+    }
 
-    public LeagueSlot WithSlotNumber(int slotNumber) => new LeagueSlot(LeagueSlotID, CounterPick, slotNumber, SlotName, RequiredTags);
+    public LeagueSlot WithSlotID(Guid leagueSlotID) => new LeagueSlot(leagueSlotID, CounterPick, SlotNumber,
+        SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+        CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
+        RequiredTags, BannedTags);
+
+    public LeagueSlot WithSlotNumber(int slotNumber) => new LeagueSlot(LeagueSlotID, CounterPick, slotNumber,
+        SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+        CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
+        RequiredTags, BannedTags);
 
     public override string ToString()
     {
@@ -30,7 +69,11 @@ public class LeagueSlot : IEquatable<LeagueSlot>
             cpk = "CPK-";
         }
         var slotType = "REG";
-        if (RequiredTags.Any())
+        if (!string.IsNullOrWhiteSpace(SlotShortName))
+        {
+            slotType = SlotShortName;
+        }
+        else if (RequiredTags.Any())
         {
             if (RequiredTags.Count > 1)
             {
@@ -40,6 +83,10 @@ public class LeagueSlot : IEquatable<LeagueSlot>
             {
                 slotType = RequiredTags[0].ShortName;
             }
+        }
+        else if (BannedTags.Any())
+        {
+            slotType = "LTD";
         }
 
         List<string> stringParts = [$"{cpk}{SlotNumber}", slotType];

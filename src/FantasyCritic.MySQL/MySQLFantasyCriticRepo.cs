@@ -1163,8 +1163,12 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         var leagueYearKey = new LeagueYearKey(league.LeagueID, initialYear);
         var slotEntities = options.LeagueSlots.Select(x => new LeagueSlotEntity(leagueYearKey, x)).ToList();
         var slotRequiresTagEntities = options.LeagueSlots
-            .SelectMany(slot => slot.RequiredTags.Select(tag => new LeagueSlotRequiresTagEntity(slot, tag)))
+            .SelectMany(slot => slot.RequiredTags.Select(tag => new LeagueSlotEnforcesTagEntity(slot, tag, TagStatus.Required)))
             .ToList();
+        var slotBansTagEntities = options.LeagueSlots
+            .SelectMany(slot => slot.BannedTags.Select(tag => new LeagueSlotEnforcesTagEntity(slot, tag, TagStatus.Banned)))
+            .ToList();
+        List<LeagueSlotEnforcesTagEntity> slotEnforcesTagEntities = [..slotRequiresTagEntities, ..slotBansTagEntities];
 
         const string createLeagueSQL =
             """
@@ -1197,7 +1201,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         }
         await connection.BulkInsertAsync<LeagueYearTagEntity>(tagEntities, "tbl_league_yearusestag", 500, transaction);
         await connection.BulkInsertAsync<LeagueSlotEntity>(slotEntities, "tbl_league_slot", 500, transaction);
-        await connection.BulkInsertAsync<LeagueSlotRequiresTagEntity>(slotRequiresTagEntities, "tbl_league_slotrequirestag", 500, transaction);
+        await connection.BulkInsertAsync<LeagueSlotEnforcesTagEntity>(slotEnforcesTagEntities, "tbl_league_slotenforcestag", 500, transaction);
         await AddPlayerToLeagueInternal(league, league.LeagueManager.UserID, initialYear, true, connection, transaction);
     }
 
@@ -1261,8 +1265,12 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     {
         var slotEntities = leagueSlots.Select(x => new LeagueSlotEntity(leagueYearKey, x)).ToList();
         var slotRequiresTagEntities = leagueSlots
-            .SelectMany(slot => slot.RequiredTags.Select(tag => new LeagueSlotRequiresTagEntity(slot, tag)))
+            .SelectMany(slot => slot.RequiredTags.Select(tag => new LeagueSlotEnforcesTagEntity(slot, tag, TagStatus.Required)))
             .ToList();
+        var slotBansTagEntities = leagueSlots
+            .SelectMany(slot => slot.BannedTags.Select(tag => new LeagueSlotEnforcesTagEntity(slot, tag, TagStatus.Banned)))
+            .ToList();
+        List<LeagueSlotEnforcesTagEntity> slotEnforcesTagEntities = [.. slotRequiresTagEntities, .. slotBansTagEntities];
 
         const string getExistingSlotIDsSQL = "select LeagueSlotID from tbl_league_slot where LeagueID = @leagueID AND Year = @year;";
         // Renumbering would otherwise trip the unique key on (LeagueID, Year, CounterPick, SlotNumber) mid-update.
@@ -1294,7 +1302,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         await connection.ExecuteAsync(deleteSlotTagsSQL, yearQuery, transaction);
         await connection.ExecuteAsync(deleteRemovedSlotsSQL, new { yearQuery.leagueID, yearQuery.year, keptSlotIDs = slotEntities.Select(x => x.LeagueSlotID).ToList() }, transaction);
-        await connection.BulkInsertAsync<LeagueSlotRequiresTagEntity>(slotRequiresTagEntities, "tbl_league_slotrequirestag", 500, transaction);
+        await connection.BulkInsertAsync<LeagueSlotEnforcesTagEntity>(slotEnforcesTagEntities, "tbl_league_slotenforcestag", 500, transaction);
     }
 
     public async Task CreateLeagueDraft(LeagueDraft draft, LeagueManagerAction newDraftAction, NewDraftLeagueSettingsChanges? settingsToChange)
@@ -1397,8 +1405,12 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         var leagueYearKey = new LeagueYearKey(league.LeagueID, year);
         var slotEntities = options.LeagueSlots.Select(x => new LeagueSlotEntity(leagueYearKey, x)).ToList();
         var slotRequiresTagEntities = options.LeagueSlots
-            .SelectMany(slot => slot.RequiredTags.Select(tag => new LeagueSlotRequiresTagEntity(slot, tag)))
+            .SelectMany(slot => slot.RequiredTags.Select(tag => new LeagueSlotEnforcesTagEntity(slot, tag, TagStatus.Required)))
             .ToList();
+        var slotBansTagEntities = options.LeagueSlots
+            .SelectMany(slot => slot.BannedTags.Select(tag => new LeagueSlotEnforcesTagEntity(slot, tag, TagStatus.Banned)))
+            .ToList();
+        List<LeagueSlotEnforcesTagEntity> slotEnforcesTagEntities = [.. slotRequiresTagEntities, .. slotBansTagEntities];
 
         const string newLeagueYearSQL =
             """
@@ -1431,7 +1443,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await connection.ExecuteAsync(createDraftSQL, draftRows, transaction);
         await connection.BulkInsertAsync<LeagueYearTagEntity>(tagEntities, "tbl_league_yearusestag", 500, transaction);
         await connection.BulkInsertAsync<LeagueSlotEntity>(slotEntities, "tbl_league_slot", 500, transaction);
-        await connection.BulkInsertAsync<LeagueSlotRequiresTagEntity>(slotRequiresTagEntities, "tbl_league_slotrequirestag", 500, transaction);
+        await connection.BulkInsertAsync<LeagueSlotEnforcesTagEntity>(slotEnforcesTagEntities, "tbl_league_slotenforcestag", 500, transaction);
         await connection.ExecuteAsync(activePlayersSQL, activePlayersObjects, transaction: transaction);
     }
 
@@ -3773,7 +3785,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         return entities.ToList();
     }
 
-    private async Task<IReadOnlyList<LeagueSlotRequiresTagEntity>> GetLeagueSlotTagRequirements(int year)
+    private async Task<IReadOnlyList<LeagueSlotEnforcesTagEntity>> GetLeagueSlotTagRequirements(int year)
     {
         const string sql = """
                            select lsrt.* 
@@ -3783,7 +3795,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
                            """;
 
         await using var connection = new MySqlConnection(_connectionString);
-        IEnumerable<LeagueSlotRequiresTagEntity> entities = await connection.QueryAsync<LeagueSlotRequiresTagEntity>(sql, new { year });
+        IEnumerable<LeagueSlotEnforcesTagEntity> entities = await connection.QueryAsync<LeagueSlotEnforcesTagEntity>(sql, new { year });
         return entities.ToList();
     }
 

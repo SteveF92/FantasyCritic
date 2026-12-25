@@ -6,6 +6,12 @@ namespace FantasyCritic.Web.Models.Requests.LeagueManager;
 public record LeagueSlotRequest(
     Guid? LeagueSlotID,
     string? SlotName,
+    string? SlotShortName,
+    string? SlotColor,
+    bool UsesCustomScores,
+    Guid? OpensStartingWithDraftID,
+    LocalDate? CanBeFilledStartingOnDate,
+    LocalDate? CannotBeFilledStartingOnDate,
     LeagueSlotRequirementsViewModel Requirements)
 {
     public static Result<IReadOnlyList<LeagueSlot>> ToDomain(IReadOnlyList<LeagueSlotRequest> slots, bool counterPick, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
@@ -28,7 +34,17 @@ public record LeagueSlotRequest(
             return Result.Failure<LeagueSlot>(requiredTags.Error);
         }
 
-        return new LeagueSlot(LeagueSlotID ?? Guid.NewGuid(), counterPick, slotNumber, SlotName, requiredTags.Value);
+        var bannedTags = Requirements.GetRequiredTags(tagDictionary);
+        if (bannedTags.IsFailure)
+        {
+            return Result.Failure<LeagueSlot>(bannedTags.Error);
+        }
+
+        return new LeagueSlot(LeagueSlotID ?? Guid.NewGuid(), counterPick, slotNumber,
+            SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+            CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate,
+            Requirements.MustBeReleasedBeforeOrOnDate, Requirements.MustBeReleasedAfterOrOnDate,
+            requiredTags.Value, bannedTags.Value);
     }
 }
 

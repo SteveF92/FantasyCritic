@@ -289,11 +289,11 @@ public class TestDataService
         return leagueSlots;
     }
 
-    private IReadOnlyList<LeagueSlotRequiresTagEntity> GetLeagueSlotRequiresTagEntities()
+    private IReadOnlyList<LeagueSlotEnforcesTagEntity> GetLeagueSlotRequiresTagEntities()
     {
         using var reader = new StreamReader(Path.Combine(_basePath, "LeagueSlotRequiresTags.csv"));
         using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
-        var slotTags = csv.GetRecords<LeagueSlotRequiresTagEntity>().ToList();
+        var slotTags = csv.GetRecords<LeagueSlotEnforcesTagEntity>().ToList();
         return slotTags;
     }
 
@@ -306,7 +306,7 @@ public class TestDataService
         return domains;
     }
 
-    private static IReadOnlyList<LeagueSlot> BuildSlots(IEnumerable<LeagueSlotEntity> leagueSlotEntities, ILookup<Guid, LeagueSlotRequiresTagEntity> slotTagEntityLookup,
+    private static IReadOnlyList<LeagueSlot> BuildSlots(IEnumerable<LeagueSlotEntity> leagueSlotEntities, ILookup<Guid, LeagueSlotEnforcesTagEntity> slotTagEntityLookup,
         IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
         return leagueSlotEntities

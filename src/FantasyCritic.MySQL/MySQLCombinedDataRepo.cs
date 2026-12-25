@@ -176,7 +176,7 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
         var draftPickSkipEntities = resultSets.Read<DraftPickSkipEntity>().ToList();
         var leagueTagEntities = resultSets.Read<LeagueYearTagEntity>();
         var leagueSlotEntities = resultSets.Read<LeagueSlotEntity>();
-        var leagueSlotRequiresTagEntities = resultSets.Read<LeagueSlotRequiresTagEntity>();
+        var leagueSlotEnforcesTagEntities = resultSets.Read<LeagueSlotEnforcesTagEntity>();
         var eligibilityOverrideEntities = resultSets.Read<EligibilityOverrideEntity>();
         var tagOverrideEntities = resultSets.Read<TagOverrideEntity>();
         var usersInLeagueEntities = resultSets.Read<FantasyCriticUserEntity>();
@@ -226,7 +226,11 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
         var league = leagueEntity.ToDomain(years.Select(x => new MinimalLeagueYearInfo(x.Year, x.SupportedYearIsFinished, x.AnyDraftStarted)));
         var leagueYearKey = new LeagueYearKey(leagueID, year);
         var domainLeagueTags = leagueTagEntities.Select(x => x.ToDomain(possibleTags[x.Tag])).ToList();
-        var leagueSlots = ConvertLeagueSlots(leagueSlotEntities, leagueSlotRequiresTagEntities.ToLookup(x => x.LeagueSlotID), possibleTags);
+
+        var leagueSlotRequiresTagLookup = leagueSlotEnforcesTagEntities.Where(x => x.Status == TagStatus.Required.Value).ToLookup(x => x.LeagueSlotID);
+        var leagueSlotBansTagLookup = leagueSlotEnforcesTagEntities.Where(x => x.Status == TagStatus.Banned.Value).ToLookup(x => x.LeagueSlotID);
+        var leagueSlots = ConvertLeagueSlots(leagueSlotEntities, leagueSlotRequiresTagLookup, leagueSlotBansTagLookup, possibleTags);
+
         var domainEligibilityOverrides = DomainConversionUtilities.ConvertEligibilityOverrideEntities(eligibilityOverrideEntities, masterGameDictionary);
         var domainTagOverrides = DomainConversionUtilities.ConvertTagOverrideEntities(tagOverrideEntities, masterGameDictionary, possibleTags);
 
@@ -281,7 +285,7 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
         var draftPickSkipEntities = resultSets.Read<DraftPickSkipEntity>().ToList();
         var leagueTagEntities = resultSets.Read<LeagueYearTagEntity>();
         var leagueSlotEntities = resultSets.Read<LeagueSlotEntity>();
-        var leagueSlotRequiresTagEntities = resultSets.Read<LeagueSlotRequiresTagEntity>();
+        var leagueSlotEnforcesTagEntities = resultSets.Read<LeagueSlotEnforcesTagEntity>();
         var eligibilityOverrideEntities = resultSets.Read<EligibilityOverrideEntity>();
         var tagOverrideEntities = resultSets.Read<TagOverrideEntity>();
         var usersInLeagueEntities = resultSets.Read<FantasyCriticUserEntity>();
@@ -337,7 +341,11 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
         var league = leagueEntity.ToDomain(years.Select(x => new MinimalLeagueYearInfo(x.Year, x.SupportedYearIsFinished, x.AnyDraftStarted)));
         var leagueYearKey = new LeagueYearKey(leagueID, year);
         var domainLeagueTags = leagueTagEntities.Select(x => x.ToDomain(possibleTags[x.Tag])).ToList();
-        var leagueSlots = ConvertLeagueSlots(leagueSlotEntities, leagueSlotRequiresTagEntities.ToLookup(x => x.LeagueSlotID), possibleTags);
+
+        var leagueSlotRequiresTagLookup = leagueSlotEnforcesTagEntities.Where(x => x.Status == TagStatus.Required.Value).ToLookup(x => x.LeagueSlotID);
+        var leagueSlotBansTagLookup = leagueSlotEnforcesTagEntities.Where(x => x.Status == TagStatus.Banned.Value).ToLookup(x => x.LeagueSlotID);
+        var leagueSlots = ConvertLeagueSlots(leagueSlotEntities, leagueSlotRequiresTagLookup, leagueSlotBansTagLookup, possibleTags);
+
         var domainEligibilityOverrides = DomainConversionUtilities.ConvertEligibilityOverrideEntities(eligibilityOverrideEntities, masterGameDictionary);
         var domainTagOverrides = DomainConversionUtilities.ConvertTagOverrideEntities(tagOverrideEntities, masterGameDictionary, possibleTags);
         var draftPublisherLookupByDraftID = leagueDraftPublisherEntities.ToLookup(x => x.DraftID);
@@ -403,7 +411,7 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
         var draftPickSkipEntities3 = resultSets.Read<DraftPickSkipEntity>().ToList();
         var leagueTagEntities = resultSets.Read<LeagueYearTagEntity>();
         var leagueSlotEntities = resultSets.Read<LeagueSlotEntity>();
-        var leagueSlotRequiresTagEntities = resultSets.Read<LeagueSlotRequiresTagEntity>();
+        var leagueSlotEnforcesTagEntities = resultSets.Read<LeagueSlotEnforcesTagEntity>();
         var eligibilityOverrideEntities = resultSets.Read<EligibilityOverrideEntity>();
         var tagOverrideEntities = resultSets.Read<TagOverrideEntity>();
         var usersInLeagueEntities = resultSets.Read<FantasyCriticUserEntity>();
@@ -475,7 +483,11 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
 
         var league = leagueEntity.ToDomain(years.Select(x => new MinimalLeagueYearInfo(x.Year, x.SupportedYearIsFinished, x.AnyDraftStarted)));
         var domainLeagueTags = leagueTagEntities.Select(x => x.ToDomain(possibleTags[x.Tag])).ToList();
-        var leagueSlots = ConvertLeagueSlots(leagueSlotEntities, leagueSlotRequiresTagEntities.ToLookup(x => x.LeagueSlotID), possibleTags);
+
+        var leagueSlotRequiresTagLookup = leagueSlotEnforcesTagEntities.Where(x => x.Status == TagStatus.Required.Value).ToLookup(x => x.LeagueSlotID);
+        var leagueSlotBansTagLookup = leagueSlotEnforcesTagEntities.Where(x => x.Status == TagStatus.Banned.Value).ToLookup(x => x.LeagueSlotID);
+        var leagueSlots = ConvertLeagueSlots(leagueSlotEntities, leagueSlotRequiresTagLookup, leagueSlotBansTagLookup, possibleTags);
+
         var domainEligibilityOverrides = DomainConversionUtilities.ConvertEligibilityOverrideEntities(eligibilityOverrideEntities, masterGameDictionary);
         var domainTagOverrides = DomainConversionUtilities.ConvertTagOverrideEntities(tagOverrideEntities, masterGameDictionary, possibleTags);
         var draftPublisherLookupByDraftID = leagueDraftPublisherEntities3.ToLookup(x => x.DraftID);
@@ -578,7 +590,7 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
         var allDraftPickSkipEntities = resultSets.Read<DraftPickSkipEntity>().ToList();
         var allLeagueTagEntities = resultSets.Read<LeagueYearTagEntity>();
         var allLeagueSlotEntities = resultSets.Read<LeagueSlotEntity>();
-        var allLeagueSlotRequiresTagEntities = resultSets.Read<LeagueSlotRequiresTagEntity>();
+        var allLeagueSlotEnforcesTagEntities = resultSets.Read<LeagueSlotEnforcesTagEntity>();
         var allEligibilityOverrideEntities = resultSets.Read<EligibilityOverrideEntity>();
         var allTagOverrideEntities = resultSets.Read<TagOverrideEntity>();
         var usersInLeagueEntities = resultSets.Read<FantasyCriticUserEntity>();
@@ -651,7 +663,8 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
         var yearsLookup = allYearsForLeagues.ToLookup(x => x.LeagueID);
         var leagueTagLookup = allLeagueTagEntities.ToLookup(x => x.LeagueID);
         var leagueSlotLookup = allLeagueSlotEntities.ToLookup(x => x.LeagueID);
-        var leagueSlotRequiresTagLookup = allLeagueSlotRequiresTagEntities.ToLookup(x => x.LeagueSlotID);
+        var leagueSlotRequiresTagLookup = allLeagueSlotEnforcesTagEntities.Where(x => x.Status == TagStatus.Required.Value).ToLookup(x => x.LeagueSlotID);
+        var leagueSlotBansTagLookup = allLeagueSlotEnforcesTagEntities.Where(x => x.Status == TagStatus.Banned.Value).ToLookup(x => x.LeagueSlotID);
         var eligibilityOverrideLookup = allEligibilityOverrideEntities.ToLookup(x => x.LeagueID);
         var tagOverrideLookup = allTagOverrideEntities.ToLookup(x => x.LeagueID);
         var publisherLookup = allPublisherEntities.ToLookup(x => x.LeagueID);
@@ -689,7 +702,7 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
             var league = leagueEntity.ToDomain(years.Select(x => new MinimalLeagueYearInfo(x.Year, x.SupportedYearIsFinished, x.AnyDraftStarted)));
             var leagueYearKey = new LeagueYearKey(league.LeagueID, year);
             var domainLeagueTags = leagueTagEntities.Select(x => x.ToDomain(possibleTags[x.Tag])).ToList();
-            var leagueSlots = ConvertLeagueSlots(leagueSlotEntities, leagueSlotRequiresTagLookup, possibleTags);
+            var leagueSlots = ConvertLeagueSlots(leagueSlotEntities, leagueSlotRequiresTagLookup, leagueSlotBansTagLookup, possibleTags);
             var domainEligibilityOverrides = DomainConversionUtilities.ConvertEligibilityOverrideEntities(eligibilityOverrideEntities, masterGameDictionary);
             var domainTagOverrides = DomainConversionUtilities.ConvertTagOverrideEntities(tagOverrideEntities, masterGameDictionary, possibleTags);
             var publishers = DomainConversionUtilities.ConvertPublisherEntities(userDictionary, publisherEntities, allPublisherGameEntities, allFormerPublisherGameEntities, masterGameYearDictionary, draftInfosByPublisherIDConf);
@@ -703,9 +716,15 @@ public class MySQLCombinedDataRepo : ICombinedDataRepo
     }
 
     private static IReadOnlyList<LeagueSlot> ConvertLeagueSlots(IEnumerable<LeagueSlotEntity> slotEntities,
-        ILookup<Guid, LeagueSlotRequiresTagEntity> requiredTagLookup, IReadOnlyDictionary<string, MasterGameTag> possibleTags)
+        ILookup<Guid, LeagueSlotEnforcesTagEntity> requiredTagLookup, ILookup<Guid, LeagueSlotEnforcesTagEntity> bannedTagLookup,
+        IReadOnlyDictionary<string, MasterGameTag> possibleTags)
     {
-        return slotEntities.Select(x => x.ToDomain(requiredTagLookup[x.LeagueSlotID].Select(tag => possibleTags[tag.Tag]))).ToList();
+        return slotEntities.Select(x =>
+        {
+            var requiredTags = requiredTagLookup[x.LeagueSlotID].Select(y => possibleTags[y.Tag]);
+            var bannedTags = bannedTagLookup[x.LeagueSlotID].Select(y => possibleTags[y.Tag]);
+            return x.ToDomain(requiredTags, bannedTags);
+        }).ToList();
     }
 
     private record UserIsFollowingLeagueEntity

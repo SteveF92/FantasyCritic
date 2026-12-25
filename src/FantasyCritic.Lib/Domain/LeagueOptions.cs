@@ -278,7 +278,7 @@ public class LeagueOptions
     public LeagueOptions CopyForNewLeagueYear(int year)
     {
         var newScoringSystem = ScoringSystem.SupportedInYear(year) ? ScoringSystem : ScoringSystem.GetDefaultScoringSystem(year);
-        var newLeagueSlots = LeagueSlots.Select(x => new LeagueSlot(Guid.NewGuid(), x.CounterPick, x.SlotNumber, x.SlotName, x.RequiredTags));
+        var newLeagueSlots = LeagueSlots.Select(x => x.WithSlotID(Guid.NewGuid()));
         LeagueOptions options = new LeagueOptions(UnrestrictedReleaseStatusDroppableGames,
             WillNotReleaseDroppableGames, WillReleaseDroppableGames, DropOnlyDraftGames, GrantSuperDrops, CounterPicksBlockDrops,
             AllowMoveIntoIneligible, MinimumBidAmount, EnableBids, LeagueTags, newLeagueSlots,
