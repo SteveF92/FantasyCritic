@@ -8,6 +8,7 @@ public interface IPublisherGame
     Instant Timestamp { get; }
     bool CounterPick { get; }
     decimal? ManualCriticScore { get; }
+    decimal? ManualBonusFantasyPoints { get; }
     bool ManualWillNotRelease { get; }
     decimal? FantasyPoints { get; }
     MasterGameYear? MasterGame { get; }

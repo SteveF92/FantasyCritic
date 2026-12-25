@@ -51,8 +51,8 @@ public class LeagueSlot : IEquatable<LeagueSlot>
         }
     }
 
-    public LeagueSlot WithSlotID(Guid leagueSlotID) => new LeagueSlot(leagueSlotID, CounterPick, SlotNumber,
-        SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+    public LeagueSlot WithSlotIDAndNewDraftID(Guid leagueSlotID, Guid? opensStartingWithNewDraftID) => new LeagueSlot(leagueSlotID, CounterPick, SlotNumber,
+        SlotName, SlotShortName, SlotColor, UsesCustomScores, opensStartingWithNewDraftID,
         CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
         RequiredTags, BannedTags);
 

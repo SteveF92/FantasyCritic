@@ -13,12 +13,13 @@ public class NewLeagueYearStartingPointResponse
         Year = year;
         OneShotMode = lastLeagueYear.OneShotMode;
         LeagueName = lastLeagueYear.League.LeagueName;
-        var optionsForNewYear = lastLeagueYear.Options.CopyForNewLeagueYear(year);
-        LeagueYearSettings = new LeagueYearSettingsRequest(optionsForNewYear, year);
         Drafts = lastLeagueYear.Drafts
             .Select(draft => new DraftSettingsRequest(draft.Name, null, draft.GamesToDraft, draft.CounterPicksToDraft, draft.CounterPicksMustBeFromThisDraft,
                 draft.StandardGameDraftOrderMode.Value, draft.CounterPickDraftOrderMode.Value))
             .ToList();
+        var optionsForNewYear = lastLeagueYear.Options.CopyForNewLeagueYear(year, lastLeagueYear.Drafts, []);
+        LeagueYearSettings = new LeagueYearSettingsRequest(optionsForNewYear, year);
+
     }
 
     public int Year { get; }

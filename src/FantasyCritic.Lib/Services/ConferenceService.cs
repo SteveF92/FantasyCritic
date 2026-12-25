@@ -82,7 +82,7 @@ public class ConferenceService
                 d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
-        await _conferenceRepo.AddLeagueToConference(conference, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year), newLeague, clonedDrafts);
+        await _conferenceRepo.AddLeagueToConference(conference, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year, primaryLeagueYear.Drafts, clonedDrafts), newLeague, clonedDrafts);
         return Result.Success();
     }
 
@@ -128,7 +128,7 @@ public class ConferenceService
                 d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
-        await _fantasyCriticRepo.AddNewLeagueYear(leagueToRenew, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year), mostRecentActivePlayers, clonedDrafts, null);
+        await _fantasyCriticRepo.AddNewLeagueYear(leagueToRenew, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year, primaryLeagueYear.Drafts, clonedDrafts), mostRecentActivePlayers, clonedDrafts, null);
         return Result.Success();
     }
 

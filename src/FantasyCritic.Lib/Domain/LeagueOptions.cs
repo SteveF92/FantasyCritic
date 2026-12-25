@@ -275,10 +275,19 @@ public class LeagueOptions
         return new LeagueOptionsDifferences(differences);
     }
 
-    public LeagueOptions CopyForNewLeagueYear(int year)
+    public LeagueOptions CopyForNewLeagueYear(int year, IReadOnlyList<LeagueDraft> oldDrafts, IReadOnlyList<LeagueDraft> newDrafts)
     {
         var newScoringSystem = ScoringSystem.SupportedInYear(year) ? ScoringSystem : ScoringSystem.GetDefaultScoringSystem(year);
-        var newLeagueSlots = LeagueSlots.Select(x => x.WithSlotID(Guid.NewGuid()));
+        var newLeagueSlots = LeagueSlots.Select(x =>
+        {
+            var matchingOldDraft = oldDrafts.SingleOrDefault(y => y.DraftID == x.OpensStartingWithDraftID);
+            LeagueDraft? matchingNewDraft = null;
+            if (matchingOldDraft is not null)
+            {
+                matchingNewDraft = newDrafts.SingleOrDefault(y => y.DraftNumber == matchingOldDraft.DraftNumber);
+            }
+            return x.WithSlotIDAndNewDraftID(Guid.NewGuid(), matchingNewDraft?.DraftID);
+        });
         LeagueOptions options = new LeagueOptions(UnrestrictedReleaseStatusDroppableGames,
             WillNotReleaseDroppableGames, WillReleaseDroppableGames, DropOnlyDraftGames, GrantSuperDrops, CounterPicksBlockDrops,
             AllowMoveIntoIneligible, MinimumBidAmount, EnableBids, LeagueTags, newLeagueSlots,
