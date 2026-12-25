@@ -327,7 +327,7 @@ public class Trade
 
             allOpenCounterPartySlots = allOpenCounterPartySlots.Where(x => !x.LeagueSlot.Equals(slotResult.LeagueSlot)).ToList();
             PublisherGame newPublisherGame = new PublisherGame(CounterParty.PublisherID, Guid.NewGuid(), game.MasterGameYear.MasterGame.GameName, completionTime,
-                game.CounterPick, existingPublisherGame.ManualCriticScore, existingPublisherGame.ManualWillNotRelease, existingPublisherGame.FantasyPoints, game.MasterGameYear,
+                game.CounterPick, existingPublisherGame.ManualCriticScore, existingPublisherGame.ManualBonusFantasyPoints, existingPublisherGame.ManualWillNotRelease, existingPublisherGame.FantasyPoints, game.MasterGameYear,
                 slotResult.LeagueSlot.LeagueSlotID, null, null, null, TradeID, null);
             newPublisherGames.Add(newPublisherGame);
         }
@@ -344,7 +344,7 @@ public class Trade
 
             allOpenProposerSlots = allOpenProposerSlots.Where(x => !x.LeagueSlot.Equals(slotResult.LeagueSlot)).ToList();
             PublisherGame newPublisherGame = new PublisherGame(Proposer.PublisherID, Guid.NewGuid(), game.MasterGameYear.MasterGame.GameName, completionTime,
-                game.CounterPick, existingPublisherGame.ManualCriticScore, existingPublisherGame.ManualWillNotRelease, existingPublisherGame.FantasyPoints, game.MasterGameYear,
+                game.CounterPick, existingPublisherGame.ManualCriticScore, existingPublisherGame.ManualBonusFantasyPoints, existingPublisherGame.ManualWillNotRelease, existingPublisherGame.FantasyPoints, game.MasterGameYear,
                 slotResult.LeagueSlot.LeagueSlotID, null, null, null, TradeID, null);
             newPublisherGames.Add(newPublisherGame);
         }

@@ -39,7 +39,7 @@ public class GameAcquisitionService
             return claimResult;
         }
 
-        PublisherGame playerGame = new PublisherGame(request.Publisher.PublisherID, Guid.NewGuid(), request.GameName, _clock.GetCurrentInstant(), request.CounterPick, null, false, null,
+        PublisherGame playerGame = new PublisherGame(request.Publisher.PublisherID, Guid.NewGuid(), request.GameName, _clock.GetCurrentInstant(), request.CounterPick, null, null, false, null,
             masterGameYear, claimResult.BestSlot!.LeagueSlotID, request.PickNumber, request.OverallPickNumber, null, null, draftID);
 
         LeagueAction leagueAction = new LeagueAction(request, _clock.GetCurrentInstant(), managerAction, draftID.HasValue, request.AutoDraft);

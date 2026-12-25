@@ -2,7 +2,7 @@ namespace FantasyCritic.Lib.Domain;
 
 public class FormerPublisherGame : IPublisherGame
 {
-    public FormerPublisherGame(Guid publisherID, Guid publisherGameID, string gameName, Instant timestamp, bool counterPick, decimal? manualCriticScore, bool manualWillNotRelease,
+    public FormerPublisherGame(Guid publisherID, Guid publisherGameID, string gameName, Instant timestamp, bool counterPick, decimal? manualCriticScore, decimal? manualBonusFantasyPoints, bool manualWillNotRelease,
         decimal? fantasyPoints, MasterGameYear? masterGame, int? pickNumber, int? overallPickNumber, uint? bidAmount, Guid? acquiredInTradeID, Guid? draftID,
         Instant removedTimestamp, string removedNote)
     {
@@ -12,6 +12,7 @@ public class FormerPublisherGame : IPublisherGame
         Timestamp = timestamp;
         CounterPick = counterPick;
         ManualCriticScore = manualCriticScore;
+        ManualBonusFantasyPoints = manualBonusFantasyPoints;
         ManualWillNotRelease = manualWillNotRelease;
         FantasyPoints = fantasyPoints;
         MasterGame = masterGame;
@@ -30,6 +31,7 @@ public class FormerPublisherGame : IPublisherGame
     public Instant Timestamp { get; }
     public bool CounterPick { get; }
     public decimal? ManualCriticScore { get; }
+    public decimal? ManualBonusFantasyPoints { get; }
     public bool ManualWillNotRelease { get; }
     public decimal? FantasyPoints { get; }
     public MasterGameYear? MasterGame { get; }

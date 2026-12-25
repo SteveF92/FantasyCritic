@@ -34,7 +34,7 @@ public record LeagueSlotRequest(
             return Result.Failure<LeagueSlot>(requiredTags.Error);
         }
 
-        var bannedTags = Requirements.GetRequiredTags(tagDictionary);
+        var bannedTags = Requirements.GetBannedTags(tagDictionary);
         if (bannedTags.IsFailure)
         {
             return Result.Failure<LeagueSlot>(bannedTags.Error);

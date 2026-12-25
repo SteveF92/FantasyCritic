@@ -295,7 +295,7 @@ internal static class DomainConversionUtilities
     public static FormerPublisherGame GetMissingConditionalDropGame(PickupBidEntity bidEntity, MasterGameYear conditionalDropGame)
     {
         return new FormerPublisherGame(bidEntity.PublisherID, Guid.NewGuid(), conditionalDropGame.MasterGame.GameName, bidEntity.Timestamp,
-            bidEntity.CounterPick, null, false, null, conditionalDropGame, null, null, null, null, null, bidEntity.Timestamp,
+            bidEntity.CounterPick, null, null, false, null, conditionalDropGame, null, null, null, null, null, bidEntity.Timestamp,
             "No record of this game remains.");
     }
 }

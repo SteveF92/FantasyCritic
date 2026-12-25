@@ -6,7 +6,7 @@ namespace FantasyCritic.Lib.Domain;
 
 public class PublisherGame : IEquatable<PublisherGame>, IPublisherGame
 {
-    public PublisherGame(Guid publisherID, Guid publisherGameID, string gameName, Instant timestamp, bool counterPick, decimal? manualCriticScore, bool manualWillNotRelease,
+    public PublisherGame(Guid publisherID, Guid publisherGameID, string gameName, Instant timestamp, bool counterPick, decimal? manualCriticScore, decimal? manualBonusFantasyPoints, bool manualWillNotRelease,
         decimal? fantasyPoints, MasterGameYear? masterGame, Guid leagueSlotID, int? pickNumber, int? overallPickNumber, uint? bidAmount, Guid? acquiredInTradeID, Guid? draftID)
     {
         PublisherID = publisherID;
@@ -15,6 +15,7 @@ public class PublisherGame : IEquatable<PublisherGame>, IPublisherGame
         Timestamp = timestamp;
         CounterPick = counterPick;
         ManualCriticScore = manualCriticScore;
+        ManualBonusFantasyPoints = manualBonusFantasyPoints;
         ManualWillNotRelease = manualWillNotRelease;
         FantasyPoints = fantasyPoints;
         MasterGame = masterGame;
@@ -32,6 +33,7 @@ public class PublisherGame : IEquatable<PublisherGame>, IPublisherGame
     public Instant Timestamp { get; }
     public bool CounterPick { get; }
     public decimal? ManualCriticScore { get; }
+    public decimal? ManualBonusFantasyPoints { get; }
     public bool ManualWillNotRelease { get; }
     public decimal? FantasyPoints { get; }
     public MasterGameYear? MasterGame { get; }
@@ -52,19 +54,19 @@ public class PublisherGame : IEquatable<PublisherGame>, IPublisherGame
             return this;
         }
 
-        return new PublisherGame(PublisherID, PublisherGameID, OriginalGameName, Timestamp, CounterPick, ManualCriticScore, ManualWillNotRelease,
+        return new PublisherGame(PublisherID, PublisherGameID, OriginalGameName, Timestamp, CounterPick, ManualCriticScore, ManualBonusFantasyPoints, ManualWillNotRelease,
             stats.FantasyPoints, MasterGame, LeagueSlotID, PickNumber, OverallPickNumber, BidAmount, AcquiredInTradeID, DraftID);
     }
 
     public PublisherGame GetWithNewSlot(LeagueSlot leagueSlot)
     {
-        return new PublisherGame(PublisherID, PublisherGameID, OriginalGameName, Timestamp, CounterPick, ManualCriticScore, ManualWillNotRelease,
+        return new PublisherGame(PublisherID, PublisherGameID, OriginalGameName, Timestamp, CounterPick, ManualCriticScore, ManualBonusFantasyPoints, ManualWillNotRelease,
             FantasyPoints, MasterGame, leagueSlot.LeagueSlotID, PickNumber, OverallPickNumber, BidAmount, AcquiredInTradeID, DraftID);
     }
 
     public FormerPublisherGame GetFormerPublisherGame(Instant removedTimestamp, string removedNote)
     {
-        return new FormerPublisherGame(PublisherID, PublisherGameID, OriginalGameName, Timestamp, CounterPick, ManualCriticScore, ManualWillNotRelease,
+        return new FormerPublisherGame(PublisherID, PublisherGameID, OriginalGameName, Timestamp, CounterPick, ManualCriticScore, ManualBonusFantasyPoints, ManualWillNotRelease,
             FantasyPoints, MasterGame, PickNumber, OverallPickNumber, BidAmount, AcquiredInTradeID, DraftID, removedTimestamp, removedNote);
     }
 

@@ -1275,12 +1275,26 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         const string getExistingSlotIDsSQL = "select LeagueSlotID from tbl_league_slot where LeagueID = @leagueID AND Year = @year;";
         // Renumbering would otherwise trip the unique key on (LeagueID, Year, CounterPick, SlotNumber) mid-update.
         const string parkSlotNumbersSQL = "update tbl_league_slot set SlotNumber = SlotNumber + @offset where LeagueID = @leagueID AND Year = @year;";
-        const string updateSlotSQL = "update tbl_league_slot set SlotNumber = @SlotNumber, SlotName = @SlotName where LeagueSlotID = @LeagueSlotID;";
+        const string updateSlotSQL =
+            """
+            update tbl_league_slot set
+            SlotNumber = @SlotNumber,
+            SlotName = @SlotName,
+            SlotShortName = @SlotShortName,
+            SlotColor = @SlotColor,
+            UsesCustomScores = @UsesCustomScores,
+            OpensStartingWithDraftID = @OpensStartingWithDraftID,
+            CanBeFilledStartingOnDate = @CanBeFilledStartingOnDate,
+            CannotBeFilledStartingOnDate = @CannotBeFilledStartingOnDate,
+            MustBeReleasedBeforeOrOnDate = @MustBeReleasedBeforeOrOnDate,
+            MustBeReleasedAfterOrOnDate = @MustBeReleasedAfterOrOnDate,
+            where LeagueSlotID = @LeagueSlotID;
+            """;
         const string moveGameSQL = "update tbl_league_publishergame set LeagueSlotID = @leagueSlotID where PublisherGameID = @publisherGameID;";
         const string deleteSlotTagsSQL =
             """
-            delete tbl_league_slotrequirestag from tbl_league_slotrequirestag
-            join tbl_league_slot on tbl_league_slot.LeagueSlotID = tbl_league_slotrequirestag.LeagueSlotID
+            delete tbl_league_slotenforcestag from tbl_league_slotenforcestag
+            join tbl_league_slot on tbl_league_slot.LeagueSlotID = tbl_league_slotenforcestag.LeagueSlotID
             where tbl_league_slot.LeagueID = @leagueID AND tbl_league_slot.Year = @year;
             """;
         const string deleteRemovedSlotsSQL = "delete from tbl_league_slot where LeagueID = @leagueID AND Year = @year AND LeagueSlotID not in @keptSlotIDs;";
@@ -2279,9 +2293,9 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         const string sql =
             """
-            INSERT INTO tbl_league_publishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore,
+            INSERT INTO tbl_league_publishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore,ManualBonusFantasyPoints,
             ManualWillNotRelease,FantasyPoints,MasterGameID,LeagueSlotID,PickNumber,OverallPickNumber,DraftID,BidAmount) VALUES
-            (@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore,
+            (@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore,@ManualBonusFantasyPoints,
             @ManualWillNotRelease,@FantasyPoints,@MasterGameID,@LeagueSlotID,@PickNumber,@OverallPickNumber,@DraftID,@BidAmount);
             """;
 
@@ -2785,8 +2799,14 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         const string insertScratchSlotSQL =
             """
-            INSERT INTO tbl_league_slot (LeagueSlotID, LeagueID, Year, CounterPick, SlotNumber, SlotName)
-            VALUES (@LeagueSlotID, @LeagueID, @Year, @CounterPick, @SlotNumber, NULL);
+            INSERT INTO tbl_league_slot (LeagueSlotID, LeagueID, Year, CounterPick, SlotNumber,
+            SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+            CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate,
+            MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate)
+            VALUES (@LeagueSlotID, @LeagueID, @Year, @CounterPick, @SlotNumber,
+            NULL, NULL, NULL, 0, NULL,
+            NULL, NULL,
+            NULL, NULL);
             """;
         const string moveGameSQL = "UPDATE tbl_league_publishergame SET LeagueSlotID = @leagueSlotID WHERE PublisherGameID = @publisherGameID;";
         const string deleteScratchSlotSQL = "DELETE FROM tbl_league_slot WHERE LeagueSlotID = @leagueSlotID;";
@@ -3361,7 +3381,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
             "DELETE FROM tbl_league_managermessage WHERE LeagueID = @leagueID;",
             "DELETE FROM tbl_league_manageraction WHERE LeagueID = @leagueID;",
             "DELETE FROM tbl_league_specialauction WHERE LeagueID = @leagueID;",
-            "DELETE t FROM tbl_league_slotrequirestag t JOIN tbl_league_slot s ON s.LeagueSlotID = t.LeagueSlotID WHERE s.LeagueID = @leagueID;",
+            "DELETE t FROM tbl_league_slotenforcestag t JOIN tbl_league_slot s ON s.LeagueSlotID = t.LeagueSlotID WHERE s.LeagueID = @leagueID;",
             "DELETE FROM tbl_league_slot WHERE LeagueID = @leagueID;",
             "DELETE FROM tbl_league_eligibilityoverride WHERE LeagueID = @leagueID;",
             "DELETE FROM tbl_league_tagoverride WHERE LeagueID = @leagueID;",
@@ -3682,9 +3702,9 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     private static Task AddPublisherGames(IEnumerable<PublisherGame> publisherGames, MySqlConnection connection, MySqlTransaction transaction)
     {
         const string sql =
-            "INSERT INTO tbl_league_publishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore," +
+            "INSERT INTO tbl_league_publishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore,ManualBonusFantasyPoints," +
             "ManualWillNotRelease,FantasyPoints,MasterGameID,LeagueSlotID,PickNumber,OverallPickNumber,DraftID,BidAmount,AcquiredInTradeID) VALUES " +
-            "(@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore," +
+            "(@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore,@ManualBonusFantasyPoints," +
             "@ManualWillNotRelease,@FantasyPoints,@MasterGameID,@LeagueSlotID,@PickNumber,@OverallPickNumber,@DraftID,@BidAmount,@AcquiredInTradeID);";
         var entities = publisherGames.Select(x => new PublisherGameEntity(x));
         return connection.ExecuteAsync(sql, entities, transaction);
@@ -3693,9 +3713,9 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     private static Task AddFormerPublisherGames(IEnumerable<FormerPublisherGame> publisherGames, MySqlConnection connection, MySqlTransaction transaction)
     {
         const string sql =
-            "insert into tbl_league_formerpublishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore," +
+            "insert into tbl_league_formerpublishergame (PublisherGameID,PublisherID,GameName,Timestamp,CounterPick,ManualCriticScore,ManualBonusFantasyPoints," +
             "ManualWillNotRelease,FantasyPoints,MasterGameID,PickNumber,OverallPickNumber,DraftID,BidAmount,AcquiredInTradeID,RemovedTimestamp,RemovedNote) VALUES " +
-            "(@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore," +
+            "(@PublisherGameID,@PublisherID,@GameName,@Timestamp,@CounterPick,@ManualCriticScore,@ManualBonusFantasyPoints" +
             "@ManualWillNotRelease,@FantasyPoints,@MasterGameID,@PickNumber,@OverallPickNumber,@DraftID,@BidAmount,@AcquiredInTradeID,@RemovedTimestamp,@RemovedNote);";
         var entities = publisherGames.Select(x => new FormerPublisherGameEntity(x));
         return connection.ExecuteAsync(sql, entities, transaction);
@@ -3789,8 +3809,8 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
     {
         const string sql = """
                            select lsrt.* 
-                           from tbl_league_slotrequirestag lsrt
-                           join tbl_league_slot ls on ls.LeagueSlotID = lsrt.LeagueSlotID
+                           from tbl_league_slotenforcestag lset
+                           join tbl_league_slot ls on ls.LeagueSlotID = lset.LeagueSlotID
                            where ls.`Year` = @year;
                            """;
 

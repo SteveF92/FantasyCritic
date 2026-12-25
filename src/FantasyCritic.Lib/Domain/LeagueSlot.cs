@@ -30,14 +30,14 @@ public class LeagueSlot : IEquatable<LeagueSlot>
     public bool CounterPick { get; }
     public int SlotNumber { get; }
     public string? SlotName { get; }
-    public string? SlotShortName { get; set; }
-    public string? SlotColor { get; set; }
-    public bool UsesCustomScores { get; set; }
-    public Guid? OpensStartingWithDraftID { get; set; }
-    public LocalDate? CanBeFilledStartingOnDate { get; set; }
-    public LocalDate? CannotBeFilledStartingOnDate { get; set; }
-    public LocalDate? MustBeReleasedBeforeOrOnDate { get; set; }
-    public LocalDate? MustBeReleasedAfterOrOnDate { get; set; }
+    public string? SlotShortName { get; }
+    public string? SlotColor { get; }
+    public bool UsesCustomScores { get; }
+    public Guid? OpensStartingWithDraftID { get; }
+    public LocalDate? CanBeFilledStartingOnDate { get; }
+    public LocalDate? CannotBeFilledStartingOnDate { get; }
+    public LocalDate? MustBeReleasedBeforeOrOnDate { get; }
+    public LocalDate? MustBeReleasedAfterOrOnDate { get; }
 
     public IReadOnlyList<MasterGameTag> RequiredTags { get; }
     public IReadOnlyList<MasterGameTag> BannedTags { get; }

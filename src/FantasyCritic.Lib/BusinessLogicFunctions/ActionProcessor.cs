@@ -509,7 +509,7 @@ public class ActionProcessor
         {
             var masterGameYear = _masterGameYearDictionary[successBid.PickupBid.MasterGame.MasterGameID];
             PublisherGame newPublisherGame = new PublisherGame(successBid.PickupBid.Publisher.PublisherID, Guid.NewGuid(), successBid.PickupBid.MasterGame.GameName, _processingTime,
-                successBid.PickupBid.CounterPick, null, false, null, masterGameYear, successBid.Slot.LeagueSlotID, null, null, successBid.PickupBid.BidAmount, null, null);
+                successBid.PickupBid.CounterPick, null, null, false, null, masterGameYear, successBid.Slot.LeagueSlotID, null, null, successBid.PickupBid.BidAmount, null, null);
             gamesToAdd.Add(newPublisherGame);
             var affectedPublisher = publisherStateSet.GetPublisher(successBid.PickupBid.Publisher.PublisherID);
             publisherStateSet.AcquireGameForPublisher(affectedPublisher, newPublisherGame, successBid.PickupBid.BidAmount);

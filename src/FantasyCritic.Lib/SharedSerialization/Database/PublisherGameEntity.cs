@@ -15,6 +15,7 @@ public class PublisherGameEntity
         Timestamp = publisherGame.Timestamp;
         CounterPick = publisherGame.CounterPick;
         ManualCriticScore = publisherGame.ManualCriticScore;
+        ManualBonusFantasyPoints = publisherGame.ManualBonusFantasyPoints;
         ManualWillNotRelease = publisherGame.ManualWillNotRelease;
         FantasyPoints = publisherGame.FantasyPoints;
 
@@ -37,6 +38,7 @@ public class PublisherGameEntity
     public Instant Timestamp { get; set; }
     public bool CounterPick { get; set; }
     public decimal? ManualCriticScore { get; set; }
+    public decimal? ManualBonusFantasyPoints { get; set; }
     public bool ManualWillNotRelease { get; set; }
     public decimal? FantasyPoints { get; set; }
     public Guid? MasterGameID { get; set; }
@@ -50,7 +52,7 @@ public class PublisherGameEntity
     public PublisherGame ToDomain(MasterGameYear? masterGame)
     {
         PublisherGame domain = new PublisherGame(PublisherID, PublisherGameID, GameName, Timestamp, CounterPick,
-            ManualCriticScore, ManualWillNotRelease, FantasyPoints, masterGame, LeagueSlotID, PickNumber, OverallPickNumber, BidAmount, AcquiredInTradeID, DraftID);
+            ManualCriticScore, ManualBonusFantasyPoints, ManualWillNotRelease, FantasyPoints, masterGame, LeagueSlotID, PickNumber, OverallPickNumber, BidAmount, AcquiredInTradeID, DraftID);
         return domain;
     }
 }

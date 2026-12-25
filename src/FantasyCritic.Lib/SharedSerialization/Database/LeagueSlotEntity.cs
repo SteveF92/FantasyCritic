@@ -14,7 +14,16 @@ public class LeagueSlotEntity
         Year = leagueYearKey.Year;
         CounterPick = domain.CounterPick;
         SlotNumber = domain.SlotNumber;
+
         SlotName = domain.SlotName;
+        SlotShortName = domain.SlotShortName;
+        SlotColor = domain.SlotColor;
+        UsesCustomScores = domain.UsesCustomScores;
+        OpensStartingWithDraftID = domain.OpensStartingWithDraftID;
+        CanBeFilledStartingOnDate = domain.CanBeFilledStartingOnDate;
+        CannotBeFilledStartingOnDate = domain.CannotBeFilledStartingOnDate;
+        MustBeReleasedBeforeOrOnDate = domain.MustBeReleasedBeforeOrOnDate;
+        MustBeReleasedAfterOrOnDate = domain.MustBeReleasedAfterOrOnDate;
     }
 
     public Guid LeagueSlotID { get; set; }

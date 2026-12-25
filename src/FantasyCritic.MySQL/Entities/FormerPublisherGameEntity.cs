@@ -8,7 +8,7 @@ public class FormerPublisherGameEntity
     }
 
     public FormerPublisherGameEntity(Guid publisherGameID, Guid publisherID, string gameName, Instant timestamp, bool counterPick,
-        decimal? manualCriticScore, bool manualWillNotRelease, decimal? fantasyPoints, Guid? masterGameID, int? pickNumber,
+        decimal? manualCriticScore, decimal? manualBonusFantasyPoints, bool manualWillNotRelease, decimal? fantasyPoints, Guid? masterGameID, int? pickNumber,
         int? overallPickNumber, uint? bidAmount, Guid? acquiredInTradeID, Instant removedTimestamp, string removedNote)
     {
         PublisherGameID = publisherGameID;
@@ -17,6 +17,7 @@ public class FormerPublisherGameEntity
         Timestamp = timestamp;
         CounterPick = counterPick;
         ManualCriticScore = manualCriticScore;
+        ManualBonusFantasyPoints = manualBonusFantasyPoints;
         ManualWillNotRelease = manualWillNotRelease;
         FantasyPoints = fantasyPoints;
         MasterGameID = masterGameID;
@@ -36,6 +37,7 @@ public class FormerPublisherGameEntity
         Timestamp = publisherGame.Timestamp;
         CounterPick = publisherGame.CounterPick;
         ManualCriticScore = publisherGame.ManualCriticScore;
+        ManualBonusFantasyPoints = publisherGame.ManualBonusFantasyPoints;
         ManualWillNotRelease = publisherGame.ManualWillNotRelease;
         FantasyPoints = publisherGame.FantasyPoints;
 
@@ -59,6 +61,7 @@ public class FormerPublisherGameEntity
     public Instant Timestamp { get; set; }
     public bool CounterPick { get; set; }
     public decimal? ManualCriticScore { get; set; }
+    public decimal? ManualBonusFantasyPoints { get; set; }
     public bool ManualWillNotRelease { get; set; }
     public decimal? FantasyPoints { get; set; }
     public Guid? MasterGameID { get; set; }
@@ -73,6 +76,7 @@ public class FormerPublisherGameEntity
     public FormerPublisherGame ToDomain(MasterGameYear? masterGame)
     {
         return new FormerPublisherGame(PublisherID, PublisherGameID, GameName, Timestamp, CounterPick,
-            ManualCriticScore, ManualWillNotRelease, FantasyPoints, masterGame, PickNumber, OverallPickNumber, BidAmount, AcquiredInTradeID, DraftID, RemovedTimestamp, RemovedNote);
+            ManualCriticScore, ManualBonusFantasyPoints, ManualWillNotRelease, FantasyPoints, masterGame,
+            PickNumber, OverallPickNumber, BidAmount, AcquiredInTradeID, DraftID, RemovedTimestamp, RemovedNote);
     }
 }
