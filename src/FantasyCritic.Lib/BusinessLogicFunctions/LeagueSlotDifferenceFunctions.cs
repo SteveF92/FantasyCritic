@@ -1,3 +1,5 @@
+using FantasyCritic.Lib.Extensions;
+
 namespace FantasyCritic.Lib.BusinessLogicFunctions;
 
 public static class LeagueSlotDifferenceFunctions
@@ -5,7 +7,7 @@ public static class LeagueSlotDifferenceFunctions
     // One line per change, for the league manager action log. Slots are matched by ID, so editing a slot's tags or name
     // is reported as a change to that slot, not as one slot removed and another added. Kept and added slots are named
     // by their new number, removed slots by their old one, and a kept slot whose number changed says what it was.
-    public static IReadOnlyList<string> GetSlotDifferences(IReadOnlyList<LeagueSlot> existingSlots, IReadOnlyList<LeagueSlot> newSlots)
+    public static IReadOnlyList<string> GetSlotDifferences(IReadOnlyList<LeagueSlot> existingSlots, IReadOnlyList<LeagueSlot> newSlots, IReadOnlyList<LeagueDraft> drafts)
     {
         var newSlotDictionary = newSlots.ToDictionary(x => x.LeagueSlotID);
 
@@ -33,7 +35,7 @@ public static class LeagueSlotDifferenceFunctions
         List<string> differences = [];
         foreach (var removedSlot in removedSlots)
         {
-            differences.Add($"{GetSlotLabel(removedSlot)} removed{GetRequirementSuffix(removedSlot)}.");
+            differences.Add($"{GetSlotLabel(removedSlot)} removed{GetRequirementSuffix(removedSlot, drafts)}.");
         }
 
         foreach (var keptSlot in keptSlots.OrderBy(x => x.New.CounterPick).ThenBy(x => x.New.SlotNumber))
@@ -53,18 +55,56 @@ public static class LeagueSlotDifferenceFunctions
 
             if (!existing.RequiredTags.ToHashSet().SetEquals(updated.RequiredTags))
             {
-                differences.Add($"{label} required tags changed from {GetTagsString(existing)} to {GetTagsString(updated)}.");
+                differences.Add($"{label} required tags changed from {GetTagsString(existing.RequiredTags, "or")} to {GetTagsString(updated.RequiredTags, "or")}.");
+            }
+            if (!existing.BannedTags.ToHashSet().SetEquals(updated.BannedTags))
+            {
+                differences.Add($"{label} banned tags changed from {GetTagsString(existing.BannedTags, "and")} to {GetTagsString(updated.BannedTags, "and")}.");
             }
 
-            if (existing.SlotName != updated.SlotName)
+            differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "name", x => x.SlotName));
+            differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "short name", x => x.SlotShortName));
+            differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "color", x => x.SlotColor));
+
+            if (existing.UsesCustomScores != updated.UsesCustomScores)
             {
-                differences.Add($"{label} name changed from {GetNameString(existing)} to {GetNameString(updated)}.");
+                if (updated.UsesCustomScores)
+                {
+                    differences.Add($"{label} set to only use custom scores.");
+                }
+                else
+                {
+                    differences.Add($"{label} set to not only use custom scores.");
+                }
             }
+
+            if (existing.OpensStartingWithDraftID != updated.OpensStartingWithDraftID)
+            {
+                if (updated.OpensStartingWithDraftID.HasValue)
+                {
+                    var matchingDraft = drafts.SingleOrDefault(x => x.DraftID == updated.OpensStartingWithDraftID.Value);
+                    if (matchingDraft is null)
+                    {
+                        throw new Exception($"Draft could not be found matching: {updated.OpensStartingWithDraftID.Value}.");
+                    }
+                    differences.Add($"{label} tied to draft #{matchingDraft.DraftNumber} ({matchingDraft.Name}).");
+                }
+                else
+                {
+                    differences.Add($"{label} unlinked from any draft.");
+                }
+            }
+
+            differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "'Can be Filled Starting on Date'", x => x.CanBeFilledStartingOnDate));
+            differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "'Cannot be Filled Starting on Date'", x => x.CannotBeFilledStartingOnDate));
+            differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "'Must be Released Before or on Date'", x => x.MustBeReleasedBeforeOrOnDate));
+            differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "'Must be Released After or on Date'", x => x.MustBeReleasedAfterOrOnDate));
+
         }
 
         foreach (var addedSlot in addedSlots)
         {
-            differences.Add($"{GetSlotLabel(addedSlot)} added{GetRequirementSuffix(addedSlot)}.");
+            differences.Add($"{GetSlotLabel(addedSlot)} added{GetRequirementSuffix(addedSlot, drafts)}.");
         }
 
         return differences;
@@ -99,33 +139,99 @@ public static class LeagueSlotDifferenceFunctions
         return $"{kind} {slot.SlotNumber + 1}";
     }
 
-    private static string GetRequirementSuffix(LeagueSlot slot)
+    private static string GetRequirementSuffix(LeagueSlot slot, IReadOnlyList<LeagueDraft> drafts)
     {
         List<string> parts = [];
         if (slot.SlotName is not null)
         {
             parts.Add($"named '{slot.SlotName}'");
         }
+        if (slot.SlotShortName is not null)
+        {
+            parts.Add($"with short name '{slot.SlotShortName}'");
+        }
+        if (slot.SlotColor is not null)
+        {
+            parts.Add($"with color '{slot.SlotColor}'");
+        }
+        if (slot.UsesCustomScores)
+        {
+            parts.Add($"using only custom scores");
+        }
+        if (slot.OpensStartingWithDraftID is not null)
+        {
+            var matchingDraft = drafts.SingleOrDefault(x => x.DraftID == slot.OpensStartingWithDraftID.Value);
+            if (matchingDraft is null)
+            {
+                throw new Exception($"Draft could not be found matching: {slot.OpensStartingWithDraftID.Value}.");
+            }
+            parts.Add($"tied to draft #{matchingDraft.DraftNumber} ({matchingDraft.Name})");
+        }
+        if (slot.CanBeFilledStartingOnDate is not null)
+        {
+            parts.Add($"with 'Can be Filled Starting on Date' of '{slot.CanBeFilledStartingOnDate.Value.ToISOString()}'");
+        }
+        if (slot.CannotBeFilledStartingOnDate is not null)
+        {
+            parts.Add($"with 'Cannot be Filled Starting on Date' of '{slot.CannotBeFilledStartingOnDate.Value.ToISOString()}'");
+        }
+        if (slot.MustBeReleasedBeforeOrOnDate is not null)
+        {
+            parts.Add($"with 'Must be Released Before or on Date' of '{slot.MustBeReleasedBeforeOrOnDate.Value.ToISOString()}'");
+        }
+        if (slot.MustBeReleasedAfterOrOnDate is not null)
+        {
+            parts.Add($"with 'Must be Released After or on Date' of '{slot.MustBeReleasedAfterOrOnDate.Value.ToISOString()}'");
+        }
 
         if (slot.RequiredTags.Any())
         {
-            parts.Add($"requiring {GetTagsString(slot)}");
+            parts.Add($"requiring {GetTagsString(slot.RequiredTags, "or")}");
+        }
+        if (slot.BannedTags.Any())
+        {
+            parts.Add($"banning {GetTagsString(slot.BannedTags, "and")}");
         }
 
         return parts.Any() ? $" ({string.Join(", ", parts)})" : "";
     }
 
-    private static string GetTagsString(LeagueSlot slot)
+    private static string GetTagsString(IReadOnlyList<MasterGameTag> tags, string joinOperator)
     {
-        if (!slot.RequiredTags.Any())
+        if (!tags.Any())
         {
             return "none";
         }
 
-        return string.Join(" or ", slot.RequiredTags.Select(x => x.ReadableName).Order().Select(x => $"'{x}'"));
+        return string.Join($" {joinOperator} ", tags.Select(x => x.ReadableName).Order().Select(x => $"'{x}'"));
     }
 
-    private static string GetNameString(LeagueSlot slot) => slot.SlotName is null ? "none" : $"'{slot.SlotName}'";
+    private static string? GetDifferenceString(LeagueSlot existing, LeagueSlot updated, string label, string fieldName, Func<LeagueSlot, string?> selector)
+    {
+        var existingValue = selector.Invoke(existing);
+        var updatedValue = selector.Invoke(updated);
+        if (existingValue != updatedValue)
+        {
+            return $"{label} {fieldName} changed from {GetReadableString(existingValue)} to {GetReadableString(updatedValue)}.";
+        }
+
+        return null;
+    }
+
+    private static string? GetDifferenceString(LeagueSlot existing, LeagueSlot updated, string label, string fieldName, Func<LeagueSlot, LocalDate?> selector)
+    {
+        var existingValue = selector.Invoke(existing);
+        var updatedValue = selector.Invoke(updated);
+        if (existingValue != updatedValue)
+        {
+            return $"{label} {fieldName} changed from {GetReadableString(existingValue)} to {GetReadableString(updatedValue)}.";
+        }
+
+        return null;
+    }
+
+    private static string GetReadableString(string? value) => value is null ? "none" : $"'{value}'";
+    private static string GetReadableString(LocalDate? value) => value is null ? "none" : $"'{value.Value.ToISOString()}'";
 
     private sealed record KeptSlot(LeagueSlot Existing, LeagueSlot New);
 }

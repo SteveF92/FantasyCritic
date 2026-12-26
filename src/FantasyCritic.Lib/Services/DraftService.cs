@@ -442,7 +442,14 @@ public class DraftService
         string description = $"Scheduled new draft: {domainRequest.Name}";
         var newDraftAction = new LeagueManagerAction(leagueYear.Key, timestamp, "Create Draft", description);
 
-        NewDraftLeagueSettingsChanges? settingsToChange = leagueYear.Options.WithNewDraftOptions(domainRequest, timestamp);
+        var allDrafts = leagueYear.Drafts.Concat([draft]).ToList();
+        var draftValidationResult = DraftFunctions.ValidateDrafts(allDrafts);
+        if (draftValidationResult.Any())
+        {
+            return Result.Failure(string.Join("\n", draftValidationResult));
+        }
+
+        NewDraftLeagueSettingsChanges? settingsToChange = leagueYear.Options.WithNewDraftOptions(domainRequest, allDrafts, timestamp);
         var leagueOptions = settingsToChange?.NewLeagueOptions ?? leagueYear.Options;
         if (settingsToChange is not null)
         {
@@ -451,13 +458,6 @@ public class DraftService
             {
                 return optionsValid;
             }
-        }
-
-        var allDrafts = leagueYear.Drafts.Concat([draft]).ToList();
-        var draftValidationResult = DraftFunctions.ValidateDrafts(allDrafts);
-        if (draftValidationResult.Any())
-        {
-            return Result.Failure(string.Join("\n", draftValidationResult));
         }
 
         await _fantasyCriticRepo.CreateLeagueDraft(draft, newDraftAction, settingsToChange);

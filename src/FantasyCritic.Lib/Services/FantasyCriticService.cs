@@ -219,7 +219,7 @@ public class FantasyCriticService
             leagueYear.WinningUser, publishersWithNewSlots, leagueYear.ConferenceLocked,
             leagueYear.UnderReview, parameters.LeagueYearName);
 
-        var optionsDiff = newLeagueOptions.GetDifferences(leagueYear.Options);
+        var optionsDiff = newLeagueOptions.GetDifferences(leagueYear.Options, leagueDrafts);
         var draftDiff = leagueYear.Drafts.Count == 1 && firstDraft is not null
             ? leagueDrafts[0].GetDifferences(leagueYear.FirstDraft)
             : new LeagueOptionsDifferences([]);

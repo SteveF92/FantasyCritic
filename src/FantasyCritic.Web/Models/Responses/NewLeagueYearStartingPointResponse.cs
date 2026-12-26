@@ -19,7 +19,6 @@ public class NewLeagueYearStartingPointResponse
             .ToList();
         var optionsForNewYear = lastLeagueYear.Options.CopyForNewLeagueYear(year, lastLeagueYear.Drafts, []);
         LeagueYearSettings = new LeagueYearSettingsRequest(optionsForNewYear, year);
-
     }
 
     public int Year { get; }

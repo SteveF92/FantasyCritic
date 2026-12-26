@@ -159,7 +159,7 @@ public class LeagueOptions
         return Result.Success();
     }
 
-    public LeagueOptionsDifferences GetDifferences(LeagueOptions existingOptions)
+    public LeagueOptionsDifferences GetDifferences(LeagueOptions existingOptions, IReadOnlyList<LeagueDraft> drafts)
     {
         List<string> differences = [];
 
@@ -270,7 +270,7 @@ public class LeagueOptions
             differences.Add($"Banned tags changed from {string.Join(",", orderedExistingTags.Select(x => x.Tag.ReadableName))} to {string.Join(",", orderedNewTags.Select(x => x.Tag.ReadableName))}.");
         }
 
-        differences.AddRange(LeagueSlotDifferenceFunctions.GetSlotDifferences(existingOptions.LeagueSlots, LeagueSlots));
+        differences.AddRange(LeagueSlotDifferenceFunctions.GetSlotDifferences(existingOptions.LeagueSlots, LeagueSlots, drafts));
 
         return new LeagueOptionsDifferences(differences);
     }
@@ -296,7 +296,7 @@ public class LeagueOptions
         return options;
     }
 
-    public NewDraftLeagueSettingsChanges? WithNewDraftOptions(CreateLeagueDraftParameters newParameters, Instant currentTimestamp)
+    public NewDraftLeagueSettingsChanges? WithNewDraftOptions(CreateLeagueDraftParameters newParameters, IReadOnlyList<LeagueDraft> allDrafts, Instant currentTimestamp)
     {
         List<LeagueSlot> standardSlotsInOrder =
         ((List<LeagueSlot>)[
@@ -322,7 +322,7 @@ public class LeagueOptions
             PickupSystem, ScoringSystem, TradingSystem, TiebreakSystem, ReleaseSystem, IneligibleGameSystem,
             CounterPickDeadline, MightReleaseDroppableDate, BidsOnlyBeforeNextScheduledDraft);
 
-        var differences = newOptions.GetDifferences(this);
+        var differences = newOptions.GetDifferences(this, allDrafts);
         if (!differences.HasChanges)
         {
             return null;

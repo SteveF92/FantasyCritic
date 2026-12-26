@@ -39,4 +39,12 @@ public static class ListExtensions
 
         return source.Select(x => selector(x) ? replacement : x);
     }
+
+    public static void AddIfNotNull<T>(this ICollection<T> collection, T? item)
+    {
+        if (item is not null)
+        {
+            collection.Add(item);
+        }
+    }
 }
