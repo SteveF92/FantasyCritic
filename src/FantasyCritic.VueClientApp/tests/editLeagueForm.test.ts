@@ -3,6 +3,7 @@ import type { LeagueYearSettingsRequest } from '@/api/clients';
 import { changedSections, isOneShot, type EditLeagueYearForm } from '@/utilities/editLeagueForm';
 import { computePreset } from '@/utilities/leagueCreationPresets';
 import { resizeSlots } from '@/utilities/leagueSlots';
+import { slotRequest } from './slotRequest';
 
 function buildForm(): EditLeagueYearForm {
   const { settings, drafts } = computePreset('Standard', 'Standard', 6, 2027, 1);
@@ -47,10 +48,9 @@ describe('changedSections', () => {
     expect(changesFrom((form) => form.leagueYearSettings.tags.banned.reverse())).toEqual([]);
     expect(changesFrom((form) => form.leagueYearSettings.tags.banned.pop())).toEqual(['roster']);
 
-    const slot = (slotName: string) => ({ leagueSlotID: undefined, slotName, requirements: { requiredTags: [] } });
     const withSlots = (names: string[]) => {
       const form = buildForm();
-      form.leagueYearSettings.slots.standardGameSlots = names.map(slot);
+      form.leagueYearSettings.slots.standardGameSlots = names.map((slotName) => slotRequest({ slotName }));
       return form;
     };
     expect(changedSections(withSlots(['A', 'B']), withSlots(['B', 'A']))).toEqual(['roster']);

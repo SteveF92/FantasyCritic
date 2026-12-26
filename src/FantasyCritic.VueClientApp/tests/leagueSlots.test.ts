@@ -1,15 +1,42 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LeagueSlotRequest } from '@/api/clients';
-import { resizeSlots } from '@/utilities/leagueSlots';
+import type { LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel } from '@/api/clients';
+import { resizeSlots, slotRequestFromViewModel } from '@/utilities/leagueSlots';
+import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
-  return { leagueSlotID: id, slotName, requirements: { requiredTags } };
+  return slotRequest({ leagueSlotID: id, slotName }, { requiredTags });
 }
 
 function resizedIDs(slots: LeagueSlotRequest[], count: number): string[] {
   return resizeSlots(slots, count).map((x) => x.leagueSlotID ?? 'new');
 }
+
+describe('slotRequestFromViewModel', () => {
+  // Edit League sends back every slot it loaded, so a setting missing here would be cleared by the next save.
+  it('keeps every setting of the slot', () => {
+    // Required makes a new setting a type error here until it is added.
+    const requirements: Required<LeagueSlotRequirementsViewModel> = {
+      mustBeReleasedBeforeOrOnDate: '2027-09-30',
+      mustBeReleasedAfterOrOnDate: '2027-04-01',
+      requiredTags: ['NewGame'],
+      bannedTags: ['Remake']
+    };
+    const settings: Required<Omit<LeagueSlotViewModel, 'counterPick' | 'slotNumber'>> = {
+      leagueSlotID: 'a',
+      slotName: 'Summer Game',
+      slotShortName: 'SUM',
+      slotColor: 'aabbcc',
+      usesCustomScores: true,
+      opensStartingWithDraftID: 'draft',
+      canBeFilledStartingOnDate: '2027-03-01',
+      cannotBeFilledStartingOnDate: '2027-08-01',
+      requirements
+    };
+
+    expect(slotRequestFromViewModel({ ...settings, counterPick: false, slotNumber: 1 })).toEqual(settings);
+  });
+});
 
 describe('resizeSlots', () => {
   const slots = [slot('a'), slot('b'), slot('c', ['Remake']), slot('d', ['ExpansionPack'])];

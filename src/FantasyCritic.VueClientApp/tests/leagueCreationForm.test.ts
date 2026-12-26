@@ -57,15 +57,33 @@ const stepFields = [
   'leagueYearSettings.scoringSystem',
   'leagueYearSettings.slots',
   'leagueYearSettings.slots.counterPickSlots',
+  'leagueYearSettings.slots.counterPickSlots[].canBeFilledStartingOnDate',
+  'leagueYearSettings.slots.counterPickSlots[].cannotBeFilledStartingOnDate',
   'leagueYearSettings.slots.counterPickSlots[].leagueSlotID',
+  'leagueYearSettings.slots.counterPickSlots[].opensStartingWithDraftID',
   'leagueYearSettings.slots.counterPickSlots[].requirements',
+  'leagueYearSettings.slots.counterPickSlots[].requirements.bannedTags',
+  'leagueYearSettings.slots.counterPickSlots[].requirements.mustBeReleasedAfterOrOnDate',
+  'leagueYearSettings.slots.counterPickSlots[].requirements.mustBeReleasedBeforeOrOnDate',
   'leagueYearSettings.slots.counterPickSlots[].requirements.requiredTags',
+  'leagueYearSettings.slots.counterPickSlots[].slotColor',
   'leagueYearSettings.slots.counterPickSlots[].slotName',
+  'leagueYearSettings.slots.counterPickSlots[].slotShortName',
+  'leagueYearSettings.slots.counterPickSlots[].usesCustomScores',
   'leagueYearSettings.slots.standardGameSlots',
+  'leagueYearSettings.slots.standardGameSlots[].canBeFilledStartingOnDate',
+  'leagueYearSettings.slots.standardGameSlots[].cannotBeFilledStartingOnDate',
   'leagueYearSettings.slots.standardGameSlots[].leagueSlotID',
+  'leagueYearSettings.slots.standardGameSlots[].opensStartingWithDraftID',
   'leagueYearSettings.slots.standardGameSlots[].requirements',
+  'leagueYearSettings.slots.standardGameSlots[].requirements.bannedTags',
+  'leagueYearSettings.slots.standardGameSlots[].requirements.mustBeReleasedAfterOrOnDate',
+  'leagueYearSettings.slots.standardGameSlots[].requirements.mustBeReleasedBeforeOrOnDate',
   'leagueYearSettings.slots.standardGameSlots[].requirements.requiredTags',
+  'leagueYearSettings.slots.standardGameSlots[].slotColor',
   'leagueYearSettings.slots.standardGameSlots[].slotName',
+  'leagueYearSettings.slots.standardGameSlots[].slotShortName',
+  'leagueYearSettings.slots.standardGameSlots[].usesCustomScores',
   'leagueYearSettings.tags',
   'leagueYearSettings.tags.banned',
   'leagueYearSettings.tags.required',
@@ -90,13 +108,13 @@ const stepFields = [
 
 // The fields of each page's saved form at the version below, its own under pageFields. When a form changes shape, bump
 // its version, so forms saved in the old shape are thrown away, then record the new fields and version here.
-const recordedLeagueVersion = 4;
+const recordedLeagueVersion = 5;
 const recordedLeagueFields = ['customRulesLeague', 'leagueName', 'publicLeague', 'testLeague'];
-const recordedConferenceVersion = 3;
+const recordedConferenceVersion = 4;
 const recordedConferenceFields = ['conferenceName', 'customRulesConference', 'primaryLeagueName'];
-const recordedRenewLeagueVersion = 2;
+const recordedRenewLeagueVersion = 3;
 const recordedRenewLeagueFields = ['leagueYearName'];
-const recordedRenewConferenceVersion = 1;
+const recordedRenewConferenceVersion = 2;
 
 function savedFields<P>(pageFields: P): string[] {
   const form: LeagueCreationForm<P> = { ...buildDefaultLeagueCreationSteps(2027), pageFields };

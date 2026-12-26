@@ -6,6 +6,7 @@ import type { BasicDataViewModel, LeagueSlotListsRequest, MasterGameTagViewModel
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
+import { slotRequest } from '../../slotRequest';
 
 function tag(name: string, readableName: string) {
   return { name, readableName, shortName: name, systemTagOnly: false, badgeColor: '000000', description: '', examples: [] } as unknown as MasterGameTagViewModel;
@@ -16,10 +17,10 @@ const remake = tag('Remake', 'Remake');
 
 const slots: LeagueSlotListsRequest = {
   standardGameSlots: [
-    { leagueSlotID: 'a', slotName: undefined, requirements: { requiredTags: [] } },
-    { leagueSlotID: 'b', slotName: 'Blast from the Past', requirements: { requiredTags: ['Remake'] } }
+    slotRequest({ leagueSlotID: 'a' }),
+    slotRequest({ leagueSlotID: 'b', slotName: 'Blast from the Past' }, { requiredTags: ['Remake'] })
   ],
-  counterPickSlots: [{ leagueSlotID: 'x', slotName: undefined, requirements: { requiredTags: [] } }]
+  counterPickSlots: [slotRequest({ leagueSlotID: 'x' })]
 };
 
 function mountEditor(largeScreen: boolean) {
@@ -84,7 +85,7 @@ describe('leagueSlotEditor', () => {
     const wrapper = mountEditor(true);
     await wrapper.find('#slotName').setValue('Wildcard');
     const [named, ...others] = wrapper.props('modelValue').standardGameSlots;
-    expect(named).toEqual({ leagueSlotID: 'a', slotName: 'Wildcard', requirements: { requiredTags: [] } });
+    expect(named).toEqual(slotRequest({ leagueSlotID: 'a', slotName: 'Wildcard' }));
     expect(others).toEqual([slots.standardGameSlots[1]]);
   });
 

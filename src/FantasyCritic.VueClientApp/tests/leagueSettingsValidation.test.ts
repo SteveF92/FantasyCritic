@@ -4,9 +4,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { ValidationField, ValidationForm } from '@/validation';
 import type { LeagueSlotRequest } from '@/api/clients';
 import { additionalCounterPicksLimit, counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { slotRequest } from './slotRequest';
 
 function newSlots(count: number, requiredTags: string[] = []): LeagueSlotRequest[] {
-  return Array.from({ length: count }, () => ({ requirements: { requiredTags } }));
+  return Array.from({ length: count }, () => slotRequest({}, { requiredTags }));
 }
 
 const validSettings = {
