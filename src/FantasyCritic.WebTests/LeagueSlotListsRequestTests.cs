@@ -10,9 +10,9 @@ namespace FantasyCritic.WebTests;
 [TestFixture]
 public class LeagueSlotListsRequestTests
 {
-    private static readonly LeagueSlot StandardSlot = new LeagueSlot(Guid.NewGuid(), false, 0, null, []);
-    private static readonly LeagueSlot SecondStandardSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-    private static readonly LeagueSlot CounterPickSlot = new LeagueSlot(Guid.NewGuid(), true, 0, null, []);
+    private static readonly LeagueSlot StandardSlot = BuildSlot(false, 0);
+    private static readonly LeagueSlot SecondStandardSlot = BuildSlot(false, 1);
+    private static readonly LeagueSlot CounterPickSlot = BuildSlot(true, 0);
     private static readonly IReadOnlyList<LeagueSlot> ExistingSlots = [StandardSlot, SecondStandardSlot, CounterPickSlot];
 
     [Test]
@@ -58,7 +58,7 @@ public class LeagueSlotListsRequestTests
     [Test]
     public void SlotIDsMatchExistingSlots_WithAnUnknownID_Fails()
     {
-        var otherLeagueSlot = new LeagueSlot(Guid.NewGuid(), false, 0, null, []);
+        var otherLeagueSlot = BuildSlot(false, 0);
         var request = new LeagueSlotListsRequest([ExistingSlot(StandardSlot), ExistingSlot(otherLeagueSlot)], [ExistingSlot(CounterPickSlot)]);
 
         Assert.That(request.SlotIDsMatchExistingSlots(ExistingSlots).IsFailure, Is.True);
@@ -80,7 +80,17 @@ public class LeagueSlotListsRequestTests
         Assert.That(request.SlotIDsMatchExistingSlots(ExistingSlots).IsFailure, Is.True);
     }
 
-    private static LeagueSlotRequest NewSlot() => new LeagueSlotRequest(null, null, new LeagueSlotRequirementsViewModel([]));
+    private static LeagueSlot BuildSlot(bool counterPick, int slotNumber)
+    {
+        return new LeagueSlot(Guid.NewGuid(), counterPick, slotNumber, null, null, null, false, null, null, null, null, null, [], []);
+    }
 
-    private static LeagueSlotRequest ExistingSlot(LeagueSlot slot) => new LeagueSlotRequest(slot.LeagueSlotID, null, new LeagueSlotRequirementsViewModel([]));
+    private static LeagueSlotRequest NewSlot() => BuildRequest(null);
+
+    private static LeagueSlotRequest ExistingSlot(LeagueSlot slot) => BuildRequest(slot.LeagueSlotID);
+
+    private static LeagueSlotRequest BuildRequest(Guid? leagueSlotID)
+    {
+        return new LeagueSlotRequest(leagueSlotID, null, null, null, false, null, null, null, new LeagueSlotRequirementsViewModel(null, null, [], []));
+    }
 }

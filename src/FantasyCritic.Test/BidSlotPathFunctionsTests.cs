@@ -265,7 +265,7 @@ public class BidSlotPathFunctionsTests
 
         return new PublisherGame(
             publisherID, Guid.NewGuid(), gameName,
-            _fixtureTimestamp, counterPick, null, false, null,
+            _fixtureTimestamp, counterPick, null, null, false, null,
             new MasterGameYear(masterGame, 2026),
             leagueSlotId, null, null, null, null, null);
     }

@@ -33,8 +33,8 @@ public class LegacyScoringTests
             null, null, null, 84.8095m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -54,8 +54,8 @@ public class LegacyScoringTests
             null, null, null, 84.8095m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, 83.8095m, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, 83.8095m, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -75,8 +75,8 @@ public class LegacyScoringTests
             null, null, null, 94.8125m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -96,8 +96,8 @@ public class LegacyScoringTests
             null, null, null, 65.8559m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -117,8 +117,8 @@ public class LegacyScoringTests
             null, null, null, 55.8559m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -138,8 +138,8 @@ public class LegacyScoringTests
             null, null, null, 45.8559m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -159,8 +159,8 @@ public class LegacyScoringTests
             null, null, null, 35.8559m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -180,8 +180,8 @@ public class LegacyScoringTests
             null, null, null, 25.8559m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -201,8 +201,8 @@ public class LegacyScoringTests
             null, null, null, 15.8559m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -222,8 +222,8 @@ public class LegacyScoringTests
             null, null, null, 5.8559m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -243,8 +243,8 @@ public class LegacyScoringTests
             null, null, null, null, false, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -264,8 +264,8 @@ public class LegacyScoringTests
             null, null, null, null, false, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), false, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, false, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 
@@ -285,8 +285,8 @@ public class LegacyScoringTests
             null, null, null, 65.8559m, true, null, "", "", "", fakeClock.GetCurrentInstant(), false, false, false, false,
             fakeClock.GetCurrentInstant(), EmptyUser, new List<MasterSubGame>(), new List<MasterGameTag>());
 
-        var leagueSlot = new LeagueSlot(Guid.NewGuid(), true, 1, null, []);
-        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, true, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
+        var leagueSlot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), true, 1, null, []);
+        PublisherGame testGame = new PublisherGame(Guid.NewGuid(), Guid.NewGuid(), "", pickupTime, true, null, null, false, null, new MasterGameYear(masterGame, 2018), leagueSlot.LeagueSlotID, null, null, null, null, null);
         PublisherSlot testSlot = new PublisherSlot(leagueSlot, testGame, null);
         decimal? fantasyPoints = testSlot.GetFantasyPoints(true, _releaseSystem, _scoringSystem, fakeToday);
 

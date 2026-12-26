@@ -265,9 +265,9 @@ public class SlotAssignmentFunctionsTests
     {
         var regularSlotCount = standardGames - specialSlotCount;
         var regularSlots = Enumerable.Range(0, regularSlotCount)
-            .Select(position => new LeagueSlot(GetSlotID(regularSlotIDs, position), false, position, null, []));
+            .Select(position => TestSlotCreationUtilities.BuildSlot(GetSlotID(regularSlotIDs, position), false, position, null, []));
         var specialSlots = Enumerable.Range(0, specialSlotCount)
-            .Select(position => new LeagueSlot(GetSlotID(specialSlotIDs, position), false, regularSlotCount + position, null,
+            .Select(position => TestSlotCreationUtilities.BuildSlot(GetSlotID(specialSlotIDs, position), false, regularSlotCount + position, null,
                 [MasterGameTagDictionary.TagDictionary["NG"]]));
         var leagueSlots = regularSlots.Concat(specialSlots).ToList();
 
@@ -345,7 +345,7 @@ public class SlotAssignmentFunctionsTests
 
         return new PublisherGame(
             publisherID, Guid.NewGuid(), gameName,
-            Instant.FromUtc(_year, 1, 1, 0, 0), false, null, false, null,
+            Instant.FromUtc(_year, 1, 1, 0, 0), false, null, null, false, null,
             new MasterGameYear(masterGame, 2026),
             leagueSlot.LeagueSlotID, null, null, null, null, null);
     }

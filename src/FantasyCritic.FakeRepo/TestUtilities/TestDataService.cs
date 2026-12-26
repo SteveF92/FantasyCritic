@@ -136,7 +136,7 @@ public class TestDataService
         var leagueYearEntities = GetLeagueYearEntities();
         var tagDictionary = tags.ToDictionary(x => x.Name);
         var leagueSlotEntityLookup = GetLeagueSlotEntities().ToLookup(x => new LeagueYearKey(x.LeagueID, x.Year));
-        var slotTagEntityLookup = GetLeagueSlotRequiresTagEntities().ToLookup(x => x.LeagueSlotID);
+        var slotTagEntityLookup = GetLeagueSlotEnforcesTagEntities().ToLookup(x => x.LeagueSlotID);
 
         return leagueYearEntities.ToDictionary(x => new LeagueYearKey(x.LeagueID, x.Year),
             x => BuildSlots(leagueSlotEntityLookup[new LeagueYearKey(x.LeagueID, x.Year)], slotTagEntityLookup, tagDictionary));
@@ -289,10 +289,11 @@ public class TestDataService
         return leagueSlots;
     }
 
-    private IReadOnlyList<LeagueSlotEnforcesTagEntity> GetLeagueSlotRequiresTagEntities()
+    private IReadOnlyList<LeagueSlotEnforcesTagEntity> GetLeagueSlotEnforcesTagEntities()
     {
         using var reader = new StreamReader(Path.Combine(_basePath, "LeagueSlotRequiresTags.csv"));
         using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
+        csv.Context.RegisterClassMap<LeagueSlotEnforcesTagEntityMap>();
         var slotTags = csv.GetRecords<LeagueSlotEnforcesTagEntity>().ToList();
         return slotTags;
     }
@@ -312,7 +313,14 @@ public class TestDataService
         return leagueSlotEntities
             .OrderBy(x => x.CounterPick)
             .ThenBy(x => x.SlotNumber)
-            .Select(x => x.ToDomain(slotTagEntityLookup[x.LeagueSlotID].Select(t => tagDictionary[t.Tag])))
+            .Select(x => x.ToDomain(GetTagsWithStatus(slotTagEntityLookup[x.LeagueSlotID], TagStatus.Required, tagDictionary),
+                GetTagsWithStatus(slotTagEntityLookup[x.LeagueSlotID], TagStatus.Banned, tagDictionary)))
             .ToList();
+    }
+
+    private static IEnumerable<MasterGameTag> GetTagsWithStatus(IEnumerable<LeagueSlotEnforcesTagEntity> slotTags, TagStatus status,
+        IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    {
+        return slotTags.Where(x => x.Status == status.Value).Select(x => tagDictionary[x.Tag]);
     }
 }

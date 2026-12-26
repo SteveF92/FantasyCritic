@@ -16,6 +16,7 @@ internal sealed class PublisherGameEntityMap : ClassMap<PublisherGameEntity>
     {
         AutoMap(CultureInfo.InvariantCulture);
         Map(m => m.DraftID).Ignore();
+        Map(m => m.ManualBonusFantasyPoints).Optional();
         Map(m => m.Timestamp).Convert(args => TimestampPattern.Parse(args.Row.GetField("Timestamp")!).GetValueOrThrow());
     }
 }

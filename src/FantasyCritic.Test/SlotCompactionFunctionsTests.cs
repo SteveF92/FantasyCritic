@@ -200,12 +200,12 @@ public class SlotCompactionFunctionsTests
     {
         var regularSlotCount = standardGames - specialSlotCount;
         var regularSlots = Enumerable.Range(0, regularSlotCount)
-            .Select(position => new LeagueSlot(Guid.NewGuid(), false, position, null, []));
+            .Select(position => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, position, null, []));
         var specialSlots = Enumerable.Range(0, specialSlotCount)
-            .Select(position => new LeagueSlot(Guid.NewGuid(), false, regularSlotCount + position, null,
+            .Select(position => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, regularSlotCount + position, null,
                 [MasterGameTagDictionary.TagDictionary["NG"]]));
         var counterPickSlots = Enumerable.Range(0, counterPicks)
-            .Select(position => new LeagueSlot(Guid.NewGuid(), true, position, null, []));
+            .Select(position => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), true, position, null, []));
         var leagueSlots = regularSlots.Concat(specialSlots).Concat(counterPickSlots).ToList();
 
         return new LeagueOptions(
@@ -238,7 +238,7 @@ public class SlotCompactionFunctionsTests
 
         return new PublisherGame(
             publisherID, Guid.NewGuid(), gameName,
-            Instant.FromUtc(_year, 1, 1, acquiredHour, 0), counterPick, null, false, null,
+            Instant.FromUtc(_year, 1, 1, acquiredHour, 0), counterPick, null, null, false, null,
             new MasterGameYear(masterGame, 2026),
             leagueSlot.LeagueSlotID, null, null, null, null, null);
     }
