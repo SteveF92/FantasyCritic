@@ -5,11 +5,34 @@ export function slotHasRequirements(requirements: LeagueSlotRequirementsViewMode
 }
 
 export function slotRequestFromViewModel(slot: LeagueSlotViewModel): LeagueSlotRequest {
-  return { leagueSlotID: slot.leagueSlotID, slotName: slot.slotName, requirements: { requiredTags: [...slot.requirements.requiredTags] } };
+  return {
+    leagueSlotID: slot.leagueSlotID,
+    slotName: slot.slotName,
+    slotShortName: slot.slotShortName,
+    slotColor: slot.slotColor,
+    usesCustomScores: slot.usesCustomScores,
+    opensStartingWithDraftID: slot.opensStartingWithDraftID,
+    canBeFilledStartingOnDate: slot.canBeFilledStartingOnDate,
+    cannotBeFilledStartingOnDate: slot.cannotBeFilledStartingOnDate,
+    requirements: {
+      mustBeReleasedBeforeOrOnDate: slot.requirements.mustBeReleasedBeforeOrOnDate,
+      mustBeReleasedAfterOrOnDate: slot.requirements.mustBeReleasedAfterOrOnDate,
+      requiredTags: [...slot.requirements.requiredTags],
+      bannedTags: [...slot.requirements.bannedTags]
+    }
+  };
 }
 
-export function newSlotRequest(requiredTags: string[] = []): LeagueSlotRequest {
-  return { leagueSlotID: undefined, slotName: undefined, requirements: { requiredTags: [...requiredTags] } };
+export function newSlotRequest(): LeagueSlotRequest {
+  return {
+    leagueSlotID: undefined,
+    slotName: undefined,
+    usesCustomScores: false,
+    requirements: {
+      requiredTags: [],
+      bannedTags: []
+    }
+  };
 }
 
 // New slots go after the last one without requirements, so special slots that sit at the end stay there.

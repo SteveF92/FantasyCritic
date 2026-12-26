@@ -66,13 +66,13 @@ export function computeSpecialSlots(standardGames: number, experienceLevel: Expe
   const ngfCount = Math.max(0, numberOfSpecialSlots - nonNgfCount);
 
   for (let i = 0; i < ngfCount; i++) {
-    slots.push({ requiredTags: ['NewGamingFranchise'] });
+    slots.push(buildNewSlotRequirements({ requiredTags: ['NewGamingFranchise'] }));
   }
   if (includeExpansion) {
-    slots.push({ requiredTags: ['ExpansionPack'] });
+    slots.push(buildNewSlotRequirements({ requiredTags: ['ExpansionPack'] }));
   }
   if (includeRemake) {
-    slots.push({ requiredTags: ['PartialRemake', 'Remake', 'Reimagining', 'DirectorsCut'] });
+    slots.push(buildNewSlotRequirements({ requiredTags: ['PartialRemake', 'Remake', 'Reimagining', 'DirectorsCut'] }));
   }
   return slots;
 }
@@ -82,16 +82,40 @@ export function computeSlots(standardGames: number, counterPicks: number, experi
   const specialSlots = computeSpecialSlots(standardGames, experienceLevel);
   const regularSlotCount = standardGames - specialSlots.length;
 
-  const regularSlots = Array.from({ length: regularSlotCount }, () => buildNewSlot([]));
-  const tagRestrictedSlots = specialSlots.map((specialSlot) => buildNewSlot(specialSlot.requiredTags));
+  const regularSlots = Array.from({ length: regularSlotCount }, () => buildNewSlot({}, {}));
+  const tagRestrictedSlots = specialSlots.map((specialSlot) => buildNewSlot({}, { requiredTags: specialSlot.requiredTags }));
   return {
     standardGameSlots: [...regularSlots, ...tagRestrictedSlots],
-    counterPickSlots: Array.from({ length: counterPicks }, () => buildNewSlot([]))
+    counterPickSlots: Array.from({ length: counterPicks }, () => buildNewSlot({}, {}))
   };
 }
 
-function buildNewSlot(requiredTags: string[]): LeagueSlotRequest {
-  return { leagueSlotID: undefined, slotName: undefined, requirements: { requiredTags: [...requiredTags] } };
+function buildNewSlot(slotSettings: Partial<LeagueSlotRequest>, requirements: Partial<LeagueSlotRequirementsViewModel>): LeagueSlotRequest {
+  return {
+    leagueSlotID: undefined,
+    slotName: slotSettings.slotName,
+    slotShortName: slotSettings.slotShortName,
+    slotColor: slotSettings.slotColor,
+    usesCustomScores: slotSettings.usesCustomScores ?? false,
+    opensStartingWithDraftID: slotSettings.opensStartingWithDraftID,
+    canBeFilledStartingOnDate: slotSettings.canBeFilledStartingOnDate,
+    cannotBeFilledStartingOnDate: slotSettings.cannotBeFilledStartingOnDate,
+    requirements: {
+      mustBeReleasedBeforeOrOnDate: requirements.mustBeReleasedBeforeOrOnDate,
+      mustBeReleasedAfterOrOnDate: requirements.mustBeReleasedAfterOrOnDate,
+      requiredTags: [...(requirements?.requiredTags ?? [])],
+      bannedTags: [...(requirements?.bannedTags ?? [])]
+    }
+  };
+}
+
+function buildNewSlotRequirements(requirements: Partial<LeagueSlotRequirementsViewModel>): LeagueSlotRequirementsViewModel {
+  return {
+    mustBeReleasedBeforeOrOnDate: requirements.mustBeReleasedBeforeOrOnDate,
+    mustBeReleasedAfterOrOnDate: requirements.mustBeReleasedAfterOrOnDate,
+    requiredTags: [...(requirements?.requiredTags ?? [])],
+    bannedTags: [...(requirements?.bannedTags ?? [])]
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -78,6 +78,11 @@ function buildSlot(slot: LeagueSlotRequest, index: number, counterPick: boolean)
       counterPick,
       slotNumber: index + 1,
       slotName: slot.slotName,
+      slotShortName: slot.slotShortName,
+      slotColor: slot.slotColor,
+      usesCustomScores: slot.usesCustomScores,
+      canBeFilledStartingOnDate: slot.canBeFilledStartingOnDate,
+      cannotBeFilledStartingOnDate: slot.cannotBeFilledStartingOnDate,
       requirements: slot.requirements
     },
     publisherGame: undefined,
