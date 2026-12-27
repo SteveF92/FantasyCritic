@@ -10,7 +10,7 @@
         <span v-if="publisherGame" class="visually-hidden">{{ publisherGame.gameName }}</span>
       </b-button>
       <b-button v-if="heldSlot && gameSlot && !gameSlot.leagueSlot.counterPick" variant="success" class="move-button outlined-text me-1" @click="placeGame">Here</b-button>
-      <slotTypeBadge v-if="gameSlot && (hasSpecialSlots || gameSlot.leagueSlot.counterPick)" :game-slot="gameSlot"></slotTypeBadge>
+      <slotTypeBadge v-if="gameSlot && (hasSpecialSlots || gameSlot.leagueSlot.counterPick)" :league-slot="gameSlot.leagueSlot"></slotTypeBadge>
       <b-popover v-if="!gameSlot" placement="top" title="Dropped" teleport-to="body">
         <template #target>
           <span class="badge tag-badge dropped-badge mg-badge-text">

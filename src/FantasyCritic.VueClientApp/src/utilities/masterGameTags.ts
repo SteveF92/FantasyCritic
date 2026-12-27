@@ -39,20 +39,14 @@ export function splitTextAtTag(text: string, readableName: string): TextAroundTa
 }
 
 export function getMultiBadgeColor(tagNames: string[]): CSSProperties {
-  let colorString = '';
-  const stripeWidth = 100.0 / tagNames.length;
-  for (let i = 0; i < tagNames.length; i++) {
-    const tag = getMatchingTag(tagNames[i]);
-    const badgeColor = tag.badgeColor;
+  return getStripedBackground(tagNames.map((tagName) => `#${getMatchingTag(tagName).badgeColor}`));
+}
 
-    colorString += `#${badgeColor} ${i * stripeWidth}%, #${badgeColor} ${(i + 1) * stripeWidth}%,`;
-  }
-
-  colorString = colorString.substring(0, colorString.length - 1);
-  const backGroundString = `linear-gradient(135deg, ${colorString})`;
-
+export function getStripedBackground(colors: string[]): CSSProperties {
+  const stripeWidth = 100.0 / colors.length;
+  const stripes = colors.map((color, i) => `${color} ${i * stripeWidth}%, ${color} ${(i + 1) * stripeWidth}%`);
   return {
-    backgroundImage: backGroundString,
+    backgroundImage: `linear-gradient(135deg, ${stripes.join(',')})`,
     color: 'white'
   };
 }

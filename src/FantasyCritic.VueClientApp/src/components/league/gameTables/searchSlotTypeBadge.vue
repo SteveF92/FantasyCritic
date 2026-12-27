@@ -7,7 +7,7 @@
     </span>
     <masterGameTagBadge v-else-if="gameSlot.requiredTags.length === 1" :tag-name="gameSlot.requiredTags[0]" short no-popover class="search-tag"></masterGameTagBadge>
     <span v-else class="badge tag-badge search-tag" :style="getMultiBadgeColor(gameSlot.requiredTags)">
-      <span aria-hidden="true">FLX</span>
+      <span aria-hidden="true">FLEX</span>
       <span class="visually-hidden">Flex Slot: {{ flexTagNames }}</span>
     </span>
   </button>

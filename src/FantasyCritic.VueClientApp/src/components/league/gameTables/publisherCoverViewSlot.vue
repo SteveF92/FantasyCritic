@@ -1,6 +1,6 @@
 <template>
-  <div class="slot-area" :style="slotColor">
-    <slotTypeBadge class="header-badge" :game-slot="gameSlot" hide-background></slotTypeBadge>
+  <div class="slot-area" :style="getSlotBackground(gameSlot.leagueSlot)">
+    <slotTypeBadge class="header-badge" :league-slot="gameSlot.leagueSlot" hide-background></slotTypeBadge>
     <div class="game-image-area" :class="{ 'small-game-image-area': useSmallImages }">
       <masterGamePopover v-if="masterGame" :master-game="masterGame" hide-image>
         <img v-if="ggCoverArtLink" :src="ggCoverArtLink" :alt="masterGame.gameName" class="game-image" />
@@ -31,15 +31,14 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, type CSSProperties, type PropType } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
 import type { MasterGameYearViewModel, PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clients';
 import { formatPublisherGameReleaseDate, roundNumber } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
-import { slotHasRequirements } from '@/utilities/leagueSlots';
-import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
+import { getSlotBackground } from '@/utilities/leagueSlots';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
@@ -83,32 +82,11 @@ export default defineComponent({
       }
 
       return getGGCoverArtLinkForGame(this.masterGame, width);
-    },
-    slotColor(): CSSProperties {
-      if (this.gameSlot.leagueSlot.counterPick) {
-        return {
-          backgroundColor: '#aa1e1e'
-        };
-      }
-
-      if (!slotHasRequirements(this.gameSlot.leagueSlot.requirements)) {
-        return {
-          backgroundColor: '#cccccc'
-        };
-      }
-
-      if (this.gameSlot.leagueSlot.requirements.requiredTags.length === 1) {
-        const singleTag = getMatchingTag(this.gameSlot.leagueSlot.requirements.requiredTags[0]);
-        return {
-          backgroundColor: '#' + singleTag.badgeColor
-        };
-      }
-
-      return getMultiBadgeColor(this.gameSlot.leagueSlot.requirements.requiredTags);
     }
   },
   methods: {
     formatPublisherGameReleaseDate,
+    getSlotBackground,
     roundNumber
   }
 });

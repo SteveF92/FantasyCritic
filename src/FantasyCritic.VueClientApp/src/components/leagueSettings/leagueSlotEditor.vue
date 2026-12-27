@@ -12,9 +12,8 @@
             <tr class="slot-row" :class="{ 'selected-row': row.key === shownRow?.key }" @click="selectRow(row)">
               <td>
                 <div class="slot-cell">
-                  <slotTypeBadge :game-slot="row"></slotTypeBadge>
+                  <slotTypeBadge :league-slot="row.leagueSlot"></slotTypeBadge>
                   <button type="button" class="slot-button" :aria-pressed="row.key === shownRow?.key">{{ row.slot.slotName || row.title }}</button>
-                  <font-awesome-icon icon="pen" size="sm" class="edit-icon" />
                 </div>
               </td>
             </tr>
@@ -28,20 +27,21 @@
       </table>
     </div>
     <leagueSlotForm
-      v-if="formBeside && shownRow"
-      :key="shownRow.key"
+      v-for="row in besideRows"
+      :key="row.key"
       class="beside-form"
-      :model-value="shownRow.slot"
-      :title="shownRow.title"
-      :counter-pick="shownRow.leagueSlot.counterPick"
-      @update:model-value="updateShownSlot"></leagueSlotForm>
+      :model-value="row.slot"
+      :title="row.title"
+      :counter-pick="row.leagueSlot.counterPick"
+      @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
-import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotViewModel } from '@/api/clients';
+import type { LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
+import { DisplayedLeagueSlot } from '@/types/vueTypes';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import LeagueSlotForm from '@/components/leagueSettings/leagueSlotForm.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery';
@@ -51,7 +51,7 @@ interface SlotRow {
   title: string;
   index: number;
   slot: LeagueSlotRequest;
-  leagueSlot: Pick<LeagueSlotViewModel, 'counterPick' | 'requirements'>;
+  leagueSlot: DisplayedLeagueSlot;
 }
 
 interface LeagueSlotEditorData {
@@ -64,7 +64,7 @@ function slotRows(slots: LeagueSlotRequest[], counterPick: boolean): SlotRow[] {
     title: `${counterPick ? 'Counter Pick' : 'Game'} ${index + 1}`,
     index,
     slot,
-    leagueSlot: { counterPick, requirements: slot.requirements }
+    leagueSlot: { ...slot, counterPick }
   }));
 }
 
@@ -96,17 +96,16 @@ export default defineComponent({
     shownRow(): SlotRow | undefined {
       const selected = this.rows.find((row) => row.key === this.selectedKey);
       return selected ?? (this.formBeside ? this.rows[0] : undefined);
+    },
+    // A list of one, so that the form's updates go to the row it was made for, even one sent as another row is selected.
+    besideRows(): SlotRow[] {
+      return this.formBeside && this.shownRow ? [this.shownRow] : [];
     }
   },
   methods: {
     selectRow(row: SlotRow): void {
       const closes = !this.formBeside && this.selectedKey === row.key;
       this.selectedKey = closes ? null : row.key;
-    },
-    updateShownSlot(slot: LeagueSlotRequest): void {
-      if (this.shownRow) {
-        this.updateSlot(this.shownRow, slot);
-      }
     },
     updateSlot(row: SlotRow, slot: LeagueSlotRequest): void {
       const list = row.leagueSlot.counterPick ? 'counterPickSlots' : 'standardGameSlots';
@@ -180,10 +179,5 @@ export default defineComponent({
   color: inherit;
   text-align: left;
   overflow-wrap: anywhere;
-}
-
-.edit-icon {
-  margin: 0 0.25rem;
-  opacity: 0.6;
 }
 </style>

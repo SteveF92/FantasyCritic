@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils';
 
 import type { BasicDataViewModel, LeagueSlotListsRequest, MasterGameTagViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
+import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 import { slotRequest } from '../../slotRequest';
@@ -30,7 +31,7 @@ function mountEditor(largeScreen: boolean) {
       modelValue: slots,
       'onUpdate:modelValue': (modelValue: LeagueSlotListsRequest) => wrapper.setProps({ modelValue })
     },
-    global: { stubs: { SlotTypeBadge: true, MasterGameTagSelector: true, FontAwesomeIcon: true } }
+    global: { stubs: { SlotTypeBadge: true, MasterGameTagSelector: true } }
   });
   return wrapper;
 }
@@ -43,6 +44,10 @@ function rowNames(wrapper: Editor): string[] {
 
 function pressedRows(wrapper: Editor): string[] {
   return wrapper.findAll('.slot-button[aria-pressed="true"]').map((button) => button.text());
+}
+
+function tagSelector(wrapper: Editor, id: string) {
+  return wrapper.findAllComponents(MasterGameTagSelector).find((selector) => selector.props('id') === id);
 }
 
 describe('leagueSlotEditor', () => {
@@ -89,6 +94,12 @@ describe('leagueSlotEditor', () => {
     expect(others).toEqual([slots.standardGameSlots[1]]);
   });
 
+  it("gives the slot's badge the name being typed", async () => {
+    const wrapper = mountEditor(true);
+    await wrapper.find('#slotName').setValue('Wildcard');
+    expect(wrapper.findAllComponents(SlotTypeBadge).map((badge) => badge.props('leagueSlot').slotName)).toEqual(['Wildcard', 'Blast from the Past', undefined]);
+  });
+
   it('trims a name, and clears one that is only spaces', async () => {
     const wrapper = mountEditor(true);
     const input = wrapper.find('#slotName');
@@ -101,19 +112,130 @@ describe('leagueSlotEditor', () => {
     expect(wrapper.props('modelValue').standardGameSlots[0].slotName).toBeUndefined();
   });
 
+  it('makes a short name upper case as it is typed, leaving the cursor where it was', async () => {
+    const wrapper = mountEditor(true);
+    const input = wrapper.find<HTMLInputElement>('#slotShortName');
+    await input.setValue('WLD');
+
+    input.element.value = 'WiLD';
+    input.element.setSelectionRange(2, 2);
+    await input.trigger('input');
+    expect(input.element.value).toBe('WILD');
+    expect(input.element.selectionStart).toBe(2);
+    expect(wrapper.props('modelValue').standardGameSlots[0].slotShortName).toBe('WILD');
+    expect(wrapper.findAllComponents(SlotTypeBadge)[0].props('leagueSlot').slotShortName).toBe('WILD');
+  });
+
+  it('keeps a short name within its length when upper case is longer', async () => {
+    const wrapper = mountEditor(true);
+    await wrapper.find('#slotShortName').setValue('straße');
+    expect(wrapper.props('modelValue').standardGameSlots[0].slotShortName).toBe('STRASS');
+  });
+
+  it('trims a short name, and clears one that is only spaces', async () => {
+    const wrapper = mountEditor(true);
+    const input = wrapper.find('#slotShortName');
+    await input.setValue(' WLD ');
+    await input.trigger('change');
+    expect(wrapper.props('modelValue').standardGameSlots[0].slotShortName).toBe('WLD');
+
+    await input.setValue('   ');
+    await input.trigger('change');
+    expect(wrapper.props('modelValue').standardGameSlots[0].slotShortName).toBeUndefined();
+  });
+
+  it('describes a slot, keeping line breaks, trimming the ends and clearing one that is only spaces', async () => {
+    const wrapper = mountEditor(true);
+    const textarea = wrapper.find('#slotDescription');
+    await textarea.setValue(' Anything goes.\nEven a port. ');
+    await textarea.trigger('change');
+    expect(wrapper.props('modelValue').standardGameSlots).toEqual([
+      slotRequest({ leagueSlotID: 'a', slotDescription: 'Anything goes.\nEven a port.' }),
+      slots.standardGameSlots[1]
+    ]);
+
+    await textarea.setValue('   ');
+    await textarea.trigger('change');
+    expect(wrapper.props('modelValue').standardGameSlots[0].slotDescription).toBeUndefined();
+  });
+
+  // A browser sends the name box's last change event while the form is being removed, if the box still has focus.
+  it("starts the color at the slot's usual one, saves a chosen one without its #, and goes back when it is cleared", async () => {
+    const wrapper = mountEditor(true);
+    const input = wrapper.find<HTMLInputElement>('#slotColor');
+    const clearButton = () => wrapper.find('.color-input button');
+    expect(input.element.value).toBe('#cccccc');
+    expect(clearButton().exists()).toBe(false);
+
+    await input.setValue('#12ab34');
+    expect(wrapper.props('modelValue').standardGameSlots[0].slotColor).toBe('12ab34');
+    expect(input.element.value).toBe('#12ab34');
+
+    await clearButton().trigger('click');
+    expect(wrapper.props('modelValue')).toEqual(slots);
+    expect(input.element.value).toBe('#cccccc');
+    expect(clearButton().exists()).toBe(false);
+  });
+
+  it('turns custom scores on and off', async () => {
+    const wrapper = mountEditor(true);
+    const checkbox = wrapper.find('.beside-form input[type="checkbox"]');
+    await checkbox.setValue(true);
+    expect(wrapper.props('modelValue').standardGameSlots).toEqual([slotRequest({ leagueSlotID: 'a', usesCustomScores: true }), slots.standardGameSlots[1]]);
+
+    await checkbox.setValue(false);
+    expect(wrapper.props('modelValue')).toEqual(slots);
+  });
+
+  it('saves a last change to the slot it was typed for, not the one just selected', async () => {
+    const wrapper = mountEditor(true);
+    const input = wrapper.find<HTMLInputElement>('#slotName');
+    await input.setValue('Wildcard ');
+    const parent = wrapper.find('.beside-form').element.parentElement!;
+    vi.spyOn(parent, 'removeChild').mockImplementation((child) => {
+      input.element.dispatchEvent(new Event('change'));
+      return Node.prototype.removeChild.call(parent, child) as typeof child;
+    });
+
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    expect(pressedRows(wrapper)).toEqual(['Blast from the Past']);
+    expect(wrapper.props('modelValue').standardGameSlots).toEqual([slotRequest({ leagueSlotID: 'a', slotName: 'Wildcard' }), slots.standardGameSlots[1]]);
+  });
+
   it("sets a slot's required tags, and warns about Port", async () => {
     const wrapper = mountEditor(true);
     expect(wrapper.text()).not.toContain("don't allow the tag 'Port'");
 
-    await wrapper.findComponent(MasterGameTagSelector).vm.$emit('update:modelValue', [port, remake]);
+    await tagSelector(wrapper, 'slotRequiredTags')!.vm.$emit('update:modelValue', [port, remake]);
     expect(wrapper.props('modelValue').standardGameSlots[0].requirements.requiredTags).toEqual(['Port', 'Remake']);
     expect(wrapper.text()).toContain("don't allow the tag 'Port'");
   });
 
-  it('lets a counter pick have a name but no tags', async () => {
+  it("sets a slot's banned tags, and doesn't offer the tags of one list in the other", async () => {
+    const wrapper = mountEditor(true);
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    expect(tagSelector(wrapper, 'slotBannedTags')!.props('excludedTagNames')).toEqual(['Remake']);
+
+    await tagSelector(wrapper, 'slotBannedTags')!.vm.$emit('update:modelValue', [port]);
+    expect(wrapper.props('modelValue').standardGameSlots[1].requirements).toMatchObject({ requiredTags: ['Remake'], bannedTags: ['Port'] });
+    expect(tagSelector(wrapper, 'slotRequiredTags')!.props('excludedTagNames')).toEqual(['Port']);
+  });
+
+  it('warns about a tag that is both required and banned', async () => {
+    const wrapper = mountEditor(true);
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    expect(wrapper.find('.alert').exists()).toBe(false);
+
+    await tagSelector(wrapper, 'slotBannedTags')!.vm.$emit('update:modelValue', [remake]);
+    expect(wrapper.find('.alert').text()).toContain('Remake');
+  });
+
+  it('lets a counter pick have a name and tags', async () => {
     const wrapper = mountEditor(true);
     await wrapper.findAll('.slot-button')[2].trigger('click');
-    expect(wrapper.findComponent(MasterGameTagSelector).exists()).toBe(false);
+    await tagSelector(wrapper, 'slotRequiredTags')!.vm.$emit('update:modelValue', [remake]);
+    await tagSelector(wrapper, 'slotBannedTags')!.vm.$emit('update:modelValue', [port]);
+    expect(wrapper.props('modelValue').counterPickSlots[0].requirements).toMatchObject({ requiredTags: ['Remake'], bannedTags: ['Port'] });
 
     await wrapper.find('#slotName').setValue('Nemesis');
     expect(wrapper.props('modelValue').counterPickSlots[0].slotName).toBe('Nemesis');

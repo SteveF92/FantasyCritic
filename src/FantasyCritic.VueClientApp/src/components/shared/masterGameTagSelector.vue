@@ -24,6 +24,7 @@ export default defineComponent({
     modelValue: { type: Array as PropType<MasterGameTagViewModel[]>, required: true },
     id: { type: String, default: undefined },
     includeSystem: { type: Boolean },
+    excludedTagNames: { type: Array as PropType<string[]>, default: () => [] },
     size: { type: String as PropType<Size>, default: undefined }
   },
   emits: {
@@ -31,11 +32,7 @@ export default defineComponent({
   },
   computed: {
     tagOptions(): MasterGameTagViewModel[] {
-      const interLeagueStore = useInterLeagueStore();
-      if (this.includeSystem) {
-        return interLeagueStore.allTags;
-      }
-      return interLeagueStore.allTags.filter((x) => !x.systemTagOnly);
+      return useInterLeagueStore().allTags.filter((x) => (this.includeSystem || !x.systemTagOnly) && !this.excludedTagNames.includes(x.name));
     },
     computedModelValue: {
       get(): MasterGameTagViewModel[] {

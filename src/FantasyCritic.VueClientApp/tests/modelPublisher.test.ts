@@ -32,6 +32,13 @@ describe('buildModelPublisher', () => {
     expect(buildModelPublisher(standard.settings, standard.drafts, 'Publisher', 'Player').leagueYear.settings.hasSpecialSlots).toBe(true);
   });
 
+  it.each([{ usesCustomScores: true }, { requirements: { requiredTags: [], bannedTags: ['Port'] } }])('has special slots when one has %o', (slotSettings) => {
+    const { settings, drafts } = computePreset('Standard', 'Beginner', 8, 2027);
+    const standardGameSlots = settings.slots.standardGameSlots.with(0, { ...settings.slots.standardGameSlots[0], ...slotSettings });
+    const withSpecialSlot = { ...settings, slots: { ...settings.slots, standardGameSlots } };
+    expect(buildModelPublisher(withSpecialSlot, drafts, 'Publisher', 'Player').leagueYear.settings.hasSpecialSlots).toBe(true);
+  });
+
   it('names the drafted slots, then the pickups, and warns only on pickup counter picks', () => {
     const { settings, drafts } = computePreset('Standard', 'Beginner', 8, 2027);
     const counterPickSlots = [...settings.slots.counterPickSlots, ...settings.slots.counterPickSlots];

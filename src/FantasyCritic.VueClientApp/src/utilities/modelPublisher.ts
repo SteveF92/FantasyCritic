@@ -107,7 +107,7 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, drafts:
   const standardSlots = settings.slots.standardGameSlots.map((slot, index) => buildSlot(slot, index, false));
   const counterPickSlots = settings.slots.counterPickSlots.map((slot, index) => buildSlot(slot, index, true));
   const split = countRosterSplit(settings, drafts);
-  const hasSpecialSlots = settings.slots.standardGameSlots.some((slot) => slotHasRequirements(slot.requirements));
+  const hasSpecialSlots = settings.slots.standardGameSlots.some((slot) => slot.usesCustomScores || slotHasRequirements(slot.requirements));
   const lines = Object.fromEntries([...buildLines(standardSlots, split.draftedGames, false, hasSpecialSlots), ...buildLines(counterPickSlots, split.draftedCounterPicks, true, false)]);
 
   const publisher: PublisherViewModel = {

@@ -1,63 +1,119 @@
 <template>
   <span>
-    <template v-if="hasRequirements">
-      <masterGameTagBadge v-if="gameSlot.leagueSlot.requirements.requiredTags.length === 1" :tag-name="gameSlot.leagueSlot.requirements.requiredTags[0]" short class="slot-badge"></masterGameTagBadge>
-      <b-popover v-else placement="top" title="Flex Slot" teleport-to="body">
-        <template #target>
-          <span class="badge tag-badge slot-badge mg-badge-text" :style="getMultiBadgeColor(gameSlot.leagueSlot.requirements.requiredTags)" :class="{ 'no-background': hideBackground }">
-            <span aria-hidden="true">FLX</span>
-            <span class="visually-hidden">Flex Slot</span>
-          </span>
+    <b-popover placement="top" :title="title" lazy teleport-to="body">
+      <template #target="{ id, active }">
+        <span class="badge tag-badge slot-badge mg-badge-text" :style="hideBackground ? undefined : getSlotBackground(leagueSlot)" tabindex="0" :aria-describedby="active ? id : undefined">
+          <span aria-hidden="true">{{ leagueSlot.slotShortName ?? kind.shortName }}</span>
+          <font-awesome-icon v-if="bannedTags.length > 0" icon="ban" class="badge-icon" />
+          <font-awesome-icon v-if="leagueSlot.usesCustomScores" icon="pen" class="badge-icon" />
+          <span class="visually-hidden">{{ title }}</span>
+        </span>
+      </template>
+
+      <p v-if="leagueSlot.slotDescription" class="preserve-whitespace">{{ leagueSlot.slotDescription }}</p>
+      <p v-if="leagueSlot.usesCustomScores">This slot uses a custom scoring system, which is determined by your league.</p>
+      <p v-if="leagueSlot.counterPick">This slot is for counter picks, which are bets against a game. See the FAQ for more details.</p>
+
+      <p v-if="bannedTags.length === 1">This slot specifically bans games with the '{{ bannedTags[0].readableName }}' tag.</p>
+      <p v-if="bannedTags.length > 1">This slot specifically bans games with any of the following tags: {{ bannedTags.map((tag) => `'${tag.readableName}'`).join(', ') }}.</p>
+
+      <template v-if="singleTag">
+        <p v-if="leagueSlot.slotDescription || leagueSlot.usesCustomScores || leagueSlot.counterPick || bannedTags.length > 0" class="tag-heading">
+          <strong>{{ singleTag.readableName }}</strong>
+        </p>
+        <p>{{ singleTag.description }}</p>
+        <template v-if="singleTag.examples.length > 0">
+          <h6>Examples</h6>
+          <ul>
+            <li v-for="example in singleTag.examples" :key="example">{{ example }}</li>
+          </ul>
         </template>
+      </template>
+      <template v-else-if="requiredTags.length > 1">
         <p>A game in this slot must have at least one of these tags:</p>
         <ul>
-          <li v-for="tagName in gameSlot.leagueSlot.requirements.requiredTags" :key="tagName">{{ getMatchingTag(tagName).readableName }}</li>
+          <li v-for="tag in requiredTags" :key="tag.name">{{ tag.readableName }}</li>
         </ul>
-      </b-popover>
-    </template>
-    <span v-if="!hasRequirements && !gameSlot.leagueSlot.counterPick" v-b-popover.hover.focus.top="regularText" class="badge tag-badge regular-slot-badge slot-badge mg-badge-text">
-      <span aria-hidden="true">REG</span>
-      <span class="visually-hidden">{{ regularText.title }}</span>
-    </span>
-    <span v-if="!hasRequirements && gameSlot.leagueSlot.counterPick" v-b-popover.hover.focus.top="counterPickText" class="badge tag-badge counter-pick-badge slot-badge mg-badge-text">
-      <span aria-hidden="true">CPK</span>
-      <span class="visually-hidden">{{ counterPickText.title }}</span>
-    </span>
+      </template>
+      <p v-else-if="!leagueSlot.counterPick && !leagueSlot.slotDescription && bannedTags.length === 0">
+        This slot has no special requirements, so it follows the normal eligibility rules for the league.
+      </p>
+    </b-popover>
   </span>
 </template>
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
-import type { LeagueSlotViewModel } from '@/api/clients';
-import type { PopoverContent } from '@/types/vueTypes';
-import { slotHasRequirements } from '@/utilities/leagueSlots';
-import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
-import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
+import type { MasterGameTagViewModel } from '@/api/clients';
+import type { DisplayedLeagueSlot } from '@/types/vueTypes';
+import { getSlotBackground } from '@/utilities/leagueSlots';
+import { getMatchingTag } from '@/utilities/masterGameTags';
+
+interface SlotKind {
+  name: string;
+  shortName: string;
+}
 
 export default defineComponent({
-  setup() {
-    const regularText: PopoverContent = {
-      title: 'Regular Slot',
-      body: 'This slot has no special requirements, so it follows the normal eligibility rules for the league.'
-    };
-    const counterPickText: PopoverContent = {
-      title: 'Counter Pick',
-      body: 'This slot is for counter picks, which are bets against a game. See the FAQ for more details.'
-    };
-    return { regularText, counterPickText, getMatchingTag, getMultiBadgeColor };
-  },
-  components: {
-    MasterGameTagBadge
-  },
   props: {
-    gameSlot: { type: Object as PropType<{ leagueSlot: Pick<LeagueSlotViewModel, 'counterPick' | 'requirements'> }>, required: true },
+    leagueSlot: { type: Object as PropType<DisplayedLeagueSlot>, required: true },
     hideBackground: { type: Boolean }
   },
   computed: {
-    hasRequirements(): boolean {
-      return slotHasRequirements(this.gameSlot.leagueSlot.requirements);
+    requiredTags(): MasterGameTagViewModel[] {
+      return this.leagueSlot.requirements.requiredTags.map((tagName) => getMatchingTag(tagName));
+    },
+    bannedTags(): MasterGameTagViewModel[] {
+      return this.leagueSlot.requirements.bannedTags.map((tagName) => getMatchingTag(tagName));
+    },
+    singleTag(): MasterGameTagViewModel | undefined {
+      return this.requiredTags.length === 1 ? this.requiredTags[0] : undefined;
+    },
+    singleBannedTag(): MasterGameTagViewModel | undefined {
+      return this.bannedTags.length === 1 ? this.bannedTags[0] : undefined;
+    },
+    kind(): SlotKind {
+      if (this.leagueSlot.counterPick) {
+        return { name: this.counterPickName, shortName: 'CPK' };
+      }
+      if (this.singleTag) {
+        return { name: this.singleTag.readableName, shortName: this.singleTag.shortName };
+      }
+      if (this.requiredTags.length > 0) {
+        return { name: 'Flex Slot', shortName: 'FLEX' };
+      }
+      if (this.singleBannedTag) {
+        return { name: `No ${this.singleBannedTag.readableName}`, shortName: 'LTD' };
+      }
+      return this.bannedTags.length > 0 ? { name: 'Tag Limited Slot', shortName: 'LTD' } : { name: 'Regular Slot', shortName: 'REG' };
+    },
+    counterPickName(): string {
+      if (this.singleTag) {
+        return `Counter Pick - ${this.singleTag.readableName}`;
+      }
+      if (this.requiredTags.length > 0) {
+        return 'Counter Pick - Flex';
+      }
+      if (this.singleBannedTag) {
+        return `Counter Pick - No ${this.singleBannedTag.readableName}`;
+      }
+      return this.bannedTags.length > 0 ? 'Counter Pick - Tag Limited' : 'Counter Pick';
+    },
+    title(): string {
+      const slotName = this.leagueSlot.slotName;
+      if (!slotName) {
+        return this.kind.name;
+      }
+      if (this.leagueSlot.counterPick) {
+        return `Counter Pick - ${slotName}`;
+      }
+      const isAboutOneTag = this.singleTag || (this.requiredTags.length === 0 && this.singleBannedTag);
+      return isAboutOneTag ? `${slotName} - ${this.kind.name}` : slotName;
     }
+  },
+  methods: {
+    getSlotBackground
   }
 });
 </script>
@@ -68,16 +124,19 @@ export default defineComponent({
   margin-right: 8px;
 }
 
-.regular-slot-badge {
-  background-color: #cccccc;
+.badge-icon {
+  margin-left: 4px;
 }
 
-.counter-pick-badge {
-  background-color: #aa1e1e;
+/* The same black outline as the badge's text, which a text shadow can't give an icon. */
+.badge-icon :deep(path) {
+  stroke: black;
+  stroke-width: 75px;
+  paint-order: stroke;
 }
 
-.no-background {
-  background-color: transparent !important;
-  background-image: none !important;
+.tag-heading {
+  padding-top: 1rem;
+  border-top: 1px solid var(--bs-white);
 }
 </style>

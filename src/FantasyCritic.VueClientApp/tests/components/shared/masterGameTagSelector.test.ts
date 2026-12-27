@@ -32,6 +32,12 @@ describe('masterGameTagSelector', () => {
     wrapper.unmount();
   });
 
+  it("doesn't offer excluded tags, but still shows one that is already chosen", () => {
+    const wrapper = mount(MasterGameTagSelector, { props: { modelValue: [port], excludedTagNames: ['Port'] }, global: { stubs: { FontAwesomeIcon: true } } });
+    expect(wrapper.vm.tagOptions).toEqual([remaster]);
+    expect(wrapper.find('button[aria-label="Remove Port"]').exists()).toBe(true);
+  });
+
   it("removes a tag through its badge's remove button", async () => {
     const wrapper = mountSelector([port, remaster]);
     await wrapper.find('button[aria-label="Remove Port"]').trigger('click');

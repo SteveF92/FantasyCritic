@@ -79,7 +79,7 @@ public class LeagueSlot : IEquatable<LeagueSlot>
         {
             if (RequiredTags.Count > 1)
             {
-                slotType = "FLX";
+                slotType = "FLEX";
             }
             else
             {

@@ -1,7 +1,38 @@
+import type { CSSProperties } from 'vue';
+
 import type { LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel } from '@/api/clients';
+import type { DisplayedLeagueSlot } from '@/types/vueTypes';
+import { getMatchingTag, getMultiBadgeColor, getStripedBackground } from '@/utilities/masterGameTags';
 
 export function slotHasRequirements(requirements: LeagueSlotRequirementsViewModel): boolean {
-  return requirements.requiredTags.length > 0;
+  return requirements.requiredTags.length > 0 || requirements.bannedTags.length > 0;
+}
+
+const counterPickColor = '#aa1e1e';
+
+// The first color stands for a slot with stripes.
+export function getSlotColor(slot: DisplayedLeagueSlot): string {
+  if (slot.slotColor) {
+    return `#${slot.slotColor}`;
+  }
+  if (slot.counterPick) {
+    return counterPickColor;
+  }
+  const requiredTags = slot.requirements.requiredTags;
+  return requiredTags.length > 0 ? `#${getMatchingTag(requiredTags[0]).badgeColor}` : '#cccccc';
+}
+
+export function getSlotBackground(slot: DisplayedLeagueSlot): CSSProperties {
+  const requiredTags = slot.requirements.requiredTags;
+  if (!slot.slotColor && slot.counterPick && requiredTags.length > 0) {
+    // As many red stripes as tags, side by side, make the first half red.
+    const redHalf = requiredTags.map(() => counterPickColor);
+    return getStripedBackground([...redHalf, ...requiredTags.map((tagName) => `#${getMatchingTag(tagName).badgeColor}`)]);
+  }
+  if (!slot.slotColor && requiredTags.length > 1) {
+    return getMultiBadgeColor(requiredTags);
+  }
+  return { backgroundColor: getSlotColor(slot) };
 }
 
 export function slotRequestFromViewModel(slot: LeagueSlotViewModel): LeagueSlotRequest {
@@ -43,9 +74,13 @@ function addSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[
   return [...slots.slice(0, insertAt), ...added, ...slots.slice(insertAt)];
 }
 
-// The slots nobody has edited go first, then the ones that only have a name, then the ones with requirements.
+function isEdited(slot: LeagueSlotRequest): boolean {
+  return slotHasRequirements(slot.requirements) || slot.usesCustomScores || !!(slot.slotName || slot.slotShortName || slot.slotDescription || slot.slotColor);
+}
+
+// The slots nobody has edited go first, then the ones without requirements, then the ones with them.
 function removeLastSlot(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
-  const lastUnedited = slots.findLastIndex((slot) => !slotHasRequirements(slot.requirements) && !slot.slotName);
+  const lastUnedited = slots.findLastIndex((slot) => !isEdited(slot));
   const lastRegular = slots.findLastIndex((slot) => !slotHasRequirements(slot.requirements));
   const removeAt = [lastUnedited, lastRegular, slots.length - 1].find((index) => index >= 0);
   return slots.filter((_slot, index) => index !== removeAt);
