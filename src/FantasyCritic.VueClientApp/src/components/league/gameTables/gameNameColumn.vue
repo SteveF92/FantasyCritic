@@ -208,6 +208,11 @@ export default defineComponent({
   justify-content: flex-start;
 }
 
+/* Some games have a single word that is wider than a phone's screen. */
+.master-game-popover {
+  overflow-wrap: anywhere;
+}
+
 .game-status {
   font-style: italic;
   margin-left: auto;
