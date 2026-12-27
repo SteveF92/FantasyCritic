@@ -248,8 +248,6 @@ describe('leagueSlotEditor', () => {
   it('warns in the form and on the row when the dates are less than a week apart', async () => {
     const wrapper = mountEditor(true);
     await wrapper.find('#slotOpeningDate').setValue('2027-03-01');
-    expect(wrapper.find('#slotClosingDate').attributes('min')).toBe('2027-03-08');
-
     await wrapper.find('#slotClosingDate').setValue('2027-03-07');
     expect(wrapper.find('.beside-form .alert').exists()).toBe(true);
     expect(wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon')).toBe('exclamation-triangle');
@@ -260,14 +258,12 @@ describe('leagueSlotEditor', () => {
 
   it('warns in the form and on the row about a date after the end of the year', async () => {
     const wrapper = mountEditor(true);
-    const inputs = [wrapper.find('#slotOpeningDate'), wrapper.find('#slotClosingDate')];
-    expect(inputs.map((input) => input.attributes('max'))).toEqual(['2027-12-31', '2027-12-31']);
-
-    await inputs[1].setValue('2028-01-01');
+    const closingDate = wrapper.find('#slotClosingDate');
+    await closingDate.setValue('2028-01-01');
     expect(wrapper.findAll('.beside-form .alert')).toHaveLength(1);
     expect(wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon')).toBe('exclamation-triangle');
 
-    await inputs[1].setValue('2027-12-31');
+    await closingDate.setValue('2027-12-31');
     expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
   });
 
@@ -291,6 +287,48 @@ describe('leagueSlotEditor', () => {
 
     await wrapper.findAll('.slot-button')[1].trigger('click');
     expect(wrapper.find('#slotClosingDate').exists()).toBe(true);
+  });
+
+  it('sets and clears the dates a game must release between, also in a One Shot league', async () => {
+    const wrapper = mountEditor(true);
+    await wrapper.setProps({ oneShotLeague: true });
+    const [minimum, maximum] = [wrapper.find('#slotMinimumReleaseDate'), wrapper.find('#slotMaximumReleaseDate')];
+    await minimum.setValue('2027-07-01');
+    await maximum.setValue('2027-09-30');
+    expect(wrapper.props('modelValue').standardGameSlots).toEqual([
+      slotRequest({ leagueSlotID: 'a' }, { mustBeReleasedAfterOrOnDate: '2027-07-01', mustBeReleasedBeforeOrOnDate: '2027-09-30' }),
+      slots.standardGameSlots[1]
+    ]);
+    // The badge has the icon for these.
+    expect(wrapper.find('.slot-row').findComponent(GameIconPopover).exists()).toBe(false);
+
+    await minimum.setValue('');
+    await maximum.setValue('');
+    expect(wrapper.props('modelValue')).toEqual(slots);
+  });
+
+  it('warns in the form and on the row about release dates that are too close or clash with the closing date', async () => {
+    const wrapper = mountEditor(true);
+    const rowIcon = () => wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon');
+    await wrapper.find('#slotMinimumReleaseDate').setValue('2027-06-10');
+    await wrapper.find('#slotMaximumReleaseDate').setValue('2027-06-30');
+    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(1);
+    expect(rowIcon()).toBe('exclamation-triangle');
+
+    await wrapper.find('#slotClosingDate').setValue('2027-07-02');
+    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(2);
+
+    await wrapper.find('#slotMinimumReleaseDate').setValue('2027-06-01');
+    await wrapper.find('#slotClosingDate').setValue('2027-07-01');
+    expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
+    expect(rowIcon()).toBe('calendar-day');
+  });
+
+  // A date the picker refuses would never show the manager why it isn't allowed.
+  it('lets every date picker choose an invalid date', () => {
+    const pickers = mountEditor(true).findAll('input[type="date"]');
+    expect(pickers).toHaveLength(4);
+    pickers.forEach((picker) => expect([picker.attributes('min'), picker.attributes('max')]).toEqual([undefined, undefined]));
   });
 
   it('saves a last change to the slot it was typed for, not the one just selected', async () => {

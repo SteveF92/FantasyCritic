@@ -11,6 +11,7 @@
           <span aria-hidden="true">{{ leagueSlot.slotShortName ?? kind.shortName }}</span>
           <span v-if="showsIcons" class="badge-icons">
             <font-awesome-icon v-if="bannedTags.length > 0" icon="ban" />
+            <font-awesome-icon v-if="hasReleaseDates" icon="calendar-day" />
             <font-awesome-icon v-if="leagueSlot.usesCustomScores" icon="pen" />
           </span>
           <span class="visually-hidden">{{ title }}</span>
@@ -24,8 +25,12 @@
       <p v-if="bannedTags.length === 1">This slot specifically bans games with the '{{ bannedTags[0].readableName }}' tag.</p>
       <p v-if="bannedTags.length > 1">This slot specifically bans games with any of the following tags: {{ bannedTags.map((tag) => `'${tag.readableName}'`).join(', ') }}.</p>
 
+      <p v-if="minimumDate && maximumDate">A game in this slot must be released no earlier than {{ formatDateLong(minimumDate) }} and no later than {{ formatDateLong(maximumDate) }}.</p>
+      <p v-else-if="minimumDate">A game in this slot must be released no earlier than {{ formatDateLong(minimumDate) }}.</p>
+      <p v-else-if="maximumDate">A game in this slot must be released no later than {{ formatDateLong(maximumDate) }}.</p>
+
       <template v-if="singleTag">
-        <p v-if="leagueSlot.slotDescription || leagueSlot.usesCustomScores || leagueSlot.counterPick || bannedTags.length > 0" class="tag-heading">
+        <p v-if="leagueSlot.slotDescription || leagueSlot.usesCustomScores || leagueSlot.counterPick || bannedTags.length > 0 || hasReleaseDates" class="tag-heading">
           <strong>{{ singleTag.readableName }}</strong>
         </p>
         <p>{{ singleTag.description }}</p>
@@ -42,7 +47,7 @@
           <li v-for="tag in requiredTags" :key="tag.name">{{ tag.readableName }}</li>
         </ul>
       </template>
-      <p v-else-if="!leagueSlot.counterPick && !leagueSlot.slotDescription && bannedTags.length === 0">
+      <p v-else-if="!leagueSlot.counterPick && !leagueSlot.slotDescription && bannedTags.length === 0 && !hasReleaseDates">
         This slot has no special requirements, so it follows the normal eligibility rules for the league.
       </p>
     </b-popover>
@@ -54,7 +59,8 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { MasterGameTagViewModel } from '@/api/clients';
 import type { DisplayedLeagueSlot } from '@/types/vueTypes';
-import { getSlotBackground } from '@/utilities/leagueSlots';
+import { formatDateLong } from '@/utilities/formatters';
+import { getSlotBackground, hasReleaseDates } from '@/utilities/leagueSlots';
 import { getMatchingTag } from '@/utilities/masterGameTags';
 
 interface SlotKind {
@@ -82,9 +88,18 @@ export default defineComponent({
     singleBannedTag(): MasterGameTagViewModel | undefined {
       return this.bannedTags.length === 1 ? this.bannedTags[0] : undefined;
     },
+    minimumDate(): string | undefined {
+      return this.leagueSlot.requirements.mustBeReleasedAfterOrOnDate;
+    },
+    maximumDate(): string | undefined {
+      return this.leagueSlot.requirements.mustBeReleasedBeforeOrOnDate;
+    },
+    hasReleaseDates(): boolean {
+      return hasReleaseDates(this.leagueSlot.requirements);
+    },
     // A league's own short name is trusted to say what the icons would.
     showsIcons(): boolean {
-      return !this.leagueSlot.slotShortName && (this.bannedTags.length > 0 || this.leagueSlot.usesCustomScores);
+      return !this.leagueSlot.slotShortName && (this.bannedTags.length > 0 || this.hasReleaseDates || this.leagueSlot.usesCustomScores);
     },
     kind(): SlotKind {
       if (this.leagueSlot.counterPick) {
@@ -99,7 +114,10 @@ export default defineComponent({
       if (this.singleBannedTag) {
         return { name: `No ${this.singleBannedTag.readableName}`, shortName: 'LTD' };
       }
-      return this.bannedTags.length > 0 ? { name: 'Tag Limited Slot', shortName: 'LTD' } : { name: 'Regular Slot', shortName: 'REG' };
+      if (this.bannedTags.length > 0) {
+        return { name: 'Tag Limited Slot', shortName: 'LTD' };
+      }
+      return this.hasReleaseDates ? { name: 'Release Date Restricted', shortName: 'TIMED' } : { name: 'Regular Slot', shortName: 'REG' };
     },
     counterPickName(): string {
       if (this.singleTag) {
@@ -111,7 +129,10 @@ export default defineComponent({
       if (this.singleBannedTag) {
         return `Counter Pick - No ${this.singleBannedTag.readableName}`;
       }
-      return this.bannedTags.length > 0 ? 'Counter Pick - Tag Limited' : 'Counter Pick';
+      if (this.bannedTags.length > 0) {
+        return 'Counter Pick - Tag Limited';
+      }
+      return this.hasReleaseDates ? 'Counter Pick - Release Date Restricted' : 'Counter Pick';
     },
     title(): string {
       const slotName = this.leagueSlot.slotName;
@@ -126,6 +147,7 @@ export default defineComponent({
     }
   },
   methods: {
+    formatDateLong,
     getSlotBackground
   }
 });

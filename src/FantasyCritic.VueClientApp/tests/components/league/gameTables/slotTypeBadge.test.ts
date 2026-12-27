@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 
-import type { BasicDataViewModel, LeagueSlotRequest, MasterGameTagViewModel } from '@/api/clients';
+import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, MasterGameTagViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import { slotRequest } from '../../../slotRequest';
@@ -13,8 +13,8 @@ const expansion = { name: 'Expansion', readableName: 'Expansion', shortName: 'EX
 
 const popoverStub = { props: ['title'], template: '<div><slot name="target" /><h3>{{ title }}</h3><div class="popover-body"><slot /></div></div>' };
 
-function mountBadge(requiredTags: string[], counterPick: boolean, settings: Partial<Omit<LeagueSlotRequest, 'requirements'>> = {}, bannedTags: string[] = []) {
-  const leagueSlot = { ...slotRequest(settings, { requiredTags, bannedTags }), counterPick };
+function mountBadge(requiredTags: string[], counterPick: boolean, settings: Partial<Omit<LeagueSlotRequest, 'requirements'>> = {}, bannedTags: string[] = [], releaseDates: Partial<LeagueSlotRequirementsViewModel> = {}) {
+  const leagueSlot = { ...slotRequest(settings, { requiredTags, bannedTags, ...releaseDates }), counterPick };
   return mount(SlotTypeBadge, { props: { leagueSlot }, global: { stubs: { BPopover: popoverStub, FontAwesomeIcon: true } } });
 }
 
@@ -22,6 +22,9 @@ const regular = { kind: 'a regular slot', requiredTags: [], counterPick: false }
 const oneTag = { kind: 'a slot with one tag', requiredTags: ['Remake'], counterPick: false };
 const flex = { kind: 'a flex slot', requiredTags: ['Port', 'Remake'], counterPick: false };
 const counterPick = { kind: 'a counter pick', requiredTags: [], counterPick: true };
+
+const firstDate = { mustBeReleasedAfterOrOnDate: '2027-07-01' };
+const lastDate = { mustBeReleasedBeforeOrOnDate: '2027-09-30' };
 
 function badgeText(wrapper: ReturnType<typeof mountBadge>): string {
   return wrapper.find('.badge [aria-hidden="true"]').text();
@@ -100,6 +103,35 @@ describe('slotTypeBadge', () => {
     const icons = (slotShortName?: string) => badgeIcons(mountBadge([], false, { slotShortName, usesCustomScores: true }, ['Port']));
     expect(icons()).toEqual(['ban', 'pen']);
     expect(icons('WILD')).toEqual([]);
+  });
+
+  it.each([
+    { requiredTags: [], bannedTags: [], text: 'TIMED', icons: ['calendar-day', 'pen'] },
+    { requiredTags: ['Remake'], bannedTags: [], text: 'RMKE', icons: ['calendar-day', 'pen'] },
+    { requiredTags: ['Port', 'Remake'], bannedTags: [], text: 'FLEX', icons: ['calendar-day', 'pen'] },
+    { requiredTags: [], bannedTags: ['Port'], text: 'LTD', icons: ['ban', 'calendar-day', 'pen'] }
+  ])('says $text with one calendar for its release dates when it requires $requiredTags and bans $bannedTags', ({ requiredTags, bannedTags, text, icons }) => {
+    const custom = { usesCustomScores: true };
+    for (const releaseDates of [firstDate, lastDate, { ...firstDate, ...lastDate }]) {
+      const badge = mountBadge(requiredTags, false, custom, bannedTags, releaseDates);
+      expect(badgeText(badge)).toBe(text);
+      expect(badgeIcons(badge)).toEqual(icons);
+    }
+    expect(badgeText(mountBadge(requiredTags, true, custom, bannedTags, firstDate))).toBe('CPK');
+    expect(badgeIcons(mountBadge(requiredTags, false, { slotShortName: 'WILD' }, bannedTags, firstDate))).toEqual([]);
+  });
+
+  it.each([
+    { kind: 'only a first', releaseDates: firstDate, shown: ['July 01, 2027'], hidden: ['September 30, 2027'] },
+    { kind: 'only a last', releaseDates: lastDate, shown: ['September 30, 2027'], hidden: ['July 01, 2027'] },
+    { kind: 'a first and a last', releaseDates: { ...firstDate, ...lastDate }, shown: ['July 01, 2027', 'September 30, 2027'], hidden: [] }
+  ])('gives $kind release date in the popover, in place of the text for a regular slot', ({ releaseDates, shown, hidden }) => {
+    const badge = mountBadge([], false, {}, [], releaseDates);
+    expect(badge.find('h3').text()).not.toBe('Regular Slot');
+    const paragraphs = badge.findAll('.popover-body p').map((x) => x.text());
+    expect(paragraphs).toHaveLength(1);
+    shown.forEach((date) => expect(paragraphs[0]).toContain(date));
+    hidden.forEach((date) => expect(paragraphs[0]).not.toContain(date));
   });
 
   it('keeps the title of its required tags when it also bans some', () => {

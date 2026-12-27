@@ -68,4 +68,17 @@ describe('minimalPlayerGameSlotRow', () => {
     expect(closed.classes('unfillable-slot')).toBe(true);
     expect(closed.findComponent(GameIconPopover).props('icon')).toBe('calendar-xmark');
   });
+
+  it('marks a slot whose last release date has come, clear of the bars since it can still take a released game', () => {
+    vi.useFakeTimers({ now: new Date('2027-06-29T16:00:00Z'), toFake: ['Date'] });
+    const gameSlot = { leagueSlot: { ...slotRequest({}, { mustBeReleasedBeforeOrOnDate: '2027-06-30' }), counterPick: false } } as unknown as PublisherSlotViewModel;
+    const leagueYear = { drafts: [], settings: { hasSpecialSlots: true }, supportedYear: { finished: false } } as unknown as GameTableLeagueYear;
+    const mountSlot = () => mount(MinimalPlayerGameSlotRow, { props: { gameSlot, leagueYear }, global: { stubs: { SlotTypeBadge: true, GameIconPopover: true } } });
+    expect(mountSlot().findComponent(GameIconPopover).exists()).toBe(false);
+
+    vi.setSystemTime(new Date('2027-06-30T16:00:00Z'));
+    const missed = mountSlot();
+    expect(missed.classes('unfillable-slot')).toBe(false);
+    expect(missed.findComponent(GameIconPopover).props('icon')).toBe('calendar-xmark');
+  });
 });

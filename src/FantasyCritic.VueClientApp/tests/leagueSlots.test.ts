@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { SlotDraft } from '@/types/vueTypes';
-import { getEmptySlotStatus, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel } from '@/utilities/leagueSlots';
+import { getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
@@ -75,6 +75,23 @@ describe('getEmptySlotStatus', () => {
     expect(status(settings)).toEqual(expected);
   });
 
+  function releasedBy(maximumDate: string, settings: Partial<Omit<LeagueSlotRequest, 'requirements'>> = {}) {
+    const leagueSlot = { ...slotRequest(settings, { mustBeReleasedBeforeOrOnDate: maximumDate }), leagueSlotID: 'a', counterPick: false, slotNumber: 1 };
+    return getEmptySlotStatus({ leagueSlot, publisherGame: undefined }, [pendingDraft]);
+  }
+
+  it('is Missed from the last release date to the end of its year', () => {
+    expect(releasedBy('2027-06-16')).toBeUndefined();
+    expect(releasedBy(today)).toEqual({ state: 'Missed', lastReleaseDate: today });
+    expect(releasedBy(past)?.state).toBe('Missed');
+    expect(releasedBy('2026-12-31')).toBeUndefined();
+  });
+
+  it('is not Missed while something else keeps the slot from being filled', () => {
+    expect(releasedBy(past, { opensStartingWithDraftID: 'fall' })?.state).toBe('Locked');
+    expect(releasedBy(past, { cannotBeFilledStartingOnDate: past })?.state).toBe('Closed');
+  });
+
   it('is nothing for a slot that has a game', () => {
     expect(status({ cannotBeFilledStartingOnDate: past }, {} as PublisherGameViewModel)).toBeUndefined();
   });
@@ -99,12 +116,58 @@ describe('slotDatesAreValid', () => {
     { opening: undefined, closing: '2028-01-01', valid: false },
     { opening: '2028-01-01', closing: undefined, valid: false }
   ])('is $valid in 2027 from $opening to $closing', ({ opening, closing, valid }) => {
-    expect(slotDatesAreValid({ canBeFilledStartingOnDate: opening, cannotBeFilledStartingOnDate: closing }, 2027)).toBe(valid);
+    expect(slotDatesAreValid(slotRequest({ canBeFilledStartingOnDate: opening, cannotBeFilledStartingOnDate: closing }), 2027)).toBe(valid);
   });
 
   it.each([{ canBeFilledStartingOnDate: '2027-03-01' }, { cannotBeFilledStartingOnDate: '2027-08-01' }])('is false for a slot tied to a draft with %o', (dates) => {
-    expect(slotDatesAreValid(dates, 2027)).toBe(true);
-    expect(slotDatesAreValid({ ...dates, opensStartingWithDraftID: 'fall' }, 2027)).toBe(false);
+    expect(slotDatesAreValid(slotRequest(dates), 2027)).toBe(true);
+    expect(slotDatesAreValid(slotRequest({ ...dates, opensStartingWithDraftID: 'fall' }), 2027)).toBe(false);
+  });
+
+  it('is false for a slot with a problem in its release dates', () => {
+    expect(slotDatesAreValid(slotRequest({}, { mustBeReleasedAfterOrOnDate: '2027-02-01', mustBeReleasedBeforeOrOnDate: '2027-02-28' }), 2027)).toBe(true);
+    expect(slotDatesAreValid(slotRequest({}, { mustBeReleasedAfterOrOnDate: '2027-02-01', mustBeReleasedBeforeOrOnDate: '2027-02-27' }), 2027)).toBe(false);
+  });
+});
+
+describe('getReleaseDateProblems', () => {
+  interface Dates {
+    minimum?: string;
+    maximum?: string;
+    opening?: string;
+    closing?: string;
+  }
+
+  const cases: { dates: Dates; problems: string[] }[] = [
+    { dates: {}, problems: [] },
+    { dates: { minimum: '2027-02-01', maximum: '2027-02-28' }, problems: [] },
+    { dates: { minimum: '2027-02-02', maximum: '2027-02-28' }, problems: ['RangeTooShort'] },
+    { dates: { minimum: '2027-06-01', maximum: '2027-05-01' }, problems: ['MinimumAfterMaximum'] },
+    { dates: { minimum: '2027-06-01', maximum: '2027-06-01' }, problems: ['RangeTooShort'] },
+    { dates: { minimum: '2027-12-04' }, problems: [] },
+    { dates: { minimum: '2027-12-05' }, problems: ['RangeTooShort'] },
+    { dates: { maximum: '2027-01-28' }, problems: [] },
+    { dates: { maximum: '2027-01-27' }, problems: ['RangeTooShort'] },
+    { dates: { minimum: '2027-01-01', maximum: '2027-12-31' }, problems: [] },
+    { dates: { minimum: '2026-12-31' }, problems: ['OutsideYear'] },
+    { dates: { minimum: '2028-01-01' }, problems: ['OutsideYear'] },
+    { dates: { maximum: '2028-01-01' }, problems: ['OutsideYear'] },
+    { dates: { opening: '2027-10-01', minimum: '2027-10-01' }, problems: [] },
+    { dates: { opening: '2027-10-02', minimum: '2027-10-01' }, problems: ['OpensAfterMinimum'] },
+    { dates: { opening: '2027-06-03', maximum: '2027-06-30' }, problems: [] },
+    { dates: { opening: '2027-06-04', maximum: '2027-06-30' }, problems: ['OpensTooLate'] },
+    { dates: { opening: '2027-06-10', minimum: '2027-06-10', maximum: '2027-06-30' }, problems: ['RangeTooShort'] },
+    { dates: { closing: '2027-07-01', maximum: '2027-06-30' }, problems: [] },
+    { dates: { closing: '2027-07-02', maximum: '2027-06-30' }, problems: ['ClosesAfterMaximum'] },
+    { dates: { closing: '2027-03-01', minimum: '2027-07-01', maximum: '2027-09-30' }, problems: [] }
+  ];
+
+  it.each(cases)('finds $problems with $dates', ({ dates, problems }) => {
+    const slot = slotRequest(
+      { canBeFilledStartingOnDate: dates.opening, cannotBeFilledStartingOnDate: dates.closing },
+      { mustBeReleasedAfterOrOnDate: dates.minimum, mustBeReleasedBeforeOrOnDate: dates.maximum }
+    );
+    expect(getReleaseDateProblems(slot, 2027)).toEqual(problems);
   });
 });
 
@@ -158,10 +221,10 @@ describe('resizeSlots', () => {
     expect(resizedIDs(slots, 6)).toEqual(['a', 'b', 'new', 'new', 'c', 'd']);
   });
 
-  it('treats a slot that bans tags as one with requirements', () => {
-    const withBan = [slot('a'), slotRequest({ leagueSlotID: 'b' }, { bannedTags: ['Port'] })];
-    expect(resizedIDs(withBan, 3)).toEqual(['a', 'new', 'b']);
-    expect(resizedIDs(withBan, 1)).toEqual(['b']);
+  it.each([{ bannedTags: ['Port'] }, { mustBeReleasedAfterOrOnDate: '2027-07-01' }, { mustBeReleasedBeforeOrOnDate: '2027-06-30' }])('treats a slot with %o as one with requirements', (requirements) => {
+    const withRequirements = [slot('a'), slotRequest({ leagueSlotID: 'b' }, requirements)];
+    expect(resizedIDs(withRequirements, 3)).toEqual(['a', 'new', 'b']);
+    expect(resizedIDs(withRequirements, 1)).toEqual(['b']);
   });
 
   it('adds new slots at the start when every slot has requirements', () => {

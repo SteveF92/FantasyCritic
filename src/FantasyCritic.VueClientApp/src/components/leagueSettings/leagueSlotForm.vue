@@ -49,26 +49,43 @@
         This option lets you lock off a slot until a specific draft. The slot can then be used during that draft, or after it either via bidding, trades, or other drafts later down the line.
       </p>
     </div>
-    <div v-if="showsDates" class="mb-3">
+    <div v-if="showsOpenAndCloseDates" class="mb-3">
       <div class="form-columns date-columns">
         <div>
           <label for="slotOpeningDate" class="form-label">Opens On (Optional)</label>
-          <dateInput id="slotOpeningDate" :model-value="modelValue.canBeFilledStartingOnDate" :max="getLastDayOfYear(year)" @update:model-value="setOpeningDate"></dateInput>
+          <dateInput id="slotOpeningDate" :model-value="modelValue.canBeFilledStartingOnDate" @update:model-value="setOpeningDate"></dateInput>
         </div>
         <div>
           <label for="slotClosingDate" class="form-label">Closes On (Optional)</label>
-          <dateInput
-            id="slotClosingDate"
-            :model-value="modelValue.cannotBeFilledStartingOnDate"
-            :min="earliestClosingDate"
-            :max="getLastDayOfYear(year)"
-            @update:model-value="setClosingDate"></dateInput>
+          <dateInput id="slotClosingDate" :model-value="modelValue.cannotBeFilledStartingOnDate" @update:model-value="setClosingDate"></dateInput>
         </div>
       </div>
       <p class="field-hint">These options let you control what dates this slot can be filled during. You can use this to specify that a slot must be filled during Q4, for example.</p>
       <b-alert v-if="combinesDraftWithDates(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot cannot be tied to a draft while also having opening/closing dates.</b-alert>
       <b-alert v-if="!isOpenLongEnough(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot must be open for at least a week.</b-alert>
       <b-alert v-if="!hasNoDateAfterYear(modelValue, year)" variant="danger" class="mt-3 mb-0" :model-value="true">All dates must be before the end of {{ year }}.</b-alert>
+    </div>
+    <div class="mb-3">
+      <div class="form-columns date-columns">
+        <div>
+          <label for="slotMinimumReleaseDate" class="form-label">Minimum Release Date (Optional)</label>
+          <dateInput id="slotMinimumReleaseDate" :model-value="modelValue.requirements.mustBeReleasedAfterOrOnDate" @update:model-value="setMinimumReleaseDate"></dateInput>
+        </div>
+        <div>
+          <label for="slotMaximumReleaseDate" class="form-label">Maximum Release Date (Optional)</label>
+          <dateInput id="slotMaximumReleaseDate" :model-value="modelValue.requirements.mustBeReleasedBeforeOrOnDate" @update:model-value="setMaximumReleaseDate"></dateInput>
+        </div>
+      </div>
+      <p v-if="showsOpenAndCloseDates" class="field-hint">
+        These options are similar to the ones above, but instead of being about when the slot can be filled, they control when the game in the slot must be released. You can use this to specify that a
+        slot must contain a game that releases in Q4, for example.
+      </p>
+      <p v-else class="field-hint">
+        These options let you control what dates a game in this slot must be released during. You can use this to specify that a slot must contain a game that releases in Q4, for example.
+      </p>
+      <b-alert v-for="problem in getReleaseDateProblems(modelValue, year)" :key="problem" variant="danger" class="mt-3 mb-0" :model-value="true">
+        <releaseDateProblemText :problem="problem" :year="year"></releaseDateProblemText>
+      </b-alert>
     </div>
     <div class="mb-3">
       <label for="slotRequiredTags" class="form-label">Required Tags</label>
@@ -107,9 +124,10 @@ import { defineComponent, type PropType } from 'vue';
 import type { LeagueSlotRequest, MasterGameTagViewModel } from '@/api/clients';
 import { intersection } from '@/globalFunctions';
 import type { SlotDraft } from '@/types/vueTypes';
-import { combinesDraftWithDates, getEarliestClosingDate, getLastDayOfYear, getSlotColor, hasNoDateAfterYear, isOpenLongEnough } from '@/utilities/leagueSlots';
+import { combinesDraftWithDates, getReleaseDateProblems, getSlotColor, hasNoDateAfterYear, isOpenLongEnough } from '@/utilities/leagueSlots';
 import { getMatchingTags } from '@/utilities/masterGameTags';
 import DateInput from '@/components/generic/dateInput.vue';
+import ReleaseDateProblemText from '@/components/leagueSettings/releaseDateProblemText.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 
 export default defineComponent({
@@ -121,7 +139,8 @@ export default defineComponent({
   },
   components: {
     DateInput,
-    MasterGameTagSelector
+    MasterGameTagSelector,
+    ReleaseDateProblemText
   },
   props: {
     modelValue: { type: Object as PropType<LeagueSlotRequest>, required: true },
@@ -152,12 +171,8 @@ export default defineComponent({
       }
     },
     // A One Shot league fills every slot in its draft. A date set before it became one still shows, so it can be cleared.
-    showsDates(): boolean {
+    showsOpenAndCloseDates(): boolean {
       return !this.oneShotLeague || !!(this.modelValue.canBeFilledStartingOnDate || this.modelValue.cannotBeFilledStartingOnDate);
-    },
-    earliestClosingDate(): string | undefined {
-      const openingDate = this.modelValue.canBeFilledStartingOnDate;
-      return openingDate ? getEarliestClosingDate(openingDate) : undefined;
     },
     // Neither selector offers the other's tags, but a slot may already have been saved this way.
     requiredAndBannedTags(): MasterGameTagViewModel[] {
@@ -168,7 +183,7 @@ export default defineComponent({
   methods: {
     combinesDraftWithDates,
     getMatchingTags,
-    getLastDayOfYear,
+    getReleaseDateProblems,
     hasNoDateAfterYear,
     isOpenLongEnough,
     updateName(event: Event): void {
@@ -226,6 +241,12 @@ export default defineComponent({
     },
     setClosingDate(date: string | null): void {
       this.$emit('update:modelValue', { ...this.modelValue, cannotBeFilledStartingOnDate: date ?? undefined });
+    },
+    setMinimumReleaseDate(date: string | null): void {
+      this.setRequirements({ mustBeReleasedAfterOrOnDate: date ?? undefined });
+    },
+    setMaximumReleaseDate(date: string | null): void {
+      this.setRequirements({ mustBeReleasedBeforeOrOnDate: date ?? undefined });
     },
     updateRequiredTags(tags: MasterGameTagViewModel[]): void {
       this.setRequirements({ requiredTags: tags.map((tag) => tag.name) });

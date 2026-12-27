@@ -21,7 +21,7 @@
         This game is no longer on this publisher's lineup.
       </b-popover>
       <span v-if="emptySlotStatus" class="slot-status">
-        <emptySlotIcon :status="emptySlotStatus"></emptySlotIcon>
+        <emptySlotIcon :status="emptySlotStatus" :counter-pick="gameSlot?.leagueSlot.counterPick"></emptySlotIcon>
       </span>
       <span v-if="modelLine" class="model-game-name">{{ modelLine.gameName }}</span>
       <span v-if="publisherGame" class="master-game-popover">

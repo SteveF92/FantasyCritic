@@ -9,7 +9,7 @@
       <div v-else-if="game" class="outlined-text game-text game-name">{{ game.gameName }}</div>
       <template v-else>
         <div v-if="!unfillable" class="outlined-text game-text game-name">[Slot Empty]</div>
-        <emptySlotIcon v-if="emptySlotStatus" :status="emptySlotStatus"></emptySlotIcon>
+        <emptySlotIcon v-if="emptySlotStatus" :status="emptySlotStatus" :counter-pick="gameSlot.leagueSlot.counterPick"></emptySlotIcon>
       </template>
     </div>
 

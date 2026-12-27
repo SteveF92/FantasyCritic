@@ -6,18 +6,26 @@ import type { DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
 import { getEasternToday } from '@/utilities/easternToday';
 import { getMatchingTag, getMultiBadgeColor, getStripedBackground } from '@/utilities/masterGameTags';
 
+type ReleaseDates = Pick<LeagueSlotRequirementsViewModel, 'mustBeReleasedAfterOrOnDate' | 'mustBeReleasedBeforeOrOnDate'>;
+
 export function slotHasRequirements(requirements: LeagueSlotRequirementsViewModel): boolean {
-  return requirements.requiredTags.length > 0 || requirements.bannedTags.length > 0;
+  return requirements.requiredTags.length > 0 || requirements.bannedTags.length > 0 || hasReleaseDates(requirements);
+}
+
+export function hasReleaseDates(requirements: ReleaseDates): boolean {
+  return !!(requirements.mustBeReleasedAfterOrOnDate || requirements.mustBeReleasedBeforeOrOnDate);
 }
 
 export interface EmptySlotStatus {
-  // Locked can't be filled yet, Closed no longer can, and Closing still can for now.
-  state: 'Locked' | 'Closed' | 'Closing';
+  // Locked can't be filled yet, Closed no longer can, and Closing still can for now. Missed takes only games that are
+  // already released, so it can be filled with one that a player has, but not with a new pick.
+  state: 'Locked' | 'Closed' | 'Closing' | 'Missed';
   // A locked slot waits for either a draft or an opening date, never both.
   draft?: SlotDraft;
   // Also set for a closed slot, as when it opened.
   openingDate?: string;
   closingDate?: string;
+  lastReleaseDate?: string;
 }
 
 // Undefined when there is nothing to say: the slot has a game, or can be filled from now on.
@@ -26,7 +34,7 @@ export function getEmptySlotStatus(gameSlot: Pick<PublisherSlotViewModel, 'leagu
     return undefined;
   }
 
-  const { opensStartingWithDraftID, canBeFilledStartingOnDate: openingDate, cannotBeFilledStartingOnDate: closingDate } = gameSlot.leagueSlot;
+  const { opensStartingWithDraftID, canBeFilledStartingOnDate: openingDate, cannotBeFilledStartingOnDate: closingDate, requirements } = gameSlot.leagueSlot;
   const draft = drafts.find((x) => x.draftID === opensStartingWithDraftID && !x.playStarted);
   if (draft) {
     return { state: 'Locked', draft };
@@ -39,6 +47,11 @@ export function getEmptySlotStatus(gameSlot: Pick<PublisherSlotViewModel, 'leagu
   if (openingDate && openingDate > today) {
     return { state: 'Locked', openingDate, closingDate };
   }
+  // A game counts as released on its release date. After the date's year, there is nothing left to do about the slot.
+  const lastReleaseDate = requirements.mustBeReleasedBeforeOrOnDate;
+  if (lastReleaseDate && lastReleaseDate <= today && today <= getLastDayOfYear(DateTime.fromISO(lastReleaseDate).year)) {
+    return { state: 'Missed', lastReleaseDate };
+  }
   return closingDate ? { state: 'Closing', closingDate } : undefined;
 }
 
@@ -46,22 +59,27 @@ export function isUnfillable(status: EmptySlotStatus | undefined): boolean {
   return status?.state === 'Locked' || status?.state === 'Closed';
 }
 
-const minimumDaysOpen = 7;
-
-export function getEarliestClosingDate(openingDate: string): string {
-  return DateTime.fromISO(openingDate).plus({ days: minimumDaysOpen }).toFormat('yyyy-MM-dd');
+function addDays(date: string, days: number): string {
+  return DateTime.fromISO(date).plus({ days }).toFormat('yyyy-MM-dd');
 }
+
+const minimumDaysOpen = 7;
 
 type SlotFillDates = Pick<LeagueSlotRequest, 'canBeFilledStartingOnDate' | 'cannotBeFilledStartingOnDate'>;
 type SlotFillSettings = SlotFillDates & Pick<LeagueSlotRequest, 'opensStartingWithDraftID'>;
+type SlotDateSettings = SlotFillSettings & { requirements: ReleaseDates };
 
 // Bids are processed once a week, so a slot that is open for less than that could miss them all.
 export function isOpenLongEnough(slot: SlotFillDates): boolean {
   const { canBeFilledStartingOnDate: openingDate, cannotBeFilledStartingOnDate: closingDate } = slot;
-  return !openingDate || !closingDate || closingDate >= getEarliestClosingDate(openingDate);
+  return !openingDate || !closingDate || closingDate >= addDays(openingDate, minimumDaysOpen);
 }
 
-export function getLastDayOfYear(year: number): string {
+function getFirstDayOfYear(year: number): string {
+  return `${year}-01-01`;
+}
+
+function getLastDayOfYear(year: number): string {
   return `${year}-12-31`;
 }
 
@@ -73,8 +91,44 @@ export function combinesDraftWithDates(slot: SlotFillSettings): boolean {
   return !!slot.opensStartingWithDraftID && !!(slot.canBeFilledStartingOnDate || slot.cannotBeFilledStartingOnDate);
 }
 
-export function slotDatesAreValid(slot: SlotFillSettings, year: number): boolean {
-  return !combinesDraftWithDates(slot) && isOpenLongEnough(slot) && hasNoDateAfterYear(slot, year);
+// Both the first and the last day count, so that all of February is long enough.
+const minimumReleaseDays = 28;
+
+function isLongEnoughToRelease(firstDate: string, lastDate: string): boolean {
+  return lastDate >= addDays(firstDate, minimumReleaseDays - 1);
+}
+
+export type ReleaseDateProblem = 'OutsideYear' | 'RangeTooShort' | 'OpensTooLate' | 'OpensAfterMinimum' | 'ClosesAfterMaximum' | 'MinimumAfterMaximum';
+
+export function getReleaseDateProblems(slot: SlotDateSettings, year: number): ReleaseDateProblem[] {
+  const { canBeFilledStartingOnDate: openingDate, cannotBeFilledStartingOnDate: closingDate } = slot;
+  const { mustBeReleasedAfterOrOnDate: minimumDate, mustBeReleasedBeforeOrOnDate: maximumDate } = slot.requirements;
+  const problems: ReleaseDateProblem[] = [];
+
+  if ([minimumDate, maximumDate].some((date) => date && (date < getFirstDayOfYear(year) || date > getLastDayOfYear(year)))) {
+    problems.push('OutsideYear');
+  } else if (minimumDate && maximumDate && minimumDate > maximumDate) {
+    problems.push('MinimumAfterMaximum');
+  } else if (!isLongEnoughToRelease(minimumDate ?? getFirstDayOfYear(year), maximumDate ?? getLastDayOfYear(year))) {
+    problems.push('RangeTooShort');
+  } else if (openingDate && !minimumDate && maximumDate && !isLongEnoughToRelease(openingDate, maximumDate)) {
+    // Players can't pick up a released game, so the opening date acts as the minimum.
+    problems.push('OpensTooLate');
+  }
+
+  if (openingDate && minimumDate && openingDate > minimumDate) {
+    problems.push('OpensAfterMinimum');
+  }
+  // The closing date is the first day that the slot can't be filled.
+  if (closingDate && maximumDate && closingDate > addDays(maximumDate, 1)) {
+    problems.push('ClosesAfterMaximum');
+  }
+
+  return problems;
+}
+
+export function slotDatesAreValid(slot: SlotDateSettings, year: number): boolean {
+  return !combinesDraftWithDates(slot) && isOpenLongEnough(slot) && hasNoDateAfterYear(slot, year) && getReleaseDateProblems(slot, year).length === 0;
 }
 
 export function allSlotDatesAreValid(slots: LeagueSlotListsRequest, year: number): boolean {
