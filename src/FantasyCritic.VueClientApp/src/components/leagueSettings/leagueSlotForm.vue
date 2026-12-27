@@ -49,6 +49,27 @@
         This option lets you lock off a slot until a specific draft. The slot can then be used during that draft, or after it either via bidding, trades, or other drafts later down the line.
       </p>
     </div>
+    <div v-if="showsDates" class="mb-3">
+      <div class="form-columns date-columns">
+        <div>
+          <label for="slotOpeningDate" class="form-label">Opens On (Optional)</label>
+          <dateInput id="slotOpeningDate" :model-value="modelValue.canBeFilledStartingOnDate" :max="getLastDayOfYear(year)" @update:model-value="setOpeningDate"></dateInput>
+        </div>
+        <div>
+          <label for="slotClosingDate" class="form-label">Closes On (Optional)</label>
+          <dateInput
+            id="slotClosingDate"
+            :model-value="modelValue.cannotBeFilledStartingOnDate"
+            :min="earliestClosingDate"
+            :max="getLastDayOfYear(year)"
+            @update:model-value="setClosingDate"></dateInput>
+        </div>
+      </div>
+      <p class="field-hint">These options let you control what dates this slot can be filled during. You can use this to specify that a slot must be filled during Q4, for example.</p>
+      <b-alert v-if="combinesDraftWithDates(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot cannot be tied to a draft while also having opening/closing dates.</b-alert>
+      <b-alert v-if="!isOpenLongEnough(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot must be open for at least a week.</b-alert>
+      <b-alert v-if="!hasNoDateAfterYear(modelValue, year)" variant="danger" class="mt-3 mb-0" :model-value="true">All dates must be before the end of {{ year }}.</b-alert>
+    </div>
     <div class="mb-3">
       <label for="slotRequiredTags" class="form-label">Required Tags</label>
       <masterGameTagSelector
@@ -86,8 +107,9 @@ import { defineComponent, type PropType } from 'vue';
 import type { LeagueSlotRequest, MasterGameTagViewModel } from '@/api/clients';
 import { intersection } from '@/globalFunctions';
 import type { SlotDraft } from '@/types/vueTypes';
-import { getSlotColor } from '@/utilities/leagueSlots';
+import { combinesDraftWithDates, getEarliestClosingDate, getLastDayOfYear, getSlotColor, hasNoDateAfterYear, isOpenLongEnough } from '@/utilities/leagueSlots';
 import { getMatchingTags } from '@/utilities/masterGameTags';
+import DateInput from '@/components/generic/dateInput.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 
 export default defineComponent({
@@ -98,13 +120,16 @@ export default defineComponent({
     return { maxSlotNameLength, maxSlotShortNameLength };
   },
   components: {
+    DateInput,
     MasterGameTagSelector
   },
   props: {
     modelValue: { type: Object as PropType<LeagueSlotRequest>, required: true },
     title: { type: String, required: true },
+    year: { type: Number, required: true },
     counterPick: { type: Boolean },
-    drafts: { type: Array as PropType<SlotDraft[]>, required: true }
+    drafts: { type: Array as PropType<SlotDraft[]>, required: true },
+    oneShotLeague: { type: Boolean }
   },
   emits: {
     'update:modelValue': (_value: LeagueSlotRequest) => true
@@ -126,6 +151,14 @@ export default defineComponent({
         this.$emit('update:modelValue', { ...this.modelValue, opensStartingWithDraftID: draftID || undefined });
       }
     },
+    // A One Shot league fills every slot in its draft. A date set before it became one still shows, so it can be cleared.
+    showsDates(): boolean {
+      return !this.oneShotLeague || !!(this.modelValue.canBeFilledStartingOnDate || this.modelValue.cannotBeFilledStartingOnDate);
+    },
+    earliestClosingDate(): string | undefined {
+      const openingDate = this.modelValue.canBeFilledStartingOnDate;
+      return openingDate ? getEarliestClosingDate(openingDate) : undefined;
+    },
     // Neither selector offers the other's tags, but a slot may already have been saved this way.
     requiredAndBannedTags(): MasterGameTagViewModel[] {
       const { requiredTags, bannedTags } = this.modelValue.requirements;
@@ -133,7 +166,11 @@ export default defineComponent({
     }
   },
   methods: {
+    combinesDraftWithDates,
     getMatchingTags,
+    getLastDayOfYear,
+    hasNoDateAfterYear,
+    isOpenLongEnough,
     updateName(event: Event): void {
       this.setName((event.target as HTMLInputElement).value);
     },
@@ -184,6 +221,12 @@ export default defineComponent({
     setUsesCustomScores(usesCustomScores: boolean): void {
       this.$emit('update:modelValue', { ...this.modelValue, usesCustomScores });
     },
+    setOpeningDate(date: string | null): void {
+      this.$emit('update:modelValue', { ...this.modelValue, canBeFilledStartingOnDate: date ?? undefined });
+    },
+    setClosingDate(date: string | null): void {
+      this.$emit('update:modelValue', { ...this.modelValue, cannotBeFilledStartingOnDate: date ?? undefined });
+    },
     updateRequiredTags(tags: MasterGameTagViewModel[]): void {
       this.setRequirements({ requiredTags: tags.map((tag) => tag.name) });
     },
@@ -206,6 +249,12 @@ export default defineComponent({
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.date-columns {
+  --form-column-min: 10rem;
+  align-items: end;
+  gap: 1rem;
 }
 
 .field-hint {

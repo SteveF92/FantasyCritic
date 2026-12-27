@@ -63,7 +63,10 @@
 
         <p>Slot order is only about appearance. There is nothing that says that your first draft pick must go into the top slot, for example.</p>
       </explainerBox>
-      <leagueSlotEditor v-model="slots" :drafts="drafts"></leagueSlotEditor>
+      <!-- The editor has a form only for the selected slot, so they are all checked here. A slot at fault says so in its row. -->
+      <ValidationField :model-value="slots" name="Game Slots" :rules="() => allSlotDatesAreValid(slots, modelValue.year)">
+        <leagueSlotEditor v-model="slots" :year="modelValue.year" :drafts="drafts" :one-shot-league="oneShotLeague"></leagueSlotEditor>
+      </ValidationField>
     </section>
   </div>
 </template>
@@ -74,7 +77,7 @@ import type { LeagueYearSettingsRequest } from '@/api/clients';
 import type { SlotDraft } from '@/types/vueTypes';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { counterPicksLimit } from '@/utilities/leagueSettingsValidation';
-import { resizeSlots } from '@/utilities/leagueSlots';
+import { allSlotDatesAreValid, resizeSlots } from '@/utilities/leagueSlots';
 import { modelValueFields } from '@/utilities/modelValueFields';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
@@ -153,6 +156,7 @@ export default defineComponent({
     }
   },
   methods: {
+    allSlotDatesAreValid,
     counterPicksLimit,
     updateModelValue(changes: Partial<LeagueYearSettingsRequest>): void {
       this.$emit('update:modelValue', { ...this.modelValue, ...changes });

@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 
-import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel } from '@/api/clients';
+import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { getSlotBackground, getSlotColor, resizeSlots, slotRequestFromViewModel } from '@/utilities/leagueSlots';
+import type { SlotDraft } from '@/types/vueTypes';
+import { getEmptySlotStatus, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
@@ -38,6 +39,72 @@ describe('slotRequestFromViewModel', () => {
     };
 
     expect(slotRequestFromViewModel({ ...settings, counterPick: false, slotNumber: 1 })).toEqual(settings);
+  });
+});
+
+describe('getEmptySlotStatus', () => {
+  const today = '2027-06-15';
+  const past = '2027-03-01';
+  const future = '2027-09-01';
+  const later = '2027-11-01';
+  const pendingDraft: SlotDraft = { draftID: 'fall', draftNumber: 2, name: 'Fall Draft', scheduledDate: undefined, playStarted: false };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date(`${today}T16:00:00Z`), toFake: ['Date'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function status(settings: Partial<Pick<LeagueSlotRequest, 'opensStartingWithDraftID' | 'canBeFilledStartingOnDate' | 'cannotBeFilledStartingOnDate'>>, publisherGame?: PublisherGameViewModel) {
+    const leagueSlot = { ...slotRequest(settings), leagueSlotID: 'a', counterPick: false, slotNumber: 1 };
+    return getEmptySlotStatus({ leagueSlot, publisherGame }, [pendingDraft]);
+  }
+
+  it.each([
+    { kind: 'no dates', settings: {}, expected: undefined },
+    { kind: 'an opening date ahead', settings: { canBeFilledStartingOnDate: future }, expected: { state: 'Locked', openingDate: future } },
+    { kind: 'an opening date of today', settings: { canBeFilledStartingOnDate: today }, expected: undefined },
+    { kind: 'a closing date ahead', settings: { cannotBeFilledStartingOnDate: future }, expected: { state: 'Closing', closingDate: future } },
+    { kind: 'a closing date of today', settings: { cannotBeFilledStartingOnDate: today }, expected: { state: 'Closed', closingDate: today } },
+    { kind: 'both dates ahead', settings: { canBeFilledStartingOnDate: future, cannotBeFilledStartingOnDate: later }, expected: { state: 'Locked', openingDate: future, closingDate: later } },
+    { kind: 'only its closing date ahead', settings: { canBeFilledStartingOnDate: past, cannotBeFilledStartingOnDate: future }, expected: { state: 'Closing', closingDate: future } },
+    { kind: 'a draft to wait for', settings: { opensStartingWithDraftID: 'fall' }, expected: { state: 'Locked', draft: pendingDraft } }
+  ])('is $expected.state for a slot with $kind', ({ settings, expected }) => {
+    expect(status(settings)).toEqual(expected);
+  });
+
+  it('is nothing for a slot that has a game', () => {
+    expect(status({ cannotBeFilledStartingOnDate: past }, {} as PublisherGameViewModel)).toBeUndefined();
+  });
+
+  it('starts each day at midnight Eastern time', () => {
+    vi.setSystemTime(new Date('2027-09-01T03:59:00Z'));
+    expect(status({ cannotBeFilledStartingOnDate: future })?.state).toBe('Closing');
+    vi.setSystemTime(new Date('2027-09-01T04:00:00Z'));
+    expect(status({ cannotBeFilledStartingOnDate: future })?.state).toBe('Closed');
+  });
+});
+
+describe('slotDatesAreValid', () => {
+  it.each([
+    { opening: undefined, closing: undefined, valid: true },
+    { opening: '2027-03-01', closing: undefined, valid: true },
+    { opening: undefined, closing: '2027-03-01', valid: true },
+    { opening: '2027-02-26', closing: '2027-03-05', valid: true },
+    { opening: '2027-02-26', closing: '2027-03-04', valid: false },
+    { opening: '2027-03-01', closing: '2027-02-01', valid: false },
+    { opening: undefined, closing: '2027-12-31', valid: true },
+    { opening: undefined, closing: '2028-01-01', valid: false },
+    { opening: '2028-01-01', closing: undefined, valid: false }
+  ])('is $valid in 2027 from $opening to $closing', ({ opening, closing, valid }) => {
+    expect(slotDatesAreValid({ canBeFilledStartingOnDate: opening, cannotBeFilledStartingOnDate: closing }, 2027)).toBe(valid);
+  });
+
+  it.each([{ canBeFilledStartingOnDate: '2027-03-01' }, { cannotBeFilledStartingOnDate: '2027-08-01' }])('is false for a slot tied to a draft with %o', (dates) => {
+    expect(slotDatesAreValid(dates, 2027)).toBe(true);
+    expect(slotDatesAreValid({ ...dates, opensStartingWithDraftID: 'fall' }, 2027)).toBe(false);
   });
 });
 
@@ -119,7 +186,7 @@ describe('resizeSlots', () => {
     expect(resizedIDs(withName, 1)).toEqual(['c']);
   });
 
-  it.each([{ slotShortName: 'WILD' }, { slotDescription: 'Anything goes' }, { slotColor: 'aabbcc' }, { usesCustomScores: true }, { opensStartingWithDraftID: 'draft' }])('removes unedited slots before one with only %o', (settings) => {
+  it.each([{ slotShortName: 'WILD' }, { slotDescription: 'Anything goes' }, { slotColor: 'aabbcc' }, { usesCustomScores: true }, { opensStartingWithDraftID: 'draft' }, { canBeFilledStartingOnDate: '2027-03-01' }, { cannotBeFilledStartingOnDate: '2027-08-01' }])('removes unedited slots before one with only %o', (settings) => {
     const withOneEdited = [slotRequest({ leagueSlotID: 'a' }), slotRequest({ leagueSlotID: 'b', ...settings })];
     expect(resizedIDs(withOneEdited, 1)).toEqual(['b']);
   });

@@ -36,6 +36,7 @@ function mountEditor(largeScreen: boolean, editorDrafts: SlotDraft[] = [], edito
   const wrapper = mount(LeagueSlotEditor, {
     props: {
       modelValue: editorSlots,
+      year: 2027,
       drafts: editorDrafts,
       'onUpdate:modelValue': (modelValue: LeagueSlotListsRequest) => wrapper.setProps({ modelValue })
     },
@@ -225,6 +226,71 @@ describe('leagueSlotEditor', () => {
 
   it("doesn't offer to tie a slot to a draft in a league with only one", () => {
     expect(mountEditor(true, drafts.slice(0, 1)).find('#slotDraft').exists()).toBe(false);
+  });
+
+  it('sets and clears the dates a slot can be filled, with an icon on its row', async () => {
+    const wrapper = mountEditor(true);
+    const rowIcon = () => wrapper.find('.slot-row').findComponent(GameIconPopover);
+    await wrapper.find('#slotOpeningDate').setValue('2027-03-01');
+    await wrapper.find('#slotClosingDate').setValue('2027-08-01');
+    expect(wrapper.props('modelValue').standardGameSlots).toEqual([
+      slotRequest({ leagueSlotID: 'a', canBeFilledStartingOnDate: '2027-03-01', cannotBeFilledStartingOnDate: '2027-08-01' }),
+      slots.standardGameSlots[1]
+    ]);
+    expect(rowIcon().props('icon')).toBe('calendar-day');
+
+    await wrapper.find('#slotOpeningDate').setValue('');
+    await wrapper.find('#slotClosingDate').setValue('');
+    expect(wrapper.props('modelValue')).toEqual(slots);
+    expect(rowIcon().exists()).toBe(false);
+  });
+
+  it('warns in the form and on the row when the dates are less than a week apart', async () => {
+    const wrapper = mountEditor(true);
+    await wrapper.find('#slotOpeningDate').setValue('2027-03-01');
+    expect(wrapper.find('#slotClosingDate').attributes('min')).toBe('2027-03-08');
+
+    await wrapper.find('#slotClosingDate').setValue('2027-03-07');
+    expect(wrapper.find('.beside-form .alert').exists()).toBe(true);
+    expect(wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon')).toBe('exclamation-triangle');
+
+    await wrapper.find('#slotClosingDate').setValue('2027-03-08');
+    expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
+  });
+
+  it('warns in the form and on the row about a date after the end of the year', async () => {
+    const wrapper = mountEditor(true);
+    const inputs = [wrapper.find('#slotOpeningDate'), wrapper.find('#slotClosingDate')];
+    expect(inputs.map((input) => input.attributes('max'))).toEqual(['2027-12-31', '2027-12-31']);
+
+    await inputs[1].setValue('2028-01-01');
+    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(1);
+    expect(wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon')).toBe('exclamation-triangle');
+
+    await inputs[1].setValue('2027-12-31');
+    expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
+  });
+
+  it('warns in the form and on the row about a slot with both a draft and a date', async () => {
+    const wrapper = mountEditor(true, drafts);
+    const rowIcons = () => wrapper.findAllComponents(GameIconPopover).map((icon) => icon.props('icon'));
+    await wrapper.find('#slotClosingDate').setValue('2027-10-01');
+    await wrapper.find('#slotDraft').setValue('fall');
+    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(1);
+    expect(rowIcons()).toEqual(['compass-drafting', 'exclamation-triangle']);
+
+    await wrapper.find('#slotClosingDate').setValue('');
+    expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
+    expect(rowIcons()).toEqual(['compass-drafting']);
+  });
+
+  it('offers no dates in a One Shot league, except to a slot that already has one', async () => {
+    const wrapper = mountEditor(true, [], { ...slots, standardGameSlots: [slots.standardGameSlots[0], slotRequest({ cannotBeFilledStartingOnDate: '2027-08-01' })] });
+    await wrapper.setProps({ oneShotLeague: true });
+    expect(wrapper.find('#slotOpeningDate').exists()).toBe(false);
+
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    expect(wrapper.find('#slotClosingDate').exists()).toBe(true);
   });
 
   it('saves a last change to the slot it was typed for, not the one just selected', async () => {

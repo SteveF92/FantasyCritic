@@ -277,9 +277,9 @@ svg {
   font-style: italic;
 }
 
-// Faint diagonal bars across a slot that can't be filled yet. Its badge and lock are above them.
+// Faint diagonal bars across a slot that can't be filled. Its badge and icon are above them.
 // Drawn from the first child, since anything added to a table row itself becomes a cell.
-.locked-slot {
+.unfillable-slot {
   position: relative;
   overflow: hidden;
 

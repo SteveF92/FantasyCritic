@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 
 import type { PublisherSlotViewModel } from '@/api/clients';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
-import LockedSlotIcon from '@/components/league/gameTables/lockedSlotIcon.vue';
+import EmptySlotIcon from '@/components/league/gameTables/emptySlotIcon.vue';
+import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
 import MinimalPlayerGameSlotRow from '@/components/league/gameTables/minimalPlayerGameSlotRow.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import { slotRequest } from '../../../slotRequest';
@@ -18,6 +19,10 @@ function mountRow(hasSpecialSlots: boolean, counterPick: boolean) {
 describe('minimalPlayerGameSlotRow', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it.each([
@@ -43,8 +48,24 @@ describe('minimalPlayerGameSlotRow', () => {
     const gameSlot = { leagueSlot: { ...slotRequest({ opensStartingWithDraftID: 'fall' }), counterPick: false }, publisherGame } as unknown as PublisherSlotViewModel;
     const drafts = [{ draftID: 'fall', name: 'Fall Draft', playStarted }];
     const leagueYear = { drafts, settings: { hasSpecialSlots: true }, supportedYear: { finished: false } } as unknown as GameTableLeagueYear;
-    const wrapper = mount(MinimalPlayerGameSlotRow, { props: { gameSlot, leagueYear }, global: { stubs: { SlotTypeBadge: true, LockedSlotIcon: true } } });
-    expect(wrapper.classes('locked-slot')).toBe(locked);
-    expect(wrapper.findComponent(LockedSlotIcon).exists()).toBe(locked);
+    const wrapper = mount(MinimalPlayerGameSlotRow, { props: { gameSlot, leagueYear }, global: { stubs: { SlotTypeBadge: true, EmptySlotIcon: true } } });
+    expect(wrapper.classes('unfillable-slot')).toBe(locked);
+    expect(wrapper.findComponent(EmptySlotIcon).exists()).toBe(locked);
+  });
+
+  it('keeps a slot that will close clear of bars until it does', () => {
+    vi.useFakeTimers({ now: new Date('2027-07-31T16:00:00Z'), toFake: ['Date'] });
+    const gameSlot = { leagueSlot: { ...slotRequest({ cannotBeFilledStartingOnDate: '2027-08-01' }), counterPick: false } } as unknown as PublisherSlotViewModel;
+    const leagueYear = { drafts: [], settings: { hasSpecialSlots: true }, supportedYear: { finished: false } } as unknown as GameTableLeagueYear;
+    const mountSlot = () => mount(MinimalPlayerGameSlotRow, { props: { gameSlot, leagueYear }, global: { stubs: { SlotTypeBadge: true, GameIconPopover: true } } });
+
+    const open = mountSlot();
+    expect(open.classes('unfillable-slot')).toBe(false);
+    expect(open.findComponent(GameIconPopover).props('icon')).toBe('calendar-day');
+
+    vi.setSystemTime(new Date('2027-08-01T16:00:00Z'));
+    const closed = mountSlot();
+    expect(closed.classes('unfillable-slot')).toBe(true);
+    expect(closed.findComponent(GameIconPopover).props('icon')).toBe('calendar-xmark');
   });
 });

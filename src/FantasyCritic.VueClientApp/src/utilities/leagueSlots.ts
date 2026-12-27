@@ -1,16 +1,84 @@
 import type { CSSProperties } from 'vue';
+import { DateTime } from 'luxon';
 
-import type { LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherSlotViewModel } from '@/api/clients';
+import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherSlotViewModel } from '@/api/clients';
 import type { DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
+import { getEasternToday } from '@/utilities/easternToday';
 import { getMatchingTag, getMultiBadgeColor, getStripedBackground } from '@/utilities/masterGameTags';
 
 export function slotHasRequirements(requirements: LeagueSlotRequirementsViewModel): boolean {
   return requirements.requiredTags.length > 0 || requirements.bannedTags.length > 0;
 }
 
-// The draft that has to start before the slot opens, if it hasn't yet. A slot that already has a game is never locked.
-export function getLockingDraft(gameSlot: Pick<PublisherSlotViewModel, 'leagueSlot' | 'publisherGame'>, drafts: SlotDraft[]): SlotDraft | undefined {
-  return gameSlot.publisherGame ? undefined : drafts.find((draft) => draft.draftID === gameSlot.leagueSlot.opensStartingWithDraftID && !draft.playStarted);
+export interface EmptySlotStatus {
+  // Locked can't be filled yet, Closed no longer can, and Closing still can for now.
+  state: 'Locked' | 'Closed' | 'Closing';
+  // A locked slot waits for either a draft or an opening date, never both.
+  draft?: SlotDraft;
+  // Also set for a closed slot, as when it opened.
+  openingDate?: string;
+  closingDate?: string;
+}
+
+// Undefined when there is nothing to say: the slot has a game, or can be filled from now on.
+export function getEmptySlotStatus(gameSlot: Pick<PublisherSlotViewModel, 'leagueSlot' | 'publisherGame'>, drafts: SlotDraft[]): EmptySlotStatus | undefined {
+  if (gameSlot.publisherGame) {
+    return undefined;
+  }
+
+  const { opensStartingWithDraftID, canBeFilledStartingOnDate: openingDate, cannotBeFilledStartingOnDate: closingDate } = gameSlot.leagueSlot;
+  const draft = drafts.find((x) => x.draftID === opensStartingWithDraftID && !x.playStarted);
+  if (draft) {
+    return { state: 'Locked', draft };
+  }
+
+  const today = getEasternToday();
+  if (closingDate && closingDate <= today) {
+    return { state: 'Closed', openingDate, closingDate };
+  }
+  if (openingDate && openingDate > today) {
+    return { state: 'Locked', openingDate, closingDate };
+  }
+  return closingDate ? { state: 'Closing', closingDate } : undefined;
+}
+
+export function isUnfillable(status: EmptySlotStatus | undefined): boolean {
+  return status?.state === 'Locked' || status?.state === 'Closed';
+}
+
+const minimumDaysOpen = 7;
+
+export function getEarliestClosingDate(openingDate: string): string {
+  return DateTime.fromISO(openingDate).plus({ days: minimumDaysOpen }).toFormat('yyyy-MM-dd');
+}
+
+type SlotFillDates = Pick<LeagueSlotRequest, 'canBeFilledStartingOnDate' | 'cannotBeFilledStartingOnDate'>;
+type SlotFillSettings = SlotFillDates & Pick<LeagueSlotRequest, 'opensStartingWithDraftID'>;
+
+// Bids are processed once a week, so a slot that is open for less than that could miss them all.
+export function isOpenLongEnough(slot: SlotFillDates): boolean {
+  const { canBeFilledStartingOnDate: openingDate, cannotBeFilledStartingOnDate: closingDate } = slot;
+  return !openingDate || !closingDate || closingDate >= getEarliestClosingDate(openingDate);
+}
+
+export function getLastDayOfYear(year: number): string {
+  return `${year}-12-31`;
+}
+
+export function hasNoDateAfterYear(slot: SlotFillDates, year: number): boolean {
+  return [slot.canBeFilledStartingOnDate, slot.cannotBeFilledStartingOnDate].every((date) => !date || date <= getLastDayOfYear(year));
+}
+
+export function combinesDraftWithDates(slot: SlotFillSettings): boolean {
+  return !!slot.opensStartingWithDraftID && !!(slot.canBeFilledStartingOnDate || slot.cannotBeFilledStartingOnDate);
+}
+
+export function slotDatesAreValid(slot: SlotFillSettings, year: number): boolean {
+  return !combinesDraftWithDates(slot) && isOpenLongEnough(slot) && hasNoDateAfterYear(slot, year);
+}
+
+export function allSlotDatesAreValid(slots: LeagueSlotListsRequest, year: number): boolean {
+  return [...slots.standardGameSlots, ...slots.counterPickSlots].every((slot) => slotDatesAreValid(slot, year));
 }
 
 const counterPickColor = '#aa1e1e';
@@ -80,7 +148,9 @@ function addSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[
 }
 
 function isEdited(slot: LeagueSlotRequest): boolean {
-  return slotHasRequirements(slot.requirements) || slot.usesCustomScores || !!(slot.slotName || slot.slotShortName || slot.slotDescription || slot.slotColor || slot.opensStartingWithDraftID);
+  const { slotName, slotShortName, slotDescription, slotColor, opensStartingWithDraftID, canBeFilledStartingOnDate, cannotBeFilledStartingOnDate } = slot;
+  const hasOwnValue = [slotName, slotShortName, slotDescription, slotColor, opensStartingWithDraftID, canBeFilledStartingOnDate, cannotBeFilledStartingOnDate].some((value) => !!value);
+  return slotHasRequirements(slot.requirements) || slot.usesCustomScores || hasOwnValue;
 }
 
 // The slots nobody has edited go first, then the ones without requirements, then the ones with them.

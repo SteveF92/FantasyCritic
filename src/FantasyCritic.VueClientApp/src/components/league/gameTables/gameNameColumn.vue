@@ -20,8 +20,8 @@
         </template>
         This game is no longer on this publisher's lineup.
       </b-popover>
-      <span v-if="lockingDraft" class="slot-lock">
-        <lockedSlotIcon :draft="lockingDraft"></lockedSlotIcon>
+      <span v-if="emptySlotStatus" class="slot-status">
+        <emptySlotIcon :status="emptySlotStatus"></emptySlotIcon>
       </span>
       <span v-if="modelLine" class="model-game-name">{{ modelLine.gameName }}</span>
       <span v-if="publisherGame" class="master-game-popover">
@@ -111,8 +111,16 @@
       <template v-if="!supportedYear.finished">
         Warning!
         <gameIconPopover icon="exclamation-triangle" title="Warning!">
-          <p>If you do not fill this slot by the end of the year, it will count as -15 points.</p>
-          <p v-if="hasEarlyCounterPickDeadline">Additionally, after {{ formatLongDate(counterPickDeadline) }} you will only be able to counter pick a game with a confirmed release date.</p>
+          <template v-if="emptySlotStatus?.state === 'Closed'">
+            <p v-if="emptySlotStatus.closingDate">This slot was not filled before its closing date of {{ formatLongDate(emptySlotStatus.closingDate) }}, so it counts as -15 points.</p>
+            <p v-else>This slot was not filled by the end of the year, so it counts as -15 points.</p>
+          </template>
+          <p v-else-if="emptySlotStatus?.closingDate">If you do not fill this slot before {{ formatLongDate(emptySlotStatus.closingDate) }}, it will count as -15 points.</p>
+          <p v-else>If you do not fill this slot by the end of the year, it will count as -15 points.</p>
+
+          <p v-if="hasEarlyCounterPickDeadline && emptySlotStatus?.state !== 'Closed'">
+            Additionally, after {{ formatLongDate(counterPickDeadline) }} you will only be able to counter pick a game with a confirmed release date.
+          </p>
           <p>See the FAQ for a full explanation.</p>
         </gameIconPopover>
       </template>
@@ -129,19 +137,18 @@ import type { PublisherGameViewModel, PublisherSlotViewModel, PublisherViewModel
 import { formatLongDate } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
-import type { SlotDraft } from '@/types/vueTypes';
-import { getLockingDraft } from '@/utilities/leagueSlots';
+import { getEmptySlotStatus, type EmptySlotStatus } from '@/utilities/leagueSlots';
 import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import { year2022FeatureSupported } from '@/utilities/supportedYear';
+import EmptySlotIcon from '@/components/league/gameTables/emptySlotIcon.vue';
 import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
-import LockedSlotIcon from '@/components/league/gameTables/lockedSlotIcon.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 export default defineComponent({
   components: {
+    EmptySlotIcon,
     GameIconPopover,
-    LockedSlotIcon,
     MasterGamePopover,
     SlotTypeBadge
   },
@@ -163,8 +170,8 @@ export default defineComponent({
     hasSpecialSlots(): boolean {
       return this.leagueYear.settings.hasSpecialSlots;
     },
-    lockingDraft(): SlotDraft | undefined {
-      return this.gameSlot ? getLockingDraft(this.gameSlot, this.leagueYear.drafts) : undefined;
+    emptySlotStatus(): EmptySlotStatus | undefined {
+      return this.gameSlot ? getEmptySlotStatus(this.gameSlot, this.leagueYear.drafts) : undefined;
     },
     counterPickSourcePublisher(): PublisherViewModel | null {
       if (!this.publisherGame?.counterPick || !this.publisherGame.masterGame || !this.leagueYear.publishers) {
@@ -219,8 +226,8 @@ export default defineComponent({
   justify-content: flex-start;
 }
 
-/* At least as tall as the slot's badge, so that the lock is level with it. */
-.slot-lock {
+/* At least as tall as the slot's badge, so that the icon is level with it. */
+.slot-status {
   display: inline-flex;
   align-items: center;
   min-height: 22px;

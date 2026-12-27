@@ -25,6 +25,14 @@
                       >, which is scheduled for {{ formatDateLong(row.draft.scheduledDate) }}</span
                     >.
                   </gameIconPopover>
+                  <gameIconPopover v-if="!slotDatesAreValid(row.slot, year)" icon="exclamation-triangle" title="Invalid dates chosen">
+                    <p v-if="combinesDraftWithDates(row.slot)">A slot cannot be tied to a draft while also having opening/closing dates.</p>
+                    <p v-if="!isOpenLongEnough(row.slot)">All slots must be open for at least a week.</p>
+                    <p v-if="!hasNoDateAfterYear(row.slot, year)">All dates must be before the end of {{ year }}.</p>
+                  </gameIconPopover>
+                  <gameIconPopover v-else-if="row.slot.canBeFilledStartingOnDate || row.slot.cannotBeFilledStartingOnDate" icon="calendar-day" title="Date Restricted">
+                    <slotDatesText :opening-date="row.slot.canBeFilledStartingOnDate" :closing-date="row.slot.cannotBeFilledStartingOnDate"></slotDatesText>
+                  </gameIconPopover>
                 </div>
               </td>
             </tr>
@@ -34,7 +42,9 @@
                   :model-value="row.slot"
                   :title="row.title"
                   :counter-pick="row.leagueSlot.counterPick"
+                  :year="year"
                   :drafts="drafts"
+                  :one-shot-league="oneShotLeague"
                   @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
               </td>
             </tr>
@@ -49,7 +59,9 @@
       :model-value="row.slot"
       :title="row.title"
       :counter-pick="row.leagueSlot.counterPick"
+      :year="year"
       :drafts="drafts"
+      :one-shot-league="oneShotLeague"
       @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
   </div>
 </template>
@@ -61,7 +73,9 @@ import type { LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
 import { ordinal_suffix_of } from '@/globalFunctions';
 import type { DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
 import { formatDateLong } from '@/utilities/formatters';
+import { combinesDraftWithDates, hasNoDateAfterYear, isOpenLongEnough, slotDatesAreValid } from '@/utilities/leagueSlots';
 import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
+import SlotDatesText from '@/components/league/gameTables/slotDatesText.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import LeagueSlotForm from '@/components/leagueSettings/leagueSlotForm.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery';
@@ -99,11 +113,14 @@ export default defineComponent({
   components: {
     GameIconPopover,
     LeagueSlotForm,
+    SlotDatesText,
     SlotTypeBadge
   },
   props: {
     modelValue: { type: Object as PropType<LeagueSlotListsRequest>, required: true },
-    drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] }
+    year: { type: Number, required: true },
+    drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] },
+    oneShotLeague: { type: Boolean }
   },
   emits: {
     'update:modelValue': (_value: LeagueSlotListsRequest) => true
@@ -129,6 +146,10 @@ export default defineComponent({
   methods: {
     formatDateLong,
     ordinal_suffix_of,
+    combinesDraftWithDates,
+    hasNoDateAfterYear,
+    isOpenLongEnough,
+    slotDatesAreValid,
     selectRow(row: SlotRow): void {
       const closes = !this.formBeside && this.selectedKey === row.key;
       this.selectedKey = closes ? null : row.key;

@@ -87,7 +87,7 @@ import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clien
 import { formatPublisherGameReleaseDate, formatPublisherGameRemovedDate, numericComparer } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import { formatScore } from '@/utilities/formatters';
-import { getLockingDraft } from '@/utilities/leagueSlots';
+import { getEmptySlotStatus, isUnfillable } from '@/utilities/leagueSlots';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 import PublisherGameAcquiredMessage from '@/components/league/gameTables/publisherGameAcquiredMessage.vue';
 
@@ -182,8 +182,8 @@ export default defineComponent({
       if (item.publisherGame && item.slot?.showWarningRow && !item.slot?.gameIsCancelled) {
         return ['btable-player-game-row', 'table-warning'];
       }
-      if (item.slot && this.leagueYear && getLockingDraft(item.slot, this.leagueYear.drafts)) {
-        return ['btable-player-game-row', 'locked-slot'];
+      if (item.slot && this.leagueYear && isUnfillable(getEmptySlotStatus(item.slot, this.leagueYear.drafts))) {
+        return ['btable-player-game-row', 'unfillable-slot'];
       }
 
       return 'btable-player-game-row';

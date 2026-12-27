@@ -1,5 +1,5 @@
 <template>
-  <tr :class="{ 'table-warning': gameSlot.showWarningRow, 'locked-slot': isLocked }" class="minimal-game-row">
+  <tr :class="{ 'table-warning': gameSlot.showWarningRow, 'unfillable-slot': unfillable }" class="minimal-game-row">
     <td v-if="showsBadge" class="badge-cell">
       <slotTypeBadge :league-slot="gameSlot.leagueSlot" stretched></slotTypeBadge>
     </td>
@@ -25,7 +25,7 @@ import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clien
 import { useAuthStore } from '@/store/authStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import { formatScore } from '@/utilities/formatters';
-import { getLockingDraft } from '@/utilities/leagueSlots';
+import { getEmptySlotStatus, isUnfillable } from '@/utilities/leagueSlots';
 import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
@@ -48,8 +48,8 @@ export default defineComponent({
     game(): PublisherGameViewModel | undefined {
       return this.gameSlot.publisherGame;
     },
-    isLocked(): boolean {
-      return !!getLockingDraft(this.gameSlot, this.leagueYear.drafts);
+    unfillable(): boolean {
+      return isUnfillable(getEmptySlotStatus(this.gameSlot, this.leagueYear.drafts));
     },
     showsBadge(): boolean {
       return this.leagueYear.settings.hasSpecialSlots || this.gameSlot.leagueSlot.counterPick;
