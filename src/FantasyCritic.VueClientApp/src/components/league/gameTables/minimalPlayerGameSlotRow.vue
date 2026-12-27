@@ -1,7 +1,10 @@
 <template>
   <tr :class="{ 'table-warning': gameSlot.showWarningRow }" class="minimal-game-row">
-    <td>
-      <gameNameColumn :league-year="leagueYear" :publisher-game="game" :game-slot="gameSlot" :model-line="modelLine"></gameNameColumn>
+    <td v-if="showsBadge" class="badge-cell">
+      <slotTypeBadge :league-slot="gameSlot.leagueSlot" stretched></slotTypeBadge>
+    </td>
+    <td :colspan="showsBadge ? 1 : 2" :class="{ 'beside-badge': showsBadge }">
+      <gameNameColumn hide-badge :league-year="leagueYear" :publisher-game="game" :game-slot="gameSlot" :model-line="modelLine"></gameNameColumn>
     </td>
     <td class="score-column">
       <template v-if="scoreColumnMode === 'RealScore'">{{ formatScore(game?.criticScore, decimalsToShow) }}</template>
@@ -24,12 +27,14 @@ import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import { formatScore } from '@/utilities/formatters';
 import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
+import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 
 type ScoreColumnMode = 'RealScore' | 'ProjectedPoints' | 'Empty';
 
 export default defineComponent({
   components: {
-    GameNameColumn
+    GameNameColumn,
+    SlotTypeBadge
   },
   props: {
     gameSlot: { type: Object as PropType<PublisherSlotViewModel>, required: true },
@@ -41,6 +46,9 @@ export default defineComponent({
     ...mapState(useAuthStore, ['decimalsToShow']),
     game(): PublisherGameViewModel | undefined {
       return this.gameSlot.publisherGame;
+    },
+    showsBadge(): boolean {
+      return this.leagueYear.settings.hasSpecialSlots || this.gameSlot.leagueSlot.counterPick;
     },
     scoreColumnMode(): ScoreColumnMode {
       if (this.game && (this.game.fantasyPoints || !this.game.willRelease || this.game.criticScore || this.game.released || this.leagueYear.supportedYear.finished)) {
@@ -76,6 +84,16 @@ export default defineComponent({
 
 .minimal-game-row td {
   font-size: 10pt;
+}
+
+/* As narrow as the widest badge. */
+.minimal-game-row td.badge-cell {
+  width: 1px;
+  border-right: 0;
+}
+
+.minimal-game-row td.beside-badge {
+  border-left: 0;
 }
 
 .score-column {

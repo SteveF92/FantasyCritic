@@ -72,7 +72,7 @@
     <table class="table table-striped">
       <thead>
         <tr class="bg-secondary">
-          <th scope="col">Game</th>
+          <th scope="col" colspan="2">Game</th>
           <th scope="col" class="score-column">Critic</th>
           <th scope="col" class="score-column">Points</th>
         </tr>
@@ -86,7 +86,7 @@
           :show-projections="showProjections"
           :model-line="modelLines?.[gameSlot.leagueSlot.leagueSlotID]"></minimalPlayerGameSlotRow>
         <tr class="minimal-game-row">
-          <th scope="row" class="total-description">
+          <th scope="row" colspan="2" class="total-description">
             <span v-if="!showProjections" class="total-description-text">
               Total Fantasy Points
               <font-awesome-icon v-if="showRoundingWarning" v-b-popover.hover.focus="roundingWarning" color="white" size="lg" icon="exclamation-triangle" />

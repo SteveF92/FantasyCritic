@@ -56,7 +56,7 @@ describe('slotTypeBadge', () => {
 
     const shortNamed = mountBadge(requiredTags, false, { slotShortName: 'WILD', usesCustomScores: true }, bannedTags);
     expect(badgeText(shortNamed)).toBe('WILD');
-    expect(badgeIcons(shortNamed)).toEqual([...icons, 'pen']);
+    expect(badgeIcons(shortNamed)).toEqual([]);
   });
 
   it.each([
@@ -94,6 +94,12 @@ describe('slotTypeBadge', () => {
     expect(usual.find('.popover-body').text()).toContain('This slot is for counter picks');
     expect(usual.find('.popover-body').text()).toContain(tagText);
     expect(mountBadge(requiredTags, true, { slotName: 'Wildcard' }).find('h3').text()).toBe('Counter Pick - Wildcard');
+  });
+
+  it('has icons for its bans and custom scores, unless the league gave it a short name', () => {
+    const icons = (slotShortName?: string) => badgeIcons(mountBadge([], false, { slotShortName, usesCustomScores: true }, ['Port']));
+    expect(icons()).toEqual(['ban', 'pen']);
+    expect(icons('WILD')).toEqual([]);
   });
 
   it('keeps the title of its required tags when it also bans some', () => {

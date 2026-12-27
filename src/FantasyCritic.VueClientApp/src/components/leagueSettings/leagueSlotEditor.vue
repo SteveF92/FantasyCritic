@@ -4,21 +4,21 @@
       <table class="table table-striped">
         <thead>
           <tr class="bg-secondary">
-            <th scope="col">Slot</th>
+            <th scope="col" colspan="2">Slot</th>
           </tr>
         </thead>
         <tbody>
           <template v-for="row in rows" :key="row.key">
             <tr class="slot-row" :class="{ 'selected-row': row.key === shownRow?.key }" @click="selectRow(row)">
-              <td>
-                <div class="slot-cell">
-                  <slotTypeBadge :league-slot="row.leagueSlot"></slotTypeBadge>
-                  <button type="button" class="slot-button" :aria-pressed="row.key === shownRow?.key">{{ row.slot.slotName || row.title }}</button>
-                </div>
+              <td class="badge-cell">
+                <slotTypeBadge :league-slot="row.leagueSlot" stretched></slotTypeBadge>
+              </td>
+              <td class="name-cell">
+                <button type="button" class="slot-button" :aria-pressed="row.key === shownRow?.key">{{ row.slot.slotName || row.title }}</button>
               </td>
             </tr>
             <tr v-if="!formBeside && row.key === shownRow?.key">
-              <td class="form-cell">
+              <td colspan="2" class="form-cell">
                 <leagueSlotForm :model-value="row.slot" :title="row.title" :counter-pick="row.leagueSlot.counterPick" @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
               </td>
             </tr>
@@ -149,6 +149,17 @@ export default defineComponent({
   border: 1px solid var(--bs-border-color);
 }
 
+/* As narrow as the widest badge. */
+.slot-table .badge-cell {
+  width: 1px;
+  vertical-align: middle;
+  border-right: 0;
+}
+
+.slot-table .name-cell {
+  border-left: 0;
+}
+
 .slot-table .form-cell {
   padding: 1rem;
 }
@@ -165,14 +176,8 @@ export default defineComponent({
   --bs-table-bg-state: rgba(var(--bs-primary-rgb), 0.4);
 }
 
-.slot-cell {
-  display: flex;
-  align-items: center;
-}
-
 .slot-button {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;

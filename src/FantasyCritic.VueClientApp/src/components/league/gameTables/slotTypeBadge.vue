@@ -2,10 +2,17 @@
   <span>
     <b-popover placement="top" :title="title" lazy teleport-to="body">
       <template #target="{ id, active }">
-        <span class="badge tag-badge slot-badge mg-badge-text" :style="hideBackground ? undefined : getSlotBackground(leagueSlot)" tabindex="0" :aria-describedby="active ? id : undefined">
+        <span
+          class="badge tag-badge slot-badge mg-badge-text"
+          :class="{ stretched }"
+          :style="hideBackground ? undefined : getSlotBackground(leagueSlot)"
+          tabindex="0"
+          :aria-describedby="active ? id : undefined">
           <span aria-hidden="true">{{ leagueSlot.slotShortName ?? kind.shortName }}</span>
-          <font-awesome-icon v-if="bannedTags.length > 0" icon="ban" class="badge-icon" />
-          <font-awesome-icon v-if="leagueSlot.usesCustomScores" icon="pen" class="badge-icon" />
+          <span v-if="showsIcons" class="badge-icons">
+            <font-awesome-icon v-if="bannedTags.length > 0" icon="ban" />
+            <font-awesome-icon v-if="leagueSlot.usesCustomScores" icon="pen" />
+          </span>
           <span class="visually-hidden">{{ title }}</span>
         </span>
       </template>
@@ -58,7 +65,9 @@ interface SlotKind {
 export default defineComponent({
   props: {
     leagueSlot: { type: Object as PropType<DisplayedLeagueSlot>, required: true },
-    hideBackground: { type: Boolean }
+    hideBackground: { type: Boolean },
+    // For a badge in a table column of its own, so that they are all as wide as the widest.
+    stretched: { type: Boolean }
   },
   computed: {
     requiredTags(): MasterGameTagViewModel[] {
@@ -72,6 +81,10 @@ export default defineComponent({
     },
     singleBannedTag(): MasterGameTagViewModel | undefined {
       return this.bannedTags.length === 1 ? this.bannedTags[0] : undefined;
+    },
+    // A league's own short name is trusted to say what the icons would.
+    showsIcons(): boolean {
+      return !this.leagueSlot.slotShortName && (this.bannedTags.length > 0 || this.leagueSlot.usesCustomScores);
     },
     kind(): SlotKind {
       if (this.leagueSlot.counterPick) {
@@ -124,12 +137,23 @@ export default defineComponent({
   margin-right: 8px;
 }
 
-.badge-icon {
+.slot-badge.stretched {
+  display: flex;
+  justify-content: center;
+  margin-right: 0;
+}
+
+/* Without the empty space that Font Awesome leaves on both sides of an icon. */
+.badge-icons {
+  --fa-width: auto;
+}
+
+.badge-icons :deep(svg) {
   margin-left: 4px;
 }
 
 /* The same black outline as the badge's text, which a text shadow can't give an icon. */
-.badge-icon :deep(path) {
+.badge-icons :deep(path) {
   stroke: black;
   stroke-width: 75px;
   paint-order: stroke;

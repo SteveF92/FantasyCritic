@@ -10,7 +10,7 @@
         <span v-if="publisherGame" class="visually-hidden">{{ publisherGame.gameName }}</span>
       </b-button>
       <b-button v-if="heldSlot && gameSlot && !gameSlot.leagueSlot.counterPick" variant="success" class="move-button outlined-text me-1" @click="placeGame">Here</b-button>
-      <slotTypeBadge v-if="gameSlot && (hasSpecialSlots || gameSlot.leagueSlot.counterPick)" :league-slot="gameSlot.leagueSlot"></slotTypeBadge>
+      <slotTypeBadge v-if="!hideBadge && gameSlot && (hasSpecialSlots || gameSlot.leagueSlot.counterPick)" :league-slot="gameSlot.leagueSlot"></slotTypeBadge>
       <b-popover v-if="!gameSlot" placement="top" title="Dropped" teleport-to="body">
         <template #target>
           <span class="badge tag-badge dropped-badge mg-badge-text">
@@ -142,7 +142,8 @@ export default defineComponent({
     leagueYear: { type: Object as PropType<GameTableLeagueYear>, required: true },
     publisherGame: { type: Object as PropType<PublisherGameViewModel>, default: undefined },
     gameSlot: { type: [Object, null] as PropType<PublisherSlotViewModel | null>, required: true },
-    modelLine: { type: Object as PropType<ModelSlotLine>, default: undefined }
+    modelLine: { type: Object as PropType<ModelSlotLine>, default: undefined },
+    hideBadge: { type: Boolean }
   },
   computed: {
     ...mapState(usePublisherStore, ['moveMode', 'heldSlot']),
