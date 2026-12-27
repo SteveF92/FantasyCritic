@@ -133,12 +133,6 @@ public class LeagueOptions
             return Result.Failure("You cannot have a slot that requires a 'system only' tag. These are for behind the scenes use only.");
         }
 
-        var counterPickSlotsWithRequiredTags = LeagueSlots.Where(x => x.CounterPick && x.RequiredTags.Any()).ToList();
-        if (counterPickSlotsWithRequiredTags.Any())
-        {
-            return Result.Failure("Counter pick slots cannot require specific tags.");
-        }
-
         var slotDuplicates = LeagueSlots
             .GroupBy(x => (x.CounterPick, x.SlotNumber))
             .Where(x => x.Count() > 1)
