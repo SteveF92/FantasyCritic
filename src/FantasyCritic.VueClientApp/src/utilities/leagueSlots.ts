@@ -1,11 +1,16 @@
 import type { CSSProperties } from 'vue';
 
-import type { LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel } from '@/api/clients';
-import type { DisplayedLeagueSlot } from '@/types/vueTypes';
+import type { LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherSlotViewModel } from '@/api/clients';
+import type { DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
 import { getMatchingTag, getMultiBadgeColor, getStripedBackground } from '@/utilities/masterGameTags';
 
 export function slotHasRequirements(requirements: LeagueSlotRequirementsViewModel): boolean {
   return requirements.requiredTags.length > 0 || requirements.bannedTags.length > 0;
+}
+
+// The draft that has to start before the slot opens, if it hasn't yet. A slot that already has a game is never locked.
+export function getLockingDraft(gameSlot: Pick<PublisherSlotViewModel, 'leagueSlot' | 'publisherGame'>, drafts: SlotDraft[]): SlotDraft | undefined {
+  return gameSlot.publisherGame ? undefined : drafts.find((draft) => draft.draftID === gameSlot.leagueSlot.opensStartingWithDraftID && !draft.playStarted);
 }
 
 const counterPickColor = '#aa1e1e';
@@ -75,7 +80,7 @@ function addSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[
 }
 
 function isEdited(slot: LeagueSlotRequest): boolean {
-  return slotHasRequirements(slot.requirements) || slot.usesCustomScores || !!(slot.slotName || slot.slotShortName || slot.slotDescription || slot.slotColor);
+  return slotHasRequirements(slot.requirements) || slot.usesCustomScores || !!(slot.slotName || slot.slotShortName || slot.slotDescription || slot.slotColor || slot.opensStartingWithDraftID);
 }
 
 // The slots nobody has edited go first, then the ones without requirements, then the ones with them.

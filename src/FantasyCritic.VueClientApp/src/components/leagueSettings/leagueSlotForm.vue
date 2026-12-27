@@ -39,6 +39,16 @@
         </p>
       </b-form-checkbox>
     </div>
+    <div v-if="drafts.length >= 2" class="mb-3">
+      <label for="slotDraft" class="form-label">Locked Until Draft (Optional)</label>
+      <b-form-select id="slotDraft" v-model="draftID">
+        <option value="">None</option>
+        <option v-for="draft in laterDrafts" :key="draft.draftID" :value="draft.draftID">{{ draft.name }}</option>
+      </b-form-select>
+      <p class="field-hint">
+        This option lets you lock off a slot until a specific draft. The slot can then be used during that draft, or after it either via bidding, trades, or other drafts later down the line.
+      </p>
+    </div>
     <div class="mb-3">
       <label for="slotRequiredTags" class="form-label">Required Tags</label>
       <masterGameTagSelector
@@ -46,7 +56,7 @@
         :model-value="getMatchingTags(modelValue.requirements.requiredTags)"
         :excluded-tag-names="modelValue.requirements.bannedTags"
         @update:model-value="updateRequiredTags"></masterGameTagSelector>
-      <p class="tags-hint">
+      <p class="field-hint">
         If you choose more than one tag for a single slot, then a game only needs to have at least <em>one</em> of those tags, not all of them. You can use this to say "this game must be a remake or a
         remaster", for example.
       </p>
@@ -62,7 +72,7 @@
         :model-value="getMatchingTags(modelValue.requirements.bannedTags)"
         :excluded-tag-names="modelValue.requirements.requiredTags"
         @update:model-value="updateBannedTags"></masterGameTagSelector>
-      <p class="tags-hint">If you choose to ban tags, then if a game has even one tag that you have banned, it is not allowed in this slot.</p>
+      <p class="field-hint">If you choose to ban tags, then if a game has even one tag that you have banned, it is not allowed in this slot.</p>
       <b-alert v-if="requiredAndBannedTags.length > 0" variant="danger" class="mt-3 mb-0" :model-value="true">
         The following tags are both required and banned, which is not valid: {{ requiredAndBannedTags.map((tag) => tag.readableName).join(', ') }}
       </b-alert>
@@ -75,6 +85,7 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { LeagueSlotRequest, MasterGameTagViewModel } from '@/api/clients';
 import { intersection } from '@/globalFunctions';
+import type { SlotDraft } from '@/types/vueTypes';
 import { getSlotColor } from '@/utilities/leagueSlots';
 import { getMatchingTags } from '@/utilities/masterGameTags';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
@@ -92,7 +103,8 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<LeagueSlotRequest>, required: true },
     title: { type: String, required: true },
-    counterPick: { type: Boolean }
+    counterPick: { type: Boolean },
+    drafts: { type: Array as PropType<SlotDraft[]>, required: true }
   },
   emits: {
     'update:modelValue': (_value: LeagueSlotRequest) => true
@@ -101,6 +113,18 @@ export default defineComponent({
     // A color input can't be empty, so until a color is chosen it shows the one the slot already has.
     shownColor(): string {
       return getSlotColor({ ...this.modelValue, counterPick: this.counterPick });
+    },
+    // Every slot is empty until the first draft, so waiting for that one would change nothing.
+    laterDrafts(): SlotDraft[] {
+      return this.drafts.slice(1);
+    },
+    draftID: {
+      get(): string {
+        return this.modelValue.opensStartingWithDraftID ?? '';
+      },
+      set(draftID: string): void {
+        this.$emit('update:modelValue', { ...this.modelValue, opensStartingWithDraftID: draftID || undefined });
+      }
     },
     // Neither selector offers the other's tags, but a slot may already have been saved this way.
     requiredAndBannedTags(): MasterGameTagViewModel[] {
@@ -184,7 +208,7 @@ export default defineComponent({
   gap: 0.5rem;
 }
 
-.tags-hint {
+.field-hint {
   margin: 0.5rem 0 0;
 }
 </style>

@@ -63,7 +63,7 @@
 
         <p>Slot order is only about appearance. There is nothing that says that your first draft pick must go into the top slot, for example.</p>
       </explainerBox>
-      <leagueSlotEditor v-model="slots"></leagueSlotEditor>
+      <leagueSlotEditor v-model="slots" :drafts="drafts"></leagueSlotEditor>
     </section>
   </div>
 </template>
@@ -71,6 +71,7 @@
 import { defineComponent, type PropType } from 'vue';
 
 import type { LeagueYearSettingsRequest } from '@/api/clients';
+import type { SlotDraft } from '@/types/vueTypes';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { counterPicksLimit } from '@/utilities/leagueSettingsValidation';
 import { resizeSlots } from '@/utilities/leagueSlots';
@@ -101,7 +102,9 @@ export default defineComponent({
   },
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
-    gameMode: { type: String as PropType<GameMode>, default: 'Standard' }
+    gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
+    // Only the ones that already exist, since a slot is tied to a draft by its ID.
+    drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] }
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true

@@ -277,6 +277,21 @@ svg {
   font-style: italic;
 }
 
+// Faint diagonal bars across a slot that can't be filled yet. Its badge and lock are above them.
+// Drawn from the first child, since anything added to a table row itself becomes a cell.
+.locked-slot {
+  position: relative;
+  overflow: hidden;
+
+  > :first-child::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(255, 255, 255, 0.06) 10px 20px);
+    pointer-events: none;
+  }
+}
+
 .preserve-whitespace {
   white-space: pre-line;
 }

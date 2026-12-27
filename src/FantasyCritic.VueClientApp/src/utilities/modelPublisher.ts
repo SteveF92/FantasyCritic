@@ -150,6 +150,8 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, drafts:
       willNotReleaseDroppableGames,
       unrestrictedReleaseStatusDroppableGames
     },
+    // Slots can't be tied to drafts that don't exist yet.
+    drafts: [],
     publishers: [publisher]
   };
 

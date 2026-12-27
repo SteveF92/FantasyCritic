@@ -20,6 +20,9 @@
         </template>
         This game is no longer on this publisher's lineup.
       </b-popover>
+      <span v-if="lockingDraft" class="slot-lock">
+        <lockedSlotIcon :draft="lockingDraft"></lockedSlotIcon>
+      </span>
       <span v-if="modelLine" class="model-game-name">{{ modelLine.gameName }}</span>
       <span v-if="publisherGame" class="master-game-popover">
         <masterGamePopover v-if="publisherGame.masterGame" :master-game="publisherGame.masterGame" :show-as-warning="gameSlot?.showWarningRow ?? false"></masterGamePopover>
@@ -126,15 +129,19 @@ import type { PublisherGameViewModel, PublisherSlotViewModel, PublisherViewModel
 import { formatLongDate } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
+import type { SlotDraft } from '@/types/vueTypes';
+import { getLockingDraft } from '@/utilities/leagueSlots';
 import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import { year2022FeatureSupported } from '@/utilities/supportedYear';
 import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
+import LockedSlotIcon from '@/components/league/gameTables/lockedSlotIcon.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 export default defineComponent({
   components: {
     GameIconPopover,
+    LockedSlotIcon,
     MasterGamePopover,
     SlotTypeBadge
   },
@@ -155,6 +162,9 @@ export default defineComponent({
     },
     hasSpecialSlots(): boolean {
       return this.leagueYear.settings.hasSpecialSlots;
+    },
+    lockingDraft(): SlotDraft | undefined {
+      return this.gameSlot ? getLockingDraft(this.gameSlot, this.leagueYear.drafts) : undefined;
     },
     counterPickSourcePublisher(): PublisherViewModel | null {
       if (!this.publisherGame?.counterPick || !this.publisherGame.masterGame || !this.leagueYear.publishers) {
@@ -207,6 +217,13 @@ export default defineComponent({
 .game-name-side {
   display: inline-flex;
   justify-content: flex-start;
+}
+
+/* At least as tall as the slot's badge, so that the lock is level with it. */
+.slot-lock {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
 }
 
 /* Some games have a single word that is wider than a phone's screen. */

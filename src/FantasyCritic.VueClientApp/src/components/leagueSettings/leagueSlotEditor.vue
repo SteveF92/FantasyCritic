@@ -14,12 +14,28 @@
                 <slotTypeBadge :league-slot="row.leagueSlot" stretched></slotTypeBadge>
               </td>
               <td class="name-cell">
-                <button type="button" class="slot-button" :aria-pressed="row.key === shownRow?.key">{{ row.slot.slotName || row.title }}</button>
+                <div class="name-line">
+                  <button type="button" class="slot-button" :aria-pressed="row.key === shownRow?.key">{{ row.slot.slotName || row.title }}</button>
+                  <gameIconPopover v-if="row.draft?.playStarted" icon="compass-drafting" :title="`Unlocked with '${row.draft.name}'`">
+                    This slot was locked until your {{ ordinal_suffix_of(row.draft.draftNumber) }} draft: '{{ row.draft.name }}', which took place on
+                    {{ formatDateLong(row.draft.draftStartedTimestamp) }}.
+                  </gameIconPopover>
+                  <gameIconPopover v-else-if="row.draft" icon="compass-drafting" :title="`Locked until '${row.draft.name}'`">
+                    This slot cannot be filled until your {{ ordinal_suffix_of(row.draft.draftNumber) }} draft: '{{ row.draft.name }}'<span v-if="row.draft.scheduledDate"
+                      >, which is scheduled for {{ formatDateLong(row.draft.scheduledDate) }}</span
+                    >.
+                  </gameIconPopover>
+                </div>
               </td>
             </tr>
             <tr v-if="!formBeside && row.key === shownRow?.key">
               <td colspan="2" class="form-cell">
-                <leagueSlotForm :model-value="row.slot" :title="row.title" :counter-pick="row.leagueSlot.counterPick" @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
+                <leagueSlotForm
+                  :model-value="row.slot"
+                  :title="row.title"
+                  :counter-pick="row.leagueSlot.counterPick"
+                  :drafts="drafts"
+                  @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
               </td>
             </tr>
           </template>
@@ -33,6 +49,7 @@
       :model-value="row.slot"
       :title="row.title"
       :counter-pick="row.leagueSlot.counterPick"
+      :drafts="drafts"
       @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
   </div>
 </template>
@@ -41,7 +58,10 @@
 import { defineComponent, type PropType } from 'vue';
 
 import type { LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
-import { DisplayedLeagueSlot } from '@/types/vueTypes';
+import { ordinal_suffix_of } from '@/globalFunctions';
+import type { DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
+import { formatDateLong } from '@/utilities/formatters';
+import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import LeagueSlotForm from '@/components/leagueSettings/leagueSlotForm.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery';
@@ -52,19 +72,21 @@ interface SlotRow {
   index: number;
   slot: LeagueSlotRequest;
   leagueSlot: DisplayedLeagueSlot;
+  draft: SlotDraft | undefined;
 }
 
 interface LeagueSlotEditorData {
   selectedKey: string | null;
 }
 
-function slotRows(slots: LeagueSlotRequest[], counterPick: boolean): SlotRow[] {
+function slotRows(slots: LeagueSlotRequest[], counterPick: boolean, drafts: SlotDraft[]): SlotRow[] {
   return slots.map((slot, index) => ({
     key: `${counterPick ? 'counter-pick' : 'standard'}-${index}`,
     title: `${counterPick ? 'Counter Pick' : 'Game'} ${index + 1}`,
     index,
     slot,
-    leagueSlot: { ...slot, counterPick }
+    leagueSlot: { ...slot, counterPick },
+    draft: drafts.find((draft) => draft.draftID === slot.opensStartingWithDraftID)
   }));
 }
 
@@ -75,11 +97,13 @@ export default defineComponent({
     return { formBeside: useMediaQuery('(min-width: 992px)') };
   },
   components: {
+    GameIconPopover,
     LeagueSlotForm,
     SlotTypeBadge
   },
   props: {
-    modelValue: { type: Object as PropType<LeagueSlotListsRequest>, required: true }
+    modelValue: { type: Object as PropType<LeagueSlotListsRequest>, required: true },
+    drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] }
   },
   emits: {
     'update:modelValue': (_value: LeagueSlotListsRequest) => true
@@ -91,7 +115,7 @@ export default defineComponent({
   },
   computed: {
     rows(): SlotRow[] {
-      return [...slotRows(this.modelValue.standardGameSlots, false), ...slotRows(this.modelValue.counterPickSlots, true)];
+      return [...slotRows(this.modelValue.standardGameSlots, false, this.drafts), ...slotRows(this.modelValue.counterPickSlots, true, this.drafts)];
     },
     shownRow(): SlotRow | undefined {
       const selected = this.rows.find((row) => row.key === this.selectedKey);
@@ -103,6 +127,8 @@ export default defineComponent({
     }
   },
   methods: {
+    formatDateLong,
+    ordinal_suffix_of,
     selectRow(row: SlotRow): void {
       const closes = !this.formBeside && this.selectedKey === row.key;
       this.selectedKey = closes ? null : row.key;
@@ -174,6 +200,12 @@ export default defineComponent({
 
 .slot-row.selected-row {
   --bs-table-bg-state: rgba(var(--bs-primary-rgb), 0.4);
+}
+
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .slot-button {

@@ -4,6 +4,8 @@ import { mount } from '@vue/test-utils';
 
 import type { BasicDataViewModel, LeagueSlotListsRequest, MasterGameTagViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
+import type { SlotDraft } from '@/types/vueTypes';
+import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
@@ -24,14 +26,20 @@ const slots: LeagueSlotListsRequest = {
   counterPickSlots: [slotRequest({ leagueSlotID: 'x' })]
 };
 
-function mountEditor(largeScreen: boolean) {
+const drafts: SlotDraft[] = [
+  { draftID: 'spring', draftNumber: 1, name: 'Spring Draft', scheduledDate: undefined, playStarted: true },
+  { draftID: 'fall', draftNumber: 2, name: 'Fall Draft', scheduledDate: '2027-09-01', playStarted: false }
+];
+
+function mountEditor(largeScreen: boolean, editorDrafts: SlotDraft[] = [], editorSlots: LeagueSlotListsRequest = slots) {
   vi.stubGlobal('matchMedia', () => ({ matches: largeScreen, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const wrapper = mount(LeagueSlotEditor, {
     props: {
-      modelValue: slots,
+      modelValue: editorSlots,
+      drafts: editorDrafts,
       'onUpdate:modelValue': (modelValue: LeagueSlotListsRequest) => wrapper.setProps({ modelValue })
     },
-    global: { stubs: { SlotTypeBadge: true, MasterGameTagSelector: true } }
+    global: { stubs: { SlotTypeBadge: true, GameIconPopover: true, MasterGameTagSelector: true } }
   });
   return wrapper;
 }
@@ -185,6 +193,38 @@ describe('leagueSlotEditor', () => {
 
     await checkbox.setValue(false);
     expect(wrapper.props('modelValue')).toEqual(slots);
+  });
+
+  it('ties a slot to any draft but the first, with an icon on its row, and unties it', async () => {
+    const wrapper = mountEditor(true, drafts);
+    const select = wrapper.find<HTMLSelectElement>('#slotDraft');
+    expect(select.findAll('option').map((option) => option.attributes('value'))).toEqual(['', 'fall']);
+    expect(wrapper.findComponent(GameIconPopover).exists()).toBe(false);
+
+    await select.setValue('fall');
+    expect(wrapper.props('modelValue').standardGameSlots).toEqual([slotRequest({ leagueSlotID: 'a', opensStartingWithDraftID: 'fall' }), slots.standardGameSlots[1]]);
+    expect(wrapper.findAll('.slot-row').map((row) => row.findComponent(GameIconPopover).exists())).toEqual([true, false, false]);
+
+    await select.setValue('');
+    expect(wrapper.props('modelValue')).toEqual(slots);
+    expect(wrapper.findComponent(GameIconPopover).exists()).toBe(false);
+  });
+
+  it("keeps a tied slot's icon once its draft has started, but no longer says it is locked", () => {
+    const [springDraft, fallDraft] = drafts;
+    const iconTitle = (playStarted: boolean) => {
+      const wrapper = mountEditor(true, [springDraft, { ...fallDraft, playStarted }], {
+        ...slots,
+        standardGameSlots: [slotRequest({ leagueSlotID: 'a', opensStartingWithDraftID: 'fall' })]
+      });
+      return wrapper.findComponent(GameIconPopover).props('title');
+    };
+    expect(iconTitle(false)).toContain('Locked');
+    expect(iconTitle(true)).not.toContain('Locked');
+  });
+
+  it("doesn't offer to tie a slot to a draft in a league with only one", () => {
+    expect(mountEditor(true, drafts.slice(0, 1)).find('#slotDraft').exists()).toBe(false);
   });
 
   it('saves a last change to the slot it was typed for, not the one just selected', async () => {

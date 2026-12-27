@@ -1,4 +1,4 @@
-import type { LeagueSlotRequest, RoyalePublisherGameViewModel, RoyalePublisherStatisticsViewModel } from '@/api/clients';
+import type { LeagueDraftViewModel, LeagueSlotRequest, RoyalePublisherGameViewModel, RoyalePublisherStatisticsViewModel } from '@/api/clients';
 
 export interface PopoverContent {
   title: string;
@@ -16,6 +16,9 @@ export interface RoyalePublisherGraphSeries {
   statistics: RoyalePublisherStatisticsViewModel[];
   publisherGames: RoyalePublisherGameViewModel[];
 }
+
+// What a slot tied to a draft needs to know about it.
+export type SlotDraft = Pick<LeagueDraftViewModel, 'draftID' | 'name' | 'scheduledDate' | 'playStarted' | 'draftNumber' | 'draftStartedTimestamp'>;
 
 // A slot to show, whether it was loaded from the server or is still being edited.
 export interface DisplayedLeagueSlot extends LeagueSlotRequest {

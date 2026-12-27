@@ -23,7 +23,7 @@
           <div class="mb-3">
             <leagueYearNameField v-model="form.leagueYearName"></leagueYearNameField>
           </div>
-          <leagueRosterSettings v-model="form.leagueYearSettings" :game-mode="gameMode"></leagueRosterSettings>
+          <leagueRosterSettings v-model="form.leagueYearSettings" :game-mode="gameMode" :drafts="leagueYear.drafts"></leagueRosterSettings>
         </validationGroup>
         <validationGroup v-show="currentSection === 'draft'" v-model:valid="sectionValidity.draft">
           <h2>Draft Settings</h2>

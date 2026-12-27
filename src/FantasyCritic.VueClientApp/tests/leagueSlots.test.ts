@@ -119,7 +119,7 @@ describe('resizeSlots', () => {
     expect(resizedIDs(withName, 1)).toEqual(['c']);
   });
 
-  it.each([{ slotShortName: 'WILD' }, { slotDescription: 'Anything goes' }, { slotColor: 'aabbcc' }, { usesCustomScores: true }])('removes unedited slots before one with only %o', (settings) => {
+  it.each([{ slotShortName: 'WILD' }, { slotDescription: 'Anything goes' }, { slotColor: 'aabbcc' }, { usesCustomScores: true }, { opensStartingWithDraftID: 'draft' }])('removes unedited slots before one with only %o', (settings) => {
     const withOneEdited = [slotRequest({ leagueSlotID: 'a' }), slotRequest({ leagueSlotID: 'b', ...settings })];
     expect(resizedIDs(withOneEdited, 1)).toEqual(['b']);
   });

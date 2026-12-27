@@ -1,5 +1,5 @@
 <template>
-  <div class="slot-area" :style="getSlotBackground(gameSlot.leagueSlot)">
+  <div class="slot-area" :class="{ 'locked-slot': lockingDraft }" :style="getSlotBackground(gameSlot.leagueSlot)">
     <slotTypeBadge class="header-badge" :league-slot="gameSlot.leagueSlot" hide-background></slotTypeBadge>
     <div class="game-image-area" :class="{ 'small-game-image-area': useSmallImages }">
       <masterGamePopover v-if="masterGame" :master-game="masterGame" hide-image>
@@ -7,6 +7,7 @@
         <span v-else class="outlined-text game-text game-name">{{ masterGame.gameName }}</span>
       </masterGamePopover>
       <div v-else-if="game" class="outlined-text game-text game-name">{{ game.gameName }}</div>
+      <lockedSlotIcon v-else-if="lockingDraft" :draft="lockingDraft"></lockedSlotIcon>
       <div v-else class="outlined-text game-text game-name">[Slot Empty]</div>
     </div>
 
@@ -37,13 +38,16 @@ import { mapState } from 'pinia';
 import type { MasterGameYearViewModel, PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clients';
 import { formatPublisherGameReleaseDate, roundNumber } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
+import type { SlotDraft } from '@/types/vueTypes';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
-import { getSlotBackground } from '@/utilities/leagueSlots';
+import { getLockingDraft, getSlotBackground } from '@/utilities/leagueSlots';
+import LockedSlotIcon from '@/components/league/gameTables/lockedSlotIcon.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
 
 export default defineComponent({
   components: {
+    LockedSlotIcon,
     MasterGamePopover,
     SlotTypeBadge
   },
@@ -61,6 +65,9 @@ export default defineComponent({
     },
     game(): PublisherGameViewModel | undefined {
       return this.gameSlot.publisherGame;
+    },
+    lockingDraft(): SlotDraft | undefined {
+      return getLockingDraft(this.gameSlot, this.leagueYear?.drafts ?? []);
     },
     masterGame(): MasterGameYearViewModel | undefined {
       if (!this.game) {
