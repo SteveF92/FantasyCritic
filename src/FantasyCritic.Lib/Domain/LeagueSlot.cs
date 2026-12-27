@@ -3,7 +3,7 @@ namespace FantasyCritic.Lib.Domain;
 public class LeagueSlot : IEquatable<LeagueSlot>
 {
     public LeagueSlot(Guid leagueSlotID, bool counterPick, int slotNumber, string? slotName,
-        string? slotShortName, string? slotColor, bool usesCustomScores, Guid? opensStartingWithDraftID,
+        string? slotShortName, string? slotDescription, string? slotColor, bool usesCustomScores, Guid? opensStartingWithDraftID,
         LocalDate? canBeFilledStartingOnDate, LocalDate? cannotBeFilledStartingOnDate,
         LocalDate? mustBeReleasedBeforeOrOnDate, LocalDate? mustBeReleasedAfterOrOnDate,
         IEnumerable<MasterGameTag> requiredTags, IEnumerable<MasterGameTag> bannedTags)
@@ -14,6 +14,7 @@ public class LeagueSlot : IEquatable<LeagueSlot>
 
         SlotName = slotName;
         SlotShortName = slotShortName;
+        SlotDescription = slotDescription;
         SlotColor = slotColor;
         UsesCustomScores = usesCustomScores;
         OpensStartingWithDraftID = opensStartingWithDraftID;
@@ -31,6 +32,7 @@ public class LeagueSlot : IEquatable<LeagueSlot>
     public int SlotNumber { get; }
     public string? SlotName { get; }
     public string? SlotShortName { get; }
+    public string? SlotDescription { get; }
     public string? SlotColor { get; }
     public bool UsesCustomScores { get; }
     public Guid? OpensStartingWithDraftID { get; }
@@ -52,12 +54,12 @@ public class LeagueSlot : IEquatable<LeagueSlot>
     }
 
     public LeagueSlot WithSlotIDAndNewDraftID(Guid leagueSlotID, Guid? opensStartingWithNewDraftID) => new LeagueSlot(leagueSlotID, CounterPick, SlotNumber,
-        SlotName, SlotShortName, SlotColor, UsesCustomScores, opensStartingWithNewDraftID,
+        SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, opensStartingWithNewDraftID,
         CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
         RequiredTags, BannedTags);
 
     public LeagueSlot WithSlotNumber(int slotNumber) => new LeagueSlot(LeagueSlotID, CounterPick, slotNumber,
-        SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+        SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
         CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
         RequiredTags, BannedTags);
 

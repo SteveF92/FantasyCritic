@@ -18,12 +18,12 @@ public static class TestSlotCreationUtilities
     // A plain slot, so a test only names the settings it is about.
     public static LeagueSlot BuildSlot(Guid leagueSlotID, bool counterPick, int slotNumber, string? slotName = null,
         IReadOnlyList<MasterGameTag>? requiredTags = null, IReadOnlyList<MasterGameTag>? bannedTags = null,
-        string? slotShortName = null, string? slotColor = null, bool usesCustomScores = false, Guid? opensStartingWithDraftID = null,
+        string? slotShortName = null, string? slotDescription = null, string? slotColor = null, bool usesCustomScores = false, Guid? opensStartingWithDraftID = null,
         LocalDate? canBeFilledStartingOnDate = null, LocalDate? cannotBeFilledStartingOnDate = null,
         LocalDate? mustBeReleasedBeforeOrOnDate = null, LocalDate? mustBeReleasedAfterOrOnDate = null)
     {
         return new LeagueSlot(leagueSlotID, counterPick, slotNumber,
-            slotName, slotShortName, slotColor, usesCustomScores, opensStartingWithDraftID,
+            slotName, slotShortName, slotDescription, slotColor, usesCustomScores, opensStartingWithDraftID,
             canBeFilledStartingOnDate, cannotBeFilledStartingOnDate, mustBeReleasedBeforeOrOnDate, mustBeReleasedAfterOrOnDate,
             requiredTags ?? [], bannedTags ?? []);
     }

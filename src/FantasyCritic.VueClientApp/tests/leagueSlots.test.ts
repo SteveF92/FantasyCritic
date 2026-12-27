@@ -26,6 +26,7 @@ describe('slotRequestFromViewModel', () => {
       leagueSlotID: 'a',
       slotName: 'Summer Game',
       slotShortName: 'SUM',
+      slotDescription: 'A game from the summer shows',
       slotColor: 'aabbcc',
       usesCustomScores: true,
       opensStartingWithDraftID: 'draft',

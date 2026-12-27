@@ -82,7 +82,7 @@ public class LeagueSlotListsRequestTests
 
     private static LeagueSlot BuildSlot(bool counterPick, int slotNumber)
     {
-        return new LeagueSlot(Guid.NewGuid(), counterPick, slotNumber, null, null, null, false, null, null, null, null, null, [], []);
+        return new LeagueSlot(Guid.NewGuid(), counterPick, slotNumber, null, null, null, null, false, null, null, null, null, null, [], []);
     }
 
     private static LeagueSlotRequest NewSlot() => BuildRequest(null);
@@ -91,6 +91,6 @@ public class LeagueSlotListsRequestTests
 
     private static LeagueSlotRequest BuildRequest(Guid? leagueSlotID)
     {
-        return new LeagueSlotRequest(leagueSlotID, null, null, null, false, null, null, null, new LeagueSlotRequirementsViewModel(null, null, [], []));
+        return new LeagueSlotRequest(leagueSlotID, null, null, null, null, false, null, null, null, new LeagueSlotRequirementsViewModel(null, null, [], []));
     }
 }

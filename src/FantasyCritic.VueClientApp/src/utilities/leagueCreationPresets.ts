@@ -95,6 +95,7 @@ function buildNewSlot(slotSettings: Partial<LeagueSlotRequest>, requirements: Pa
     leagueSlotID: undefined,
     slotName: slotSettings.slotName,
     slotShortName: slotSettings.slotShortName,
+    slotDescription: slotSettings.slotDescription,
     slotColor: slotSettings.slotColor,
     usesCustomScores: slotSettings.usesCustomScores ?? false,
     opensStartingWithDraftID: slotSettings.opensStartingWithDraftID,

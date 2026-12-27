@@ -7,6 +7,7 @@ public record LeagueSlotRequest(
     Guid? LeagueSlotID,
     string? SlotName,
     string? SlotShortName,
+    string? SlotDescription,
     string? SlotColor,
     bool UsesCustomScores,
     Guid? OpensStartingWithDraftID,
@@ -41,7 +42,7 @@ public record LeagueSlotRequest(
         }
 
         return new LeagueSlot(LeagueSlotID ?? Guid.NewGuid(), counterPick, slotNumber,
-            SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+            SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
             CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate,
             Requirements.MustBeReleasedBeforeOrOnDate, Requirements.MustBeReleasedAfterOrOnDate,
             requiredTags.Value, bannedTags.Value);

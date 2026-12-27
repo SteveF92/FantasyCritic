@@ -64,6 +64,7 @@ public static class LeagueSlotDifferenceFunctions
 
             differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "name", x => x.SlotName));
             differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "short name", x => x.SlotShortName));
+            differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "description", x => x.SlotDescription));
             differences.AddIfNotNull(GetDifferenceString(existing, updated, label, "color", x => x.SlotColor));
 
             if (existing.UsesCustomScores != updated.UsesCustomScores)
@@ -149,6 +150,10 @@ public static class LeagueSlotDifferenceFunctions
         if (slot.SlotShortName is not null)
         {
             parts.Add($"with short name '{slot.SlotShortName}'");
+        }
+        if (slot.SlotDescription is not null)
+        {
+            parts.Add($"with description '{slot.SlotDescription}'");
         }
         if (slot.SlotColor is not null)
         {

@@ -236,7 +236,7 @@ public class LeagueYearSettingsRequest
 
     private static LeagueSlotRequest NewSlot(LeagueSlot slot)
     {
-        return new LeagueSlotRequest(null, slot.SlotName, slot.SlotShortName, slot.SlotColor, slot.UsesCustomScores,
+        return new LeagueSlotRequest(null, slot.SlotName, slot.SlotShortName, slot.SlotDescription, slot.SlotColor, slot.UsesCustomScores,
             slot.OpensStartingWithDraftID, slot.CanBeFilledStartingOnDate, slot.CannotBeFilledStartingOnDate,
             new LeagueSlotRequirementsViewModel(slot));
     }

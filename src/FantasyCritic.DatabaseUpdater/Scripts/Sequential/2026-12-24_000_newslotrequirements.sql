@@ -9,7 +9,8 @@ ALTER TABLE `tbl_league_slotenforcestag`
 
 ALTER TABLE `tbl_league_slot`
 	ADD COLUMN `SlotShortName` VARCHAR(6) NULL DEFAULT NULL AFTER `SlotName`,
-	ADD COLUMN `SlotColor` CHAR(6) NULL DEFAULT NULL AFTER `SlotShortName`,
+	ADD COLUMN `SlotDescription` TEXT NULL DEFAULT NULL AFTER `SlotShortName`,
+	ADD COLUMN `SlotColor` CHAR(6) NULL DEFAULT NULL AFTER `SlotDescription`,
 	ADD COLUMN `UsesCustomScores` BIT(1) NOT NULL DEFAULT 0 AFTER `SlotColor`,
 	ADD COLUMN `OpensStartingWithDraftID` CHAR(36) NULL AFTER `UsesCustomScores`,
 	ADD COLUMN `CanBeFilledStartingOnDate` DATE NULL AFTER `OpensStartingWithDraftID`,

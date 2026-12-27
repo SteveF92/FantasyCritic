@@ -12,6 +12,7 @@ public class LeagueSlotViewModel
 
         SlotName = domain.SlotName;
         SlotShortName = domain.SlotShortName;
+        SlotDescription = domain.SlotDescription;
         SlotColor = domain.SlotColor;
         UsesCustomScores = domain.UsesCustomScores;
         OpensStartingWithDraftID = domain.OpensStartingWithDraftID;
@@ -27,6 +28,7 @@ public class LeagueSlotViewModel
 
     public string? SlotName { get; }
     public string? SlotShortName { get; }
+    public string? SlotDescription { get; }
     public string? SlotColor { get; }
     public bool UsesCustomScores { get; }
     public Guid? OpensStartingWithDraftID { get; }

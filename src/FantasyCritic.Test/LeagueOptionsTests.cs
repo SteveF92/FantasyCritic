@@ -202,7 +202,7 @@ public class LeagueOptionsTests
     // Everything a copied or renumbered slot keeps. Its ID, number and draft tie are checked separately.
     private static object GetCopiedSettings(LeagueSlot slot)
     {
-        return (slot.SlotName, slot.SlotShortName, slot.SlotColor, slot.UsesCustomScores,
+        return (slot.SlotName, slot.SlotShortName, slot.SlotDescription, slot.SlotColor, slot.UsesCustomScores,
             slot.CanBeFilledStartingOnDate, slot.CannotBeFilledStartingOnDate, slot.MustBeReleasedBeforeOrOnDate, slot.MustBeReleasedAfterOrOnDate,
             RequiredTags: string.Join(",", slot.RequiredTags.Select(x => x.Name)), BannedTags: string.Join(",", slot.BannedTags.Select(x => x.Name)));
     }
@@ -210,7 +210,7 @@ public class LeagueOptionsTests
     private static LeagueSlot BuildSlotWithEverySetting(int slotNumber, Guid? opensStartingWithDraftID)
     {
         return TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, slotNumber, "Indie Darling", [_newGame], [_remake],
-            "IND", "aabbcc", true, opensStartingWithDraftID,
+            "IND", "A small game with a big heart", "aabbcc", true, opensStartingWithDraftID,
             new LocalDate(2026, 1, 1), new LocalDate(2026, 2, 2), new LocalDate(2026, 3, 3), new LocalDate(2026, 4, 4));
     }
 

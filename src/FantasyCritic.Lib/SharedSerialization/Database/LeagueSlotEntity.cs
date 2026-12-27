@@ -17,6 +17,7 @@ public class LeagueSlotEntity
 
         SlotName = domain.SlotName;
         SlotShortName = domain.SlotShortName;
+        SlotDescription = domain.SlotDescription;
         SlotColor = domain.SlotColor;
         UsesCustomScores = domain.UsesCustomScores;
         OpensStartingWithDraftID = domain.OpensStartingWithDraftID;
@@ -33,6 +34,7 @@ public class LeagueSlotEntity
     public int SlotNumber { get; set; }
     public string? SlotName { get; set; }
     public string? SlotShortName { get; set; }
+    public string? SlotDescription { get; set; }
     public string? SlotColor { get; set; }
     public bool UsesCustomScores { get; set; }
     public Guid? OpensStartingWithDraftID { get; set; }
@@ -44,7 +46,7 @@ public class LeagueSlotEntity
     public LeagueSlot ToDomain(IEnumerable<MasterGameTag> requiredTags, IEnumerable<MasterGameTag> bannedTags)
     {
         return new LeagueSlot(LeagueSlotID, CounterPick, SlotNumber,
-            SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+            SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
             CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
             requiredTags, bannedTags);
     }

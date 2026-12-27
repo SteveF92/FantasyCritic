@@ -200,6 +200,19 @@ public class LeagueSlotDifferenceFunctionsTests
         Assert.That(differences, Is.EqualTo(new[] { expected }));
     }
 
+    [TestCase(null, "A small game", "Slot 1 description changed from none to 'A small game'.")]
+    [TestCase("A small game", "A big game", "Slot 1 description changed from 'A small game' to 'A big game'.")]
+    [TestCase("A small game", null, "Slot 1 description changed from 'A small game' to none.")]
+    public void GetSlotDifferences_WhenOnlyDescriptionChanges_ReportsTheSlot(string? existingDescription, string? newDescription, string expected)
+    {
+        var slot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, slotDescription: existingDescription);
+        var edited = TestSlotCreationUtilities.BuildSlot(slot.LeagueSlotID, false, 0, slotDescription: newDescription);
+
+        var differences = LeagueSlotDifferenceFunctions.GetSlotDifferences([slot], [edited], []);
+
+        Assert.That(differences, Is.EqualTo(new[] { expected }));
+    }
+
     [TestCase(null, "aabbcc", "Slot 1 color changed from none to 'aabbcc'.")]
     [TestCase("aabbcc", "112233", "Slot 1 color changed from 'aabbcc' to '112233'.")]
     [TestCase("aabbcc", null, "Slot 1 color changed from 'aabbcc' to none.")]
@@ -301,7 +314,7 @@ public class LeagueSlotDifferenceFunctionsTests
     [Test]
     public void GetSlotDifferences_WhenASlotWithEverySettingIsAddedOrRemoved_ListsThemAll()
     {
-        const string settings = "(named 'Indie Darling', with short name 'IND', with color 'aabbcc', using only custom scores, " +
+        const string settings = "(named 'Indie Darling', with short name 'IND', with description 'A small game', with color 'aabbcc', using only custom scores, " +
             "tied to draft #2 (Summer Draft), " +
             "with 'Can be Filled Starting on Date' of '2026-03-01', with 'Cannot be Filled Starting on Date' of '2026-06-15', " +
             "with 'Must be Released Before or on Date' of '2026-06-15', with 'Must be Released After or on Date' of '2026-03-01', " +
@@ -329,6 +342,7 @@ public class LeagueSlotDifferenceFunctionsTests
             [nameof(LeagueSlot.SlotNumber)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 1),
             [nameof(LeagueSlot.SlotName)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 0, slotName: "Indie Darling"),
             [nameof(LeagueSlot.SlotShortName)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 0, slotShortName: "IND"),
+            [nameof(LeagueSlot.SlotDescription)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 0, slotDescription: "A small game"),
             [nameof(LeagueSlot.SlotColor)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 0, slotColor: "aabbcc"),
             [nameof(LeagueSlot.UsesCustomScores)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 0, usesCustomScores: true),
             [nameof(LeagueSlot.OpensStartingWithDraftID)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 0, opensStartingWithDraftID: _summerDraft.DraftID),
@@ -368,7 +382,7 @@ public class LeagueSlotDifferenceFunctionsTests
     private static LeagueSlot BuildSlotWithEverySetting(Guid slotID)
     {
         return TestSlotCreationUtilities.BuildSlot(slotID, false, 0, "Indie Darling", [_newGame], [_remake, _remaster],
-            "IND", "aabbcc", true, _summerDraft.DraftID, _march, _june, _june, _march);
+            "IND", "A small game", "aabbcc", true, _summerDraft.DraftID, _march, _june, _june, _march);
     }
 
     private static LeagueDraft BuildDraft(int draftNumber, string name)

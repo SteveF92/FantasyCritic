@@ -14,6 +14,7 @@ internal sealed class LeagueSlotEntityMap : ClassMap<LeagueSlotEntity>
         AutoMap(CultureInfo.InvariantCulture);
         Map(m => m.SlotName).TypeConverterOption.NullValues(string.Empty);
         Map(m => m.SlotShortName).Optional().TypeConverterOption.NullValues(string.Empty);
+        Map(m => m.SlotDescription).Optional().TypeConverterOption.NullValues(string.Empty);
         Map(m => m.SlotColor).Optional().TypeConverterOption.NullValues(string.Empty);
         Map(m => m.UsesCustomScores).Optional();
         Map(m => m.OpensStartingWithDraftID).Optional();

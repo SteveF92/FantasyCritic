@@ -67,6 +67,7 @@ const stepFields = [
   'leagueYearSettings.slots.counterPickSlots[].requirements.mustBeReleasedBeforeOrOnDate',
   'leagueYearSettings.slots.counterPickSlots[].requirements.requiredTags',
   'leagueYearSettings.slots.counterPickSlots[].slotColor',
+  'leagueYearSettings.slots.counterPickSlots[].slotDescription',
   'leagueYearSettings.slots.counterPickSlots[].slotName',
   'leagueYearSettings.slots.counterPickSlots[].slotShortName',
   'leagueYearSettings.slots.counterPickSlots[].usesCustomScores',
@@ -81,6 +82,7 @@ const stepFields = [
   'leagueYearSettings.slots.standardGameSlots[].requirements.mustBeReleasedBeforeOrOnDate',
   'leagueYearSettings.slots.standardGameSlots[].requirements.requiredTags',
   'leagueYearSettings.slots.standardGameSlots[].slotColor',
+  'leagueYearSettings.slots.standardGameSlots[].slotDescription',
   'leagueYearSettings.slots.standardGameSlots[].slotName',
   'leagueYearSettings.slots.standardGameSlots[].slotShortName',
   'leagueYearSettings.slots.standardGameSlots[].usesCustomScores',
@@ -108,13 +110,13 @@ const stepFields = [
 
 // The fields of each page's saved form at the version below, its own under pageFields. When a form changes shape, bump
 // its version, so forms saved in the old shape are thrown away, then record the new fields and version here.
-const recordedLeagueVersion = 5;
+const recordedLeagueVersion = 6;
 const recordedLeagueFields = ['customRulesLeague', 'leagueName', 'publicLeague', 'testLeague'];
-const recordedConferenceVersion = 4;
+const recordedConferenceVersion = 5;
 const recordedConferenceFields = ['conferenceName', 'customRulesConference', 'primaryLeagueName'];
-const recordedRenewLeagueVersion = 3;
+const recordedRenewLeagueVersion = 4;
 const recordedRenewLeagueFields = ['leagueYearName'];
-const recordedRenewConferenceVersion = 2;
+const recordedRenewConferenceVersion = 3;
 
 function savedFields<P>(pageFields: P): string[] {
   const form: LeagueCreationForm<P> = { ...buildDefaultLeagueCreationSteps(2027), pageFields };

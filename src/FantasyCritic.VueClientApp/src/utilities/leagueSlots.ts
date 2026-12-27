@@ -9,6 +9,7 @@ export function slotRequestFromViewModel(slot: LeagueSlotViewModel): LeagueSlotR
     leagueSlotID: slot.leagueSlotID,
     slotName: slot.slotName,
     slotShortName: slot.slotShortName,
+    slotDescription: slot.slotDescription,
     slotColor: slot.slotColor,
     usesCustomScores: slot.usesCustomScores,
     opensStartingWithDraftID: slot.opensStartingWithDraftID,

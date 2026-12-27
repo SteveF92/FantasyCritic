@@ -1281,6 +1281,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
             SlotNumber = @SlotNumber,
             SlotName = @SlotName,
             SlotShortName = @SlotShortName,
+            SlotDescription = @SlotDescription,
             SlotColor = @SlotColor,
             UsesCustomScores = @UsesCustomScores,
             OpensStartingWithDraftID = @OpensStartingWithDraftID,
@@ -2802,11 +2803,11 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         const string insertScratchSlotSQL =
             """
             INSERT INTO tbl_league_slot (LeagueSlotID, LeagueID, Year, CounterPick, SlotNumber,
-            SlotName, SlotShortName, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+            SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
             CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate,
             MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate)
             VALUES (@LeagueSlotID, @LeagueID, @Year, @CounterPick, @SlotNumber,
-            NULL, NULL, NULL, 0, NULL,
+            NULL, NULL, NULL, NULL, 0, NULL,
             NULL, NULL,
             NULL, NULL);
             """;
