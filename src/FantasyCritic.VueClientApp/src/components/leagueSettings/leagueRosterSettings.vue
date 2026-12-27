@@ -54,15 +54,40 @@
     <section class="topic-break">
       <h2>Game Slots</h2>
       <explainerBox>
-        <p>TODO this whole section needs to be revisited. We need to explain the new options, and we'll put preset examples around here too.</p>
-        <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
-        <p>
-          For example, you can choose to ban 'Expansion Packs' above, but here, specify that one slot
-          <em>must</em>
-          be an expansion pack. Then, every player must have exactly one 'Expansion Pack'.
-        </p>
+        <p>You can use these options to deeply customize the rules for your league, on a game by game basis. Some examples:</p>
+        <ul>
+          <li>
+            Require that games in a slot must have certain tags. For example, you can choose to ban 'Expansion Packs' above, but here, specify that one slot
+            <em>must</em>
+            be an expansion pack. Then, every player must have exactly one 'Expansion Pack'.
+          </li>
+          <li>
+            Require that a slot cannot have certain tags. This is particularly useful for counter picks. You can, for example, ban counter picking unannounced games or yearly installments, if your
+            league allows those.
+          </li>
+          <li v-if="drafts.length >= 2">Lock a slot until a specific draft.</li>
+          <li v-if="!oneShotLeague">
+            Enforce that a slot must be filled before or after a certain date. This can be useful to make sure people have to stay engaged throughout the year, rather than filling their whole roster
+            at the start or end of the year.
+          </li>
+          <li>
+            Enforce that a game must be released within a certain date range. You could use this to enforce that every player must have a certain number of games releasing per quarter, for example.
+          </li>
+          <li>Define your own entirely custom scoring rules, to be managed on a per-game basis.</li>
+        </ul>
 
-        <p>Slot order is only about appearance. There is nothing that says that your first draft pick must go into the top slot, for example.</p>
+        <p v-if="!oneShotLeague">
+          You can use just about any of these options together to create interesting combinations. For example, maybe you want to require that a slot must be filled by the end of March, but it must
+          release in Q4, requiring players to place their bets early. Or, you could require an unannounced game, turn on custom scoring, and grant points if the game gets announced, not released.
+        </p>
+        <p v-else>
+          You can use just about any of these options together to create interesting combinations. For example, you could require an unannounced game, turn on custom scoring, and grant points if the
+          game gets announced, not released.
+        </p>
+        <p>
+          Slot order is only about appearance. There is nothing that says that your first draft pick must go into the top slot, for example. That said, if you are going to use the time based slots,
+          it's probably clearer for your players if you keep them in a reasonable order.
+        </p>
       </explainerBox>
       <!-- The editor has a form only for the selected slot, so they are all checked here. A slot at fault says so in its row. -->
       <ValidationField :model-value="slots" name="Game Slots" :rules="() => allSlotDatesAreValid(slots, modelValue.year)">
