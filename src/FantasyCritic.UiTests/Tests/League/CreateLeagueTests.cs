@@ -222,7 +222,9 @@ public sealed class CreateLeagueTests : UiTestBase
         var (page, user, leagueName, year) = await StartAsync("Classic");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Game 1", Exact = true }).ClickAsync();
+        await page.Locator("#slotAppearanceOptions").GetByRole(AriaRole.Button, new() { Expanded = false }).ClickAsync();
         await page.Locator("#slotName").FillAsync("Remake Slot");
+        await page.Locator("#slotTagOptions").GetByRole(AriaRole.Button, new() { Expanded = false }).ClickAsync();
         await page.Locator("#slotRequiredTags").ClickAsync();
         await page.GetByRole(AriaRole.Option, new() { Name = "Remake", Exact = true }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Remake Slot", Exact = true })).ToBeVisibleAsync();

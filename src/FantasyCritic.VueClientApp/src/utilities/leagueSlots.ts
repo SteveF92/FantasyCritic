@@ -127,6 +127,11 @@ export function getReleaseDateProblems(slot: SlotDateSettings, year: number): Re
   return problems;
 }
 
+// These can be solved by changing either the opening or closing date or a release date.
+export function involvesFillDates(problem: ReleaseDateProblem): boolean {
+  return problem === 'OpensTooLate' || problem === 'OpensAfterMinimum' || problem === 'ClosesAfterMaximum';
+}
+
 export function slotDatesAreValid(slot: SlotDateSettings, year: number): boolean {
   return !combinesDraftWithDates(slot) && isOpenLongEnough(slot) && hasNoDateAfterYear(slot, year) && getReleaseDateProblems(slot, year).length === 0;
 }

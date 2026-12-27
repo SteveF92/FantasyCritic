@@ -48,6 +48,7 @@
                   :year="year"
                   :drafts="drafts"
                   :one-shot-league="oneShotLeague"
+                  v-model:open-group="openGroup"
                   @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
               </td>
             </tr>
@@ -65,6 +66,7 @@
       :year="year"
       :drafts="drafts"
       :one-shot-league="oneShotLeague"
+      v-model:open-group="openGroup"
       @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
   </div>
 </template>
@@ -74,7 +76,7 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
 import { ordinal_suffix_of } from '@/globalFunctions';
-import type { DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
+import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
 import { formatDateLong } from '@/utilities/formatters';
 import { combinesDraftWithDates, getReleaseDateProblems, hasNoDateAfterYear, isOpenLongEnough, slotDatesAreValid } from '@/utilities/leagueSlots';
 import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
@@ -95,6 +97,8 @@ interface SlotRow {
 
 interface LeagueSlotEditorData {
   selectedKey: string | null;
+  // Stays open as another slot is selected, to set the same option on several.
+  openGroup: SlotOptionGroupName | undefined;
 }
 
 function slotRows(slots: LeagueSlotRequest[], counterPick: boolean, drafts: SlotDraft[]): SlotRow[] {
@@ -132,7 +136,8 @@ export default defineComponent({
   },
   data(): LeagueSlotEditorData {
     return {
-      selectedKey: null
+      selectedKey: null,
+      openGroup: undefined
     };
   },
   computed: {

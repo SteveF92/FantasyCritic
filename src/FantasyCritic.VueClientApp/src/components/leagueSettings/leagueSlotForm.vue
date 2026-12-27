@@ -1,78 +1,151 @@
 <template>
   <div>
     <h3>{{ title }}</h3>
-    <div class="mb-3">
-      <label for="slotName" class="form-label">Slot Name (Optional)</label>
-      <input id="slotName" :value="modelValue.slotName" type="text" class="form-control" :maxlength="maxSlotNameLength" @input="updateName" @change="trimName" />
-    </div>
-    <div class="mb-3">
-      <label for="slotShortName" class="form-label">Short Name (Optional)</label>
-      <input
-        id="slotShortName"
-        :value="modelValue.slotShortName"
-        type="text"
-        class="form-control short-name-input"
-        :maxlength="maxSlotShortNameLength"
-        autocapitalize="characters"
-        autocomplete="off"
-        spellcheck="false"
-        @input="updateShortName"
-        @change="trimShortName" />
-    </div>
-    <div class="mb-3">
-      <label for="slotDescription" class="form-label">Description (Optional)</label>
-      <textarea id="slotDescription" :value="modelValue.slotDescription" class="form-control" rows="3" @input="updateDescription" @change="trimDescription"></textarea>
-    </div>
-    <div class="mb-3">
-      <label for="slotColor" class="form-label">Color (Optional)</label>
-      <div class="color-input">
-        <input id="slotColor" ref="slotColor" :value="shownColor" type="color" class="form-control form-control-color" @input="updateColor" />
-        <b-button v-if="modelValue.slotColor" variant="warning" size="sm" @click="clearColor">Clear</b-button>
+    <slotOptionGroup id="slotAppearanceOptions" label="Customize Slot Name and Appearance" :open="openGroup === 'Appearance'" @toggle="toggleGroup('Appearance')">
+      <template v-if="modelValue.slotShortName || modelValue.slotColor || shownName" #value>
+        <span v-if="modelValue.slotShortName" class="badge tag-badge mg-badge-text" :style="getSlotBackground(displayedSlot)">{{ modelValue.slotShortName }}</span>
+        <span v-else-if="modelValue.slotColor" class="color-swatch" :style="getSlotBackground(displayedSlot)"></span>
+        <span v-if="shownName" class="shown-name">{{ shownName }}</span>
+      </template>
+      <div class="mb-3">
+        <label for="slotName" class="form-label">Slot Name</label>
+        <input id="slotName" :value="modelValue.slotName" type="text" class="form-control" :maxlength="maxSlotNameLength" @input="updateName" @change="trimName" />
       </div>
-    </div>
-    <div class="mb-3">
-      <b-form-checkbox :model-value="modelValue.usesCustomScores" @update:model-value="(checked) => setUsesCustomScores(checked === true)">
-        <span class="checkbox-label">Uses Custom Scores Only</span>
-        <p>
-          If you check this, a game in this slot will no longer be scored based on its OpenCritic score. Instead, it will only receive points manually assigned to it. This is useful for certain types
-          of "house rule" slots.
-        </p>
-      </b-form-checkbox>
-    </div>
-    <div v-if="drafts.length >= 2" class="mb-3">
-      <label for="slotDraft" class="form-label">Locked Until Draft (Optional)</label>
-      <b-form-select id="slotDraft" v-model="draftID">
-        <option value="">None</option>
-        <option v-for="draft in laterDrafts" :key="draft.draftID" :value="draft.draftID">{{ draft.name }}</option>
-      </b-form-select>
+      <div class="mb-3">
+        <label for="slotShortName" class="form-label">Short Name</label>
+        <input
+          id="slotShortName"
+          :value="modelValue.slotShortName"
+          type="text"
+          class="form-control short-name-input"
+          :maxlength="maxSlotShortNameLength"
+          autocapitalize="characters"
+          autocomplete="off"
+          spellcheck="false"
+          @input="updateShortName"
+          @change="trimShortName" />
+      </div>
+      <div class="mb-3">
+        <label for="slotDescription" class="form-label">Description</label>
+        <textarea id="slotDescription" :value="modelValue.slotDescription" class="form-control" rows="3" @input="updateDescription" @change="trimDescription"></textarea>
+      </div>
+      <div class="mb-3">
+        <label for="slotColor" class="form-label">Color</label>
+        <div class="color-input">
+          <input id="slotColor" ref="slotColor" :value="shownColor" type="color" class="form-control form-control-color" @input="updateColor" />
+          <b-button v-if="modelValue.slotColor" variant="warning" size="sm" @click="clearColor">Clear</b-button>
+        </div>
+      </div>
       <p class="field-hint">
-        This option lets you lock off a slot until a specific draft. The slot can then be used during that draft, or after it either via bidding, trades, or other drafts later down the line.
+        These options only control appearance. Many of the other options in this section cause icons to show up in a slot's badge, but if you set a Short Name, that will be the only thing we show.
+        This is useful if you have a good name for a complex slot that your league has agreed on.
       </p>
-    </div>
-    <div v-if="showsOpenAndCloseDates" class="mb-3">
-      <div class="form-columns date-columns">
-        <div>
-          <label for="slotOpeningDate" class="form-label">Opens On (Optional)</label>
-          <dateInput id="slotOpeningDate" :model-value="modelValue.canBeFilledStartingOnDate" @update:model-value="setOpeningDate"></dateInput>
-        </div>
-        <div>
-          <label for="slotClosingDate" class="form-label">Closes On (Optional)</label>
-          <dateInput id="slotClosingDate" :model-value="modelValue.cannotBeFilledStartingOnDate" @update:model-value="setClosingDate"></dateInput>
-        </div>
+    </slotOptionGroup>
+    <slotOptionGroup id="slotTagOptions" label="Require or Ban Tags" :open="openGroup === 'Tags'" :problem="tagProblem" @toggle="toggleGroup('Tags')">
+      <template v-if="modelValue.requirements.requiredTags.length > 0 || modelValue.requirements.bannedTags.length > 0" #value>
+        <masterGameTagBadge v-for="tagName in modelValue.requirements.requiredTags" :key="tagName" :tag-name="tagName" short no-popover></masterGameTagBadge>
+        <template v-if="modelValue.requirements.bannedTags.length > 0">
+          <font-awesome-icon icon="ban" />
+          <span class="visually-hidden">Banned Tags</span>
+          <masterGameTagBadge v-for="tagName in modelValue.requirements.bannedTags" :key="tagName" :tag-name="tagName" short no-popover></masterGameTagBadge>
+        </template>
+      </template>
+      <div class="mb-3">
+        <label for="slotRequiredTags" class="form-label">Required Tags</label>
+        <masterGameTagSelector
+          id="slotRequiredTags"
+          :model-value="getMatchingTags(modelValue.requirements.requiredTags)"
+          :excluded-tag-names="modelValue.requirements.bannedTags"
+          @update:model-value="updateRequiredTags"></masterGameTagSelector>
+        <p class="field-hint">
+          If you choose more than one tag for a single slot, then a game only needs to have at least <em>one</em> of those tags, not all of them. You can use this to say "this game must be a remake or
+          a remaster", for example.
+        </p>
+        <b-alert v-if="modelValue.requirements.requiredTags.includes('Port')" variant="danger" class="mt-3 mb-0" :model-value="true">
+          Please, please, don't allow the tag 'Port'. These games very very rarely get new OpenCritic pages, so we usually end up assigning the points from the original game. You're free to allow the
+          tag, but please be aware that this is an "unsupported" feature.
+        </b-alert>
       </div>
-      <p class="field-hint">These options let you control what dates this slot can be filled during. You can use this to specify that a slot must be filled during Q4, for example.</p>
-      <b-alert v-if="combinesDraftWithDates(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot cannot be tied to a draft while also having opening/closing dates.</b-alert>
-      <b-alert v-if="!isOpenLongEnough(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot must be open for at least a week.</b-alert>
-      <b-alert v-if="!hasNoDateAfterYear(modelValue, year)" variant="danger" class="mt-3 mb-0" :model-value="true">All dates must be before the end of {{ year }}.</b-alert>
-    </div>
-    <div class="mb-3">
+      <div>
+        <label for="slotBannedTags" class="form-label">Banned Tags</label>
+        <masterGameTagSelector
+          id="slotBannedTags"
+          :model-value="getMatchingTags(modelValue.requirements.bannedTags)"
+          :excluded-tag-names="modelValue.requirements.requiredTags"
+          @update:model-value="updateBannedTags"></masterGameTagSelector>
+        <p class="field-hint">If you choose to ban tags, then if a game has even one tag that you have banned, it is not allowed in this slot.</p>
+        <b-alert v-if="requiredAndBannedTags.length > 0" variant="danger" class="mt-3 mb-0" :model-value="true">
+          The following tags are both required and banned, which is not valid: {{ requiredAndBannedTags.map((tag) => tag.readableName).join(', ') }}
+        </b-alert>
+      </div>
+    </slotOptionGroup>
+    <slotOptionGroup
+      v-if="drafts.length >= 2"
+      label="Tie this Slot to a Draft"
+      :open="openGroup === 'Draft'"
+      :problem="combinesDraftWithDates(modelValue) ? 'Invalid dates chosen' : undefined"
+      @toggle="toggleGroup('Draft')">
+      <template v-if="tiedDraft" #value>{{ tiedDraft.name }}</template>
+      <p v-if="hasFillDates && !modelValue.opensStartingWithDraftID">This option cannot be used in combination with the "Opens On/Closes On" options.</p>
+      <template v-else>
+        <label for="slotDraft" class="form-label">Locked Until Draft</label>
+        <b-form-select id="slotDraft" v-model="draftID">
+          <option value="">None</option>
+          <option v-for="draft in laterDrafts" :key="draft.draftID" :value="draft.draftID">{{ draft.name }}</option>
+        </b-form-select>
+        <p class="field-hint">
+          This option lets you lock off a slot until a specific draft. The slot can then be used during that draft, or after it either via bidding, trades, or other drafts later down the line.
+        </p>
+        <b-alert v-if="combinesDraftWithDates(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot cannot be tied to a draft while also having opening/closing dates.</b-alert>
+      </template>
+    </slotOptionGroup>
+    <slotOptionGroup
+      v-if="showsOpenAndCloseDates"
+      label="Require this slot to be filled at specific times in the year"
+      :open="openGroup === 'FillDates'"
+      :problem="hasFillDateProblem ? 'Invalid dates chosen' : undefined"
+      @toggle="toggleGroup('FillDates')">
+      <template v-if="hasFillDates" #value>
+        <span v-if="modelValue.canBeFilledStartingOnDate">Opens On: {{ formatDateLong(modelValue.canBeFilledStartingOnDate) }}</span>
+        <span v-if="modelValue.cannotBeFilledStartingOnDate">Closes On: {{ formatDateLong(modelValue.cannotBeFilledStartingOnDate) }}</span>
+      </template>
+      <p v-if="modelValue.opensStartingWithDraftID && !hasFillDates">This slot is tied to a draft, so it cannot also use these options.</p>
+      <template v-else>
+        <div class="form-columns date-columns">
+          <div>
+            <label for="slotOpeningDate" class="form-label">Opens On</label>
+            <dateInput id="slotOpeningDate" :model-value="modelValue.canBeFilledStartingOnDate" @update:model-value="setOpeningDate"></dateInput>
+          </div>
+          <div>
+            <label for="slotClosingDate" class="form-label">Closes On</label>
+            <dateInput id="slotClosingDate" :model-value="modelValue.cannotBeFilledStartingOnDate" @update:model-value="setClosingDate"></dateInput>
+          </div>
+        </div>
+        <p class="field-hint">These options let you control what dates this slot can be filled during. You can use this to specify that a slot must be filled during Q4, for example.</p>
+        <b-alert v-if="combinesDraftWithDates(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot cannot be tied to a draft while also having opening/closing dates.</b-alert>
+        <b-alert v-if="!isOpenLongEnough(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot must be open for at least a week.</b-alert>
+        <b-alert v-if="!hasNoDateAfterYear(modelValue, year)" variant="danger" class="mt-3 mb-0" :model-value="true">All dates must be before the end of {{ year }}.</b-alert>
+        <b-alert v-for="problem in releaseDateProblems.filter(involvesFillDates)" :key="problem" variant="danger" class="mt-3 mb-0" :model-value="true">
+          <releaseDateProblemText :problem="problem" :year="year"></releaseDateProblemText>
+        </b-alert>
+      </template>
+    </slotOptionGroup>
+    <slotOptionGroup
+      label="Require games in this slot to be released at specific times in the year"
+      :open="openGroup === 'ReleaseDates'"
+      :problem="releaseDateProblems.length > 0 ? 'Invalid dates chosen' : undefined"
+      @toggle="toggleGroup('ReleaseDates')">
+      <template v-if="hasReleaseDates(modelValue.requirements)" #value>
+        <span v-if="modelValue.requirements.mustBeReleasedAfterOrOnDate">Minimum Release Date: {{ formatDateLong(modelValue.requirements.mustBeReleasedAfterOrOnDate) }}</span>
+        <span v-if="modelValue.requirements.mustBeReleasedBeforeOrOnDate">Maximum Release Date: {{ formatDateLong(modelValue.requirements.mustBeReleasedBeforeOrOnDate) }}</span>
+      </template>
       <div class="form-columns date-columns">
         <div>
-          <label for="slotMinimumReleaseDate" class="form-label">Minimum Release Date (Optional)</label>
+          <label for="slotMinimumReleaseDate" class="form-label">Minimum Release Date</label>
           <dateInput id="slotMinimumReleaseDate" :model-value="modelValue.requirements.mustBeReleasedAfterOrOnDate" @update:model-value="setMinimumReleaseDate"></dateInput>
         </div>
         <div>
-          <label for="slotMaximumReleaseDate" class="form-label">Maximum Release Date (Optional)</label>
+          <label for="slotMaximumReleaseDate" class="form-label">Maximum Release Date</label>
           <dateInput id="slotMaximumReleaseDate" :model-value="modelValue.requirements.mustBeReleasedBeforeOrOnDate" @update:model-value="setMaximumReleaseDate"></dateInput>
         </div>
       </div>
@@ -83,38 +156,20 @@
       <p v-else class="field-hint">
         These options let you control what dates a game in this slot must be released during. You can use this to specify that a slot must contain a game that releases in Q4, for example.
       </p>
-      <b-alert v-for="problem in getReleaseDateProblems(modelValue, year)" :key="problem" variant="danger" class="mt-3 mb-0" :model-value="true">
+      <b-alert v-for="problem in releaseDateProblems" :key="problem" variant="danger" class="mt-3 mb-0" :model-value="true">
         <releaseDateProblemText :problem="problem" :year="year"></releaseDateProblemText>
       </b-alert>
-    </div>
-    <div class="mb-3">
-      <label for="slotRequiredTags" class="form-label">Required Tags</label>
-      <masterGameTagSelector
-        id="slotRequiredTags"
-        :model-value="getMatchingTags(modelValue.requirements.requiredTags)"
-        :excluded-tag-names="modelValue.requirements.bannedTags"
-        @update:model-value="updateRequiredTags"></masterGameTagSelector>
-      <p class="field-hint">
-        If you choose more than one tag for a single slot, then a game only needs to have at least <em>one</em> of those tags, not all of them. You can use this to say "this game must be a remake or a
-        remaster", for example.
-      </p>
-      <b-alert v-if="modelValue.requirements.requiredTags.includes('Port')" variant="danger" class="mt-3 mb-0" :model-value="true">
-        Please, please, don't allow the tag 'Port'. These games very very rarely get new OpenCritic pages, so we usually end up assigning the points from the original game. You're free to allow the
-        tag, but please be aware that this is an "unsupported" feature.
-      </b-alert>
-    </div>
-    <div>
-      <label for="slotBannedTags" class="form-label">Banned Tags</label>
-      <masterGameTagSelector
-        id="slotBannedTags"
-        :model-value="getMatchingTags(modelValue.requirements.bannedTags)"
-        :excluded-tag-names="modelValue.requirements.requiredTags"
-        @update:model-value="updateBannedTags"></masterGameTagSelector>
-      <p class="field-hint">If you choose to ban tags, then if a game has even one tag that you have banned, it is not allowed in this slot.</p>
-      <b-alert v-if="requiredAndBannedTags.length > 0" variant="danger" class="mt-3 mb-0" :model-value="true">
-        The following tags are both required and banned, which is not valid: {{ requiredAndBannedTags.map((tag) => tag.readableName).join(', ') }}
-      </b-alert>
-    </div>
+    </slotOptionGroup>
+    <slotOptionGroup label="Custom Scoring Logic" :open="openGroup === 'CustomScores'" @toggle="toggleGroup('CustomScores')">
+      <template v-if="modelValue.usesCustomScores" #value>Uses Custom Scores Only</template>
+      <b-form-checkbox :model-value="modelValue.usesCustomScores" @update:model-value="(checked) => setUsesCustomScores(checked === true)">
+        <span class="checkbox-label">Only use Custom Scores for this game</span>
+        <p>
+          With this enabled, a game in this slot will no longer be scored based on its OpenCritic score. Instead, it will only receive points manually assigned to it. This is useful for certain types
+          of "house rule" slots. If you're going to use this option, you should also use "Customize Slot Name and Appearance" to define exactly what this slot means to your league.
+        </p>
+      </b-form-checkbox>
+    </slotOptionGroup>
   </div>
 </template>
 
@@ -123,11 +178,24 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { LeagueSlotRequest, MasterGameTagViewModel } from '@/api/clients';
 import { intersection } from '@/globalFunctions';
-import type { SlotDraft } from '@/types/vueTypes';
-import { combinesDraftWithDates, getReleaseDateProblems, getSlotColor, hasNoDateAfterYear, isOpenLongEnough } from '@/utilities/leagueSlots';
+import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
+import { formatDateLong } from '@/utilities/formatters';
+import {
+  combinesDraftWithDates,
+  getReleaseDateProblems,
+  getSlotBackground,
+  getSlotColor,
+  hasNoDateAfterYear,
+  hasReleaseDates,
+  involvesFillDates,
+  isOpenLongEnough,
+  type ReleaseDateProblem
+} from '@/utilities/leagueSlots';
 import { getMatchingTags } from '@/utilities/masterGameTags';
 import DateInput from '@/components/generic/dateInput.vue';
 import ReleaseDateProblemText from '@/components/leagueSettings/releaseDateProblemText.vue';
+import SlotOptionGroup from '@/components/leagueSettings/slotOptionGroup.vue';
+import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 
 export default defineComponent({
@@ -139,8 +207,10 @@ export default defineComponent({
   },
   components: {
     DateInput,
+    MasterGameTagBadge,
     MasterGameTagSelector,
-    ReleaseDateProblemText
+    ReleaseDateProblemText,
+    SlotOptionGroup
   },
   props: {
     modelValue: { type: Object as PropType<LeagueSlotRequest>, required: true },
@@ -148,19 +218,43 @@ export default defineComponent({
     year: { type: Number, required: true },
     counterPick: { type: Boolean },
     drafts: { type: Array as PropType<SlotDraft[]>, required: true },
-    oneShotLeague: { type: Boolean }
+    oneShotLeague: { type: Boolean },
+    openGroup: { type: String as PropType<SlotOptionGroupName>, default: undefined }
   },
   emits: {
-    'update:modelValue': (_value: LeagueSlotRequest) => true
+    'update:modelValue': (_value: LeagueSlotRequest) => true,
+    'update:openGroup': (_value: SlotOptionGroupName | undefined) => true
   },
   computed: {
     // A color input can't be empty, so until a color is chosen it shows the one the slot already has.
     shownColor(): string {
-      return getSlotColor({ ...this.modelValue, counterPick: this.counterPick });
+      return getSlotColor(this.displayedSlot);
+    },
+    displayedSlot(): DisplayedLeagueSlot {
+      return { ...this.modelValue, counterPick: this.counterPick };
+    },
+    shownName(): string | undefined {
+      return this.modelValue.slotName ?? this.modelValue.slotDescription;
     },
     // Every slot is empty until the first draft, so waiting for that one would change nothing.
     laterDrafts(): SlotDraft[] {
       return this.drafts.slice(1);
+    },
+    tiedDraft(): SlotDraft | undefined {
+      return this.drafts.find((draft) => draft.draftID === this.modelValue.opensStartingWithDraftID);
+    },
+    hasFillDates(): boolean {
+      return !!(this.modelValue.canBeFilledStartingOnDate || this.modelValue.cannotBeFilledStartingOnDate);
+    },
+    releaseDateProblems(): ReleaseDateProblem[] {
+      return getReleaseDateProblems(this.modelValue, this.year);
+    },
+    hasFillDateProblem(): boolean {
+      const slot = this.modelValue;
+      return combinesDraftWithDates(slot) || !isOpenLongEnough(slot) || !hasNoDateAfterYear(slot, this.year) || this.releaseDateProblems.some(involvesFillDates);
+    },
+    tagProblem(): string | undefined {
+      return this.requiredAndBannedTags.length > 0 ? 'The following tags are both required and banned, which is not valid' : undefined;
     },
     draftID: {
       get(): string {
@@ -172,7 +266,7 @@ export default defineComponent({
     },
     // A One Shot league fills every slot in its draft. A date set before it became one still shows, so it can be cleared.
     showsOpenAndCloseDates(): boolean {
-      return !this.oneShotLeague || !!(this.modelValue.canBeFilledStartingOnDate || this.modelValue.cannotBeFilledStartingOnDate);
+      return !this.oneShotLeague || this.hasFillDates;
     },
     // Neither selector offers the other's tags, but a slot may already have been saved this way.
     requiredAndBannedTags(): MasterGameTagViewModel[] {
@@ -182,10 +276,16 @@ export default defineComponent({
   },
   methods: {
     combinesDraftWithDates,
+    formatDateLong,
     getMatchingTags,
-    getReleaseDateProblems,
+    getSlotBackground,
     hasNoDateAfterYear,
+    hasReleaseDates,
+    involvesFillDates,
     isOpenLongEnough,
+    toggleGroup(group: SlotOptionGroupName): void {
+      this.$emit('update:openGroup', this.openGroup === group ? undefined : group);
+    },
     updateName(event: Event): void {
       this.setName((event.target as HTMLInputElement).value);
     },
@@ -262,6 +362,20 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.color-swatch {
+  width: 1.5rem;
+  height: 1rem;
+  border-radius: 4px;
+}
+
+.shown-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .short-name-input {
   max-width: 8rem;
 }

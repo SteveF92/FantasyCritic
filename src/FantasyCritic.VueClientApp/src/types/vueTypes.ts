@@ -24,3 +24,6 @@ export type SlotDraft = Pick<LeagueDraftViewModel, 'draftID' | 'name' | 'schedul
 export interface DisplayedLeagueSlot extends LeagueSlotRequest {
   counterPick: boolean;
 }
+
+// The kinds of option in a slot's form, one of which is open at a time.
+export type SlotOptionGroupName = 'Appearance' | 'Tags' | 'Draft' | 'FillDates' | 'ReleaseDates' | 'CustomScores';

@@ -54,6 +54,7 @@
     <section class="topic-break">
       <h2>Game Slots</h2>
       <explainerBox>
+        <p>TODO this whole section needs to be revisited. We need to explain the new options, and we'll put preset examples around here too.</p>
         <p>You can use this setting to have certain slots in every player's lineup require certain tags, overriding the rules chosen above.</p>
         <p>
           For example, you can choose to ban 'Expansion Packs' above, but here, specify that one slot

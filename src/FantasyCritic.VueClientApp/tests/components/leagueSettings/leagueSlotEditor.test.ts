@@ -8,6 +8,7 @@ import type { SlotDraft } from '@/types/vueTypes';
 import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
+import SlotOptionGroup from '@/components/leagueSettings/slotOptionGroup.vue';
 import MasterGameTagSelector from '@/components/shared/masterGameTagSelector.vue';
 import { slotRequest } from '../../slotRequest';
 
@@ -57,6 +58,15 @@ function pressedRows(wrapper: Editor): string[] {
 
 function tagSelector(wrapper: Editor, id: string) {
   return wrapper.findAllComponents(MasterGameTagSelector).find((selector) => selector.props('id') === id);
+}
+
+function optionGroup(wrapper: Editor, fieldID: string) {
+  return wrapper.findAllComponents(SlotOptionGroup).find((group) => group.find(`#${fieldID}`).exists())!;
+}
+
+function openFields(wrapper: Editor): string[] {
+  const openGroups = wrapper.findAllComponents(SlotOptionGroup).filter((group) => group.find('button').attributes('aria-expanded') === 'true');
+  return openGroups.map((group) => group.find('input, select').attributes('id')!);
 }
 
 describe('leagueSlotEditor', () => {
@@ -267,12 +277,61 @@ describe('leagueSlotEditor', () => {
     expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
   });
 
-  it('warns in the form and on the row about a slot with both a draft and a date', async () => {
+  it('opens one group of options at a time, and keeps it open when another slot is selected', async () => {
+    const wrapper = mountEditor(true);
+    expect(openFields(wrapper)).toEqual([]);
+
+    await optionGroup(wrapper, 'slotName').find('button').trigger('click');
+    expect(openFields(wrapper)).toEqual(['slotName']);
+
+    await optionGroup(wrapper, 'slotOpeningDate').find('button').trigger('click');
+    expect(openFields(wrapper)).toEqual(['slotOpeningDate']);
+
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    expect(openFields(wrapper)).toEqual(['slotOpeningDate']);
+
+    await optionGroup(wrapper, 'slotOpeningDate').find('button').trigger('click');
+    expect(openFields(wrapper)).toEqual([]);
+  });
+
+  it("shows what is set on each group's button", async () => {
+    const wrapper = mountEditor(true);
+    const header = (fieldID: string) => optionGroup(wrapper, fieldID).find('button').text();
+    expect(wrapper.find('.option-group-value').exists()).toBe(false);
+
+    await wrapper.find('#slotName').setValue('Wildcard');
+    await wrapper.find('#slotShortName').setValue('WLD');
+    await wrapper.find('#slotOpeningDate').setValue('2027-03-01');
+    await wrapper.find('#slotMaximumReleaseDate').setValue('2027-09-30');
+    expect(header('slotName')).toContain('Wildcard');
+    expect(header('slotName')).toContain('WLD');
+    expect(header('slotOpeningDate')).toContain('March 01, 2027');
+    expect(header('slotMaximumReleaseDate')).toContain('September 30, 2027');
+  });
+
+  it('offers either a draft or dates once a slot has the other', async () => {
     const wrapper = mountEditor(true, drafts);
-    const rowIcons = () => wrapper.findAllComponents(GameIconPopover).map((icon) => icon.props('icon'));
-    await wrapper.find('#slotClosingDate').setValue('2027-10-01');
     await wrapper.find('#slotDraft').setValue('fall');
-    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(1);
+    expect(wrapper.find('#slotClosingDate').exists()).toBe(false);
+
+    await wrapper.find('#slotDraft').setValue('');
+    await wrapper.find('#slotClosingDate').setValue('2027-10-01');
+    expect(wrapper.find('#slotDraft').exists()).toBe(false);
+
+    await wrapper.find('#slotClosingDate').setValue('');
+    expect(wrapper.find('#slotDraft').exists()).toBe(true);
+  });
+
+  it('warns in both groups and on the row about a slot that already has both a draft and a date', async () => {
+    const wrapper = mountEditor(true, drafts, {
+      ...slots,
+      standardGameSlots: [slotRequest({ leagueSlotID: 'a', opensStartingWithDraftID: 'fall', cannotBeFilledStartingOnDate: '2027-10-01' })]
+    });
+    const rowIcons = () => wrapper.findAllComponents(GameIconPopover).map((icon) => icon.props('icon'));
+    for (const fieldID of ['slotDraft', 'slotClosingDate']) {
+      expect(optionGroup(wrapper, fieldID).findAll('.alert')).toHaveLength(1);
+      expect(optionGroup(wrapper, fieldID).props('problem')).toBeDefined();
+    }
     expect(rowIcons()).toEqual(['compass-drafting', 'exclamation-triangle']);
 
     await wrapper.find('#slotClosingDate').setValue('');
@@ -312,11 +371,15 @@ describe('leagueSlotEditor', () => {
     const rowIcon = () => wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon');
     await wrapper.find('#slotMinimumReleaseDate').setValue('2027-06-10');
     await wrapper.find('#slotMaximumReleaseDate').setValue('2027-06-30');
-    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(1);
+    const alertCounts = () => ['slotClosingDate', 'slotMaximumReleaseDate'].map((fieldID) => optionGroup(wrapper, fieldID).findAll('.alert').length);
+    expect(alertCounts()).toEqual([0, 1]);
+    expect(optionGroup(wrapper, 'slotClosingDate').props('problem')).toBeUndefined();
     expect(rowIcon()).toBe('exclamation-triangle');
 
+    // Either date could be the one to change, so both groups say so.
     await wrapper.find('#slotClosingDate').setValue('2027-07-02');
-    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(2);
+    expect(alertCounts()).toEqual([1, 2]);
+    expect(optionGroup(wrapper, 'slotClosingDate').props('problem')).toBeDefined();
 
     await wrapper.find('#slotMinimumReleaseDate').setValue('2027-06-01');
     await wrapper.find('#slotClosingDate').setValue('2027-07-01');
