@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 
 import type { BasicDataViewModel, LeagueSlotListsRequest, MasterGameTagViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
@@ -32,9 +32,10 @@ const drafts: SlotDraft[] = [
   { draftID: 'fall', draftNumber: 2, name: 'Fall Draft', scheduledDate: '2027-09-01', playStarted: false }
 ];
 
-function mountEditor(largeScreen: boolean, editorDrafts: SlotDraft[] = [], editorSlots: LeagueSlotListsRequest = slots) {
+function mountEditor(largeScreen: boolean, editorDrafts: SlotDraft[] = [], editorSlots: LeagueSlotListsRequest = slots, attachTo?: HTMLElement) {
   vi.stubGlobal('matchMedia', () => ({ matches: largeScreen, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const wrapper = mount(LeagueSlotEditor, {
+    attachTo,
     props: {
       modelValue: editorSlots,
       year: 2027,
@@ -62,6 +63,10 @@ function tagSelector(wrapper: Editor, id: string) {
 
 function optionGroup(wrapper: Editor, fieldID: string) {
   return wrapper.findAllComponents(SlotOptionGroup).find((group) => group.find(`#${fieldID}`).exists())!;
+}
+
+function moveButton(wrapper: Editor, direction: 'Up' | 'Down') {
+  return wrapper.find(`[aria-label="Move ${direction}"]`);
 }
 
 function openFields(wrapper: Editor): string[] {
@@ -292,6 +297,45 @@ describe('leagueSlotEditor', () => {
 
     await optionGroup(wrapper, 'slotOpeningDate').find('button').trigger('click');
     expect(openFields(wrapper)).toEqual([]);
+  });
+
+  it('moves a slot with everything set on it, and keeps it selected', async () => {
+    const wrapper = mountEditor(true);
+    await moveButton(wrapper, 'Down').trigger('click');
+    expect(wrapper.props('modelValue').standardGameSlots.map((slot) => slot.leagueSlotID)).toEqual(['b', 'a']);
+    expect(wrapper.props('modelValue').standardGameSlots[0]).toEqual(slots.standardGameSlots[1]);
+    expect(wrapper.props('modelValue').counterPickSlots).toEqual(slots.counterPickSlots);
+    expect(pressedRows(wrapper)).toEqual(['Game 2']);
+
+    await moveButton(wrapper, 'Up').trigger('click');
+    expect(wrapper.props('modelValue')).toEqual(slots);
+    expect(pressedRows(wrapper)).toEqual(['Game 1']);
+  });
+
+  it('only moves a slot within its own list, and has no buttons for the only slot of its kind', async () => {
+    const wrapper = mountEditor(true);
+    const disabled = () => (['Up', 'Down'] as const).map((direction) => moveButton(wrapper, direction).attributes('disabled') !== undefined);
+    expect(disabled()).toEqual([true, false]);
+
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    expect(disabled()).toEqual([false, true]);
+
+    await wrapper.findAll('.slot-button')[2].trigger('click');
+    expect(moveButton(wrapper, 'Up').exists()).toBe(false);
+  });
+
+  it.each([true, false])('keeps the focus on the button, or on the other one at the end of the list (large screen: %s)', async (largeScreen) => {
+    const threeSlots = { ...slots, standardGameSlots: [...slots.standardGameSlots, slotRequest({ leagueSlotID: 'c' })] };
+    const wrapper = mountEditor(largeScreen, [], threeSlots, document.body);
+    await wrapper.findAll('.slot-button')[0].trigger('click');
+    await moveButton(wrapper, 'Down').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(moveButton(wrapper, 'Down').element);
+
+    await moveButton(wrapper, 'Down').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(moveButton(wrapper, 'Up').element);
+    wrapper.unmount();
   });
 
   it("shows what is set on each group's button", async () => {

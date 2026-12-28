@@ -199,6 +199,17 @@ export function newSlotRequest(): LeagueSlotRequest {
   };
 }
 
+export type SlotMoveDirection = 'Up' | 'Down';
+
+export function moveSlot(slots: LeagueSlotRequest[], index: number, direction: SlotMoveDirection): LeagueSlotRequest[] {
+  const newIndex = getMovedIndex(index, direction);
+  return slots.with(index, slots[newIndex]).with(newIndex, slots[index]);
+}
+
+export function getMovedIndex(index: number, direction: SlotMoveDirection): number {
+  return direction === 'Up' ? index - 1 : index + 1;
+}
+
 // New slots go after the last one without requirements, so special slots that sit at the end stay there.
 function addSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[] {
   const insertAt = slots.findLastIndex((slot) => !slotHasRequirements(slot.requirements)) + 1;

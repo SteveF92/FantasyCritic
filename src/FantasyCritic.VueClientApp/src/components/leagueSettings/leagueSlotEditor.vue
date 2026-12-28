@@ -42,13 +42,17 @@
             <tr v-if="!formBeside && row.key === shownRow?.key">
               <td colspan="2" class="form-cell">
                 <leagueSlotForm
+                  ref="slotForms"
                   :model-value="row.slot"
                   :title="row.title"
                   :counter-pick="row.leagueSlot.counterPick"
                   :year="year"
                   :drafts="drafts"
                   :one-shot-league="oneShotLeague"
+                  :can-move-up="row.index > 0"
+                  :can-move-down="row.index < getList(row).length - 1"
                   v-model:open-group="openGroup"
+                  @move="(direction) => moveSlot(row, direction)"
                   @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
               </td>
             </tr>
@@ -58,6 +62,7 @@
     </div>
     <leagueSlotForm
       v-for="row in besideRows"
+      ref="slotForms"
       :key="row.key"
       class="beside-form"
       :model-value="row.slot"
@@ -66,7 +71,10 @@
       :year="year"
       :drafts="drafts"
       :one-shot-league="oneShotLeague"
+      :can-move-up="row.index > 0"
+      :can-move-down="row.index < getList(row).length - 1"
       v-model:open-group="openGroup"
+      @move="(direction) => moveSlot(row, direction)"
       @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
   </div>
 </template>
@@ -78,7 +86,7 @@ import type { LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
 import { ordinal_suffix_of } from '@/globalFunctions';
 import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
 import { formatDateLong } from '@/utilities/formatters';
-import { combinesDraftWithDates, getReleaseDateProblems, hasNoDateAfterYear, isOpenLongEnough, slotDatesAreValid } from '@/utilities/leagueSlots';
+import { combinesDraftWithDates, getMovedIndex, getReleaseDateProblems, hasNoDateAfterYear, isOpenLongEnough, moveSlot, slotDatesAreValid, type SlotMoveDirection } from '@/utilities/leagueSlots';
 import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
 import SlotDatesText from '@/components/league/gameTables/slotDatesText.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
@@ -101,9 +109,17 @@ interface LeagueSlotEditorData {
   openGroup: SlotOptionGroupName | undefined;
 }
 
+function getRowKey(index: number, counterPick: boolean): string {
+  return `${counterPick ? 'counter-pick' : 'standard'}-${index}`;
+}
+
+function getListName(row: SlotRow): keyof LeagueSlotListsRequest {
+  return row.leagueSlot.counterPick ? 'counterPickSlots' : 'standardGameSlots';
+}
+
 function slotRows(slots: LeagueSlotRequest[], counterPick: boolean, drafts: SlotDraft[]): SlotRow[] {
   return slots.map((slot, index) => ({
-    key: `${counterPick ? 'counter-pick' : 'standard'}-${index}`,
+    key: getRowKey(index, counterPick),
     title: `${counterPick ? 'Counter Pick' : 'Game'} ${index + 1}`,
     index,
     slot,
@@ -166,8 +182,30 @@ export default defineComponent({
       this.selectedKey = closes ? null : row.key;
     },
     updateSlot(row: SlotRow, slot: LeagueSlotRequest): void {
-      const list = row.leagueSlot.counterPick ? 'counterPickSlots' : 'standardGameSlots';
-      this.$emit('update:modelValue', { ...this.modelValue, [list]: this.modelValue[list].with(row.index, slot) });
+      this.updateList(row, this.getList(row).with(row.index, slot));
+    },
+    async moveSlot(row: SlotRow, direction: SlotMoveDirection): Promise<void> {
+      const topBefore = this.getShownForm().$el.getBoundingClientRect().top;
+      this.updateList(row, moveSlot(this.getList(row), row.index, direction));
+      this.selectedKey = getRowKey(getMovedIndex(row.index, direction), row.leagueSlot.counterPick);
+      await this.$nextTick();
+
+      const slotForm = this.getShownForm();
+      slotForm.focusMoveButton(direction);
+      // On a small screen the form moves with its row. This keeps the button where it was, to be pressed again.
+      const distanceMoved = slotForm.$el.getBoundingClientRect().top - topBefore;
+      if (distanceMoved !== 0) {
+        window.scrollBy({ top: distanceMoved, behavior: 'instant' });
+      }
+    },
+    getShownForm(): InstanceType<typeof LeagueSlotForm> {
+      return (this.$refs.slotForms as InstanceType<typeof LeagueSlotForm>[])[0];
+    },
+    getList(row: SlotRow): LeagueSlotRequest[] {
+      return this.modelValue[getListName(row)];
+    },
+    updateList(row: SlotRow, slots: LeagueSlotRequest[]): void {
+      this.$emit('update:modelValue', { ...this.modelValue, [getListName(row)]: slots });
     }
   }
 });

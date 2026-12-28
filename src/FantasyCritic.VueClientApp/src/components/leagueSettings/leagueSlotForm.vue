@@ -1,6 +1,16 @@
 <template>
   <div>
-    <h3>{{ title }}</h3>
+    <div class="form-heading">
+      <h3>{{ title }}</h3>
+      <template v-if="canMoveUp || canMoveDown">
+        <b-button ref="moveUp" variant="secondary" size="sm" aria-label="Move Up" :disabled="!canMoveUp" @click="$emit('move', 'Up')">
+          <font-awesome-icon icon="arrow-up" />
+        </b-button>
+        <b-button ref="moveDown" variant="secondary" size="sm" aria-label="Move Down" :disabled="!canMoveDown" @click="$emit('move', 'Down')">
+          <font-awesome-icon icon="arrow-down" />
+        </b-button>
+      </template>
+    </div>
     <slotOptionGroup id="slotAppearanceOptions" label="Customize Slot Name and Appearance" :open="openGroup === 'Appearance'" @toggle="toggleGroup('Appearance')">
       <template v-if="modelValue.slotShortName || modelValue.slotColor || shownName" #value>
         <span v-if="modelValue.slotShortName" class="badge tag-badge mg-badge-text" :style="getSlotBackground(displayedSlot)">{{ modelValue.slotShortName }}</span>
@@ -174,7 +184,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue';
+import { defineComponent, type ComponentPublicInstance, type PropType } from 'vue';
 
 import type { LeagueSlotRequest, MasterGameTagViewModel } from '@/api/clients';
 import { intersection } from '@/globalFunctions';
@@ -189,7 +199,8 @@ import {
   hasReleaseDates,
   involvesFillDates,
   isOpenLongEnough,
-  type ReleaseDateProblem
+  type ReleaseDateProblem,
+  type SlotMoveDirection
 } from '@/utilities/leagueSlots';
 import { getMatchingTags } from '@/utilities/masterGameTags';
 import DateInput from '@/components/generic/dateInput.vue';
@@ -219,9 +230,12 @@ export default defineComponent({
     counterPick: { type: Boolean },
     drafts: { type: Array as PropType<SlotDraft[]>, required: true },
     oneShotLeague: { type: Boolean },
+    canMoveUp: { type: Boolean },
+    canMoveDown: { type: Boolean },
     openGroup: { type: String as PropType<SlotOptionGroupName>, default: undefined }
   },
   emits: {
+    move: (_direction: SlotMoveDirection) => true,
     'update:modelValue': (_value: LeagueSlotRequest) => true,
     'update:openGroup': (_value: SlotOptionGroupName | undefined) => true
   },
@@ -283,6 +297,11 @@ export default defineComponent({
     hasReleaseDates,
     involvesFillDates,
     isOpenLongEnough,
+    // For the form that replaces this one when its slot moves. A disabled button can't have the focus.
+    focusMoveButton(direction: SlotMoveDirection): void {
+      const focusUp = direction === 'Up' ? this.canMoveUp : !this.canMoveDown;
+      ((focusUp ? this.$refs.moveUp : this.$refs.moveDown) as ComponentPublicInstance).$el.focus({ preventScroll: true });
+    },
     toggleGroup(group: SlotOptionGroupName): void {
       this.$emit('update:openGroup', this.openGroup === group ? undefined : group);
     },
@@ -362,6 +381,18 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.form-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.form-heading h3 {
+  flex: 1;
+  margin-bottom: 0;
+}
+
 .color-swatch {
   width: 1.5rem;
   height: 1rem;
