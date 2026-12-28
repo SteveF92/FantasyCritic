@@ -67,17 +67,30 @@ public class PublisherSlot
 
         if (PublisherGame.ManualCriticScore.HasValue)
         {
-            return scoringSystem.GetPointsForScore(PublisherGame.ManualCriticScore.Value, CounterPick);
+            var calculatedPointsFromManualScore = scoringSystem.GetPointsForScore(PublisherGame.ManualCriticScore.Value, CounterPick);
+            return calculatedPointsFromManualScore + PublisherGame.ManualBonusFantasyPoints;
         }
+
         if (PublisherGame.MasterGame is null)
         {
+            if (PublisherGame.ManualBonusFantasyPoints.HasValue)
+            {
+                //We can always at least return the manual bonus points.
+                return PublisherGame.ManualBonusFantasyPoints.Value;
+            }
+
             return null;
         }
 
-        var calculatedScore = PublisherGame.MasterGame.GetFantasyPoints(releaseSystem, scoringSystem, CounterPick, currentDate);
+        decimal? calculatedScore = 0m;
+        if (!LeagueSlot.UsesCustomScores)
+        {
+            calculatedScore = PublisherGame.MasterGame.GetFantasyPoints(releaseSystem, scoringSystem, CounterPick, currentDate);
+        }
+
         if (gameIsValidInSlot)
         {
-            return calculatedScore;
+            return calculatedScore + PublisherGame.ManualBonusFantasyPoints;
         }
 
         if (calculatedScore.HasValue && calculatedScore.Value <= 0m)
