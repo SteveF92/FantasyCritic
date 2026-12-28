@@ -42,7 +42,22 @@ public class RoyaleScoringTests
     public void AdvertisingMoneyMultipliesTheNewPointsIn2027()
     {
         var game = BuildGame(_firstQuarterOf2027, new LocalDate(2027, 2, 20), 94m, 5m);
-        Assert.That(game.CalculateFantasyPoints(new LocalDate(2027, 3, 1), []), Is.EqualTo(30m));
+        Assert.That(game.CalculateFantasyPoints(new LocalDate(2027, 3, 1), []), Is.EqualTo(36m));
+    }
+
+    [TestCase(2025, 4, 12.5)]
+    [TestCase(2026, 1, 15)]
+    [TestCase(2026, 2, 15)]
+    [TestCase(2026, 3, 12.5)]
+    [TestCase(2026, 4, 12.5)]
+    [TestCase(2027, 1, 15)]
+    [TestCase(2027, 4, 15)]
+    [TestCase(2028, 1, 15)]
+    public void FiveDollarsOfAdvertisingBoostsPointsByTheQuartersRate(int year, int quarter, decimal expectedPoints)
+    {
+        var yearQuarter = new YearQuarter(year, quarter);
+        var game = BuildGame(yearQuarter, yearQuarter.FirstDateOfQuarter.PlusDays(45), 80m, 5m);
+        Assert.That(game.CalculateFantasyPoints(yearQuarter.LastDateOfQuarter, []), Is.EqualTo(expectedPoints));
     }
 
     [TestCase(60, 3, 3)]

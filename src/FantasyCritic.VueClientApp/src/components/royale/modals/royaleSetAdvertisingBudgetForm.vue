@@ -7,13 +7,20 @@
         <strong>{{ publisherGame.details.masterGame.gameName }}</strong
         >?
       </p>
-      <p>Each dollar allocated will increase your fantasy points received by 5%</p>
-      <p>You can spend up to $10 for a bonus of 50%.</p>
+      <template v-if="year === 2026">
+        <p>Each dollar allocated will increase your fantasy points received by 5%</p>
+        <p>You can spend up to $10 for a bonus of 50%.</p>
+      </template>
+      <template v-else>
+        <p>Each dollar allocated will increase your fantasy points received by 10%</p>
+        <p>You can spend up to $5 for a bonus of 50%.</p>
+      </template>
+
       <p>You can adjust this up until the game is locked, which happens when the game is 7 days away from release, or when it gets its first review on OpenCritic.</p>
       <form class="mb-3 row" @submit.prevent="setBudget">
         <label for="advertisingBudgetToSet" class="col-sm-2 col-form-label">Budget</label>
         <div class="col-sm-10">
-          <input id="advertisingBudgetToSet" v-model.number="advertisingBudget" type="number" min="0" max="10" step="any" class="form-control" />
+          <input id="advertisingBudgetToSet" v-model.number="advertisingBudget" type="number" min="0" :max="maxBudget" step="any" class="form-control" />
         </div>
       </form>
     </template>
@@ -37,7 +44,8 @@ export default defineComponent({
     return { submit: useRequest() };
   },
   props: {
-    publisherGame: { type: Object as PropType<OwnRoyalePublisherGame | null>, default: null }
+    publisherGame: { type: Object as PropType<OwnRoyalePublisherGame | null>, default: null },
+    year: { type: Number, required: true }
   },
   emits: {
     budgetSet: () => true
@@ -50,7 +58,15 @@ export default defineComponent({
   computed: {
     canSetBudget(): boolean {
       const budget = this.advertisingBudget;
-      return this.publisherGame !== null && budget !== '' && budget >= 0 && budget <= 10 && !this.submit.isBusy;
+      const maxBudget = this.year === 2026 ? 10 : 5;
+      return this.publisherGame !== null && budget !== '' && budget >= 0 && budget <= maxBudget && !this.submit.isBusy;
+    },
+    maxBudget(): number {
+      if (this.year === 2026) {
+        return 10;
+      }
+
+      return 5;
     }
   },
   watch: {

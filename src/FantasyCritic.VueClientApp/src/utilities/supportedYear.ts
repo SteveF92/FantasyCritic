@@ -9,6 +9,14 @@ export function year2026FeatureSupported(year: number): boolean {
   return year >= 2026;
 }
 
+export function year2027FeatureSupported(year: number): boolean {
+  return year >= 2027;
+}
+
+export function yearIs2026(year: number): boolean {
+  return year === 2026;
+}
+
 // The create steps changed a lot for 2027, so starting that year from last year's rules says so.
 export function year2027CreationChangesNote(year: number): boolean {
   return year === 2027;
