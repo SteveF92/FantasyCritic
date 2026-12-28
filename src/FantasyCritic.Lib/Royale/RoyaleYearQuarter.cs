@@ -22,33 +22,47 @@ public class RoyaleYearQuarter : IEquatable<RoyaleYearQuarter>, IComparable<Roya
 
     public List<string> GetBannedTags()
     {
-        List<string> bannedTags = [
+        if (!SupportedYear.Year2026FeatureSupported(YearQuarter.Year))
+        {
+            // 2025 and earlier
+            return [
+                "CurrentlyInEarlyAccess",
+                "DirectorsCut",
+                "Remaster",
+                "Port",
+                "ReleasedInternationally",
+                "YearlyInstallment"
+            ];
+        }
+
+        if (SupportedYear.YearIs2026(YearQuarter.Year))
+        {
+            // 2026 Specifically
+            return [
+                "CurrentlyInEarlyAccess",
+                "DirectorsCut",
+                "Remaster",
+                "Port",
+                "ReleasedInternationally",
+                "YearlyInstallment",
+                "PlannedForEarlyAccess",
+                "Remake",
+                "PartialRemake",
+            ];
+        }
+
+        // 2027 and on
+        return [
             "CurrentlyInEarlyAccess",
             "DirectorsCut",
             "Remaster",
             "Port",
             "ReleasedInternationally",
-            "YearlyInstallment"
+            "YearlyInstallment",
+            "PlannedForEarlyAccess",
+            "PartialRemake",
+            "ExpansionPack",
         ];
-
-        if (SupportedYear.Year2026FeatureSupported(YearQuarter.Year))
-        {
-            bannedTags.AddRange(
-            [
-                "PlannedForEarlyAccess",
-                "Remake",
-                "PartialRemake",
-            ]);
-        }
-
-        return bannedTags;
-    }
-
-    public static bool YearQuarter2026Q1AndQ2FeatureSupported(YearQuarter yearQuarterToCheck)
-    {
-        var yearQuarterToCheckAgainst1 = new YearQuarter(2026, 1);
-        var yearQuarterToCheckAgainst2 = new YearQuarter(2026, 2);
-        return yearQuarterToCheck.Equals(yearQuarterToCheckAgainst1) || yearQuarterToCheck.Equals(yearQuarterToCheckAgainst2);
     }
 
     public static bool YearQuarter2026Q3FeatureSupported(YearQuarter yearQuarterToCheck)

@@ -268,9 +268,19 @@ public class RoyaleService
             return Result.Failure("You can't allocate negative dollars in advertising money.");
         }
 
-        if (advertisingMoney > 10m)
+        if (SupportedYear.Year2027FeatureSupported(publisher.YearQuarter.YearQuarter.Year))
         {
-            return Result.Failure("You can't allocate more than 10 dollars in advertising money.");
+            if (advertisingMoney > 5m)
+            {
+                return Result.Failure("You can't allocate more than 5 dollars in advertising money.");
+            }
+        }
+        else
+        {
+            if (advertisingMoney > 10m)
+            {
+                return Result.Failure("You can't allocate more than 10 dollars in advertising money.");
+            }
         }
 
         var now = _clock.GetCurrentInstant();

@@ -186,10 +186,12 @@ public class RoyalePublisherGame : IEquatable<RoyalePublisherGame>
             return null;
         }
 
-        var advertisingBudgetMultiplier = 0.05m;
-        if (RoyaleYearQuarter.YearQuarter2026Q1AndQ2FeatureSupported(YearQuarter.YearQuarter))
+        var advertisingBudgetMultiplier = 0.1m;
+        var is2025OrEarlier = !SupportedYear.Year2026FeatureSupported(YearQuarter.YearQuarter.Year);
+        var is2026Q3OrQ4 = SupportedYear.YearIs2026(YearQuarter.YearQuarter.Year) && RoyaleYearQuarter.YearQuarter2026Q3FeatureSupported(YearQuarter.YearQuarter);
+        if (is2025OrEarlier || is2026Q3OrQ4)
         {
-            advertisingBudgetMultiplier = 0.1m;
+            advertisingBudgetMultiplier = 0.05m;
         }
 
         var extraPoints = basePoints * AdvertisingMoney * advertisingBudgetMultiplier;

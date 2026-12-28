@@ -135,7 +135,7 @@
     </div>
 
     <sellRoyaleGameModal :publisher-game="gameToModify" @gameSold="gameSold" @saleFailed="fetchPublisher"></sellRoyaleGameModal>
-    <royaleSetAdvertisingBudgetForm :publisher-game="gameToModify" @budgetSet="fetchPublisher"></royaleSetAdvertisingBudgetForm>
+    <royaleSetAdvertisingBudgetForm :publisher-game="gameToModify" :year="publisher.yearQuarter.year" @budgetSet="fetchPublisher"></royaleSetAdvertisingBudgetForm>
   </div>
   <b-alert v-else-if="load.errorInfo" variant="danger" :model-value="true">{{ load.errorInfo }}</b-alert>
   <loadingSpinner v-else />

@@ -21,6 +21,9 @@ public class SupportedYear : IComparable<SupportedYear>, IEquatable<SupportedYea
 
     public static bool Year2022FeatureSupported(int year) => year >= 2022;
     public static bool Year2026FeatureSupported(int year) => year >= 2026;
+    public static bool Year2027FeatureSupported(int year) => year >= 2027;
+
+    public static bool YearIs2026(int year) => year == 2026;
 
     public override string ToString()
     {
