@@ -12,12 +12,15 @@ public class FakeRoyaleRepo : IRoyaleRepo
 {
     private readonly List<RoyaleYearQuarter> _yearQuarters;
     private readonly VeryMinimalFantasyCriticUser _quarterWinner;
+    private readonly List<decimal> _savedAdvertisingMoney = [];
 
     public FakeRoyaleRepo(IEnumerable<RoyaleYearQuarter> yearQuarters, VeryMinimalFantasyCriticUser quarterWinner)
     {
         _yearQuarters = yearQuarters.ToList();
         _quarterWinner = quarterWinner;
     }
+
+    public IReadOnlyList<decimal> SavedAdvertisingMoney => _savedAdvertisingMoney;
 
     public Task<IReadOnlyList<RoyaleYearQuarter>> GetYearQuarters()
     {
@@ -68,7 +71,8 @@ public class FakeRoyaleRepo : IRoyaleRepo
 
     public Task SetAdvertisingMoney(RoyalePublisherGame publisherGame, decimal advertisingMoney, RoyaleAction action)
     {
-        throw new NotImplementedException();
+        _savedAdvertisingMoney.Add(advertisingMoney);
+        return Task.CompletedTask;
     }
 
     public Task<IReadOnlyList<RoyalePublisher>> GetAllPublishers(int year, int quarter)

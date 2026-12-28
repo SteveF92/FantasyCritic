@@ -326,7 +326,7 @@ public class RoyaleTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task SetAdvertisingMoney_OverTenDollars_ReturnsBadRequest()
+    public async Task SetAdvertisingMoney_OverTheCap_ReturnsBadRequest()
     {
         var (email, password, displayName) = NewUser();
         using var session = new ApiSession(Factory);
@@ -360,17 +360,19 @@ public class RoyaleTests : IntegrationTestBase
         Assert.That(purchaseResult!.Success, Is.True,
             $"Setup purchase failed: {string.Join("; ", purchaseResult!.Errors ?? [])}");
 
-        // Attempt to set $10.01 — one cent above the $10 cap
+        // The cap was $10 per game until 2027 lowered it to $5.
+        var cap = activeQuarter!.Year >= 2027 ? 5m : 10m;
+
         var ex = Assert.ThrowsAsync<ApiException>(() =>
             session.Royale.SetAdvertisingMoneyAsync(
                 new SetAdvertisingMoneyRequest
                 {
                     PublisherID = publisherID,
                     MasterGameID = game!.MasterGame!.MasterGameID,
-                    AdvertisingMoney = 10.01m,
+                    AdvertisingMoney = cap + 0.01m,
                 }));
         Assert.That(ex!.StatusCode, Is.EqualTo(400),
-            "Setting advertising money above $10 must return HTTP 400 Bad Request.");
+            $"Setting advertising money above ${cap} must return HTTP 400 Bad Request.");
     }
 
     [Test]
