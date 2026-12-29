@@ -171,7 +171,7 @@ public class CacheRefresher
 
         var leaguesToCount = leagueYears.Where(x => x.League.AffectsStats && x.IsFirstDraftFinished).ToList();
         var publisherGames = leaguesToCount.SelectMany(x => x.Publishers).SelectMany(x => x.PublisherGames);
-        var gamesWithPoints = publisherGames.Where(x => x.FantasyPoints.HasValue && !x.ManualCriticScore.HasValue).ToList();
+        var gamesWithPoints = publisherGames.Where(x => x.FantasyPoints.HasValue && !x.HasManualPoints).ToList();
 
         var allStandardGamesWithPoints = gamesWithPoints.Where(x => !x.CounterPick).ToList();
         var allPickupOnlyStandardGamesWithPoints = allStandardGamesWithPoints.Where(x => !x.OverallPickNumber.HasValue).ToList();
@@ -186,7 +186,7 @@ public class CacheRefresher
         foreach (var leagueYear in leagueYears)
         {
             var publishers = leagueYear.Publishers;
-            var orderedGames = publishers.SelectMany(x => x.PublisherGames).Where(x => !x.CounterPick & x.FantasyPoints.HasValue && !x.ManualCriticScore.HasValue).OrderBy(x => x.Timestamp).ToList();
+            var orderedGames = publishers.SelectMany(x => x.PublisherGames).Where(x => !x.CounterPick & x.FantasyPoints.HasValue && !x.HasManualPoints).OrderBy(x => x.Timestamp).ToList();
             for (var index = 0; index < orderedGames.Count; index++)
             {
                 var game = orderedGames[index];

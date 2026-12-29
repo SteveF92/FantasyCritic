@@ -44,6 +44,7 @@ public class PublisherGame : IEquatable<PublisherGame>, IPublisherGame
     public uint? BidAmount { get; }
     public Guid? AcquiredInTradeID { get; }
     public bool IsFormerPublisherGame => false;
+    public bool HasManualPoints => ManualCriticScore.HasValue || ManualBonusFantasyPoints.HasValue;
 
     public string GameName => MasterGame?.MasterGame.GameName ?? OriginalGameName;
 

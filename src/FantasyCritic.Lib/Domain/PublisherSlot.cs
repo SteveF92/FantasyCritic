@@ -65,40 +65,26 @@ public class PublisherSlot
             return 0m;
         }
 
-        if (PublisherGame.ManualCriticScore.HasValue)
+        var bonusPoints = GetBonusPointsThatCount(gameIsValidInSlot);
+        var manualCriticPoints = GetPointsFromManualCriticScore(scoringSystem);
+        if (manualCriticPoints.HasValue)
         {
-            var calculatedPointsFromManualScore = scoringSystem.GetPointsForScore(PublisherGame.ManualCriticScore.Value, CounterPick);
-            return calculatedPointsFromManualScore + PublisherGame.ManualBonusFantasyPoints;
+            return manualCriticPoints.Value + (bonusPoints ?? 0m);
         }
 
-        if (PublisherGame.MasterGame is null)
+        if (LeagueSlot.UsesCustomScores || PublisherGame.MasterGame is null)
         {
-            if (PublisherGame.ManualBonusFantasyPoints.HasValue)
-            {
-                //We can always at least return the manual bonus points.
-                return PublisherGame.ManualBonusFantasyPoints.Value;
-            }
-
-            return null;
+            return bonusPoints;
         }
 
-        decimal? calculatedScore = 0m;
-        if (!LeagueSlot.UsesCustomScores)
+        var calculatedPoints = PublisherGame.MasterGame.GetFantasyPoints(releaseSystem, scoringSystem, CounterPick, currentDate);
+        var pointsThatCount = GetPointsThatCount(calculatedPoints, gameIsValidInSlot);
+        if (!pointsThatCount.HasValue)
         {
-            calculatedScore = PublisherGame.MasterGame.GetFantasyPoints(releaseSystem, scoringSystem, CounterPick, currentDate);
+            return bonusPoints;
         }
 
-        if (gameIsValidInSlot)
-        {
-            return calculatedScore + PublisherGame.ManualBonusFantasyPoints;
-        }
-
-        if (calculatedScore.HasValue && calculatedScore.Value <= 0m)
-        {
-            return calculatedScore;
-        }
-
-        return 0m;
+        return pointsThatCount.Value + (bonusPoints ?? 0m);
     }
 
     public decimal? GetRealOrUpcomingFantasyPoints(bool gameIsValidInSlot, ReleaseSystem releaseSystem, ScoringSystem scoringSystem)
@@ -107,53 +93,81 @@ public class PublisherSlot
         {
             return null;
         }
-        if (PublisherGame.ManualCriticScore.HasValue)
+
+        var bonusPoints = GetBonusPointsThatCount(gameIsValidInSlot);
+        var manualCriticPoints = GetPointsFromManualCriticScore(scoringSystem);
+        if (manualCriticPoints.HasValue)
         {
-            return scoringSystem.GetPointsForScore(PublisherGame.ManualCriticScore.Value, CounterPick);
+            return manualCriticPoints.Value + (bonusPoints ?? 0m);
         }
+
+        if (LeagueSlot.UsesCustomScores)
+        {
+            return bonusPoints;
+        }
+
         if (PublisherGame.MasterGame is null)
         {
             return null;
         }
 
-        var calculatedScore = PublisherGame.MasterGame.GetRealOrUpcomingFantasyPoints(releaseSystem, scoringSystem, CounterPick);
-        if (gameIsValidInSlot)
-        {
-            return calculatedScore;
-        }
-
-        if (calculatedScore.HasValue && calculatedScore.Value <= 0m)
-        {
-            return calculatedScore;
-        }
-
-        return 0m;
+        //A game with only bonus points stays null here, so that the bonus is added to its projection instead of replacing it.
+        var calculatedPoints = PublisherGame.MasterGame.GetRealOrUpcomingFantasyPoints(releaseSystem, scoringSystem, CounterPick);
+        return GetPointsThatCount(calculatedPoints, gameIsValidInSlot) + (bonusPoints ?? 0m);
     }
 
     public decimal GetProjectedFantasyPoints(SupportedYear supportedYear, ScoringSystem scoringSystem, SystemWideValues systemWideValues,
         int standardGamesTaken, int numberOfStandardGames, bool zeroIfYearFinished)
     {
+        var bonusPoints = PublisherGame?.ManualBonusFantasyPoints ?? 0m;
         if (supportedYear.Finished && zeroIfYearFinished)
         {
-            return 0;
+            return bonusPoints;
         }
 
-        if (PublisherGame is null)
+        if (LeagueSlot.UsesCustomScores)
         {
-            return systemWideValues.GetEmptySlotAveragePoints(CounterPick, standardGamesTaken + 1, numberOfStandardGames);
+            return (GetPointsFromManualCriticScore(scoringSystem) ?? 0m) + bonusPoints;
         }
 
-        if (PublisherGame.MasterGame is null)
+        if (PublisherGame?.MasterGame is not null)
         {
-            if (PublisherGame.ManualCriticScore.HasValue)
-            {
-                return PublisherGame.ManualCriticScore.Value;
-            }
-
-            return systemWideValues.GetEmptySlotAveragePoints(CounterPick, standardGamesTaken + 1, numberOfStandardGames);
+            return PublisherGame.MasterGame.GetProjectedFantasyPoints(scoringSystem, CounterPick) + bonusPoints;
         }
 
-        return PublisherGame.MasterGame.GetProjectedFantasyPoints(scoringSystem, CounterPick);
+        var projectedPoints = GetPointsFromManualCriticScore(scoringSystem) ??
+                              systemWideValues.GetEmptySlotAveragePoints(CounterPick, standardGamesTaken + 1, numberOfStandardGames);
+        return projectedPoints + bonusPoints;
+    }
+
+    private decimal? GetPointsFromManualCriticScore(ScoringSystem scoringSystem)
+    {
+        if (PublisherGame?.ManualCriticScore is null)
+        {
+            return null;
+        }
+
+        return scoringSystem.GetPointsForScore(PublisherGame.ManualCriticScore.Value, CounterPick);
+    }
+
+    private decimal? GetBonusPointsThatCount(bool gameIsValidInSlot)
+    {
+        if (PublisherGame?.ManualBonusFantasyPoints is null)
+        {
+            return null;
+        }
+
+        return GetPointsThatCount(PublisherGame.ManualBonusFantasyPoints, gameIsValidInSlot);
+    }
+
+    private static decimal? GetPointsThatCount(decimal? calculatedPoints, bool gameIsValidInSlot)
+    {
+        if (gameIsValidInSlot || calculatedPoints <= 0m)
+        {
+            return calculatedPoints;
+        }
+
+        return 0m;
     }
 
     public override string ToString()
