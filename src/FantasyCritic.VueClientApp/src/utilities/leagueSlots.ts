@@ -136,8 +136,13 @@ export function slotDatesAreValid(slot: SlotDateSettings, year: number): boolean
   return !combinesDraftWithDates(slot) && isOpenLongEnough(slot) && hasNoDateAfterYear(slot, year) && getReleaseDateProblems(slot, year).length === 0;
 }
 
-export function allSlotDatesAreValid(slots: LeagueSlotListsRequest, year: number): boolean {
-  return [...slots.standardGameSlots, ...slots.counterPickSlots].every((slot) => slotDatesAreValid(slot, year));
+// A league can only know its house rules if the slot that uses them explains itself.
+export function customScoresAreExplained(slot: Pick<LeagueSlotRequest, 'usesCustomScores' | 'slotName' | 'slotShortName' | 'slotDescription'>): boolean {
+  return !slot.usesCustomScores || [slot.slotName, slot.slotShortName, slot.slotDescription].every((text) => !!text?.trim());
+}
+
+export function allSlotsAreValid(slots: LeagueSlotListsRequest, year: number): boolean {
+  return [...slots.standardGameSlots, ...slots.counterPickSlots].every((slot) => slotDatesAreValid(slot, year) && customScoresAreExplained(slot));
 }
 
 const counterPickColor = '#aa1e1e';

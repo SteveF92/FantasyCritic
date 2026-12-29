@@ -25,6 +25,9 @@
                       >, which is scheduled for {{ formatDateLong(row.draft.scheduledDate) }}</span
                     >.
                   </gameIconPopover>
+                  <gameIconPopover v-if="!customScoresAreExplained(row.slot)" icon="exclamation-triangle" title="Custom Scoring Logic">
+                    Slots with custom scoring rules need to have a name, short name, and description, so your league can know what your house rules are.
+                  </gameIconPopover>
                   <gameIconPopover v-if="!slotDatesAreValid(row.slot, year)" icon="exclamation-triangle" title="Invalid dates chosen">
                     <p v-if="combinesDraftWithDates(row.slot)">A slot cannot be tied to a draft while also having opening/closing dates.</p>
                     <p v-if="!isOpenLongEnough(row.slot)">All slots must be open for at least a week.</p>
@@ -86,7 +89,17 @@ import type { LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
 import { ordinal_suffix_of } from '@/globalFunctions';
 import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
 import { formatDateLong } from '@/utilities/formatters';
-import { combinesDraftWithDates, getMovedIndex, getReleaseDateProblems, hasNoDateAfterYear, isOpenLongEnough, moveSlot, slotDatesAreValid, type SlotMoveDirection } from '@/utilities/leagueSlots';
+import {
+  combinesDraftWithDates,
+  customScoresAreExplained,
+  getMovedIndex,
+  getReleaseDateProblems,
+  hasNoDateAfterYear,
+  isOpenLongEnough,
+  moveSlot,
+  slotDatesAreValid,
+  type SlotMoveDirection
+} from '@/utilities/leagueSlots';
 import GameIconPopover from '@/components/league/gameTables/gameIconPopover.vue';
 import SlotDatesText from '@/components/league/gameTables/slotDatesText.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
@@ -173,6 +186,7 @@ export default defineComponent({
     formatDateLong,
     ordinal_suffix_of,
     combinesDraftWithDates,
+    customScoresAreExplained,
     getReleaseDateProblems,
     hasNoDateAfterYear,
     isOpenLongEnough,

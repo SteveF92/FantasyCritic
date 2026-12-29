@@ -7,7 +7,7 @@ public static class NewLeagueYearFunctions
 {
     public static Result<IReadOnlyList<LeagueDraft>> CheckNewLeagueYear(LeagueYearKey leagueYearKey, LeagueOptions options, IReadOnlyList<DraftParameters> draftParameters)
     {
-        var validateOptions = options.Validate();
+        var validateOptions = options.Validate(leagueYearKey.Year);
         if (validateOptions.IsFailure)
         {
             return Result.Failure<IReadOnlyList<LeagueDraft>>(validateOptions.Error);

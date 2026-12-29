@@ -211,6 +211,24 @@ describe('leagueSlotEditor', () => {
     expect(wrapper.props('modelValue')).toEqual(slots);
   });
 
+  it('warns in both groups and on the row until a slot with custom scores has a name, short name and description', async () => {
+    const wrapper = mountEditor(true);
+    const groups = () => ['slotName', 'slotMaximumReleaseDate'].map((fieldID) => optionGroup(wrapper, fieldID));
+    const customScores = wrapper.findAllComponents(SlotOptionGroup).at(-1)!;
+    await customScores.find('input[type="checkbox"]').setValue(true);
+    expect([...groups(), customScores].map((group) => group.findAll('.alert').length)).toEqual([1, 0, 1]);
+    expect([...groups(), customScores].map((group) => !!group.props('problem'))).toEqual([true, false, true]);
+    expect(wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon')).toBe('exclamation-triangle');
+
+    await wrapper.find('#slotName').setValue('Announced');
+    await wrapper.find('#slotShortName').setValue('ANN');
+    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(2);
+
+    await wrapper.find('#slotDescription').setValue('10 points if it is announced');
+    expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
+    expect(wrapper.find('.slot-row').findComponent(GameIconPopover).exists()).toBe(false);
+  });
+
   it('ties a slot to any draft but the first, with an icon on its row, and unties it', async () => {
     const wrapper = mountEditor(true, drafts);
     const select = wrapper.find<HTMLSelectElement>('#slotDraft');

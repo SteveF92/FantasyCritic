@@ -6,6 +6,7 @@ using FantasyCritic.Lib.Domain.Requests;
 using FantasyCritic.Lib.Domain.ScoringSystems;
 using FantasyCritic.Lib.Enums;
 using NodaTime;
+using NodaTime.Text;
 using NUnit.Framework;
 
 namespace FantasyCritic.Test;
@@ -198,6 +199,111 @@ public class LeagueOptionsTests
 
         Assert.That(copy.ScoringSystem.Name, Is.EqualTo(scoringSystem));
     }
+
+    private const string TooShort = "The range of dates you've chosen is too short";
+    private const string OpensTooLate = "at least 28 days after its opening date";
+    private const string OpensAfterMinimum = "opening date cannot be after";
+    private const string ClosesAfterMaximum = "closing date cannot be after";
+    private const string OpenUnderAWeek = "open for at least a week";
+    private const string AfterYear = "before the end of 2027";
+    private const string OutsideYear = "within 2027";
+
+    // The same cases as the client's, in leagueSlots.test.ts.
+    [TestCase(null, null, null, null, null)]
+    [TestCase("2027-03-01", null, null, null, null)]
+    [TestCase(null, "2027-03-01", null, null, null)]
+    [TestCase("2027-02-26", "2027-03-05", null, null, null)]
+    [TestCase("2027-02-26", "2027-03-04", null, null, OpenUnderAWeek)]
+    [TestCase("2027-03-01", "2027-02-01", null, null, OpenUnderAWeek)]
+    [TestCase(null, "2027-12-31", null, null, null)]
+    [TestCase(null, "2028-01-01", null, null, AfterYear)]
+    [TestCase("2028-01-01", null, null, null, AfterYear)]
+    [TestCase("9999-12-31", "9999-12-31", null, null, AfterYear)]
+    [TestCase(null, null, "2027-02-01", "2027-02-28", null)]
+    [TestCase(null, null, "2027-02-02", "2027-02-28", TooShort)]
+    [TestCase(null, null, "2027-06-01", "2027-05-01", "'Minimum Release Date' cannot be after")]
+    [TestCase(null, null, "2027-06-01", "2027-06-01", TooShort)]
+    [TestCase(null, null, "2027-12-04", null, null)]
+    [TestCase(null, null, "2027-12-05", null, TooShort)]
+    [TestCase(null, null, null, "2027-01-28", null)]
+    [TestCase(null, null, null, "2027-01-27", TooShort)]
+    [TestCase(null, null, "2027-01-01", "2027-12-31", null)]
+    [TestCase(null, null, "2026-12-31", null, OutsideYear)]
+    [TestCase(null, null, "2028-01-01", null, OutsideYear)]
+    [TestCase(null, null, null, "2026-12-31", OutsideYear)]
+    [TestCase(null, null, null, "2028-01-01", OutsideYear)]
+    [TestCase("2027-10-01", null, "2027-10-01", null, null)]
+    [TestCase("2027-10-02", null, "2027-10-01", null, OpensAfterMinimum)]
+    [TestCase("2027-06-03", null, null, "2027-06-30", null)]
+    [TestCase("2027-06-04", null, null, "2027-06-30", OpensTooLate)]
+    [TestCase("2027-06-10", null, "2027-06-10", "2027-06-30", TooShort)]
+    [TestCase(null, "2027-07-01", null, "2027-06-30", null)]
+    [TestCase(null, "2027-07-02", null, "2027-06-30", ClosesAfterMaximum)]
+    [TestCase(null, "2027-03-01", "2027-07-01", "2027-09-30", null)]
+    public void Validate_ChecksASlotsDates(string? opening, string? closing, string? minimumRelease, string? maximumRelease, string? expectedError)
+    {
+        var slot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0,
+            canBeFilledStartingOnDate: ParseDate(opening), cannotBeFilledStartingOnDate: ParseDate(closing),
+            mustBeReleasedAfterOrOnDate: ParseDate(minimumRelease), mustBeReleasedBeforeOrOnDate: ParseDate(maximumRelease));
+
+        AssertValidation(slot, expectedError);
+    }
+
+    [TestCase(null, null, null)]
+    [TestCase("2027-03-01", null, "tied to a draft")]
+    [TestCase(null, "2027-08-01", "tied to a draft")]
+    public void Validate_RefusesASlotWithBothADraftAndDates(string? opening, string? closing, string? expectedError)
+    {
+        var slot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, opensStartingWithDraftID: Guid.NewGuid(),
+            canBeFilledStartingOnDate: ParseDate(opening), cannotBeFilledStartingOnDate: ParseDate(closing));
+
+        AssertValidation(slot, expectedError);
+    }
+
+    [TestCase(true, "Announced", "ANN", "10 points if it is announced", true)]
+    [TestCase(true, null, "ANN", "10 points if it is announced", false)]
+    [TestCase(true, "Announced", " ", "10 points if it is announced", false)]
+    [TestCase(true, "Announced", "ANN", null, false)]
+    [TestCase(false, null, null, null, true)]
+    public void Validate_RequiresASlotWithCustomScoresToExplainItself(bool usesCustomScores, string? name, string? shortName, string? description, bool valid)
+    {
+        var slot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, name,
+            slotShortName: shortName, slotDescription: description, usesCustomScores: usesCustomScores);
+
+        AssertValidation(slot, valid ? null : "custom scoring rules");
+    }
+
+    [TestCase(null, true)]
+    [TestCase("12ab34", true)]
+    [TestCase("12AB34", true)]
+    [TestCase("", false)]
+    [TestCase("#12ab3", false)]
+    [TestCase("#12ab34", false)]
+    [TestCase("12ab3", false)]
+    [TestCase("12ab3g", false)]
+    [TestCase("12ab3\n", false)]
+    public void Validate_RequiresASlotsColorToBeSixHexDigits(string? color, bool valid)
+    {
+        var slot = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, slotColor: color);
+
+        AssertValidation(slot, valid ? null : color);
+    }
+
+    [Test]
+    public void Validate_RefusesATagBothRequiredAndBanned()
+    {
+        AssertValidation(TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, null, [_newGame], [_remake]), null);
+        AssertValidation(TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, null, [_newGame, _remake], [_remake]), "both requires and bans");
+    }
+
+    private static void AssertValidation(LeagueSlot slot, string? expectedError)
+    {
+        var result = BuildLeagueOptions([slot]).Validate(2027);
+
+        Assert.That(result.IsFailure ? result.Error : null, expectedError is null ? Is.Null : Does.Contain(expectedError));
+    }
+
+    private static LocalDate? ParseDate(string? date) => date is null ? null : LocalDatePattern.Iso.Parse(date).Value;
 
     // Everything a copied or renumbered slot keeps. Its ID, number and draft tie are checked separately.
     private static object GetCopiedSettings(LeagueSlot slot)

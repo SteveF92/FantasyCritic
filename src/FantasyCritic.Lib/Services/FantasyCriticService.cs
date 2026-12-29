@@ -115,7 +115,7 @@ public class FantasyCriticService
 
         var league = leagueYear.League;
         LeagueOptions newLeagueOptions = new LeagueOptions(parameters);
-        var validateOptions = newLeagueOptions.Validate();
+        var validateOptions = newLeagueOptions.Validate(leagueYear.Year);
         if (validateOptions.IsFailure)
         {
             return Result.Failure(validateOptions.Error);

@@ -1,19 +1,23 @@
 import { expect, it } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 
-import type { LeagueYearSettingsRequest } from '@/api/clients';
+import type { LeagueSlotRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import { ValidationField } from '@/validation';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
 import { slotRequest } from '../../slotRequest';
 
-function settingsClosingOn(cannotBeFilledStartingOnDate: string): LeagueYearSettingsRequest {
-  const slots = { standardGameSlots: [slotRequest(), slotRequest({ canBeFilledStartingOnDate: '2027-03-01', cannotBeFilledStartingOnDate })], counterPickSlots: [] };
+function settingsWith(secondSlot: LeagueSlotRequest): LeagueYearSettingsRequest {
+  const slots = { standardGameSlots: [slotRequest(), secondSlot], counterPickSlots: [] };
   return { year: 2027, slots, tags: { banned: [], required: [] } } as unknown as LeagueYearSettingsRequest;
 }
 
+function settingsClosingOn(cannotBeFilledStartingOnDate: string): LeagueYearSettingsRequest {
+  return settingsWith(slotRequest({ canBeFilledStartingOnDate: '2027-03-01', cannotBeFilledStartingOnDate }));
+}
+
 // The second slot isn't the selected one, so its own form isn't there to check it.
-it("is invalid while any slot's dates are less than a week apart or after the end of the year", async () => {
+it("is invalid while any slot's dates are less than a week apart or after the end of the year, or its custom scores aren't explained", async () => {
   const wrapper = mount(
     {
       components: { LeagueRosterSettings, ValidationGroup },
@@ -26,8 +30,8 @@ it("is invalid while any slot's dates are less than a week apart or after the en
   await flushPromises();
   expect(wrapper.vm.valid).toBe(true);
 
-  for (const invalidDate of ['2027-03-07', '2028-01-01']) {
-    await wrapper.setProps({ settings: settingsClosingOn(invalidDate) });
+  for (const settings of [settingsClosingOn('2027-03-07'), settingsClosingOn('2028-01-01'), settingsWith(slotRequest({ usesCustomScores: true }))]) {
+    await wrapper.setProps({ settings });
     await flushPromises();
     expect(wrapper.vm.valid).toBe(false);
   }

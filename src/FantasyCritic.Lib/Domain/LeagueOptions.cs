@@ -104,7 +104,7 @@ public class LeagueOptions
     public IReadOnlyList<LeagueSlot> StandardGameSlots => LeagueSlots.Where(x => !x.CounterPick).ToList();
     public IReadOnlyList<LeagueSlot> CounterPickSlots => LeagueSlots.Where(x => x.CounterPick).ToList();
 
-    public Result Validate()
+    public Result Validate(int year)
     {
         if (CounterPicks > StandardGames)
         {
@@ -132,6 +132,45 @@ public class LeagueOptions
         {
             return Result.Failure("You cannot have a slot that requires a 'system only' tag. These are for behind the scenes use only.");
         }
+        var bannedSpecialSlotTags = LeagueSlots.SelectMany(x => x.BannedTags).Distinct().ToList();
+        if (bannedSpecialSlotTags.Any(x => x.SystemTagOnly))
+        {
+            return Result.Failure("You cannot have a slot that bans a 'system only' tag. These are for behind the scenes use only.");
+        }
+
+        foreach (var slot in LeagueSlots)
+        {
+            if (slot.SlotDescription?.Length > 300)
+            {
+                return Result.Failure("Slot descriptions must be 300 or less characters.");
+            }
+
+            //Six hex digits, with no '#'.
+            if (slot.SlotColor is not null && (slot.SlotColor.Length != 6 || !slot.SlotColor.All(char.IsAsciiHexDigit)))
+            {
+                return Result.Failure($"{slot.SlotColor} is not a valid color.");
+            }
+
+            if (slot.UsesCustomScores &&
+                (string.IsNullOrWhiteSpace(slot.SlotName) ||
+                string.IsNullOrWhiteSpace(slot.SlotShortName) ||
+                string.IsNullOrWhiteSpace(slot.SlotDescription)))
+            {
+                return Result.Failure("Slots with custom scoring rules need to have a name, short name, and description, so your league can know what your house rules are.");
+            }
+
+            var bothRequiredAndBanned = slot.RequiredTags.Intersect(slot.BannedTags).ToList();
+            if (bothRequiredAndBanned.Any())
+            {
+                return Result.Failure("You cannot have a slot that both requires and bans a specific tag.");
+            }
+
+            var slotDatesResult = ValidateSlotDates(slot, year);
+            if (slotDatesResult.IsFailure)
+            {
+                return slotDatesResult;
+            }
+        }
 
         var slotDuplicates = LeagueSlots
             .GroupBy(x => (x.CounterPick, x.SlotNumber))
@@ -148,6 +187,74 @@ public class LeagueOptions
         if (slotNumbersHaveGaps)
         {
             return Result.Failure("Slot positions must run in order from the first slot, with no gaps.");
+        }
+
+        return Result.Success();
+    }
+
+    //The client has the same rules, in leagueSlots.ts.
+    private static Result ValidateSlotDates(LeagueSlot slot, int year)
+    {
+        const int minimumDaysOpen = 7;
+        const int minimumReleaseDays = 28;
+
+        var firstDayOfYear = new LocalDate(year, 1, 1);
+        var lastDayOfYear = new LocalDate(year, 12, 31);
+        var openingDate = slot.CanBeFilledStartingOnDate;
+        var closingDate = slot.CannotBeFilledStartingOnDate;
+        var minimumReleaseDate = slot.MustBeReleasedAfterOrOnDate;
+        var maximumReleaseDate = slot.MustBeReleasedBeforeOrOnDate;
+
+        if (slot.OpensStartingWithDraftID.HasValue && (openingDate.HasValue || closingDate.HasValue))
+        {
+            return Result.Failure("A slot cannot be tied to a draft while also having opening/closing dates.");
+        }
+
+        if (openingDate > lastDayOfYear || closingDate > lastDayOfYear)
+        {
+            return Result.Failure($"All dates must be before the end of {year}.");
+        }
+
+        //Bids are processed once a week, so a slot that is open for less than that could miss them all.
+        if (closingDate < openingDate?.PlusDays(minimumDaysOpen))
+        {
+            return Result.Failure("A slot must be open for at least a week.");
+        }
+
+        if (minimumReleaseDate < firstDayOfYear || minimumReleaseDate > lastDayOfYear ||
+            maximumReleaseDate < firstDayOfYear || maximumReleaseDate > lastDayOfYear)
+        {
+            return Result.Failure($"All dates must be within {year}.");
+        }
+
+        if (minimumReleaseDate > maximumReleaseDate)
+        {
+            return Result.Failure("'Minimum Release Date' cannot be after 'Maximum Release Date'.");
+        }
+
+        //Both the first and the last day count, so that all of February is long enough.
+        var firstReleaseDate = minimumReleaseDate ?? firstDayOfYear;
+        var lastReleaseDate = maximumReleaseDate ?? lastDayOfYear;
+        if (lastReleaseDate < firstReleaseDate.PlusDays(minimumReleaseDays - 1))
+        {
+            return Result.Failure("The range of dates you've chosen is too short. You must have at least a 28 day window for a game to release in.");
+        }
+
+        //Players can't pick up a released game, so without a minimum, the opening date acts as one.
+        if (minimumReleaseDate is null && maximumReleaseDate < openingDate?.PlusDays(minimumReleaseDays - 1))
+        {
+            return Result.Failure("A slot's maximum release date must be at least 28 days after its opening date.");
+        }
+
+        if (openingDate > minimumReleaseDate)
+        {
+            return Result.Failure("A slot's opening date cannot be after its 'Minimum Release Date'.");
+        }
+
+        //The closing date is the first day that the slot can't be filled.
+        if (closingDate > maximumReleaseDate?.PlusDays(1))
+        {
+            return Result.Failure("A slot's closing date cannot be after its 'Maximum Release Date'.");
         }
 
         return Result.Success();

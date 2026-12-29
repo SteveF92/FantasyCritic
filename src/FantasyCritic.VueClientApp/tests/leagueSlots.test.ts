@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { SlotDraft } from '@/types/vueTypes';
-import { getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel } from '@/utilities/leagueSlots';
+import { customScoresAreExplained, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
@@ -127,6 +127,19 @@ describe('slotDatesAreValid', () => {
   it('is false for a slot with a problem in its release dates', () => {
     expect(slotDatesAreValid(slotRequest({}, { mustBeReleasedAfterOrOnDate: '2027-02-01', mustBeReleasedBeforeOrOnDate: '2027-02-28' }), 2027)).toBe(true);
     expect(slotDatesAreValid(slotRequest({}, { mustBeReleasedAfterOrOnDate: '2027-02-01', mustBeReleasedBeforeOrOnDate: '2027-02-27' }), 2027)).toBe(false);
+  });
+});
+
+describe('customScoresAreExplained', () => {
+  const explained = { usesCustomScores: true, slotName: 'Announced', slotShortName: 'ANN', slotDescription: '10 points if it is announced' };
+
+  it('is true with a name, short name and description, or without custom scores', () => {
+    expect(customScoresAreExplained(slotRequest(explained))).toBe(true);
+    expect(customScoresAreExplained(slotRequest())).toBe(true);
+  });
+
+  it.each([{ slotName: undefined }, { slotShortName: ' ' }, { slotDescription: undefined }])('is false with %o', (missing) => {
+    expect(customScoresAreExplained(slotRequest({ ...explained, ...missing }))).toBe(false);
   });
 });
 

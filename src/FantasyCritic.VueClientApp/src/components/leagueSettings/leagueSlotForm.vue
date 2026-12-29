@@ -11,7 +11,7 @@
         </b-button>
       </template>
     </div>
-    <slotOptionGroup id="slotAppearanceOptions" label="Customize Slot Name and Appearance" :open="openGroup === 'Appearance'" @toggle="toggleGroup('Appearance')">
+    <slotOptionGroup id="slotAppearanceOptions" label="Customize Slot Name and Appearance" :open="openGroup === 'Appearance'" :problem="customScoresProblem" @toggle="toggleGroup('Appearance')">
       <template v-if="modelValue.slotShortName || modelValue.slotColor || shownName" #value>
         <span v-if="modelValue.slotShortName" class="badge tag-badge mg-badge-text" :style="getSlotBackground(displayedSlot)">{{ modelValue.slotShortName }}</span>
         <span v-else-if="modelValue.slotColor" class="color-swatch" :style="getSlotBackground(displayedSlot)"></span>
@@ -37,7 +37,14 @@
       </div>
       <div class="mb-3">
         <label for="slotDescription" class="form-label">Description</label>
-        <textarea id="slotDescription" :value="modelValue.slotDescription" class="form-control" rows="3" @input="updateDescription" @change="trimDescription"></textarea>
+        <textarea
+          id="slotDescription"
+          :value="modelValue.slotDescription"
+          class="form-control"
+          rows="3"
+          :maxlength="maxSlotDescriptionLength"
+          @input="updateDescription"
+          @change="trimDescription"></textarea>
       </div>
       <div class="mb-3">
         <label for="slotColor" class="form-label">Color</label>
@@ -50,6 +57,9 @@
         These options only control appearance. Many of the other options in this section cause icons to show up in a slot's badge, but if you set a Short Name, that will be the only thing we show.
         This is useful if you have a good name for a complex slot that your league has agreed on.
       </p>
+      <b-alert v-if="!customScoresAreExplained(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">
+        Slots with custom scoring rules need to have a name, short name, and description, so your league can know what your house rules are.
+      </b-alert>
     </slotOptionGroup>
     <slotOptionGroup id="slotTagOptions" label="Require or Ban Tags" :open="openGroup === 'Tags'" :problem="tagProblem" @toggle="toggleGroup('Tags')">
       <template v-if="modelValue.requirements.requiredTags.length > 0 || modelValue.requirements.bannedTags.length > 0" #value>
@@ -170,15 +180,18 @@
         <releaseDateProblemText :problem="problem" :year="year"></releaseDateProblemText>
       </b-alert>
     </slotOptionGroup>
-    <slotOptionGroup label="Custom Scoring Logic" :open="openGroup === 'CustomScores'" @toggle="toggleGroup('CustomScores')">
+    <slotOptionGroup label="Custom Scoring Logic" :open="openGroup === 'CustomScores'" :problem="customScoresProblem" @toggle="toggleGroup('CustomScores')">
       <template v-if="modelValue.usesCustomScores" #value>Uses Custom Scores Only</template>
       <b-form-checkbox :model-value="modelValue.usesCustomScores" @update:model-value="(checked) => setUsesCustomScores(checked === true)">
         <span class="checkbox-label">Only use Custom Scores for this game</span>
         <p>
           With this enabled, a game in this slot will no longer be scored based on its OpenCritic score. Instead, it will only receive points manually assigned to it. This is useful for certain types
-          of "house rule" slots. If you're going to use this option, you should also use "Customize Slot Name and Appearance" to define exactly what this slot means to your league.
+          of "house rule" slots. If you're going to use this option, you must also use "Customize Slot Name and Appearance" to define exactly what this slot means to your league.
         </p>
       </b-form-checkbox>
+      <b-alert v-if="!customScoresAreExplained(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">
+        Slots with custom scoring rules need to have a name, short name, and description, so your league can know what your house rules are.
+      </b-alert>
     </slotOptionGroup>
   </div>
 </template>
@@ -192,6 +205,7 @@ import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/type
 import { formatDateLong } from '@/utilities/formatters';
 import {
   combinesDraftWithDates,
+  customScoresAreExplained,
   getReleaseDateProblems,
   getSlotBackground,
   getSlotColor,
@@ -214,7 +228,9 @@ export default defineComponent({
     // The lengths of the database columns.
     const maxSlotNameLength = 50;
     const maxSlotShortNameLength = 6;
-    return { maxSlotNameLength, maxSlotShortNameLength };
+    // The server's limit, in LeagueOptions.Validate.
+    const maxSlotDescriptionLength = 300;
+    return { maxSlotNameLength, maxSlotShortNameLength, maxSlotDescriptionLength };
   },
   components: {
     DateInput,
@@ -270,6 +286,10 @@ export default defineComponent({
     tagProblem(): string | undefined {
       return this.requiredAndBannedTags.length > 0 ? 'The following tags are both required and banned, which is not valid' : undefined;
     },
+    // Shown with the names too, since that is where it is solved.
+    customScoresProblem(): string | undefined {
+      return customScoresAreExplained(this.modelValue) ? undefined : 'Slots with custom scoring rules need to have a name, short name, and description';
+    },
     draftID: {
       get(): string {
         return this.modelValue.opensStartingWithDraftID ?? '';
@@ -290,6 +310,7 @@ export default defineComponent({
   },
   methods: {
     combinesDraftWithDates,
+    customScoresAreExplained,
     formatDateLong,
     getMatchingTags,
     getSlotBackground,
