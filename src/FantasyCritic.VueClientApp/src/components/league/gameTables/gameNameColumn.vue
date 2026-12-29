@@ -71,8 +71,14 @@
       </template>
 
       <gameIconPopover v-if="publisherGame.manualCriticScore || hasManualBonus" icon="pen" title="Manually Scored">
-        <p v-if="publisherGame.manualCriticScore">This game was manually scored by the league manager.</p>
-        <p v-if="hasManualBonus">STEVEWRITES {{ publisherGame.manualBonusFantasyPoints }}</p>
+        <p v-if="publisherGame.manualCriticScore">
+          This game was manually scored with a critic score of {{ publisherGame.criticScore }} by the league manager.
+
+          <template v-if="publisherGame.masterGame?.criticScore">The game itself has a critic score of {{ formatScore(publisherGame.masterGame.criticScore) }}.</template>
+          <template v-else>The game itself has no critic score.</template>
+        </p>
+
+        <p v-if="hasManualBonus">This game was manually given {{ publisherGame.manualBonusFantasyPoints }} bonus points.</p>
       </gameIconPopover>
       <gameIconPopover v-if="gameSlot && !gameSlot.gameMeetsSlotCriteria && !gameSlot.gameIsCancelled" icon="exclamation-triangle" title="Ineligible Game">
         <p>
@@ -140,6 +146,7 @@ import type { PublisherGameViewModel, PublisherSlotViewModel, PublisherViewModel
 import { formatLongDate } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
+import { formatScore } from '@/utilities/formatters';
 import { getEmptySlotStatus, type EmptySlotStatus } from '@/utilities/leagueSlots';
 import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import { year2022FeatureSupported } from '@/utilities/supportedYear';
@@ -202,6 +209,7 @@ export default defineComponent({
   },
   methods: {
     formatLongDate,
+    formatScore,
     holdGame() {
       if (!this.gameSlot) {
         throw new Error("A dropped game can't be moved.");
