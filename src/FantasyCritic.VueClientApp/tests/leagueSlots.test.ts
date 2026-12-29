@@ -105,6 +105,11 @@ describe('getEmptySlotStatus', () => {
 });
 
 describe('slotDatesAreValid', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    useInterLeagueStore().basicData = { supportedYears: [{ year: 2027, startDate: '2026-12-04T00:00:00' }] } as unknown as BasicDataViewModel;
+  });
+
   it.each([
     { opening: undefined, closing: undefined, valid: true },
     { opening: '2027-03-01', closing: undefined, valid: true },
@@ -114,7 +119,13 @@ describe('slotDatesAreValid', () => {
     { opening: '2027-03-01', closing: '2027-02-01', valid: false },
     { opening: undefined, closing: '2027-12-31', valid: true },
     { opening: undefined, closing: '2028-01-01', valid: false },
-    { opening: '2028-01-01', closing: undefined, valid: false }
+    { opening: '2028-01-01', closing: undefined, valid: false },
+    { opening: undefined, closing: '2027-01-01', valid: true },
+    { opening: undefined, closing: '2026-12-31', valid: false },
+    { opening: '2026-12-04', closing: undefined, valid: true },
+    { opening: '2026-12-03', closing: undefined, valid: false },
+    { opening: '2026-12-04', closing: '2027-01-01', valid: true },
+    { opening: '2026-12-04', closing: '2026-12-20', valid: false }
   ])('is $valid in 2027 from $opening to $closing', ({ opening, closing, valid }) => {
     expect(slotDatesAreValid(slotRequest({ canBeFilledStartingOnDate: opening, cannotBeFilledStartingOnDate: closing }), 2027)).toBe(valid);
   });

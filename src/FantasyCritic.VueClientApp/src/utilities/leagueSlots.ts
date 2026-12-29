@@ -2,6 +2,7 @@ import type { CSSProperties } from 'vue';
 import { DateTime } from 'luxon';
 
 import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherSlotViewModel } from '@/api/clients';
+import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
 import { getEasternToday } from '@/utilities/easternToday';
 import { getMatchingTag, getMultiBadgeColor, getStripedBackground } from '@/utilities/masterGameTags';
@@ -87,6 +88,23 @@ export function hasNoDateAfterYear(slot: SlotFillDates, year: number): boolean {
   return [slot.canBeFilledStartingOnDate, slot.cannotBeFilledStartingOnDate].every((date) => !date || date <= getLastDayOfYear(year));
 }
 
+// A season starts in the December before its year.
+export function opensBeforeSeason(slot: SlotFillDates, year: number): boolean {
+  const openingDate = slot.canBeFilledStartingOnDate;
+  if (!openingDate) {
+    return false;
+  }
+
+  const season = useInterLeagueStore().supportedYears.find((x) => x.year === year);
+  // The start date comes with a time.
+  return !!season && openingDate < season.startDate.slice(0, 10);
+}
+
+// Such a slot would be closed all year.
+export function closesBeforeYear(slot: SlotFillDates, year: number): boolean {
+  return !!slot.cannotBeFilledStartingOnDate && slot.cannotBeFilledStartingOnDate < getFirstDayOfYear(year);
+}
+
 export function combinesDraftWithDates(slot: SlotFillSettings): boolean {
   return !!slot.opensStartingWithDraftID && !!(slot.canBeFilledStartingOnDate || slot.cannotBeFilledStartingOnDate);
 }
@@ -133,7 +151,8 @@ export function involvesFillDates(problem: ReleaseDateProblem): boolean {
 }
 
 export function slotDatesAreValid(slot: SlotDateSettings, year: number): boolean {
-  return !combinesDraftWithDates(slot) && isOpenLongEnough(slot) && hasNoDateAfterYear(slot, year) && getReleaseDateProblems(slot, year).length === 0;
+  const fillDatesAreValid = !combinesDraftWithDates(slot) && isOpenLongEnough(slot) && hasNoDateAfterYear(slot, year) && !opensBeforeSeason(slot, year) && !closesBeforeYear(slot, year);
+  return fillDatesAreValid && getReleaseDateProblems(slot, year).length === 0;
 }
 
 // A league can only know its house rules if the slot that uses them explains itself.

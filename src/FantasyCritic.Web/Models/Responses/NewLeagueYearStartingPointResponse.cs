@@ -17,7 +17,7 @@ public class NewLeagueYearStartingPointResponse
             .Select(draft => new DraftSettingsRequest(draft.Name, null, draft.GamesToDraft, draft.CounterPicksToDraft, draft.CounterPicksMustBeFromThisDraft,
                 draft.StandardGameDraftOrderMode.Value, draft.CounterPickDraftOrderMode.Value))
             .ToList();
-        var optionsForNewYear = lastLeagueYear.Options.CopyForNewLeagueYear(year, lastLeagueYear.Drafts, []);
+        var optionsForNewYear = lastLeagueYear.Options.CopyForNewLeagueYear(lastLeagueYear.Year, year, lastLeagueYear.Drafts, []);
         LeagueYearSettings = new LeagueYearSettingsRequest(optionsForNewYear, year);
     }
 

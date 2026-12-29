@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
 
-import type { LeagueSlotRequest, LeagueYearSettingsRequest } from '@/api/clients';
+import type { BasicDataViewModel, LeagueSlotRequest, LeagueYearSettingsRequest } from '@/api/clients';
+import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { ValidationField } from '@/validation';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
@@ -18,6 +20,8 @@ function settingsClosingOn(cannotBeFilledStartingOnDate: string): LeagueYearSett
 
 // The second slot isn't the selected one, so its own form isn't there to check it.
 it("is invalid while any slot's dates are less than a week apart or after the end of the year, or its custom scores aren't explained", async () => {
+  setActivePinia(createPinia());
+  useInterLeagueStore().basicData = { supportedYears: [{ year: 2027, startDate: '2026-12-04T00:00:00' }] } as unknown as BasicDataViewModel;
   const wrapper = mount(
     {
       components: { LeagueRosterSettings, ValidationGroup },

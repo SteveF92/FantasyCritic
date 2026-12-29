@@ -145,6 +145,8 @@
         <b-alert v-if="combinesDraftWithDates(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot cannot be tied to a draft while also having opening/closing dates.</b-alert>
         <b-alert v-if="!isOpenLongEnough(modelValue)" variant="danger" class="mt-3 mb-0" :model-value="true">A slot must be open for at least a week.</b-alert>
         <b-alert v-if="!hasNoDateAfterYear(modelValue, year)" variant="danger" class="mt-3 mb-0" :model-value="true">All dates must be before the end of {{ year }}.</b-alert>
+        <b-alert v-if="opensBeforeSeason(modelValue, year)" variant="danger" class="mt-3 mb-0" :model-value="true">Opening dates must be within the {{ year }} season.</b-alert>
+        <b-alert v-if="closesBeforeYear(modelValue, year)" variant="danger" class="mt-3 mb-0" :model-value="true">Closing date must be in {{ year }}.</b-alert>
         <b-alert v-for="problem in releaseDateProblems.filter(involvesFillDates)" :key="problem" variant="danger" class="mt-3 mb-0" :model-value="true">
           <releaseDateProblemText :problem="problem" :year="year"></releaseDateProblemText>
         </b-alert>
@@ -204,6 +206,7 @@ import { intersection } from '@/globalFunctions';
 import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
 import { formatDateLong } from '@/utilities/formatters';
 import {
+  closesBeforeYear,
   combinesDraftWithDates,
   customScoresAreExplained,
   getReleaseDateProblems,
@@ -213,6 +216,7 @@ import {
   hasReleaseDates,
   involvesFillDates,
   isOpenLongEnough,
+  opensBeforeSeason,
   type ReleaseDateProblem,
   type SlotMoveDirection
 } from '@/utilities/leagueSlots';
@@ -281,7 +285,8 @@ export default defineComponent({
     },
     hasFillDateProblem(): boolean {
       const slot = this.modelValue;
-      return combinesDraftWithDates(slot) || !isOpenLongEnough(slot) || !hasNoDateAfterYear(slot, this.year) || this.releaseDateProblems.some(involvesFillDates);
+      const outsideSeason = !hasNoDateAfterYear(slot, this.year) || opensBeforeSeason(slot, this.year) || closesBeforeYear(slot, this.year);
+      return combinesDraftWithDates(slot) || !isOpenLongEnough(slot) || outsideSeason || this.releaseDateProblems.some(involvesFillDates);
     },
     tagProblem(): string | undefined {
       return this.requiredAndBannedTags.length > 0 ? 'The following tags are both required and banned, which is not valid' : undefined;
@@ -309,6 +314,7 @@ export default defineComponent({
     }
   },
   methods: {
+    closesBeforeYear,
     combinesDraftWithDates,
     customScoresAreExplained,
     formatDateLong,
@@ -318,6 +324,7 @@ export default defineComponent({
     hasReleaseDates,
     involvesFillDates,
     isOpenLongEnough,
+    opensBeforeSeason,
     // For the form that replaces this one when its slot moves. A disabled button can't have the focus.
     focusMoveButton(direction: SlotMoveDirection): void {
       const focusUp = direction === 'Up' ? this.canMoveUp : !this.canMoveDown;

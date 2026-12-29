@@ -453,7 +453,7 @@ public class DraftService
         var leagueOptions = settingsToChange?.NewLeagueOptions ?? leagueYear.Options;
         if (settingsToChange is not null)
         {
-            var optionsValid = leagueOptions.Validate(leagueYear.Year);
+            var optionsValid = leagueOptions.Validate(leagueYear.SupportedYear);
             if (optionsValid.IsFailure)
             {
                 return optionsValid;

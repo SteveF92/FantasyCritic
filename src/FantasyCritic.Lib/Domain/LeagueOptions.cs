@@ -104,7 +104,7 @@ public class LeagueOptions
     public IReadOnlyList<LeagueSlot> StandardGameSlots => LeagueSlots.Where(x => !x.CounterPick).ToList();
     public IReadOnlyList<LeagueSlot> CounterPickSlots => LeagueSlots.Where(x => x.CounterPick).ToList();
 
-    public Result Validate(int year)
+    public Result Validate(SupportedYear newYear)
     {
         if (CounterPicks > StandardGames)
         {
@@ -165,7 +165,7 @@ public class LeagueOptions
                 return Result.Failure("You cannot have a slot that both requires and bans a specific tag.");
             }
 
-            var slotDatesResult = ValidateSlotDates(slot, year);
+            var slotDatesResult = ValidateSlotDates(slot, newYear);
             if (slotDatesResult.IsFailure)
             {
                 return slotDatesResult;
@@ -193,10 +193,11 @@ public class LeagueOptions
     }
 
     //The client has the same rules, in leagueSlots.ts.
-    private static Result ValidateSlotDates(LeagueSlot slot, int year)
+    private static Result ValidateSlotDates(LeagueSlot slot, SupportedYear newYear)
     {
         const int minimumDaysOpen = 7;
         const int minimumReleaseDays = 28;
+        int year = newYear.Year;
 
         var firstDayOfYear = new LocalDate(year, 1, 1);
         var lastDayOfYear = new LocalDate(year, 12, 31);
@@ -215,6 +216,16 @@ public class LeagueOptions
             return Result.Failure($"All dates must be before the end of {year}.");
         }
 
+        if (openingDate < newYear.StartDate)
+        {
+            return Result.Failure($"Opening dates must be within the {year} season.");
+        }
+
+        if (closingDate < firstDayOfYear)
+        {
+            return Result.Failure($"Closing date must be in {year}.");
+        }
+
         //Bids are processed once a week, so a slot that is open for less than that could miss them all.
         if (closingDate < openingDate?.PlusDays(minimumDaysOpen))
         {
@@ -224,7 +235,7 @@ public class LeagueOptions
         if (minimumReleaseDate < firstDayOfYear || minimumReleaseDate > lastDayOfYear ||
             maximumReleaseDate < firstDayOfYear || maximumReleaseDate > lastDayOfYear)
         {
-            return Result.Failure($"All dates must be within {year}.");
+            return Result.Failure($"All minimum/maximum release dates must be within {year}.");
         }
 
         if (minimumReleaseDate > maximumReleaseDate)
@@ -376,9 +387,9 @@ public class LeagueOptions
         return new LeagueOptionsDifferences(differences);
     }
 
-    public LeagueOptions CopyForNewLeagueYear(int year, IReadOnlyList<LeagueDraft> oldDrafts, IReadOnlyList<LeagueDraft> newDrafts)
+    public LeagueOptions CopyForNewLeagueYear(int oldYear, int newYear, IReadOnlyList<LeagueDraft> oldDrafts, IReadOnlyList<LeagueDraft> newDrafts)
     {
-        var newScoringSystem = ScoringSystem.SupportedInYear(year) ? ScoringSystem : ScoringSystem.GetDefaultScoringSystem(year);
+        var newScoringSystem = ScoringSystem.SupportedInYear(newYear) ? ScoringSystem : ScoringSystem.GetDefaultScoringSystem(newYear);
         var newLeagueSlots = LeagueSlots.Select(x =>
         {
             var matchingOldDraft = oldDrafts.SingleOrDefault(y => y.DraftID == x.OpensStartingWithDraftID);
@@ -387,7 +398,7 @@ public class LeagueOptions
             {
                 matchingNewDraft = newDrafts.SingleOrDefault(y => y.DraftNumber == matchingOldDraft.DraftNumber);
             }
-            return x.WithSlotIDAndNewDraftID(Guid.NewGuid(), matchingNewDraft?.DraftID);
+            return x.ForNewYear(Guid.NewGuid(), matchingNewDraft?.DraftID, oldYear, newYear);
         });
         LeagueOptions options = new LeagueOptions(UnrestrictedReleaseStatusDroppableGames,
             WillNotReleaseDroppableGames, WillReleaseDroppableGames, DropOnlyDraftGames, GrantSuperDrops, CounterPicksBlockDrops,

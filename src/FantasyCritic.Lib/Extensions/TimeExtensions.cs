@@ -45,6 +45,25 @@ public static class TimeExtensions
             .LocalDateTime;
     }
 
+    public static LocalDate? InUpdatedYearIfExists(this LocalDate? date, int oldYear, int newYear)
+    {
+        if (!date.HasValue)
+        {
+            return null;
+        }
+
+        var annualDate = new AnnualDate(date.Value.Month, date.Value.Day);
+
+        //Was the old date a pre-season date?
+        if (date.Value.Year == oldYear - 1)
+        {
+            //This handles an opening date in December
+            return annualDate.InYear(newYear - 1);
+        }
+
+        return annualDate.InYear(newYear);
+    }
+
     public static string ToISOString(this LocalDate date, string? wrapWith = null)
     {
         var value = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

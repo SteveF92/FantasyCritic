@@ -127,11 +127,12 @@ public class LeagueOptionsTests
             Assert.That(addedSlot.SlotNumber, Is.EqualTo(2));
             Assert.That(addedSlot.OpensStartingWithDraftID, Is.EqualTo(firstDraft.DraftID));
             Assert.That(GetCopiedSettings(addedSlot), Is.EqualTo(GetCopiedSettings(newSlot)));
+            Assert.That(GetDates(addedSlot), Is.EqualTo(GetDates(newSlot)));
         }
     }
 
     [Test]
-    public void CopyForNewLeagueYear_GivesEverySlotANewID_AndKeepsTheRestOfTheSlot()
+    public void CopyForNewLeagueYear_GivesEverySlotANewID_MovesItsDates_AndKeepsTheRestOfTheSlot()
     {
         List<LeagueSlot> slots =
         [
@@ -141,7 +142,7 @@ public class LeagueOptionsTests
         ];
         var options = BuildLeagueOptions(slots);
 
-        var copy = options.CopyForNewLeagueYear(2027, [], []);
+        var copy = options.CopyForNewLeagueYear(2026, 2027, [], []);
 
         using (Assert.EnterMultipleScope())
         {
@@ -149,7 +150,43 @@ public class LeagueOptionsTests
             Assert.That(copy.LeagueSlots.Select(x => x.LeagueSlotID).Distinct().Count(), Is.EqualTo(slots.Count));
             Assert.That(copy.LeagueSlots.Select(x => (x.CounterPick, x.SlotNumber)), Is.EqualTo(options.LeagueSlots.Select(x => (x.CounterPick, x.SlotNumber))));
             Assert.That(copy.LeagueSlots.Select(GetCopiedSettings), Is.EqualTo(options.LeagueSlots.Select(GetCopiedSettings)));
+            Assert.That(copy.LeagueSlots.Select(GetDates), Is.EqualTo(new[]
+            {
+                (null, null, null, null),
+                (null, null, null, null),
+                (new LocalDate(2027, 1, 1), new LocalDate(2027, 2, 2), new LocalDate(2027, 3, 3), new LocalDate(2027, 4, 4)),
+                GetDates(slots[0]),
+            }));
         }
+    }
+
+    // A conference's other leagues copy its primary league's settings for the same year.
+    [TestCase(2026, 2026, "2026-08-01", "2026-08-01")]
+    [TestCase(2026, 2028, "2026-08-01", "2028-08-01")]
+    [TestCase(2028, 2029, "2028-02-29", "2029-02-28")]
+    public void CopyForNewLeagueYear_MovesEveryDateToTheNewYear(int oldYear, int newYear, string date, string expectedDate)
+    {
+        var oldDate = ParseDate(date);
+        var newDate = ParseDate(expectedDate);
+        var options = BuildLeagueOptions([TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0,
+            canBeFilledStartingOnDate: oldDate, cannotBeFilledStartingOnDate: oldDate, mustBeReleasedBeforeOrOnDate: oldDate, mustBeReleasedAfterOrOnDate: oldDate)]);
+
+        var copy = options.CopyForNewLeagueYear(oldYear, newYear, [], []);
+
+        Assert.That(GetDates(copy.LeagueSlots.Single()), Is.EqualTo((newDate, newDate, newDate, newDate)));
+    }
+
+    // Only an opening date can be before its season.
+    [TestCase(2027, 2027, "2026-12-15")]
+    [TestCase(2027, 2028, "2027-12-15")]
+    [TestCase(2027, 2029, "2028-12-15")]
+    public void CopyForNewLeagueYear_KeepsAPreseasonOpeningDateBeforeTheNewSeason(int oldYear, int newYear, string expectedDate)
+    {
+        var options = BuildLeagueOptions([TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, canBeFilledStartingOnDate: new LocalDate(2026, 12, 15))]);
+
+        var copy = options.CopyForNewLeagueYear(oldYear, newYear, [], []);
+
+        Assert.That(copy.LeagueSlots.Single().CanBeFilledStartingOnDate, Is.EqualTo(ParseDate(expectedDate)));
     }
 
     [Test]
@@ -163,7 +200,7 @@ public class LeagueOptionsTests
             TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 2, opensStartingWithDraftID: oldDrafts[1].DraftID),
         ]);
 
-        var copy = options.CopyForNewLeagueYear(2027, oldDrafts, newDrafts);
+        var copy = options.CopyForNewLeagueYear(2026, 2027, oldDrafts, newDrafts);
 
         Assert.That(copy.LeagueSlots.Select(x => x.OpensStartingWithDraftID), Is.EqualTo(new Guid?[] { null, newDrafts[1].DraftID, newDrafts[0].DraftID }));
     }
@@ -178,8 +215,8 @@ public class LeagueOptionsTests
             TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, opensStartingWithDraftID: oldDrafts[1].DraftID),
         ]);
 
-        var copyWithOneDraft = options.CopyForNewLeagueYear(2027, oldDrafts, [newFirstDraft]);
-        var copyWithNoDrafts = options.CopyForNewLeagueYear(2027, oldDrafts, []);
+        var copyWithOneDraft = options.CopyForNewLeagueYear(2026, 2027, oldDrafts, [newFirstDraft]);
+        var copyWithNoDrafts = options.CopyForNewLeagueYear(2026, 2027, oldDrafts, []);
 
         using (Assert.EnterMultipleScope())
         {
@@ -195,7 +232,7 @@ public class LeagueOptionsTests
     {
         var options = BuildLeagueOptions(BuildRegularSlots(2), ScoringSystem.GetScoringSystem(scoringSystem));
 
-        var copy = options.CopyForNewLeagueYear(2027, [], []);
+        var copy = options.CopyForNewLeagueYear(2026, 2027, [], []);
 
         Assert.That(copy.ScoringSystem.Name, Is.EqualTo(scoringSystem));
     }
@@ -206,7 +243,10 @@ public class LeagueOptionsTests
     private const string ClosesAfterMaximum = "closing date cannot be after";
     private const string OpenUnderAWeek = "open for at least a week";
     private const string AfterYear = "before the end of 2027";
-    private const string OutsideYear = "within 2027";
+    private const string OutsideYear = "release dates must be within 2027";
+    private const string OutsideSeason = "within the 2027 season";
+    private const string ClosesBeforeYear = "Closing date must be in 2027";
+    private static readonly SupportedYear _supportedYear = new SupportedYear(2027, true, true, true, new LocalDate(2026, 12, 4), false);
 
     // The same cases as the client's, in leagueSlots.test.ts.
     [TestCase(null, null, null, null, null)]
@@ -218,6 +258,12 @@ public class LeagueOptionsTests
     [TestCase(null, "2027-12-31", null, null, null)]
     [TestCase(null, "2028-01-01", null, null, AfterYear)]
     [TestCase("2028-01-01", null, null, null, AfterYear)]
+    [TestCase(null, "2027-01-01", null, null, null)]
+    [TestCase(null, "2026-12-31", null, null, ClosesBeforeYear)]
+    [TestCase("2026-12-04", null, null, null, null)]
+    [TestCase("2026-12-03", null, null, null, OutsideSeason)]
+    [TestCase("2026-12-04", "2026-12-20", null, null, ClosesBeforeYear)]
+    [TestCase("2026-12-04", "2027-01-01", null, null, null)]
     [TestCase("9999-12-31", "9999-12-31", null, null, AfterYear)]
     [TestCase(null, null, "2027-02-01", "2027-02-28", null)]
     [TestCase(null, null, "2027-02-02", "2027-02-28", TooShort)]
@@ -298,19 +344,23 @@ public class LeagueOptionsTests
 
     private static void AssertValidation(LeagueSlot slot, string? expectedError)
     {
-        var result = BuildLeagueOptions([slot]).Validate(2027);
+        var result = BuildLeagueOptions([slot]).Validate(_supportedYear);
 
         Assert.That(result.IsFailure ? result.Error : null, expectedError is null ? Is.Null : Does.Contain(expectedError));
     }
 
     private static LocalDate? ParseDate(string? date) => date is null ? null : LocalDatePattern.Iso.Parse(date).Value;
 
-    // Everything a copied or renumbered slot keeps. Its ID, number and draft tie are checked separately.
+    // Everything a copied or renumbered slot keeps. Its ID, number, draft tie and dates are checked separately.
     private static object GetCopiedSettings(LeagueSlot slot)
     {
         return (slot.SlotName, slot.SlotShortName, slot.SlotDescription, slot.SlotColor, slot.UsesCustomScores,
-            slot.CanBeFilledStartingOnDate, slot.CannotBeFilledStartingOnDate, slot.MustBeReleasedBeforeOrOnDate, slot.MustBeReleasedAfterOrOnDate,
             RequiredTags: string.Join(",", slot.RequiredTags.Select(x => x.Name)), BannedTags: string.Join(",", slot.BannedTags.Select(x => x.Name)));
+    }
+
+    private static (LocalDate?, LocalDate?, LocalDate?, LocalDate?) GetDates(LeagueSlot slot)
+    {
+        return (slot.CanBeFilledStartingOnDate, slot.CannotBeFilledStartingOnDate, slot.MustBeReleasedBeforeOrOnDate, slot.MustBeReleasedAfterOrOnDate);
     }
 
     private static LeagueSlot BuildSlotWithEverySetting(int slotNumber, Guid? opensStartingWithDraftID)

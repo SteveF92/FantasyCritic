@@ -96,7 +96,8 @@ public class FantasyCriticService
         League newLeague = new League(Guid.NewGuid(), parameters.LeagueName, parameters.Manager.ToMinimal(), null, null, years, parameters.PublicLeague, parameters.TestLeague, parameters.CustomRulesLeague, false, 0);
         var leagueYearKey = new LeagueYearKey(newLeague.LeagueID, parameters.LeagueYearParameters.Year);
 
-        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(leagueYearKey, options, parameters.Drafts);
+        var supportedYear = await _interLeagueService.GetSupportedYear(leagueYearKey.Year);
+        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(leagueYearKey, options, parameters.Drafts, supportedYear);
         if (drafts.IsFailure)
         {
             return Result.Failure<League>(drafts.Error);
@@ -115,7 +116,7 @@ public class FantasyCriticService
 
         var league = leagueYear.League;
         LeagueOptions newLeagueOptions = new LeagueOptions(parameters);
-        var validateOptions = newLeagueOptions.Validate(leagueYear.Year);
+        var validateOptions = newLeagueOptions.Validate(leagueYear.SupportedYear);
         if (validateOptions.IsFailure)
         {
             return Result.Failure(validateOptions.Error);
@@ -243,7 +244,8 @@ public class FantasyCriticService
     {
         var year = parameters.LeagueYearParameters.Year;
         LeagueOptions options = new LeagueOptions(parameters.LeagueYearParameters);
-        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(new LeagueYearKey(league.LeagueID, year), options, parameters.Drafts);
+        var supportedYear = await _interLeagueService.GetSupportedYear(year);
+        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(new LeagueYearKey(league.LeagueID, year), options, parameters.Drafts, supportedYear);
         if (drafts.IsFailure)
         {
             return drafts;

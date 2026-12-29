@@ -1,3 +1,5 @@
+using FantasyCritic.Lib.Extensions;
+
 namespace FantasyCritic.Lib.Domain;
 
 public class LeagueSlot : IEquatable<LeagueSlot>
@@ -53,9 +55,12 @@ public class LeagueSlot : IEquatable<LeagueSlot>
         }
     }
 
-    public LeagueSlot WithSlotIDAndNewDraftID(Guid leagueSlotID, Guid? opensStartingWithNewDraftID) => new LeagueSlot(leagueSlotID, CounterPick, SlotNumber,
+    public LeagueSlot ForNewYear(Guid leagueSlotID, Guid? opensStartingWithNewDraftID, int oldYear, int newYear) => new LeagueSlot(leagueSlotID, CounterPick, SlotNumber,
         SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, opensStartingWithNewDraftID,
-        CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
+        CanBeFilledStartingOnDate.InUpdatedYearIfExists(oldYear, newYear),
+        CannotBeFilledStartingOnDate.InUpdatedYearIfExists(oldYear, newYear),
+        MustBeReleasedBeforeOrOnDate.InUpdatedYearIfExists(oldYear, newYear),
+        MustBeReleasedAfterOrOnDate.InUpdatedYearIfExists(oldYear, newYear),
         RequiredTags, BannedTags);
 
     public LeagueSlot WithSlotNumber(int slotNumber) => new LeagueSlot(LeagueSlotID, CounterPick, slotNumber,

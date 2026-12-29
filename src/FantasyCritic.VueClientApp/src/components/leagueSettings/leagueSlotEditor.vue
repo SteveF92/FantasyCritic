@@ -32,6 +32,8 @@
                     <p v-if="combinesDraftWithDates(row.slot)">A slot cannot be tied to a draft while also having opening/closing dates.</p>
                     <p v-if="!isOpenLongEnough(row.slot)">All slots must be open for at least a week.</p>
                     <p v-if="!hasNoDateAfterYear(row.slot, year)">All dates must be before the end of {{ year }}.</p>
+                    <p v-if="opensBeforeSeason(row.slot, year)">Opening dates must be within the {{ year }} season.</p>
+                    <p v-if="closesBeforeYear(row.slot, year)">Closing date must be in {{ year }}.</p>
                     <p v-for="problem in getReleaseDateProblems(row.slot, year)" :key="problem">
                       <releaseDateProblemText :problem="problem" :year="year"></releaseDateProblemText>
                     </p>
@@ -90,6 +92,7 @@ import { ordinal_suffix_of } from '@/globalFunctions';
 import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
 import { formatDateLong } from '@/utilities/formatters';
 import {
+  closesBeforeYear,
   combinesDraftWithDates,
   customScoresAreExplained,
   getMovedIndex,
@@ -97,6 +100,7 @@ import {
   hasNoDateAfterYear,
   isOpenLongEnough,
   moveSlot,
+  opensBeforeSeason,
   slotDatesAreValid,
   type SlotMoveDirection
 } from '@/utilities/leagueSlots';
@@ -185,11 +189,13 @@ export default defineComponent({
   methods: {
     formatDateLong,
     ordinal_suffix_of,
+    closesBeforeYear,
     combinesDraftWithDates,
     customScoresAreExplained,
     getReleaseDateProblems,
     hasNoDateAfterYear,
     isOpenLongEnough,
+    opensBeforeSeason,
     slotDatesAreValid,
     selectRow(row: SlotRow): void {
       const closes = !this.formBeside && this.selectedKey === row.key;

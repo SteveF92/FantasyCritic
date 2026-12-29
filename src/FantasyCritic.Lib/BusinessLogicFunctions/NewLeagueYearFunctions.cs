@@ -5,9 +5,9 @@ namespace FantasyCritic.Lib.BusinessLogicFunctions;
 
 public static class NewLeagueYearFunctions
 {
-    public static Result<IReadOnlyList<LeagueDraft>> CheckNewLeagueYear(LeagueYearKey leagueYearKey, LeagueOptions options, IReadOnlyList<DraftParameters> draftParameters)
+    public static Result<IReadOnlyList<LeagueDraft>> CheckNewLeagueYear(LeagueYearKey leagueYearKey, LeagueOptions options, IReadOnlyList<DraftParameters> draftParameters, SupportedYear newYear)
     {
-        var validateOptions = options.Validate(leagueYearKey.Year);
+        var validateOptions = options.Validate(newYear);
         if (validateOptions.IsFailure)
         {
             return Result.Failure<IReadOnlyList<LeagueDraft>>(validateOptions.Error);

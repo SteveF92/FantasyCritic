@@ -42,7 +42,8 @@ public class ConferenceService
         League primaryLeague = new League(Guid.NewGuid(), parameters.PrimaryLeagueName, parameters.Manager, null, parameters.ConferenceName, leagueYears, true, false, parameters.CustomRulesConference, false, 0);
         Conference newConference = new Conference(Guid.NewGuid(), parameters.ConferenceName, parameters.Manager, conferenceYears, parameters.CustomRulesConference, primaryLeague.LeagueID, new List<Guid>() { primaryLeague.LeagueID });
         var leagueYearKey = new LeagueYearKey(primaryLeague.LeagueID, parameters.LeagueYearParameters.Year);
-        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(leagueYearKey, options, parameters.Drafts);
+        var supportedYear = await _interLeagueService.GetSupportedYear(leagueYearKey.Year);
+        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(leagueYearKey, options, parameters.Drafts, supportedYear);
         if (drafts.IsFailure)
         {
             return Result.Failure<Conference>(drafts.Error);
@@ -82,7 +83,7 @@ public class ConferenceService
                 d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
-        await _conferenceRepo.AddLeagueToConference(conference, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year, primaryLeagueYear.Drafts, clonedDrafts), newLeague, clonedDrafts);
+        await _conferenceRepo.AddLeagueToConference(conference, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year, year, primaryLeagueYear.Drafts, clonedDrafts), newLeague, clonedDrafts);
         return Result.Success();
     }
 
@@ -91,7 +92,8 @@ public class ConferenceService
         var year = parameters.LeagueYearParameters.Year;
         var primaryLeague = mostRecentPrimaryLeagueYear.League;
         LeagueOptions options = new LeagueOptions(parameters.LeagueYearParameters);
-        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(new LeagueYearKey(primaryLeague.LeagueID, year), options, parameters.Drafts);
+        var supportedYear = await _interLeagueService.GetSupportedYear(year);
+        var drafts = NewLeagueYearFunctions.CheckNewLeagueYear(new LeagueYearKey(primaryLeague.LeagueID, year), options, parameters.Drafts, supportedYear);
         if (drafts.IsFailure)
         {
             return drafts;
@@ -128,7 +130,7 @@ public class ConferenceService
                 d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
                 false, PlayStatus.NotStartedDraft, new List<PublisherDraftInfo>(), null))
             .ToList();
-        await _fantasyCriticRepo.AddNewLeagueYear(leagueToRenew, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year, primaryLeagueYear.Drafts, clonedDrafts), mostRecentActivePlayers, clonedDrafts, null);
+        await _fantasyCriticRepo.AddNewLeagueYear(leagueToRenew, year, primaryLeagueYear.Options.CopyForNewLeagueYear(year, year, primaryLeagueYear.Drafts, clonedDrafts), mostRecentActivePlayers, clonedDrafts, null);
         return Result.Success();
     }
 

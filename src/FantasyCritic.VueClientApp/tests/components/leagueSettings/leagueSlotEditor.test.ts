@@ -77,7 +77,7 @@ function openFields(wrapper: Editor): string[] {
 describe('leagueSlotEditor', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    useInterLeagueStore().basicData = { masterGameTags: [port, remake] } as unknown as BasicDataViewModel;
+    useInterLeagueStore().basicData = { masterGameTags: [port, remake], supportedYears: [{ year: 2027, startDate: '2026-12-04T00:00:00' }] } as unknown as BasicDataViewModel;
   });
 
   afterEach(() => {
@@ -289,14 +289,26 @@ describe('leagueSlotEditor', () => {
     expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
   });
 
-  it('warns in the form and on the row about a date after the end of the year', async () => {
+  it.each(['2028-01-01', '2026-12-31'])('warns in the form and on the row about a closing date outside the year: %s', async (date) => {
     const wrapper = mountEditor(true);
     const closingDate = wrapper.find('#slotClosingDate');
-    await closingDate.setValue('2028-01-01');
+    await closingDate.setValue(date);
     expect(wrapper.findAll('.beside-form .alert')).toHaveLength(1);
     expect(wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon')).toBe('exclamation-triangle');
 
     await closingDate.setValue('2027-12-31');
+    expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
+  });
+
+  it('warns in the form and on the row about an opening date before the season starts', async () => {
+    const wrapper = mountEditor(true);
+    const openingDate = wrapper.find('#slotOpeningDate');
+    await openingDate.setValue('2026-12-03');
+    expect(wrapper.findAll('.beside-form .alert')).toHaveLength(1);
+    expect(optionGroup(wrapper, 'slotOpeningDate').props('problem')).toBeDefined();
+    expect(wrapper.find('.slot-row').findComponent(GameIconPopover).props('icon')).toBe('exclamation-triangle');
+
+    await openingDate.setValue('2026-12-04');
     expect(wrapper.find('.beside-form .alert').exists()).toBe(false);
   });
 
