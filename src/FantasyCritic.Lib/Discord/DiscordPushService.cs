@@ -438,6 +438,7 @@ public class DiscordPushService
         var leagueChannels = await GetDiscordChannelsForLeague(leagueId);
 
         var preparedMessages = new List<PreparedDiscordMessage>();
+        string? leagueText = null;
         foreach (var leagueChannel in leagueChannels)
         {
             var guild = _client.GetGuild(leagueChannel.GuildID);
@@ -447,22 +448,22 @@ public class DiscordPushService
                 continue;
             }
 
-            var leagueText = await GetLeagueText(leagueId, true, "League: ");
+            leagueText ??= await GetLeagueText(action.Publisher.LeagueYearKey, true, "League: ");
             preparedMessages.Add(new PreparedDiscordMessage(channel, $"{leagueText}**{action.Publisher.GetPublisherAndUserDisplayName()}** {action.Description} (on {action.Timestamp.ToEasternDate()})"));
         }
 
         await DiscordRateLimitUtilities.RateLimitMessages(preparedMessages);
     }
 
-    private async Task<string> GetLeagueText(Guid leagueId, bool endWithNewLine, string? leagueTextPrefix = "")
+    private async Task<string> GetLeagueText(LeagueYearKey leagueYearKey, bool endWithNewLine, string? leagueTextPrefix = "")
     {
-        var league = await GetLeague(leagueId);
-        if (league == null)
+        var leagueYear = await GetLeagueYear(leagueYearKey);
+        if (leagueYear is null)
         {
             return "";
         }
 
-        var leagueText = $"{leagueTextPrefix ?? ""}**{league.LeagueName}**{(endWithNewLine ? "\n" : "")}";
+        var leagueText = $"{leagueTextPrefix ?? ""}**{leagueYear.DisplayName}**{(endWithNewLine ? "\n" : "")}";
         return leagueText;
     }
 
@@ -479,6 +480,7 @@ public class DiscordPushService
         var leagueChannels = await GetDiscordChannelsForLeague(leagueId);
 
         var preparedMessages = new List<PreparedDiscordMessage>();
+        string? leagueText = null;
         foreach (var leagueChannel in leagueChannels)
         {
             var guild = _client.GetGuild(leagueChannel.GuildID);
@@ -488,7 +490,7 @@ public class DiscordPushService
                 continue;
             }
 
-            var leagueText = await GetLeagueText(leagueId, true, "League: ");
+            leagueText ??= await GetLeagueText(action.LeagueYearKey, true, "League: ");
             preparedMessages.Add(new PreparedDiscordMessage(channel, $"## {action.ActionType}\n{leagueText}{action.Description}\n_(on {action.Timestamp.ToEasternDate()})_"));
         }
 
@@ -517,7 +519,7 @@ public class DiscordPushService
                 continue;
             }
 
-            preparedMessages.Add(new PreparedDiscordMessage(channel, $"## Super Drop Used\nLeague: **{leagueYear.League.LeagueName}**\n**{publisher.GetPublisherAndUserDisplayName()}** used a Super Drop to drop **{publisherGame.GameName}**."));
+            preparedMessages.Add(new PreparedDiscordMessage(channel, $"## Super Drop Used\nLeague: **{leagueYear.DisplayName}**\n**{publisher.GetPublisherAndUserDisplayName()}** used a Super Drop to drop **{publisherGame.GameName}**."));
         }
 
         await DiscordRateLimitUtilities.RateLimitMessages(preparedMessages);
@@ -590,7 +592,7 @@ public class DiscordPushService
             var embeds = channels.Select(channel => new PreparedDiscordMessage(channel,
                 Embed: _discordFormatter.BuildRegularEmbed(
                     "Publisher Score Updates",
-                    $"League: **[{scoreChanges.LeagueYear.League.LeagueName}]({leagueLink})**",
+                    $"League: **[{scoreChanges.LeagueYear.DisplayName}]({leagueLink})**",
                     null,
                     embedFieldBuilders)));
             await DiscordRateLimitUtilities.RateLimitMessages(embeds);
@@ -615,7 +617,7 @@ public class DiscordPushService
             return;
         }
 
-        var leagueText = await GetLeagueText(publisher.LeagueYearKey.LeagueID, true, "League: ");
+        var leagueText = await GetLeagueText(publisher.LeagueYearKey, true, "League: ");
         var messageToSend = $"## Publisher Update\n{leagueText}Publisher **{oldPublisherName}** ({publisher.GetUserName()}) is now known as **{newPublisherName}**";
 
         var preparedMessages = channels.Select(channel => new PreparedDiscordMessage(channel, messageToSend));
@@ -627,12 +629,11 @@ public class DiscordPushService
         var actionString = editPublisherRequest.GetActionString();
         actionString = actionString.Replace("• ", "\n• ");
         var messageToSend = $"Publisher: **{editPublisherRequest.Publisher.GetPublisherAndUserDisplayName()}**\nAction: Publisher edited by League Manager: {actionString}";
-        var leagueID = editPublisherRequest.Publisher.LeagueYearKey.LeagueID;
 
-        await SendLeagueManagerActionMessage(leagueID, messageToSend);
+        await SendLeagueManagerActionMessage(editPublisherRequest.Publisher.LeagueYearKey, messageToSend);
     }
 
-    private async Task SendLeagueManagerActionMessage(Guid leagueID, string message)
+    private async Task SendLeagueManagerActionMessage(LeagueYearKey leagueYearKey, string message)
     {
         bool shouldRun = await StartBot();
         if (!shouldRun)
@@ -644,32 +645,32 @@ public class DiscordPushService
         using var scope = serviceScopeFactory.CreateScope();
         var discordRepo = scope.ServiceProvider.GetRequiredService<IDiscordRepo>();
 
-        var channels = await GetSocketChannelsForLeague(leagueID);
+        var channels = await GetSocketChannelsForLeague(leagueYearKey.LeagueID);
         if (!channels.Any())
         {
             return;
         }
 
-        var leagueText = await GetLeagueText(leagueID, true, "League: ");
+        var leagueText = await GetLeagueText(leagueYearKey, true, "League: ");
         var leagueManagerActionMessage = $"## League Manager Action\n{leagueText}{message}";
 
         var preparedMessages = channels.Select(channel => new PreparedDiscordMessage(channel, leagueManagerActionMessage));
         await DiscordRateLimitUtilities.RateLimitMessages(preparedMessages);
     }
 
-    private async Task<League?> GetLeague(Guid leagueID)
+    private async Task<LeagueYear?> GetLeagueYear(LeagueYearKey key)
     {
         var serviceScopeFactory = _serviceProvider.GetRequiredService<IServiceScopeFactory>();
         using var scope = serviceScopeFactory.CreateScope();
-        var fantasyCriticRepo = scope.ServiceProvider.GetRequiredService<IFantasyCriticRepo>();
+        var combinedDataRepo = scope.ServiceProvider.GetRequiredService<ICombinedDataRepo>();
 
-        return await fantasyCriticRepo.GetLeague(leagueID);
+        return await combinedDataRepo.GetLeagueYear(key.LeagueID, key.Year);
     }
 
     public async Task SendLeagueManagerManualPublisherGameMessage(Publisher publisher, string gameName, bool isAdd, bool isCounterPick)
     {
         var messageToSend = $"Publisher: **{publisher.GetPublisherAndUserDisplayName()}**\nAction: Game **{gameName}{(isCounterPick ? " (Counter Pick)" : "")}** has been manually **{(isAdd ? "ADDED" : "REMOVED")}** by the League Manager.";
-        await SendLeagueManagerActionMessage(publisher.LeagueYearKey.LeagueID, messageToSend);
+        await SendLeagueManagerActionMessage(publisher.LeagueYearKey, messageToSend);
     }
 
     public async Task SendNewPublisherMessage(Publisher publisher)
@@ -690,7 +691,7 @@ public class DiscordPushService
             return;
         }
 
-        var leagueText = await GetLeagueText(publisher.LeagueYearKey.LeagueID, true, "League: ");
+        var leagueText = await GetLeagueText(publisher.LeagueYearKey, true, "League: ");
         var messageToSend = $"## Publisher Joined\n{leagueText}Publisher **{publisher.GetPublisherAndUserDisplayName()}** has joined the league!";
 
         var preparedMessages = channels.Select(channel => new PreparedDiscordMessage(channel, messageToSend));
@@ -976,7 +977,7 @@ public class DiscordPushService
         }
 
         var messageListToSend = new MessageListBuilder(bidMessages, MaxMessageLength)
-            .WithTitle($"Bids in {leagueAction.LeagueYear.League.LeagueName}", [TextStyleOption.Bold, TextStyleOption.Underline], "\n", 1)
+            .WithTitle($"Bids in {leagueAction.LeagueYear.DisplayName}", [TextStyleOption.Bold, TextStyleOption.Underline], "\n", 1)
             .WithDivider("\n")
             .Build();
         return GetAllMessagesForAllLeagueChannels(leagueChannels, messageListToSend, true);
@@ -991,7 +992,7 @@ public class DiscordPushService
 
         var dropMessages = leagueAction.Drops.Select(DiscordSharedMessageUtilities.BuildDropResultMessage).ToList();
         var dropMessageListToSend = new MessageListBuilder(dropMessages, MaxMessageLength)
-            .WithTitle($"Drops in {leagueAction.LeagueYear.League.LeagueName}", [TextStyleOption.Bold, TextStyleOption.Underline], "\n", 1)
+            .WithTitle($"Drops in {leagueAction.LeagueYear.DisplayName}", [TextStyleOption.Bold, TextStyleOption.Underline], "\n", 1)
             .WithDivider("\n")
             .Build();
         return GetAllMessagesForAllLeagueChannels(leagueChannels, dropMessageListToSend);
@@ -1103,7 +1104,7 @@ public class DiscordPushService
 
         var title = "New Message from the League Manager";
         var embed = user != null
-            ? _discordFormatter.BuildRegularEmbedWithUserFooter(title, $"League: **{leagueYear.League.LeagueName}**\n{message}", user)
+            ? _discordFormatter.BuildRegularEmbedWithUserFooter(title, $"League: **{leagueYear.DisplayName}**\n{message}", user)
             : _discordFormatter.BuildRegularEmbed(title, message, new EmbedFooterBuilder
             {
                 Text = "Error finding Discord user for League Manager."
@@ -1201,7 +1202,7 @@ public class DiscordPushService
                     continue;
                 }
 
-                var embed = _discordFormatter.BuildRegularEmbed($"Final Standings for {leagueYear.League.LeagueName} ({leagueYear.Year})", publisherStrings, url: leagueUrl);
+                var embed = _discordFormatter.BuildRegularEmbed($"Final Standings for {leagueYear.DisplayName} ({leagueYear.Year})", publisherStrings, url: leagueUrl);
                 preparedMessages.Add(new PreparedDiscordMessage(textChannel, Embed: embed));
             }
 

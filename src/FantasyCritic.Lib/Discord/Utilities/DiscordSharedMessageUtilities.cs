@@ -55,7 +55,7 @@ public static class DiscordSharedMessageUtilities
                     .BuildUrl(g.MasterGameYear.MasterGame.GameName);
                 var publisherLines = g.PublisherInfo.Select(p =>
                 {
-                    var leagueUrl = new LeagueUrlBuilder(baseAddress, p.LeagueID, p.Year).BuildUrl(p.LeagueName);
+                    var leagueUrl = new LeagueUrlBuilder(baseAddress, p.LeagueID, p.Year).BuildUrl(LeagueYear.GetDisplayName(p.LeagueName, p.LeagueYearName));
                     return $"{leagueUrl} {(p.CounterPick ? "(Counter Pick)" : "")}";
                 });
                 return $"**{gameUrl}**\n> {string.Join("\n> ", publisherLines)}\nHype Factor: {g.MasterGameYear.HypeFactor:F2}";

@@ -93,6 +93,14 @@ public class LeagueYear : IEquatable<LeagueYear>
     public bool UnderReview { get; }
     public string? LeagueYearName { get; }
 
+    /// <summary>
+    /// The name to show for this year of the league: the year's own name if it has one, otherwise the league's name.
+    /// </summary>
+    public string DisplayName => GetDisplayName(League.LeagueName, LeagueYearName);
+
+    public static string GetDisplayName(string leagueName, string? leagueYearName) =>
+        string.IsNullOrWhiteSpace(leagueYearName) ? leagueName : leagueYearName;
+
     public IReadOnlyList<Publisher> Publishers => _publisherDictionary.Values.ToList();
     public int StandardGamesTaken { get; }
     public int TotalNumberOfStandardGames => Options.StandardGames * Publishers.Count;

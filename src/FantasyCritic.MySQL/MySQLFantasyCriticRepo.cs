@@ -3973,10 +3973,11 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         const string sql =
             """
             SELECT tbl_league_publishergame.MasterGameId, tbl_league_publishergame.CounterPick, tbl_league.LeagueID, 
-            tbl_league.LeagueName, tbl_league_publisher.Year, tbl_league_publisher.PublisherID, tbl_league_publisher.PublisherName
+            tbl_league.LeagueName, tbl_league_year.LeagueYearName, tbl_league_publisher.Year, tbl_league_publisher.PublisherID, tbl_league_publisher.PublisherName
             FROM tbl_league_publishergame
             JOIN tbl_league_publisher ON tbl_league_publisher.PublisherID = tbl_league_publishergame.PublisherID
             JOIN tbl_league ON tbl_league.LeagueID = tbl_league_publisher.LeagueID
+            JOIN tbl_league_year ON tbl_league_year.LeagueID = tbl_league_publisher.LeagueID AND tbl_league_year.Year = tbl_league_publisher.Year
             WHERE tbl_league_publishergame.MasterGameID is not null 
                 AND tbl_league.TestLeague = 0
                 AND tbl_league_publisher.UserID = @userID AND tbl_league_publisher.Year IN (SELECT YEAR FROM tbl_meta_supportedyear WHERE OpenForPlay = 1 AND Finished = 0);
