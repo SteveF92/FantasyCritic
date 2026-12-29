@@ -340,8 +340,8 @@ public class FantasyCriticService
         if (manualBonusFantasyPoints != publisherGame.ManualBonusFantasyPoints)
         {
             var description = manualBonusFantasyPoints.HasValue
-                ? $"STEVEWRITES {publisherGame.GameName} {manualBonusFantasyPoints.Value}"
-                : $"STEVEWRITES {publisherGame.GameName}";
+                ? $"Granted {manualBonusFantasyPoints.Value} bonus points to {publisherGame.GameName}."
+                : $"Cleared bonus points for {publisherGame.GameName}.";
             actions.Add(new LeagueAction(publisher, now, GetActionType(manualBonusFantasyPoints), description, true));
         }
 
