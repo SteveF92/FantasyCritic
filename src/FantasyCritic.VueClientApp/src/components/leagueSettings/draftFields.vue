@@ -87,6 +87,10 @@
               When drafting an even number of counter picks, we recommend the "Linear" draft style for your counter picks specifically. With Snake, the person who drafted standard games last also ends
               up with the final counter pick, which is often very punishing.
             </b-alert>
+            <b-alert v-if="modelValue.counterPicksToDraft > 2" variant="warning" class="mt-3" :model-value="true">
+              That said, drafting an even number of counter picks greater than 2 really compounds the advantage of going first every counter pick round. We recommend you either use any odd number, or
+              2 counter picks.
+            </b-alert>
           </template>
         </optionCards>
       </div>
