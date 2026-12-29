@@ -73,7 +73,7 @@ public class PublisherStateSet
         }
 
         var acquisitionDate = publisherGame.Timestamp.ToEasternDate();
-        if (publisherGame.MasterGame is not null && !leagueYear.GameIsEligibleInAnySlot(publisherGame.MasterGame.MasterGame, acquisitionDate))
+        if (publisherGame.MasterGame is not null && !leagueYear.GameIsEligibleInAnySlot(publisherGame.MasterGame.MasterGame, acquisitionDate, false))
         {
             if (leagueOptions.IneligibleGameSystem.Equals(IneligibleGameSystem.DroppableAsWillNotRelease))
             {

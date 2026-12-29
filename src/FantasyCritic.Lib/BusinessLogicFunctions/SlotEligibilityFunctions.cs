@@ -6,9 +6,9 @@ namespace FantasyCritic.Lib.BusinessLogicFunctions;
 
 public static class SlotEligibilityFunctions
 {
-    public static bool GameIsEligibleInLeagueYear(MasterGameWithEligibilityFactors eligibilityFactors)
+    public static bool GameIsEligibleInLeagueYear(MasterGameWithEligibilityFactors eligibilityFactors, bool counterPick)
     {
-        var leagueYearClaimErrors = GetClaimErrorsForLeagueYear(eligibilityFactors);
+        var leagueYearClaimErrors = GetClaimErrorsForLeagueYear(eligibilityFactors, counterPick);
         return !leagueYearClaimErrors.Any();
     }
 
@@ -60,7 +60,7 @@ public static class SlotEligibilityFunctions
             return new PublisherSlotAcquisitionResult(new List<ClaimError>() { new ClaimError(filledSpacesText, false, true) });
         }
 
-        var leagueYearClaimErrors = GetClaimErrorsForLeagueYear(eligibilityFactors);
+        var leagueYearClaimErrors = GetClaimErrorsForLeagueYear(eligibilityFactors, counterPick);
         var nonOverriddenErrors = leagueYearClaimErrors.Where(x => !x.Overridable || !managerOverride).ToList();
         if (nonOverriddenErrors.Any())
         {
@@ -133,7 +133,7 @@ public static class SlotEligibilityFunctions
         return bestSlot;
     }
 
-    public static IReadOnlyList<ClaimError> GetClaimErrorsForLeagueYear(MasterGameWithEligibilityFactors eligibilityFactors)
+    public static IReadOnlyList<ClaimError> GetClaimErrorsForLeagueYear(MasterGameWithEligibilityFactors eligibilityFactors, bool counterPick)
     {
         //This function returns a list of errors if a game is not eligible in ANY slot
         if (eligibilityFactors.GameIsSpecificallyAllowed)
@@ -146,20 +146,26 @@ public static class SlotEligibilityFunctions
             return new List<ClaimError>() { new ClaimError("That game has been specifically banned by your league.", false) };
         }
 
-        var baseEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, new List<LeagueTagStatus>());
+        var allowCancelledGames = counterPick;
+        var baseEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, new List<LeagueTagStatus>(), allowCancelledGames);
         if (!baseEligibilityResult.Any())
         {
             return baseEligibilityResult;
         }
 
-        var slotsWithRequiredTags = eligibilityFactors.Options.LeagueSlots.Where(x => x.RequiredTags.Any());
-        foreach (var slotWithRequiredTags in slotsWithRequiredTags)
+        var standardSlotsWithRequiredTags = eligibilityFactors.Options.LeagueSlots.Where(x => !x.CounterPick && x.RequiredTags.Any());
+        foreach (var slot in standardSlotsWithRequiredTags)
         {
-            var tagsForSlot = slotWithRequiredTags.RequiredTags.Select(x => new LeagueTagStatus(x, TagStatus.Required));
-            var specialEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, tagsForSlot);
-            if (!specialEligibilityResult.Any())
+            var tagsForSlot = slot.RequiredTags
+                .Select(x => new LeagueTagStatus(x, TagStatus.Required))
+                .Concat(slot.BannedTags
+                .Select(x => new LeagueTagStatus(x, TagStatus.Banned)));
+
+            var dateEligibilityResult = eligibilityFactors.CheckGameAgainstSlotReleaseDateRequirements(slot);
+            var tagsEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, tagsForSlot, allowCancelledGames);
+            if (!dateEligibilityResult.Any() && !tagsEligibilityResult.Any())
             {
-                return specialEligibilityResult;
+                return tagsEligibilityResult;
             }
         }
 
@@ -170,30 +176,28 @@ public static class SlotEligibilityFunctions
     public static IReadOnlyList<ClaimError> GetClaimErrorsForSlot(PublisherSlot publisherSlot, MasterGameWithEligibilityFactors eligibilityFactors)
     {
         //This function returns a list of errors if a game is not eligible in THIS slot
-        if (publisherSlot.CounterPick)
-        {
-            return new List<ClaimError>();
-        }
-
         if (eligibilityFactors.GameIsSpecificallyAllowed)
         {
             return new List<ClaimError>();
         }
 
-        if (eligibilityFactors.GameIsSpecificallyBanned)
+        if (eligibilityFactors.GameIsSpecificallyBanned && !publisherSlot.CounterPick)
         {
             return new List<ClaimError>() { new ClaimError("That game has been specifically banned by your league.", false) };
         }
 
-        if (!publisherSlot.LeagueSlot.RequiredTags.Any())
-        {
-            var baseEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, new List<LeagueTagStatus>());
-            return baseEligibilityResult;
-        }
+        //Counter picks don't have tag restrictions unless the slot specifically defines them
+        var leagueTagsToUse = !publisherSlot.CounterPick ? eligibilityFactors.Options.LeagueTags : [];
+        bool allowCancelledGames = publisherSlot.CounterPick;
 
-        //This is a special slot
-        var tagsForSlot = publisherSlot.LeagueSlot.RequiredTags.Select(x => new LeagueTagStatus(x, TagStatus.Required));
-        var specialEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, tagsForSlot);
-        return specialEligibilityResult;
+        var dateEligibilityResult = eligibilityFactors.CheckGameAgainstSlotReleaseDateRequirements(publisherSlot.LeagueSlot);
+        var tagsForSlot = publisherSlot.LeagueSlot.RequiredTags
+            .Select(x => new LeagueTagStatus(x, TagStatus.Required))
+            .Concat(publisherSlot.LeagueSlot.BannedTags.Select(x => new LeagueTagStatus(x, TagStatus.Banned)))
+            .ToList();
+
+        var specialEligibilityResult = eligibilityFactors.CheckGameAgainstTags(leagueTagsToUse, tagsForSlot, allowCancelledGames);
+
+        return dateEligibilityResult.Concat(specialEligibilityResult).ToList();
     }
 }

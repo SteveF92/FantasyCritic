@@ -8,15 +8,15 @@ public static class LeagueTagExtensions
     public static IReadOnlyList<ClaimError> GetRoyaleClaimErrors(IEnumerable<MasterGameTag> allMasterGameTags, MasterGame masterGame, LocalDate dateOfAcquisition, RoyaleYearQuarter quarter)
     {
         var royaleSettings = GetRoyaleEligibilitySettings(allMasterGameTags, quarter);
-        var claimErrors = GameHasValidTags(royaleSettings, new List<LeagueTagStatus>(), masterGame, masterGame.Tags, dateOfAcquisition);
+        var claimErrors = GameHasValidTags(royaleSettings, new List<LeagueTagStatus>(), masterGame, masterGame.Tags, dateOfAcquisition, false);
         return claimErrors;
     }
 
     public static IReadOnlyList<ClaimError> GameHasValidTags(IEnumerable<LeagueTagStatus> leagueTags, IEnumerable<LeagueTagStatus> slotSpecificTags,
-        MasterGame masterGame, IEnumerable<MasterGameTag> masterGameTags, LocalDate dateOfAcquisition)
+        MasterGame masterGame, IEnumerable<MasterGameTag> masterGameTags, LocalDate dateOfAcquisition, bool allowCancelledGames)
     {
         List<ClaimError> claimErrors = [];
-        if (masterGameTags.Any(x => x.Name == "Cancelled"))
+        if (masterGameTags.Any(x => x.Name == "Cancelled") && !allowCancelledGames)
         {
             claimErrors.Add(new ClaimError("That game is not eligible because it has been cancelled.", true));
         }

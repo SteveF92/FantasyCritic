@@ -93,7 +93,7 @@ public class LeagueGameNewsRelevanceHandler : BaseGameNewsRelevanceHandler
         //Notable miss logic will override a false condition from the common relevance check if the game meets these conditions
         //If the game is a notable miss, and if the user wants to see it
         bool isNotableMiss = newCriticScore >= NotableMissSetting.Threshold
-            && _activeLeagueYears.Any(leagueYear => leagueYear.GameIsEligibleInAnySlot(masterGame, currentDate));
+            && _activeLeagueYears.Any(leagueYear => leagueYear.GameIsEligibleInAnySlot(masterGame, currentDate, false));
 
         if (isNotableMiss && CheckNotableMissRelevance(initialScore))
         {
@@ -131,7 +131,7 @@ public class LeagueGameNewsRelevanceHandler : BaseGameNewsRelevanceHandler
 
     private bool CheckSingleYearLeagueCommonRelevance(LeagueYear leagueYear, MasterGame masterGame, LocalDate currentDate, WillReleaseStatus? prevReleaseStatus)
     {
-        bool eligibleInASlot = leagueYear.GameIsEligibleInAnySlot(masterGame, currentDate);
+        bool eligibleInASlot = leagueYear.GameIsEligibleInAnySlot(masterGame, currentDate, false);
         bool eligibleInYear = eligibleInASlot && !masterGame.CriticScore.HasValue;
         bool ineligibleInYear = !eligibleInYear;
 

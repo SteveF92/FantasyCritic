@@ -22,7 +22,7 @@ public class PublisherSlotViewModel
         if (!GameMeetsSlotCriteria && slot.PublisherGame?.MasterGame is not null)
         {
             var acquisitionDate = slot.PublisherGame.Timestamp.ToEasternDate();
-            GameEligibleInAnyLeagueSlot = leagueYear.GameIsEligibleInAnySlot(slot.PublisherGame.MasterGame.MasterGame, acquisitionDate);
+            GameEligibleInAnyLeagueSlot = leagueYear.GameIsEligibleInAnySlot(slot.PublisherGame.MasterGame.MasterGame, acquisitionDate, LeagueSlot.CounterPick);
         }
         else
         {

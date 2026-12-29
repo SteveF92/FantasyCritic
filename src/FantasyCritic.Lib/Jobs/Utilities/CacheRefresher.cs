@@ -338,7 +338,7 @@ public class CacheRefresher
             var publisherGamesForMasterGame = publisherGamesByMasterGame[masterGame.MasterGameID];
             var leaguesWithGame = standardGamesByLeague.Count(x => x.Value.Contains(masterGame));
             var leaguesWithCounterPickGame = counterPicksByLeague.Count(x => x.Value.Contains(masterGame));
-            List<LeagueYear> leaguesWhereEligible = allLeagueYears.Where(x => x.GameIsEligibleInAnySlot(masterGame, currentDate)).ToList();
+            List<LeagueYear> leaguesWhereEligible = allLeagueYears.Where(x => x.GameIsEligibleInAnySlot(masterGame, currentDate, false)).ToList();
 
             bool wasEverPartOfYear = publisherMasterGames.Contains(masterGame) || royalePublisherMasterGames.Contains(masterGame);
             if (releasedBeforeYear && !wasEverPartOfYear)

@@ -265,7 +265,7 @@ public class GameSearchingService
         IReadOnlySet<MasterGame> publisherStandardMasterGames, IReadOnlySet<MasterGame> myPublisherMasterGames,
         MasterGameWithEligibilityFactors eligibilityFactors, LocalDate currentDate, bool skipPublisherFields)
     {
-        bool isEligible = SlotEligibilityFunctions.GameIsEligibleInLeagueYear(eligibilityFactors);
+        bool isEligible = SlotEligibilityFunctions.GameIsEligibleInLeagueYear(eligibilityFactors, false);
         bool taken = publisherStandardMasterGames.Contains(masterGame.MasterGame);
         bool alreadyOwned = myPublisherMasterGames.Contains(masterGame.MasterGame);
         bool isReleased = masterGame.MasterGame.IsReleased(currentDate);
@@ -282,7 +282,7 @@ public class GameSearchingService
         MasterGameWithEligibilityFactors eligibilityFactors, IEnumerable<LeagueTagStatus> tagsForSlot, LocalDate currentDate)
     {
         var tagsToUse = eligibilityFactors.TagOverrides.Any() ? eligibilityFactors.TagOverrides : masterGame.MasterGame.Tags;
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(tagsForSlot, new List<LeagueTagStatus>(), masterGame.MasterGame, tagsToUse, currentDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(tagsForSlot, new List<LeagueTagStatus>(), masterGame.MasterGame, tagsToUse, currentDate, false);
         bool isEligible = !claimErrors.Any();
         bool taken = publisherStandardMasterGames.Contains(masterGame.MasterGame);
         bool alreadyOwned = myPublisherMasterGames.Contains(masterGame.MasterGame);

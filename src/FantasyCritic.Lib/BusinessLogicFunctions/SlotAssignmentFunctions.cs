@@ -38,7 +38,7 @@ public static class SlotAssignmentFunctions
                 var newSlot = openSlots
                     .Where(x => x.CounterPick == game.CounterPick)
                     .OrderBy(x => !IsEligibleInSlot(game, x, currentLeagueYear, newLeagueOptions))
-                    .ThenBy(x => x.RequiredTags.Any())
+                    .ThenBy(x => x.IsSpecial)
                     .ThenBy(x => x.SlotNumber)
                     .FirstOrDefault();
                 if (newSlot is null)

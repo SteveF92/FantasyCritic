@@ -170,7 +170,7 @@ public static class GameEligibilityFunctions
         }
 
         var acquisitionDate = publisherGame.Timestamp.ToEasternDate();
-        bool gameIsEligibleInAnySlots = leagueYear.GameIsEligibleInAnySlot(request.MasterGame, acquisitionDate);
+        bool gameIsEligibleInAnySlots = leagueYear.GameIsEligibleInAnySlot(request.MasterGame, acquisitionDate, false);
 
         var system = leagueYear.Options.IneligibleGameSystem;
         if (system.Equals(IneligibleGameSystem.FreelyDroppable) && !gameIsEligibleInAnySlots)
@@ -249,7 +249,7 @@ public static class GameEligibilityFunctions
         var conditionalMasterGame = request.ConditionalDropPublisherGame.MasterGame.MasterGame;
 
         var acquisitionDate = publisherGame.Timestamp.ToEasternDate();
-        bool gameIsEligibleInAnySlots = leagueYear.GameIsEligibleInAnySlot(conditionalMasterGame, acquisitionDate);
+        bool gameIsEligibleInAnySlots = leagueYear.GameIsEligibleInAnySlot(conditionalMasterGame, acquisitionDate, false);
 
         if (leagueYear.Options.IneligibleGameSystem.Equals(IneligibleGameSystem.FreelyDroppable) && !gameIsEligibleInAnySlots)
         {

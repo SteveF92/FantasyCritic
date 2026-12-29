@@ -197,7 +197,10 @@ public class PublisherSlot
             return LeagueSlot.RequiredTags;
         }
 
-        return allTags.Except(options.LeagueTags.Where(x => x.Status.Equals(TagStatus.Banned)).Select(x => x.Tag)).ToList();
+        return allTags
+            .Except(options.LeagueTags.Where(x => x.Status.Equals(TagStatus.Banned)).Select(x => x.Tag))
+            .Except(LeagueSlot.BannedTags)
+            .ToList();
     }
 
     public string GetAllowedTagsKey(LeagueOptions options, IReadOnlyList<MasterGameTag> allTags)

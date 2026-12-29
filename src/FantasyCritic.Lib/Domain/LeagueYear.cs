@@ -178,10 +178,10 @@ public class LeagueYear : IEquatable<LeagueYear>
         return new MasterGameWithEligibilityFactors(publisherSlot.PublisherGame.MasterGame.MasterGame, options, eligibilityOverride, tagOverrides, acquisitionDate);
     }
 
-    public bool GameIsEligibleInAnySlot(MasterGame masterGame, LocalDate dateOfPotentialAcquisition)
+    public bool GameIsEligibleInAnySlot(MasterGame masterGame, LocalDate dateOfPotentialAcquisition, bool counterPick)
     {
         var eligibilityFactors = GetEligibilityFactorsForMasterGame(masterGame, dateOfPotentialAcquisition);
-        return SlotEligibilityFunctions.GameIsEligibleInLeagueYear(eligibilityFactors);
+        return SlotEligibilityFunctions.GameIsEligibleInLeagueYear(eligibilityFactors, counterPick);
     }
 
     private bool? GetOverriddenEligibility(MasterGame masterGame)

@@ -620,7 +620,7 @@ public class GameAcquisitionService
 
         var nycEndDate = scheduledEndTime.ToEasternDate();
         MasterGameWithEligibilityFactors eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame, nycEndDate);
-        var claimErrors = SlotEligibilityFunctions.GetClaimErrorsForLeagueYear(eligibilityFactors);
+        var claimErrors = SlotEligibilityFunctions.GetClaimErrorsForLeagueYear(eligibilityFactors, false);
         if (claimErrors.Any())
         {
             string joinedString = string.Join("\n", claimErrors.Select(x => $"• {x.Error}"));

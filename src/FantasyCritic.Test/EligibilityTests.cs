@@ -129,7 +129,7 @@ public class EligibilityTests
 
         var slotTags = new List<LeagueTagStatus>();
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -148,7 +148,7 @@ public class EligibilityTests
 
         var slotTags = new List<LeagueTagStatus>();
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because the Port tag has been banned"));
     }
@@ -171,7 +171,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["NGF"], TagStatus.Required)
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -193,7 +193,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["NGF"], TagStatus.Required)
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because it does not have any of the following required tags: (New Gaming Franchise)"));
     }
@@ -219,7 +219,7 @@ public class EligibilityTests
 
         var slotTags = new List<LeagueTagStatus>();
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -244,7 +244,7 @@ public class EligibilityTests
 
         var slotTags = new List<LeagueTagStatus>();
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because the Currently in Early Access tag has been banned"));
     }
@@ -269,7 +269,7 @@ public class EligibilityTests
 
         var slotTags = new List<LeagueTagStatus>();
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -297,7 +297,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["C-EA"], TagStatus.Required)
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -327,7 +327,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["C-EA"], TagStatus.Required)
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -359,7 +359,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["NGF"], TagStatus.Required),
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -388,7 +388,7 @@ public class EligibilityTests
 
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -418,7 +418,7 @@ public class EligibilityTests
 
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because the Unannounced Game tag has been banned"));
     }
@@ -447,7 +447,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["UNA"], TagStatus.Required),
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -476,7 +476,7 @@ public class EligibilityTests
 
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -504,7 +504,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["UNA"], TagStatus.Required),
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because it does not have any of the following required tags: (Unannounced Game)"));
     }
@@ -534,7 +534,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["RMKE"], TagStatus.Required),
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -564,7 +564,7 @@ public class EligibilityTests
 
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because the Remake tag has been banned"));
     }
@@ -593,7 +593,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["RMKE"], TagStatus.Required)
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(0));
     }
 
@@ -621,7 +621,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["UNA"], TagStatus.Required)
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because it does not have any of the following required tags: (Unannounced Game)"));
     }
@@ -651,7 +651,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["RMKE"], TagStatus.Required)
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because it does not have any of the following required tags: (Remake)"));
     }
@@ -680,7 +680,7 @@ public class EligibilityTests
             new LeagueTagStatus(MasterGameTagDictionary.TagDictionary["RMKE"], TagStatus.Required)
         };
 
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate);
+        var claimErrors = LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, masterGame, masterGame.Tags, acquisitionDate, false);
         Assert.That(claimErrors.Count, Is.EqualTo(1));
         Assert.That(claimErrors[0].Error, Is.EqualTo("That game is not eligible because it does not have any of the following required tags: (Remake)"));
     }

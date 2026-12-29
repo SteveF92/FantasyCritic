@@ -201,7 +201,7 @@ public class Publisher : IEquatable<Publisher>
             }
             else
             {
-                counterPickedGameIsValid = leagueYear.GameIsEligibleInAnySlot(publisherGame.MasterGame.MasterGame, publisherGame.Timestamp.ToEasternDate());
+                counterPickedGameIsValid = leagueYear.GameIsEligibleInAnySlot(publisherGame.MasterGame.MasterGame, publisherGame.Timestamp.ToEasternDate(), false);
             }
         }
 
