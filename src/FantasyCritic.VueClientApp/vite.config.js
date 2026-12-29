@@ -62,8 +62,12 @@ export default defineConfig(({ command, mode }) => ({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },
+  dev: {
+    sourcemap: {
+      css: true
+    }
+  },
   css: {
-    devSourcemap: true,
     preprocessorOptions: {
       scss: {
         quietDeps: true
