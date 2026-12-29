@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
+using FantasyCritic.ApiClient;
 using Microsoft.Playwright;
 using NUnit.Framework;
 using static Microsoft.Playwright.Assertions;
@@ -77,15 +78,24 @@ public sealed class ManagerRosterTests : PostDraftTestBase
         await score.GetByRole(AriaRole.Combobox).Nth(1).SelectOptionAsync(new SelectOptionValue { Label = masterGame.GameName });
         await score.Locator("input[name=manualScore]").FillAsync("85");
         await score.GetByRole(AriaRole.Button, new() { Name = "Set Manual Score" }).ClickAsync();
-        await Expect(score).ToBeHiddenAsync();
         await Expect(page.GetByText($"{masterGame.GameName} was given a score of 85.")).ToBeVisibleAsync();
+        var scoredGame = await GetGameAsync();
 
-        var game = (await PublisherAsync(league, player)).Games.Single(g => g.MasterGame?.MasterGameID == masterGame.MasterGameID);
+        // The form stays open on the same game, so its score can be removed without choosing it again.
+        await score.Locator("input[name=manualScore]").FillAsync("");
+        await score.GetByRole(AriaRole.Button, new() { Name = "Remove Manual Score" }).ClickAsync();
+        await Expect(page.GetByText($"{masterGame.GameName}'s manual score was removed.")).ToBeVisibleAsync();
+        var clearedGame = await GetGameAsync();
+
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(game.ManualCriticScore, Is.True);
-            Assert.That(game.CriticScore, Is.EqualTo(85m));
+            Assert.That(scoredGame.ManualCriticScore, Is.True);
+            Assert.That(scoredGame.CriticScore, Is.EqualTo(85m));
+            Assert.That(clearedGame.ManualCriticScore, Is.False);
         }
+
+        async Task<PublisherGameViewModel> GetGameAsync() =>
+            (await PublisherAsync(league, player)).Games.Single(g => g.MasterGame?.MasterGameID == masterGame.MasterGameID);
     }
 
     [Test]
