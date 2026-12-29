@@ -4032,18 +4032,4 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await connection.ExecuteAsync(sql, param, transaction);
         await transaction.CommitAsync();
     }
-
-    public async Task ChangeLeagueYearName(LeagueYearKey key, string? leagueYearName)
-    {
-        const string sql = "UPDATE tbl_league_year SET LeagueYearName = @LeagueYearName WHERE LeagueID = @LeagueID AND Year = @Year;";
-        var param = new
-        {
-            LeagueID = key.LeagueID,
-            Year = key.Year,
-            LeagueYearName = leagueYearName
-        };
-
-        await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync(sql, param);
-    }
 }

@@ -1,5 +1,6 @@
 using FantasyCritic.Lib.BusinessLogicFunctions;
 using FantasyCritic.Lib.Domain.Calculations;
+using FantasyCritic.Lib.Domain.LeagueActions;
 using FantasyCritic.Lib.Extensions;
 using FantasyCritic.Lib.Identity;
 
@@ -100,6 +101,18 @@ public class LeagueYear : IEquatable<LeagueYear>
 
     public static string GetDisplayName(string leagueName, string? leagueYearName) =>
         string.IsNullOrWhiteSpace(leagueYearName) ? leagueName : leagueYearName;
+
+    public LeagueOptionsDifferences GetNameDifferences(LeagueYear existingLeagueYear)
+    {
+        var existingName = GetReadableLeagueYearName(existingLeagueYear.LeagueYearName);
+        var newName = GetReadableLeagueYearName(LeagueYearName);
+        return existingName == newName
+            ? new LeagueOptionsDifferences([])
+            : new LeagueOptionsDifferences([$"League Year Name changed from {existingName} to {newName}."]);
+    }
+
+    private static string GetReadableLeagueYearName(string? leagueYearName) =>
+        string.IsNullOrWhiteSpace(leagueYearName) ? "No Value" : $"'{leagueYearName}'";
 
     public IReadOnlyList<Publisher> Publishers => _publisherDictionary.Values.ToList();
     public int StandardGamesTaken { get; }

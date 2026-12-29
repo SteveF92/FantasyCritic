@@ -233,17 +233,13 @@ public class FantasyCriticService
         var draftDiff = leagueYear.Drafts.Count == 1 && firstDraft is not null
             ? leagueDrafts[0].GetDifferences(leagueYear.FirstDraft)
             : new LeagueOptionsDifferences([]);
-        var combined = optionsDiff.Combine(draftDiff);
+        var combined = newLeagueYear.GetNameDifferences(leagueYear).Combine(optionsDiff).Combine(draftDiff);
 
         if (combined.HasChanges)
         {
             LeagueManagerAction settingsChangeAction = new LeagueManagerAction(leagueYear.Key, _clock.GetCurrentInstant(), "League Year Settings Changed", combined.ToString());
             await _fantasyCriticRepo.EditLeagueYear(newLeagueYear, slotAssignments, settingsChangeAction);
             await _discordPushService.SendLeagueActionMessage(settingsChangeAction);
-        }
-        else if (leagueYear.LeagueYearName != newLeagueYear.LeagueYearName)
-        {
-            await _fantasyCriticRepo.ChangeLeagueYearName(newLeagueYear.Key, newLeagueYear.LeagueYearName);
         }
 
         return Result.Success();
