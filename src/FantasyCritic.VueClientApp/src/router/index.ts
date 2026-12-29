@@ -24,7 +24,9 @@ const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
   }
 
   if (!to.hash) {
-    return { left: 0, top: 0 };
+    // Only the query changed, as when the games list keeps its filters there: still the same page, so stay put. Not when
+    // a hash goes too: that's Back from a link within the page, to where it started.
+    return to.path === from.path && !from.hash ? false : { left: 0, top: 0 };
   }
 
   // The router scrolls the window itself, which ignores the page's scroll padding, so it's applied here: below the top

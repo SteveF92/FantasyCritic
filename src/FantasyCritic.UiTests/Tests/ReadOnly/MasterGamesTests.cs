@@ -102,6 +102,27 @@ public sealed class MasterGamesTests : UiTestBase
         await Expect(page.Locator("#name-filter-input")).ToBeVisibleAsync();
     }
 
+    // The filters are kept in the URL, and that change of query mustn't scroll as going to another page does
+    [Test]
+    public async Task FilteringKeepsTheScrollPosition()
+    {
+        var page = await OpenWithPlantedGamesAsync();
+        await page.SetViewportSizeAsync(1280, 500);
+        var nameFilter = page.Locator("#name-filter-input");
+        await nameFilter.FocusAsync();
+        await page.EvaluateAsync("window.scrollTo(0, 100)");
+        await Expect(nameFilter).ToBeInViewportAsync();
+        Assert.That(await page.EvaluateAsync<int>("Math.round(window.scrollY)"), Is.EqualTo(100));
+
+        // Every planted game matches, so the page keeps its height
+        await nameFilter.PressSequentiallyAsync("Game");
+        await Expect(page).ToHaveURLAsync(new Regex(@"\?.*Game"));
+        // The router scrolls just after it changes the URL
+        await page.WaitForTimeoutAsync(500);
+
+        Assert.That(await page.EvaluateAsync<int>("Math.round(window.scrollY)"), Is.EqualTo(100));
+    }
+
     [Test]
     public async Task HypeFactorSortsNumerically()
     {
