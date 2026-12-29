@@ -158,7 +158,7 @@ public class LeagueYear : IEquatable<LeagueYear>
     {
         bool? eligibilityOverride = GetOverriddenEligibility(masterGame);
         IReadOnlyList<MasterGameTag> tagOverrides = GetOverriddenTags(masterGame);
-        return new MasterGameWithEligibilityFactors(masterGame, Options, eligibilityOverride, tagOverrides, dateOfPotentialAcquisition);
+        return new MasterGameWithEligibilityFactors(masterGame, Options, eligibilityOverride, tagOverrides, dateOfPotentialAcquisition, SupportedYear);
     }
 
     public MasterGameWithEligibilityFactors? GetEligibilityFactorsForSlot(PublisherSlot publisherSlot) => GetEligibilityFactorsForSlot(publisherSlot, Options);
@@ -175,7 +175,7 @@ public class LeagueYear : IEquatable<LeagueYear>
         bool? eligibilityOverride = GetOverriddenEligibility(masterGame);
         IReadOnlyList<MasterGameTag> tagOverrides = GetOverriddenTags(masterGame);
         var acquisitionDate = publisherSlot.PublisherGame.Timestamp.ToEasternDate();
-        return new MasterGameWithEligibilityFactors(publisherSlot.PublisherGame.MasterGame.MasterGame, options, eligibilityOverride, tagOverrides, acquisitionDate);
+        return new MasterGameWithEligibilityFactors(publisherSlot.PublisherGame.MasterGame.MasterGame, options, eligibilityOverride, tagOverrides, acquisitionDate, SupportedYear);
     }
 
     public bool GameIsEligibleInAnySlot(MasterGame masterGame, LocalDate dateOfPotentialAcquisition, bool counterPick)

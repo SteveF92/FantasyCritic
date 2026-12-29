@@ -6,13 +6,14 @@ namespace FantasyCritic.Lib.Domain;
 public class MasterGameWithEligibilityFactors
 {
     public MasterGameWithEligibilityFactors(MasterGame masterGame, LeagueOptions options, bool? overridenEligibility,
-        IReadOnlyList<MasterGameTag> tagOverrides, LocalDate dateAcquired)
+        IReadOnlyList<MasterGameTag> tagOverrides, LocalDate dateAcquired, SupportedYear supportedYear)
     {
         MasterGame = masterGame;
         Options = options;
         OverridenEligibility = overridenEligibility;
         TagOverrides = tagOverrides;
         DateAcquired = dateAcquired;
+        SupportedYear = supportedYear;
     }
 
     public MasterGame MasterGame { get; }
@@ -20,6 +21,7 @@ public class MasterGameWithEligibilityFactors
     public bool? OverridenEligibility { get; }
     public IReadOnlyList<MasterGameTag> TagOverrides { get; }
     public LocalDate DateAcquired { get; }
+    public SupportedYear SupportedYear { get; }
 
     public bool GameIsSpecificallyAllowed => OverridenEligibility.HasValue && OverridenEligibility.Value;
     public bool GameIsSpecificallyBanned => OverridenEligibility.HasValue && !OverridenEligibility.Value;

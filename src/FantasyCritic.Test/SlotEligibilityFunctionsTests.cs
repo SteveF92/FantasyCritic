@@ -4,6 +4,7 @@ using System.Linq;
 using FantasyCritic.FakeRepo.TestUtilities;
 using FantasyCritic.Lib.BusinessLogicFunctions;
 using FantasyCritic.Lib.Domain;
+using FantasyCritic.Lib.Domain.Combinations;
 using FantasyCritic.Lib.Domain.ScoringSystems;
 using FantasyCritic.Lib.Enums;
 using FantasyCritic.Lib.Identity;
@@ -93,7 +94,37 @@ public class SlotEligibilityFunctionsTests
         Assert.That(errors, eligible ? Is.Empty : Has.Count.EqualTo(1));
     }
 
-    private static LocalDate? ParseDate(string? date) => date is null ? null : LocalDatePattern.Iso.Parse(date).Value;
+    //Slots are 'plain', 'custom', or the release dates they accept as 'minimum/maximum', either of which can be left out.
+    [TestCase("2027-10-12", "2027-10-12", "plain,2027-10-01/2027-12-31", "2027-10-01/2027-12-31")]
+    [TestCase("2027-05-20", "2027-05-20", "plain,/2027-06-30", "/2027-06-30")]
+    [TestCase("2027-10-12", "2027-10-12", "2027-07-01/2027-12-31,2027-10-01/2027-12-31", "2027-10-01/2027-12-31")]
+    [TestCase("2027-01-01", "2027-12-31", "2027-03-01/2027-03-31,plain", "plain")]
+    [TestCase("2027-03-01", "2027-06-30", "2027-06-01/", "2027-06-01/")]
+    [TestCase("2027-01-01", "2027-12-31", "2027-03-01/2027-03-31", "2027-03-01/2027-03-31")]
+    [TestCase("2027-03-01", "2027-06-30", "2027-06-01/,plain,2027-02-01/2027-07-01", "2027-02-01/2027-07-01")]
+    [TestCase("2027-03-01", "2027-06-30", "2027-06-01/,plain", "plain")]
+    [TestCase("2027-05-20", "2027-05-20", "custom,plain", "plain")]
+    [TestCase("2027-05-20", "2027-05-20", "custom", "custom")]
+    public void AGameGoesInTheOpenSlotThatSuitsItBest(string gameMinimum, string gameMaximum, string openSlots, string expectedSlot)
+    {
+        var slots = openSlots.Split(',').Select((description, index) => BuildSlot(description, index)).ToList();
+        var game = BuildGame(ParseDate(gameMinimum)!.Value, ParseDate(gameMaximum), [])(slots);
+        var publisherSlots = slots.Select(x => new PublisherSlot(x, null, null)).ToList();
+        var gameToPlace = new MasterGameYearWithCounterPick(new MasterGameYear(game.MasterGame, 2027), false);
+
+        var bestSlot = SlotEligibilityFunctions.GetTradeSlotResult(gameToPlace, game, publisherSlots, MasterGameTagDictionary.TagDictionary.Values.ToList());
+
+        Assert.That(bestSlot?.LeagueSlot.SlotName, Is.EqualTo(expectedSlot));
+    }
+
+    private static LeagueSlot BuildSlot(string description, int slotNumber)
+    {
+        var dates = description.Contains('/') ? description.Split('/') : ["", ""];
+        return TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, slotNumber, description, usesCustomScores: description == "custom",
+            mustBeReleasedAfterOrOnDate: ParseDate(dates[0]), mustBeReleasedBeforeOrOnDate: ParseDate(dates[1]));
+    }
+
+    private static LocalDate? ParseDate(string? date) => string.IsNullOrEmpty(date) ? null : LocalDatePattern.Iso.Parse(date).Value;
 
     private static Func<IReadOnlyList<LeagueSlot>, MasterGameWithEligibilityFactors> BuildGame(LocalDate minimumReleaseDate, LocalDate? maximumReleaseDate,
         IReadOnlyList<MasterGameTag> tags)
@@ -110,6 +141,7 @@ public class SlotEligibilityFunctionsTests
             [new LeagueTagStatus(_remake, TagStatus.Banned)], slots,
             PickupSystem.SemiPublicBiddingSecretCounterPicks, ScoringSystem.GetDefaultScoringSystem(2027), TradingSystem.Standard,
             TiebreakSystem.LowestProjectedPoints, ReleaseSystem.MustBeReleased, IneligibleGameSystem.CaseByCase, new AnnualDate(12, 1), null, false);
-        return new MasterGameWithEligibilityFactors(masterGame, options, null, [], new LocalDate(2027, 1, 15));
+        return new MasterGameWithEligibilityFactors(masterGame, options, null, [], new LocalDate(2027, 1, 15),
+            new SupportedYear(2027, true, true, true, new LocalDate(2026, 12, 4), false));
     }
 }

@@ -100,7 +100,7 @@ public static class SlotEligibilityFunctions
         //At this point, the game is eligible in at least one currently open slot. Which one is best?
         //First, we want to find the least permissive slots that this game is eligible in
         //If there is a tie, take the slot type that the publisher has more open of
-        //Then just take the first of those if that's a tie.
+        //Then further narrow down by date range, if the slot uses that feature.
 
         var eligibleSlots = openSlots.Where(x => !GetClaimErrorsForSlot(x, eligibilityFactors).Any()).ToList();
         if (!eligibleSlots.Any())
@@ -108,10 +108,19 @@ public static class SlotEligibilityFunctions
             return null;
         }
 
-        var leastAmountOfAllowedTags = eligibleSlots.WhereMin(x => x.GetAllowedTags(eligibilityFactors.Options, allTags).Count).ToList();
-        var mostNumerousSlotType = leastAmountOfAllowedTags.GroupBy(x => x.GetAllowedTagsKey(eligibilityFactors.Options, allTags)).MaxBy(x => x.Count());
-        var bestSlot = mostNumerousSlotType?.FirstOrDefault();
-        return bestSlot;
+        var allEligibleSlotsAreCustomScoreSlots = eligibleSlots.All(x => x.LeagueSlot.UsesCustomScores);
+        if (allEligibleSlotsAreCustomScoreSlots)
+        {
+            return eligibleSlots.FirstOrDefault();
+        }
+
+        //There's at least one valid non custom score slot, so we don't need to worry about custom score slots anymore.
+        var leastAmountOfAllowedTags = eligibleSlots.Where(x => !x.LeagueSlot.UsesCustomScores).WhereMin(x => x.GetAllowedTags(eligibilityFactors.Options, allTags).Count).ToList();
+        var mostNumerousSlotType = leastAmountOfAllowedTags.GroupBy(x => x.GetAllowedTagsKey(eligibilityFactors.Options, allTags)).MaxBy(x => x.Count())!;
+        var bestSlotsByTags = mostNumerousSlotType.Select(x => x).ToList();
+        var slotsThatFitGameReleaseDateBest = bestSlotsByTags.WhereMax(x => x.LeagueSlot.GetNumberOfDaysGameCouldReleaseOnAndBeAcceptedInSlot(eligibilityFactors.MasterGame, eligibilityFactors.SupportedYear));
+        var mostDateRestrictiveSlots = slotsThatFitGameReleaseDateBest.OrderBy(x => x.LeagueSlot.GetNumberOfDaysThatSlotAccepts(eligibilityFactors.SupportedYear));
+        return mostDateRestrictiveSlots.FirstOrDefault();
     }
 
     public static PublisherSlot? GetTradeSlotResult(MasterGameYearWithCounterPick masterGameYearWithCounterPick, MasterGameWithEligibilityFactors eligibilityFactors,

@@ -55,6 +55,24 @@ public class LeagueSlot : IEquatable<LeagueSlot>
         }
     }
 
+    public int GetNumberOfDaysGameCouldReleaseOnAndBeAcceptedInSlot(MasterGame masterGame, SupportedYear supportedYear)
+    {
+        var minimumDateForSlot = MustBeReleasedAfterOrOnDate ?? supportedYear.StartDate;
+        var maximumDateForSlot = MustBeReleasedBeforeOrOnDate ?? new LocalDate(supportedYear.Year, 12, 31);
+        var dateRange = new DateInterval(minimumDateForSlot, maximumDateForSlot);
+
+        var count = dateRange.Count(x => x >= masterGame.MinimumReleaseDate && x <= (masterGame.MaximumReleaseDate ?? LocalDate.MaxIsoValue));
+        return count;
+    }
+
+    public int GetNumberOfDaysThatSlotAccepts(SupportedYear supportedYear)
+    {
+        var minimumDateForSlot = MustBeReleasedAfterOrOnDate ?? supportedYear.StartDate;
+        var maximumDateForSlot = MustBeReleasedBeforeOrOnDate ?? new LocalDate(supportedYear.Year, 12, 31);
+        var dateRange = new DateInterval(minimumDateForSlot, maximumDateForSlot);
+        return dateRange.Length;
+    }
+
     public LeagueSlot ForNewYear(Guid leagueSlotID, Guid? opensStartingWithNewDraftID, int oldYear, int newYear) => new LeagueSlot(leagueSlotID, CounterPick, SlotNumber,
         SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, opensStartingWithNewDraftID,
         CanBeFilledStartingOnDate.InUpdatedYearIfExists(oldYear, newYear),
