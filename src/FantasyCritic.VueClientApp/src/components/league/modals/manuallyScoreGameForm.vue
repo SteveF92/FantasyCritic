@@ -7,12 +7,18 @@
     </div>
     <form @submit.prevent="setManualScore">
       <publisherGameSelects v-model="choice" :disabled="submit.isBusy" @update:model-value="chooseGame"></publisherGameSelects>
-      <b-form-checkbox v-if="choice.game?.manualCriticScore" v-model="removeManualScore" class="mb-3">Remove Manual Score?</b-form-checkbox>
-      <div v-if="choice.game && !removeManualScore" class="mb-3">
-        <label for="manualScore" class="form-label">Score</label>
-        <input id="manualScore" v-model="manualScore" name="manualScore" type="number" step="any" class="form-control" />
-      </div>
-      <b-button type="submit" variant="primary" class="w-100" :disabled="!canSubmit">{{ removeManualScore ? 'Remove Manual Score' : 'Set Manual Score' }}</b-button>
+      <template v-if="choice.game">
+        <div class="mb-3">
+          <label for="manualScore" class="form-label">Score</label>
+          <input id="manualScore" v-model="manualScore" name="manualScore" type="number" step="any" class="form-control" :disabled="submit.isBusy" />
+        </div>
+        <div class="mb-3">
+          <label for="manualBonus" class="form-label">STEVEWRITES</label>
+          <input id="manualBonus" v-model="manualBonus" name="manualBonus" type="number" step="any" class="form-control" :disabled="submit.isBusy" />
+        </div>
+        <p>STEVEWRITES</p>
+      </template>
+      <b-button type="submit" variant="primary" class="w-100" :disabled="!canSubmit">{{ removesEverything ? 'Remove Manual Score' : 'Set Manual Score' }}</b-button>
     </form>
     <b-alert v-if="submit.errorInfo" variant="danger" :model-value="true" class="mt-3">{{ submit.errorInfo }}</b-alert>
   </responsiveModal>
@@ -22,7 +28,7 @@
 import { defineComponent } from 'vue';
 import { mapActions } from 'pinia';
 
-import { leagueManagerClient } from '@/api/clients';
+import { leagueManagerClient, type PublisherGameViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import type { PublisherGameChoice } from '@/types/publisherGameChoice';
 import ResponsiveModal from '@/components/generic/responsiveModal.vue';
@@ -31,9 +37,17 @@ import { useRequest } from '@/composables/useRequest';
 
 interface ManuallyScoreGameFormData {
   choice: PublisherGameChoice;
-  // A number input's v-model gives '' when the box is empty.
+  // A number input's v-model gives '' when the box is empty. Saving an empty box clears that value.
   manualScore: number | '';
-  removeManualScore: boolean;
+  manualBonus: number | '';
+}
+
+function getManualScore(game: PublisherGameViewModel | null): number | '' {
+  return game?.manualCriticScore ? (game.criticScore ?? '') : '';
+}
+
+function getManualBonus(game: PublisherGameViewModel | null): number | '' {
+  return game?.manualBonusFantasyPoints ?? '';
 }
 
 export default defineComponent({
@@ -48,19 +62,28 @@ export default defineComponent({
     return {
       choice: { publisher: null, game: null },
       manualScore: '',
-      removeManualScore: false
+      manualBonus: ''
     };
   },
   computed: {
+    scoreChanged(): boolean {
+      return this.manualScore !== getManualScore(this.choice.game);
+    },
+    bonusChanged(): boolean {
+      return this.manualBonus !== getManualBonus(this.choice.game);
+    },
+    removesEverything(): boolean {
+      return this.manualScore === '' && this.manualBonus === '' && (this.scoreChanged || this.bonusChanged);
+    },
     canSubmit(): boolean {
-      return !!this.choice.game && (this.removeManualScore || this.manualScore !== '') && !this.submit.isBusy;
+      return !!this.choice.game && (this.scoreChanged || this.bonusChanged) && !this.submit.isBusy;
     }
   },
   methods: {
     ...mapActions(useLeagueStore, ['notifyAction']),
     chooseGame(choice: PublisherGameChoice): void {
-      this.manualScore = choice.game?.criticScore ?? '';
-      this.removeManualScore = false;
+      this.manualScore = getManualScore(choice.game);
+      this.manualBonus = getManualBonus(choice.game);
       this.submit.reset();
     },
     async setManualScore(): Promise<void> {
@@ -69,19 +92,31 @@ export default defineComponent({
         return;
       }
 
-      const publisherGame = { publisherGameID: game.publisherGameID, publisherID: publisher.publisherID };
-      const manualCriticScore = this.removeManualScore ? null : Number(this.manualScore);
+      const { manualScore, manualBonus, scoreChanged, bonusChanged } = this;
       const result = await this.submit.makeRequest(
         () =>
-          manualCriticScore === null ? leagueManagerClient.removeManualPublisherGameScore(publisherGame) : leagueManagerClient.manuallyScorePublisherGame({ ...publisherGame, manualCriticScore }),
+          leagueManagerClient.manuallyScorePublisherGame({
+            publisherID: publisher.publisherID,
+            publisherGameID: game.publisherGameID,
+            manualCriticScore: manualScore === '' ? undefined : manualScore,
+            manualBonusFantasyPoints: manualBonus === '' ? undefined : manualBonus
+          }),
         'Something went wrong when setting the manual score.'
       );
       if (!result.ok) {
         return;
       }
 
+      const messages: string[] = [];
+      if (scoreChanged) {
+        messages.push(manualScore === '' ? `${game.gameName}'s manual score was removed.` : `${game.gameName} was given a score of ${manualScore}.`);
+      }
+      if (bonusChanged) {
+        messages.push(`STEVEWRITES ${game.gameName} ${manualBonus}`);
+      }
+
       (this.$refs.modal as InstanceType<typeof ResponsiveModal> | undefined)?.hide();
-      await this.notifyAction(manualCriticScore === null ? `${game.gameName}'s manual score was removed.` : `${game.gameName} was given a score of ${manualCriticScore}.`);
+      await this.notifyAction(messages.join(' '));
     },
     clearData(): void {
       this.choice = { publisher: null, game: null };

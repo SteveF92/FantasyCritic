@@ -764,24 +764,9 @@ public class LeagueManagerController : BaseLeagueController
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public Task<IActionResult> ManuallyScorePublisherGame([FromBody] ManualPublisherGameScoreRequest request)
+    public async Task<IActionResult> ManuallyScorePublisherGame([FromBody] ManualPublisherGameScoreRequest request)
     {
-        return UpdateManualCriticScore(request.PublisherID, request.PublisherGameID, request.ManualCriticScore);
-    }
-
-    [HttpPost]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public Task<IActionResult> RemoveManualPublisherGameScore([FromBody] RemoveManualPublisherGameScoreRequest request)
-    {
-        return UpdateManualCriticScore(request.PublisherID, request.PublisherGameID, null);
-    }
-
-    private async Task<IActionResult> UpdateManualCriticScore(Guid publisherID, Guid publisherGameID, decimal? manualCriticScore)
-    {
-        var leagueYearPublisherGameRecord = await GetExistingLeagueYearAndPublisherGame(publisherID, publisherGameID, ActionProcessingModeBehavior.Ban,
+        var leagueYearPublisherGameRecord = await GetExistingLeagueYearAndPublisherGame(request.PublisherID, request.PublisherGameID, ActionProcessingModeBehavior.Ban,
             RequiredRelationship.LeagueManager, RequiredYearStatus.YearNotFinishedOrUnderReviewNoDraftsActive);
         if (leagueYearPublisherGameRecord.FailedResult is not null)
         {
@@ -790,9 +775,9 @@ public class LeagueManagerController : BaseLeagueController
         var validResult = leagueYearPublisherGameRecord.ValidResult!;
         var leagueYear = validResult.LeagueYear;
         var publisherGame = validResult.PublisherGame;
-        var publisher = leagueYear.GetPublisherByID(publisherID);
+        var publisher = leagueYear.GetPublisherByID(request.PublisherID);
 
-        await _fantasyCriticService.ManuallyScoreGame(publisher!, publisherGame, manualCriticScore);
+        await _fantasyCriticService.ManuallyScoreGame(publisher!, publisherGame, request.ManualCriticScore, request.ManualBonusFantasyPoints);
         var updatedLeagueYear = await _fantasyCriticService.GetLeagueYear(leagueYear.League.LeagueID, leagueYear.Year);
         await _fantasyCriticService.UpdatePublisherGameCalculatedStats(updatedLeagueYear!);
 

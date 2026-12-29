@@ -399,16 +399,16 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await transaction.CommitAsync();
     }
 
-    public async Task ManuallyScoreGame(PublisherGame publisherGame, decimal? manualCriticScore, LeagueAction action)
+    public async Task ManuallyScoreGame(PublisherGame publisherGame, decimal? manualCriticScore, decimal? manualBonusFantasyPoints, IReadOnlyList<LeagueAction> actions)
     {
-        const string sql = "update tbl_league_publishergame SET ManualCriticScore = @manualCriticScore where PublisherGameID = @publisherGameID;";
-        var updateObject = new { publisherGameID = publisherGame.PublisherGameID, manualCriticScore };
+        const string sql = "update tbl_league_publishergame SET ManualCriticScore = @manualCriticScore, ManualBonusFantasyPoints = @manualBonusFantasyPoints where PublisherGameID = @publisherGameID;";
+        var updateObject = new { publisherGameID = publisherGame.PublisherGameID, manualCriticScore, manualBonusFantasyPoints };
 
         await using var connection = new MySqlConnection(_connectionString);
         await connection.OpenAsync();
         var transaction = await connection.BeginTransactionAsync();
 
-        await AddLeagueAction(action, connection, transaction);
+        await AddLeagueActions(actions, connection, transaction);
         await connection.ExecuteAsync(sql, updateObject, transaction);
         await transaction.CommitAsync();
     }

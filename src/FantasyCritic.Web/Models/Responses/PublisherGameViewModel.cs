@@ -33,6 +33,8 @@ public class PublisherGameViewModel
             ManualCriticScore = true;
         }
 
+        ManualBonusFantasyPoints = publisherGame.ManualBonusFantasyPoints;
+
         PublisherName = publishedBy.PublisherName;
         WillRelease = publisherGame.CouldRelease(leagueYear);
         WillReleaseEarlyAccessOnly = publisherGame.WillRelease(leagueYear).Equals(WillReleaseStatus.WillReleaseEarlyAccessOnly);
@@ -76,6 +78,8 @@ public class PublisherGameViewModel
             ManualCriticScore = true;
         }
 
+        ManualBonusFantasyPoints = publisherGame.ManualBonusFantasyPoints;
+
         PublisherName = publishedBy.PublisherName;
         WillRelease = publisherGame.CouldRelease(leagueYear);
         WillReleaseEarlyAccessOnly = publisherGame.WillRelease(leagueYear).Equals(WillReleaseStatus.WillReleaseEarlyAccessOnly);
@@ -110,6 +114,7 @@ public class PublisherGameViewModel
     public bool WillRelease { get; }
     public bool WillReleaseEarlyAccessOnly { get; }
     public bool ManualCriticScore { get; }
+    public decimal? ManualBonusFantasyPoints { get; }
     public bool ManualWillNotRelease { get; }
     public bool CounterPicked { get; }
     public string? CounterPickedBy { get; }

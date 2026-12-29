@@ -70,7 +70,10 @@
         <gameIconPopover v-else icon="hourglass-half" title="Needs more reviews"> This game has released, and has an OpenCritic page, but there are not enough reviews yet. </gameIconPopover>
       </template>
 
-      <gameIconPopover v-if="publisherGame.manualCriticScore" icon="pen" title="Manually Scored">This game was manually scored by the league manager.</gameIconPopover>
+      <gameIconPopover v-if="publisherGame.manualCriticScore || hasManualBonus" icon="pen" title="Manually Scored">
+        <p v-if="publisherGame.manualCriticScore">This game was manually scored by the league manager.</p>
+        <p v-if="hasManualBonus">STEVEWRITES {{ publisherGame.manualBonusFantasyPoints }}</p>
+      </gameIconPopover>
       <gameIconPopover v-if="gameSlot && !gameSlot.gameMeetsSlotCriteria && !gameSlot.gameIsCancelled" icon="exclamation-triangle" title="Ineligible Game">
         <p>
           <template v-if="gameSlot.gameEligibleInAnyLeagueSlot">This game is not eligible for this slot.</template>
@@ -166,6 +169,9 @@ export default defineComponent({
     },
     counterPickDeadline(): string {
       return this.leagueYear.settings.counterPickDeadline;
+    },
+    hasManualBonus(): boolean {
+      return typeof this.publisherGame?.manualBonusFantasyPoints === 'number';
     },
     hasSpecialSlots(): boolean {
       return this.leagueYear.settings.hasSpecialSlots;

@@ -324,24 +324,30 @@ public class FantasyCriticService
         await _discordPushService.SendLeagueYearScoreUpdateMessage(scoreChanges);
     }
 
-    public async Task ManuallyScoreGame(Publisher publisher, PublisherGame publisherGame, decimal? manualCriticScore)
+    public async Task ManuallyScoreGame(Publisher publisher, PublisherGame publisherGame, decimal? manualCriticScore, decimal? manualBonusFantasyPoints)
     {
-        string actionType;
-        string actionDescription;
+        var now = _clock.GetCurrentInstant();
+        List<LeagueAction> actions = [];
 
-        if (manualCriticScore.HasValue)
+        if (manualCriticScore != publisherGame.ManualCriticScore)
         {
-            actionType = "Manually Scored Game";
-            actionDescription = $"Manually set critic score for {publisherGame.GameName} to {manualCriticScore.Value}.";
-        }
-        else
-        {
-            actionType = "Cleared Manual Game Score";
-            actionDescription = $"Cleared manual critic score for {publisherGame.GameName}.";
+            var description = manualCriticScore.HasValue
+                ? $"Manually set critic score for {publisherGame.GameName} to {manualCriticScore.Value}."
+                : $"Cleared manual critic score for {publisherGame.GameName}.";
+            actions.Add(new LeagueAction(publisher, now, GetActionType(manualCriticScore), description, true));
         }
 
-        var action = new LeagueAction(publisher, _clock.GetCurrentInstant(), actionType, actionDescription, true);
-        await _fantasyCriticRepo.ManuallyScoreGame(publisherGame, manualCriticScore, action);
+        if (manualBonusFantasyPoints != publisherGame.ManualBonusFantasyPoints)
+        {
+            var description = manualBonusFantasyPoints.HasValue
+                ? $"STEVEWRITES {publisherGame.GameName} {manualBonusFantasyPoints.Value}"
+                : $"STEVEWRITES {publisherGame.GameName}";
+            actions.Add(new LeagueAction(publisher, now, GetActionType(manualBonusFantasyPoints), description, true));
+        }
+
+        await _fantasyCriticRepo.ManuallyScoreGame(publisherGame, manualCriticScore, manualBonusFantasyPoints, actions);
+
+        static string GetActionType(decimal? newValue) => newValue.HasValue ? "Manually Scored Game" : "Cleared Manual Game Score";
     }
 
     public async Task ManuallySetWillNotRelease(LeagueYear leagueYear, PublisherGame publisherGame, bool willNotRelease)
