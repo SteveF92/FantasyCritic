@@ -69,6 +69,26 @@ describe('computePreset', () => {
     }
   });
 
+  it('never has a draft with an even number of counter picks over 2, which the draft settings warn about', () => {
+    for (const gameMode of ['Standard', 'Multi Draft', 'One Shot'] as const) {
+      for (const experienceLevel of ['Beginner', 'Standard', 'Advanced'] as const) {
+        for (let playerCount = 2; playerCount <= 20; playerCount++) {
+          for (const numberOfDrafts of gameMode === 'Multi Draft' ? [2, 3, 4, 6, 10] : [1]) {
+            const { drafts } = computePreset(gameMode, experienceLevel, playerCount, 2027, numberOfDrafts);
+            const unbalanced = drafts.filter((draft) => draft.counterPicksToDraft > 2 && draft.counterPicksToDraft % 2 === 0);
+            expect(unbalanced, `${gameMode}, ${experienceLevel}, ${playerCount} players, ${numberOfDrafts} drafts`).toEqual([]);
+          }
+        }
+      }
+    }
+  });
+
+  it('gives a One Shot league as many counter pick slots as it drafts', () => {
+    const { settings, drafts } = computePreset('One Shot', 'Advanced', 2, 2027);
+    expect(drafts[0].counterPicksToDraft).toBe(3);
+    expect(settings.slots.counterPickSlots).toHaveLength(3);
+  });
+
   it('holds the number of drafts asked for when the roster allows it', () => {
     const { drafts } = computePreset('Multi Draft', 'Standard', 8, 2027, 3);
     expect(drafts.map((draft) => draft.gamesToDraft)).toEqual([5, 3, 2]);

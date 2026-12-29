@@ -54,6 +54,11 @@ function computeGameCounts(
   return { standardGames, counterPicks, gamesToDraft, counterPicksToDraft };
 }
 
+// In one draft, an even number of counter picks over 2 gives whoever picks first too much of an advantage.
+function withoutUnbalancedCounterPicks(counterPicks: number): number {
+  return counterPicks > 2 && counterPicks % 2 === 0 ? counterPicks - 1 : counterPicks;
+}
+
 export function computeSpecialSlots(standardGames: number, experienceLevel: ExperienceLevel): LeagueSlotRequirementsViewModel[] {
   if (experienceLevel === 'Beginner') return [];
   const numberOfSpecialSlots = Math.floor(standardGames / 2);
@@ -143,7 +148,10 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
     draftGameRatio = 1;
   }
 
-  const { standardGames, counterPicks, gamesToDraft, counterPicksToDraft } = computeGameCounts(recommendedNumberOfGames, draftGameRatio, playerCount);
+  const gameCounts = computeGameCounts(recommendedNumberOfGames, draftGameRatio, playerCount);
+  const { standardGames, gamesToDraft, counterPicksToDraft } = gameCounts;
+  // A One Shot league drafts every counter pick in its one draft.
+  const counterPicks = gameMode === 'One Shot' ? withoutUnbalancedCounterPicks(gameCounts.counterPicks) : gameCounts.counterPicks;
 
   const alwaysBanned = ['Port', 'PlannedForEarlyAccess', 'CurrentlyInEarlyAccess', 'ReleasedInternationally'];
   const standardBanned = ['YearlyInstallment', 'DirectorsCut', 'PartialRemake', 'Remaster', 'ExpansionPack'];
