@@ -156,7 +156,7 @@ public static class DraftFunctions
         return errors;
     }
 
-    public static DraftStatus? GetDraftStatus(LeagueYear leagueYear)
+    public static DraftStatus? GetDraftStatus(LeagueYear leagueYear, LocalDate currentDate)
     {
         if (leagueYear.ActiveDraft is null)
         {
@@ -164,7 +164,7 @@ public static class DraftFunctions
         }
 
         var previousDraftPicks = GetPastDraftPicks(leagueYear, leagueYear.ActiveDraft);
-        var processedPicks = GetFutureDraftPicks(leagueYear, leagueYear.ActiveDraft, previousDraftPicks);
+        var processedPicks = GetFutureDraftPicks(leagueYear, leagueYear.ActiveDraft, previousDraftPicks, currentDate);
         if (processedPicks.NextPick is null)
         {
             return null;
@@ -187,7 +187,7 @@ public static class DraftFunctions
     /// Returns auto-skips that remain when the draft has no next real pick (including the case where
     /// <see cref="GetDraftStatus"/> returns null because every remaining turn would be skipped).
     /// </summary>
-    public static IReadOnlyList<FutureDraftPick> GetTrailingPicksToSkip(LeagueYear leagueYear)
+    public static IReadOnlyList<FutureDraftPick> GetTrailingPicksToSkip(LeagueYear leagueYear, LocalDate currentDate)
     {
         if (leagueYear.ActiveDraft is null)
         {
@@ -195,7 +195,7 @@ public static class DraftFunctions
         }
 
         var previousDraftPicks = GetPastDraftPicks(leagueYear, leagueYear.ActiveDraft);
-        var processedPicks = GetFutureDraftPicks(leagueYear, leagueYear.ActiveDraft, previousDraftPicks);
+        var processedPicks = GetFutureDraftPicks(leagueYear, leagueYear.ActiveDraft, previousDraftPicks, currentDate);
         if (processedPicks.NextPick is not null)
         {
             return [];
@@ -395,7 +395,7 @@ public static class DraftFunctions
         return draftPicks;
     }
 
-    private static PickProcessingResult GetFutureDraftPicks(LeagueYear leagueYear, LeagueDraft activeDraft, IReadOnlyList<PastDraftPick> pastDraftPicks)
+    private static PickProcessingResult GetFutureDraftPicks(LeagueYear leagueYear, LeagueDraft activeDraft, IReadOnlyList<PastDraftPick> pastDraftPicks, LocalDate currentDate)
     {
         var resolvedTurns = pastDraftPicks
             .Select(p => (p.CounterPick, p.RoundNumber, p.Publisher.PublisherID))
@@ -421,7 +421,7 @@ public static class DraftFunctions
                     continue;
                 }
 
-                if (ShouldSkipPublisher(publisher, false, leagueYear))
+                if (ShouldSkipPublisher(publisher, false, leagueYear, currentDate))
                 {
                     picksToSkip.Add(new FutureDraftPick(publisher, false, roundNumber, null));
                 }
@@ -448,7 +448,7 @@ public static class DraftFunctions
                     continue;
                 }
 
-                if (ShouldSkipPublisher(publisher, true, leagueYear))
+                if (ShouldSkipPublisher(publisher, true, leagueYear, currentDate))
                 {
                     picksToSkip.Add(new FutureDraftPick(publisher, true, roundNumber, null));
                 }
@@ -463,7 +463,7 @@ public static class DraftFunctions
         return new PickProcessingResult(null, picksToSkip);
     }
 
-    private static bool ShouldSkipPublisher(Publisher publisher, bool counterPick, LeagueYear leagueYear)
+    private static bool ShouldSkipPublisher(Publisher publisher, bool counterPick, LeagueYear leagueYear, LocalDate currentDate)
     {
         if (publisher.User is null)
         {
@@ -471,7 +471,8 @@ public static class DraftFunctions
         }
 
         var publisherSlots = publisher.GetPublisherSlots(leagueYear);
-        bool hasOpenSlot = publisherSlots.Any(x => x.CounterPick == counterPick && x.PublisherGame is null);
-        return !hasOpenSlot;
+        bool hasOpenSlotThatCanBeFilled = publisherSlots.Any(x => x.CounterPick == counterPick && x.PublisherGame is null &&
+            leagueYear.SlotCanBeFilled(x.LeagueSlot, currentDate));
+        return !hasOpenSlotThatCanBeFilled;
     }
 }

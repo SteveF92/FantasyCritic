@@ -13,9 +13,11 @@ namespace FantasyCritic.Test.Draft;
 
 internal sealed class GetDraftStatusTestBuilder
 {
+    public static readonly LocalDate CurrentDate = new LocalDate(2025, 6, 1);
+
     private readonly Guid _leagueID = Guid.NewGuid();
     private readonly int _year = 2025;
-    private readonly IReadOnlyList<LeagueSlot> _leagueSlots = TestSlotCreationUtilities.GetBasicSlots(10, 5);
+    private IReadOnlyList<LeagueSlot> _leagueSlots = TestSlotCreationUtilities.GetBasicSlots(10, 5);
     private readonly List<PublisherSpec> _publisherSpecs = [];
     private readonly List<DraftSpec> _draftSpecs = [];
     private int _nextDraftNumber = 1;
@@ -33,6 +35,12 @@ internal sealed class GetDraftStatusTestBuilder
             _publisherSpecs.Add(new PublisherSpec(Guid.NewGuid(), $"Publisher {index + 1}", index + 1));
         }
 
+        return this;
+    }
+
+    public GetDraftStatusTestBuilder WithSlots(params IReadOnlyList<LeagueSlot> slots)
+    {
+        _leagueSlots = slots;
         return this;
     }
 
@@ -349,7 +357,7 @@ internal sealed class DraftScenarioBuilder
     public DraftScenarioBuilder SkipPick(bool isManual = false)
     {
         var leagueYear = _root.BuildLeagueYear(forceActiveDraftNumber: _draft.DraftNumber);
-        var status = DraftFunctions.GetDraftStatus(leagueYear)
+        var status = DraftFunctions.GetDraftStatus(leagueYear, GetDraftStatusTestBuilder.CurrentDate)
             ?? throw new InvalidOperationException($"Cannot skip in draft {_draft.DraftNumber}: draft has no active turn.");
 
         _root.AddSkip(_draft, status.NextDraftPublisher, status.NextPick.CounterPick, status.RoundNumber, isManual);
@@ -388,7 +396,7 @@ internal sealed class DraftScenarioBuilder
     private DraftScenarioBuilder Pick(bool counterPick, DraftPhase expectedPhase)
     {
         var leagueYear = _root.BuildLeagueYear(forceActiveDraftNumber: _draft.DraftNumber);
-        var status = DraftFunctions.GetDraftStatus(leagueYear)
+        var status = DraftFunctions.GetDraftStatus(leagueYear, GetDraftStatusTestBuilder.CurrentDate)
             ?? throw new InvalidOperationException($"Cannot pick in draft {_draft.DraftNumber}: draft has no active turn.");
 
         if (!status.DraftPhase.Equals(expectedPhase))

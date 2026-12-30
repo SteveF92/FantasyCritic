@@ -6,7 +6,7 @@ namespace FantasyCritic.Web.Models.Responses;
 
 public class LeagueDraftViewModel
 {
-    public LeagueDraftViewModel(LeagueDraft domain, LeagueYear leagueYear, IEnumerable<IMinimalFantasyCriticUser> activeUsers, bool isManager, bool conferenceDraftsNotEnabled)
+    public LeagueDraftViewModel(LeagueDraft domain, LeagueYear leagueYear, IEnumerable<IMinimalFantasyCriticUser> activeUsers, LocalDate currentDate, bool isManager, bool conferenceDraftsNotEnabled)
     {
         DraftID = domain.DraftID;
         DraftNumber = domain.DraftNumber;
@@ -31,7 +31,7 @@ public class LeagueDraftViewModel
 
         if (domain.PlayStatus.DraftIsActiveOrPaused)
         {
-            var draftStatus = DraftFunctions.GetDraftStatus(leagueYear);
+            var draftStatus = DraftFunctions.GetDraftStatus(leagueYear, currentDate);
             DraftingCounterPicks = DraftPhase.CounterPicks.Equals(draftStatus?.DraftPhase);
             if (draftStatus is not null)
             {

@@ -16,10 +16,11 @@ public abstract class BaseLeagueController : FantasyCriticController
     protected readonly LeagueMemberService _leagueMemberService;
     protected readonly ConferenceService _conferenceService;
     protected readonly DiscordPushService _discordPushService;
+    protected readonly IClock _clock;
     private readonly IHubContext<UpdateHub> _hubContext;
 
     protected BaseLeagueController(FantasyCriticUserManager userManager, FantasyCriticService fantasyCriticService, InterLeagueService interLeagueService,
-        LeagueMemberService leagueMemberService, ConferenceService conferenceService, DiscordPushService discordPushService, IHubContext<UpdateHub> hubContext)
+        LeagueMemberService leagueMemberService, ConferenceService conferenceService, DiscordPushService discordPushService, IClock clock, IHubContext<UpdateHub> hubContext)
         : base(userManager)
     {
         _fantasyCriticService = fantasyCriticService;
@@ -27,6 +28,7 @@ public abstract class BaseLeagueController : FantasyCriticController
         _leagueMemberService = leagueMemberService;
         _conferenceService = conferenceService;
         _discordPushService = discordPushService;
+        _clock = clock;
         _hubContext = hubContext;
     }
 
@@ -465,7 +467,7 @@ public abstract class BaseLeagueController : FantasyCriticController
         }
         else
         {
-            var updatedDraftStatus = DraftFunctions.GetDraftStatus(leagueYear);
+            var updatedDraftStatus = DraftFunctions.GetDraftStatus(leagueYear, _clock.GetToday());
             if (updatedDraftStatus != null)
             {
                 await _discordPushService.SendNextDraftPublisherMessage(leagueYear, updatedDraftStatus);

@@ -40,7 +40,6 @@ public class LeagueController : BaseLeagueController
     private readonly DraftService _draftService;
     private readonly GameSearchingService _gameSearchingService;
     private readonly PublisherService _publisherService;
-    private readonly IClock _clock;
     private readonly IHubContext<UpdateHub> _hubContext;
     private readonly ILogger<LeagueController> _logger;
     private readonly GameAcquisitionService _gameAcquisitionService;
@@ -51,12 +50,11 @@ public class LeagueController : BaseLeagueController
         LeagueMemberService leagueMemberService, DraftService draftService, GameSearchingService gameSearchingService, PublisherService publisherService, IClock clock,
         IHubContext<UpdateHub> hubContext, ILogger<LeagueController> logger, GameAcquisitionService gameAcquisitionService, TradeService tradeService, ConferenceService conferenceService,
         DiscordPushService discordPushService, AllTimeStatsService allTimeStatsService)
-        : base(userManager, fantasyCriticService, interLeagueService, leagueMemberService, conferenceService, discordPushService, hubContext)
+        : base(userManager, fantasyCriticService, interLeagueService, leagueMemberService, conferenceService, discordPushService, clock, hubContext)
     {
         _draftService = draftService;
         _gameSearchingService = gameSearchingService;
         _publisherService = publisherService;
-        _clock = clock;
         _hubContext = hubContext;
         _logger = logger;
         _gameAcquisitionService = gameAcquisitionService;
@@ -1124,7 +1122,7 @@ public class LeagueController : BaseLeagueController
         var leagueYear = validResult.LeagueYear;
         var publisher = validResult.Publisher;
 
-        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear);
+        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear, _clock.GetToday());
         if (draftStatus is null)
         {
             return BadRequest("Draft is not active.");

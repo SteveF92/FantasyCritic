@@ -75,7 +75,7 @@ public class DraftService
             return Result.Failure<StartDraftResult>("Cannot undo a draft action when the draft is not active.");
         }
 
-        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear);
+        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear, _clock.GetToday());
         if (draftStatus?.PreviousPick is null)
         {
             return Result.Failure<StartDraftResult>("There is nothing to undo.");
@@ -121,7 +121,7 @@ public class DraftService
             throw new Exception($"No active draft found for league: {leagueYear.Key}");
         }
 
-        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear);
+        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear, _clock.GetToday());
         if (draftStatus is null)
         {
             return Result.Failure<StartDraftResult>("Draft is already complete.");
@@ -219,12 +219,12 @@ public class DraftService
         while (true)
         {
             _logger.Debug($"Autodrafting for league: {leagueYear.League} at depth: {depth}");
-            var today = _clock.GetToday();
+            var currentDate = _clock.GetToday();
             var updatedLeagueYear = await _combinedDataRepo.GetLeagueYearOrThrow(leagueYear.League.LeagueID, leagueYear.Year);
-            var draftStatus = DraftFunctions.GetDraftStatus(updatedLeagueYear);
+            var draftStatus = DraftFunctions.GetDraftStatus(updatedLeagueYear, currentDate);
             if (draftStatus is null)
             {
-                var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(updatedLeagueYear);
+                var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(updatedLeagueYear, currentDate);
                 if (trailingSkips.Any())
                 {
                     await PersistAutoSkips(updatedLeagueYear.ActiveDraft!, trailingSkips);
@@ -261,11 +261,12 @@ public class DraftService
                 var availableGames = await _gameSearchingService.GetTopAvailableGames(updatedLeagueYear, nextPublisher);
                 var availableGamesEligibleInRemainingSlots = new List<PossibleMasterGameYear>();
                 var openSlots = nextPublisher.GetPublisherSlots(updatedLeagueYear).Where(x => !x.CounterPick && x.PublisherGame is null).ToList();
+                var openSlotsThatCanBeFilled = openSlots.Where(x => updatedLeagueYear.SlotCanBeFilled(x.LeagueSlot, currentDate)).ToList();
                 foreach (var availableGame in availableGames)
                 {
-                    foreach (var slot in openSlots)
+                    foreach (var slot in openSlotsThatCanBeFilled)
                     {
-                        var eligibilityFactors = updatedLeagueYear.GetEligibilityFactorsForMasterGame(availableGame.MasterGame.MasterGame, today);
+                        var eligibilityFactors = updatedLeagueYear.GetEligibilityFactorsForMasterGame(availableGame.MasterGame.MasterGame, currentDate);
                         var claimErrors = SlotEligibilityFunctions.GetClaimErrorsForSlot(slot, eligibilityFactors);
                         if (!claimErrors.Any())
                         {
@@ -283,7 +284,8 @@ public class DraftService
                 bool addedAGame = false;
                 foreach (var possibleGame in gamesToTake)
                 {
-                    var request = new ClaimGameDomainRequest(ClaimType.Drafting, updatedLeagueYear, nextPublisher, possibleGame.GameName, false, false, false, true, possibleGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
+                    var request = new ClaimGameDomainRequest(ClaimType.Drafting, updatedLeagueYear, nextPublisher, possibleGame.GameName, false, false, false, true,
+                        possibleGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
                     var autoDraftResult = await _gameAcquisitionService.ClaimGame(request, false, draftStatus.Draft.DraftID, false);
                     if (autoDraftResult.Success)
                     {
@@ -313,7 +315,8 @@ public class DraftService
                 foreach (var publisherGame in availableCounterPicks)
                 {
                     var masterGame = publisherGame.MasterGame!.MasterGame;
-                    var request = new ClaimGameDomainRequest(ClaimType.Drafting, updatedLeagueYear, nextPublisher, masterGame.GameName, true, false, false, true, masterGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
+                    var request = new ClaimGameDomainRequest(ClaimType.Drafting, updatedLeagueYear, nextPublisher, masterGame.GameName, true, false, false, true,
+                        masterGame, draftStatus.RoundNumber, draftStatus.OverallPickNumber);
                     var autoDraftResult = await _gameAcquisitionService.ClaimGame(request, false, draftStatus.Draft.DraftID, false);
                     if (autoDraftResult.Success)
                     {
@@ -384,7 +387,7 @@ public class DraftService
             return false;
         }
 
-        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear);
+        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear, _clock.GetToday());
         if (draftStatus is not null)
         {
             return false;

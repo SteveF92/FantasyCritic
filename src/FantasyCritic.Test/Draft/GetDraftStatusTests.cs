@@ -1,6 +1,9 @@
+using System;
+using System.Linq;
 using FantasyCritic.Lib.Domain;
 using FantasyCritic.Lib.Domain.Draft;
 using FantasyCritic.Lib.Enums;
+using NodaTime;
 using NUnit.Framework;
 
 namespace FantasyCritic.Test.Draft;
@@ -8,6 +11,8 @@ namespace FantasyCritic.Test.Draft;
 [TestFixture]
 public class GetDraftStatusTests
 {
+    private static readonly LocalDate _currentDate = GetDraftStatusTestBuilder.CurrentDate;
+
     private static void AssertDraftStatus(
         DraftStatus? actual,
         LeagueDraft expectedDraft,
@@ -54,7 +59,7 @@ public class GetDraftStatusTests
             .WithDraft(gamesToDraft: 2, counterPicksToDraft: 1, PlayStatus.NotStartedDraft)
             .Build();
 
-        Assert.That(DraftFunctions.GetDraftStatus(leagueYear), Is.Null);
+        Assert.That(DraftFunctions.GetDraftStatus(leagueYear, _currentDate), Is.Null);
     }
 
     [Test]
@@ -71,7 +76,7 @@ public class GetDraftStatusTests
             .PickCounterPick()
             .Build();
 
-        Assert.That(DraftFunctions.GetDraftStatus(leagueYear), Is.Null);
+        Assert.That(DraftFunctions.GetDraftStatus(leagueYear, _currentDate), Is.Null);
     }
 
     [Test]
@@ -85,7 +90,7 @@ public class GetDraftStatusTests
         var activeDraft = leagueYear.ActiveDraft!;
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.StandardGames,
             expectedNextDraftPosition: 1,
@@ -106,7 +111,7 @@ public class GetDraftStatusTests
         var activeDraft = leagueYear.ActiveDraft!;
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.StandardGames,
             expectedNextDraftPosition: 2,
@@ -128,7 +133,7 @@ public class GetDraftStatusTests
         var activeDraft = leagueYear.ActiveDraft!;
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.StandardGames,
             expectedNextDraftPosition: 2,
@@ -152,7 +157,7 @@ public class GetDraftStatusTests
         var activeDraft = leagueYear.ActiveDraft!;
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.CounterPicks,
             expectedNextDraftPosition: 2,
@@ -177,7 +182,7 @@ public class GetDraftStatusTests
         var activeDraft = leagueYear.ActiveDraft!;
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.CounterPicks,
             expectedNextDraftPosition: 1,
@@ -202,7 +207,7 @@ public class GetDraftStatusTests
         var activeDraft = leagueYear.ActiveDraft!;
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.StandardGames,
             expectedNextDraftPosition: 3,
@@ -230,7 +235,7 @@ public class GetDraftStatusTests
         var activeDraft = leagueYear.ActiveDraft!;
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.CounterPicks,
             expectedNextDraftPosition: 1,
@@ -260,7 +265,7 @@ public class GetDraftStatusTests
         Assert.That(activeDraft.DraftNumber, Is.EqualTo(2));
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.StandardGames,
             expectedNextDraftPosition: 2,
@@ -281,7 +286,7 @@ public class GetDraftStatusTests
         var activeDraft = leagueYear.ActiveDraft!;
 
         AssertDraftStatus(
-            DraftFunctions.GetDraftStatus(leagueYear),
+            DraftFunctions.GetDraftStatus(leagueYear, _currentDate),
             activeDraft,
             DraftPhase.StandardGames,
             expectedNextDraftPosition: 2,
@@ -300,7 +305,7 @@ public class GetDraftStatusTests
             .PickStandard()
             .Build();
 
-        var status = DraftFunctions.GetDraftStatus(leagueYear);
+        var status = DraftFunctions.GetDraftStatus(leagueYear, _currentDate);
         Assert.That(status, Is.Not.Null);
         Assert.That(status!.SkippedPicksSinceLastRealPick, Is.Empty);
     }
@@ -315,7 +320,7 @@ public class GetDraftStatusTests
             .SkipPick(isManual: false)
             .Build();
 
-        var status = DraftFunctions.GetDraftStatus(leagueYear);
+        var status = DraftFunctions.GetDraftStatus(leagueYear, _currentDate);
         Assert.That(status, Is.Not.Null);
         using (Assert.EnterMultipleScope())
         {
@@ -334,7 +339,7 @@ public class GetDraftStatusTests
             .SkipPick(isManual: true)
             .Build();
 
-        var status = DraftFunctions.GetDraftStatus(leagueYear);
+        var status = DraftFunctions.GetDraftStatus(leagueYear, _currentDate);
         Assert.That(status, Is.Not.Null);
         using (Assert.EnterMultipleScope())
         {
@@ -354,7 +359,7 @@ public class GetDraftStatusTests
             .SkipPick()
             .Build();
 
-        var status = DraftFunctions.GetDraftStatus(leagueYear);
+        var status = DraftFunctions.GetDraftStatus(leagueYear, _currentDate);
         Assert.That(status, Is.Not.Null);
         Assert.That(status!.SkippedPicksSinceLastRealPick, Has.Count.EqualTo(2));
     }
@@ -371,7 +376,7 @@ public class GetDraftStatusTests
             .SkipPick()
             .Build();
 
-        var status = DraftFunctions.GetDraftStatus(leagueYear);
+        var status = DraftFunctions.GetDraftStatus(leagueYear, _currentDate);
         Assert.That(status, Is.Not.Null);
         using (Assert.EnterMultipleScope())
         {
@@ -389,7 +394,7 @@ public class GetDraftStatusTests
             .SkipPick(isManual: true)
             .Build();
 
-        var status = DraftFunctions.GetDraftStatus(leagueYear);
+        var status = DraftFunctions.GetDraftStatus(leagueYear, _currentDate);
         Assert.That(status, Is.Not.Null);
         using (Assert.EnterMultipleScope())
         {
@@ -408,7 +413,7 @@ public class GetDraftStatusTests
             .PrefillAllStandardSlots(draftPosition: 2)
             .Build();
 
-        Assert.That(DraftFunctions.GetDraftStatus(leagueYear), Is.Null);
+        Assert.That(DraftFunctions.GetDraftStatus(leagueYear, _currentDate), Is.Null);
     }
 
     [Test]
@@ -420,7 +425,7 @@ public class GetDraftStatusTests
             .DisconnectPublisher(draftPosition: 1)
             .Build();
 
-        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear);
+        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear, _currentDate);
 
         Assert.That(draftStatus, Is.Not.Null);
         using (Assert.EnterMultipleScope())
@@ -441,9 +446,9 @@ public class GetDraftStatusTests
             .PickStandard()
             .Build();
 
-        Assert.That(DraftFunctions.GetDraftStatus(leagueYear), Is.Null);
+        Assert.That(DraftFunctions.GetDraftStatus(leagueYear, _currentDate), Is.Null);
 
-        var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(leagueYear);
+        var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(leagueYear, _currentDate);
 
         Assert.That(trailingSkips, Has.Count.EqualTo(1));
         Assert.That(trailingSkips[0].Publisher.User, Is.Null);
@@ -459,7 +464,7 @@ public class GetDraftStatusTests
             .PrefillAllStandardSlots(draftPosition: 2)
             .Build();
 
-        var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(leagueYear);
+        var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(leagueYear, _currentDate);
 
         Assert.That(trailingSkips, Has.Count.EqualTo(2));
         using (Assert.EnterMultipleScope())
@@ -480,9 +485,9 @@ public class GetDraftStatusTests
             .PickStandard()
             .Build();
 
-        Assert.That(DraftFunctions.GetDraftStatus(leagueYear), Is.Null);
+        Assert.That(DraftFunctions.GetDraftStatus(leagueYear, _currentDate), Is.Null);
 
-        var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(leagueYear);
+        var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(leagueYear, _currentDate);
 
         Assert.That(trailingSkips, Has.Count.EqualTo(1));
         using (Assert.EnterMultipleScope())
@@ -500,6 +505,104 @@ public class GetDraftStatusTests
             .WithDraft(gamesToDraft: 2, counterPicksToDraft: 0, PlayStatus.Drafting)
             .Build();
 
-        Assert.That(DraftFunctions.GetTrailingPicksToSkip(leagueYear), Is.Empty);
+        Assert.That(DraftFunctions.GetTrailingPicksToSkip(leagueYear, _currentDate), Is.Empty);
+    }
+
+    [Test]
+    public void GetDraftStatus_OnlyOpenSlotIsLockedUntilALaterDraft_SkipsToTheNextPublisher()
+    {
+        var leagueYear = new GetDraftStatusTestBuilder()
+            .WithPublishers(2)
+            .WithSlots(
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1),
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 2, opensStartingWithDraftID: GetDraftStatusTestBuilder.DraftIDFor(2)))
+            .WithDraft(gamesToDraft: 1, counterPicksToDraft: 0, PlayStatus.Drafting)
+            .PrefillStandardSlot(draftPosition: 1, slotNumber: 1)
+            .WithDraft(gamesToDraft: 1, counterPicksToDraft: 0, PlayStatus.NotStartedDraft)
+            .Build();
+
+        AssertNextDraftPositionAndSkips(leagueYear, draftNumber: 1, expectedNextDraftPosition: 2, expectedSkips: 1);
+    }
+
+    [Test]
+    public void GetDraftStatus_OnlyOpenSlotIsUnlockedByThisDraft_DoesNotSkip()
+    {
+        var leagueYear = new GetDraftStatusTestBuilder()
+            .WithPublishers(2)
+            .WithSlots(
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1),
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 2, opensStartingWithDraftID: GetDraftStatusTestBuilder.DraftIDFor(2)))
+            .WithDraft(gamesToDraft: 1, counterPicksToDraft: 0, PlayStatus.DraftFinal)
+            .PrefillStandardSlot(draftPosition: 1, slotNumber: 1)
+            .WithDraft(gamesToDraft: 1, counterPicksToDraft: 0, PlayStatus.Drafting)
+            .Build();
+
+        AssertNextDraftPositionAndSkips(leagueYear, draftNumber: 2, expectedNextDraftPosition: 1, expectedSkips: 0);
+    }
+
+    [TestCase(1, 2, 1)]
+    [TestCase(0, 1, 0)]
+    public void GetDraftStatus_OnlyOpenSlotHasAnOpeningDate_SkipsUntilThatDay(int daysUntilOpening, int expectedNextDraftPosition, int expectedSkips)
+    {
+        var leagueYear = new GetDraftStatusTestBuilder()
+            .WithPublishers(2)
+            .WithSlots(
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1),
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 2, canBeFilledStartingOnDate: _currentDate.PlusDays(daysUntilOpening)))
+            .WithDraft(gamesToDraft: 1, counterPicksToDraft: 0, PlayStatus.Drafting)
+            .PrefillStandardSlot(draftPosition: 1, slotNumber: 1)
+            .Build();
+
+        AssertNextDraftPositionAndSkips(leagueYear, draftNumber: 1, expectedNextDraftPosition, expectedSkips);
+    }
+
+    [TestCase(1, 1, 0)]
+    [TestCase(0, 2, 1)]
+    public void GetDraftStatus_OnlyOpenSlotHasAClosingDate_SkipsFromThatDay(int daysUntilClosing, int expectedNextDraftPosition, int expectedSkips)
+    {
+        var leagueYear = new GetDraftStatusTestBuilder()
+            .WithPublishers(2)
+            .WithSlots(
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1),
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 2, cannotBeFilledStartingOnDate: _currentDate.PlusDays(daysUntilClosing)))
+            .WithDraft(gamesToDraft: 1, counterPicksToDraft: 0, PlayStatus.Drafting)
+            .PrefillStandardSlot(draftPosition: 1, slotNumber: 1)
+            .Build();
+
+        AssertNextDraftPositionAndSkips(leagueYear, draftNumber: 1, expectedNextDraftPosition, expectedSkips);
+    }
+
+    [Test]
+    public void GetTrailingPicksToSkip_CounterPickSlotIsLockedUntilALaterDraft_SkipsEveryCounterPick()
+    {
+        var leagueYear = new GetDraftStatusTestBuilder()
+            .WithPublishers(2)
+            .WithSlots(
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1),
+                TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), true, 1, opensStartingWithDraftID: GetDraftStatusTestBuilder.DraftIDFor(2)))
+            .WithDraft(gamesToDraft: 1, counterPicksToDraft: 1, PlayStatus.Drafting)
+            .PickStandard()
+            .PickStandard()
+            .WithDraft(gamesToDraft: 0, counterPicksToDraft: 1, PlayStatus.NotStartedDraft)
+            .Build();
+
+        Assert.That(DraftFunctions.GetDraftStatus(leagueYear, _currentDate), Is.Null);
+
+        var trailingSkips = DraftFunctions.GetTrailingPicksToSkip(leagueYear, _currentDate);
+
+        Assert.That(trailingSkips, Has.Count.EqualTo(2));
+        Assert.That(trailingSkips.All(x => x.CounterPick), Is.True);
+    }
+
+    private static void AssertNextDraftPositionAndSkips(LeagueYear leagueYear, int draftNumber, int expectedNextDraftPosition, int expectedSkips)
+    {
+        var draftStatus = DraftFunctions.GetDraftStatus(leagueYear, _currentDate);
+
+        Assert.That(draftStatus, Is.Not.Null);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(draftStatus!.NextDraftPublisher.GetDraftPosition(GetDraftStatusTestBuilder.DraftIDFor(draftNumber)), Is.EqualTo(expectedNextDraftPosition));
+            Assert.That(draftStatus.PicksToSkip, Has.Count.EqualTo(expectedSkips));
+        }
     }
 }

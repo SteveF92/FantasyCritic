@@ -46,7 +46,7 @@ public class ConsolidatedLeagueYearViewModel
         IReadOnlyDictionary<PublisherGame, Publisher> counterPickedByDictionary = GameUtilities.GetCounterPickedByDictionary(leagueYear);
         List<FantasyCriticUser> activePublisherUsers = leagueYear.Publishers.Where(x => x.User is not null).Select(x => x.User!).ToList();
         bool conferenceDraftsNotEnabled = leagueYear.ConferenceLocked.HasValue && !leagueYear.ConferenceLocked.Value;
-        var activeDraftNextPublisher = DraftFunctions.GetDraftStatus(leagueYear)?.NextDraftPublisher;
+        var activeDraftNextPublisher = DraftFunctions.GetDraftStatus(leagueYear, currentDate)?.NextDraftPublisher;
 
         Publishers = leagueYear.Publishers
             .OrderBy(x => x.GetDraftPosition(leagueYear.DraftForPublisherDisplayOrder.DraftID))
@@ -84,7 +84,7 @@ public class ConsolidatedLeagueYearViewModel
 
         Players = playerVMs.OrderBy(x => x.Publisher!.DraftPosition).ToList();
 
-        Drafts = leagueYear.Drafts.Select(d => new LeagueDraftViewModel(d, leagueYear, activePublisherUsers, isManager: false, conferenceDraftsNotEnabled)).ToList();
+        Drafts = leagueYear.Drafts.Select(d => new LeagueDraftViewModel(d, leagueYear, activePublisherUsers, currentDate, isManager: false, conferenceDraftsNotEnabled)).ToList();
         EligibilityOverrides = leagueYear.EligibilityOverrides.Select(x => new EligibilityOverrideViewModel(x, currentDate)).ToList();
         TagOverrides = leagueYear.TagOverrides.Select(x => new TagOverrideViewModel(x, currentDate)).ToList();
         SearchableSlots = leagueYear.Options.GetSearchableSlots().Select(x => new LeagueSlotViewModel(x)).ToList();

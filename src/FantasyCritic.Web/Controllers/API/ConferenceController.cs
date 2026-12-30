@@ -21,16 +21,14 @@ namespace FantasyCritic.Web.Controllers.API;
 [Authorize]
 public class ConferenceController : BaseLeagueController
 {
-    private readonly IClock _clock;
     private readonly ILogger<ConferenceController> _logger;
     private readonly EnvironmentConfiguration _environmentConfiguration;
 
     public ConferenceController(IClock clock, ILogger<ConferenceController> logger, FantasyCriticUserManager userManager, FantasyCriticService fantasyCriticService,
         InterLeagueService interLeagueService, LeagueMemberService leagueMemberService, ConferenceService conferenceService, EnvironmentConfiguration environmentConfiguration,
         DiscordPushService discordPushService, IHubContext<UpdateHub> hubContext)
-        : base(userManager, fantasyCriticService, interLeagueService, leagueMemberService, conferenceService, discordPushService, hubContext)
+        : base(userManager, fantasyCriticService, interLeagueService, leagueMemberService, conferenceService, discordPushService, clock, hubContext)
     {
-        _clock = clock;
         _logger = logger;
         _environmentConfiguration = environmentConfiguration;
     }

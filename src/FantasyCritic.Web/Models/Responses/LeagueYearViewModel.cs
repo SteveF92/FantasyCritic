@@ -26,7 +26,7 @@ public class LeagueYearViewModel
         }
 
         var displayOrderDraftID = leagueYear.DraftForPublisherDisplayOrder.DraftID;
-        var activeDraftNextPublisher = DraftFunctions.GetDraftStatus(leagueYear)?.NextDraftPublisher;
+        var activeDraftNextPublisher = DraftFunctions.GetDraftStatus(leagueYear, currentDate)?.NextDraftPublisher;
         Publishers = leagueYear.Publishers
             .OrderBy(x => x.GetDraftPosition(displayOrderDraftID))
             .Select(x => new PublisherViewModel(leagueYear, x, currentDate, activeDraftNextPublisher, userIsInLeague, userIsInvitedToLeague, supplementalData.SystemWideValues, counterPickedByDictionary))
@@ -114,7 +114,7 @@ public class LeagueYearViewModel
         EligibilityOverrides = leagueYear.EligibilityOverrides.Select(x => new EligibilityOverrideViewModel(x, currentDate)).ToList();
         TagOverrides = leagueYear.TagOverrides.Select(x => new TagOverrideViewModel(x, currentDate)).ToList();
         SearchableSlots = leagueYear.Options.GetSearchableSlots().Select(x => new LeagueSlotViewModel(x)).ToList();
-        Drafts = leagueYear.Drafts.Select(d => new LeagueDraftViewModel(d, leagueYear, activeUsers, userIsManager, conferenceDraftsNotEnabled)).ToList();
+        Drafts = leagueYear.Drafts.Select(d => new LeagueDraftViewModel(d, leagueYear, activeUsers, currentDate, userIsManager, conferenceDraftsNotEnabled)).ToList();
         EnableBids = leagueYear.Options.EnableBids;
 
         ManagerMessages = supplementalData.ManagerMessages.Select(x => new ManagerMessageViewModel(x, x.IsDismissed(accessingUser))).OrderBy(x => x.Timestamp).ToList();
