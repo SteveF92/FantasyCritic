@@ -36,7 +36,6 @@ public class MultiDraftReadTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(2, 0),
         });
 
         return await league.GetLeagueYearAsync();

@@ -33,16 +33,12 @@ public class MultiDraftCrudTests : IntegrationTestBase
     // ── Helpers ─────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Creates a second draft on the fixture league and returns the updated snapshot.
-    /// Adds <paramref name="additionalStandardGames"/> to the league's slot count so the
-    /// draft count validation passes.
+    /// Creates another draft on the fixture league and returns the updated snapshot.
     /// </summary>
     private async Task<LeagueYearViewModel> CreateSecondDraftAsync(
         string name = "Draft 2",
         int gamesToDraft = 2,
-        int counterPicksToDraft = 0,
-        int additionalStandardGames = 2,
-        int additionalCounterPicks = 0)
+        int counterPicksToDraft = 0)
     {
         await _league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
         {
@@ -54,7 +50,6 @@ public class MultiDraftCrudTests : IntegrationTestBase
             CounterPicksToDraft = counterPicksToDraft,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(additionalStandardGames, additionalCounterPicks),
         });
 
         return await _league.GetLeagueYearAsync();
@@ -82,13 +77,12 @@ public class MultiDraftCrudTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task CreateLeagueDraft_WithAdditionalStandardGames_IncreasesLeagueSlotCount()
+    public async Task CreateLeagueDraft_LeavesTheLeaguesSlotsAlone()
     {
         await using var freshLeague = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(
             Factory, LeagueScenarios.Standard, NewUser);
 
         var before = await freshLeague.GetLeagueYearAsync();
-        var originalStandardGames = before.Settings.Slots.StandardGameSlots.Count;
 
         await freshLeague.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
         {
@@ -100,11 +94,14 @@ public class MultiDraftCrudTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(3, 0),
         });
 
         var after = await freshLeague.GetLeagueYearAsync();
-        Assert.That(after.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(originalStandardGames + 3));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(after.Settings.Slots.StandardGameSlots.Select(s => s.LeagueSlotID), Is.EqualTo(before.Settings.Slots.StandardGameSlots.Select(s => s.LeagueSlotID)));
+            Assert.That(after.Settings.Slots.CounterPickSlots.Select(s => s.LeagueSlotID), Is.EqualTo(before.Settings.Slots.CounterPickSlots.Select(s => s.LeagueSlotID)));
+        }
     }
 
     // ── EditLeagueDraft ──────────────────────────────────────────────────────
@@ -163,7 +160,7 @@ public class MultiDraftCrudTests : IntegrationTestBase
     [Test]
     public async Task EditLeagueDraft_GamesToDraft_UpdatesSuccessfully()
     {
-        var after = await CreateSecondDraftAsync("Count Draft", gamesToDraft: 1, additionalStandardGames: 3);
+        var after = await CreateSecondDraftAsync("Count Draft", gamesToDraft: 1);
         var draft = after.Drafts.First(d => d.Name == "Count Draft");
 
         await _league.Manager.LeagueManager.EditLeagueDraftAsync(new EditLeagueDraftRequest

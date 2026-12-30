@@ -23,7 +23,7 @@ public class StartDraftSlotTests
         }
 
         var leagueYear = scenario.WithDraft(gamesInSecondDraft, 0, PlayStatus.NotStartedDraft).Build();
-        return DraftFunctions.GetStartDraftResult(leagueYear, leagueYear.Drafts[1], [], true, false)
+        return DraftFunctions.GetStartDraftResult(leagueYear, leagueYear.Drafts[1], [], true, false, GetDraftStatusTestBuilder.CurrentDate)
             .Where(x => x.Contains("remaining"))
             .ToList();
     }

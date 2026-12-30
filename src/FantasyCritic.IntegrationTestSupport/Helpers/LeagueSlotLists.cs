@@ -45,29 +45,62 @@ public static class LeagueSlotLists
 
     /// <summary>
     /// The request that keeps these slots as they are. The lists are copied, so changing them leaves the response
-    /// model alone.
+    /// model alone. A slot tied to a draft needs the league's <paramref name="drafts"/>, because responses name a draft
+    /// by ID and requests by number.
     /// </summary>
-    public static LeagueSlotListsRequest ToRequest(this LeagueSlotListsViewModel slots) =>
-        new()
+    public static LeagueSlotListsRequest ToRequest(this LeagueSlotListsViewModel slots, IEnumerable<LeagueDraftViewModel>? drafts = null)
+    {
+        var draftList = drafts?.ToList();
+        return new LeagueSlotListsRequest
         {
-            StandardGameSlots = slots.StandardGameSlots.Select(ToRequest).ToList(),
-            CounterPickSlots = slots.CounterPickSlots.Select(ToRequest).ToList(),
+            StandardGameSlots = slots.StandardGameSlots.Select(x => x.ToRequest(draftList)).ToList(),
+            CounterPickSlots = slots.CounterPickSlots.Select(x => x.ToRequest(draftList)).ToList(),
         };
+    }
 
-    public static LeagueSlotRequest ToRequest(this LeagueSlotViewModel slot) =>
+    public static LeagueSlotRequest ToRequest(this LeagueSlotViewModel slot, IReadOnlyList<LeagueDraftViewModel>? drafts = null) =>
         new()
         {
             LeagueSlotID = slot.LeagueSlotID,
             SlotName = slot.SlotName,
-            Requirements = new LeagueSlotRequirementsViewModel { RequiredTags = slot.Requirements.RequiredTags.ToList() },
+            SlotShortName = slot.SlotShortName,
+            SlotDescription = slot.SlotDescription,
+            SlotColor = slot.SlotColor,
+            UsesCustomScores = slot.UsesCustomScores,
+            OpensStartingWithDraftNumber = GetDraftNumber(slot, drafts),
+            CanBeFilledStartingOnDate = slot.CanBeFilledStartingOnDate,
+            CannotBeFilledStartingOnDate = slot.CannotBeFilledStartingOnDate,
+            Requirements = new LeagueSlotRequirementsViewModel
+            {
+                RequiredTags = slot.Requirements.RequiredTags.ToList(),
+                BannedTags = slot.Requirements.BannedTags.ToList(),
+                MustBeReleasedAfterOrOnDate = slot.Requirements.MustBeReleasedAfterOrOnDate,
+                MustBeReleasedBeforeOrOnDate = slot.Requirements.MustBeReleasedBeforeOrOnDate,
+            },
         };
 
-    public static bool IsSpecial(this LeagueSlotViewModel slot) => slot.Requirements.RequiredTags.Count > 0;
+    private static int? GetDraftNumber(LeagueSlotViewModel slot, IReadOnlyList<LeagueDraftViewModel>? drafts)
+    {
+        if (slot.OpensStartingWithDraftID is null)
+        {
+            return null;
+        }
 
-    public static bool IsSpecial(this LeagueSlotRequest slot) => slot.Requirements.RequiredTags.Count > 0;
+        var draft = drafts?.SingleOrDefault(x => x.DraftID == slot.OpensStartingWithDraftID)
+            ?? throw new InvalidOperationException($"Slot {slot.LeagueSlotID} is tied to a draft, so its request needs the league's drafts.");
+        return draft.DraftNumber;
+    }
+
+    public static bool IsSpecial(this LeagueSlotViewModel slot) => IsSpecial(slot.UsesCustomScores, slot.Requirements);
+
+    public static bool IsSpecial(this LeagueSlotRequest slot) => IsSpecial(slot.UsesCustomScores, slot.Requirements);
+
+    private static bool IsSpecial(bool usesCustomScores, LeagueSlotRequirementsViewModel requirements) =>
+        usesCustomScores || requirements.RequiredTags.Count > 0 || requirements.BannedTags.Count > 0 ||
+        requirements.MustBeReleasedAfterOrOnDate.HasValue || requirements.MustBeReleasedBeforeOrOnDate.HasValue;
 
     /// <summary>
-    /// The standard slots that require tags, in slot order.
+    /// The standard slots that don't take every game or don't score normally, in slot order.
     /// </summary>
     public static IReadOnlyList<LeagueSlotViewModel> SpecialSlots(this LeagueSlotListsViewModel slots) =>
         slots.StandardGameSlots.Where(IsSpecial).ToList();

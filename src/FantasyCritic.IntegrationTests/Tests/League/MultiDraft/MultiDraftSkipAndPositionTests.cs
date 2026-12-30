@@ -52,8 +52,8 @@ internal static class MultiDraftTestScenario
             CounterPicksToDraft = counterPicksToDraft,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(additionalStandardGames, additionalCounterPicks),
         });
+        await SlotTestHelpers.AddSlotsAsync(league, additionalStandardGames, additionalCounterPicks);
     }
 
     public static async Task SetDraft2OrderAsync(LeagueFixture league)

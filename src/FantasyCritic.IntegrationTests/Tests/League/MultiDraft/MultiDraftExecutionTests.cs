@@ -121,7 +121,7 @@ public class MultiDraftSecondDraftExecutionTests : IntegrationTestBase
         _league = await LeagueFixtureBuilder.CreateAndStartDraftAsync(Factory, TwoPlayerScenario, NewUser);
         await _league.DraftToCompletionAsync();
 
-        // Create a second draft adding 2 more std slots + 1 more CP slot per publisher.
+        // Create a second draft, and add the 2 std slots + 1 CP slot per publisher that it fills.
         await _league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
         {
             LeagueID = _league.LeagueID,
@@ -132,8 +132,8 @@ public class MultiDraftSecondDraftExecutionTests : IntegrationTestBase
             CounterPicksToDraft = 1,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(2, 1),
         });
+        await SlotTestHelpers.AddSlotsAsync(_league, 2, 1);
 
         var preSnapshot = await _league.GetLeagueYearAsync();
         var draft2 = preSnapshot.Drafts.Single(d => d.DraftNumber == 2);

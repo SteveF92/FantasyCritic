@@ -190,8 +190,8 @@ public class RemovePublisherTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(1, 0),
         });
+        await SlotTestHelpers.AddSlotsAsync(_multiDraftLeague, 1, 0);
         await LeagueTestHelpers.SetDraftOrderAsync(manager, _multiDraftLeague.LeagueID, _multiDraftLeague.Year,
             _multiDraftLeague.Publishers.Select(x => x.PublisherID).ToList());
         await manager.LeagueManager.StartDraftAsync(new StartDraftRequest

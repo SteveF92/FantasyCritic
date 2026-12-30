@@ -126,7 +126,8 @@ public static class SlotTestHelpers
 
     public static async Task EditSettingsAsync(LeagueFixture league, Action<LeagueYearSettingsRequest> change)
     {
-        var settings = (await league.Manager.League.GetLeagueYearOptionsAsync(league.LeagueID, league.Year)).ToRequest();
+        var drafts = (await league.GetLeagueYearAsync()).Drafts;
+        var settings = (await league.Manager.League.GetLeagueYearOptionsAsync(league.LeagueID, league.Year)).ToRequest(drafts);
         change(settings);
         await league.Manager.LeagueManager.EditLeagueYearSettingsAsync(new EditLeagueYearRequest
         {
@@ -138,6 +139,24 @@ public static class SlotTestHelpers
         });
     }
 
+    /// <summary>
+    /// Adds regular slots after the league's existing ones, through Edit League.
+    /// </summary>
+    public static Task AddSlotsAsync(LeagueFixture league, int standardGames, int counterPicks) =>
+        EditSettingsAsync(league, settings =>
+        {
+            var newSlots = LeagueSlotLists.New(standardGames, counterPicks);
+            foreach (var slot in newSlots.StandardGameSlots)
+            {
+                settings.Slots.StandardGameSlots.Add(slot);
+            }
+
+            foreach (var slot in newSlots.CounterPickSlots)
+            {
+                settings.Slots.CounterPickSlots.Add(slot);
+            }
+        });
+
     public static PublisherViewModel GetPublisher(LeagueYearViewModel leagueYear, Guid publisherID) =>
         leagueYear.Publishers.Single(p => p.PublisherID == publisherID);
 
@@ -148,7 +167,31 @@ public static class SlotTestHelpers
         publisher.GameSlots.Single(s => !s.LeagueSlot.CounterPick && s.LeagueSlot.SlotNumber == slotNumber);
 
     /// <summary>
-    /// Where every game sits, as "slot number, or 'CP n', plus the required tags of a special slot", keyed by publisher
+    /// The publisher rearranges its games. The request has to list every slot, so slots the test doesn't name keep
+    /// what they have. Slots are named as <see cref="DescribeSlot(PublisherSlotViewModel)"/> does.
+    /// </summary>
+    public static async Task ReorderAsync(LeagueFixture league, TestPublisher publisher, IReadOnlyDictionary<string, Guid?> changedSlots)
+    {
+        var slots = GetPublisher(await league.GetLeagueYearAsync(), publisher.PublisherID).GameSlots;
+        var unknownSlots = changedSlots.Keys.Except(slots.Select(DescribeSlot)).ToList();
+        if (unknownSlots.Count > 0)
+        {
+            throw new ArgumentException($"The league has no slot '{unknownSlots[0]}'.");
+        }
+
+        await publisher.Session.League.ReorderPublisherGamesAsync(new ReorderPublisherGamesRequest
+        {
+            PublisherID = publisher.PublisherID,
+            SlotStates = slots.Select(s => new PublisherSlotStateRequest
+            {
+                LeagueSlotID = s.LeagueSlot.LeagueSlotID,
+                PublisherGameID = changedSlots.TryGetValue(DescribeSlot(s), out var gameID) ? gameID : s.PublisherGame?.PublisherGameID,
+            }).ToList(),
+        });
+    }
+
+    /// <summary>
+    /// Where every game sits, as "slot number, or 'CP n', plus the slot's required tags", keyed by publisher
     /// game ID. Two snapshots compare equal when nothing moved.
     /// </summary>
     public static IReadOnlyDictionary<Guid, string> GetPlacements(LeagueYearViewModel leagueYear) =>
@@ -162,7 +205,7 @@ public static class SlotTestHelpers
     public static string DescribeSlot(LeagueSlotViewModel leagueSlot)
     {
         var number = leagueSlot.CounterPick ? $"CP {leagueSlot.SlotNumber}" : leagueSlot.SlotNumber.ToString();
-        if (!leagueSlot.IsSpecial())
+        if (leagueSlot.Requirements.RequiredTags.Count == 0)
         {
             return number;
         }

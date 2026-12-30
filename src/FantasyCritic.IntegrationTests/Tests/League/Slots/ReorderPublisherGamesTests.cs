@@ -10,7 +10,7 @@ using static FantasyCritic.IntegrationTests.Helpers.SlotTestHelpers;
 namespace FantasyCritic.IntegrationTests.Tests.League.Slots;
 
 /// <summary>
-/// ReorderPublisherGames, which takes slot ID to game for every standard slot, as the publisher page sends it.
+/// ReorderPublisherGames, which takes every slot and the game it should have, as the publisher page sends it.
 /// Swaps go through a transient state where two games want one slot, and a game can't be moved into a special slot
 /// it doesn't fit unless the league allows it.
 /// </summary>
@@ -56,12 +56,12 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
 
-        await ReorderAsync(roster, new Dictionary<int, Guid?>
+        await ReorderAsync(league, roster.Publisher, new Dictionary<string, Guid?>
         {
-            [0] = roster.RegularSlotNewGame.PublisherGameID,
-            [1] = roster.Remake.PublisherGameID,
-            [2] = null,
-            [3] = roster.SpecialSlotNewGame.PublisherGameID,
+            ["0"] = roster.RegularSlotNewGame.PublisherGameID,
+            ["1"] = roster.Remake.PublisherGameID,
+            ["2"] = null,
+            ["3 (NewGame)"] = roster.SpecialSlotNewGame.PublisherGameID,
         });
 
         var after = await league.GetLeagueYearAsync();
@@ -82,12 +82,12 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
 
-        await ReorderAsync(roster, new Dictionary<int, Guid?>
+        await ReorderAsync(league, roster.Publisher, new Dictionary<string, Guid?>
         {
-            [0] = null,
-            [1] = roster.RegularSlotNewGame.PublisherGameID,
-            [2] = roster.Remake.PublisherGameID,
-            [3] = roster.SpecialSlotNewGame.PublisherGameID,
+            ["0"] = null,
+            ["1"] = roster.RegularSlotNewGame.PublisherGameID,
+            ["2"] = roster.Remake.PublisherGameID,
+            ["3 (NewGame)"] = roster.SpecialSlotNewGame.PublisherGameID,
         });
 
         var after = await league.GetLeagueYearAsync();
@@ -107,12 +107,12 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         var roster = await BuildRosterAsync();
         await using var league = roster.League;
 
-        await ReorderAsync(roster, new Dictionary<int, Guid?>
+        await ReorderAsync(league, roster.Publisher, new Dictionary<string, Guid?>
         {
-            [0] = roster.Remake.PublisherGameID,
-            [1] = roster.SpecialSlotNewGame.PublisherGameID,
-            [2] = null,
-            [3] = roster.RegularSlotNewGame.PublisherGameID,
+            ["0"] = roster.Remake.PublisherGameID,
+            ["1"] = roster.SpecialSlotNewGame.PublisherGameID,
+            ["2"] = null,
+            ["3 (NewGame)"] = roster.RegularSlotNewGame.PublisherGameID,
         });
 
         var after = await league.GetLeagueYearAsync();
@@ -133,7 +133,7 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         await using var league = roster.League;
         var before = GetPlacements(await league.GetLeagueYearAsync());
 
-        var exception = Assert.ThrowsAsync<ApiException>(() => ReorderAsync(roster, SwapRemakeIntoSpecialSlot(roster)));
+        var exception = Assert.ThrowsAsync<ApiException>(() => ReorderAsync(league, roster.Publisher, SwapRemakeIntoSpecialSlot(roster)));
 
         var after = await league.GetLeagueYearAsync();
         using (Assert.EnterMultipleScope())
@@ -150,7 +150,7 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         await using var league = roster.League;
         await EditSettingsAsync(league, s => s.AllowMoveIntoIneligible = true);
 
-        await ReorderAsync(roster, SwapRemakeIntoSpecialSlot(roster));
+        await ReorderAsync(league, roster.Publisher, SwapRemakeIntoSpecialSlot(roster));
 
         var after = await league.GetLeagueYearAsync();
         var remakeSlot = GetSlotOf(after, roster.Remake.PublisherGameID);
@@ -164,22 +164,11 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         AssertSlotsAreConsistent(after);
     }
 
-    private static Dictionary<int, Guid?> SwapRemakeIntoSpecialSlot(Roster roster) => new()
+    private static Dictionary<string, Guid?> SwapRemakeIntoSpecialSlot(Roster roster) => new()
     {
-        [0] = roster.SpecialSlotNewGame.PublisherGameID,
-        [1] = roster.RegularSlotNewGame.PublisherGameID,
-        [2] = null,
-        [3] = roster.Remake.PublisherGameID,
+        ["0"] = roster.SpecialSlotNewGame.PublisherGameID,
+        ["1"] = roster.RegularSlotNewGame.PublisherGameID,
+        ["2"] = null,
+        ["3 (NewGame)"] = roster.Remake.PublisherGameID,
     };
-
-    private static async Task ReorderAsync(Roster roster, Dictionary<int, Guid?> slotStates)
-    {
-        var leagueYear = await roster.League.GetLeagueYearAsync();
-        var publisher = leagueYear.Publishers.Single(x => x.PublisherID == roster.Publisher.PublisherID);
-        await roster.Publisher.Session.League.ReorderPublisherGamesAsync(new ReorderPublisherGamesRequest
-        {
-            PublisherID = roster.Publisher.PublisherID,
-            SlotStates = slotStates.ToDictionary(x => GetStandardSlot(publisher, x.Key).LeagueSlot!.LeagueSlotID.ToString(), x => x.Value),
-        });
-    }
 }

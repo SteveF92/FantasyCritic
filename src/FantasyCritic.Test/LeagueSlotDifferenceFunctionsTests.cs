@@ -353,9 +353,9 @@ public class LeagueSlotDifferenceFunctionsTests
             [nameof(LeagueSlot.RequiredTags)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 0, requiredTags: [_remake]),
             [nameof(LeagueSlot.BannedTags)] = TestSlotCreationUtilities.BuildSlot(slotID, false, 0, bannedTags: [_remake]),
         };
-        //Requirements and LeagueTags only group settings that are already listed above.
+        //The rest only group settings that are already listed above, or are worked out from them.
         string[] notSettings = [nameof(LeagueSlot.LeagueSlotID), nameof(LeagueSlot.CounterPick), nameof(LeagueSlot.IsSpecial),
-            nameof(LeagueSlot.Requirements), nameof(LeagueSlot.LeagueTags)];
+            nameof(LeagueSlot.LimitsWhenItCanBeFilled), nameof(LeagueSlot.Requirements), nameof(LeagueSlot.LeagueTags)];
         var settings = typeof(LeagueSlot).GetProperties().Select(x => x.Name).Except(notSettings);
 
         using (Assert.EnterMultipleScope())

@@ -7,8 +7,8 @@ using NUnit.Framework;
 namespace FantasyCritic.IntegrationTests.Tests.League.MultiDraft;
 
 /// <summary>
-/// Adding a second draft that adds slots to a drafted roster with special slots. The new slots go after the existing
-/// ones, so no game moves, including the games in the special slots.
+/// Adding slots for a second draft to a drafted roster with special slots. The new slots go after the existing ones, so
+/// no game moves, including the games in the special slots.
 /// </summary>
 [TestFixture]
 public class SlotReassignmentTests : IntegrationTestBase
@@ -40,7 +40,7 @@ public class SlotReassignmentTests : IntegrationTestBase
     };
 
     [Test]
-    public async Task CreateLeagueDraft_WithSlotExpansion_KeepsEveryGameInItsSlot()
+    public async Task AddingSlotsForASecondDraft_KeepsEveryGameInItsSlot()
     {
         await using var league = await LeagueFixtureBuilder.CreateAndStartDraftAsync(
             Factory, SpecialSlotExpansion, NewUser);
@@ -62,8 +62,8 @@ public class SlotReassignmentTests : IntegrationTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(5, 0),
         });
+        await SlotTestHelpers.AddSlotsAsync(league, 5, 0);
 
         var after = await league.GetLeagueYearAsync();
         var publisherAfter = after.Publishers.Single(p => p.PublisherID == publisher.PublisherID);

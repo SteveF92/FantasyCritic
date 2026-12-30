@@ -132,9 +132,9 @@ public class CounterPicksMustBeFromThisDraftTests : IntegrationTestBase
             CounterPicksToDraft = 1,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(2, 1),
             CounterPicksMustBeFromThisDraft = true,
         });
+        await SlotTestHelpers.AddSlotsAsync(league, 2, 1);
 
         var preSnapshot = await league.GetLeagueYearAsync();
         var draft2 = preSnapshot.Drafts.Single(d => d.DraftNumber == 2);

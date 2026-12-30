@@ -670,8 +670,8 @@ public sealed class LeagueSettingsTests : UiTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(1, 1),
         });
+        await SlotTestHelpers.AddSlotsAsync(league, 1, 1);
         var publisherNames = (await league.GetLeagueYearAsync()).Publishers.Select(publisher => publisher.PublisherName);
 
         var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
@@ -707,8 +707,8 @@ public sealed class LeagueSettingsTests : UiTestBase
             CounterPicksToDraft = 0,
             StandardGameDraftOrderMode = "Snake",
             CounterPickDraftOrderMode = "Snake",
-            AdditionalSlots = LeagueSlotLists.New(1, 0),
         });
+        await SlotTestHelpers.AddSlotsAsync(league, 1, 0);
         var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
         var reminder = page.Locator("#unfilledSlotsReminder");
         await Expect(page.GetByText("Draft 2: Later Draft")).ToBeVisibleAsync();

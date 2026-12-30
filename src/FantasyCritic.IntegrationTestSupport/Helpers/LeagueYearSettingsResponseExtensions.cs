@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using FantasyCritic.ApiClient;
 
@@ -7,14 +8,15 @@ public static class LeagueYearSettingsResponseExtensions
 {
     /// <summary>
     /// The request that saves these settings unchanged, for tests that read a league's options, change some, and send
-    /// them back. The lists are copied, so changing the request's lists leaves the response model alone.
+    /// them back. The lists are copied, so changing the request's lists leaves the response model alone. A league with
+    /// slots tied to drafts needs its <paramref name="drafts"/> too.
     /// </summary>
-    public static LeagueYearSettingsRequest ToRequest(this LeagueYearSettingsResponse settings) =>
+    public static LeagueYearSettingsRequest ToRequest(this LeagueYearSettingsResponse settings, IEnumerable<LeagueDraftViewModel>? drafts = null) =>
         new()
         {
             Year = settings.Year,
             LeagueYearName = settings.LeagueYearName,
-            Slots = settings.Slots.ToRequest(),
+            Slots = settings.Slots.ToRequest(drafts),
             UnrestrictedReleaseStatusDroppableGames = settings.UnrestrictedReleaseStatusDroppableGames,
             WillNotReleaseDroppableGames = settings.WillNotReleaseDroppableGames,
             WillReleaseDroppableGames = settings.WillReleaseDroppableGames,
