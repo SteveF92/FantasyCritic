@@ -210,8 +210,8 @@ public class PublisherService
     {
         var currentDate = _clock.GetToday();
         var requestedPositionsWithGames = slotStates.Where(x => x.Value is not null).ToList();
-        var gameDictionary = publisher.PublisherGames.Where(x => !x.CounterPick).ToDictionary(x => x);
-        var slotDictionary = publisher.GetPublisherSlots(leagueYear).Where(x => !x.CounterPick).ToDictionary(x => x.LeagueSlot.LeagueSlotID);
+        var gameDictionary = publisher.PublisherGames.ToDictionary(x => x);
+        var slotDictionary = publisher.GetPublisherSlots(leagueYear).ToDictionary(x => x.LeagueSlot.LeagueSlotID);
         foreach (var requestedSlotState in requestedPositionsWithGames)
         {
             var moveIntoSlot = slotDictionary.GetValueOrDefault(requestedSlotState.Key.LeagueSlotID);
@@ -221,6 +221,11 @@ public class PublisherService
             }
 
             var game = gameDictionary[requestedSlotState.Value!];
+            if (game.CounterPick != moveIntoSlot.CounterPick)
+            {
+                return Result.Failure("Invalid movement.");
+            }
+
             var currentSlot = slotDictionary[game.LeagueSlotID];
             //The request includes games that are staying where they are, and those are allowed to be in a slot that has since closed.
             var gameIsMoving = !currentSlot.LeagueSlot.Equals(moveIntoSlot.LeagueSlot);

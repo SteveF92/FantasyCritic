@@ -1,15 +1,11 @@
 <template>
   <span class="game-name-column" :class="{ 'model-game-name-column': modelLine }">
     <span class="game-name-side">
-      <b-button
-        v-if="moveMode && publisherGame && !heldSlot && gameSlot && !gameSlot.leagueSlot.counterPick"
-        variant="danger"
-        class="move-button outlined-text position-relative me-1"
-        @click="holdGame">
+      <b-button v-if="gameCanMove" variant="danger" class="move-button outlined-text position-relative me-1" @click="holdGame">
         Move
         <span v-if="publisherGame" class="visually-hidden">{{ publisherGame.gameName }}</span>
       </b-button>
-      <b-button v-if="heldSlot && gameSlot && !gameSlot.leagueSlot.counterPick" variant="success" class="move-button outlined-text me-1" @click="placeGame">Here</b-button>
+      <b-button v-if="heldGameCanMoveHere" variant="success" class="move-button outlined-text me-1" @click="placeGame">Here</b-button>
       <slotTypeBadge v-if="!hideBadge && gameSlot && (hasSpecialSlots || gameSlot.leagueSlot.counterPick)" :league-slot="gameSlot.leagueSlot"></slotTypeBadge>
       <b-popover v-if="!gameSlot" placement="top" title="Dropped" teleport-to="body">
         <template #target>
@@ -170,7 +166,16 @@ export default defineComponent({
     hideBadge: { type: Boolean }
   },
   computed: {
-    ...mapState(usePublisherStore, ['moveMode', 'heldSlot']),
+    ...mapState(usePublisherStore, ['moveMode', 'heldSlot', 'counterPicksCanMove']),
+    gameCanMove(): boolean {
+      if (!this.moveMode || this.heldSlot || !this.publisherGame || !this.gameSlot) {
+        return false;
+      }
+      return !this.gameSlot.leagueSlot.counterPick || this.counterPicksCanMove;
+    },
+    heldGameCanMoveHere(): boolean {
+      return !!this.heldSlot && !!this.gameSlot && this.heldSlot.leagueSlot.counterPick === this.gameSlot.leagueSlot.counterPick;
+    },
     supportedYear(): GameTableLeagueYear['supportedYear'] {
       return this.leagueYear.supportedYear;
     },

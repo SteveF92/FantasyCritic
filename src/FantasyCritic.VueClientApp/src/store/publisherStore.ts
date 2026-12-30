@@ -4,6 +4,7 @@ import { isNoAnswer, leagueClient, LeagueYearViewModel, PublisherSlotViewModel, 
 import { useAuthStore } from '@/store/authStore';
 import { getApiErrorMessage } from '@/utilities/apiError';
 import { deepClone } from '@/utilities/deepClone';
+import { slotHasRequirements } from '@/utilities/leagueSlots';
 
 interface PublisherStoreState {
   requestedPublisherID: string | null;
@@ -43,6 +44,9 @@ export const usePublisherStore = defineStore('publisher', {
       const authStore = useAuthStore();
       return !!authStore.userInfo && state.publisher?.userID === authStore.userInfo.userID;
     },
+    // Regular counter pick slots are all the same, so there is nothing to gain by moving between them.
+    counterPicksCanMove: (state): boolean =>
+      state.editableGameSlots?.some(({ leagueSlot }) => leagueSlot.counterPick && (leagueSlot.usesCustomScores || slotHasRequirements(leagueSlot.requirements))) ?? false,
     hasFormerGames: (state) => (state.publisher?.formerGames.length ?? 0) > 0
   },
   actions: {
@@ -82,10 +86,7 @@ export const usePublisherStore = defineStore('publisher', {
 
       const request: ReorderPublisherGamesRequest = {
         publisherID: this.publisher.publisherID,
-        // TODO: NJsonSchema's TypeScript generator drops nullability on dictionary values, so slotStates is typed
-        // { [key: string]: string } though the server takes Dictionary<Guid, Guid?>. Remove this cast by changing
-        // SlotStates to a list of { LeagueSlotID, PublisherGameID? } records, a breaking API change.
-        slotStates: this.desiredPositions as ReorderPublisherGamesRequest['slotStates']
+        slotStates: Object.entries(this.desiredPositions).map(([leagueSlotID, publisherGameID]) => ({ leagueSlotID, publisherGameID: publisherGameID ?? undefined }))
       };
 
       // False once the user has gone to another publisher.
@@ -190,9 +191,8 @@ export const usePublisherStore = defineStore('publisher', {
         throw new Error('No games to set positions for.');
       }
 
-      const standardSlotsOnly = this.editableGameSlots.filter((x) => !x.leagueSlot.counterPick);
       this.desiredPositions = {};
-      for (const slot of standardSlotsOnly) {
+      for (const slot of this.editableGameSlots) {
         if (!slot.leagueSlot) {
           throw new Error('Invalid slot selected');
         }

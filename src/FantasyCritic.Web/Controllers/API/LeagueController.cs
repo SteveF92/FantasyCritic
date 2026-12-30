@@ -1681,24 +1681,24 @@ public class LeagueController : BaseLeagueController
         return Ok();
     }
 
-    private static Result<IReadOnlyDictionary<LeagueSlot, PublisherGame?>> MapDesiredSlotStates(Dictionary<Guid, Guid?> requestedSlotStates, LeagueYear leagueYear, Publisher publisher)
+    private static Result<IReadOnlyDictionary<LeagueSlot, PublisherGame?>> MapDesiredSlotStates(IReadOnlyList<PublisherSlotStateRequest> requestedSlotStates, LeagueYear leagueYear, Publisher publisher)
     {
-        //For the time being, only standard games can move slots
-        var standardSlotsByID = leagueYear.Options.StandardGameSlots.ToDictionary(x => x.LeagueSlotID);
-        var standardGamesByID = publisher.PublisherGames.Where(x => !x.CounterPick).ToDictionary(x => x.PublisherGameID);
+        var slotsByID = leagueYear.Options.LeagueSlotDictionary;
+        var gamesByID = publisher.PublisherGames.ToDictionary(x => x.PublisherGameID);
 
-        //The request must be a complete rearrangement: every standard slot, and every standard game exactly once.
-        var requestedGameIDs = requestedSlotStates.Values.Where(x => x.HasValue).Select(x => x!.Value).ToList();
-        bool coversEverySlot = requestedSlotStates.Keys.ToHashSet().SetEquals(standardSlotsByID.Keys);
-        bool placesEveryGameOnce = requestedGameIDs.Count == standardGamesByID.Count && requestedGameIDs.ToHashSet().SetEquals(standardGamesByID.Keys);
-        if (!coversEverySlot || !placesEveryGameOnce)
+        //The request must be a complete rearrangement: every slot and every game, exactly once.
+        var requestedSlotIDs = requestedSlotStates.Select(x => x.LeagueSlotID).ToList();
+        var requestedGameIDs = requestedSlotStates.Where(x => x.PublisherGameID.HasValue).Select(x => x.PublisherGameID!.Value).ToList();
+        bool coversEverySlotOnce = requestedSlotIDs.Count == slotsByID.Count && requestedSlotIDs.ToHashSet().SetEquals(slotsByID.Keys);
+        bool placesEveryGameOnce = requestedGameIDs.Count == gamesByID.Count && requestedGameIDs.ToHashSet().SetEquals(gamesByID.Keys);
+        if (!coversEverySlotOnce || !placesEveryGameOnce)
         {
             return Result.Failure<IReadOnlyDictionary<LeagueSlot, PublisherGame?>>("Invalid movement. Please refresh the page and try again.");
         }
 
         Dictionary<LeagueSlot, PublisherGame?> slotStates = requestedSlotStates.ToDictionary(
-            x => standardSlotsByID[x.Key],
-            x => x.Value.HasValue ? standardGamesByID[x.Value.Value] : null);
+            x => slotsByID[x.LeagueSlotID],
+            x => x.PublisherGameID.HasValue ? gamesByID[x.PublisherGameID.Value] : null);
         return Result.Success<IReadOnlyDictionary<LeagueSlot, PublisherGame?>>(slotStates);
     }
 
