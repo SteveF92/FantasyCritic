@@ -1,6 +1,7 @@
 namespace FantasyCritic.Lib.Domain.Requests;
 
 public record DraftParameters(
+    Guid DraftID,
     string? Name,
     LocalDate? ScheduledDate,
     int GamesToDraft,

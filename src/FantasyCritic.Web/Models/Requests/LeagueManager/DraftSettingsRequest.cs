@@ -11,10 +11,10 @@ public record DraftSettingsRequest(
     string StandardGameDraftOrderMode,
     string CounterPickDraftOrderMode)
 {
-    public DraftParameters ToDomain(int draftIndex)
+    public DraftParameters ToDomain(int draftIndex, Guid draftID)
     {
         string resolvedName = Name ?? (draftIndex == 0 ? "Initial Draft" : $"Draft {draftIndex + 1}");
-        return new DraftParameters(resolvedName, ScheduledDate, GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
+        return new DraftParameters(draftID, resolvedName, ScheduledDate, GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
             DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode));
     }
 }

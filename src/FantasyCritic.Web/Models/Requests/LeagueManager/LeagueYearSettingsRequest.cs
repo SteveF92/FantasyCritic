@@ -159,7 +159,7 @@ public class LeagueYearSettingsRequest
         return Result.Success();
     }
 
-    public Result<LeagueYearParameters> ToDomain(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    public Result<LeagueYearParameters> ToDomain(IReadOnlyDictionary<int, Guid> draftIDsByNumber, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
         var requestValid = IsValid();
         if (requestValid.IsFailure)
@@ -199,12 +199,12 @@ public class LeagueYearSettingsRequest
 
         var leagueTags = Tags.ToDomain(tagDictionary);
 
-        var standardGameSlots = LeagueSlotRequest.ToDomain(Slots.StandardGameSlots, false, tagDictionary);
+        var standardGameSlots = LeagueSlotRequest.ToDomain(Slots.StandardGameSlots, false, draftIDsByNumber, tagDictionary);
         if (standardGameSlots.IsFailure)
         {
             return Result.Failure<LeagueYearParameters>(standardGameSlots.Error);
         }
-        var counterPickSlots = LeagueSlotRequest.ToDomain(Slots.CounterPickSlots, true, tagDictionary);
+        var counterPickSlots = LeagueSlotRequest.ToDomain(Slots.CounterPickSlots, true, draftIDsByNumber, tagDictionary);
         if (counterPickSlots.IsFailure)
         {
             return Result.Failure<LeagueYearParameters>(counterPickSlots.Error);
@@ -224,13 +224,14 @@ public class LeagueYearSettingsRequest
             return Result.Failure<NewLeagueYearParameters>(requestValid.Error);
         }
 
-        var leagueYearParameters = ToDomain(tagDictionary);
+        var draftParams = drafts.Select((d, i) => d.ToDomain(i, Guid.NewGuid())).ToList();
+        var draftIDsByNumber = draftParams.Select((draft, index) => (draft.DraftID, DraftNumber: index + 1)).ToDictionary(x => x.DraftNumber, x => x.DraftID);
+        var leagueYearParameters = ToDomain(draftIDsByNumber, tagDictionary);
         if (leagueYearParameters.IsFailure)
         {
             return Result.Failure<NewLeagueYearParameters>(leagueYearParameters.Error);
         }
 
-        var draftParams = drafts.Select((d, i) => d.ToDomain(i)).ToList();
         return new NewLeagueYearParameters(leagueYearParameters.Value, draftParams);
     }
 

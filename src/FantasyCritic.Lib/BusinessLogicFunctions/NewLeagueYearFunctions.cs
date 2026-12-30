@@ -31,7 +31,7 @@ public static class NewLeagueYearFunctions
     private static IReadOnlyList<LeagueDraft> BuildNewDrafts(LeagueYearKey leagueYearKey, IReadOnlyList<DraftParameters> drafts)
     {
         return drafts.Select((d, i) => new LeagueDraft(
-                Guid.NewGuid(), leagueYearKey, i + 1,
+                d.DraftID, leagueYearKey, i + 1,
                 d.Name ?? (i == 0 ? "Initial Draft" : $"Draft {i + 1}"),
                 d.ScheduledDate, d.GamesToDraft, d.CounterPicksToDraft, d.CounterPicksMustBeFromThisDraft,
                 d.StandardGameDraftOrderMode, d.CounterPickDraftOrderMode,
