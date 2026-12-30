@@ -30,16 +30,15 @@ public class GameSearchingService
 
         HashSet<MasterGame> myPublisherMasterGames = currentPublisher?.MyMasterGames ?? [];
 
+        LocalDate currentDate = _clock.GetToday();
+        var fillableSlots = GetOpenAndFillableStandardGameSlots(leagueYear, currentPublisher, currentDate);
+
         IReadOnlyList<MasterGameYear> masterGames = await _interLeagueService.GetMasterGameYears(year);
         List<PossibleMasterGameYear> possibleMasterGames = [];
-        var slots = Publisher.GetPublisherSlots(leagueYear, new List<PublisherGame>(), new List<PublisherGame>());
-        var openNonCounterPickSlots = slots.Where(x => !x.CounterPick && x.PublisherGame is null).OrderBy(x => x.SlotNumber).ToList();
-
-        LocalDate currentDate = _clock.GetToday();
         foreach (var masterGame in masterGames)
         {
             var eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame.MasterGame, currentDate);
-            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, openNonCounterPickSlots,
+            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, fillableSlots,
                 publisherMasterGames, myPublisherMasterGames, eligibilityFactors, currentDate, false);
             possibleMasterGames.Add(possibleMasterGame);
         }
@@ -98,24 +97,23 @@ public class GameSearchingService
             .Select(x => x.MasterGame!.MasterGame)
             .ToHashSet();
 
-        IReadOnlyList<PublisherSlot> openNonCounterPickSlots = new List<PublisherSlot>();
+        LocalDate currentDate = _clock.GetToday();
+        IReadOnlyList<PublisherSlot> fillableSlots = new List<PublisherSlot>();
         IReadOnlySet<MasterGame> myPublisherMasterGames = new HashSet<MasterGame>();
         if (currentPublisher is not null)
         {
             myPublisherMasterGames = currentPublisher.MyMasterGames;
-            var slots = currentPublisher.GetPublisherSlots(leagueYear);
-            openNonCounterPickSlots = slots.Where(x => !x.CounterPick && x.PublisherGame is null).OrderBy(x => x.SlotNumber).ToList();
+            fillableSlots = GetOpenAndFillableStandardGameSlots(leagueYear, currentPublisher, currentDate);
         }
 
         IReadOnlyList<MasterGameYear> masterGames = await _interLeagueService.GetMasterGameYears(leagueYear.Year);
         IReadOnlyList<MasterGameYear> matchingMasterGames = MasterGameSearching.SearchMasterGameYears(searchName, masterGames, false);
         List<PossibleMasterGameYear> possibleMasterGames = [];
 
-        LocalDate currentDate = _clock.GetToday();
         foreach (var masterGame in matchingMasterGames)
         {
             var eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame.MasterGame, currentDate);
-            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, openNonCounterPickSlots, publisherMasterGames,
+            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, fillableSlots, publisherMasterGames,
                 myPublisherMasterGames, eligibilityFactors, currentDate, currentPublisher is null);
             possibleMasterGames.Add(possibleMasterGame);
         }
@@ -136,14 +134,14 @@ public class GameSearchingService
         IReadOnlyList<MasterGameYear> masterGames = await _interLeagueService.GetMasterGameYears(leagueYear.Year);
         IReadOnlyList<MasterGameYear> matchingMasterGames = masterGames.OrderByDescending(x => x.DateAdjustedHypeFactor).ToList();
         List<PossibleMasterGameYear> possibleMasterGames = [];
-        var slots = currentPublisher.GetPublisherSlots(leagueYear);
-        var openNonCounterPickSlots = slots.Where(x => !x.CounterPick && x.PublisherGame is null).OrderBy(x => x.SlotNumber).ToList();
 
         LocalDate currentDate = _clock.GetToday();
+        var fillableSlots = GetOpenAndFillableStandardGameSlots(leagueYear, currentPublisher, currentDate);
+
         foreach (var masterGame in matchingMasterGames)
         {
             var eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame.MasterGame, currentDate);
-            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, openNonCounterPickSlots,
+            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, fillableSlots,
                 publisherMasterGames, myPublisherMasterGames, eligibilityFactors, currentDate, false);
 
             if (!possibleMasterGame.IsAvailable)
@@ -170,14 +168,14 @@ public class GameSearchingService
         IReadOnlyList<MasterGameYear> masterGames = await _interLeagueService.GetMasterGameYears(leagueYear.Year);
         IReadOnlyList<MasterGameYear> matchingMasterGames = masterGames.OrderByDescending(x => x.DateAdjustedHypeFactor).ToList();
         List<PossibleMasterGameYear> possibleMasterGames = [];
-        var slots = currentPublisher.GetPublisherSlots(leagueYear);
-        var openNonCounterPickSlots = slots.Where(x => !x.CounterPick && x.PublisherGame is null).OrderBy(x => x.SlotNumber).ToList();
 
         LocalDate currentDate = _clock.GetToday();
+        var fillableSlots = GetOpenAndFillableStandardGameSlots(leagueYear, currentPublisher, currentDate);
+
         foreach (var masterGame in matchingMasterGames)
         {
             var eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame.MasterGame, currentDate);
-            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, openNonCounterPickSlots,
+            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, fillableSlots,
                 publisherMasterGames, myPublisherMasterGames, eligibilityFactors, leagueSlot, currentDate);
 
             if (!possibleMasterGame.IsAvailable)
@@ -204,17 +202,17 @@ public class GameSearchingService
         IReadOnlyList<MasterGameYear> masterGameYears = await _interLeagueService.GetMasterGameYears(leagueYear.Year);
         var masterGamesForThisYear = masterGameYears.Where(x => x.Year == leagueYear.Year);
         var masterGameYearDictionary = masterGamesForThisYear.ToDictionary(x => x.MasterGame.MasterGameID, y => y);
-        var slots = currentPublisher.GetPublisherSlots(leagueYear);
-        var openNonCounterPickSlots = slots.Where(x => !x.CounterPick && x.PublisherGame is null).OrderBy(x => x.SlotNumber).ToList();
+
+        LocalDate currentDate = _clock.GetToday();
+        var fillableSlots = GetOpenAndFillableStandardGameSlots(leagueYear, currentPublisher, currentDate);
 
         List<PossibleMasterGameYear> possibleMasterGames = [];
-        LocalDate currentDate = _clock.GetToday();
         foreach (var queuedGame in queuedGames)
         {
             var masterGame = masterGameYearDictionary[queuedGame.MasterGame.MasterGameID];
 
             var eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame.MasterGame, currentDate);
-            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, openNonCounterPickSlots,
+            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, fillableSlots,
                 publisherMasterGames, myPublisherMasterGames, eligibilityFactors, currentDate, false);
             possibleMasterGames.Add(possibleMasterGame);
         }
@@ -238,16 +236,16 @@ public class GameSearchingService
         {
             return new List<PossibleMasterGameYear>();
         }
-        var publicBiddingMasterGameYears = publicBiddingGames.MasterGames.Select(m => m.MasterGameYear).ToList();
-        List<PossibleMasterGameYear> possibleMasterGames = [];
-        var slots = currentPublisher.GetPublisherSlots(leagueYear);
-        var openNonCounterPickSlots = slots.Where(x => !x.CounterPick && x.PublisherGame is null).OrderBy(x => x.SlotNumber).ToList();
 
         LocalDate currentDate = _clock.GetToday();
+        var fillableSlots = GetOpenAndFillableStandardGameSlots(leagueYear, currentPublisher, currentDate);
+
+        var publicBiddingMasterGameYears = publicBiddingGames.MasterGames.Select(m => m.MasterGameYear).ToList();
+        List<PossibleMasterGameYear> possibleMasterGames = [];
         foreach (var masterGame in publicBiddingMasterGameYears)
         {
             var eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame.MasterGame, currentDate);
-            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, openNonCounterPickSlots,
+            PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, fillableSlots,
                 publisherMasterGames, myPublisherMasterGames, eligibilityFactors, currentDate, false);
 
             if (!possibleMasterGame.IsAvailable)
@@ -292,5 +290,16 @@ public class GameSearchingService
 
         PossibleMasterGameYear possibleMasterGame = new PossibleMasterGameYear(masterGame, taken, alreadyOwned, isEligible, isEligibleInOpenSlot, isReleased, willReleaseStatus, hasScore);
         return possibleMasterGame;
+    }
+
+    private static List<PublisherSlot> GetOpenAndFillableStandardGameSlots(LeagueYear leagueYear, Publisher? publisher, LocalDate currentDate)
+    {
+        var slots = publisher is not null ?
+            publisher.GetPublisherSlots(leagueYear) :
+            Publisher.GetPublisherSlots(leagueYear, new List<PublisherGame>(), new List<PublisherGame>());
+
+        var openNonCounterPickSlots = slots.Where(x => !x.CounterPick && x.PublisherGame is null).OrderBy(x => x.SlotNumber).ToList();
+        var fillableSlots = openNonCounterPickSlots.Where(x => leagueYear.SlotCanBeFilled(x.LeagueSlot, currentDate)).ToList();
+        return fillableSlots;
     }
 }
