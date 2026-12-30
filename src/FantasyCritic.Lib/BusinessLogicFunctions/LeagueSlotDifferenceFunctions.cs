@@ -134,7 +134,7 @@ public static class LeagueSlotDifferenceFunctions
         return existingRank != newRank;
     }
 
-    private static string GetSlotLabel(LeagueSlot slot)
+    public static string GetSlotLabel(LeagueSlot slot)
     {
         var kind = slot.CounterPick ? "Counter Pick Slot" : "Slot";
         return $"{kind} {slot.SlotNumber + 1}";

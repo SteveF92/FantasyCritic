@@ -84,6 +84,9 @@ public class LeagueSlot : IEquatable<LeagueSlot>
         }
     }
 
+    //A game counts as released on its release day, so on the last allowed release date it is already too late to pick a game up.
+    public bool IsTooLateToFill(LocalDate acquisitionDate) => acquisitionDate >= CannotBeFilledStartingOnDate || acquisitionDate >= MustBeReleasedBeforeOrOnDate;
+
     public int GetNumberOfDaysGameCouldReleaseOnAndBeAcceptedInSlot(MasterGame masterGame, SupportedYear supportedYear)
     {
         var minimumDateForSlot = MustBeReleasedAfterOrOnDate ?? supportedYear.StartDate;

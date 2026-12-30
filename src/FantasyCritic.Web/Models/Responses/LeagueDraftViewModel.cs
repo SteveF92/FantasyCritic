@@ -49,7 +49,7 @@ public class LeagueDraftViewModel
         if (!domain.PlayStatus.PlayStarted)
         {
             ReadyToSetDraftOrder = DraftFunctions.LeagueIsReadyToSetDraftOrder(leagueYear.Publishers, activeUsers);
-            StartDraftErrors = DraftFunctions.GetStartDraftResult(leagueYear, domain, activeUsers, isManager, conferenceDraftsNotEnabled);
+            StartDraftErrors = DraftFunctions.GetStartDraftResult(leagueYear, domain, activeUsers, isManager, conferenceDraftsNotEnabled, currentDate);
             ReadyToDraft = !StartDraftErrors.Any();
         }
         else

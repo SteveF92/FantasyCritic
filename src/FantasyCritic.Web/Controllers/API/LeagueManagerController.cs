@@ -831,7 +831,7 @@ public class LeagueManagerController : BaseLeagueController
         {
             return BadRequest();
         }
-        var startDraftErrors = DraftFunctions.GetStartDraftResult(leagueYear, pendingDraft, activeUsers, validResult.Relationship.LeagueManager, false);
+        var startDraftErrors = DraftFunctions.GetStartDraftResult(leagueYear, pendingDraft, activeUsers, validResult.Relationship.LeagueManager, false, _clock.GetToday());
         if (startDraftErrors.Any())
         {
             return BadRequest();

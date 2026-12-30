@@ -1,3 +1,4 @@
+using FantasyCritic.Lib.BusinessLogicFunctions;
 using FantasyCritic.Lib.Identity;
 
 namespace FantasyCritic.Lib.Domain.Draft;
@@ -19,7 +20,7 @@ public static class DraftFunctions
         return true;
     }
 
-    public static IReadOnlyList<string> GetStartDraftResult(LeagueYear leagueYear, LeagueDraft leagueDraft, IEnumerable<IMinimalFantasyCriticUser> activeUsers, bool isManager, bool conferenceDraftsNotEnabled)
+    public static IReadOnlyList<string> GetStartDraftResult(LeagueYear leagueYear, LeagueDraft leagueDraft, IEnumerable<IMinimalFantasyCriticUser> activeUsers, bool isManager, bool conferenceDraftsNotEnabled, LocalDate currentDate)
     {
         if (leagueDraft.PlayStatus.PlayStarted)
         {
@@ -61,21 +62,27 @@ public static class DraftFunctions
 
         if (leagueDraft.GamesToDraft > 0)
         {
-            bool anyPublisherHasOpenStandardSlot = leagueYear.Publishers.Any(p =>
-                p.PublisherGames.Count(g => !g.CounterPick) < leagueYear.Options.StandardGames);
-            if (!anyPublisherHasOpenStandardSlot)
+            var openStandardSlots = leagueYear.Publishers.SelectMany(x => GetOpenSlots(x, leagueYear, false)).ToList();
+            if (!openStandardSlots.Any())
             {
-                errors.Add("No player has any open standard game slots. All slots are already filled. More standard slots will need to be added in order to start this draft.");
+                errors.Add("No player has any free standard game slots. All slots are already filled. More standard slots will need to be added in order to start this draft.");
+            }
+            else if (!openStandardSlots.Any(x => SlotCanBeFilledInDraft(x, leagueYear, leagueDraft, currentDate)))
+            {
+                errors.Add("No player has any free standard game slots which are open to be filled by a game. All slots are already filled or locked. More standard slots will need to be added in order to start this draft.");
             }
         }
 
         if (leagueDraft.CounterPicksToDraft > 0)
         {
-            bool anyPublisherHasOpenCounterPickSlot = leagueYear.Publishers.Any(p =>
-                p.PublisherGames.Count(g => g.CounterPick) < leagueYear.Options.CounterPicks);
-            if (!anyPublisherHasOpenCounterPickSlot)
+            var openCounterPickSlots = leagueYear.Publishers.SelectMany(x => GetOpenSlots(x, leagueYear, true)).ToList();
+            if (!openCounterPickSlots.Any())
             {
-                errors.Add("No player has any open counter pick slots. All slots are already filled. More counter pick slots will need to be added in order to start this draft.");
+                errors.Add("No player has any free counter pick slots. All slots are already filled. More counter pick slots will need to be added in order to start this draft.");
+            }
+            else if (!openCounterPickSlots.Any(x => SlotCanBeFilledInDraft(x, leagueYear, leagueDraft, currentDate)))
+            {
+                errors.Add("No player has any free counter pick slots which are open to be filled by a game. All slots are already filled or locked. More counter pick slots will need to be added in order to start this draft.");
             }
         }
 
@@ -85,7 +92,8 @@ public static class DraftFunctions
         }
 
         errors.AddRange(ValidateDrafts(leagueYear.Drafts));
-        errors.AddRange(GetNotEnoughSlotsErrors(leagueYear, leagueDraft));
+        errors.AddRange(GetNotEnoughSlotsErrors(leagueYear, leagueDraft, currentDate));
+        errors.AddRange(GetMissedSlotErrors(leagueYear, leagueDraft, currentDate));
 
         return errors;
     }
@@ -93,22 +101,23 @@ public static class DraftFunctions
     /// <summary>
     /// A draft fits if the earlier drafts left room for it, or if some player has enough open slots to use every round.
     /// The second lets a manager raise a later draft to replace dropped games. Players whose rosters fill up are skipped.
+    /// Either way, open slots that can't be filled in this draft don't count.
     /// </summary>
-    private static IReadOnlyList<string> GetNotEnoughSlotsErrors(LeagueYear leagueYear, LeagueDraft draftStartingNow)
+    private static IReadOnlyList<string> GetNotEnoughSlotsErrors(LeagueYear leagueYear, LeagueDraft draftStartingNow, LocalDate currentDate)
     {
         List<string> errors = [];
         var options = leagueYear.Options;
         var earlierDrafts = leagueYear.Drafts.Where(x => x.DraftNumber < draftStartingNow.DraftNumber).ToList();
 
-        var mostOpenStandardSlots = GetMostOpenSlots(leagueYear, false);
-        var remainingSlots = Math.Max(options.StandardGames - earlierDrafts.Sum(x => x.GamesToDraft), mostOpenStandardSlots);
+        var plannedRemainingSlots = options.StandardGames - earlierDrafts.Sum(x => x.GamesToDraft);
+        var remainingSlots = GetMostRemainingSlots(leagueYear, draftStartingNow, plannedRemainingSlots, false, currentDate);
         if (draftStartingNow.GamesToDraft > remainingSlots)
         {
             errors.Add($"This draft is configured to draft {draftStartingNow.GamesToDraft} standard games, but the league only has {remainingSlots} standard game slots remaining. Add more slots or reduce the number of games to draft.");
         }
 
-        var mostOpenCounterPickSlots = GetMostOpenSlots(leagueYear, true);
-        var remainingCounterPickSlots = Math.Max(options.CounterPicks - earlierDrafts.Sum(x => x.CounterPicksToDraft), mostOpenCounterPickSlots);
+        var plannedRemainingCounterPickSlots = options.CounterPicks - earlierDrafts.Sum(x => x.CounterPicksToDraft);
+        var remainingCounterPickSlots = GetMostRemainingSlots(leagueYear, draftStartingNow, plannedRemainingCounterPickSlots, true, currentDate);
         if (draftStartingNow.CounterPicksToDraft > remainingCounterPickSlots)
         {
             errors.Add($"This draft is configured to draft {draftStartingNow.CounterPicksToDraft} counter picks, but the league only has {remainingCounterPickSlots} counter pick slots remaining. Add more slots or reduce the number of counter picks to draft.");
@@ -117,13 +126,57 @@ public static class DraftFunctions
         return errors;
     }
 
-    private static int GetMostOpenSlots(LeagueYear leagueYear, bool counterPick)
+    private static int GetMostRemainingSlots(LeagueYear leagueYear, LeagueDraft draftStartingNow, int plannedRemainingSlots, bool counterPick, LocalDate currentDate)
     {
-        var totalSlots = counterPick ? leagueYear.Options.CounterPicks : leagueYear.Options.StandardGames;
         return leagueYear.Publishers
-            .Select(x => totalSlots - x.PublisherGames.Count(g => g.CounterPick == counterPick))
-            .DefaultIfEmpty(0)
+            .Select(x => GetRemainingSlots(GetOpenSlots(x, leagueYear, counterPick)))
+            .DefaultIfEmpty(plannedRemainingSlots)
             .Max();
+
+        int GetRemainingSlots(IReadOnlyList<LeagueSlot> openSlots)
+        {
+            var openSlotsThatCannotBeFilled = openSlots.Count(x => !SlotCanBeFilledInDraft(x, leagueYear, draftStartingNow, currentDate));
+            return Math.Max(plannedRemainingSlots, openSlots.Count) - openSlotsThatCannotBeFilled;
+        }
+    }
+
+    /// <summary>
+    /// A draft can't start if it was the first chance to fill a slot, and it is already too late to fill it.
+    /// The first draft is the first chance for every slot, even one tied to a later draft. After that, it is only the slots tied to that draft.
+    /// </summary>
+    private static IReadOnlyList<string> GetMissedSlotErrors(LeagueYear leagueYear, LeagueDraft draftStartingNow, LocalDate currentDate)
+    {
+        var isFirstDraft = draftStartingNow.DraftID == leagueYear.FirstDraft.DraftID;
+        return leagueYear.Options.LeagueSlots
+            .Where(x => isFirstDraft || x.OpensStartingWithDraftID == draftStartingNow.DraftID)
+            .Where(x => x.IsTooLateToFill(currentDate))
+            .Select(x => $"Slot could never be filled due to its restrictions on dates: {LeagueSlotDifferenceFunctions.GetSlotLabel(x)}")
+            .ToList();
+    }
+
+    private static List<LeagueSlot> GetOpenSlots(Publisher publisher, LeagueYear leagueYear, bool counterPick)
+    {
+        return publisher.GetPublisherSlots(leagueYear)
+            .Where(x => x.CounterPick == counterPick && x.PublisherGame is null)
+            .Select(x => x.LeagueSlot)
+            .ToList();
+    }
+
+    //LeagueYear.SlotCanBeFilled can't answer this, because the draft hasn't started yet, so it would say no to the slots that this draft opens.
+    private static bool SlotCanBeFilledInDraft(LeagueSlot slot, LeagueYear leagueYear, LeagueDraft draft, LocalDate currentDate)
+    {
+        var slotDraft = leagueYear.Drafts.SingleOrDefault(x => x.DraftID == slot.OpensStartingWithDraftID);
+        if (slotDraft is not null && slotDraft.DraftNumber > draft.DraftNumber)
+        {
+            return false;
+        }
+
+        if (currentDate < slot.CanBeFilledStartingOnDate)
+        {
+            return false;
+        }
+
+        return !slot.IsTooLateToFill(currentDate);
     }
 
     public static IReadOnlyList<string> ValidateDrafts(IReadOnlyList<LeagueDraft> leagueDrafts)
