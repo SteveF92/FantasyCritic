@@ -310,8 +310,12 @@ public class Trade
 
         var alreadyOpenProposerSlots = Proposer.GetPublisherSlots(LeagueYear).Where(x => x.PublisherGame is null);
         var alreadyOpenCounterPartySlots = CounterParty.GetPublisherSlots(LeagueYear).Where(x => x.PublisherGame is null);
-        var allOpenProposerSlots = alreadyOpenProposerSlots.Concat(newlyOpenProposerSlots).Distinct().OrderBy(x => x.CounterPick).ThenBy(x => x.SlotNumber).ToList();
-        var allOpenCounterPartySlots = alreadyOpenCounterPartySlots.Concat(newlyOpenCounterPartySlots).Distinct().OrderBy(x => x.CounterPick).ThenBy(x => x.SlotNumber).ToList();
+        var allOpenProposerSlots = alreadyOpenProposerSlots.Concat(newlyOpenProposerSlots).Distinct()
+            .Where(x => LeagueYear.SlotCanBeFilled(x.LeagueSlot, dateOfAcquisition))
+            .OrderBy(x => x.CounterPick).ThenBy(x => x.SlotNumber).ToList();
+        var allOpenCounterPartySlots = alreadyOpenCounterPartySlots.Concat(newlyOpenCounterPartySlots).Distinct()
+            .Where(x => LeagueYear.SlotCanBeFilled(x.LeagueSlot, dateOfAcquisition))
+            .OrderBy(x => x.CounterPick).ThenBy(x => x.SlotNumber).ToList();
 
         List<PublisherGame> newPublisherGames = [];
         foreach (var game in ProposerMasterGames)
