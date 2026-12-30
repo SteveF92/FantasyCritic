@@ -80,7 +80,7 @@ public class LeagueYearSettingsRequest
 
     public required LeagueTagOptionsViewModel Tags { get; init; }
 
-    public Result CheckNewLeagueYear(IReadOnlyList<DraftSettingsRequest> drafts)
+    private Result CheckNewLeagueYear(IReadOnlyList<DraftSettingsRequest> drafts)
     {
         if (!Slots.HasOnlyNewSlots())
         {

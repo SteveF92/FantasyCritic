@@ -30,7 +30,7 @@ public class CreateLeagueRequest
             return Result.Failure("You cannot have a blank league name.");
         }
 
-        return LeagueYearSettings.CheckNewLeagueYear(Drafts);
+        return Result.Success();
     }
 
     public Result<LeagueCreationParameters> ToDomain(FantasyCriticUser manager, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
@@ -41,14 +41,13 @@ public class CreateLeagueRequest
             return Result.Failure<LeagueCreationParameters>(requestValid.Error);
         }
 
-        var leagueYearParameters = LeagueYearSettings.ToDomain(tagDictionary);
-        if (leagueYearParameters.IsFailure)
+        var newLeagueYear = LeagueYearSettings.ToNewLeagueYear(Drafts, tagDictionary);
+        if (newLeagueYear.IsFailure)
         {
-            return Result.Failure<LeagueCreationParameters>(leagueYearParameters.Error);
+            return Result.Failure<LeagueCreationParameters>(newLeagueYear.Error);
         }
 
-        var draftParams = Drafts.Select((d, i) => d.ToDomain(i)).ToList();
         return new LeagueCreationParameters(manager, LeagueName, PublicLeague, TestLeague, CustomRulesLeague,
-            leagueYearParameters.Value, draftParams);
+            newLeagueYear.Value.LeagueYearParameters, newLeagueYear.Value.Drafts);
     }
 }
