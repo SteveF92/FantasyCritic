@@ -106,12 +106,12 @@
       :problem="combinesDraftWithDates(modelValue) ? 'Invalid dates chosen' : undefined"
       @toggle="toggleGroup('Draft')">
       <template v-if="tiedDraft" #value>{{ tiedDraft.name }}</template>
-      <p v-if="hasFillDates && !modelValue.opensStartingWithDraftID">This option cannot be used in combination with the "Opens On/Closes On" options.</p>
+      <p v-if="hasFillDates && !modelValue.opensStartingWithDraftNumber">This option cannot be used in combination with the "Opens On/Closes On" options.</p>
       <template v-else>
         <label for="slotDraft" class="form-label">Locked Until Draft</label>
-        <b-form-select id="slotDraft" v-model="draftID">
-          <option value="">None</option>
-          <option v-for="draft in laterDrafts" :key="draft.draftID" :value="draft.draftID">{{ draft.name }}</option>
+        <b-form-select id="slotDraft" v-model="draftNumber">
+          <option :value="null">None</option>
+          <option v-for="draft in laterDrafts" :key="draft.draftNumber" :value="draft.draftNumber">{{ draft.name }}</option>
         </b-form-select>
         <p class="field-hint">
           This option lets you lock off a slot until a specific draft. The slot can then be used during that draft, or after it either via bidding, trades, or other drafts later down the line.
@@ -129,7 +129,7 @@
         <span v-if="modelValue.canBeFilledStartingOnDate">Opens On: {{ formatDateLong(modelValue.canBeFilledStartingOnDate) }}</span>
         <span v-if="modelValue.cannotBeFilledStartingOnDate">Closes On: {{ formatDateLong(modelValue.cannotBeFilledStartingOnDate) }}</span>
       </template>
-      <p v-if="modelValue.opensStartingWithDraftID && !hasFillDates">This slot is tied to a draft, so it cannot also use these options.</p>
+      <p v-if="modelValue.opensStartingWithDraftNumber && !hasFillDates">This slot is tied to a draft, so it cannot also use these options.</p>
       <template v-else>
         <div class="form-columns date-columns">
           <div>
@@ -275,7 +275,7 @@ export default defineComponent({
       return this.drafts.slice(1);
     },
     tiedDraft(): SlotDraft | undefined {
-      return this.drafts.find((draft) => draft.draftID === this.modelValue.opensStartingWithDraftID);
+      return this.drafts.find((draft) => draft.draftNumber === this.modelValue.opensStartingWithDraftNumber);
     },
     hasFillDates(): boolean {
       return !!(this.modelValue.canBeFilledStartingOnDate || this.modelValue.cannotBeFilledStartingOnDate);
@@ -295,12 +295,12 @@ export default defineComponent({
     customScoresProblem(): string | undefined {
       return customScoresAreExplained(this.modelValue) ? undefined : 'Slots with custom scoring rules need to have a name, short name, and description';
     },
-    draftID: {
-      get(): string {
-        return this.modelValue.opensStartingWithDraftID ?? '';
+    draftNumber: {
+      get(): number | null {
+        return this.modelValue.opensStartingWithDraftNumber ?? null;
       },
-      set(draftID: string): void {
-        this.$emit('update:modelValue', { ...this.modelValue, opensStartingWithDraftID: draftID || undefined });
+      set(draftNumber: number | null): void {
+        this.$emit('update:modelValue', { ...this.modelValue, opensStartingWithDraftNumber: draftNumber ?? undefined });
       }
     },
     // A One Shot league fills every slot in its draft. A date set before it became one still shows, so it can be cleared.

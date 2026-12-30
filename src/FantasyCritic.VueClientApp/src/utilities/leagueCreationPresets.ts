@@ -103,7 +103,7 @@ function buildNewSlot(slotSettings: Partial<LeagueSlotRequest>, requirements: Pa
     slotDescription: slotSettings.slotDescription,
     slotColor: slotSettings.slotColor,
     usesCustomScores: slotSettings.usesCustomScores ?? false,
-    opensStartingWithDraftID: slotSettings.opensStartingWithDraftID,
+    opensStartingWithDraftNumber: slotSettings.opensStartingWithDraftNumber,
     canBeFilledStartingOnDate: slotSettings.canBeFilledStartingOnDate,
     cannotBeFilledStartingOnDate: slotSettings.cannotBeFilledStartingOnDate,
     requirements: {

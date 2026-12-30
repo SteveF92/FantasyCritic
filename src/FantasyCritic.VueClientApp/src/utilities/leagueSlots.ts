@@ -67,7 +67,7 @@ function addDays(date: string, days: number): string {
 const minimumDaysOpen = 7;
 
 type SlotFillDates = Pick<LeagueSlotRequest, 'canBeFilledStartingOnDate' | 'cannotBeFilledStartingOnDate'>;
-type SlotFillSettings = SlotFillDates & Pick<LeagueSlotRequest, 'opensStartingWithDraftID'>;
+type SlotFillSettings = SlotFillDates & Pick<LeagueSlotRequest, 'opensStartingWithDraftNumber'>;
 type SlotDateSettings = SlotFillSettings & { requirements: ReleaseDates };
 
 // Bids are processed once a week, so a slot that is open for less than that could miss them all.
@@ -106,7 +106,7 @@ export function closesBeforeYear(slot: SlotFillDates, year: number): boolean {
 }
 
 export function combinesDraftWithDates(slot: SlotFillSettings): boolean {
-  return !!slot.opensStartingWithDraftID && !!(slot.canBeFilledStartingOnDate || slot.cannotBeFilledStartingOnDate);
+  return !!slot.opensStartingWithDraftNumber && !!(slot.canBeFilledStartingOnDate || slot.cannotBeFilledStartingOnDate);
 }
 
 // Both the first and the last day count, so that all of February is long enough.
@@ -191,7 +191,7 @@ export function getSlotBackground(slot: DisplayedLeagueSlot): CSSProperties {
   return { backgroundColor: getSlotColor(slot) };
 }
 
-export function slotRequestFromViewModel(slot: LeagueSlotViewModel): LeagueSlotRequest {
+export function slotRequestFromViewModel(slot: LeagueSlotViewModel, drafts: Pick<SlotDraft, 'draftID' | 'draftNumber'>[]): LeagueSlotRequest {
   return {
     leagueSlotID: slot.leagueSlotID,
     slotName: slot.slotName,
@@ -199,7 +199,7 @@ export function slotRequestFromViewModel(slot: LeagueSlotViewModel): LeagueSlotR
     slotDescription: slot.slotDescription,
     slotColor: slot.slotColor,
     usesCustomScores: slot.usesCustomScores,
-    opensStartingWithDraftID: slot.opensStartingWithDraftID,
+    opensStartingWithDraftNumber: drafts.find((draft) => draft.draftID === slot.opensStartingWithDraftID)?.draftNumber,
     canBeFilledStartingOnDate: slot.canBeFilledStartingOnDate,
     cannotBeFilledStartingOnDate: slot.cannotBeFilledStartingOnDate,
     requirements: {
@@ -242,8 +242,8 @@ function addSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[
 }
 
 function isEdited(slot: LeagueSlotRequest): boolean {
-  const { slotName, slotShortName, slotDescription, slotColor, opensStartingWithDraftID, canBeFilledStartingOnDate, cannotBeFilledStartingOnDate } = slot;
-  const hasOwnValue = [slotName, slotShortName, slotDescription, slotColor, opensStartingWithDraftID, canBeFilledStartingOnDate, cannotBeFilledStartingOnDate].some((value) => !!value);
+  const { slotName, slotShortName, slotDescription, slotColor, opensStartingWithDraftNumber, canBeFilledStartingOnDate, cannotBeFilledStartingOnDate } = slot;
+  const hasOwnValue = [slotName, slotShortName, slotDescription, slotColor, opensStartingWithDraftNumber, canBeFilledStartingOnDate, cannotBeFilledStartingOnDate].some((value) => !!value);
   return slotHasRequirements(slot.requirements) || slot.usesCustomScores || hasOwnValue;
 }
 

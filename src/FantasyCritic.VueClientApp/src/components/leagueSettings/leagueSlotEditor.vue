@@ -141,7 +141,7 @@ function slotRows(slots: LeagueSlotRequest[], counterPick: boolean, drafts: Slot
     index,
     slot,
     leagueSlot: { ...slot, counterPick },
-    draft: drafts.find((draft) => draft.draftID === slot.opensStartingWithDraftID)
+    draft: drafts.find((draft) => draft.draftNumber === slot.opensStartingWithDraftNumber)
   }));
 }
 

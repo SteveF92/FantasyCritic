@@ -63,10 +63,10 @@ export function buildDefaultLeagueCreationSteps(year: number, startingPoint?: Le
 
 // Bump these whenever a page's saved form changes shape, including the settings and drafts requests inside it, so that
 // forms saved by the old shape are thrown away rather than loaded. leagueCreationForm.test.ts fails as a reminder.
-export const createLeagueFormVersion = 6;
-export const createConferenceFormVersion = 5;
-export const renewLeagueFormVersion = 4;
-export const renewConferenceFormVersion = 3;
+export const createLeagueFormVersion = 7;
+export const createConferenceFormVersion = 6;
+export const renewLeagueFormVersion = 5;
+export const renewConferenceFormVersion = 4;
 
 export interface CreateLeagueFields {
   leagueName: string;

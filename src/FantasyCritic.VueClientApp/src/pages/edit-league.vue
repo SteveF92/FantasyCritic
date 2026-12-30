@@ -73,6 +73,7 @@ import {
   leagueManagerClient,
   type DraftSettingsRequest,
   type EditLeagueYearRequest,
+  type LeagueDraftViewModel,
   type LeagueYearSettingsRequest,
   type LeagueYearSettingsResponse,
   type LeagueYearViewModel
@@ -117,13 +118,13 @@ definePage({
   }
 });
 
-function settingsRequestFromResponse(settings: LeagueYearSettingsResponse): LeagueYearSettingsRequest {
+function settingsRequestFromResponse(settings: LeagueYearSettingsResponse, drafts: LeagueDraftViewModel[]): LeagueYearSettingsRequest {
   return {
     year: settings.year,
     leagueYearName: settings.leagueYearName,
     slots: {
-      standardGameSlots: settings.slots.standardGameSlots.map(slotRequestFromViewModel),
-      counterPickSlots: settings.slots.counterPickSlots.map(slotRequestFromViewModel)
+      standardGameSlots: settings.slots.standardGameSlots.map((slot) => slotRequestFromViewModel(slot, drafts)),
+      counterPickSlots: settings.slots.counterPickSlots.map((slot) => slotRequestFromViewModel(slot, drafts))
     },
     unrestrictedReleaseStatusDroppableGames: settings.unrestrictedReleaseStatusDroppableGames,
     willNotReleaseDroppableGames: settings.willNotReleaseDroppableGames,
@@ -169,7 +170,7 @@ function firstDraftFromLeagueYear(leagueYear: LeagueYearViewModel): DraftSetting
 function formFromLeagueYear(leagueYear: LeagueYearViewModel): EditLeagueYearForm {
   return {
     leagueYearName: leagueYear.settings.leagueYearName ?? '',
-    leagueYearSettings: settingsRequestFromResponse(leagueYear.settings),
+    leagueYearSettings: settingsRequestFromResponse(leagueYear.settings, leagueYear.drafts),
     firstDraft: firstDraftFromLeagueYear(leagueYear)
   };
 }
