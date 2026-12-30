@@ -440,8 +440,8 @@ public class DraftService
             return Result.Failure("Can't have more drafted counter picks than drafted games if they must come from this draft.");
         }
 
-        var draftID = Guid.NewGuid();
-        int nextDraftNumber = leagueYear.Drafts.Max(d => d.DraftNumber) + 1;
+        var draftID = domainRequest.DraftID;
+        int nextDraftNumber = leagueYear.NextDraftNumber;
         var newPublisherDraftInfo = new List<PublisherDraftInfo>();
         foreach (var publisher in leagueYear.Publishers)
         {

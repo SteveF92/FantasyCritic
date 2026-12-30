@@ -30,7 +30,7 @@ public record CreateLeagueDraftRequest(
         return Result.Success();
     }
 
-    public Result<CreateLeagueDraftParameters> ToDomain(IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    public Result<CreateLeagueDraftParameters> ToDomain(LeagueYear leagueYear, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
         var requestValid = IsValid();
         if (requestValid.IsFailure)
@@ -38,19 +38,24 @@ public record CreateLeagueDraftRequest(
             return Result.Failure<CreateLeagueDraftParameters>(requestValid.Error);
         }
 
-        var additionalStandardSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.StandardGameSlots, false, tagDictionary);
+        //The slots added with a draft can be tied to that draft.
+        var draftID = Guid.NewGuid();
+        var draftIDsByNumber = leagueYear.Drafts.ToDictionary(x => x.DraftNumber, x => x.DraftID);
+        draftIDsByNumber.Add(leagueYear.NextDraftNumber, draftID);
+
+        var additionalStandardSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.StandardGameSlots, false, draftIDsByNumber, tagDictionary);
         if (additionalStandardSlots.IsFailure)
         {
             return Result.Failure<CreateLeagueDraftParameters>(additionalStandardSlots.Error);
         }
 
-        var additionalCounterPickSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.CounterPickSlots, true, tagDictionary);
+        var additionalCounterPickSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.CounterPickSlots, true, draftIDsByNumber, tagDictionary);
         if (additionalCounterPickSlots.IsFailure)
         {
             return Result.Failure<CreateLeagueDraftParameters>(additionalCounterPickSlots.Error);
         }
 
-        return new CreateLeagueDraftParameters(new LeagueYearKey(LeagueID, Year), Name, ScheduledDate,
+        return new CreateLeagueDraftParameters(leagueYear.Key, draftID, Name, ScheduledDate,
             GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
             DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode), additionalStandardSlots.Value, additionalCounterPickSlots.Value);
     }

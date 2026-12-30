@@ -47,6 +47,7 @@ public class LeagueYear : IEquatable<LeagueYear>
     public IReadOnlyList<LeagueDraft> Drafts { get; }
 
     public LeagueDraft FirstDraft => Drafts.First();
+    public int NextDraftNumber => Drafts.Max(x => x.DraftNumber) + 1;
 
     public LeagueDraft? ActiveDraft => Drafts.FirstOrDefault(x => x.PlayStatus.DraftIsActiveOrPaused);
     public LeagueDraft? PendingDraft => Drafts.FirstOrDefault(d => d.PlayStatus.Equals(PlayStatus.NotStartedDraft));

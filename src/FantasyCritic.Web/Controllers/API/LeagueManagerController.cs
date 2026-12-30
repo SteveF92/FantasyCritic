@@ -957,7 +957,7 @@ public class LeagueManagerController : BaseLeagueController
         var leagueYear = validResult.LeagueYear;
 
         var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
-        var domainRequest = request.ToDomain(tagDictionary);
+        var domainRequest = request.ToDomain(leagueYear, tagDictionary);
         if (domainRequest.IsFailure)
         {
             return BadRequest(domainRequest.Error);
