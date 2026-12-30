@@ -27,23 +27,21 @@ public static class SlotEligibilityFunctions
     }
 
     public static PublisherSlotAcquisitionResult GetPublisherSlotAcquisitionResult(Publisher publisher, LeagueYear leagueYear, MasterGameWithEligibilityFactors? eligibilityFactors,
-        bool counterPick, LeagueSlot? validDropSlot, bool acquiringNow, bool managerOverride, bool allowIneligibleSlot, IReadOnlyList<MasterGameTag> allTags)
+        bool counterPick, LeagueSlot? validDropSlot, bool acquiringNow, LocalDate acquisitionDate, bool managerOverride, bool allowIneligibleSlot, IReadOnlyList<MasterGameTag> allTags)
     {
-        string filledSpacesText = "User's game spaces are filled.";
-        if (counterPick)
-        {
-            filledSpacesText = "User's counter pick spaces are filled.";
-        }
+        string filledSpacesText = !counterPick ? "User's game spaces are filled." : "User's counter pick spaces are filled.";
+        string readyToBeFilledSpacesFilledText = !counterPick ? "User's open game spaces are filled." : "User's open counter pick spaces are filled.";
 
         var slots = publisher.GetPublisherSlots(leagueYear);
         var openSlots = slots.Where(x => x.CounterPick == counterPick && (x.PublisherGame is null || (validDropSlot is not null && validDropSlot.Equals(x.LeagueSlot))))
             .OrderBy(x => x.SlotNumber).ToList();
+        var openSlotsThatCouldBeFilledNow = openSlots.Where(x => leagueYear.SlotCanBeFilled(x.LeagueSlot, acquisitionDate)).ToList();
         if (eligibilityFactors is null)
         {
             //This is an unlinked master game
-            if (openSlots.Any())
+            if (openSlotsThatCouldBeFilledNow.Any())
             {
-                var firstSlot = openSlots.First();
+                var firstSlot = openSlotsThatCouldBeFilledNow.First();
                 return new PublisherSlotAcquisitionResult(firstSlot.LeagueSlot);
             }
 
@@ -55,6 +53,11 @@ public static class SlotEligibilityFunctions
             if (!acquiringNow)
             {
                 return new PublisherSlotAcquisitionResult(leagueYear.Options.LeagueSlots.First(x => x.CounterPick == counterPick));
+            }
+
+            if (openSlots.Any())
+            {
+                return new PublisherSlotAcquisitionResult(new List<ClaimError>() { new ClaimError(readyToBeFilledSpacesFilledText, false, true) });
             }
 
             return new PublisherSlotAcquisitionResult(new List<ClaimError>() { new ClaimError(filledSpacesText, false, true) });
@@ -69,17 +72,22 @@ public static class SlotEligibilityFunctions
         }
 
         //At this point, the game is eligible in the league. Does the publisher have an open slot?
-        if (!openSlots.Any())
+        if (!openSlotsThatCouldBeFilledNow.Any())
         {
             if (!acquiringNow)
             {
                 return new PublisherSlotAcquisitionResult(leagueYear.Options.LeagueSlots[0]);
             }
 
+            if (openSlots.Any())
+            {
+                return new PublisherSlotAcquisitionResult(new List<ClaimError>() { new ClaimError(readyToBeFilledSpacesFilledText, false, true) });
+            }
+
             return new PublisherSlotAcquisitionResult(new List<ClaimError>() { new ClaimError(filledSpacesText, false, true) });
         }
 
-        var bestEligibleSlot = GetBestEligibleSlot(openSlots, eligibilityFactors, allTags);
+        var bestEligibleSlot = GetBestEligibleSlot(openSlotsThatCouldBeFilledNow, eligibilityFactors, allTags);
         if (bestEligibleSlot is not null)
         {
             return new PublisherSlotAcquisitionResult(bestEligibleSlot.LeagueSlot);
@@ -88,7 +96,7 @@ public static class SlotEligibilityFunctions
         if (allowIneligibleSlot)
         {
             //This game isn't eligible in any slots, so we will just take the first open one.
-            var bestSlot = openSlots.First();
+            var bestSlot = openSlotsThatCouldBeFilledNow.First();
             return new PublisherSlotAcquisitionResult(bestSlot.LeagueSlot);
         }
 
@@ -169,7 +177,7 @@ public static class SlotEligibilityFunctions
             var tagsEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, slot.LeagueTags, allowCancelledGames);
             if (!dateEligibilityResult.Any() && !tagsEligibilityResult.Any())
             {
-                return tagsEligibilityResult;
+                return [];
             }
         }
 

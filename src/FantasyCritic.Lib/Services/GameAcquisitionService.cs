@@ -91,24 +91,24 @@ public class GameAcquisitionService
             return new ClaimResult(new List<ClaimError>() { new ClaimError("You cannot have two active bids for the same game.", false) }, null);
         }
 
-        IReadOnlyList<DropRequest> activeDropRequests =
-            await _fantasyCriticRepo.GetActiveDropRequests(leagueYear, publisher);
-
-        if (!BidSlotPathFunctions.HasBidSlotAcquisitionPath(
-                publisher, leagueYear, counterPick, conditionalDropPublisherGame, activeDropRequests))
-        {
-            return new ClaimResult(new ClaimError(BidSlotPathFunctions.NoSlotPathError, false));
-        }
+        IReadOnlyList<DropRequest> activeDropRequests = await _fantasyCriticRepo.GetActiveDropRequests(leagueYear, publisher);
 
         var specialAuctions = await _fantasyCriticRepo.GetSpecialAuctions(leagueYear);
         var activeSpecialAuctionForGame = specialAuctions.SingleOrDefault(x => !x.Processed && x.MasterGameYear.MasterGame.Equals(masterGame));
+        Instant bidProcessingTime = GetProcessingTimeForBid(activeSpecialAuctionForGame);
+        var dateOfPotentialAcquisition = bidProcessingTime.ToEasternDate();
+        var hasBidSlotAcquisitionPath = BidSlotPathFunctions.HasBidSlotAcquisitionPath(publisher, leagueYear, counterPick,
+            dateOfPotentialAcquisition, conditionalDropPublisherGame, activeDropRequests);
+        if (!hasBidSlotAcquisitionPath)
+        {
+            return new ClaimResult(new ClaimError(BidSlotPathFunctions.NoSlotPathError, false));
+        }
+        
         bool partOfSpecialAuction = activeSpecialAuctionForGame is not null;
         bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(leagueYear, counterPick, masterGame);
         var claimType = partOfSpecialAuction ? ClaimType.PlacingSpecialAuctionBid : ClaimType.PlacingBid;
         var claimRequest = new ClaimGameDomainRequest(claimType, leagueYear, publisher, masterGame.GameName, counterPick,
             counterPickedGameIsManualWillNotRelease, false, false, masterGame, null, null);
-
-        Instant nextBidTime = _clock.GetNextBidTime();
 
         LeagueSlot? validDropSlot = null;
         if (conditionalDropPublisherGame is not null)
@@ -128,7 +128,7 @@ public class GameAcquisitionService
         }
 
         var allTags = await _masterGameRepo.GetMasterGameTags();
-        var claimResult = GameEligibilityFunctions.CanClaimGame(claimRequest, nextBidTime, validDropSlot, null, false, _clock.GetToday(), allowIneligibleSlot, allTags);
+        var claimResult = GameEligibilityFunctions.CanClaimGame(claimRequest, bidProcessingTime, validDropSlot, null, false, _clock.GetToday(), allowIneligibleSlot, allTags);
         if (!claimResult.Success)
         {
             return claimResult;
@@ -291,19 +291,20 @@ public class GameAcquisitionService
             validDropSlot = bid.LeagueYear.Options.LeagueSlotDictionary[conditionalDropPublisherGame.LeagueSlotID];
         }
 
-        IReadOnlyList<DropRequest> activeDropRequests =
-            await _fantasyCriticRepo.GetActiveDropRequests(bid.LeagueYear, bid.Publisher);
+        IReadOnlyList<DropRequest> activeDropRequests = await _fantasyCriticRepo.GetActiveDropRequests(bid.LeagueYear, bid.Publisher);
 
-        if (!BidSlotPathFunctions.HasBidSlotAcquisitionPath(
-                bid.Publisher, bid.LeagueYear, bid.CounterPick, conditionalDropPublisherGame, activeDropRequests))
+        var dateOfPotentialAcquisition = GetProcessingTimeForBid(activeSpecialAuctionForGame).ToEasternDate();
+        var hasBidSlotAcquisitionPath = BidSlotPathFunctions.HasBidSlotAcquisitionPath(bid.Publisher, bid.LeagueYear, bid.CounterPick,
+            dateOfPotentialAcquisition, conditionalDropPublisherGame, activeDropRequests);
+        if (!hasBidSlotAcquisitionPath)
         {
             return new ClaimResult(new ClaimError(BidSlotPathFunctions.NoSlotPathError, false));
         }
 
-        var currentDate = _clock.GetToday();
+        MasterGameWithEligibilityFactors eligibilityFactors = bid.LeagueYear.GetEligibilityFactorsForMasterGame(bid.MasterGame, dateOfPotentialAcquisition);
+        
         var allTags = await _masterGameRepo.GetMasterGameTags();
-        MasterGameWithEligibilityFactors eligibilityFactors = bid.LeagueYear.GetEligibilityFactorsForMasterGame(bid.MasterGame, currentDate);
-        var slotResult = SlotEligibilityFunctions.GetPublisherSlotAcquisitionResult(bid.Publisher, bid.LeagueYear, eligibilityFactors, bid.CounterPick, validDropSlot, false, false, allowIneligibleSlot, allTags);
+        var slotResult = SlotEligibilityFunctions.GetPublisherSlotAcquisitionResult(bid.Publisher, bid.LeagueYear, eligibilityFactors, bid.CounterPick, validDropSlot, false, dateOfPotentialAcquisition, false, allowIneligibleSlot, allTags);
         if (slotResult.Slot is null)
         {
             return new ClaimResult(slotResult.ClaimErrors, null);
@@ -368,13 +369,14 @@ public class GameAcquisitionService
             return Result.Failure("Drop request has already been processed");
         }
 
-        IReadOnlyList<PickupBid> activeBids =
-            await _fantasyCriticRepo.GetActivePickupBids(dropRequest.LeagueYear, dropRequest.Publisher);
-        IReadOnlyList<DropRequest> activeDropRequests =
-            await _fantasyCriticRepo.GetActiveDropRequests(dropRequest.LeagueYear, dropRequest.Publisher);
+        IReadOnlyList<PickupBid> activeBids = await _fantasyCriticRepo.GetActivePickupBids(dropRequest.LeagueYear, dropRequest.Publisher);
+        IReadOnlyList<DropRequest> activeDropRequests = await _fantasyCriticRepo.GetActiveDropRequests(dropRequest.LeagueYear, dropRequest.Publisher);
 
-        if (BidSlotPathFunctions.WouldBlockDropRemoval(
-                dropRequest.Publisher, dropRequest.LeagueYear, dropRequest, activeDropRequests, activeBids))
+        // A drop can't be part of a special auction, so we can pass null here.
+        var dateOfPotentialAcquisition = GetProcessingTimeForBid(null).ToEasternDate();
+        var wouldBlockDropRemoval = BidSlotPathFunctions.WouldBlockDropRemoval(dropRequest.Publisher, dropRequest.LeagueYear, dropRequest,
+            dateOfPotentialAcquisition, activeDropRequests, activeBids);
+        if (wouldBlockDropRemoval)
         {
             return Result.Failure(BidSlotPathFunctions.DropRemovalBlockedError);
         }
@@ -677,4 +679,6 @@ public class GameAcquisitionService
         await _discordPushService.SendSpecialAuctionMessage(specialAuction, "cancel");
         return Result.Success();
     }
+
+    private Instant GetProcessingTimeForBid(SpecialAuction? specialAuction) => specialAuction?.ScheduledEndTime ?? _clock.GetNextBidTime();
 }

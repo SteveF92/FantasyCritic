@@ -184,6 +184,27 @@ public class LeagueYear : IEquatable<LeagueYear>
         return SlotEligibilityFunctions.GameIsEligibleInLeagueYear(eligibilityFactors, counterPick);
     }
 
+    public bool SlotCanBeFilled(LeagueSlot slot, LocalDate acquisitionDate)
+    {
+        var slotDraft = Drafts.SingleOrDefault(x => x.DraftID == slot.OpensStartingWithDraftID);
+        if (slotDraft is not null && !slotDraft.PlayStatus.PlayStarted)
+        {
+            return false;
+        }
+
+        if (acquisitionDate < slot.CanBeFilledStartingOnDate)
+        {
+            return false;
+        }
+
+        if (acquisitionDate >= slot.CannotBeFilledStartingOnDate)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
     private bool? GetOverriddenEligibility(MasterGame masterGame)
     {
         var eligibilityOverride = _eligibilityOverridesDictionary.GetValueOrDefault(masterGame);

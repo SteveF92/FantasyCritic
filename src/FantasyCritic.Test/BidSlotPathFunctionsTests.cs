@@ -17,6 +17,7 @@ namespace FantasyCritic.Test;
 public class BidSlotPathFunctionsTests
 {
     private static readonly int _year = 2026;
+    private static readonly LocalDate _processingDate = new LocalDate(2026, 6, 6);
     private static readonly Instant _fixtureTimestamp = Instant.FromUtc(2026, 6, 1, 0, 0);
 
     [Test]
@@ -27,7 +28,7 @@ public class BidSlotPathFunctionsTests
             filledStandardSlotNumbers: [0, 1, 2]);
 
         var result = BidSlotPathFunctions.HasBidSlotAcquisitionPath(
-            publisher, leagueYear, counterPick: false, conditionalDropOnBid: null, activeDropRequests: Array.Empty<DropRequest>());
+            publisher, leagueYear, counterPick: false, _processingDate, conditionalDropOnBid: null, activeDropRequests: Array.Empty<DropRequest>());
 
         Assert.That(result, Is.True);
     }
@@ -41,7 +42,7 @@ public class BidSlotPathFunctionsTests
         var conditionalDrop = publisher.PublisherGames.First();
 
         var result = BidSlotPathFunctions.HasBidSlotAcquisitionPath(
-            publisher, leagueYear, counterPick: false, conditionalDropOnBid: conditionalDrop, activeDropRequests: Array.Empty<DropRequest>());
+            publisher, leagueYear, counterPick: false, _processingDate, conditionalDropOnBid: conditionalDrop, activeDropRequests: Array.Empty<DropRequest>());
 
         Assert.That(result, Is.True);
     }
@@ -55,7 +56,7 @@ public class BidSlotPathFunctionsTests
         var dropRequests = new List<DropRequest> { CreateDropRequest(publisher, leagueYear, publisher.PublisherGames.First()) };
 
         var result = BidSlotPathFunctions.HasBidSlotAcquisitionPath(
-            publisher, leagueYear, counterPick: false, conditionalDropOnBid: null, activeDropRequests: dropRequests);
+            publisher, leagueYear, counterPick: false, _processingDate, conditionalDropOnBid: null, activeDropRequests: dropRequests);
 
         Assert.That(result, Is.True);
     }
@@ -68,7 +69,7 @@ public class BidSlotPathFunctionsTests
             filledStandardSlotNumbers: [0, 1, 2, 3]);
 
         var result = BidSlotPathFunctions.HasBidSlotAcquisitionPath(
-            publisher, leagueYear, counterPick: false, conditionalDropOnBid: null, activeDropRequests: Array.Empty<DropRequest>());
+            publisher, leagueYear, counterPick: false, _processingDate, conditionalDropOnBid: null, activeDropRequests: Array.Empty<DropRequest>());
 
         Assert.That(result, Is.False);
     }
@@ -83,9 +84,55 @@ public class BidSlotPathFunctionsTests
             filledCounterPickSlotNumbers: [0]);
 
         var result = BidSlotPathFunctions.HasBidSlotAcquisitionPath(
-            publisher, leagueYear, counterPick: true, conditionalDropOnBid: null, activeDropRequests: Array.Empty<DropRequest>());
+            publisher, leagueYear, counterPick: true, _processingDate, conditionalDropOnBid: null, activeDropRequests: Array.Empty<DropRequest>());
 
         Assert.That(result, Is.False);
+    }
+
+    [TestCase(-1, true)]
+    [TestCase(0, false)]
+    public void HasBidSlotAcquisitionPath_OnlyOpenSlotIsClosing_DependsOnWhenTheBidProcesses(int daysAfterClosing, bool expected)
+    {
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            filledStandardSlotNumbers: [0, 1, 2],
+            closedStandardSlotNumbers: [3]);
+
+        var result = BidSlotPathFunctions.HasBidSlotAcquisitionPath(
+            publisher, leagueYear, counterPick: false, _processingDate.PlusDays(daysAfterClosing), conditionalDropOnBid: null, activeDropRequests: []);
+
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [TestCase(0, false)]
+    [TestCase(1, true)]
+    public void HasBidSlotAcquisitionPath_ConditionalDrop_OnlyHelpsIfItsSlotIsNotClosed(int droppedSlotNumber, bool expected)
+    {
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            filledStandardSlotNumbers: [0, 1, 2, 3],
+            closedStandardSlotNumbers: [0]);
+
+        var result = BidSlotPathFunctions.HasBidSlotAcquisitionPath(
+            publisher, leagueYear, counterPick: false, _processingDate, conditionalDropOnBid: publisher.PublisherGames[droppedSlotNumber], activeDropRequests: []);
+
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [TestCase(new[] { 0 }, false)]
+    [TestCase(new[] { 0, 1 }, true)]
+    public void HasBidSlotAcquisitionPath_PendingDrops_OnlyHelpIfOneOfTheirSlotsIsNotClosed(int[] droppedSlotNumbers, bool expected)
+    {
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            filledStandardSlotNumbers: [0, 1, 2, 3],
+            closedStandardSlotNumbers: [0]);
+        var dropRequests = droppedSlotNumbers.Select(x => CreateDropRequest(publisher, leagueYear, publisher.PublisherGames[x])).ToList();
+
+        var result = BidSlotPathFunctions.HasBidSlotAcquisitionPath(
+            publisher, leagueYear, counterPick: false, _processingDate, conditionalDropOnBid: null, activeDropRequests: dropRequests);
+
+        Assert.That(result, Is.EqualTo(expected));
     }
 
     [Test]
@@ -98,7 +145,7 @@ public class BidSlotPathFunctionsTests
         var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null) };
 
         var result = BidSlotPathFunctions.WouldBlockDropRemoval(
-            publisher, leagueYear, dropToRemove, new List<DropRequest> { dropToRemove }, activeBids);
+            publisher, leagueYear, dropToRemove, _processingDate, new List<DropRequest> { dropToRemove }, activeBids);
 
         Assert.That(result, Is.True);
     }
@@ -114,7 +161,7 @@ public class BidSlotPathFunctionsTests
         var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: conditionalDrop) };
 
         var result = BidSlotPathFunctions.WouldBlockDropRemoval(
-            publisher, leagueYear, dropToRemove, new List<DropRequest> { dropToRemove }, activeBids);
+            publisher, leagueYear, dropToRemove, _processingDate, new List<DropRequest> { dropToRemove }, activeBids);
 
         Assert.That(result, Is.False);
     }
@@ -129,7 +176,7 @@ public class BidSlotPathFunctionsTests
         var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null) };
 
         var result = BidSlotPathFunctions.WouldBlockDropRemoval(
-            publisher, leagueYear, dropToRemove, new List<DropRequest> { dropToRemove }, activeBids);
+            publisher, leagueYear, dropToRemove, _processingDate, new List<DropRequest> { dropToRemove }, activeBids);
 
         Assert.That(result, Is.False);
     }
@@ -145,7 +192,7 @@ public class BidSlotPathFunctionsTests
         var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null) };
 
         var result = BidSlotPathFunctions.WouldBlockDropRemoval(
-            publisher, leagueYear, dropToRemove, new List<DropRequest> { dropToRemove, otherDrop }, activeBids);
+            publisher, leagueYear, dropToRemove, _processingDate, new List<DropRequest> { dropToRemove, otherDrop }, activeBids);
 
         Assert.That(result, Is.False);
     }
@@ -163,7 +210,109 @@ public class BidSlotPathFunctionsTests
         };
 
         var result = BidSlotPathFunctions.WouldBlockDropRemoval(
-            publisher, leagueYear, dropToRemove, new List<DropRequest> { dropToRemove }, activeBids);
+            publisher, leagueYear, dropToRemove, _processingDate, new List<DropRequest> { dropToRemove }, activeBids);
+
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void WouldBlockDropRemoval_OtherPendingDropIsFromAClosedSlot_ReturnsTrue()
+    {
+        //A player can't place bids using a useful drop, then swap it for one that can never make room for them.
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            filledStandardSlotNumbers: [0, 1, 2, 3],
+            closedStandardSlotNumbers: [0]);
+        var dropFromClosedSlot = CreateDropRequest(publisher, leagueYear, publisher.PublisherGames[0]);
+        var dropToRemove = CreateDropRequest(publisher, leagueYear, publisher.PublisherGames[1]);
+        var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null) };
+
+        var result = BidSlotPathFunctions.WouldBlockDropRemoval(
+            publisher, leagueYear, dropToRemove, _processingDate, [dropToRemove, dropFromClosedSlot], activeBids);
+
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void WouldBlockDropRemoval_DropIsFromAClosedSlot_ReturnsFalse()
+    {
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            filledStandardSlotNumbers: [0, 1, 2, 3],
+            closedStandardSlotNumbers: [0]);
+        var dropToRemove = CreateDropRequest(publisher, leagueYear, publisher.PublisherGames[0]);
+        var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null) };
+
+        var result = BidSlotPathFunctions.WouldBlockDropRemoval(
+            publisher, leagueYear, dropToRemove, _processingDate, [dropToRemove], activeBids);
+
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void WouldBlockDropRemoval_AnotherBidHasAConditionalDrop_ReturnsTrue()
+    {
+        //The bid with the conditional drop fills the space that it frees, so it makes no room for the other bid.
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            filledStandardSlotNumbers: [0, 1, 2, 3]);
+        var dropToRemove = CreateDropRequest(publisher, leagueYear, publisher.PublisherGames[0]);
+        var activeBids = new List<PickupBid>
+        {
+            CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null),
+            CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: publisher.PublisherGames[1])
+        };
+
+        var result = BidSlotPathFunctions.WouldBlockDropRemoval(
+            publisher, leagueYear, dropToRemove, _processingDate, [dropToRemove], activeBids);
+
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void WouldBlockDropRemoval_OnlyOpenSlotIsClosed_ReturnsTrue()
+    {
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            filledStandardSlotNumbers: [0, 1, 2],
+            closedStandardSlotNumbers: [3]);
+        var dropToRemove = CreateDropRequest(publisher, leagueYear, publisher.PublisherGames[0]);
+        var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null) };
+
+        var result = BidSlotPathFunctions.WouldBlockDropRemoval(
+            publisher, leagueYear, dropToRemove, _processingDate, [dropToRemove], activeBids);
+
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void WouldBlockDropRemoval_OnlyOpenSlotIsACounterPickSlot_ReturnsTrue()
+    {
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            counterPicks: 1,
+            filledStandardSlotNumbers: [0, 1, 2, 3]);
+        var dropToRemove = CreateDropRequest(publisher, leagueYear, publisher.PublisherGames[0]);
+        var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null) };
+
+        var result = BidSlotPathFunctions.WouldBlockDropRemoval(
+            publisher, leagueYear, dropToRemove, _processingDate, [dropToRemove], activeBids);
+
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void WouldBlockDropRemoval_PublisherNoLongerHasTheGame_ReturnsFalse()
+    {
+        var (publisher, leagueYear) = BuildPublisherAndLeagueYear(
+            standardGames: 4,
+            filledStandardSlotNumbers: [0, 1, 2, 3]);
+        var tradedAwayGame = CreatePublisherGame(publisher.PublisherID, leagueYear.Options.LeagueSlots[0].LeagueSlotID, counterPick: false, "Traded Away");
+        var dropToRemove = CreateDropRequest(publisher, leagueYear, tradedAwayGame);
+        var activeBids = new List<PickupBid> { CreatePickupBid(publisher, leagueYear, conditionalDropPublisherGame: null) };
+
+        var result = BidSlotPathFunctions.WouldBlockDropRemoval(
+            publisher, leagueYear, dropToRemove, _processingDate, [dropToRemove], activeBids);
 
         Assert.That(result, Is.False);
     }
@@ -188,7 +337,8 @@ public class BidSlotPathFunctionsTests
         int standardGames,
         IReadOnlyList<int> filledStandardSlotNumbers,
         int counterPicks = 0,
-        IReadOnlyList<int>? filledCounterPickSlotNumbers = null)
+        IReadOnlyList<int>? filledCounterPickSlotNumbers = null,
+        IReadOnlyList<int>? closedStandardSlotNumbers = null)
     {
         var leagueID = Guid.NewGuid();
         var leagueYearKey = new LeagueYearKey(leagueID, _year);
@@ -201,7 +351,7 @@ public class BidSlotPathFunctionsTests
             true, false, false, false, 0);
 
         var supportedYear = new SupportedYear(_year, true, true, true, new LocalDate(_year - 1, 12, 8), false);
-        var options = BuildLeagueOptions(standardGames, counterPicks);
+        var options = BuildLeagueOptions(standardGames, counterPicks, closedStandardSlotNumbers ?? []);
 
         var publisherDraftInfo = new List<PublisherDraftInfo>
         {
@@ -234,13 +384,20 @@ public class BidSlotPathFunctionsTests
         return (publisher, leagueYear);
     }
 
-    private static LeagueOptions BuildLeagueOptions(int standardGames, int counterPicks)
+    private static LeagueOptions BuildLeagueOptions(int standardGames, int counterPicks, IReadOnlyList<int> closedStandardSlotNumbers)
     {
+        var slots = TestSlotCreationUtilities.GetBasicSlots(standardGames, counterPicks).ToList();
+        foreach (var slotNumber in closedStandardSlotNumbers)
+        {
+            var slot = slots[slotNumber];
+            slots[slotNumber] = TestSlotCreationUtilities.BuildSlot(slot.LeagueSlotID, false, slot.SlotNumber, cannotBeFilledStartingOnDate: _processingDate);
+        }
+
         return new LeagueOptions(
             5, 1, 0,
             false, false, false, false,
             0, false,
-            [], TestSlotCreationUtilities.GetBasicSlots(standardGames, counterPicks),
+            [], slots,
             PickupSystem.SemiPublicBiddingSecretCounterPicks,
             ScoringSystem.GetDefaultScoringSystem(_year),
             TradingSystem.Standard,

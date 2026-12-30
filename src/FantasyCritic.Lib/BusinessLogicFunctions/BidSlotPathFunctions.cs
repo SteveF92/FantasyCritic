@@ -14,10 +14,14 @@ public static class BidSlotPathFunctions
         Publisher publisher,
         LeagueYear leagueYear,
         bool counterPick,
+        LocalDate acquisitionDate,
         PublisherGame? conditionalDropOnBid,
         IReadOnlyList<DropRequest> activeDropRequests)
     {
-        if (HasOpenSlot(publisher, leagueYear, counterPick))
+        var openSlots = publisher.GetPublisherSlots(leagueYear)
+            .Where(x => x.CounterPick == counterPick && x.PublisherGame is null);
+        var openSlotsThatCanBeFilled = openSlots.Where(x => leagueYear.SlotCanBeFilled(x.LeagueSlot, acquisitionDate));
+        if (openSlotsThatCanBeFilled.Any())
         {
             return true;
         }
@@ -27,39 +31,90 @@ public static class BidSlotPathFunctions
             return false;
         }
 
-        if (conditionalDropOnBid is not null)
+        //Dropping a game only helps if its slot can be filled again.
+        if (conditionalDropOnBid is not null && SlotThatGameOccupiesCouldBeRefilled(conditionalDropOnBid, leagueYear, acquisitionDate))
         {
             return true;
         }
 
-        return activeDropRequests.Count > 0;
+        foreach (var activeDrop in activeDropRequests)
+        {
+            var gameBeingDropped = publisher.GetPublisherGame(activeDrop.MasterGame, false);
+            if (gameBeingDropped is null)
+            {
+                //This is probably a pending drop that got traded or manager dropped
+                continue;
+            }
+
+            if (SlotThatGameOccupiesCouldBeRefilled(gameBeingDropped, leagueYear, acquisitionDate))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static bool WouldBlockDropRemoval(
         Publisher publisher,
         LeagueYear leagueYear,
         DropRequest dropToRemove,
+        LocalDate acquisitionDate,
         IReadOnlyList<DropRequest> activeDropRequests,
         IReadOnlyList<PickupBid> activeBids)
     {
+        var anyBidsThatCouldCauseABlock = activeBids.Any(x => !x.CounterPick && x.ConditionalDropPublisherGame is null);
+        if (!anyBidsThatCouldCauseABlock)
+        {
+            return false;
+        }
+
+        var gameAttemptingToBeDropped = publisher.GetPublisherGame(dropToRemove.MasterGame, false);
+        if (gameAttemptingToBeDropped is null)
+        {
+            //Publisher doesn't even have this game anymore, this drop makes no difference
+            return false;
+        }
+
+        var slotCouldBeRefilled = SlotThatGameOccupiesCouldBeRefilled(gameAttemptingToBeDropped, leagueYear, acquisitionDate);
+        if (!slotCouldBeRefilled)
+        {
+            return false;
+        }
+
         var remainingDrops = activeDropRequests
             .Where(x => x.DropRequestID != dropToRemove.DropRequestID)
             .ToList();
 
-        if (HasOpenSlot(publisher, leagueYear, counterPick: false))
+        var openNonCounterPickSlots = publisher.GetPublisherSlots(leagueYear)
+            .Where(x => !x.CounterPick && x.PublisherGame is null);
+        var openNonCounterPickSlotsThatCanBeFilled = openNonCounterPickSlots.Where(x => leagueYear.SlotCanBeFilled(x.LeagueSlot, acquisitionDate));
+        if (openNonCounterPickSlotsThatCanBeFilled.Any())
         {
             return false;
         }
 
-        if (remainingDrops.Count > 0)
+        //Having other drops only helps if its slot can be filled again.
+        foreach (var otherDrop in remainingDrops)
         {
-            return false;
+            var gameBeingDropped = publisher.GetPublisherGame(otherDrop.MasterGame, false);
+            if (gameBeingDropped is null)
+            {
+                //This is probably a pending drop that got traded or manager dropped
+                continue;
+            }
+
+            if (SlotThatGameOccupiesCouldBeRefilled(gameBeingDropped, leagueYear, acquisitionDate))
+            {
+                return false;
+            }
         }
 
-        return activeBids.Any(x => !x.CounterPick && x.ConditionalDropPublisherGame is null);
+        return true;
     }
 
-    private static bool HasOpenSlot(Publisher publisher, LeagueYear leagueYear, bool counterPick) =>
-        publisher.GetPublisherSlots(leagueYear)
-            .Any(x => x.CounterPick == counterPick && x.PublisherGame is null);
+    private static bool SlotThatGameOccupiesCouldBeRefilled(PublisherGame publisherGame, LeagueYear leagueYear, LocalDate acquisitionDate)
+    {
+        return leagueYear.SlotCanBeFilled(leagueYear.Options.LeagueSlotDictionary[publisherGame.LeagueSlotID], acquisitionDate);
+    }
 }

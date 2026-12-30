@@ -100,7 +100,7 @@ public static class GameEligibilityFunctions
         }
 
         var slotResult = SlotEligibilityFunctions.GetPublisherSlotAcquisitionResult(request.Publisher, leagueYear, eligibilityFactors,
-            request.CounterPick, validDropSlot, request.ClaimType.AcquiringNow, request.ManagerOverride, allowIneligibleSlot, allTags);
+            request.CounterPick, validDropSlot, request.ClaimType.AcquiringNow, dateOfPotentialAcquisition, request.ManagerOverride, allowIneligibleSlot, allTags);
         if (slotResult.Slot is null)
         {
             claimErrors.AddRange(slotResult.ClaimErrors);
