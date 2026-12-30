@@ -15,11 +15,16 @@ public class LeagueYearSettingsRequest
     }
 
     [SetsRequiredMembers]
-    public LeagueYearSettingsRequest(LeagueOptions options, int year)
+    public LeagueYearSettingsRequest(LeagueOptions options, IReadOnlyList<LeagueDraft> drafts, int year)
     {
+        //New drafts are numbered by their order, while an existing year can have a gap where a draft was deleted.
+        var draftNumbersByID = drafts.Select((draft, index) => (draft.DraftID, DraftNumber: index + 1)).ToDictionary(x => x.DraftID, x => x.DraftNumber);
+
         Year = year;
         LeagueYearName = null;
-        Slots = new LeagueSlotListsRequest(options.StandardGameSlots.Select(NewSlot).ToList(), options.CounterPickSlots.Select(NewSlot).ToList());
+        Slots = new LeagueSlotListsRequest(
+            options.StandardGameSlots.Select(x => NewSlot(x, draftNumbersByID)).ToList(),
+            options.CounterPickSlots.Select(x => NewSlot(x, draftNumbersByID)).ToList());
         UnrestrictedReleaseStatusDroppableGames = Math.Max(options.UnrestrictedReleaseStatusDroppableGames, 0);
         UnlimitedUnrestrictedReleaseStatusDroppableGames = options.UnrestrictedReleaseStatusDroppableGames == -1;
         WillNotReleaseDroppableGames = Math.Max(options.WillNotReleaseDroppableGames, 0);
@@ -235,10 +240,11 @@ public class LeagueYearSettingsRequest
         return new NewLeagueYearParameters(leagueYearParameters.Value, draftParams);
     }
 
-    private static LeagueSlotRequest NewSlot(LeagueSlot slot)
+    private static LeagueSlotRequest NewSlot(LeagueSlot slot, IReadOnlyDictionary<Guid, int> draftNumbersByID)
     {
+        int? opensStartingWithDraftNumber = slot.OpensStartingWithDraftID.HasValue ? draftNumbersByID[slot.OpensStartingWithDraftID.Value] : null;
         return new LeagueSlotRequest(null, slot.SlotName, slot.SlotShortName, slot.SlotDescription, slot.SlotColor, slot.UsesCustomScores,
-            slot.OpensStartingWithDraftID, slot.CanBeFilledStartingOnDate, slot.CannotBeFilledStartingOnDate,
+            opensStartingWithDraftNumber, slot.CanBeFilledStartingOnDate, slot.CannotBeFilledStartingOnDate,
             new LeagueSlotRequirementsViewModel(slot));
     }
 }
