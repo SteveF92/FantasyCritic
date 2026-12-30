@@ -1102,8 +1102,13 @@ public class LeagueManagerController : BaseLeagueController
         var validResult = leagueYearRecord.ValidResult!;
         var leagueYear = validResult.LeagueYear;
 
-        await _draftService.SetDraftPause(leagueYear, request.Pause);
+        var draftComplete = await _draftService.SetDraftPause(leagueYear, request.Pause);
         await _hubContext.Clients.Group(leagueYear.GetGroupName).SendAsync("RefreshLeagueYear");
+        if (draftComplete)
+        {
+            await _hubContext.Clients.Group(leagueYear.GetGroupName).SendAsync("DraftFinished");
+            await _discordPushService.SendDraftStartEndMessage(leagueYear, true);
+        }
 
         return Ok();
     }

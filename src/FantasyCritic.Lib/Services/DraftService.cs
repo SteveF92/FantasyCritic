@@ -49,18 +49,20 @@ public class DraftService
         return new StartDraftResult(autoDraftResult, draftComplete);
     }
 
-    public async Task SetDraftPause(LeagueYear leagueYear, bool pause)
+    public async Task<bool> SetDraftPause(LeagueYear leagueYear, bool pause)
     {
         if (leagueYear.ActiveDraft is null)
         {
             throw new Exception($"No active draft found for league: {leagueYear.Key}");
         }
         await _fantasyCriticRepo.SetDraftPause(leagueYear, leagueYear.ActiveDraft, pause);
-        var updatedLeagueYear = await _combinedDataRepo.GetLeagueYearOrThrow(leagueYear.League.LeagueID, leagueYear.Year);
-        if (!pause)
+        if (pause)
         {
-            await AutoDraftForLeague(updatedLeagueYear, 0, 0);
+            return false;
         }
+
+        var updatedLeagueYear = await _combinedDataRepo.GetLeagueYearOrThrow(leagueYear.League.LeagueID, leagueYear.Year);
+        return await RunAutoDraftAndCheckIfComplete(updatedLeagueYear);
     }
 
     public async Task<Result<StartDraftResult>> UndoLastDraftAction(LeagueYear leagueYear)
@@ -124,7 +126,11 @@ public class DraftService
         var draftStatus = DraftFunctions.GetDraftStatus(leagueYear, _clock.GetToday());
         if (draftStatus is null)
         {
-            return Result.Failure<StartDraftResult>("Draft is already complete.");
+            //Nobody left in the draft has a slot they can fill, such as when the last player's slot closed while it was their turn.
+            //There is no pick to skip, so save the remaining auto skips and finish the draft.
+            var finalAutoDraftResult = await AutoDraftForLeague(leagueYear, 0, 0);
+            var finalDraftComplete = await CompleteDraft(finalAutoDraftResult.UpdatedLeagueYear);
+            return Result.Success(new StartDraftResult(finalAutoDraftResult, finalDraftComplete));
         }
 
         var nextPick = draftStatus.NextPick;
@@ -184,6 +190,14 @@ public class DraftService
 
     public async Task<DraftResult> DraftGame(ClaimGameDomainRequest request, LeagueDraft draft, bool managerAction, bool allowIneligibleSlot)
     {
+        //A slot can close while the draft is waiting on a player, so there may be skips that haven't been saved yet.
+        //They must be saved before this pick, or this pick would be counted as the skipped player's turn.
+        var draftStatus = DraftFunctions.GetDraftStatus(request.LeagueYear, _clock.GetToday());
+        if (draftStatus is not null)
+        {
+            await PersistAutoSkips(draft, draftStatus.PicksToSkip);
+        }
+
         var result = await _gameAcquisitionService.ClaimGame(request, managerAction, draft.DraftID, allowIneligibleSlot);
         int standardGamesAdded = 0;
         if (result.Success && !request.CounterPick)
