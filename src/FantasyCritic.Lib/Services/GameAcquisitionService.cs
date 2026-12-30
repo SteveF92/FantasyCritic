@@ -118,7 +118,7 @@ public class GameAcquisitionService
                 return new ClaimResult("Cannot make a counter pick bid with a conditional drop.");
             }
 
-            var dropResult = await MakeDropRequest(leagueYear, publisher, conditionalDropPublisherGame, true);
+            var dropResult = await MakeDropRequestInternal(leagueYear, publisher, conditionalDropPublisherGame, true, bidProcessingTime);
             if (dropResult.Result.IsFailure)
             {
                 return new ClaimResult(dropResult.Result.Error);
@@ -171,7 +171,12 @@ public class GameAcquisitionService
         return _fantasyCriticRepo.RemoveQueuedGame(queuedGame);
     }
 
-    public async Task<DropResult> MakeDropRequest(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame, bool justCheck)
+    public Task<DropResult> MakeDropRequest(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame)
+    {
+        return MakeDropRequestInternal(leagueYear, publisher, publisherGame, false, _clock.GetNextBidTime());
+    }
+
+    private async Task<DropResult> MakeDropRequestInternal(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame, bool justCheck, Instant bidProcessingTime)
     {
         if (publisherGame.CounterPick)
         {
@@ -192,7 +197,7 @@ public class GameAcquisitionService
         }
 
         DropRequest dropRequest = new DropRequest(Guid.NewGuid(), publisher, leagueYear, masterGame, _clock.GetCurrentInstant(), null, null);
-        var dropResult = GameEligibilityFunctions.CanDropGame(dropRequest, leagueYear, publisher, _clock.GetToday(), _clock.GetNextBidTime());
+        var dropResult = GameEligibilityFunctions.CanDropGame(dropRequest, leagueYear, publisher, _clock.GetToday(), bidProcessingTime);
         if (dropResult.Result.IsFailure)
         {
             return dropResult;
@@ -273,6 +278,8 @@ public class GameAcquisitionService
         {
             return new ClaimResult(new ClaimError("Can't edit a bid after the special auction has locked.", false));
         }
+        var bidProcessingTime = GetProcessingTimeForBid(activeSpecialAuctionForGame);
+        var dateOfPotentialAcquisition = bidProcessingTime.ToEasternDate();
 
         LeagueSlot? validDropSlot = null;
         if (conditionalDropPublisherGame is not null)
@@ -282,7 +289,7 @@ public class GameAcquisitionService
                 return new ClaimResult("Cannot make a counter pick bid with a conditional drop.");
             }
 
-            var dropResult = await MakeDropRequest(bid.LeagueYear, bid.Publisher, conditionalDropPublisherGame, true);
+            var dropResult = await MakeDropRequestInternal(bid.LeagueYear, bid.Publisher, conditionalDropPublisherGame, true, bidProcessingTime);
             if (dropResult.Result.IsFailure)
             {
                 return new ClaimResult(dropResult.Result.Error);
@@ -293,7 +300,6 @@ public class GameAcquisitionService
 
         IReadOnlyList<DropRequest> activeDropRequests = await _fantasyCriticRepo.GetActiveDropRequests(bid.LeagueYear, bid.Publisher);
 
-        var dateOfPotentialAcquisition = GetProcessingTimeForBid(activeSpecialAuctionForGame).ToEasternDate();
         var hasBidSlotAcquisitionPath = BidSlotPathFunctions.HasBidSlotAcquisitionPath(bid.Publisher, bid.LeagueYear, bid.CounterPick,
             dateOfPotentialAcquisition, conditionalDropPublisherGame, activeDropRequests);
         if (!hasBidSlotAcquisitionPath)

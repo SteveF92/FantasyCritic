@@ -79,6 +79,7 @@ public static class BidSlotPathFunctions
         var slotCouldBeRefilled = SlotThatGameOccupiesCouldBeRefilled(gameAttemptingToBeDropped, leagueYear, acquisitionDate);
         if (!slotCouldBeRefilled)
         {
+            //This drop doesn't affect the ability of other bids to succeed, since the slot can't be filled anyway. It makes no difference if the drop is cancelled.
             return false;
         }
 

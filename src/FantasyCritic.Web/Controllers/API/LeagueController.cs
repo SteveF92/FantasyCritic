@@ -1385,7 +1385,7 @@ public class LeagueController : BaseLeagueController
             return BadRequest("This league does not support drops.");
         }
 
-        DropResult dropResult = await _gameAcquisitionService.MakeDropRequest(leagueYear, publisher, publisherGame, false);
+        DropResult dropResult = await _gameAcquisitionService.MakeDropRequest(leagueYear, publisher, publisherGame);
 
         _logger.LogInfoWithContext("Publisher {PublisherName} attempted to place a drop for {GameName}", new
         {
