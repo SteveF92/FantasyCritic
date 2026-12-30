@@ -44,6 +44,53 @@ public static class LeagueSlotLists
         };
 
     /// <summary>
+    /// A new slot with a value for every option that can be set together: a draft tie rules out opening and closing dates.
+    /// </summary>
+    public static LeagueSlotRequest NewSlotWithEveryOption(int year, int? draftNumber = null)
+    {
+        static DateTimeOffset Date(int year, int month, int day) => new(year, month, day, 0, 0, 0, TimeSpan.Zero);
+
+        return new LeagueSlotRequest
+        {
+            LeagueSlotID = null,
+            SlotName = "Summer Slot",
+            SlotShortName = "SUM",
+            SlotDescription = "A summer game, scored by the league",
+            SlotColor = "12ab34",
+            UsesCustomScores = true,
+            OpensStartingWithDraftNumber = draftNumber,
+            CanBeFilledStartingOnDate = draftNumber is null ? Date(year, 2, 1) : null,
+            CannotBeFilledStartingOnDate = draftNumber is null ? Date(year, 5, 1) : null,
+            Requirements = new LeagueSlotRequirementsViewModel
+            {
+                RequiredTags = [SlotTestHelpers.NewGame],
+                BannedTags = [SlotTestHelpers.Remake, SlotTestHelpers.Remaster],
+                MustBeReleasedAfterOrOnDate = Date(year, 6, 1),
+                MustBeReleasedBeforeOrOnDate = Date(year, 8, 31),
+            },
+        };
+    }
+
+    /// <summary>
+    /// Everything about a slot except its ID, for comparing what was asked for with what was saved.
+    /// </summary>
+    public static string DescribeOptions(this LeagueSlotRequest slot) =>
+        string.Join(" | ", slot.SlotName, slot.SlotShortName, slot.SlotDescription, slot.SlotColor, $"custom scores: {slot.UsesCustomScores}",
+            $"draft: {slot.OpensStartingWithDraftNumber}",
+            $"filled: {slot.CanBeFilledStartingOnDate:yyyy-MM-dd} to {slot.CannotBeFilledStartingOnDate:yyyy-MM-dd}",
+            $"released: {slot.Requirements.MustBeReleasedAfterOrOnDate:yyyy-MM-dd} to {slot.Requirements.MustBeReleasedBeforeOrOnDate:yyyy-MM-dd}",
+            $"requires: {string.Join(",", slot.Requirements.RequiredTags.Order())}", $"bans: {string.Join(",", slot.Requirements.BannedTags.Order())}");
+
+    /// <summary>
+    /// The league's saved slots, standard first, described as <see cref="DescribeOptions(LeagueSlotRequest)"/> does.
+    /// </summary>
+    public static IReadOnlyList<string> DescribeSlotOptions(this LeagueYearViewModel leagueYear)
+    {
+        var slots = leagueYear.Settings.Slots.ToRequest(leagueYear.Drafts);
+        return slots.StandardGameSlots.Concat(slots.CounterPickSlots).Select(DescribeOptions).ToList();
+    }
+
+    /// <summary>
     /// The request that keeps these slots as they are. The lists are copied, so changing them leaves the response
     /// model alone. A slot tied to a draft needs the league's <paramref name="drafts"/>, because responses name a draft
     /// by ID and requests by number.

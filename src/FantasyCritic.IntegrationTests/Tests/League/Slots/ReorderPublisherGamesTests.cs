@@ -11,14 +11,14 @@ namespace FantasyCritic.IntegrationTests.Tests.League.Slots;
 
 /// <summary>
 /// ReorderPublisherGames, which takes every slot and the game it should have, as the publisher page sends it.
-/// Swaps go through a transient state where two games want one slot, and a game can't be moved into a special slot
-/// it doesn't fit unless the league allows it.
+/// Swaps go through a transient state where two games want one slot, a game can't be moved into a special slot it
+/// doesn't fit unless the league allows it, and a game only moves between slots of its own kind.
 /// </summary>
 [TestFixture]
 public class ReorderPublisherGamesTests : IntegrationTestBase
 {
-    // Slots 0-2 regular, slot 3 requires New Game.
-    private static readonly LeagueScenario OneSpecialSlot = Scenario("ReorderPublisherGames", 4, 1, [[NewGame]]);
+    // Slots 0-2 regular, slot 3 requires New Game; two counter-pick slots.
+    private static readonly LeagueScenario OneSpecialSlot = Scenario("ReorderPublisherGames", 4, 2, [[NewGame]]);
 
     /// <summary>
     /// Remake in slot 0, a New Game in slot 1, slot 2 open, a New Game in the special slot (3).
@@ -29,6 +29,21 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         PublisherGameViewModel Remake,
         PublisherGameViewModel RegularSlotNewGame,
         PublisherGameViewModel SpecialSlotNewGame);
+
+    /// <summary>
+    /// Early in the year, because after the counter pick deadline (December 1st in test leagues) a counter pick needs a
+    /// confirmed release date.
+    /// </summary>
+    [OneTimeSetUp]
+    public async Task PinTheClockBeforeTheCounterPickDeadline()
+    {
+        using var adminSession = new ApiSession(Factory);
+        await LoginAsLocalAdminAsync(adminSession);
+        await adminSession.Admin.SetInitialTimeAsync(new SetTimeRequest
+        {
+            NewTime = new DateTimeOffset(2025, 1, 6, 12, 0, 0, TimeSpan.Zero)
+        });
+    }
 
     private async Task<Roster> BuildRosterAsync()
     {
@@ -162,6 +177,105 @@ public class ReorderPublisherGamesTests : IntegrationTestBase
         }
 
         AssertSlotsAreConsistent(after);
+    }
+
+    [Test]
+    public async Task SwappingTwoCounterPicks_SwapsTheirSlots()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+        var otherPublisher = league.Publishers[1];
+        var firstCounterPick = await ClaimAsync(league, otherPublisher, roster.Remake.MasterGame!, counterPick: true);
+        var secondCounterPick = await ClaimAsync(league, otherPublisher, roster.RegularSlotNewGame.MasterGame!, counterPick: true);
+
+        await ReorderAsync(league, otherPublisher, new Dictionary<string, Guid?>
+        {
+            ["CP 0"] = secondCounterPick.PublisherGameID,
+            ["CP 1"] = firstCounterPick.PublisherGameID,
+        });
+
+        var after = await league.GetLeagueYearAsync();
+        var placements = GetPlacements(after);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(placements[firstCounterPick.PublisherGameID], Is.EqualTo("CP 1"));
+            Assert.That(placements[secondCounterPick.PublisherGameID], Is.EqualTo("CP 0"));
+        }
+
+        AssertSlotsAreConsistent(after);
+    }
+
+    [Test]
+    public async Task MovingACounterPickIntoAnOpenCounterPickSlot_LeavesItsOldSlotOpen()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+        var otherPublisher = league.Publishers[1];
+        var counterPick = await ClaimAsync(league, otherPublisher, roster.Remake.MasterGame!, counterPick: true);
+
+        await ReorderAsync(league, otherPublisher, new Dictionary<string, Guid?> { ["CP 0"] = null, ["CP 1"] = counterPick.PublisherGameID });
+
+        var after = await league.GetLeagueYearAsync();
+        Assert.That(GetPlacements(after)[counterPick.PublisherGameID], Is.EqualTo("CP 1"));
+        AssertSlotsAreConsistent(after);
+    }
+
+    [Test]
+    public async Task MovingAGameIntoASlotOfTheOtherKind_IsRefusedAndMovesNothing()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+        var otherPublisher = league.Publishers[1];
+        var counterPick = await ClaimAsync(league, otherPublisher, roster.Remake.MasterGame!, counterPick: true);
+
+        await AssertReorderIsRefusedAsync(league, otherPublisher, new Dictionary<string, Guid?> { ["CP 0"] = null, ["0"] = counterPick.PublisherGameID });
+        await AssertReorderIsRefusedAsync(league, roster.Publisher, new Dictionary<string, Guid?> { ["0"] = null, ["CP 0"] = roster.Remake.PublisherGameID });
+    }
+
+    [Test]
+    public async Task ARequestThatDoesNotPlaceEveryGameOnce_IsRefusedAndMovesNothing()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+
+        await AssertReorderIsRefusedAsync(league, roster.Publisher, new Dictionary<string, Guid?> { ["0"] = null });
+        await AssertReorderIsRefusedAsync(league, roster.Publisher, new Dictionary<string, Guid?> { ["2"] = roster.Remake.PublisherGameID });
+    }
+
+    [Test]
+    public async Task ARequestThatLeavesOutASlot_IsRefusedAndMovesNothing()
+    {
+        var roster = await BuildRosterAsync();
+        await using var league = roster.League;
+        var before = await league.GetLeagueYearAsync();
+        var slots = GetPublisher(before, roster.Publisher.PublisherID).GameSlots;
+
+        var exception = Assert.ThrowsAsync<ApiException>(() => roster.Publisher.Session.League.ReorderPublisherGamesAsync(new ReorderPublisherGamesRequest
+        {
+            PublisherID = roster.Publisher.PublisherID,
+            SlotStates = slots.Where(s => DescribeSlot(s) != "2")
+                .Select(s => new PublisherSlotStateRequest { LeagueSlotID = s.LeagueSlot.LeagueSlotID, PublisherGameID = s.PublisherGame?.PublisherGameID })
+                .ToList(),
+        }));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(exception!.StatusCode, Is.EqualTo(400));
+            Assert.That(GetPlacements(await league.GetLeagueYearAsync()), Is.EquivalentTo(GetPlacements(before)));
+        }
+    }
+
+    private static async Task AssertReorderIsRefusedAsync(LeagueFixture league, TestPublisher publisher, IReadOnlyDictionary<string, Guid?> changedSlots)
+    {
+        var before = GetPlacements(await league.GetLeagueYearAsync());
+
+        var exception = Assert.ThrowsAsync<ApiException>(() => ReorderAsync(league, publisher, changedSlots));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(exception!.StatusCode, Is.EqualTo(400));
+            Assert.That(GetPlacements(await league.GetLeagueYearAsync()), Is.EquivalentTo(before));
+        }
     }
 
     private static Dictionary<string, Guid?> SwapRemakeIntoSpecialSlot(Roster roster) => new()

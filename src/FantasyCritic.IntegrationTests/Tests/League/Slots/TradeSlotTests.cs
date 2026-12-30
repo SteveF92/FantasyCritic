@@ -126,30 +126,4 @@ public class TradeSlotTests : IntegrationTestBase
 
         return new ReceivedGames(SlotHolding(proposer, counterPartySent), SlotHolding(counterParty, proposerSent));
     }
-
-    private static async Task ExecuteTradeAsync(LeagueFixture league, TestPublisher proposer, TestPublisher counterParty,
-        PublisherGameViewModel proposerSends, PublisherGameViewModel counterPartySends)
-    {
-        const string message = "slot trade";
-        await proposer.Session.League.ProposeTradeAsync(new ProposeTradeRequest
-        {
-            ProposerPublisherID = proposer.PublisherID,
-            CounterPartyPublisherID = counterParty.PublisherID,
-            ProposerPublisherGameIDs = [proposerSends.PublisherGameID],
-            CounterPartyPublisherGameIDs = [counterPartySends.PublisherGameID],
-            ProposerBudgetSendAmount = 0,
-            CounterPartyBudgetSendAmount = 0,
-            Message = message,
-        });
-
-        var leagueYear = await league.GetLeagueYearAsync();
-        var tradeRequest = new BasicTradeRequest
-        {
-            LeagueID = league.LeagueID,
-            Year = league.Year,
-            TradeID = leagueYear.ActiveTrades.Single(t => t.Message == message).TradeID,
-        };
-        await counterParty.Session.League.AcceptTradeAsync(tradeRequest);
-        await league.Manager.LeagueManager.ExecuteTradeAsync(tradeRequest);
-    }
 }

@@ -202,6 +202,47 @@ public class ConferenceCloneTests : IntegrationTestBase
         }
     }
 
+    [Test]
+    public async Task AddLeagueToConference_CopiesEverySlotOption_AndTiesSlotsToItsOwnDrafts()
+    {
+        var (emailA, passwordA, displayNameA) = NewUser();
+        var (emailB, passwordB, displayNameB) = NewUser();
+        using var sessionA = new ApiSession(Factory);
+        using var sessionB = new ApiSession(Factory);
+        await RegisterAsPlusUserAsync(sessionA, emailA, passwordA, displayNameA);
+        await sessionB.RegisterAsync(emailB, passwordB, displayNameB);
+        var year = await LeagueTestHelpers.GetOpenYearAsync(sessionA);
+
+        var settings = LeagueScenarios.Standard.BuildSettings(year);
+        settings.Slots.StandardGameSlots.Add(LeagueSlotLists.NewSlotWithEveryOption(year, draftNumber: 2));
+        settings.Slots.CounterPickSlots.Add(LeagueSlotLists.NewSlotWithEveryOption(year));
+        var draft = LeagueScenarios.TwoPlayerSmall.BuildDraftSettings().Single();
+        var conferenceID = await sessionA.Conference.CreateConferenceAsync(new CreateConferenceRequest
+        {
+            ConferenceName = $"TestConf-{Guid.NewGuid():N}"[..30],
+            PrimaryLeagueName = $"Primary-{Guid.NewGuid():N}"[..20],
+            CustomRulesConference = false,
+            LeagueYearSettings = settings,
+            Drafts = [draft, draft],
+        });
+        await InviteAndJoinConferenceAsync(sessionA, sessionB, conferenceID);
+        var userB = await sessionB.Account.CurrentUserAsync();
+        await ConferenceFixtureBuilder.AddLeagueAsync(sessionA, conferenceID, year, $"SecondLeague-{Guid.NewGuid():N}"[..20], userB.UserID);
+
+        var conference = await sessionA.Conference.GetConferenceAsync(conferenceID);
+        var primaryLeagueYear = await sessionA.League.GetLeagueYearAsync(conference.PrimaryLeague.LeagueID, year, null);
+        var secondLeagueID = conference.LeaguesInConference.Single(l => l.LeagueID != conference.PrimaryLeague.LeagueID).LeagueID;
+        var secondLeagueYear = await sessionB.League.GetLeagueYearAsync(secondLeagueID, year, null);
+
+        var requested = settings.Slots.StandardGameSlots.Concat(settings.Slots.CounterPickSlots).Select(LeagueSlotLists.DescribeOptions).ToList();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(primaryLeagueYear.DescribeSlotOptions(), Is.EqualTo(requested));
+            Assert.That(secondLeagueYear.DescribeSlotOptions(), Is.EqualTo(requested));
+            Assert.That(secondLeagueYear.Drafts.Select(d => d.DraftID).Intersect(primaryLeagueYear.Drafts.Select(d => d.DraftID)), Is.Empty);
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Test 2
     // -------------------------------------------------------------------------

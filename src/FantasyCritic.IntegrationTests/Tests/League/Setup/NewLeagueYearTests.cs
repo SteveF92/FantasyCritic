@@ -113,6 +113,41 @@ public class NewLeagueYearTests : IntegrationTestBase
         }
     }
 
+    /// <summary>
+    /// The league's drafts are numbered 1 and 3 by then, and the new year's 1 and 2.
+    /// </summary>
+    [Test]
+    public async Task StartNewLeagueYear_AfterADraftWasDeleted_KeepsEverySlotOption()
+    {
+        using var manager = await NewSessionAsync();
+        var (lastYear, newYear) = await NewYearTestHelpers.GetYearsAsync(manager);
+        var lastYearsSettings = NewYearTestHelpers.MultiDraftSettings(lastYear);
+        lastYearsSettings.Slots.StandardGameSlots.Add(LeagueSlotLists.NewSlotWithEveryOption(lastYear, draftNumber: 3));
+        lastYearsSettings.Slots.StandardGameSlots.Add(LeagueSlotLists.NewSlotWithEveryOption(lastYear));
+        var leagueID = await CreateLeagueAsync(manager, lastYear, lastYearsSettings, NewYearTestHelpers.DatedDrafts(lastYear));
+        var secondDraft = (await manager.League.GetLeagueYearAsync(leagueID, lastYear, null)).Drafts.Single(x => x.DraftNumber == 2);
+        await manager.LeagueManager.DeleteLeagueDraftAsync(new DeleteLeagueDraftRequest { LeagueID = leagueID, Year = lastYear, DraftID = secondDraft.DraftID });
+
+        var startingPoint = await manager.LeagueManager.NewLeagueYearStartingPointAsync(leagueID);
+        await manager.LeagueManager.StartNewLeagueYearAsync(new StartNewLeagueYearRequest
+        {
+            LeagueID = leagueID,
+            LeagueYearSettings = startingPoint.LeagueYearSettings,
+            Drafts = startingPoint.Drafts,
+        });
+
+        var newLeagueYear = await manager.League.GetLeagueYearAsync(leagueID, newYear, null);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(newLeagueYear.Drafts.OrderBy(x => x.DraftNumber).Select(x => (x.DraftNumber, x.Name)), Is.EqualTo(new[] { (1, "Initial Draft"), (2, "Last Draft") }));
+            Assert.That(newLeagueYear.DescribeSlotOptions().Skip(8).Take(2), Is.EqualTo(new[]
+            {
+                LeagueSlotLists.NewSlotWithEveryOption(newYear, draftNumber: 2).DescribeOptions(),
+                LeagueSlotLists.NewSlotWithEveryOption(newYear).DescribeOptions(),
+            }), "The tie follows its draft, and the dates move to the new year.");
+        }
+    }
+
     [Test]
     public async Task StartNewLeagueYear_RefusesAYearTheLeagueAlreadyHas()
     {

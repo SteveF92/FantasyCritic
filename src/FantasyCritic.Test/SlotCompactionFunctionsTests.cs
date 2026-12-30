@@ -128,6 +128,43 @@ public class SlotCompactionFunctionsTests
         });
     }
 
+    // Slots that aren't special can still differ in when they can be filled, which makes a gap a choice too.
+    [TestCaseSource(nameof(SlotsThatDifferFromTheRest))]
+    public void GetCompactedSlotAssignments_WhenOneSlotDiffers_LeavesOnlyThatKindAlone(Func<bool, int, LeagueSlot> buildDifferentSlot)
+    {
+        List<LeagueSlot> differentStandardSlot = [PlainSlot(false, 0), PlainSlot(false, 1), buildDifferentSlot(false, 2), PlainSlot(true, 0), PlainSlot(true, 1)];
+        List<LeagueSlot> differentCounterPickSlot = [PlainSlot(false, 0), PlainSlot(false, 1), PlainSlot(true, 0), PlainSlot(true, 1), buildDifferentSlot(true, 2)];
+        var standardPair = BuildPair(differentStandardSlot, standard: [(1, 1)], counterPick: [(1, 2)]);
+        var counterPickPair = BuildPair(differentCounterPickSlot, standard: [(1, 1)], counterPick: [(1, 2)]);
+
+        var standardAssignments = SlotCompactionFunctions.GetCompactedSlotAssignments([standardPair]);
+        var counterPickAssignments = SlotCompactionFunctions.GetCompactedSlotAssignments([counterPickPair]);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(standardAssignments.Values, Is.EqualTo(new[] { differentStandardSlot[3] }), "Only the counter pick should move.");
+            Assert.That(counterPickAssignments.Values, Is.EqualTo(new[] { differentCounterPickSlot[0] }), "Only the standard game should move.");
+        }
+    }
+
+    private static IEnumerable<TestCaseData> SlotsThatDifferFromTheRest()
+    {
+        var date = new LocalDate(_year, 6, 1);
+        yield return DifferentSlot("RequiredTag", (cp, n) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), cp, n, requiredTags: [MasterGameTagDictionary.TagDictionary["NG"]]));
+        yield return DifferentSlot("BannedTag", (cp, n) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), cp, n, bannedTags: [MasterGameTagDictionary.TagDictionary["NG"]]));
+        yield return DifferentSlot("CustomScores", (cp, n) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), cp, n, usesCustomScores: true));
+        yield return DifferentSlot("MinimumReleaseDate", (cp, n) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), cp, n, mustBeReleasedAfterOrOnDate: date));
+        yield return DifferentSlot("MaximumReleaseDate", (cp, n) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), cp, n, mustBeReleasedBeforeOrOnDate: date));
+        yield return DifferentSlot("OpeningDate", (cp, n) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), cp, n, canBeFilledStartingOnDate: date));
+        yield return DifferentSlot("ClosingDate", (cp, n) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), cp, n, cannotBeFilledStartingOnDate: date));
+        yield return DifferentSlot("DraftTie", (cp, n) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), cp, n, opensStartingWithDraftID: Guid.NewGuid()));
+    }
+
+    private static TestCaseData DifferentSlot(string name, Func<bool, int, LeagueSlot> buildSlot) =>
+        new TestCaseData(buildSlot).SetArgDisplayNames(name);
+
+    private static LeagueSlot PlainSlot(bool counterPick, int slotNumber) => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), counterPick, slotNumber);
+
     // Several publishers
 
     [Test]
@@ -159,7 +196,11 @@ public class SlotCompactionFunctionsTests
     /// <param name="standard">(slot number, acquisition hour) for each standard game.</param>
     /// <param name="counterPick">(slot number, acquisition hour) for each counter pick.</param>
     private static LeagueYearPublisherPair BuildPair(int standardGames, int specialSlotCount, IReadOnlyList<(int Slot, int Hour)> standard,
-        int counterPicks = 0, IReadOnlyList<(int Slot, int Hour)>? counterPick = null)
+        int counterPicks = 0, IReadOnlyList<(int Slot, int Hour)>? counterPick = null) =>
+        BuildPair(BuildSlots(standardGames, specialSlotCount, counterPicks), standard, counterPick);
+
+    private static LeagueYearPublisherPair BuildPair(IReadOnlyList<LeagueSlot> leagueSlots, IReadOnlyList<(int Slot, int Hour)> standard,
+        IReadOnlyList<(int Slot, int Hour)>? counterPick = null)
     {
         var leagueID = Guid.NewGuid();
         var leagueYearKey = new LeagueYearKey(leagueID, _year);
@@ -171,11 +212,11 @@ public class SlotCompactionFunctionsTests
             [new MinimalLeagueYearInfo(_year, false, true)],
             true, false, false, false, 0);
         var supportedYear = new SupportedYear(_year, true, true, true, new LocalDate(_year - 1, 12, 8), false);
-        var options = BuildLeagueOptions(standardGames, specialSlotCount, counterPicks);
+        var options = BuildLeagueOptions(leagueSlots);
 
         var publisherDraftInfo = new List<PublisherDraftInfo> { new(draftID, 1, publisherID, 1, []) };
         var draft = new LeagueDraft(draftID, leagueYearKey, 1, "Draft 1",
-            null, standardGames, counterPicks, false, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
+            null, options.StandardGames, options.CounterPicks, false, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
 
         var publisherGames = standard
             .Select(x => CreatePublisherGame(publisherID, options.LeagueSlots.Single(s => !s.CounterPick && s.SlotNumber == x.Slot), false, x.Hour))
@@ -196,7 +237,7 @@ public class SlotCompactionFunctionsTests
         return new LeagueYearPublisherPair(leagueYear, publisher);
     }
 
-    private static LeagueOptions BuildLeagueOptions(int standardGames, int specialSlotCount, int counterPicks)
+    private static List<LeagueSlot> BuildSlots(int standardGames, int specialSlotCount, int counterPicks)
     {
         var regularSlotCount = standardGames - specialSlotCount;
         var regularSlots = Enumerable.Range(0, regularSlotCount)
@@ -206,8 +247,11 @@ public class SlotCompactionFunctionsTests
                 [MasterGameTagDictionary.TagDictionary["NG"]]));
         var counterPickSlots = Enumerable.Range(0, counterPicks)
             .Select(position => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), true, position, null, []));
-        var leagueSlots = regularSlots.Concat(specialSlots).Concat(counterPickSlots).ToList();
+        return regularSlots.Concat(specialSlots).Concat(counterPickSlots).ToList();
+    }
 
+    private static LeagueOptions BuildLeagueOptions(IReadOnlyList<LeagueSlot> leagueSlots)
+    {
         return new LeagueOptions(
             5, 1, 0,
             false, false, false, false,

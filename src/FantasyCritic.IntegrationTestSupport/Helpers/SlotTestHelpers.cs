@@ -157,6 +157,35 @@ public static class SlotTestHelpers
             }
         });
 
+    /// <summary>
+    /// The proposer and counter party agree to swap one game each, and the manager executes the trade.
+    /// </summary>
+    public static async Task ExecuteTradeAsync(LeagueFixture league, TestPublisher proposer, TestPublisher counterParty,
+        PublisherGameViewModel proposerSends, PublisherGameViewModel counterPartySends)
+    {
+        const string message = "slot trade";
+        await proposer.Session.League.ProposeTradeAsync(new ProposeTradeRequest
+        {
+            ProposerPublisherID = proposer.PublisherID,
+            CounterPartyPublisherID = counterParty.PublisherID,
+            ProposerPublisherGameIDs = [proposerSends.PublisherGameID],
+            CounterPartyPublisherGameIDs = [counterPartySends.PublisherGameID],
+            ProposerBudgetSendAmount = 0,
+            CounterPartyBudgetSendAmount = 0,
+            Message = message,
+        });
+
+        var leagueYear = await league.GetLeagueYearAsync();
+        var tradeRequest = new BasicTradeRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            TradeID = leagueYear.ActiveTrades.Single(t => t.Message == message).TradeID,
+        };
+        await counterParty.Session.League.AcceptTradeAsync(tradeRequest);
+        await league.Manager.LeagueManager.ExecuteTradeAsync(tradeRequest);
+    }
+
     public static PublisherViewModel GetPublisher(LeagueYearViewModel leagueYear, Guid publisherID) =>
         leagueYear.Publishers.Single(p => p.PublisherID == publisherID);
 
