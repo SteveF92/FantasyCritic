@@ -440,7 +440,7 @@ public class DraftService
             return Result.Failure("Can't have more drafted counter picks than drafted games if they must come from this draft.");
         }
 
-        var draftID = domainRequest.DraftID;
+        var draftID = Guid.NewGuid();
         int nextDraftNumber = leagueYear.NextDraftNumber;
         var newPublisherDraftInfo = new List<PublisherDraftInfo>();
         foreach (var publisher in leagueYear.Publishers)
@@ -466,18 +466,7 @@ public class DraftService
             return Result.Failure(string.Join("\n", draftValidationResult));
         }
 
-        NewDraftLeagueSettingsChanges? settingsToChange = leagueYear.Options.WithNewDraftOptions(domainRequest, allDrafts, timestamp);
-        var leagueOptions = settingsToChange?.NewLeagueOptions ?? leagueYear.Options;
-        if (settingsToChange is not null)
-        {
-            var optionsValid = leagueOptions.Validate(leagueYear.SupportedYear);
-            if (optionsValid.IsFailure)
-            {
-                return optionsValid;
-            }
-        }
-
-        await _fantasyCriticRepo.CreateLeagueDraft(draft, newDraftAction, settingsToChange);
+        await _fantasyCriticRepo.CreateLeagueDraft(draft, newDraftAction);
 
         return Result.Success();
     }

@@ -15,7 +15,7 @@ public interface IFantasyCriticRepo
     Task AddNewLeagueYear(League league, int year, LeagueOptions options, IReadOnlyList<FantasyCriticUser> mostRecentActivePlayers, IReadOnlyList<LeagueDraft> drafts, string? leagueYearName);
     Task EditLeagueYear(LeagueYear leagueYear, IReadOnlyDictionary<PublisherGame, LeagueSlot> slotAssignments, LeagueManagerAction settingsChangeAction);
 
-    Task CreateLeagueDraft(LeagueDraft draft, LeagueManagerAction newDraftAction, NewDraftLeagueSettingsChanges? settingsToChange);
+    Task CreateLeagueDraft(LeagueDraft draft, LeagueManagerAction newDraftAction);
     Task EditLeagueDraft(LeagueDraft updatedDraft, LeagueManagerAction managerAction);
     Task DeleteLeagueDraft(LeagueDraft draft, LeagueManagerAction managerAction);
 

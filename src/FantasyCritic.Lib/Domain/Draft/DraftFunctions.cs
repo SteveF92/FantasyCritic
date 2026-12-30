@@ -20,7 +20,8 @@ public static class DraftFunctions
         return true;
     }
 
-    public static IReadOnlyList<string> GetStartDraftResult(LeagueYear leagueYear, LeagueDraft leagueDraft, IEnumerable<IMinimalFantasyCriticUser> activeUsers, bool isManager, bool conferenceDraftsNotEnabled, LocalDate currentDate)
+    public static IReadOnlyList<string> GetStartDraftResult(LeagueYear leagueYear, LeagueDraft leagueDraft, IEnumerable<IMinimalFantasyCriticUser> activeUsers,
+        bool isManager, bool conferenceDraftsNotEnabled, LocalDate currentDate)
     {
         if (leagueDraft.PlayStatus.PlayStarted)
         {

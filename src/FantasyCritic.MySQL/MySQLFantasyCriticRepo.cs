@@ -1320,7 +1320,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await connection.BulkInsertAsync<LeagueSlotEnforcesTagEntity>(slotEnforcesTagEntities, "tbl_league_slotenforcestag", 500, transaction);
     }
 
-    public async Task CreateLeagueDraft(LeagueDraft draft, LeagueManagerAction newDraftAction, NewDraftLeagueSettingsChanges? settingsToChange)
+    public async Task CreateLeagueDraft(LeagueDraft draft, LeagueManagerAction newDraftAction)
     {
         const string insertDraftSQL =
             """
@@ -1340,12 +1340,6 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
 
         await connection.ExecuteAsync(insertDraftSQL, draftRow, transaction);
         await connection.ExecuteAsync(insertDraftPublisherSQL, publisherRows, transaction);
-
-        if (settingsToChange is not null)
-        {
-            await SaveLeagueSlots(draft.LeagueYearKey, settingsToChange.NewLeagueOptions.LeagueSlots, new Dictionary<PublisherGame, LeagueSlot>(), connection, transaction);
-            await AddLeagueManagerAction(settingsToChange.LeagueManagerAction, connection, transaction);
-        }
 
         await AddLeagueManagerAction(newDraftAction, connection, transaction);
         await transaction.CommitAsync();

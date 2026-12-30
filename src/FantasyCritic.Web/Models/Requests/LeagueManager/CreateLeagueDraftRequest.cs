@@ -9,7 +9,6 @@ public record CreateLeagueDraftRequest(
     LocalDate? ScheduledDate,
     int GamesToDraft,
     int CounterPicksToDraft,
-    LeagueSlotListsRequest AdditionalSlots,
     bool CounterPicksMustBeFromThisDraft,
     string StandardGameDraftOrderMode,
     string CounterPickDraftOrderMode)
@@ -21,16 +20,10 @@ public record CreateLeagueDraftRequest(
             return Result.Failure("If counter picks must be from this draft, then you must draft at least as many standard games as counter picks.");
         }
 
-        var onlyNewSlots = AdditionalSlots.HasOnlyNewSlots();
-        if (!onlyNewSlots)
-        {
-            return Result.Failure("All slots requested must be new slots.");
-        }
-
         return Result.Success();
     }
 
-    public Result<CreateLeagueDraftParameters> ToDomain(LeagueYear leagueYear, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    public Result<CreateLeagueDraftParameters> ToDomain()
     {
         var requestValid = IsValid();
         if (requestValid.IsFailure)
@@ -38,25 +31,8 @@ public record CreateLeagueDraftRequest(
             return Result.Failure<CreateLeagueDraftParameters>(requestValid.Error);
         }
 
-        //The slots added with a draft can be tied to that draft.
-        var draftID = Guid.NewGuid();
-        var draftIDsByNumber = leagueYear.Drafts.ToDictionary(x => x.DraftNumber, x => x.DraftID);
-        draftIDsByNumber.Add(leagueYear.NextDraftNumber, draftID);
-
-        var additionalStandardSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.StandardGameSlots, false, draftIDsByNumber, tagDictionary);
-        if (additionalStandardSlots.IsFailure)
-        {
-            return Result.Failure<CreateLeagueDraftParameters>(additionalStandardSlots.Error);
-        }
-
-        var additionalCounterPickSlots = LeagueSlotRequest.ToDomain(AdditionalSlots.CounterPickSlots, true, draftIDsByNumber, tagDictionary);
-        if (additionalCounterPickSlots.IsFailure)
-        {
-            return Result.Failure<CreateLeagueDraftParameters>(additionalCounterPickSlots.Error);
-        }
-
-        return new CreateLeagueDraftParameters(leagueYear.Key, draftID, Name, ScheduledDate,
+        return new CreateLeagueDraftParameters(new LeagueYearKey(LeagueID, Year), Name, ScheduledDate,
             GamesToDraft, CounterPicksToDraft, CounterPicksMustBeFromThisDraft,
-            DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode), additionalStandardSlots.Value, additionalCounterPickSlots.Value);
+            DraftOrderMode.FromValue(StandardGameDraftOrderMode), DraftOrderMode.FromValue(CounterPickDraftOrderMode));
     }
 }

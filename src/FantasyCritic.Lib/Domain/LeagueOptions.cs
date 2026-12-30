@@ -417,42 +417,4 @@ public class LeagueOptions
             CounterPickDeadline, MightReleaseDroppableDate, BidsOnlyBeforeNextScheduledDraft);
         return options;
     }
-
-    public NewDraftLeagueSettingsChanges? WithNewDraftOptions(CreateLeagueDraftParameters newParameters, IReadOnlyList<LeagueDraft> allDrafts, Instant currentTimestamp)
-    {
-        List<LeagueSlot> standardSlotsInOrder =
-        ((List<LeagueSlot>)[
-            ..LeagueSlots.Where(x => !x.CounterPick),
-            ..newParameters.AdditionalStandardGameSlots
-        ])
-        .Select((slot, index) => slot.WithSlotNumber(index))
-        .ToList();
-
-        List<LeagueSlot> counterPickSlotsInOrder =
-        ((List<LeagueSlot>)[
-            ..LeagueSlots.Where(x => x.CounterPick),
-            ..newParameters.AdditionalCounterPickSlots
-        ])
-        .Select((slot, index) => slot.WithSlotNumber(index))
-        .ToList();
-
-        var allSlots = standardSlotsInOrder.Concat(counterPickSlotsInOrder).ToList();
-
-        LeagueOptions newOptions = new LeagueOptions(UnrestrictedReleaseStatusDroppableGames,
-            WillNotReleaseDroppableGames, WillReleaseDroppableGames, DropOnlyDraftGames, GrantSuperDrops, CounterPicksBlockDrops,
-            AllowMoveIntoIneligible, MinimumBidAmount, EnableBids, LeagueTags, allSlots,
-            PickupSystem, ScoringSystem, TradingSystem, TiebreakSystem, ReleaseSystem, IneligibleGameSystem,
-            CounterPickDeadline, MightReleaseDroppableDate, BidsOnlyBeforeNextScheduledDraft);
-
-        var differences = newOptions.GetDifferences(this, allDrafts);
-        if (!differences.HasChanges)
-        {
-            return null;
-        }
-
-        var settingsChangeAction = new LeagueManagerAction(newParameters.LeagueYearKey, currentTimestamp,
-            "League Year Settings Changed While Adding New Draft", differences.ToString());
-        var settingsChanges = new NewDraftLeagueSettingsChanges(newOptions, settingsChangeAction);
-        return settingsChanges;
-    }
 }

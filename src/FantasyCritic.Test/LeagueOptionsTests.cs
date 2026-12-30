@@ -398,9 +398,9 @@ public class LeagueOptionsTests
         return Enumerable.Range(0, count).Select(x => TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, x, null, [])).ToList();
     }
 
-    private static CreateLeagueDraftParameters BuildParameters(IReadOnlyList<LeagueSlot> additionalStandardGameSlots, IReadOnlyList<LeagueSlot> additionalCounterPickSlots)
+    private static CreateLeagueDraftParameters BuildParameters()
     {
-        return new CreateLeagueDraftParameters(new LeagueYearKey(Guid.NewGuid(), 2026), "Second Draft", null, 0, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, additionalStandardGameSlots, additionalCounterPickSlots);
+        return new CreateLeagueDraftParameters(new LeagueYearKey(Guid.NewGuid(), 2026), "Second Draft", null, 0, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake);
     }
 
     private static MasterGameTag BuildTag(string name, string readableName)
