@@ -10,14 +10,14 @@ public record LeagueSlotRequest(
     string? SlotDescription,
     string? SlotColor,
     bool UsesCustomScores,
-    Guid? OpensStartingWithDraftID,
+    int? OpensStartingWithDraftNumber,
     LocalDate? CanBeFilledStartingOnDate,
     LocalDate? CannotBeFilledStartingOnDate,
     LeagueSlotRequirementsViewModel Requirements)
 {
-    public static Result<IReadOnlyList<LeagueSlot>> ToDomain(IReadOnlyList<LeagueSlotRequest> slots, bool counterPick, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    public static Result<IReadOnlyList<LeagueSlot>> ToDomain(IReadOnlyList<LeagueSlotRequest> slots, bool counterPick, IReadOnlyDictionary<int, Guid> draftIDsByNumber, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
-        var domainResults = slots.Select((slot, index) => slot.ToDomain(index, counterPick, tagDictionary)).ToList();
+        var domainResults = slots.Select((slot, index) => slot.ToDomain(index, counterPick, draftIDsByNumber, tagDictionary)).ToList();
         var failures = domainResults.Where(x => x.IsFailure).ToList();
         if (failures.Any())
         {
@@ -27,7 +27,7 @@ public record LeagueSlotRequest(
         return Result.Success<IReadOnlyList<LeagueSlot>>(domainResults.Select(x => x.Value).ToList());
     }
 
-    private Result<LeagueSlot> ToDomain(int slotNumber, bool counterPick, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
+    private Result<LeagueSlot> ToDomain(int slotNumber, bool counterPick, IReadOnlyDictionary<int, Guid> draftIDsByNumber, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
         var requiredTags = Requirements.GetRequiredTags(tagDictionary);
         if (requiredTags.IsFailure)
@@ -41,8 +41,19 @@ public record LeagueSlotRequest(
             return Result.Failure<LeagueSlot>(bannedTags.Error);
         }
 
+        Guid? opensStartingWithDraftID = null;
+        if (OpensStartingWithDraftNumber.HasValue)
+        {
+            if (!draftIDsByNumber.TryGetValue(OpensStartingWithDraftNumber.Value, out var draftID))
+            {
+                return Result.Failure<LeagueSlot>("Draft not found.");
+            }
+
+            opensStartingWithDraftID = draftID;
+        }
+
         return new LeagueSlot(LeagueSlotID ?? Guid.NewGuid(), counterPick, slotNumber,
-            SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
+            SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, opensStartingWithDraftID,
             CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate,
             Requirements.MustBeReleasedAfterOrOnDate, Requirements.MustBeReleasedBeforeOrOnDate,
             requiredTags.Value, bannedTags.Value);
