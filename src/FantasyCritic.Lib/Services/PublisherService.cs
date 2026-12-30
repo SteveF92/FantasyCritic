@@ -1,6 +1,7 @@
 using FantasyCritic.Lib.Discord;
 using FantasyCritic.Lib.Domain.LeagueActions;
 using FantasyCritic.Lib.Domain.Requests;
+using FantasyCritic.Lib.Extensions;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Interfaces;
 
@@ -207,6 +208,7 @@ public class PublisherService
 
     public async Task<Result> ReorderPublisherGames(LeagueYear leagueYear, Publisher publisher, IReadOnlyDictionary<LeagueSlot, PublisherGame?> slotStates)
     {
+        var currentDate = _clock.GetToday();
         var requestedPositionsWithGames = slotStates.Where(x => x.Value is not null).ToList();
         var gameDictionary = publisher.PublisherGames.Where(x => !x.CounterPick).ToDictionary(x => x);
         var slotDictionary = publisher.GetPublisherSlots(leagueYear).Where(x => !x.CounterPick).ToDictionary(x => x.LeagueSlot.LeagueSlotID);
@@ -220,6 +222,13 @@ public class PublisherService
 
             var game = gameDictionary[requestedSlotState.Value!];
             var currentSlot = slotDictionary[game.LeagueSlotID];
+            //The request includes games that are staying where they are, and those are allowed to be in a slot that has since closed.
+            var gameIsMoving = !currentSlot.LeagueSlot.Equals(moveIntoSlot.LeagueSlot);
+            if (gameIsMoving && !leagueYear.SlotCanBeFilled(moveIntoSlot.LeagueSlot, currentDate))
+            {
+                return Result.Failure("You cannot move a game into a slot that has been closed or hasn't opened yet.");
+            }
+
             var currentSlotIsValid = currentSlot.SlotIsValid(leagueYear);
             var potentialNewSlot = moveIntoSlot.GetWithReplacedGame(game);
             var potentialNewSlotIsValid = potentialNewSlot.SlotIsValid(leagueYear);
