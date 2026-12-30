@@ -103,7 +103,7 @@ public class GameAcquisitionService
         {
             return new ClaimResult(new ClaimError(BidSlotPathFunctions.NoSlotPathError, false));
         }
-        
+
         bool partOfSpecialAuction = activeSpecialAuctionForGame is not null;
         bool counterPickedGameIsManualWillNotRelease = PlayerGameExtensions.CounterPickedGameIsManualWillNotRelease(leagueYear, counterPick, masterGame);
         var claimType = partOfSpecialAuction ? ClaimType.PlacingSpecialAuctionBid : ClaimType.PlacingBid;
@@ -308,7 +308,7 @@ public class GameAcquisitionService
         }
 
         MasterGameWithEligibilityFactors eligibilityFactors = bid.LeagueYear.GetEligibilityFactorsForMasterGame(bid.MasterGame, dateOfPotentialAcquisition);
-        
+
         var allTags = await _masterGameRepo.GetMasterGameTags();
         var slotResult = SlotEligibilityFunctions.GetPublisherSlotAcquisitionResult(bid.Publisher, bid.LeagueYear, eligibilityFactors, bid.CounterPick, validDropSlot, false, dateOfPotentialAcquisition, false, allowIneligibleSlot, allTags);
         if (slotResult.Slot is null)

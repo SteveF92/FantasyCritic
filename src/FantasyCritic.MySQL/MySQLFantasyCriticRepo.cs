@@ -1168,7 +1168,7 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         var slotBansTagEntities = options.LeagueSlots
             .SelectMany(slot => slot.BannedTags.Select(tag => new LeagueSlotEnforcesTagEntity(slot, tag, TagStatus.Banned)))
             .ToList();
-        List<LeagueSlotEnforcesTagEntity> slotEnforcesTagEntities = [..slotRequiresTagEntities, ..slotBansTagEntities];
+        List<LeagueSlotEnforcesTagEntity> slotEnforcesTagEntities = [.. slotRequiresTagEntities, .. slotBansTagEntities];
 
         const string createLeagueSQL =
             """
