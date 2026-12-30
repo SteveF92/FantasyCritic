@@ -32,14 +32,14 @@ public class MasterGameWithEligibilityFactors
         return LeagueTagExtensions.GameHasValidTags(leagueTags, slotTags, MasterGame, tagsToUse, DateAcquired, allowCancelledGames);
     }
 
-    public IReadOnlyList<ClaimError> CheckGameAgainstSlotReleaseDateRequirements(LeagueSlot slot)
+    public IReadOnlyList<ClaimError> CheckGameAgainstSlotReleaseDateRequirements(LeagueSlotRequirements slotRequirements)
     {
         List<ClaimError> claimErrors = [];
 
-        bool gameWillReleaseTooEarly = MasterGame.MaximumReleaseDate < slot.MustBeReleasedAfterOrOnDate;
-        bool gameWillReleaseTooLate = MasterGame.MinimumReleaseDate > slot.MustBeReleasedBeforeOrOnDate;
+        bool gameWillReleaseTooEarly = MasterGame.MaximumReleaseDate < slotRequirements.MustBeReleasedAfterOrOnDate;
+        bool gameWillReleaseTooLate = MasterGame.MinimumReleaseDate > slotRequirements.MustBeReleasedBeforeOrOnDate;
 
-        if (slot.MustBeReleasedAfterOrOnDate.HasValue && slot.MustBeReleasedBeforeOrOnDate.HasValue && (gameWillReleaseTooEarly || gameWillReleaseTooLate))
+        if (slotRequirements.MustBeReleasedAfterOrOnDate.HasValue && slotRequirements.MustBeReleasedBeforeOrOnDate.HasValue && (gameWillReleaseTooEarly || gameWillReleaseTooLate))
         {
             claimErrors.Add(new ClaimError("That game is not scheduled to be released during the valid range of dates for that slot.", true));
         }

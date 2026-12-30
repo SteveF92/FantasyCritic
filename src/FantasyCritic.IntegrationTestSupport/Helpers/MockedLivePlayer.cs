@@ -35,7 +35,7 @@ public class MockedLivePlayer
     public virtual async Task DraftStandardGameAsync(int year)
     {
         var available = await _session.League.TopAvailableGamesAsync(
-            year, LeagueID, PublisherID, slotInfo: null);
+            year, LeagueID, PublisherID, slotID: null);
 
         var candidates = available.Where(g => g.IsAvailable && !g.Taken).ToList();
         if (candidates.Count == 0)

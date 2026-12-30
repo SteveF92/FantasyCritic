@@ -87,7 +87,7 @@ public class ConsolidatedLeagueYearViewModel
         Drafts = leagueYear.Drafts.Select(d => new LeagueDraftViewModel(d, leagueYear, activePublisherUsers, isManager: false, conferenceDraftsNotEnabled)).ToList();
         EligibilityOverrides = leagueYear.EligibilityOverrides.Select(x => new EligibilityOverrideViewModel(x, currentDate)).ToList();
         TagOverrides = leagueYear.TagOverrides.Select(x => new TagOverrideViewModel(x, currentDate)).ToList();
-        SlotInfo = new PublisherSlotRequirementsViewModel(leagueYear.Options);
+        SearchableSlots = leagueYear.Options.GetSearchableSlots().Select(x => new LeagueSlotViewModel(x)).ToList();
 
         ManagerMessages = domain.ManagerMessages.Select(x => new ManagerMessageViewModel(x, false)).OrderBy(x => x.Timestamp).ToList();
 
@@ -116,7 +116,7 @@ public class ConsolidatedLeagueYearViewModel
     public int Year { get; }
     public SupportedYearViewModel SupportedYear { get; }
     public LeagueYearSettingsResponse Settings { get; }
-    public PublisherSlotRequirementsViewModel SlotInfo { get; }
+    public IReadOnlyList<LeagueSlotViewModel> SearchableSlots { get; }
     public IReadOnlyList<PlayerWithPublisherViewModel> Players { get; }
     public IReadOnlyList<PublisherViewModel> Publishers { get; }
     public IReadOnlyList<EligibilityOverrideViewModel> EligibilityOverrides { get; }

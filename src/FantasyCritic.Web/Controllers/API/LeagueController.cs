@@ -1262,7 +1262,7 @@ public class LeagueController : BaseLeagueController
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<List<PossibleMasterGameYearViewModel>>> TopAvailableGames(int year, Guid leagueID, Guid publisherID, string? slotInfo)
+    public async Task<ActionResult<List<PossibleMasterGameYearViewModel>>> TopAvailableGames(int year, Guid leagueID, Guid publisherID, Guid? slotID)
     {
         var leagueYearRecord = await GetExistingLeagueYear(leagueID, year, ActionProcessingModeBehavior.Allow, RequiredRelationship.ActiveInYear, RequiredYearStatus.Any);
         if (leagueYearRecord.FailedResult is not null)
@@ -1279,18 +1279,15 @@ public class LeagueController : BaseLeagueController
         }
 
         IReadOnlyList<PossibleMasterGameYear> topAvailableGames;
-        if (slotInfo is not null)
+        if (slotID.HasValue)
         {
-            string slotInfoJSON = Encoding.UTF8.GetString(Convert.FromBase64String(slotInfo));
-            PublisherSingleSlotRequirementsViewModel? slotInfoObject = JsonSerializer.Deserialize<PublisherSingleSlotRequirementsViewModel>(slotInfoJSON, FantasyCriticJsonOptions.Default);
-
-            if (slotInfoObject is null)
+            var matchingSlot = leagueYear.Options.LeagueSlotDictionary.GetValueOrDefault(slotID.Value);
+            if (matchingSlot is null || matchingSlot.CounterPick)
             {
                 return BadRequest();
             }
-            var tagDictionary = await _interLeagueService.GetMasterGameTagDictionary();
-            var leagueTagRequirements = slotInfoObject.GetLeagueTagStatus(tagDictionary);
-            topAvailableGames = await _gameSearchingService.GetTopAvailableGamesForSlot(leagueYear, publisher, leagueTagRequirements);
+
+            topAvailableGames = await _gameSearchingService.GetTopAvailableGamesForSlot(leagueYear, publisher, matchingSlot);
         }
         else
         {

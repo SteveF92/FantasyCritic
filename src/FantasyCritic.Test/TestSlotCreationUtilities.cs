@@ -24,7 +24,7 @@ public static class TestSlotCreationUtilities
     {
         return new LeagueSlot(leagueSlotID, counterPick, slotNumber,
             slotName, slotShortName, slotDescription, slotColor, usesCustomScores, opensStartingWithDraftID,
-            canBeFilledStartingOnDate, cannotBeFilledStartingOnDate, mustBeReleasedBeforeOrOnDate, mustBeReleasedAfterOrOnDate,
+            canBeFilledStartingOnDate, cannotBeFilledStartingOnDate, mustBeReleasedAfterOrOnDate, mustBeReleasedBeforeOrOnDate,
             requiredTags ?? [], bannedTags ?? []);
     }
 }

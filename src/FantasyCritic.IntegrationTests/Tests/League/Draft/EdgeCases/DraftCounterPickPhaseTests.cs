@@ -34,7 +34,7 @@ public class DraftCounterPickPhaseTests : IntegrationTestBase
         _firstCpPublisher = _league.Publishers.Single(p => p.PublisherID == firstCpPublisher.PublisherID);
 
         var available = await _firstCpPublisher.Session.League.TopAvailableGamesAsync(
-            _league.Year, _league.LeagueID, _firstCpPublisher.PublisherID, slotInfo: null);
+            _league.Year, _league.LeagueID, _firstCpPublisher.PublisherID, slotID: null);
         _availableUndraftedGame = available.First(g => !g.Taken);
     }
 

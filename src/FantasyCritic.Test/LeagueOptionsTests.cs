@@ -342,6 +342,23 @@ public class LeagueOptionsTests
         AssertValidation(TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, null, [_newGame, _remake], [_remake]), "both requires and bans");
     }
 
+    [Test]
+    public void GetSearchableSlots_ReturnsOneSlotForEachKind()
+    {
+        var customScores = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, usesCustomScores: true);
+        var regular = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1);
+        var secondRegular = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 2);
+        var newGameOrRemake = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 3, requiredTags: [_newGame, _remake]);
+        var remakeOrNewGame = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 4, requiredTags: [_remake, _newGame]);
+        var noRemakes = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 5, bannedTags: [_remake]);
+        var fourthQuarter = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 6, mustBeReleasedAfterOrOnDate: new LocalDate(2026, 10, 1));
+        var customScoresRemake = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 7, requiredTags: [_remake], usesCustomScores: true);
+        var counterPick = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), true, 0, requiredTags: [_newGame]);
+        var options = BuildLeagueOptions([customScores, regular, secondRegular, newGameOrRemake, remakeOrNewGame, noRemakes, fourthQuarter, customScoresRemake, counterPick]);
+
+        Assert.That(options.GetSearchableSlots(), Is.EqualTo(new[] { regular, newGameOrRemake, noRemakes, fourthQuarter, customScoresRemake }));
+    }
+
     private static void AssertValidation(LeagueSlot slot, string? expectedError)
     {
         var result = BuildLeagueOptions([slot]).Validate(_supportedYear);

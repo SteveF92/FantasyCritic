@@ -47,7 +47,7 @@ public class LeagueSlotEntity
     {
         return new LeagueSlot(LeagueSlotID, CounterPick, SlotNumber,
             SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
-            CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
+            CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedAfterOrOnDate, MustBeReleasedBeforeOrOnDate,
             requiredTags, bannedTags);
     }
 

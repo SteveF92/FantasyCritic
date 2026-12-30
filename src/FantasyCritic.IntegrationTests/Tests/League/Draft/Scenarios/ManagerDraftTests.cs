@@ -66,7 +66,7 @@ public class ManagerDraftTests : LeagueDraftTestBase
             else
             {
                 var available = await League.Manager.League.TopAvailableGamesAsync(
-                    League.Year, League.LeagueID, nextPublisher.PublisherID, slotInfo: null);
+                    League.Year, League.LeagueID, nextPublisher.PublisherID, slotID: null);
 
                 var game = available.FirstOrDefault(g => g.IsAvailable && !g.Taken)
                     ?? throw new InvalidOperationException(

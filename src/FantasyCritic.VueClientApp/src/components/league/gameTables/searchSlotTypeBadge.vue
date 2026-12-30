@@ -1,12 +1,12 @@
 <template>
   <button type="button" class="highlight-area" :class="{ highlight: selected }" :aria-pressed="selected">
-    <span v-if="allSlots" class="badge tag-badge regular-slot-badge search-tag">ALL</span>
-    <span v-else-if="gameSlot.requiredTags.length === 0" class="badge tag-badge regular-slot-badge search-tag">
+    <span v-if="!leagueSlot" class="badge tag-badge regular-slot-badge search-tag">ALL</span>
+    <span v-else-if="requiredTags.length === 0" class="badge tag-badge regular-slot-badge search-tag">
       <span aria-hidden="true">REG</span>
       <span class="visually-hidden">Regular Slot</span>
     </span>
-    <masterGameTagBadge v-else-if="gameSlot.requiredTags.length === 1" :tag-name="gameSlot.requiredTags[0]" short no-popover class="search-tag"></masterGameTagBadge>
-    <span v-else class="badge tag-badge search-tag" :style="getMultiBadgeColor(gameSlot.requiredTags)">
+    <masterGameTagBadge v-else-if="requiredTags.length === 1" :tag-name="requiredTags[0]" short no-popover class="search-tag"></masterGameTagBadge>
+    <span v-else class="badge tag-badge search-tag" :style="getMultiBadgeColor(requiredTags)">
       <span aria-hidden="true">FLEX</span>
       <span class="visually-hidden">Flex Slot: {{ flexTagNames }}</span>
     </span>
@@ -16,7 +16,7 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
-import type { PublisherSingleSlotRequirementsViewModel } from '@/api/clients';
+import type { LeagueSlotViewModel } from '@/api/clients';
 import { getMatchingTag, getMultiBadgeColor } from '@/utilities/masterGameTags';
 import MasterGameTagBadge from '@/components/shared/masterGameTagBadge.vue';
 
@@ -28,14 +28,16 @@ export default defineComponent({
     MasterGameTagBadge
   },
   props: {
-    gameSlot: { type: Object as PropType<PublisherSingleSlotRequirementsViewModel>, required: true },
-    // The requirements are those of every slot together, which look like a regular slot's: neither has required tags.
-    allSlots: { type: Boolean, default: false },
+    // Null searches for every slot at once.
+    leagueSlot: { type: Object as PropType<LeagueSlotViewModel | null>, required: true },
     selected: { type: Boolean, default: false }
   },
   computed: {
+    requiredTags(): string[] {
+      return this.leagueSlot?.requirements.requiredTags ?? [];
+    },
     flexTagNames(): string {
-      return this.gameSlot.requiredTags.map((x) => getMatchingTag(x).readableName).join(', ');
+      return this.requiredTags.map((x) => getMatchingTag(x).readableName).join(', ');
     }
   }
 });

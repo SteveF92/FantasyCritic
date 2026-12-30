@@ -2,12 +2,40 @@ using FantasyCritic.Lib.Extensions;
 
 namespace FantasyCritic.Lib.Domain;
 
+public record LeagueSlotRequirements(
+    IReadOnlyList<MasterGameTag> RequiredTags,
+    IReadOnlyList<MasterGameTag> BannedTags,
+    LocalDate? MustBeReleasedAfterOrOnDate,
+    LocalDate? MustBeReleasedBeforeOrOnDate)
+{
+    public IReadOnlyList<LeagueTagStatus> LeagueTags
+    {
+        get
+        {
+            return RequiredTags
+            .Select(x => new LeagueTagStatus(x, TagStatus.Required))
+            .Concat(BannedTags.Select(x => new LeagueTagStatus(x, TagStatus.Banned)))
+            .ToList();
+        }
+    }
+
+    public override string ToString()
+    {
+        return string.Join('|', [
+            string.Join(',', RequiredTags.Select(x => x.Name).Order()),
+            string.Join(',', BannedTags.Select(x => x.Name).Order()),
+            MustBeReleasedAfterOrOnDate,
+            MustBeReleasedBeforeOrOnDate,
+            ]);
+    }
+}
+
 public class LeagueSlot : IEquatable<LeagueSlot>
 {
     public LeagueSlot(Guid leagueSlotID, bool counterPick, int slotNumber, string? slotName,
         string? slotShortName, string? slotDescription, string? slotColor, bool usesCustomScores, Guid? opensStartingWithDraftID,
         LocalDate? canBeFilledStartingOnDate, LocalDate? cannotBeFilledStartingOnDate,
-        LocalDate? mustBeReleasedBeforeOrOnDate, LocalDate? mustBeReleasedAfterOrOnDate,
+        LocalDate? mustBeReleasedAfterOrOnDate, LocalDate? mustBeReleasedBeforeOrOnDate,
         IEnumerable<MasterGameTag> requiredTags, IEnumerable<MasterGameTag> bannedTags)
     {
         LeagueSlotID = leagueSlotID;
@@ -22,11 +50,9 @@ public class LeagueSlot : IEquatable<LeagueSlot>
         OpensStartingWithDraftID = opensStartingWithDraftID;
         CanBeFilledStartingOnDate = canBeFilledStartingOnDate;
         CannotBeFilledStartingOnDate = cannotBeFilledStartingOnDate;
-        MustBeReleasedBeforeOrOnDate = mustBeReleasedBeforeOrOnDate;
-        MustBeReleasedAfterOrOnDate = mustBeReleasedAfterOrOnDate;
 
-        RequiredTags = requiredTags.ToList();
-        BannedTags = bannedTags.ToList();
+        Requirements = new LeagueSlotRequirements(requiredTags.ToList(), bannedTags.ToList(),
+            mustBeReleasedAfterOrOnDate, mustBeReleasedBeforeOrOnDate);
     }
 
     public Guid LeagueSlotID { get; }
@@ -40,11 +66,14 @@ public class LeagueSlot : IEquatable<LeagueSlot>
     public Guid? OpensStartingWithDraftID { get; }
     public LocalDate? CanBeFilledStartingOnDate { get; }
     public LocalDate? CannotBeFilledStartingOnDate { get; }
-    public LocalDate? MustBeReleasedBeforeOrOnDate { get; }
-    public LocalDate? MustBeReleasedAfterOrOnDate { get; }
 
-    public IReadOnlyList<MasterGameTag> RequiredTags { get; }
-    public IReadOnlyList<MasterGameTag> BannedTags { get; }
+    public LeagueSlotRequirements Requirements { get; }
+    public LocalDate? MustBeReleasedAfterOrOnDate => Requirements.MustBeReleasedAfterOrOnDate;
+    public LocalDate? MustBeReleasedBeforeOrOnDate => Requirements.MustBeReleasedBeforeOrOnDate;
+
+    public IReadOnlyList<MasterGameTag> RequiredTags => Requirements.RequiredTags;
+    public IReadOnlyList<MasterGameTag> BannedTags => Requirements.BannedTags;
+    public IReadOnlyList<LeagueTagStatus> LeagueTags => Requirements.LeagueTags;
 
     public bool IsSpecial
     {
@@ -77,13 +106,13 @@ public class LeagueSlot : IEquatable<LeagueSlot>
         SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, opensStartingWithNewDraftID,
         CanBeFilledStartingOnDate.InUpdatedYearIfExists(oldYear, newYear),
         CannotBeFilledStartingOnDate.InUpdatedYearIfExists(oldYear, newYear),
-        MustBeReleasedBeforeOrOnDate.InUpdatedYearIfExists(oldYear, newYear),
         MustBeReleasedAfterOrOnDate.InUpdatedYearIfExists(oldYear, newYear),
+        MustBeReleasedBeforeOrOnDate.InUpdatedYearIfExists(oldYear, newYear),
         RequiredTags, BannedTags);
 
     public LeagueSlot WithSlotNumber(int slotNumber) => new LeagueSlot(LeagueSlotID, CounterPick, slotNumber,
         SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
-        CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedBeforeOrOnDate, MustBeReleasedAfterOrOnDate,
+        CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate, MustBeReleasedAfterOrOnDate, MustBeReleasedBeforeOrOnDate,
         RequiredTags, BannedTags);
 
     public override string ToString()

@@ -45,7 +45,7 @@ public class SlotEligibilityFunctionsTests
             mustBeReleasedAfterOrOnDate: ParseDate(slotMinimum), mustBeReleasedBeforeOrOnDate: ParseDate(slotMaximum));
         var game = BuildGame(ParseDate(gameMinimum)!.Value, ParseDate(gameMaximum), []);
 
-        var errors = game([slot]).CheckGameAgainstSlotReleaseDateRequirements(slot);
+        var errors = game([slot]).CheckGameAgainstSlotReleaseDateRequirements(slot.Requirements);
 
         Assert.That(errors, fits ? Is.Empty : Has.Count.EqualTo(1));
     }

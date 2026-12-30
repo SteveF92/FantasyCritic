@@ -44,7 +44,7 @@ public record LeagueSlotRequest(
         return new LeagueSlot(LeagueSlotID ?? Guid.NewGuid(), counterPick, slotNumber,
             SlotName, SlotShortName, SlotDescription, SlotColor, UsesCustomScores, OpensStartingWithDraftID,
             CanBeFilledStartingOnDate, CannotBeFilledStartingOnDate,
-            Requirements.MustBeReleasedBeforeOrOnDate, Requirements.MustBeReleasedAfterOrOnDate,
+            Requirements.MustBeReleasedAfterOrOnDate, Requirements.MustBeReleasedBeforeOrOnDate,
             requiredTags.Value, bannedTags.Value);
     }
 }

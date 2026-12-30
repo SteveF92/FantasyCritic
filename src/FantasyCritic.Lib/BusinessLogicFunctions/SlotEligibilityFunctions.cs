@@ -165,13 +165,8 @@ public static class SlotEligibilityFunctions
         var standardSlotsWithRequiredTags = eligibilityFactors.Options.LeagueSlots.Where(x => !x.CounterPick && x.RequiredTags.Any());
         foreach (var slot in standardSlotsWithRequiredTags)
         {
-            var tagsForSlot = slot.RequiredTags
-                .Select(x => new LeagueTagStatus(x, TagStatus.Required))
-                .Concat(slot.BannedTags
-                .Select(x => new LeagueTagStatus(x, TagStatus.Banned)));
-
-            var dateEligibilityResult = eligibilityFactors.CheckGameAgainstSlotReleaseDateRequirements(slot);
-            var tagsEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, tagsForSlot, allowCancelledGames);
+            var dateEligibilityResult = eligibilityFactors.CheckGameAgainstSlotReleaseDateRequirements(slot.Requirements);
+            var tagsEligibilityResult = eligibilityFactors.CheckGameAgainstTags(eligibilityFactors.Options.LeagueTags, slot.LeagueTags, allowCancelledGames);
             if (!dateEligibilityResult.Any() && !tagsEligibilityResult.Any())
             {
                 return tagsEligibilityResult;
@@ -199,13 +194,8 @@ public static class SlotEligibilityFunctions
         var leagueTagsToUse = !publisherSlot.CounterPick ? eligibilityFactors.Options.LeagueTags : [];
         bool allowCancelledGames = publisherSlot.CounterPick;
 
-        var dateEligibilityResult = eligibilityFactors.CheckGameAgainstSlotReleaseDateRequirements(publisherSlot.LeagueSlot);
-        var tagsForSlot = publisherSlot.LeagueSlot.RequiredTags
-            .Select(x => new LeagueTagStatus(x, TagStatus.Required))
-            .Concat(publisherSlot.LeagueSlot.BannedTags.Select(x => new LeagueTagStatus(x, TagStatus.Banned)))
-            .ToList();
-
-        var specialEligibilityResult = eligibilityFactors.CheckGameAgainstTags(leagueTagsToUse, tagsForSlot, allowCancelledGames);
+        var dateEligibilityResult = eligibilityFactors.CheckGameAgainstSlotReleaseDateRequirements(publisherSlot.LeagueSlot.Requirements);
+        var specialEligibilityResult = eligibilityFactors.CheckGameAgainstTags(leagueTagsToUse, publisherSlot.LeagueSlot.LeagueTags, allowCancelledGames);
 
         return dateEligibilityResult.Concat(specialEligibilityResult).ToList();
     }

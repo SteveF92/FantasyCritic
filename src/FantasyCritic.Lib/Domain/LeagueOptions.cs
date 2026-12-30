@@ -100,6 +100,16 @@ public class LeagueOptions
     public IReadOnlyList<LeagueSlot> SpecialGameSlots { get; }
     public bool HasSpecialSlots => SpecialGameSlots.Any();
 
+    public IReadOnlyList<LeagueSlot> GetSearchableSlots()
+    {
+        // Sorting by UsesCustomScores prioritizes non-custom score slots, if there is a custom and non custom score slot with otherwise identical requirements.
+        return StandardGameSlots
+        .OrderBy(x => x.UsesCustomScores)
+        .ThenBy(x => x.SlotNumber)
+        .DistinctBy(x => x.Requirements.ToString())
+        .ToList();
+    }
+
     public IReadOnlyDictionary<Guid, LeagueSlot> LeagueSlotDictionary { get; }
     public IReadOnlyList<LeagueSlot> StandardGameSlots => LeagueSlots.Where(x => !x.CounterPick).ToList();
     public IReadOnlyList<LeagueSlot> CounterPickSlots => LeagueSlots.Where(x => x.CounterPick).ToList();

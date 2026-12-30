@@ -157,7 +157,7 @@ public class GameSearchingService
         return possibleMasterGames;
     }
 
-    public async Task<IReadOnlyList<PossibleMasterGameYear>> GetTopAvailableGamesForSlot(LeagueYear leagueYear, Publisher currentPublisher, IEnumerable<LeagueTagStatus> leagueTagRequirements)
+    public async Task<IReadOnlyList<PossibleMasterGameYear>> GetTopAvailableGamesForSlot(LeagueYear leagueYear, Publisher currentPublisher, LeagueSlot leagueSlot)
     {
         HashSet<MasterGame> publisherMasterGames = leagueYear.Publishers
             .SelectMany(x => x.PublisherGames)
@@ -178,7 +178,7 @@ public class GameSearchingService
         {
             var eligibilityFactors = leagueYear.GetEligibilityFactorsForMasterGame(masterGame.MasterGame, currentDate);
             PossibleMasterGameYear possibleMasterGame = GetPossibleMasterGameYear(masterGame, openNonCounterPickSlots,
-                publisherMasterGames, myPublisherMasterGames, eligibilityFactors, leagueTagRequirements, currentDate);
+                publisherMasterGames, myPublisherMasterGames, eligibilityFactors, leagueSlot, currentDate);
 
             if (!possibleMasterGame.IsAvailable)
             {
@@ -279,11 +279,10 @@ public class GameSearchingService
 
     public PossibleMasterGameYear GetPossibleMasterGameYear(MasterGameYear masterGame, IReadOnlyList<PublisherSlot> openNonCounterPickSlots,
         HashSet<MasterGame> publisherStandardMasterGames, HashSet<MasterGame> myPublisherMasterGames,
-        MasterGameWithEligibilityFactors eligibilityFactors, IEnumerable<LeagueTagStatus> tagsForSlot, LocalDate currentDate)
+        MasterGameWithEligibilityFactors eligibilityFactors, LeagueSlot leagueSlot, LocalDate currentDate)
     {
-        var tagsToUse = eligibilityFactors.TagOverrides.Any() ? eligibilityFactors.TagOverrides : masterGame.MasterGame.Tags;
-        var claimErrors = LeagueTagExtensions.GameHasValidTags(tagsForSlot, new List<LeagueTagStatus>(), masterGame.MasterGame, tagsToUse, currentDate, false);
-        bool isEligible = !claimErrors.Any();
+        var fakeEmptyPublisherSlot = new PublisherSlot(leagueSlot, null, null);
+        bool isEligible = !SlotEligibilityFunctions.GetClaimErrorsForSlot(fakeEmptyPublisherSlot, eligibilityFactors).Any();
         bool taken = publisherStandardMasterGames.Contains(masterGame.MasterGame);
         bool alreadyOwned = myPublisherMasterGames.Contains(masterGame.MasterGame);
         bool isReleased = masterGame.MasterGame.IsReleased(currentDate);

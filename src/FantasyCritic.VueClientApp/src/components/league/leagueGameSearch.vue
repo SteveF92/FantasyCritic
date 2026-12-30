@@ -18,17 +18,13 @@
     <template v-if="requiredLeagueYear.settings.hasSpecialSlots">
       <p :id="slotsLabelID" class="form-label fw-bold">Top Available by Slot</p>
       <div class="search-tags" role="group" :aria-labelledby="slotsLabelID">
-        <searchSlotTypeBadge :game-slot="requiredLeagueYear.slotInfo.overallSlot" all-slots :selected="searchMode === 'topAvailable' && !selectedSlotKey" @click="getTopGames"></searchSlotTypeBadge>
+        <searchSlotTypeBadge :league-slot="null" :selected="searchMode === 'topAvailable' && !selectedSlotID" @click="getTopGames"></searchSlotTypeBadge>
         <searchSlotTypeBadge
-          :game-slot="requiredLeagueYear.slotInfo.regularSlot"
-          :selected="selectedSlotKey === 'regular'"
-          @click="getGamesForSlot(requiredLeagueYear.slotInfo.regularSlot, 'regular')"></searchSlotTypeBadge>
-        <searchSlotTypeBadge
-          v-for="(specialSlot, index) in requiredLeagueYear.slotInfo.specialSlots"
-          :key="index"
-          :game-slot="specialSlot"
-          :selected="selectedSlotKey === `special-${index}`"
-          @click="getGamesForSlot(specialSlot, `special-${index}`)"></searchSlotTypeBadge>
+          v-for="slot in requiredLeagueYear.searchableSlots"
+          :key="slot.leagueSlotID"
+          :league-slot="slot"
+          :selected="selectedSlotID === slot.leagueSlotID"
+          @click="getGamesForSlot(slot.leagueSlotID)"></searchSlotTypeBadge>
       </div>
     </template>
 
@@ -55,7 +51,7 @@
 import { defineComponent, useId, type PropType } from 'vue';
 import { mapState } from 'pinia';
 
-import { leagueClient, type LeaguePublisherViewModel, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel, type PublisherSingleSlotRequirementsViewModel } from '@/api/clients';
+import { leagueClient, type LeaguePublisherViewModel, type MasterGameYearViewModel, type PossibleMasterGameYearViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import SearchSlotTypeBadge from '@/components/league/gameTables/searchSlotTypeBadge.vue';
@@ -69,7 +65,7 @@ interface LeagueGameSearchData {
   searchGameName: string;
   possibleMasterGames: PossibleMasterGameYearViewModel[];
   searchMode: SearchMode;
-  selectedSlotKey: string | null;
+  selectedSlotID: string | null;
   selectedOtherPublisher: LeaguePublisherViewModel | null;
 }
 
@@ -107,7 +103,7 @@ export default defineComponent({
       searchGameName: '',
       possibleMasterGames: [],
       searchMode: null,
-      selectedSlotKey: null,
+      selectedSlotID: null,
       selectedOtherPublisher: null
     };
   },
@@ -170,18 +166,14 @@ export default defineComponent({
         leagueClient.thisWeeksPublicBiddingGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.requiredUserPublisher.publisherID)
       );
     },
-    async getGamesForSlot(slotInfo: PublisherSingleSlotRequirementsViewModel, slotKey: string): Promise<void> {
-      const slotJSON = JSON.stringify(slotInfo);
-      const base64Slot = btoa(slotJSON);
-      await this.fetchGames('topAvailable', slotKey, () =>
-        leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.publisherIDToSearchFor, base64Slot)
-      );
+    async getGamesForSlot(slotID: string): Promise<void> {
+      await this.fetchGames('topAvailable', slotID, () => leagueClient.topAvailableGames(this.requiredLeagueYear.year, this.requiredLeagueYear.league.leagueID, this.publisherIDToSearchFor, slotID));
     },
-    async fetchGames(searchMode: SearchMode, slotKeyToSelect: string | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
+    async fetchGames(searchMode: SearchMode, slotIDToSelect: string | null, searchAction: () => Promise<PossibleMasterGameYearViewModel[]>): Promise<void> {
       this.$emit('search');
       this.possibleMasterGames = [];
       this.searchMode = null;
-      this.selectedSlotKey = slotKeyToSelect;
+      this.selectedSlotID = slotIDToSelect;
 
       const result = await this.search.makeRequest(searchAction, 'Failed to search for games.');
       if (!result.ok) {
