@@ -22,7 +22,8 @@ public class EditLeagueYearRequest
 
     public Result<(LeagueYearParameters settings, DraftParameters? firstDraft)> ToDomain(LeagueYear existingLeagueYear, IReadOnlyDictionary<string, MasterGameTag> tagDictionary)
     {
-        var parsedResult = LeagueYearSettings.ToDomain(tagDictionary);
+        var draftIDsByNumber = existingLeagueYear.Drafts.ToDictionary(x => x.DraftNumber, x => x.DraftID);
+        var parsedResult = LeagueYearSettings.ToDomain(draftIDsByNumber, tagDictionary);
         if (parsedResult.IsFailure)
         {
             return Result.Failure<(LeagueYearParameters settings, DraftParameters? firstDraft)>(parsedResult.Error);
@@ -35,18 +36,6 @@ public class EditLeagueYearRequest
             return Result.Failure<(LeagueYearParameters settings, DraftParameters? firstDraft)>(slotIDsMatch.Error);
         }
 
-        var standardGameSlots = LeagueSlotRequest.ToDomain(LeagueYearSettings.Slots.StandardGameSlots, false, tagDictionary);
-        if (standardGameSlots.IsFailure)
-        {
-            return Result.Failure<(LeagueYearParameters settings, DraftParameters? firstDraft)>(standardGameSlots.Error);
-        }
-
-        var counterPickSlots = LeagueSlotRequest.ToDomain(LeagueYearSettings.Slots.CounterPickSlots, true, tagDictionary);
-        if (counterPickSlots.IsFailure)
-        {
-            return Result.Failure<(LeagueYearParameters settings, DraftParameters? firstDraft)>(counterPickSlots.Error);
-        }
-
         var settings = new LeagueYearParameters(
             Year, LeagueYearName,
             parsed.UnrestrictedReleaseStatusDroppableGames,
@@ -55,12 +44,12 @@ public class EditLeagueYearRequest
             parsed.DropOnlyDraftGames, parsed.GrantSuperDrops,
             parsed.CounterPicksBlockDrops, parsed.AllowMoveIntoIneligible,
             parsed.MinimumBidAmount, parsed.EnableBids,
-            parsed.LeagueTags, standardGameSlots.Value, counterPickSlots.Value,
+            parsed.LeagueTags, parsed.StandardGameSlots, parsed.CounterPickSlots,
             parsed.PickupSystem, parsed.ScoringSystem,
             parsed.TradingSystem, parsed.TiebreakSystem, parsed.ReleaseSystem,
             parsed.IneligibleGameSystem, parsed.CounterPickDeadline,
             parsed.MightReleaseDroppableDate, parsed.BidsOnlyBeforeNextScheduledDraft);
-        var firstDraftParams = FirstDraft?.ToDomain(0);
+        var firstDraftParams = FirstDraft?.ToDomain(0, existingLeagueYear.FirstDraft.DraftID);
         return (settings, firstDraftParams);
     }
 }
