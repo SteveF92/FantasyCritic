@@ -331,23 +331,43 @@ public class FantasyCriticService
 
     public async Task ManuallyScoreGame(Publisher publisher, PublisherGame publisherGame, decimal? manualCriticScore)
     {
-        string actionType;
-        string actionDescription;
-
-        if (manualCriticScore.HasValue)
-        {
-            actionType = "Manually Scored Game";
-            actionDescription = $"Manually set critic score for {publisherGame.GameName} to {manualCriticScore.Value}.";
-        }
-        else
-        {
-            actionType = "Cleared Manual Game Score";
-            actionDescription = $"Cleared manual critic score for {publisherGame.GameName}.";
-        }
-
+        string actionType = manualCriticScore.HasValue ? "Manually Scored Game" : "Cleared Manual Game Score";
+        string actionDescription = GetManualCriticScoreDescription(publisherGame, manualCriticScore);
         var action = new LeagueAction(publisher, _clock.GetCurrentInstant(), actionType, actionDescription, true);
         await _fantasyCriticRepo.ManuallyScoreGame(publisherGame, manualCriticScore, action);
     }
+
+    public async Task BulkManuallyScoreGames(LeagueYear leagueYear, IReadOnlyDictionary<Guid, decimal?> criticScoresByMasterGameID)
+    {
+        //Games whose score isn't changing are left out, so that the league's history only lists real changes.
+        var gamesToUpdate = leagueYear.Publishers
+            .SelectMany(x => x.PublisherGames)
+            .Where(x => x.MasterGame is not null
+                        && criticScoresByMasterGameID.TryGetValue(x.MasterGame.MasterGame.MasterGameID, out var newCriticScore)
+                        && x.ManualCriticScore != newCriticScore)
+            .ToList();
+        if (gamesToUpdate.Count == 0)
+        {
+            return;
+        }
+
+        //A standard game and its counter pick share a master game, so they share a line.
+        var changes = gamesToUpdate
+            .DistinctBy(x => x.MasterGame!.MasterGame.MasterGameID)
+            .OrderBy(x => x.GameName)
+            .Select(x => $"• {GetManualCriticScoreDescription(x, GetNewCriticScore(x))}");
+        var action = new LeagueManagerAction(leagueYear.Key, _clock.GetCurrentInstant(), "Bulk Critic Score Update", string.Join("\n", changes));
+
+        var scoresByPublisherGameID = gamesToUpdate.ToDictionary(x => x.PublisherGameID, GetNewCriticScore);
+        await _fantasyCriticRepo.BulkManuallyScoreGames(scoresByPublisherGameID, action);
+
+        decimal? GetNewCriticScore(PublisherGame publisherGame) => criticScoresByMasterGameID[publisherGame.MasterGame!.MasterGame.MasterGameID];
+    }
+
+    private static string GetManualCriticScoreDescription(PublisherGame publisherGame, decimal? manualCriticScore) =>
+        manualCriticScore.HasValue
+            ? $"Manually set critic score for {publisherGame.GameName} to {manualCriticScore.Value}."
+            : $"Cleared manual critic score for {publisherGame.GameName}.";
 
     public async Task ManuallySetWillNotRelease(LeagueYear leagueYear, PublisherGame publisherGame, bool willNotRelease)
     {

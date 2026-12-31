@@ -808,14 +808,19 @@ public class LeagueManagerController : BaseLeagueController
         var validResult = leagueYearRecord.ValidResult!;
         var leagueYear = validResult.LeagueYear;
 
-        //Validate that no game is entered twice
-        //If a master game doesn't exist, just skip it
-        //If a null score is passed for a valid game, clear the manual critic score
-        //Only update scores for games within that league year, using the manual critic score feature
-        //That feature goes by PublisherGameID and this is by MasterGameID, that's by design.
-        //Update standard games and publisher games alike.
-        //Update fantasy points for the league at the end like single manual score update does.
-        throw new NotImplementedException();
+        if (request.ScoreUpdates.DistinctBy(x => x.MasterGameID).Count() != request.ScoreUpdates.Count)
+        {
+            return BadRequest("You must include each MasterGameID provided only once.");
+        }
+
+        //A master game that doesn't exist, or that nobody in this league year has, matches no publisher game and is skipped.
+        //A null score clears the manual critic score.
+        var criticScoresByMasterGameID = request.ScoreUpdates.ToDictionary(x => x.MasterGameID, x => x.CriticScore);
+        await _fantasyCriticService.BulkManuallyScoreGames(leagueYear, criticScoresByMasterGameID);
+        var updatedLeagueYear = await _fantasyCriticService.GetLeagueYear(leagueYear.League.LeagueID, leagueYear.Year);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(updatedLeagueYear!);
+
+        return Ok();
     }
 
     [HttpPost]
