@@ -797,6 +797,32 @@ public class LeagueManagerController : BaseLeagueController
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> BulkManualCriticScoreUpdate([FromBody] BulkManualCriticScoreUpdateRequest request)
+    {
+        var leagueYearRecord = await GetExistingLeagueYear(request.LeagueID, request.Year, ActionProcessingModeBehavior.Ban,
+            RequiredRelationship.LeagueManager, RequiredYearStatus.YearNotFinishedOrUnderReviewNoDraftsActive);
+        if (leagueYearRecord.FailedResult is not null)
+        {
+            return leagueYearRecord.FailedResult;
+        }
+        var validResult = leagueYearRecord.ValidResult!;
+        var leagueYear = validResult.LeagueYear;
+
+        //Validate that no game is entered twice
+        //If a master game doesn't exist, just skip it
+        //If a null score is passed for a valid game, clear the manual critic score
+        //Only update scores for games within that league year, using the manual critic score feature
+        //That feature goes by PublisherGameID and this is by MasterGameID, that's by design.
+        //Update standard games and publisher games alike.
+        //Update fantasy points for the league at the end like single manual score update does.
+        throw new NotImplementedException();
+    }
+
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> ManuallySetWillNotRelease([FromBody] ManualPublisherGameWillNotReleaseRequest request)
     {
         var leagueYearPublisherGameRecord = await GetExistingLeagueYearAndPublisherGame(request.PublisherID, request.PublisherGameID, ActionProcessingModeBehavior.Ban,
