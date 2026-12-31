@@ -558,6 +558,35 @@ public sealed class LeagueSettingsTests : UiTestBase
     }
 
     /// <summary>
+    /// The slots for a new draft are added here, so until they are, the page can't hold up the league's other settings.
+    /// </summary>
+    [Test]
+    public async Task ADraftWithoutEnoughSlotsDoesNotBlockSavingOtherSettings()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        await league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            Name = "Later Draft",
+            GamesToDraft = LeagueScenarios.TwoPlayerSmall.StandardGames,
+            CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
+        });
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}?section=draft");
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Visit the Manage Drafts page" })).ToBeVisibleAsync();
+        await Expect(page.GetByText("Total games to draft across all drafts")).ToHaveCountAsync(0);
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
+
+        await OpenSectionAsync(page, Roster);
+        await page.Locator("#leagueYearName").FillAsync("More Slots Later");
+        await SaveAsync(page);
+
+        Assert.That((await league.GetLeagueYearAsync()).Settings.LeagueYearName, Is.EqualTo("More Slots Later"));
+    }
+
+    /// <summary>
     /// The server refuses any other change to a draft that has started.
     /// </summary>
     [Test]

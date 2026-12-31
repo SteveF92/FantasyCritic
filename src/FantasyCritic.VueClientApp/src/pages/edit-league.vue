@@ -82,7 +82,7 @@ import { useConfirm } from '@/utilities/confirm';
 import { mostOpenStandardSlots } from '@/utilities/draftSlots';
 import { changedSections, isOneShot, type EditLeagueYearForm, type YearSectionKey } from '@/utilities/editLeagueForm';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
-import { draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import { confirmLeavingOneShot } from '@/utilities/leavingOneShot';
 import { stepParam } from '@/utilities/stepper';
@@ -255,9 +255,14 @@ export default defineComponent({
       if (!this.form || !this.leagueYear) {
         return [];
       }
-      const drafts = this.form.firstDraft ? [this.form.firstDraft] : this.leagueYear.drafts;
+      // Several drafts are edited on Manage Drafts, which warns when they need more slots. The slots are added here, so having
+      // too few can't stop a save.
+      if (this.isMultiDraft) {
+        const datesProblem = draftDatesProblem(this.form.leagueYearSettings, this.gameMode, this.leagueYear.drafts);
+        return datesProblem ? [datesProblem] : [];
+      }
       const addedSlots = this.form.leagueYearSettings.slots.standardGameSlots.length - this.leagueYear.settings.slots.standardGameSlots.length;
-      return draftSettingsProblems(this.form.leagueYearSettings, this.gameMode, drafts, mostOpenStandardSlots(this.leagueYear) + addedSlots);
+      return draftSettingsProblems(this.form.leagueYearSettings, this.gameMode, this.firstDraftAsList, mostOpenStandardSlots(this.leagueYear) + addedSlots);
     },
     yearIsValid(): boolean {
       return Object.values(this.sectionValidity).every((valid) => valid) && this.settingsProblems.length === 0;
