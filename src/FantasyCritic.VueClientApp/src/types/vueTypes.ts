@@ -27,3 +27,6 @@ export interface DisplayedLeagueSlot extends LeagueSlotRequest {
 
 // The kinds of option in a slot's form, one of which is open at a time.
 export type SlotOptionGroupName = 'Appearance' | 'Tags' | 'Draft' | 'FillDates' | 'ReleaseDates' | 'CustomScores';
+
+// What is copied from one slot to others.
+export type CopiedOptions = SlotOptionGroupName | 'All';

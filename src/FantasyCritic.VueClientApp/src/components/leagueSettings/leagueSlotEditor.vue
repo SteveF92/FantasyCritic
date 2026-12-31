@@ -1,7 +1,7 @@
 <template>
   <div :class="{ 'form-beside': formBeside }">
     <div class="slot-table">
-      <table class="table table-striped">
+      <table class="table table-striped" :class="{ copying }">
         <thead>
           <tr class="bg-secondary">
             <th scope="col" colspan="2">Slot</th>
@@ -10,7 +10,7 @@
         <tbody>
           <template v-for="list in lists" :key="list.name">
             <template v-for="row in list.rows" :key="row.key">
-              <tr class="slot-row" :class="{ 'selected-row': row.key === shownRow?.key }" @click="selectRow(row)">
+              <tr class="slot-row" :class="{ 'selected-row': row.key === shownRow?.key }" @click="clickRow(row)">
                 <td class="badge-cell">
                   <slotTypeBadge :league-slot="row.leagueSlot" stretched></slotTypeBadge>
                 </td>
@@ -66,9 +66,11 @@
                     :can-duplicate="canAddTo(getListName(row))"
                     :can-remove="canRemove(row)"
                     :is-new="isNew(row)"
+                    :copying="copying"
                     v-model:open-group="openGroup"
                     @move="(direction) => moveSlot(row, direction)"
                     @duplicate="duplicateSlot(row)"
+                    @toggle-copying="toggleCopying"
                     @remove="removeSlot(row)"
                     @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
                 </td>
@@ -103,9 +105,11 @@
         :can-duplicate="canAddTo(getListName(row))"
         :can-remove="canRemove(row)"
         :is-new="isNew(row)"
+        :copying="copying"
         v-model:open-group="openGroup"
         @move="(direction) => moveSlot(row, direction)"
         @duplicate="duplicateSlot(row)"
+        @toggle-copying="toggleCopying"
         @remove="removeSlot(row)"
         @update:model-value="(slot) => updateSlot(row, slot)"></leagueSlotForm>
     </template>
@@ -117,12 +121,13 @@ import { defineComponent, type PropType } from 'vue';
 
 import type { LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
 import { ordinal_suffix_of } from '@/globalFunctions';
-import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
+import type { CopiedOptions, DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
 import { formatDateLong } from '@/utilities/formatters';
 import { counterPicksLimit, maxStandardGames } from '@/utilities/leagueSettingsValidation';
 import {
   closesBeforeYear,
   combinesDraftWithDates,
+  copySlotOptions,
   customScoresAreExplained,
   duplicateSlot,
   getMovedIndex,
@@ -164,6 +169,8 @@ interface LeagueSlotEditorData {
   selectedKey: string | null;
   // Stays open as another slot is selected, to set the same option on several.
   openGroup: SlotOptionGroupName | undefined;
+  // While set, clicking a slot copies these options to it from the selected one.
+  copying: CopiedOptions | undefined;
   // Kept here to be shown and restored. The slots the page has, and saves, no longer include them.
   removedSlots: Record<SlotListName, RemovedSlot[]>;
 }
@@ -230,6 +237,7 @@ export default defineComponent({
     return {
       selectedKey: null,
       openGroup: undefined,
+      copying: undefined,
       removedSlots: { standardGameSlots: [], counterPickSlots: [] }
     };
   },
@@ -256,6 +264,18 @@ export default defineComponent({
       return this.formBeside && this.shownRow ? [this.shownRow] : [];
     }
   },
+  watch: {
+    // Adding or removing slots can select another one.
+    'rows.length'(): void {
+      this.copying = undefined;
+    }
+  },
+  mounted() {
+    document.addEventListener('keydown', this.stopCopyingOnEscape);
+  },
+  beforeUnmount() {
+    document.removeEventListener('keydown', this.stopCopyingOnEscape);
+  },
   methods: {
     formatDateLong,
     ordinal_suffix_of,
@@ -281,6 +301,26 @@ export default defineComponent({
     },
     getAddButtonID(listName: SlotListName): string {
       return `${listName}-add`;
+    },
+    async toggleCopying(options: CopiedOptions): Promise<void> {
+      this.copying = this.copying ? undefined : options;
+      await this.$nextTick();
+      // On a small screen, the slots above the form move as it changes size.
+      if (!this.formBeside && this.shownRow) {
+        this.getSlotButton(this.shownRow.key)?.scrollIntoView({ block: 'nearest' });
+      }
+    },
+    stopCopyingOnEscape(event: KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        this.copying = undefined;
+      }
+    },
+    clickRow(row: SlotRow): void {
+      if (!this.copying || !this.shownRow) {
+        this.selectRow(row);
+      } else if (!row.removed && row.key !== this.shownRow.key) {
+        this.updateSlot(row, copySlotOptions(row.slot, this.shownRow.slot, this.copying));
+      }
     },
     selectRow(row: SlotRow): void {
       const closes = !this.formBeside && this.selectedKey === row.key;
@@ -432,6 +472,10 @@ export default defineComponent({
 
 .slot-row {
   cursor: pointer;
+}
+
+.copying .slot-row {
+  cursor: copy;
 }
 
 .slot-row:hover {

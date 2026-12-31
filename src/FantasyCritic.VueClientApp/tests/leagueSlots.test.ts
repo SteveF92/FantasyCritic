@@ -3,8 +3,8 @@ import { createPinia, setActivePinia } from 'pinia';
 
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import type { SlotDraft } from '@/types/vueTypes';
-import { customScoresAreExplained, duplicateSlot, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, followRemovedDraft, getTiedDraftNumbers, getRemovedSlot, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
+import type { SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
+import { customScoresAreExplained, duplicateSlot, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, followRemovedDraft, getTiedDraftNumbers, getRemovedSlot, copySlotOptions, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
 import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
@@ -249,6 +249,50 @@ describe('followRemovedDraft', () => {
     const slots = { standardGameSlots: [tiedTo(), tiedTo(2), tiedTo(4)], counterPickSlots: [tiedTo(5)] };
     expect(getTiedDraftNumbers(slots)).toEqual([2, 4, 5]);
     expect(followRemovedDraft(slots, 3)).toEqual({ standardGameSlots: [tiedTo(), tiedTo(2), tiedTo(3)], counterPickSlots: [tiedTo(4)] });
+  });
+});
+
+describe('copySlotOptions', () => {
+  // Required makes a new option a type error here until copySlotOptions is given it.
+  const everyRequirement: Required<LeagueSlotRequirementsViewModel> = {
+    mustBeReleasedBeforeOrOnDate: '2027-09-30',
+    mustBeReleasedAfterOrOnDate: '2027-04-01',
+    requiredTags: ['NewGame'],
+    bannedTags: ['Port']
+  };
+  const everyOption: Required<Omit<LeagueSlotRequest, 'leagueSlotID' | 'requirements'>> = {
+    slotName: 'Summer Game',
+    slotShortName: 'SUM',
+    slotDescription: 'A game for the summer',
+    slotColor: 'aabbcc',
+    usesCustomScores: true,
+    opensStartingWithDraftNumber: 2,
+    canBeFilledStartingOnDate: '2027-03-01',
+    cannotBeFilledStartingOnDate: '2027-08-01'
+  };
+  const source = slotRequest({ leagueSlotID: 'source', ...everyOption }, everyRequirement);
+  const plain = slotRequest({ leagueSlotID: 'a' });
+  const groups: SlotOptionGroupName[] = ['Appearance', 'Tags', 'Draft', 'FillDates', 'ReleaseDates', 'CustomScores'];
+
+  it('copies everything but the ID', () => {
+    const copied = copySlotOptions(plain, source, 'All');
+    expect(copied).toEqual({ ...source, leagueSlotID: 'a' });
+    expect(copied.requirements.requiredTags).not.toBe(source.requirements.requiredTags);
+  });
+
+  it('copies as much one group at a time', () => {
+    expect(groups.reduce((slot, group) => copySlotOptions(slot, source, group), plain)).toEqual({ ...source, leagueSlotID: 'a' });
+  });
+
+  it.each([
+    ['Appearance', { slotName: undefined, slotShortName: undefined, slotDescription: undefined, slotColor: undefined }, {}],
+    ['Tags', {}, { requiredTags: [], bannedTags: [] }],
+    ['Draft', { opensStartingWithDraftNumber: undefined }, {}],
+    ['FillDates', { canBeFilledStartingOnDate: undefined, cannotBeFilledStartingOnDate: undefined }, {}],
+    ['ReleaseDates', {}, { mustBeReleasedAfterOrOnDate: undefined, mustBeReleasedBeforeOrOnDate: undefined }],
+    ['CustomScores', { usesCustomScores: false }, {}]
+  ] as const)('clears only its own options when the source has none: %s', (group, settings, requirements) => {
+    expect(copySlotOptions(source, plain, group)).toEqual({ ...source, ...settings, requirements: { ...source.requirements, ...requirements } });
   });
 });
 

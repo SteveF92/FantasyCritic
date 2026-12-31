@@ -101,6 +101,14 @@
           it's probably clearer for your players if you keep them in a reasonable order.
         </p>
       </explainerBox>
+
+      <explainerBox>
+        <p>This is a fancy-pants new editor and I'm still working on the best user experience here. There's a lot of options to play with.</p>
+        <p>
+          If you need to add more slots matching an existing slot, use "Duplicate Slot". If you want to copy the settings of one slot onto another one, without changing the number of slots, use the
+          "Copy to..." buttons.
+        </p>
+      </explainerBox>
       <!-- The editor has a form only for the selected slot, so they are all checked here. A slot at fault says so in its row. -->
       <ValidationField :model-value="slots" name="Game Slots" :rules="() => allSlotsAreValid(slots, modelValue.year)">
         <leagueSlotEditor ref="slotEditor" v-model="slots" :year="modelValue.year" :drafts="drafts" :one-shot-league="oneShotLeague"></leagueSlotEditor>

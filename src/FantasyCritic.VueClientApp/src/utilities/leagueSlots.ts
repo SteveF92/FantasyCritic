@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 
 import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherSlotViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import type { DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
+import type { CopiedOptions, DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
 import { getEasternToday } from '@/utilities/easternToday';
 import { getMatchingTag, getMultiBadgeColor, getStripedBackground } from '@/utilities/masterGameTags';
 
@@ -246,11 +246,36 @@ export function followRemovedDraft(slots: LeagueSlotListsRequest, removedDraftNu
   return { standardGameSlots: slots.standardGameSlots.map(follow), counterPickSlots: slots.counterPickSlots.map(follow) };
 }
 
+function copySlot(source: LeagueSlotRequest, leagueSlotID: string | undefined): LeagueSlotRequest {
+  const { requiredTags, bannedTags } = source.requirements;
+  return { ...source, leagueSlotID, requirements: { ...source.requirements, requiredTags: [...requiredTags], bannedTags: [...bannedTags] } };
+}
+
 export function duplicateSlot(slots: LeagueSlotRequest[], index: number): LeagueSlotRequest[] {
-  const slot = slots[index];
-  const { requiredTags, bannedTags } = slot.requirements;
-  const copy = { ...slot, leagueSlotID: undefined, requirements: { ...slot.requirements, requiredTags: [...requiredTags], bannedTags: [...bannedTags] } };
-  return slots.toSpliced(index + 1, 0, copy);
+  return slots.toSpliced(index + 1, 0, copySlot(slots[index], undefined));
+}
+
+// The slot with some of the source's options. Any the source doesn't have set are cleared.
+export function copySlotOptions(slot: LeagueSlotRequest, source: LeagueSlotRequest, options: CopiedOptions): LeagueSlotRequest {
+  const { requirements } = source;
+  switch (options) {
+    case 'All':
+      return copySlot(source, slot.leagueSlotID);
+    case 'Appearance':
+      return { ...slot, slotName: source.slotName, slotShortName: source.slotShortName, slotDescription: source.slotDescription, slotColor: source.slotColor };
+    case 'Tags':
+      return { ...slot, requirements: { ...slot.requirements, requiredTags: [...requirements.requiredTags], bannedTags: [...requirements.bannedTags] } };
+    case 'Draft':
+      return { ...slot, opensStartingWithDraftNumber: source.opensStartingWithDraftNumber };
+    case 'FillDates':
+      return { ...slot, canBeFilledStartingOnDate: source.canBeFilledStartingOnDate, cannotBeFilledStartingOnDate: source.cannotBeFilledStartingOnDate };
+    case 'ReleaseDates': {
+      const { mustBeReleasedAfterOrOnDate, mustBeReleasedBeforeOrOnDate } = requirements;
+      return { ...slot, requirements: { ...slot.requirements, mustBeReleasedAfterOrOnDate, mustBeReleasedBeforeOrOnDate } };
+    }
+    case 'CustomScores':
+      return { ...slot, usesCustomScores: source.usesCustomScores };
+  }
 }
 
 // A saved slot that the next save will remove, and where it was: after another saved slot, or at the start, and then

@@ -65,6 +65,10 @@ function optionGroup(wrapper: Editor, fieldID: string) {
   return wrapper.findAllComponents(SlotOptionGroup).find((group) => group.find(`#${fieldID}`).exists())!;
 }
 
+function shownGroups(wrapper: Editor) {
+  return wrapper.findAllComponents(SlotOptionGroup).filter((group) => (group.element as HTMLElement).style.display !== 'none');
+}
+
 function moveButton(wrapper: Editor, direction: 'Up' | 'Down') {
   return wrapper.find(`[aria-label="Move ${direction}"]`);
 }
@@ -507,6 +511,64 @@ describe('leagueSlotEditor', () => {
     expect(disabled(addButton(full, 'standardGameSlots'))).toBe(true);
     expect(disabled(buttonNamed(full, 'Duplicate Slot'))).toBe(true);
     expect(disabled(removeButton(full))).toBe(false);
+  });
+
+  it.each([true, false])("copies one group's options to each slot that is clicked, until it is pressed again (large screen: %s)", async (largeScreen) => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const tied = { ...slots, standardGameSlots: [slotRequest({ leagueSlotID: 'a', slotName: 'Wildcard', opensStartingWithDraftNumber: 2 }), slots.standardGameSlots[1]] };
+    const wrapper = mountEditor(largeScreen, drafts, tied);
+    const row = (index: number) => wrapper.findAll('.slot-button')[index];
+    const copyButton = () => optionGroup(wrapper, 'slotDraft').find('.copy-button');
+    if (!largeScreen) {
+      await row(0).trigger('click');
+    }
+    await copyButton().trigger('click');
+    expect(copyButton().text()).toBe('Stop Copying');
+    expect(shownGroups(wrapper)).toHaveLength(1);
+
+    for (const index of [0, 1, 2]) {
+      await row(index).trigger('click');
+    }
+    const { standardGameSlots, counterPickSlots } = wrapper.props('modelValue');
+    expect(standardGameSlots).toEqual([tied.standardGameSlots[0], { ...slots.standardGameSlots[1], opensStartingWithDraftNumber: 2 }]);
+    expect(counterPickSlots).toEqual([slotRequest({ leagueSlotID: 'x', opensStartingWithDraftNumber: 2 })]);
+    expect(pressedRows(wrapper)).toEqual(['Wildcard']);
+
+    await copyButton().trigger('click');
+    await row(1).trigger('click');
+    expect(pressedRows(wrapper)).toEqual(['Blast from the Past']);
+    expect(wrapper.props('modelValue')).toEqual({ standardGameSlots, counterPickSlots });
+  });
+
+  it('copies everything with Copy All to..., but not to a removed slot, and stops on Escape', async () => {
+    const wrapper = mountEditor(true, drafts, slots, document.body);
+    await removeButton(wrapper).trigger('click');
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    const groupCount = shownGroups(wrapper).length;
+    await buttonNamed(wrapper, 'Copy All to...').trigger('click');
+    expect(shownGroups(wrapper)).toHaveLength(groupCount);
+    expect(wrapper.find('.copy-button').exists()).toBe(false);
+    await wrapper.findAll('.slot-button')[0].trigger('click');
+    await wrapper.findAll('.slot-button')[2].trigger('click');
+    expect(wrapper.props('modelValue')).toEqual({
+      standardGameSlots: [slots.standardGameSlots[1]],
+      counterPickSlots: [{ ...slots.standardGameSlots[1], leagueSlotID: 'x' }]
+    });
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await wrapper.findAll('.slot-button')[0].trigger('click');
+    expect(removedRows(wrapper)).toEqual(['Game 1']);
+    expect(pressedRows(wrapper)).toEqual(['Game 1']);
+    wrapper.unmount();
+  });
+
+  it('stops copying when a slot is added', async () => {
+    const wrapper = mountEditor(true);
+    await buttonNamed(wrapper, 'Copy All to...').trigger('click');
+    await addButton(wrapper, 'standardGameSlots').trigger('click');
+    await flushPromises();
+    expect(buttonNamed(wrapper, 'Copy All to...')).toBeDefined();
+    expect(pressedRows(wrapper)).toEqual(['Game 3']);
   });
 
   it("shows what is set on each group's button", async () => {

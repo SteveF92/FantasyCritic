@@ -3,18 +3,36 @@
     <div class="form-heading">
       <h3>{{ title }}</h3>
       <span v-if="isNew" class="badge text-bg-info">NEW</span>
-      <template v-if="canMoveUp || canMoveDown">
-        <b-button ref="moveUp" variant="secondary" size="sm" aria-label="Move Up" :disabled="!canMoveUp" @click="$emit('move', 'Up')">
-          <font-awesome-icon icon="arrow-up" />
-        </b-button>
-        <b-button ref="moveDown" variant="secondary" size="sm" aria-label="Move Down" :disabled="!canMoveDown" @click="$emit('move', 'Down')">
-          <font-awesome-icon icon="arrow-down" />
-        </b-button>
+      <template v-if="!copying">
+        <template v-if="canMoveUp || canMoveDown">
+          <b-button ref="moveUp" variant="secondary" size="sm" aria-label="Move Up" :disabled="!canMoveUp" @click="$emit('move', 'Up')">
+            <font-awesome-icon icon="arrow-up" />
+          </b-button>
+          <b-button ref="moveDown" variant="secondary" size="sm" aria-label="Move Down" :disabled="!canMoveDown" @click="$emit('move', 'Down')">
+            <font-awesome-icon icon="arrow-down" />
+          </b-button>
+        </template>
+        <b-button ref="duplicate" variant="secondary" size="sm" :disabled="!canDuplicate" @click="$emit('duplicate')">Duplicate Slot</b-button>
+        <b-button ref="remove" variant="outline-danger" size="sm" :disabled="!canRemove" @click="$emit('remove')">Remove Slot</b-button>
       </template>
-      <b-button ref="duplicate" variant="secondary" size="sm" :disabled="!canDuplicate" @click="$emit('duplicate')">Duplicate Slot</b-button>
-      <b-button ref="remove" variant="outline-danger" size="sm" :disabled="!canRemove" @click="$emit('remove')">Remove Slot</b-button>
     </div>
-    <slotOptionGroup id="slotAppearanceOptions" label="Customize Slot Name and Appearance" :open="openGroup === 'Appearance'" :problem="customScoresProblem" @toggle="toggleGroup('Appearance')">
+    <b-alert v-if="copying" variant="info" :model-value="true">Click on any slot to copy the settings below into that slot.</b-alert>
+    <div class="options-heading">
+      <h4>Slot Options</h4>
+      <b-button v-if="!copying || copying === 'All'" size="sm" :variant="copying ? 'primary' : 'secondary'" @click="$emit('toggleCopying', 'All')">
+        <template v-if="copying">Stop Copying</template>
+        <template v-else>Copy All to...</template>
+      </b-button>
+    </div>
+    <slotOptionGroup
+      id="slotAppearanceOptions"
+      label="Customize Slot Name and Appearance"
+      name="Appearance"
+      :open="openGroup === 'Appearance'"
+      :copying="copying"
+      :problem="customScoresProblem"
+      @toggle="toggleGroup('Appearance')"
+      @toggle-copying="$emit('toggleCopying', 'Appearance')">
       <template v-if="modelValue.slotShortName || modelValue.slotColor || shownName" #value>
         <span v-if="modelValue.slotShortName" class="badge tag-badge mg-badge-text" :style="getSlotBackground(displayedSlot)">{{ modelValue.slotShortName }}</span>
         <span v-else-if="modelValue.slotColor" class="color-swatch" :style="getSlotBackground(displayedSlot)"></span>
@@ -64,7 +82,15 @@
         Slots with custom scoring rules need to have a name, short name, and description, so your league can know what your house rules are.
       </b-alert>
     </slotOptionGroup>
-    <slotOptionGroup id="slotTagOptions" label="Require or Ban Tags" :open="openGroup === 'Tags'" :problem="tagProblem" @toggle="toggleGroup('Tags')">
+    <slotOptionGroup
+      id="slotTagOptions"
+      label="Require or Ban Tags"
+      name="Tags"
+      :open="openGroup === 'Tags'"
+      :copying="copying"
+      :problem="tagProblem"
+      @toggle="toggleGroup('Tags')"
+      @toggle-copying="$emit('toggleCopying', 'Tags')">
       <template v-if="modelValue.requirements.requiredTags.length > 0 || modelValue.requirements.bannedTags.length > 0" #value>
         <masterGameTagBadge v-for="tagName in modelValue.requirements.requiredTags" :key="tagName" :tag-name="tagName" short no-popover></masterGameTagBadge>
         <template v-if="modelValue.requirements.bannedTags.length > 0">
@@ -105,9 +131,12 @@
     <slotOptionGroup
       v-if="drafts.length >= 2"
       label="Tie this Slot to a Draft"
+      name="Draft"
       :open="openGroup === 'Draft'"
+      :copying="copying"
       :problem="combinesDraftWithDates(modelValue) ? 'Invalid dates chosen' : undefined"
-      @toggle="toggleGroup('Draft')">
+      @toggle="toggleGroup('Draft')"
+      @toggle-copying="$emit('toggleCopying', 'Draft')">
       <template v-if="tiedDraft" #value>{{ tiedDraft.name }}</template>
       <p v-if="hasFillDates && !modelValue.opensStartingWithDraftNumber">This option cannot be used in combination with the "Opens On/Closes On" options.</p>
       <template v-else>
@@ -125,9 +154,12 @@
     <slotOptionGroup
       v-if="showsOpenAndCloseDates"
       label="Require this slot to be filled at specific times in the year"
+      name="FillDates"
       :open="openGroup === 'FillDates'"
+      :copying="copying"
       :problem="hasFillDateProblem ? 'Invalid dates chosen' : undefined"
-      @toggle="toggleGroup('FillDates')">
+      @toggle="toggleGroup('FillDates')"
+      @toggle-copying="$emit('toggleCopying', 'FillDates')">
       <template v-if="hasFillDates" #value>
         <span v-if="modelValue.canBeFilledStartingOnDate">Opens On: {{ formatDateLong(modelValue.canBeFilledStartingOnDate) }}</span>
         <span v-if="modelValue.cannotBeFilledStartingOnDate">Closes On: {{ formatDateLong(modelValue.cannotBeFilledStartingOnDate) }}</span>
@@ -157,9 +189,12 @@
     </slotOptionGroup>
     <slotOptionGroup
       label="Require games in this slot to be released at specific times in the year"
+      name="ReleaseDates"
       :open="openGroup === 'ReleaseDates'"
+      :copying="copying"
       :problem="releaseDateProblems.length > 0 ? 'Invalid dates chosen' : undefined"
-      @toggle="toggleGroup('ReleaseDates')">
+      @toggle="toggleGroup('ReleaseDates')"
+      @toggle-copying="$emit('toggleCopying', 'ReleaseDates')">
       <template v-if="hasReleaseDates(modelValue.requirements)" #value>
         <span v-if="modelValue.requirements.mustBeReleasedAfterOrOnDate">Minimum Release Date: {{ formatDateLong(modelValue.requirements.mustBeReleasedAfterOrOnDate) }}</span>
         <span v-if="modelValue.requirements.mustBeReleasedBeforeOrOnDate">Maximum Release Date: {{ formatDateLong(modelValue.requirements.mustBeReleasedBeforeOrOnDate) }}</span>
@@ -185,7 +220,14 @@
         <releaseDateProblemText :problem="problem" :year="year"></releaseDateProblemText>
       </b-alert>
     </slotOptionGroup>
-    <slotOptionGroup label="Custom Scoring Logic" :open="openGroup === 'CustomScores'" :problem="customScoresProblem" @toggle="toggleGroup('CustomScores')">
+    <slotOptionGroup
+      label="Custom Scoring Logic"
+      name="CustomScores"
+      :open="openGroup === 'CustomScores'"
+      :copying="copying"
+      :problem="customScoresProblem"
+      @toggle="toggleGroup('CustomScores')"
+      @toggle-copying="$emit('toggleCopying', 'CustomScores')">
       <template v-if="modelValue.usesCustomScores" #value>Uses Custom Scores Only</template>
       <b-form-checkbox :model-value="modelValue.usesCustomScores" @update:model-value="(checked) => setUsesCustomScores(checked === true)">
         <span class="checkbox-label">Only use Custom Scores for this game</span>
@@ -206,7 +248,7 @@ import { defineComponent, type ComponentPublicInstance, type PropType } from 'vu
 
 import type { LeagueSlotRequest, MasterGameTagViewModel } from '@/api/clients';
 import { intersection } from '@/globalFunctions';
-import type { DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
+import type { CopiedOptions, DisplayedLeagueSlot, SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
 import { formatDateLong } from '@/utilities/formatters';
 import {
   closesBeforeYear,
@@ -258,12 +300,15 @@ export default defineComponent({
     canDuplicate: { type: Boolean },
     canRemove: { type: Boolean },
     isNew: { type: Boolean },
-    openGroup: { type: String as PropType<SlotOptionGroupName>, default: undefined }
+    openGroup: { type: String as PropType<SlotOptionGroupName>, default: undefined },
+    // Set while the slots that are clicked are given these options of this one. The rest of the form makes room.
+    copying: { type: String as PropType<CopiedOptions>, default: undefined }
   },
   emits: {
     move: (_direction: SlotMoveDirection) => true,
     duplicate: () => true,
     remove: () => true,
+    toggleCopying: (_options: CopiedOptions) => true,
     'update:modelValue': (_value: LeagueSlotRequest) => true,
     'update:openGroup': (_value: SlotOptionGroupName | undefined) => true
   },
@@ -435,9 +480,20 @@ export default defineComponent({
   margin-bottom: 0.5rem;
 }
 
-.form-heading h3 {
+.form-heading h3,
+.options-heading h4 {
   flex: 1;
   margin-bottom: 0;
+}
+
+/* The first row of the option groups below, which have the border between them. */
+.options-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-bottom: 0;
 }
 
 .color-swatch {

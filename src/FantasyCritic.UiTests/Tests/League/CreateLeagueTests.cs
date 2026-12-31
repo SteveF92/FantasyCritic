@@ -157,7 +157,7 @@ public sealed class CreateLeagueTests : UiTestBase
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Previous Step" }).ClickAsync();
         await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Tie this Slot to a Draft" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Tie this Slot to a Draft") }).ClickAsync();
         await TieSlotAsync("Game 1", "Doomed Draft");
         await TieSlotAsync("Game 2", "Fall Draft");
         await Expect(page.Locator("[data-icon='compass-drafting']")).ToHaveCountAsync(2);
