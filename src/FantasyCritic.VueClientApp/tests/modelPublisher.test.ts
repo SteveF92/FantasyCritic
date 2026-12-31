@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computePreset } from '@/utilities/leagueCreationPresets';
+import { getEmptySlotStatus } from '@/utilities/leagueSlots';
 import { buildModelPublisher, countRosterSplit } from '@/utilities/modelPublisher';
 
 describe('buildModelPublisher', () => {
@@ -65,6 +66,23 @@ describe('buildModelPublisher', () => {
     expect(standardNames).toEqual(standardNames.map((_name, index) => `Game ${index + 1}`));
     const counterPickNames = publisher.gameSlots.filter((slot) => slot.leagueSlot.counterPick).map((slot) => lines[slot.leagueSlot.leagueSlotID].gameName);
     expect(counterPickNames[0]).toBe('Counter Pick 1');
+  });
+});
+
+describe('slots tied to a draft', () => {
+  it('are locked until that draft, and have every standard slot just numbered', () => {
+    const { settings, drafts } = computePreset('Multi Draft', 'Beginner', 8, 2027);
+    const { standardGameSlots, counterPickSlots } = settings.slots;
+    const lastIndex = standardGameSlots.length - 1;
+    const tied = standardGameSlots.with(lastIndex, { ...standardGameSlots[lastIndex], opensStartingWithDraftNumber: 2 });
+    const named = drafts.with(1, { ...drafts[1], name: 'Summer Draft', scheduledDate: '2027-06-15', gamesToDraft: 1 });
+    const { publisher, leagueYear, lines } = buildModelPublisher({ ...settings, slots: { standardGameSlots: tied, counterPickSlots } }, named, 'Publisher', 'Player');
+
+    const statuses = publisher.gameSlots.map((slot) => getEmptySlotStatus(slot, leagueYear.drafts));
+    expect(statuses[lastIndex]).toMatchObject({ state: 'Locked', draft: { name: 'Summer Draft', draftNumber: 2, scheduledDate: '2027-06-15' } });
+    expect(statuses.filter((status) => status)).toHaveLength(1);
+    expect(lines[publisher.gameSlots[lastIndex].leagueSlot.leagueSlotID].gameName).toBe(`Game ${lastIndex + 1}`);
+    expect(leagueYear.settings.hasSpecialSlots).toBe(false);
   });
 });
 

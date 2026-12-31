@@ -96,6 +96,15 @@ describe('DraftCreationSettings', () => {
       .find((button) => button.text() === 'Remove Draft 2')!
       .trigger('click');
     expect(cardsAreReadonly(wrapper)).toEqual([true, true, false, false]);
+    expect(wrapper.emitted('removeDraft')).toEqual([[2]]);
+  });
+
+  it('cannot remove a draft that slots are tied to', async () => {
+    const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake'), draft(1, 'Snake')]);
+    await wrapper.setProps({ tiedDraftNumbers: [3] });
+    const removeButtons = wrapper.findAll('button').filter((button) => button.text().startsWith('Remove Draft'));
+    expect(removeButtons.map((button) => button.attributes('disabled') !== undefined)).toEqual([false, true]);
+    expect(wrapper.find(`#${removeButtons[1].attributes('aria-describedby')}`).exists()).toBe(true);
   });
 
   it('explains the draft styles once', () => {

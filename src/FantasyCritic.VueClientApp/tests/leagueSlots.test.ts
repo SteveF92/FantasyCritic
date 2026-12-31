@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { SlotDraft } from '@/types/vueTypes';
-import { customScoresAreExplained, duplicateSlot, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, getRemovedSlot, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
+import { customScoresAreExplained, duplicateSlot, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, followRemovedDraft, getTiedDraftNumbers, getRemovedSlot, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
 import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
@@ -240,6 +240,15 @@ describe('getSlotColor and getSlotBackground', () => {
     const withBan = { ...slotRequest({}, { requiredTags, bannedTags: ['Port'] }), counterPick };
     expect(getSlotColor(withBan)).toBe(getSlotColor(withoutBan));
     expect(getSlotBackground(withBan)).toEqual(getSlotBackground(withoutBan));
+  });
+});
+
+describe('followRemovedDraft', () => {
+  it('keeps slots with the same draft under its new number', () => {
+    const tiedTo = (opensStartingWithDraftNumber?: number) => slotRequest({ opensStartingWithDraftNumber });
+    const slots = { standardGameSlots: [tiedTo(), tiedTo(2), tiedTo(4)], counterPickSlots: [tiedTo(5)] };
+    expect(getTiedDraftNumbers(slots)).toEqual([2, 4, 5]);
+    expect(followRemovedDraft(slots, 3)).toEqual({ standardGameSlots: [tiedTo(), tiedTo(2), tiedTo(3)], counterPickSlots: [tiedTo(4)] });
   });
 });
 

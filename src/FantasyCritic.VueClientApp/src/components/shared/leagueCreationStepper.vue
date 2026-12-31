@@ -45,7 +45,7 @@
     </template>
     <template #roster>
       <validationGroup ref="rosterGroup" v-model:valid="stepValidity.roster" class="text-well">
-        <leagueRosterSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode"></leagueRosterSettings>
+        <leagueRosterSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode" :drafts="draftsForSlots(drafts)"></leagueRosterSettings>
       </validationGroup>
     </template>
     <template #draft>
@@ -57,7 +57,9 @@
           v-model="drafts"
           :standard-games="leagueYearSettings.slots.standardGameSlots.length"
           :game-mode="presetInput.gameMode"
-          :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
+          :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"
+          :tied-draft-numbers="getTiedDraftNumbers(leagueYearSettings.slots)"
+          @remove-draft="moveSlotsWithTheirDrafts"></DraftCreationSettings>
         <section v-if="asksAboutBids" class="topic-break">
           <h2>Bidding Settings</h2>
           <div class="mb-3">
@@ -154,8 +156,9 @@ import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clie
 import { useAuthStore } from '@/store/authStore';
 import { useConfirm } from '@/utilities/confirm';
 import { buildDefaultLeagueCreationSteps, type LeagueCreationForm, type LeagueCreationPageRoute, type LeagueCreationStartingPoint, type SameRulesAnswer } from '@/utilities/leagueCreationForm';
-import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type PresetInput, type PresetResult } from '@/utilities/leagueCreationPresets';
+import { buildOneShotDraft, computePreset, draftsForSlots, getDefaultDraftName, playerCountIsValid, type PresetInput, type PresetResult } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { followRemovedDraft, getTiedDraftNumbers } from '@/utilities/leagueSlots';
 import { legacySettings, withDefaultsFor } from '@/utilities/legacySettings';
 import { countRosterSplit } from '@/utilities/modelPublisher';
 import { savedForm } from '@/utilities/savedForm';
@@ -343,6 +346,10 @@ function useDefaultsForLegacySettings(): void {
 
 function keepLegacySettings(): void {
   legacySettingsAcknowledged.value = true;
+}
+
+function moveSlotsWithTheirDrafts(removedDraftNumber: number): void {
+  leagueYearSettings.value = { ...leagueYearSettings.value, slots: followRemovedDraft(leagueYearSettings.value.slots, removedDraftNumber) };
 }
 
 function setEnableBids(enableBids: boolean): void {

@@ -1,4 +1,5 @@
 import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueYearSettingsRequest } from '@/api/clients';
+import type { SlotDraft } from '@/types/vueTypes';
 
 export type GameMode = 'Standard' | 'Multi Draft' | 'One Shot';
 export type ExperienceLevel = 'Beginner' | 'Standard' | 'Advanced';
@@ -257,6 +258,17 @@ function draftsWithGames(standardGames: number, numberOfDrafts: number): number 
 
 export function getDefaultDraftName(draftIndex: number): string {
   return draftIndex === 0 ? 'Initial Draft' : `Draft ${draftIndex + 1}`;
+}
+
+// The drafts of a league that doesn't exist yet, as its slots are shown them. The server hasn't given them IDs.
+export function draftsForSlots(drafts: DraftSettingsRequest[]): SlotDraft[] {
+  return drafts.map((draft, index) => ({
+    draftID: `new-draft-${index + 1}`,
+    draftNumber: index + 1,
+    name: draft.name?.trim() || getDefaultDraftName(index),
+    scheduledDate: draft.scheduledDate,
+    playStarted: false
+  }));
 }
 
 export function buildOneShotDraft(standardGames: number, counterPicks: number, existing?: Partial<DraftSettingsRequest>): DraftSettingsRequest {

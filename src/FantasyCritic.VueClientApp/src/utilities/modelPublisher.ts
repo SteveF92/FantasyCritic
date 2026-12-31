@@ -1,6 +1,8 @@
 import type { DraftSettingsRequest, LeagueSlotRequest, LeagueYearSettingsRequest, PublisherSlotViewModel, PublisherViewModel } from '@/api/clients';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
-import { slotHasRequirements } from '@/utilities/leagueSlots';
+import type { SlotDraft } from '@/types/vueTypes';
+import { draftsForSlots } from '@/utilities/leagueCreationPresets';
+import { hasOwnRules, slotHasRequirements } from '@/utilities/leagueSlots';
 
 // What a model publisher's slot shows in place of a game.
 export interface ModelSlotLine {
@@ -48,7 +50,7 @@ export function countRosterSplit(settings: LeagueYearSettingsRequest, drafts: Dr
 
 // The drafted slots come first, then the pickups, each numbered from one. Only a pickup counter pick can be left empty at
 // the end of the year, so only those warn. The slots are just numbered when none are picked up, as in a one shot league,
-// and the standard ones too when there are special slots, since then any game can go in any slot it fits.
+// and the standard ones too when any have rules of their own, since then the drafted games aren't simply the first ones.
 function buildLines(slots: PublisherSlotViewModel[], drafted: number, counterPick: boolean, justNumbered: boolean): [string, ModelSlotLine][] {
   const kind = counterPick ? 'Counter Pick' : 'Game';
   return slots.map((slot, index) => {
@@ -71,7 +73,7 @@ function dropCount(count: number, unlimited: boolean): number {
   return unlimited ? -1 : count;
 }
 
-function buildSlot(slot: LeagueSlotRequest, index: number, counterPick: boolean): PublisherSlotViewModel {
+function buildSlot(slot: LeagueSlotRequest, index: number, counterPick: boolean, drafts: SlotDraft[]): PublisherSlotViewModel {
   return {
     leagueSlot: {
       leagueSlotID: slot.leagueSlotID ?? `model-${counterPick ? 'counter-pick' : 'standard'}-${index}`,
@@ -82,6 +84,7 @@ function buildSlot(slot: LeagueSlotRequest, index: number, counterPick: boolean)
       slotDescription: slot.slotDescription,
       slotColor: slot.slotColor,
       usesCustomScores: slot.usesCustomScores,
+      opensStartingWithDraftID: drafts.find((draft) => draft.draftNumber === slot.opensStartingWithDraftNumber)?.draftID,
       canBeFilledStartingOnDate: slot.canBeFilledStartingOnDate,
       cannotBeFilledStartingOnDate: slot.cannotBeFilledStartingOnDate,
       requirements: slot.requirements
@@ -104,11 +107,15 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, drafts:
   const willNotReleaseDroppableGames = dropCount(settings.willNotReleaseDroppableGames, settings.unlimitedWillNotReleaseDroppableGames);
   const unrestrictedReleaseStatusDroppableGames = dropCount(settings.unrestrictedReleaseStatusDroppableGames, settings.unlimitedUnrestrictedReleaseStatusDroppableGames);
 
-  const standardSlots = settings.slots.standardGameSlots.map((slot, index) => buildSlot(slot, index, false));
-  const counterPickSlots = settings.slots.counterPickSlots.map((slot, index) => buildSlot(slot, index, true));
+  const slotDrafts = draftsForSlots(drafts);
+  const standardSlots = settings.slots.standardGameSlots.map((slot, index) => buildSlot(slot, index, false, slotDrafts));
+  const counterPickSlots = settings.slots.counterPickSlots.map((slot, index) => buildSlot(slot, index, true, slotDrafts));
   const split = countRosterSplit(settings, drafts);
   const hasSpecialSlots = settings.slots.standardGameSlots.some((slot) => slot.usesCustomScores || slotHasRequirements(slot.requirements));
-  const lines = Object.fromEntries([...buildLines(standardSlots, split.draftedGames, false, hasSpecialSlots), ...buildLines(counterPickSlots, split.draftedCounterPicks, true, false)]);
+  const lines = Object.fromEntries([
+    ...buildLines(standardSlots, split.draftedGames, false, settings.slots.standardGameSlots.some(hasOwnRules)),
+    ...buildLines(counterPickSlots, split.draftedCounterPicks, true, false)
+  ]);
 
   const publisher: PublisherViewModel = {
     publisherID: 'model-publisher',
@@ -150,8 +157,7 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, drafts:
       willNotReleaseDroppableGames,
       unrestrictedReleaseStatusDroppableGames
     },
-    // Slots can't be tied to drafts that don't exist yet.
-    drafts: [],
+    drafts: slotDrafts,
     publishers: [publisher]
   };
 

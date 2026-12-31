@@ -27,7 +27,12 @@
         @update:styles-unlocked="(unlocked) => (unlockedDraftStyles[index] = unlocked)"></draftFields>
 
       <div v-if="canRemoveDraft(index)">
-        <b-button size="sm" variant="outline-danger" @click="removeDraft(index)">Remove Draft {{ index + 1 }}</b-button>
+        <b-button size="sm" variant="outline-danger" :disabled="hasTiedSlots(index)" :aria-describedby="hasTiedSlots(index) ? `draftHasSlots-${index}` : undefined" @click="removeDraft(index)">
+          Remove Draft {{ index + 1 }}
+        </b-button>
+        <p v-if="hasTiedSlots(index)" :id="`draftHasSlots-${index}`" class="mt-2 mb-0">
+          This draft has slots tied to it, so it cannot be removed. On the Roster step, either delete the linked slots, or untie them from this draft, and then you'll be able to delete this draft.
+        </p>
       </div>
     </div>
 
@@ -65,10 +70,13 @@ export default defineComponent({
     standardGames: { type: Number, default: 0 },
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
     editMode: { type: Boolean, default: false },
-    bidsOnlyBeforeNextScheduledDraft: { type: Boolean, default: false }
+    bidsOnlyBeforeNextScheduledDraft: { type: Boolean, default: false },
+    // The drafts that slots are locked until, which have to be untied before their draft can go.
+    tiedDraftNumbers: { type: Array as PropType<number[]>, default: () => [] }
   },
   emits: {
-    'update:modelValue': (_value: DraftSettingsRequest[]) => true
+    'update:modelValue': (_value: DraftSettingsRequest[]) => true,
+    removeDraft: (_draftNumber: number) => true
   },
   data(): DraftCreationSettingsData {
     return {
@@ -124,6 +132,9 @@ export default defineComponent({
       // Only drafts beyond the first can be removed, and only if at least 2 remain (minimum for multi-draft)
       return !this.editMode && index > 0 && this.computedModelValue.length > 2;
     },
+    hasTiedSlots(index: number): boolean {
+      return this.tiedDraftNumbers.includes(index + 1);
+    },
     addDraft(): void {
       const newDraft = getDefaultDraft(this.computedModelValue.length, this.standardGames, totalGamesToDraft(this.computedModelValue));
       this.computedModelValue = [...this.computedModelValue, newDraft];
@@ -131,6 +142,7 @@ export default defineComponent({
     removeDraft(indexToRemove: number): void {
       this.unlockedDraftStyles = this.unlockedDraftStyles.filter((_, index) => index !== indexToRemove);
       this.computedModelValue = this.computedModelValue.filter((_, index) => index !== indexToRemove);
+      this.$emit('removeDraft', indexToRemove + 1);
     }
   }
 });

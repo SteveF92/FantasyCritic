@@ -147,7 +147,6 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
-    // Only the ones that already exist, since a slot is tied to a draft by its ID.
     drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] }
   },
   emits: {

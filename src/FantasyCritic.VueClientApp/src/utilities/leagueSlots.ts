@@ -233,6 +233,19 @@ export function newSlotRequest(): LeagueSlotRequest {
   };
 }
 
+export function getTiedDraftNumbers({ standardGameSlots, counterPickSlots }: LeagueSlotListsRequest): number[] {
+  return [...standardGameSlots, ...counterPickSlots].flatMap((slot) => slot.opensStartingWithDraftNumber ?? []);
+}
+
+// The drafts after a removed one each move up a number, and take their slots with them. A draft with slots can't be removed.
+export function followRemovedDraft(slots: LeagueSlotListsRequest, removedDraftNumber: number): LeagueSlotListsRequest {
+  const follow = (slot: LeagueSlotRequest): LeagueSlotRequest => {
+    const draftNumber = slot.opensStartingWithDraftNumber;
+    return draftNumber && draftNumber > removedDraftNumber ? { ...slot, opensStartingWithDraftNumber: draftNumber - 1 } : slot;
+  };
+  return { standardGameSlots: slots.standardGameSlots.map(follow), counterPickSlots: slots.counterPickSlots.map(follow) };
+}
+
 export function duplicateSlot(slots: LeagueSlotRequest[], index: number): LeagueSlotRequest[] {
   const slot = slots[index];
   const { requiredTags, bannedTags } = slot.requirements;

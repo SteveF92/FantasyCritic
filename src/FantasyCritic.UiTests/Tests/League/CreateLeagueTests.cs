@@ -140,6 +140,58 @@ public sealed class CreateLeagueTests : UiTestBase
         }
     }
 
+    /// <summary>
+    /// A slot names its draft by number, which changes when an earlier draft is removed. A draft with slots can't be.
+    /// </summary>
+    [Test]
+    public async Task SlotsTiedToDraftsStayWithThemWhenADraftIsRemoved()
+    {
+        var (page, user, leagueName, year) = await StartAsync("Multi Draft");
+        await Ui.NextStepAsync(page, Draft);
+        await page.GetByRole(AriaRole.Button, new() { Name = "+ Add Another Draft" }).ClickAsync();
+        await page.Locator("#draftName-1").FillAsync("Doomed Draft");
+        await page.Locator("#draftName-2").FillAsync("Fall Draft");
+        // Without bids, the drafts left have to fill the roster.
+        await page.Locator("#gamesToDraft-2").FillAsync(await page.Locator("#gamesToDraft-1").InputValueAsync());
+        await page.Locator("#counterPicksToDraft-2").FillAsync(await page.Locator("#counterPicksToDraft-1").InputValueAsync());
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Previous Step" }).ClickAsync();
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Tie this Slot to a Draft" }).ClickAsync();
+        await TieSlotAsync("Game 1", "Doomed Draft");
+        await TieSlotAsync("Game 2", "Fall Draft");
+        await Expect(page.Locator("[data-icon='compass-drafting']")).ToHaveCountAsync(2);
+
+        await Ui.NextStepAsync(page, Draft);
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Remove Draft 2" })).ToBeDisabledAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Previous Step" }).ClickAsync();
+        await TieSlotAsync("Game 1", "None");
+        await Ui.NextStepAsync(page, Draft);
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Remove Draft 3" })).ToBeDisabledAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Remove Draft 2" }).ClickAsync();
+        await Expect(page.Locator("#draftName-1")).ToHaveValueAsync("Fall Draft");
+
+        await Ui.GoToStepAsync(page, Review);
+        await Expect(page.Locator("[data-icon='lock']")).ToHaveCountAsync(1);
+        await CreateAsTestLeagueAsync(page, leagueName, year);
+
+        var leagueYear = await user.Session.League.GetLeagueYearAsync(LeagueIDFrom(page), year, null);
+        var fallDraft = leagueYear.Drafts.Single(draft => draft.Name == "Fall Draft");
+        var tiedDrafts = leagueYear.Settings.Slots.StandardGameSlots.Select(slot => slot.OpensStartingWithDraftID).ToList();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(leagueYear.Drafts, Has.Count.EqualTo(2));
+            Assert.That(tiedDrafts[1], Is.EqualTo(fallDraft.DraftID));
+            Assert.That(tiedDrafts.Where(draftID => draftID is not null), Has.Exactly(1).Items);
+        }
+
+        async Task TieSlotAsync(string slot, string draft)
+        {
+            await page.GetByRole(AriaRole.Button, new() { Name = slot, Exact = true }).ClickAsync();
+            await page.Locator("#slotDraft").SelectOptionAsync(new SelectOptionValue { Label = draft });
+        }
+    }
+
     [Test]
     public async Task OneShotLeagueSkipsTheInSeasonStep()
     {

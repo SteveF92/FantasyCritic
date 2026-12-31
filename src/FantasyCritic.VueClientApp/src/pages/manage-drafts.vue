@@ -115,6 +115,8 @@
                 size="sm"
                 variant="danger"
                 class="ms-2"
+                :disabled="hasTiedSlots(draft)"
+                :aria-describedby="hasTiedSlots(draft) ? `draftHasSlots-${draft.draftNumber}` : undefined"
                 @click="confirmDelete(draft)">
                 Delete
               </b-button>
@@ -132,6 +134,11 @@
                 </div>
               </div>
             </div>
+            <p v-if="!yearFinished && hasTiedSlots(draft)" :id="`draftHasSlots-${draft.draftNumber}`" class="mt-2 mb-0">
+              This draft has slots tied to it, so it cannot be removed. On the
+              <router-link :to="{ name: 'editLeague', params: { leagueid: leagueid, year: year } }">Change League Options</router-link> page, either delete the linked slots, or untie them from this
+              draft, and then you'll be able to delete this draft.
+            </p>
           </div>
 
           <ValidationForm v-else v-slot="{ meta }" as="">
@@ -431,6 +438,12 @@ export default defineComponent({
       if (result.ok) {
         this.leagueYear = result.value;
       }
+    },
+    // Until its slots are untied, deleting the draft would open them up without a word.
+    hasTiedSlots(draft: LeagueDraftViewModel): boolean {
+      const slots = this.leagueYear?.settings.slots;
+      const isTied = [...(slots?.standardGameSlots ?? []), ...(slots?.counterPickSlots ?? [])].some((slot) => slot.opensStartingWithDraftID === draft.draftID);
+      return isTied && draft.playStatus === 'NotStartedDraft';
     },
     draftDateLabel(draft: LeagueDraftViewModel): string {
       return draft.playStarted ? 'Date Held' : 'Scheduled Date';

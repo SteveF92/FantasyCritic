@@ -570,6 +570,38 @@ public sealed class LeagueSettingsTests : UiTestBase
     }
 
     [Test]
+    public async Task ManageDraftsKeepsADraftUntilItsSlotsAreUntied()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        await league.Manager.LeagueManager.CreateLeagueDraftAsync(new CreateLeagueDraftRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            Name = "Later Draft",
+            GamesToDraft = 1,
+            CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
+        });
+        await SlotTestHelpers.EditSettingsAsync(league, settings => settings.Slots.StandardGameSlots.Last().OpensStartingWithDraftNumber = 2);
+        var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
+        var delete = page.GetByRole(AriaRole.Button, new() { Name = "Delete", Exact = true });
+        await Expect(delete).ToBeDisabledAsync();
+        await Accessibility.ExpectNoViolationsAsync(page);
+
+        await page.Locator("#draftHasSlots-2").GetByRole(AriaRole.Link).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Game {LeagueScenarios.TwoPlayerSmall.StandardGames}", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Tie this Slot to a Draft") }).ClickAsync();
+        await page.Locator("#slotDraft").SelectOptionAsync(new SelectOptionValue { Label = "None" });
+        await SaveAsync(page);
+
+        await page.GotoAsync($"/manage-drafts/{league.LeagueID}/{league.Year}");
+        await delete.ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Confirm Delete" }).ClickAsync();
+        await Expect(page.GetByText("Draft 2:")).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task ManageDraftsBlocksAnInvalidNewDraft()
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
