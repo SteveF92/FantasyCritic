@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { gapsLeftByDrafts, mostOpenStandardSlots, picksSkippedByDraft } from '@/utilities/draftSlots';
-import { draftSettingsProblems, tooManyGamesToDraftWarning } from '@/utilities/leagueSettingsValidation';
+import { draftSettingsProblems, tooManyGamesToDraft } from '@/utilities/leagueSettingsValidation';
 
 const finished = { playStarted: true, draftFinished: true, gamesToDraft: 5, counterPicksToDraft: 0 };
 const active = { playStarted: true, draftFinished: false, gamesToDraft: 5, counterPicksToDraft: 0 };
@@ -119,12 +119,12 @@ describe('a later draft raised to replace dropped games', () => {
   const settings = { slots: { standardGameSlots: Array(10).fill(slot), counterPickSlots: [] }, enableBids: false, bidsOnlyBeforeNextScheduledDraft: false };
 
   it('is allowed when someone has the slots for it', () => {
-    expect(tooManyGamesToDraftWarning(drafts, 10, 6)).toBeNull();
+    expect(tooManyGamesToDraft(drafts, 10, 6)).toBe(false);
     expect(draftSettingsProblems(settings, 'Multi Draft', drafts, 6)).toEqual([]);
   });
 
   it('is too many when nobody does', () => {
-    expect(tooManyGamesToDraftWarning(drafts, 10, 5)).toContain('(11) exceeds the total number of games (10)');
+    expect(tooManyGamesToDraft(drafts, 10, 5)).toBe(true);
     expect(draftSettingsProblems(settings, 'Multi Draft', drafts, 5)).toHaveLength(1);
   });
 

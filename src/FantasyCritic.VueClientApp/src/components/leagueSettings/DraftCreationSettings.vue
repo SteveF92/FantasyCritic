@@ -1,6 +1,8 @@
 <template>
   <div>
-    <b-alert v-if="tooManyGames" variant="warning" :model-value="true">{{ tooManyGames }}</b-alert>
+    <b-alert v-if="tooManyGames" variant="warning" :model-value="true">
+      Total games to draft across all drafts ({{ totalGamesToDraft(modelValue) }}) exceeds the total number of games ({{ standardGames }}). Please adjust the numbers below.
+    </b-alert>
 
     <div
       v-for="(draft, index) in modelValue"
@@ -40,7 +42,7 @@ import { defineComponent, toRaw, type PropType } from 'vue';
 
 import type { DraftSettingsRequest } from '@/api/clients';
 import { getDefaultDraft, getDefaultDraftName, usesDefaultDraftOrderModes, type GameMode } from '@/utilities/leagueCreationPresets';
-import { tooManyGamesToDraftWarning, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
+import { tooManyGamesToDraft, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
 
 interface DraftCreationSettingsData {
@@ -84,8 +86,8 @@ export default defineComponent({
         this.$emit('update:modelValue', newValue);
       }
     },
-    tooManyGames(): string | null {
-      return tooManyGamesToDraftWarning(this.modelValue, this.standardGames);
+    tooManyGames(): boolean {
+      return tooManyGamesToDraft(this.modelValue, this.standardGames);
     },
     showAddButton(): boolean {
       return this.gameMode === 'Multi Draft' && !this.editMode;
@@ -101,6 +103,7 @@ export default defineComponent({
     }
   },
   methods: {
+    totalGamesToDraft,
     updateDraft(indexToUpdate: number, changes: Partial<DraftSettingsRequest>): void {
       this.computedModelValue = this.computedModelValue.map((draft, index) => (index === indexToUpdate ? { ...draft, ...changes } : draft));
     },

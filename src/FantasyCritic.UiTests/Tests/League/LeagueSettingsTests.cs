@@ -494,11 +494,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         await page.GetByPlaceholder("e.g. Summer Draft").FillAsync("UI Second Draft");
         await page.Locator("#gamesToDraft-new").FillAsync("2");
         await page.Locator("#counterPicksToDraft-new").FillAsync("2");
-        var tooManyGames = page.GetByText("Total games to draft across all drafts");
-        await Expect(tooManyGames).ToBeVisibleAsync();
-        await page.Locator("#newDraftAdditionalStandardGames").FillAsync("2");
-        await Expect(tooManyGames).ToHaveCountAsync(0);
-        await page.Locator("#newDraftAdditionalCounterPicks").FillAsync("2");
+        // A warning only, since the slots for the new draft are added on Edit League afterwards.
+        await Expect(page.GetByText("Total games to draft across all drafts")).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Add Draft" }).ClickAsync();
         await Expect(page.GetByText("Draft 2: UI Second Draft")).ToBeVisibleAsync();
         await Expect(page.Locator("#newDraftName")).ToHaveCountAsync(0);
@@ -509,8 +506,8 @@ public sealed class LeagueSettingsTests : UiTestBase
             // An even number of counter picks defaults to Linear.
             Assert.That(added.Drafts.Last().StandardGameDraftOrderMode, Is.EqualTo("Snake"));
             Assert.That(added.Drafts.Last().CounterPickDraftOrderMode, Is.EqualTo("Linear"));
-            Assert.That(added.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(LeagueScenarios.TwoPlayerSmall.StandardGames + 2));
-            Assert.That(added.Settings.Slots.CounterPickSlots, Has.Count.EqualTo(LeagueScenarios.TwoPlayerSmall.CounterPicks + 2));
+            Assert.That(added.Settings.Slots.StandardGameSlots, Has.Count.EqualTo(LeagueScenarios.TwoPlayerSmall.StandardGames));
+            Assert.That(added.Settings.Slots.CounterPickSlots, Has.Count.EqualTo(LeagueScenarios.TwoPlayerSmall.CounterPicks));
         }
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).Nth(1).ClickAsync();
@@ -546,13 +543,18 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.GetByText("Draft 'UI Second Draft': must draft at least one game.")).ToBeVisibleAsync();
         await page.Locator("#gamesToDraft-new").FillAsync("1");
         await Expect(add).ToBeEnabledAsync();
+    }
 
-        var roomForCounterPicks = LeagueScenarios.TwoPlayerSmall.StandardGames - LeagueScenarios.TwoPlayerSmall.CounterPicks;
-        await page.Locator("#newDraftAdditionalCounterPicks").FillAsync((roomForCounterPicks + 1).ToString());
-        await Expect(add).ToBeDisabledAsync();
-        await Expect(page.Locator("#newDraftAdditionalCounterPicks-error")).ToHaveTextAsync($"The Additional Counter Picks field must be {roomForCounterPicks} or less");
-        await page.Locator("#newDraftAdditionalStandardGames").FillAsync("1");
-        await Expect(add).ToBeEnabledAsync();
+    [Test]
+    public async Task ManageDraftsLinksToWhereANewDraftsSlotsAreAdded()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);
+        var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
+        await OpenNewDraftFormAsync(page);
+
+        await page.GetByRole(AriaRole.Main).GetByRole(AriaRole.Link, new() { Name = "Change League Options" }).ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex($"/edit-league/{league.LeagueID}/{league.Year}$"));
+        await Expect(page.Locator("#standardGames")).ToBeVisibleAsync();
     }
 
     /// <summary>

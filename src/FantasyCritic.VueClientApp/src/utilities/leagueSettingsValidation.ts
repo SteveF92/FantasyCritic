@@ -23,11 +23,6 @@ export function counterPicksToDraftLimit(draft: Pick<DraftSettingsRequest, 'game
   return Math.min(maxCounterPicks, draft.gamesToDraft);
 }
 
-export function additionalCounterPicksLimit(league: { standardGames: number; counterPicks: number }, additionalStandardGames: number): number {
-  const addedStandardGames = Number.isInteger(additionalStandardGames) && additionalStandardGames > 0 ? additionalStandardGames : 0;
-  return Math.max(0, counterPicksLimit(league.standardGames + addedStandardGames) - league.counterPicks);
-}
-
 export function emptyDraftProblem(draft: { name: string; gamesToDraft: number; counterPicksToDraft: number }): string | null {
   if (draft.gamesToDraft !== 0 || draft.counterPicksToDraft !== 0) {
     return null;
@@ -42,15 +37,9 @@ export function totalGamesToDraft(drafts: DraftGames[]): number {
 
 // As the server decides whether a draft can start: drafts can add up to more than the roster when they replace dropped
 // games, so long as someone has the open slots for the ones left.
-function tooManyGamesToDraft(drafts: DraftGames[], standardGames: number, openSlots: number): boolean {
+export function tooManyGamesToDraft(drafts: DraftGames[], standardGames: number, openSlots = 0): boolean {
   const gamesLeftToDraft = totalGamesToDraft(drafts.filter((draft) => !draft.playStarted));
   return totalGamesToDraft(drafts) > standardGames && gamesLeftToDraft > openSlots;
-}
-
-export function tooManyGamesToDraftWarning(drafts: DraftGames[], standardGames: number, openSlots = 0): string | null {
-  return tooManyGamesToDraft(drafts, standardGames, openSlots)
-    ? `Total games to draft across all drafts (${totalGamesToDraft(drafts)}) exceeds the total number of games (${standardGames}). Please adjust the numbers below.`
-    : null;
 }
 
 export function bidsStopAtNextDraft(settings: Pick<SettingsToCheck, 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft'>): boolean {

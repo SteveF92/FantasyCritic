@@ -94,7 +94,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 2 Client read side | Done. |
 | 3 A table that can render outside the League page | Done. |
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
-| 5 Manage Drafts | Done, apart from part 2, choosing a new draft's slots, which is deferred to the next plan. |
+| 5 Manage Drafts | Done. Part 2 ended with a new draft's slots being added on Edit League instead. |
 | 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The full run on 2026-12-22 passed, apart from the Discord Bot page's contrast failures, which main has too. |
 
 The order of what's left, this plan's steps and the stepper plan's together, is in
@@ -154,7 +154,8 @@ How it came out (checked against the code 2026-12-20):
 - Requests and responses carry two lists, `standardGameSlots` and `counterPickSlots` (`LeagueSlotListsRequest`,
   `LeagueSlotListsViewModel`), rather than one ordered list with a counter-pick flag on each slot. `LeagueSlotRequest`
   has no `counterPick`; the list it's in says which kind it is.
-- `CreateLeagueDraftRequest` takes `additionalSlots`, the new slots to add, rather than the full resulting list.
+- `CreateLeagueDraftRequest` took `additionalSlots`, the new slots to add, rather than the full resulting list. Since
+  2026-12-30 it takes no slots (Step 5, part 2).
 - `ReorderPublisherGamesRequest.slotStates` is keyed by slot ID. The "former slots" response property went
   (`a0327ccd8`). `PublisherGameViewModel` still has `slotNumber`.
 - `ReconcileOldAndNewSlots` and `SpecialGameSlotViewModel` are gone from Web and Lib.
@@ -244,7 +245,9 @@ Its design mostly stands. The work, in order, each part its own commit:
    - The counter pick checkbox shows only for a draft after the first, where it means something.
    - A finished year offered Edit, Delete and Add, which the server refuses.
 2. **Add Draft's slots.** Deferred 2026-12-22 to the plan for new slot requirements, which should settle what choosing a
-   new draft's slots looks like. Until then the two counts add plain slots, and Edit League sets their tags afterwards.
+   new draft's slots looks like. Settled 2026-12-30: adding a draft no longer adds slots, since they could be filled by
+   bids before the draft. The manager adds the draft first, then its slots on Edit League, tied to it. The two counts
+   and `additionalSlots` are gone.
 3. **The One Shot warning**, below. Done. It also asks when an edit leaves the only draft smaller or larger than the
    roster, which ends One Shot too.
 4. **The drop reminders**, below. Done 2026-12-23, not as first planned:

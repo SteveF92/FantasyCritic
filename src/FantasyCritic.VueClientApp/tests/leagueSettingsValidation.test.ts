@@ -3,7 +3,7 @@ import { defineComponent } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { ValidationField, ValidationForm } from '@/validation';
 import type { LeagueSlotRequest } from '@/api/clients';
-import { additionalCounterPicksLimit, counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
 import { slotRequest } from './slotRequest';
 
 function newSlots(count: number, requiredTags: string[] = []): LeagueSlotRequest[] {
@@ -46,24 +46,6 @@ describe('counterPicksToDraftLimit', () => {
 
   it('is 50 while the games to draft are not a number', () => {
     expect(counterPicksToDraftLimit({ gamesToDraft: Number.NaN, counterPicksMustBeFromThisDraft: true })).toBe(50);
-  });
-});
-
-describe('additionalCounterPicksLimit', () => {
-  it('leaves room up to the standard games the new draft makes', () => {
-    expect(additionalCounterPicksLimit({ standardGames: 6, counterPicks: 2 }, 2)).toBe(6);
-  });
-
-  it('is 0 when the league already has as many counter picks as standard games', () => {
-    expect(additionalCounterPicksLimit({ standardGames: 6, counterPicks: 6 }, 0)).toBe(0);
-  });
-
-  it('counts no additional standard games while that box is not a number', () => {
-    expect(additionalCounterPicksLimit({ standardGames: 6, counterPicks: 2 }, Number.NaN)).toBe(4);
-  });
-
-  it('keeps the total to 50', () => {
-    expect(additionalCounterPicksLimit({ standardGames: 48, counterPicks: 40 }, 10)).toBe(10);
   });
 });
 

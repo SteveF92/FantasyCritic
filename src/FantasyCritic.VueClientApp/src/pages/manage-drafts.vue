@@ -137,7 +137,11 @@
           <ValidationForm v-else v-slot="{ meta }" as="">
             <form class="mt-2" @submit.prevent="submitEdit(draft, meta.valid)">
               <b-alert v-if="edit.errorInfo" variant="danger" :model-value="true">{{ edit.errorInfo }}</b-alert>
-              <b-alert v-if="editTooManyGames" variant="warning" :model-value="true">{{ editTooManyGames }}</b-alert>
+              <b-alert v-if="editTooManyGames" variant="warning" :model-value="true">
+                Total games to draft across all drafts ({{ totalGamesToDraft(draftsWithEdit) }}) exceeds the total number of games ({{ currentSlotCounts.standardGames }}). Please adjust the numbers
+                below. If you need to add more slots, you can do so on the
+                <router-link :to="{ name: 'editLeague', params: { leagueid: leagueid, year: year } }">Change League Options</router-link> page.
+              </b-alert>
               <div class="mb-3">
                 <label class="form-label" for="editDraftName">Draft Name</label>
                 <ValidationField v-slot="{ errors }" :model-value="editForm.name" name="Draft Name" rules="required">
@@ -175,7 +179,6 @@
           <ValidationForm v-slot="{ meta, resetForm }" as="">
             <form @submit.prevent>
               <div class="text-well">
-                <b-alert v-if="newTooManyGames" variant="warning" :model-value="true">{{ newTooManyGames }}</b-alert>
                 <div class="mb-3">
                   <label class="form-label" for="newDraftName">Draft Name</label>
                   <ValidationField v-slot="{ errors }" :model-value="newDraft.name" name="Draft Name" rules="required">
@@ -192,39 +195,21 @@
                   allow-no-games
                   explain-styles
                   @update:model-value="(changed) => Object.assign(newDraft, changed)"></draftFields>
-                <div class="mb-3">
-                  <label class="form-label" for="newDraftAdditionalStandardGames">Additional Standard Games</label>
-                  <div id="newDraftAdditionalStandardGames-hint" class="alert alert-info">
-                    If you want, you can expand the total roster size to make room for this draft's picks. If you already have all the slots you want set up, you can leave this at 0.
-                  </div>
-                  <ValidationField v-slot="{ errors }" :model-value="additionalStandardGames" name="Additional Standard Games" rules="required|min_value:0|integer">
-                    <input
-                      id="newDraftAdditionalStandardGames"
-                      v-model.number="additionalStandardGames"
-                      type="number"
-                      min="0"
-                      class="form-control"
-                      aria-describedby="newDraftAdditionalStandardGames-hint newDraftAdditionalStandardGames-error" />
-                    <span id="newDraftAdditionalStandardGames-error" class="text-danger">{{ errors[0] }}</span>
-                  </ValidationField>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label" for="newDraftAdditionalCounterPicks">Additional Counter Picks</label>
-                  <ValidationField
-                    v-slot="{ errors }"
-                    :model-value="additionalCounterPicks"
-                    name="Additional Counter Picks"
-                    :rules="`required|min_value:0|max_value:${additionalCounterPicksLimit(currentSlotCounts, additionalStandardGames)}|integer`">
-                    <input
-                      id="newDraftAdditionalCounterPicks"
-                      v-model.number="additionalCounterPicks"
-                      type="number"
-                      min="0"
-                      class="form-control"
-                      aria-describedby="newDraftAdditionalCounterPicks-error" />
-                    <span id="newDraftAdditionalCounterPicks-error" class="text-danger">{{ errors[0] }}</span>
-                  </ValidationField>
-                </div>
+
+                <b-alert :variant="newTooManyGames ? 'warning' : 'info'" :model-value="true">
+                  <p v-if="newTooManyGames">
+                    Total games to draft across all drafts ({{ totalGamesToDraft(draftsWithNew) }}) exceeds the total number of games ({{ currentSlotCounts.standardGames }}).
+                  </p>
+                  <p>
+                    If you want to add additional slots to be used in this draft, you will need to add them by going to the
+                    <router-link :to="{ name: 'editLeague', params: { leagueid: leagueid, year: year } }">Change League Options</router-link> page.
+                  </p>
+                  <p>
+                    It's a bit of a hassle, but the best order of operations is to <template v-if="newTooManyGames">ignore this warning and</template> create the new draft here with the number of
+                    games/counter picks you want to draft, then go to the league options page and add more slots, and link them to the draft you just created if you so choose.
+                  </p>
+                </b-alert>
+
                 <div v-for="problem in newDraftProblems" :key="problem" class="alert alert-warning">{{ problem }}</div>
                 <div class="button-row justify-content-end">
                   <b-button variant="secondary" :disabled="create.isBusy" @click="cancelNewDraft()">Cancel</b-button>
@@ -260,8 +245,7 @@ import {
 import { useConfirm } from '@/utilities/confirm';
 import { gapsLeftByDrafts, mostOpenStandardSlots, picksSkippedByDraft, type DraftGap, type DraftGaps, type SkippedPicks } from '@/utilities/draftSlots';
 import { usesDefaultDraftOrderModes } from '@/utilities/leagueCreationPresets';
-import { additionalCounterPicksLimit, bidsStopAtNextDraft, draftDatesProblem, emptyDraftProblem, tooManyGamesToDraftWarning } from '@/utilities/leagueSettingsValidation';
-import { newSlotRequest } from '@/utilities/leagueSlots';
+import { bidsStopAtNextDraft, draftDatesProblem, emptyDraftProblem, tooManyGamesToDraft, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
 import { confirmLeavingOneShot } from '@/utilities/leavingOneShot';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
@@ -328,8 +312,6 @@ interface ManageDraftsData {
   showNewDraftForm: boolean;
   newDraft: DraftForm;
   newStylesUnlocked: boolean;
-  additionalStandardGames: number;
-  additionalCounterPicks: number;
   successMessage: string | null;
 }
 
@@ -356,8 +338,6 @@ export default defineComponent({
       showNewDraftForm: false,
       newDraft: emptyDraftForm(),
       newStylesUnlocked: false,
-      additionalStandardGames: 0,
-      additionalCounterPicks: 0,
       successMessage: null
     };
   },
@@ -423,27 +403,25 @@ export default defineComponent({
       const { standardGames, counterPicks } = this.currentSlotCounts;
       return this.isOneShot && (this.editForm.gamesToDraft !== standardGames || this.editForm.counterPicksToDraft !== counterPicks);
     },
-    editTooManyGames(): string | null {
-      if (!this.leagueYear || !this.editingDraft || this.editingDraft.playStarted) {
-        return null;
-      }
-      const drafts = this.leagueYear.drafts.map((draft) => (draft.draftID === this.editingDraftId ? this.editForm : draft));
-      return tooManyGamesToDraftWarning(drafts, this.currentSlotCounts.standardGames, this.openSlots);
+    draftsWithEdit(): (LeagueDraftViewModel | DraftForm)[] {
+      return this.leagueYear?.drafts.map((draft) => (draft.draftID === this.editingDraftId ? this.editForm : draft)) ?? [];
     },
-    newTooManyGames(): string | null {
+    editTooManyGames(): boolean {
+      return !!this.editingDraft && !this.editingDraft.playStarted && tooManyGamesToDraft(this.draftsWithEdit, this.currentSlotCounts.standardGames, this.openSlots);
+    },
+    draftsWithNew(): (LeagueDraftViewModel | DraftForm)[] {
+      return [...(this.leagueYear?.drafts ?? []), this.newDraft];
+    },
+    newTooManyGames(): boolean {
       // Not on an untouched form, whose one game would already be too many for a roster that's all drafted.
-      if (!this.leagueYear || !this.newDraft.name.trim()) {
-        return null;
-      }
-      const addedSlots = this.additionalStandardGames || 0;
-      return tooManyGamesToDraftWarning([...this.leagueYear.drafts, this.newDraft], this.currentSlotCounts.standardGames + addedSlots, this.openSlots + addedSlots);
+      return !!this.newDraft.name.trim() && tooManyGamesToDraft(this.draftsWithNew, this.currentSlotCounts.standardGames, this.openSlots);
     }
   },
   async created() {
     await this.fetchLeagueYear();
   },
   methods: {
-    additionalCounterPicksLimit,
+    totalGamesToDraft,
     draftProblems(draft: DraftForm, isLaterDraft: boolean): string[] {
       const datesProblem = this.leagueYear && isLaterDraft ? draftDatesProblem(this.leagueYear.settings, 'Multi Draft', [this.leagueYear.drafts[0], draft]) : null;
       return [emptyDraftProblem(draft), datesProblem].filter((problem) => problem !== null);
@@ -535,8 +513,6 @@ export default defineComponent({
       this.showNewDraftForm = false;
       this.newDraft = emptyDraftForm();
       this.newStylesUnlocked = false;
-      this.additionalStandardGames = 0;
-      this.additionalCounterPicks = 0;
     },
     startCreateNewDraft(): void {
       this.showNewDraftForm = true;
@@ -560,11 +536,7 @@ export default defineComponent({
         leagueID: this.leagueid,
         year: this.year,
         ...this.newDraft,
-        name: draftName,
-        additionalSlots: {
-          standardGameSlots: Array.from({ length: this.additionalStandardGames }, () => newSlotRequest()),
-          counterPickSlots: Array.from({ length: this.additionalCounterPicks }, () => newSlotRequest())
-        }
+        name: draftName
       };
 
       const result = await this.create.makeRequest(() => leagueManagerClient.createLeagueDraft(request), 'An error occurred adding the draft.');
