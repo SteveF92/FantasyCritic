@@ -413,6 +413,20 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await transaction.CommitAsync();
     }
 
+    public async Task BulkManuallyScoreGames(IReadOnlyDictionary<Guid, decimal?> manualCriticScoresByPublisherGameID, LeagueManagerAction action)
+    {
+        const string sql = "update tbl_league_publishergame SET ManualCriticScore = @manualCriticScore where PublisherGameID = @publisherGameID;";
+        var updateObjects = manualCriticScoresByPublisherGameID.Select(x => new { publisherGameID = x.Key, manualCriticScore = x.Value }).ToList();
+
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        await connection.ExecuteAsync(sql, updateObjects, transaction);
+        await AddLeagueManagerAction(action, connection, transaction);
+        await transaction.CommitAsync();
+    }
+
     public async Task ManuallySetWillNotRelease(PublisherGame publisherGame, bool willNotRelease, LeagueManagerAction action)
     {
         const string sql = "update tbl_league_publishergame SET ManualWillNotRelease = @willNotRelease where PublisherGameID = @publisherGameID;";

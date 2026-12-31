@@ -797,6 +797,37 @@ public class LeagueManagerController : BaseLeagueController
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> BulkManualCriticScoreUpdate([FromBody] BulkManualCriticScoreUpdateRequest request)
+    {
+        var leagueYearRecord = await GetExistingLeagueYear(request.LeagueID, request.Year, ActionProcessingModeBehavior.Ban,
+            RequiredRelationship.LeagueManager, RequiredYearStatus.YearNotFinishedOrUnderReviewNoDraftsActive);
+        if (leagueYearRecord.FailedResult is not null)
+        {
+            return leagueYearRecord.FailedResult;
+        }
+        var validResult = leagueYearRecord.ValidResult!;
+        var leagueYear = validResult.LeagueYear;
+
+        if (request.ScoreUpdates.DistinctBy(x => x.MasterGameID).Count() != request.ScoreUpdates.Count)
+        {
+            return BadRequest("You must include each MasterGameID provided only once.");
+        }
+
+        //A master game that doesn't exist, or that nobody in this league year has, matches no publisher game and is skipped.
+        //A null score clears the manual critic score.
+        var criticScoresByMasterGameID = request.ScoreUpdates.ToDictionary(x => x.MasterGameID, x => x.CriticScore);
+        await _fantasyCriticService.BulkManuallyScoreGames(leagueYear, criticScoresByMasterGameID);
+        var updatedLeagueYear = await _fantasyCriticService.GetLeagueYear(leagueYear.League.LeagueID, leagueYear.Year);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(updatedLeagueYear!);
+
+        return Ok();
+    }
+
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> ManuallySetWillNotRelease([FromBody] ManualPublisherGameWillNotReleaseRequest request)
     {
         var leagueYearPublisherGameRecord = await GetExistingLeagueYearAndPublisherGame(request.PublisherID, request.PublisherGameID, ActionProcessingModeBehavior.Ban,
