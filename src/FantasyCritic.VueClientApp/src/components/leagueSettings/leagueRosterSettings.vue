@@ -63,7 +63,7 @@
       <leagueTagSelector v-model="tags"></leagueTagSelector>
     </section>
 
-    <section class="topic-break">
+    <section v-if="!hideSlotEditor" class="topic-break">
       <h2>Game Slots</h2>
       <explainerBox>
         <p>You can use these options to deeply customize the rules for your league, on a game by game basis. Some examples:</p>
@@ -164,6 +164,8 @@ export default defineComponent({
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
     // Left out where slots are given to the drafts on another step.
     drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] },
+    // For a new league that should be kept simple, whose slots are all plain.
+    hideSlotEditor: { type: Boolean },
     // Only while creating or renewing a league.
     showPresets: { type: Boolean },
     // Counts each time the page fills in the settings itself, so the presets start over from them.
@@ -247,7 +249,7 @@ export default defineComponent({
       this.slots = this.showPresets && this.severalDrafts ? keepPresets(this.slots, resizedSlots, this.modelValue.year) : resizedSlots;
       if (resized.length > slots.length) {
         const firstNewSlot = resized.findIndex((slot) => !slots.includes(slot));
-        (this.$refs.slotEditor as InstanceType<typeof LeagueSlotEditor>).selectNewSlot(listName, firstNewSlot);
+        (this.$refs.slotEditor as InstanceType<typeof LeagueSlotEditor> | undefined)?.selectNewSlot(listName, firstNewSlot);
       }
     },
     updateModelValue(changes: Partial<LeagueYearSettingsRequest>): void {

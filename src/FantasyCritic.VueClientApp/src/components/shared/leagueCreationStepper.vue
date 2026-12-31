@@ -49,6 +49,7 @@
           :model-value="leagueYearSettings"
           :game-mode="presetInput.gameMode"
           show-presets
+          :hide-slot-editor="hidesSlotEditor"
           :times-filled="timesFilled"
           @update:model-value="updateRoster"></leagueRosterSettings>
       </validationGroup>
@@ -272,6 +273,7 @@ function presetAnswersMatch(first: PresetInput, second: PresetInput): boolean {
   return first.playerCount === second.playerCount && first.gameMode === second.gameMode && first.experienceLevel === second.experienceLevel && sameDrafts;
 }
 
+const hidesSlotEditor = computed(() => sameRulesAsLastYear.value !== 'Yes' && presetInput.value.experienceLevel === 'Beginner');
 const datesProblem = computed(() => draftDatesProblem(leagueYearSettings.value, presetInput.value.gameMode, drafts.value));
 const rosterSplit = computed(() => countRosterSplit(leagueYearSettings.value, drafts.value));
 // Without bids, a multi-draft league can only fill its roster in the drafts.

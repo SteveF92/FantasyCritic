@@ -103,6 +103,17 @@ describe('the slot counts', () => {
     expect(offersDates()).toBe(true);
   });
 
+  it('still change the slots while the slot editor is hidden', async () => {
+    const wrapper = mountSettings([slotRequest(), slotRequest()], [slotRequest()]);
+    expect(wrapper.find('.slot-table').exists()).toBe(true);
+    await wrapper.setProps({ hideSlotEditor: true });
+    expect(wrapper.find('.slot-table').exists()).toBe(false);
+    await setCount(wrapper, 'standardGames', 4);
+    await setCount(wrapper, 'counterPicks', 2);
+    expect(slotIDs(wrapper)).toHaveLength(4);
+    expect(wrapper.props('modelValue').slots.counterPickSlots).toHaveLength(2);
+  });
+
   type Settings = ReturnType<typeof mountSettings>;
   const slotIDs = (wrapper: Settings) => wrapper.props('modelValue').slots.standardGameSlots.map((slot) => slot.leagueSlotID ?? 'new');
   const countInput = (wrapper: Settings, id: string) => wrapper.find<HTMLInputElement>(`#${id}`);
