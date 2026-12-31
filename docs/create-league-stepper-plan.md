@@ -262,7 +262,14 @@ Added after the layout pass (2026-12-20):
 
 - Basics asks a Multi Draft league how many drafts to hold (2 to 10), a preset answer like the others.
 - A Multi Draft preset drafts the whole roster, since its bids start off: half the games and half the counter picks
-  (rounded down) in the first draft, the rest spread evenly, ties to earlier drafts and every draft with a game.
+  (rounded down) in the first draft, the rest spread evenly, and every draft with a game. Any games left over go one
+  each to the first drafts, starting with the very first (changed 2026-12-30; before, and still for counter picks, they
+  went to the earliest of the later drafts). The number of drafts also raises the recommended number of games, so that
+  every draft after the first has at least 4, and the first at least 4, 6 or 10 for Beginner, Standard or Advanced. A
+  first draft gets less than half of the roster when the others would be short of 4.
+- With the slots divided across drafts, the Expansion Pack slot is in the first draft and the Flex remake in the
+  second. A third of each draft's other slots, rounded down, are New Gaming Franchise slots, so it has at least twice as
+  many regular ones (2026-12-30). A league with one draft keeps its number of them.
 - Multi Draft's Enable Bids moved to the Draft step, with "only allow bids before the next draft" under it, in a Bidding
   Settings section. With bids off, any game or counter pick left to pick up blocks the Draft step.
 - The Draft step ends with a Game Breakdown: drafted and pickup games and counter picks, each draft's games for Multi

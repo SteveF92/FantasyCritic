@@ -1,6 +1,6 @@
 import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueYearSettingsRequest } from '@/api/clients';
 import type { SlotDraft } from '@/types/vueTypes';
-import { applySlotPresets, computeSpecialSlots, splitAcrossDrafts } from '@/utilities/slotPresets';
+import { applySlotPresets, computeSpecialSlots, fewestGamesPerDraft, splitCounterPicksAcrossDrafts, splitGamesAcrossDrafts } from '@/utilities/slotPresets';
 
 export type GameMode = 'Standard' | 'Multi Draft' | 'One Shot';
 export type ExperienceLevel = 'Beginner' | 'Standard' | 'Advanced';
@@ -119,7 +119,8 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
   }
 
   const gameCounts = computeGameCounts(recommendedNumberOfGames, draftGameRatio, playerCount);
-  const { standardGames, gamesToDraft, counterPicksToDraft } = gameCounts;
+  const { gamesToDraft, counterPicksToDraft } = gameCounts;
+  const standardGames = gameMode === 'Multi Draft' ? Math.max(gameCounts.standardGames, getFewestGamesForDrafts(numberOfDrafts, experienceLevel)) : gameCounts.standardGames;
   // A One Shot league drafts every counter pick in its one draft.
   const counterPicks = gameMode === 'One Shot' ? withoutUnbalancedCounterPicks(gameCounts.counterPicks) : gameCounts.counterPicks;
 
@@ -151,9 +152,8 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
   let drafts: DraftSettingsRequest[];
   if (gameMode === 'Multi Draft') {
     // Bids start off for a multi-draft league, so its drafts fill the whole roster, counter picks included.
-    const draftCount = draftsWithGames(standardGames, numberOfDrafts);
-    const counterPicksPerDraft = splitAcrossDrafts(counterPicks, draftCount);
-    drafts = splitAcrossDrafts(standardGames, draftCount).map((gamesInDraft, index) => ({
+    const counterPicksPerDraft = splitCounterPicksAcrossDrafts(counterPicks, numberOfDrafts);
+    drafts = splitGamesAcrossDrafts(standardGames, numberOfDrafts).map((gamesInDraft, index) => ({
       name: getDefaultDraftName(index),
       scheduledDate: undefined,
       gamesToDraft: gamesInDraft,
@@ -162,7 +162,7 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
       standardGameDraftOrderMode: 'Snake',
       counterPickDraftOrderMode: counterPicksPerDraft[index] > 0 ? getDefaultCounterPickDraftOrderMode(counterPicksPerDraft[index]) : 'Snake'
     }));
-    settings.slots = applySlotPresets(settings.slots, experienceLevel === 'Beginner' ? ['Draft'] : ['Tags', 'Draft'], year, draftCount);
+    settings.slots = applySlotPresets(settings.slots, experienceLevel === 'Beginner' ? ['Draft'] : ['Tags', 'Draft'], year, numberOfDrafts);
   } else if (gameMode === 'One Shot') {
     drafts = [buildOneShotDraft(standardGames, counterPicks)];
   } else {
@@ -199,13 +199,12 @@ export function getAdvancedSettingDefaults(year: number): AdvancedSettings {
   };
 }
 
-// The most drafts, up to the number asked for, that leave every draft at least one game.
-function draftsWithGames(standardGames: number, numberOfDrafts: number): number {
-  let count = numberOfDrafts;
-  while (count > 1 && splitAcrossDrafts(standardGames, count).includes(0)) {
-    count--;
-  }
-  return count;
+// With several drafts, these rather than the number of players tend to decide the size of the roster, so they are what
+// sets the levels apart.
+const fewestGamesInFirstDraft: Record<ExperienceLevel, number> = { Beginner: 4, Standard: 6, Advanced: 10 };
+
+function getFewestGamesForDrafts(numberOfDrafts: number, experienceLevel: ExperienceLevel): number {
+  return fewestGamesInFirstDraft[experienceLevel] + fewestGamesPerDraft * (numberOfDrafts - 1);
 }
 
 export function getDefaultDraftName(draftIndex: number): string {

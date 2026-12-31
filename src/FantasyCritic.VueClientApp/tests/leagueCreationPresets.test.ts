@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildOneShotDraft, computePreset, computeSlots, draftsForSlots, type GameMode } from '@/utilities/leagueCreationPresets';
-import { computeSpecialSlots, getMatchingPresets, splitAcrossDrafts } from '@/utilities/slotPresets';
+import { maxStandardGames } from '@/utilities/leagueSettingsValidation';
+import { computeSpecialSlots, getMatchingPresets, splitCounterPicksAcrossDrafts, splitGamesAcrossDrafts } from '@/utilities/slotPresets';
 
 describe('computeSlots', () => {
   it('puts regular slots first, then special slots', () => {
@@ -61,7 +62,7 @@ describe('computePreset', () => {
         for (const numberOfDrafts of [2, 3, 4, 6, 10]) {
           const { settings, drafts } = computePreset('Multi Draft', experienceLevel, playerCount, 2027, numberOfDrafts);
           expect(settings.enableBids).toBe(false);
-          expect(drafts.length).toBeLessThanOrEqual(numberOfDrafts);
+          expect(drafts).toHaveLength(numberOfDrafts);
           expect(drafts.reduce((total, draft) => total + draft.gamesToDraft, 0)).toBe(settings.slots.standardGameSlots.length);
           expect(drafts.reduce((total, draft) => total + draft.counterPicksToDraft, 0)).toBe(settings.slots.counterPickSlots.length);
           expect(drafts.every((draft) => draft.gamesToDraft > 0 && draft.counterPicksToDraft <= draft.gamesToDraft)).toBe(true);
@@ -78,8 +79,6 @@ describe('computePreset', () => {
           const tied = settings.slots.standardGameSlots.map((slot) => slot.opensStartingWithDraftNumber ?? 1);
           const slotsPerDraft = draftsForSlots(drafts).map(({ draftNumber }) => tied.filter((number) => number === draftNumber).length);
           expect(slotsPerDraft).toEqual(drafts.map((draft) => draft.gamesToDraft));
-          const laterTags = settings.slots.standardGameSlots.filter((slot) => slot.opensStartingWithDraftNumber).flatMap((slot) => slot.requirements.requiredTags);
-          expect(laterTags.every((tag) => tag === 'NewGamingFranchise')).toBe(true);
         }
       }
     }
@@ -87,7 +86,7 @@ describe('computePreset', () => {
       const { settings, drafts } = computePreset(gameMode, experienceLevel, 6, 2027, 3);
       return getMatchingPresets(settings.slots, 2027, drafts.length);
     };
-    expect(matching('Multi Draft', 'Standard')).toEqual(['Tags', 'Draft']);
+    expect(matching('Multi Draft', 'Standard')).toEqual(['Draft', 'Tags']);
     expect(matching('Multi Draft', 'Beginner')).toEqual(['Draft']);
     expect(matching('Standard', 'Standard')).toEqual(['Tags']);
   });
@@ -112,33 +111,88 @@ describe('computePreset', () => {
     expect(settings.slots.counterPickSlots).toHaveLength(3);
   });
 
-  it('holds the number of drafts asked for when the roster allows it', () => {
-    const { drafts } = computePreset('Multi Draft', 'Standard', 8, 2027, 3);
-    expect(drafts.map((draft) => draft.gamesToDraft)).toEqual([5, 3, 2]);
-    expect(drafts.map((draft) => draft.counterPicksToDraft)).toEqual([1, 0, 0]);
+  it('recommends enough games for at least 4 in every draft, and more in the first for a higher experience level', () => {
+    const levels = ['Beginner', 'Standard', 'Advanced'] as const;
+    const gamesToDraft = (level: (typeof levels)[number], playerCount: number, numberOfDrafts: number) =>
+      computePreset('Multi Draft', level, playerCount, 2027, numberOfDrafts).drafts.map((draft) => draft.gamesToDraft);
+    const forSixPlayers = (numberOfDrafts: number) => levels.map((level) => gamesToDraft(level, 6, numberOfDrafts));
+    expect(forSixPlayers(2)).toEqual([
+      [4, 4],
+      [6, 6],
+      [9, 9]
+    ]);
+    expect(forSixPlayers(3)).toEqual([
+      [4, 4, 4],
+      [6, 4, 4],
+      [10, 4, 4]
+    ]);
+    expect(forSixPlayers(4)).toEqual([
+      [4, 4, 4, 4],
+      [6, 4, 4, 4],
+      [10, 4, 4, 4]
+    ]);
+
+    for (let numberOfDrafts = 2; numberOfDrafts <= 10; numberOfDrafts++) {
+      for (let playerCount = 2; playerCount <= 20; playerCount++) {
+        const games = levels.map((level) => gamesToDraft(level, playerCount, numberOfDrafts));
+        const totals = games.map((perDraft) => perDraft.reduce((sum, count) => sum + count));
+        expect(Math.min(...games.flat())).toBeGreaterThanOrEqual(4);
+        expect(totals[0]).toBeLessThan(totals[1]);
+        expect(totals[1]).toBeLessThan(totals[2]);
+        expect(totals[2]).toBeLessThanOrEqual(maxStandardGames);
+      }
+    }
+  });
+
+  it('leaves the number of games alone in the other game modes', () => {
+    expect(computePreset('Standard', 'Standard', 20, 2027, 5).settings.slots.standardGameSlots).toHaveLength(7);
   });
 });
 
-describe('splitAcrossDrafts', () => {
-  it('takes half in the first draft, rounded down, and spreads the rest, earlier drafts first', () => {
-    expect(splitAcrossDrafts(10, 2)).toEqual([5, 5]);
-    expect(splitAcrossDrafts(11, 2)).toEqual([6, 5]);
-    expect(splitAcrossDrafts(12, 3)).toEqual([6, 3, 3]);
-    expect(splitAcrossDrafts(11, 3)).toEqual([5, 3, 3]);
-    expect(splitAcrossDrafts(11, 4)).toEqual([5, 2, 2, 2]);
+describe('splitGamesAcrossDrafts', () => {
+  it('takes half in the first draft and spreads the rest, dealing any left over from the first draft on', () => {
+    expect(splitGamesAcrossDrafts(11, 3)).toEqual([5, 3, 3]);
+    expect(splitGamesAcrossDrafts(10, 3)).toEqual([6, 2, 2]);
+    expect(splitGamesAcrossDrafts(12, 4)).toEqual([6, 2, 2, 2]);
+    expect(splitGamesAcrossDrafts(10, 4)).toEqual([6, 2, 1, 1]);
+    expect(splitGamesAcrossDrafts(15, 4)).toEqual([8, 3, 2, 2]);
+  });
+
+  it('takes less than half in the first draft when that gives the later ones 4 each', () => {
+    expect(splitGamesAcrossDrafts(12, 3)).toEqual([4, 4, 4]);
+    expect(splitGamesAcrossDrafts(14, 3)).toEqual([6, 4, 4]);
+    expect(splitGamesAcrossDrafts(16, 4)).toEqual([4, 4, 4, 4]);
+    expect(splitGamesAcrossDrafts(18, 4)).toEqual([6, 4, 4, 4]);
+    expect(splitGamesAcrossDrafts(22, 4)).toEqual([10, 4, 4, 4]);
+    expect(splitGamesAcrossDrafts(24, 4)).toEqual([12, 4, 4, 4]);
   });
 
   it('never gives a draft more than an earlier one', () => {
-    expect(splitAcrossDrafts(0, 4)).toEqual([0, 0, 0, 0]);
-    expect(splitAcrossDrafts(1, 4)).toEqual([1, 0, 0, 0]);
-    expect(splitAcrossDrafts(2, 4)).toEqual([1, 1, 0, 0]);
-    expect(splitAcrossDrafts(3, 4)).toEqual([1, 1, 1, 0]);
-    expect(splitAcrossDrafts(4, 4)).toEqual([2, 1, 1, 0]);
-    expect(splitAcrossDrafts(5, 4)).toEqual([2, 1, 1, 1]);
-    expect(splitAcrossDrafts(6, 4)).toEqual([3, 1, 1, 1]);
+    expect(splitGamesAcrossDrafts(10, 2)).toEqual([5, 5]);
+    expect(splitGamesAcrossDrafts(11, 2)).toEqual([6, 5]);
+    expect(splitGamesAcrossDrafts(1, 2)).toEqual([1, 0]);
+    for (let games = 0; games <= 50; games++) {
+      for (let numberOfDrafts = 1; numberOfDrafts <= 12; numberOfDrafts++) {
+        const split = splitGamesAcrossDrafts(games, numberOfDrafts);
+        expect(split).toHaveLength(numberOfDrafts);
+        expect(split.reduce((sum, count) => sum + count, 0)).toBe(games);
+        expect(split).toEqual(split.toSorted((first, second) => second - first));
+      }
+    }
   });
 
   it('puts everything in a single draft', () => {
-    expect(splitAcrossDrafts(7, 1)).toEqual([7]);
+    expect(splitGamesAcrossDrafts(7, 1)).toEqual([7]);
+  });
+});
+
+describe('splitCounterPicksAcrossDrafts', () => {
+  it('takes half in the first draft, rounded down, and spreads the rest, earlier drafts first', () => {
+    expect(splitCounterPicksAcrossDrafts(0, 4)).toEqual([0, 0, 0, 0]);
+    expect(splitCounterPicksAcrossDrafts(1, 4)).toEqual([1, 0, 0, 0]);
+    expect(splitCounterPicksAcrossDrafts(2, 4)).toEqual([1, 1, 0, 0]);
+    expect(splitCounterPicksAcrossDrafts(3, 2)).toEqual([2, 1]);
+    expect(splitCounterPicksAcrossDrafts(5, 4)).toEqual([2, 1, 1, 1]);
+    expect(splitCounterPicksAcrossDrafts(6, 3)).toEqual([3, 2, 1]);
   });
 });

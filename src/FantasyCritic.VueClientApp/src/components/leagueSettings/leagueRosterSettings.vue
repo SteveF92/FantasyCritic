@@ -103,7 +103,10 @@
       </explainerBox>
 
       <explainerBox>
-        <p>This is a fancy-pants new editor and I'm still working on the best user experience here. There's a lot of options to play with.</p>
+        <p>
+          This is a fancy-pants new editor and I'm still working on the best user experience here. There's a lot of options to play with.
+          <template v-if="showPresets">The presets below are a good place to start.</template>
+        </p>
         <p>
           If you need to add more slots matching an existing slot, use "Duplicate Slot". If you want to copy the settings of one slot onto another one, without changing the number of slots, use the
           "Copy to..." buttons.

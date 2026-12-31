@@ -70,9 +70,9 @@ describe('applySlotPresets', () => {
   });
 
   it("divides the slots like a new league's drafts, the first draft's staying open", () => {
-    const slots = presetSlots(12, ['Draft'], 3);
+    const slots = presetSlots(14, ['Draft'], 3);
     expect(slots[0].opensStartingWithDraftNumber).toBeUndefined();
-    expect(drafts(slots)).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3]);
+    expect(drafts(slots)).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
   });
 
   it('spreads the new gaming franchises over the quarters, and leaves the expansion pack and the remake without dates', () => {
@@ -87,18 +87,37 @@ describe('applySlotPresets', () => {
     expect(fillDates(byFillDates[9])).toEqual(['2027-10-01', undefined]);
   });
 
-  it('spreads the new gaming franchises over the drafts, and has the expansion pack and the remake in the first', () => {
-    const slots = presetSlots(12, ['Tags', 'Draft'], 3);
-    expect(slots.map(tagKind)).toEqual(['REG', 'REG', 'REG', 'NGF', 'EXP', 'FLEX', 'REG', 'REG', 'NGF', 'REG', 'NGF', 'NGF']);
-    expect(drafts(slots)).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3]);
+  it('gives every draft its new gaming franchises, the first the expansion pack and the second the remake', () => {
+    const slots = presetSlots(14, ['Tags', 'Draft'], 3);
+    expect(slots.map(tagKind)).toEqual(['REG', 'REG', 'REG', 'REG', 'NGF', 'EXP', 'REG', 'REG', 'NGF', 'FLEX', 'REG', 'REG', 'REG', 'NGF']);
+    expect(drafts(slots)).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
   });
 
-  it('has them in the first draft without dates when the quarters are spread over the drafts', () => {
-    const slots = presetSlots(12, ['Tags', 'ReleaseDates', 'Draft'], 3);
-    expect(slots.slice(4, 6).map(tagKind)).toEqual(['EXP', 'FLEX']);
-    expect(drafts(slots)).toEqual([1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3]);
+  it('has as many new gaming franchises in each draft as leave twice as many regular slots, whatever the numbers', () => {
+    for (let count = 1; count <= 50; count++) {
+      for (let numberOfDrafts = 2; numberOfDrafts <= 12; numberOfDrafts++) {
+        const slots = presetSlots(count, ['Tags', 'Draft'], numberOfDrafts);
+        expect(slots).toHaveLength(count);
+        const untagged = presetSlots(count, ['Draft'], numberOfDrafts);
+        expect(drafts(slots)).toEqual(drafts(untagged));
+        expect(untagged.every((slot) => tagKind(slot) === 'REG')).toBe(true);
+
+        for (let draft = 1; draft <= numberOfDrafts; draft++) {
+          const kinds = slots.filter((_slot, index) => drafts(slots)[index] === draft).map(tagKind);
+          const countKind = (kind: string) => kinds.filter((x) => x === kind).length;
+          expect(countKind('REG')).toBeGreaterThanOrEqual(2 * countKind('NGF'));
+          expect(countKind('REG') - 1).toBeLessThan(2 * (countKind('NGF') + 1));
+          expect([countKind('EXP'), countKind('FLEX')]).toEqual([draft === 1 && count >= 4 ? 1 : 0, draft === 2 && count >= 4 ? 1 : 0]);
+        }
+      }
+    }
+  });
+
+  it('has them without dates when the quarters are spread over the drafts', () => {
+    const slots = presetSlots(14, ['Tags', 'ReleaseDates', 'Draft'], 3);
+    expect(slots.map(tagKind)).toEqual(['REG', 'REG', 'REG', 'REG', 'NGF', 'EXP', 'REG', 'REG', 'NGF', 'FLEX', 'REG', 'REG', 'REG', 'NGF']);
     const quarterStarts = slots.map((slot) => slot.requirements.mustBeReleasedAfterOrOnDate?.slice(5, 7));
-    expect(quarterStarts).toEqual(['01', '01', '04', '04', undefined, undefined, '07', '07', '07', '10', '10', '10']);
+    expect(quarterStarts).toEqual(['01', '01', '01', '04', '04', undefined, '04', '07', '07', undefined, '07', '10', '10', '10']);
   });
 
   it('has later drafts pick the later releases', () => {
@@ -137,7 +156,7 @@ describe('getMatchingPresets', () => {
   });
 
   it('finds every preset that was applied, wherever the slots and tags have moved to', () => {
-    const choices: SlotPreset[][] = [['ReleaseDates'], ['Tags', 'ReleaseDates', 'Draft'], ['Tags', 'ReleaseDates', 'FillDates'], ['Tags', 'FillDates']];
+    const choices: SlotPreset[][] = [['ReleaseDates'], ['Draft', 'Tags', 'ReleaseDates'], ['Draft', 'Tags'], ['Tags', 'ReleaseDates', 'FillDates'], ['Tags', 'FillDates']];
     for (const presets of choices) {
       const applied = applySlotPresets(plainSlots(13), presets, year, 3);
       const moved = applied.standardGameSlots.toReversed().map((slot) => ({ ...slot, requirements: { ...slot.requirements, requiredTags: slot.requirements.requiredTags.toReversed() } }));

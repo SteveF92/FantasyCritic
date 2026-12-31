@@ -40,20 +40,41 @@ function buildNewSlotRequirements(requirements: Partial<LeagueSlotRequirementsVi
   };
 }
 
-// Half of the total in the first draft, rounded down, and the rest spread evenly over the others, ties going to earlier
-// drafts. The first draft is one of those, so no draft gets more than an earlier one: one counter pick over four drafts
-// goes to the first, not the second.
-export function splitAcrossDrafts(total: number, numberOfDrafts: number): number[] {
+// A draft with fewer games is hardly worth holding.
+export const fewestGamesPerDraft = 4;
+
+// Half of the games in the first draft, rounded down, and the rest spread evenly over the others. Any left over go one
+// each to the first drafts, starting with the very first, which never gets fewer than a later one. The first draft gets
+// less than half when the later ones wouldn't have enough games otherwise.
+export function splitGamesAcrossDrafts(games: number, numberOfDrafts: number): number[] {
   const laterDrafts = numberOfDrafts - 1;
   if (laterDrafts <= 0) {
-    return [total];
+    return [games];
   }
 
-  let firstDraft = Math.floor(total / 2);
-  while (firstDraft < Math.ceil((total - firstDraft) / laterDrafts)) {
+  const half = Math.floor(games / 2);
+  const gamesPerLaterDraft = Math.min(Math.floor((games - half) / laterDrafts), Math.floor(games / numberOfDrafts));
+  if (gamesPerLaterDraft < fewestGamesPerDraft && games >= fewestGamesPerDraft * numberOfDrafts) {
+    return [games - fewestGamesPerDraft * laterDrafts, ...Array.from({ length: laterDrafts }, () => fewestGamesPerDraft)];
+  }
+
+  const leftOver = games - half - gamesPerLaterDraft * laterDrafts;
+  return [half, ...Array.from({ length: laterDrafts }, () => gamesPerLaterDraft)].map((count, index) => (index < leftOver ? count + 1 : count));
+}
+
+// Like the games, but any left over go to the later drafts, since an even number over 2 in one draft is unbalanced. One
+// counter pick over four drafts still goes to the first, not the second.
+export function splitCounterPicksAcrossDrafts(counterPicks: number, numberOfDrafts: number): number[] {
+  const laterDrafts = numberOfDrafts - 1;
+  if (laterDrafts <= 0) {
+    return [counterPicks];
+  }
+
+  let firstDraft = Math.floor(counterPicks / 2);
+  while (firstDraft < Math.ceil((counterPicks - firstDraft) / laterDrafts)) {
     firstDraft++;
   }
-  const remaining = total - firstDraft;
+  const remaining = counterPicks - firstDraft;
   const later = Array.from({ length: laterDrafts }, (_draft, index) => Math.floor(remaining / laterDrafts) + (index < remaining % laterDrafts ? 1 : 0));
   return [firstDraft, ...later];
 }
@@ -77,16 +98,34 @@ function getPartOfEachSlot(sizes: number[]): number[] {
   return sizes.flatMap((size, part) => Array.from({ length: size }, () => part));
 }
 
-// Spreads the special slots over the parts, the later ones getting any left over, and puts them last in each part.
-function dealTags(specialTags: string[][], partSizes: number[]): string[][] {
-  const partToDealTo = partSizes
-    .flatMap((size, part) => Array.from({ length: size }, (_slot, round) => ({ part, round })))
-    .toSorted((first, second) => first.round - second.round || second.part - first.part)
-    .map(({ part }) => part);
-  return partSizes.flatMap((size, part) => {
-    const dealt = specialTags.filter((_tags, index) => partToDealTo[index] === part);
-    return [...Array.from({ length: size - dealt.length }, (): string[] => []), ...dealt];
+const franchiseTags = ['NewGamingFranchise'];
+
+function addFranchises(slots: number, franchises: number): string[][] {
+  return Array.from({ length: slots }, (_slot, index) => (index < slots - franchises ? [] : franchiseTags));
+}
+
+// The expansion pack is in the first draft and the remake in the second. A third of a draft's other slots, rounded down,
+// are new gaming franchises, which leaves at least two regular slots for each.
+function getTagsByDraft(count: number, draftSizes: number[]): string[][] {
+  const { otherTags } = getStandardTags(count);
+  return draftSizes.flatMap((size, draft) => {
+    const draftTags = otherTags.slice(draft, draft + 1);
+    const remaining = size - draftTags.length;
+    return [...addFranchises(remaining, Math.floor(remaining / 3)), ...draftTags];
   });
+}
+
+// What a standard league requires, with its new gaming franchises spread over the parts.
+function getTagsByPart(count: number, getPartSizes: (total: number) => number[]): string[][] {
+  const { franchises, otherTags } = getStandardTags(count);
+  const franchisesPerPart = getPartSizes(franchises);
+  return [...getPartSizes(count - otherTags.length).flatMap((size, part) => addFranchises(size, franchisesPerPart[part])), ...otherTags];
+}
+
+function getStandardTags(count: number): { franchises: number; otherTags: string[][] } {
+  const specialTags = computeSpecialSlots(count, 'Standard').map((requirements) => requirements.requiredTags);
+  const otherTags = specialTags.filter((tags) => !tags.includes('NewGamingFranchise'));
+  return { franchises: specialTags.length - otherTags.length, otherTags };
 }
 
 // Sets up the game slots for all of the chosen presets together. The options of a preset that isn't chosen are cleared,
@@ -96,18 +135,13 @@ export function applySlotPresets(slots: LeagueSlotListsRequest, presets: SlotPre
   const usesDrafts = presets.includes('Draft');
   const usesQuarters = presets.includes('ReleaseDates') || presets.includes('FillDates');
 
-  // New gaming franchises are spread out. The expansion pack and the remake never get dates, and are always picked in the
-  // first draft, so they go at the end of its slots.
-  const specialTags = presets.includes('Tags') ? computeSpecialSlots(count, 'Standard').map((requirements) => requirements.requiredTags) : [];
-  const franchiseTags = specialTags.filter((tags) => tags.includes('NewGamingFranchise'));
-  const undatedTags = specialTags.filter((tags) => !franchiseTags.includes(tags));
-
-  const draftSizes = usesDrafts ? splitAcrossDrafts(count, numberOfDrafts) : [count];
-  const quarterSizes = splitAcrossQuarters(count - undatedTags.length);
-  const undatedIndex = draftSizes[0] - undatedTags.length;
-  const tagsOfEachSlot = dealTags(franchiseTags, usesQuarters ? quarterSizes : draftSizes.with(0, undatedIndex)).toSpliced(undatedIndex, 0, ...undatedTags);
-  const quarterOfEachSlot: (number | undefined)[] = getPartOfEachSlot(quarterSizes);
-  quarterOfEachSlot.splice(undatedIndex, 0, ...undatedTags.map(() => undefined));
+  const draftSizes = usesDrafts ? splitGamesAcrossDrafts(count, numberOfDrafts) : [count];
+  const standardTags = usesDrafts ? getTagsByDraft(count, draftSizes) : getTagsByPart(count, usesQuarters ? splitAcrossQuarters : (total) => [total]);
+  const tagsOfEachSlot = presets.includes('Tags') ? standardTags : standardTags.map((): string[] => []);
+  // The expansion pack and the remake never get dates.
+  const isDated = (tags: string[]) => tags.length === 0 || tags === franchiseTags;
+  const quartersToGive = getPartOfEachSlot(splitAcrossQuarters(tagsOfEachSlot.filter(isDated).length));
+  const quarterOfEachSlot = tagsOfEachSlot.map((tags) => (isDated(tags) ? quartersToGive.shift() : undefined));
   const draftOfEachSlot = getPartOfEachSlot(draftSizes);
   const quarters = getQuarters(year);
 
@@ -158,9 +192,11 @@ export function getMatchingPresets(slots: LeagueSlotListsRequest, year: number, 
     const current = describeOptions(slots.standardGameSlots, preset);
     return !!current && current === describeOptions(applySlotPresets(slots, presets, year, numberOfDrafts).standardGameSlots, preset);
   };
-  // The tags decide which slots have dates.
-  const tags: SlotPreset[] = matches('Tags', ['Tags']) ? ['Tags'] : [];
-  return [...tags, ...presetGroups.filter((preset) => preset !== 'Tags' && matches(preset, [...tags, preset]))];
+  // The drafts decide which tags there are, and the tags which slots have dates.
+  const drafts: SlotPreset[] = matches('Draft', ['Draft']) ? ['Draft'] : [];
+  const tags: SlotPreset[] = matches('Tags', ['Tags', ...drafts]) ? ['Tags'] : [];
+  const dates = (['ReleaseDates', 'FillDates'] as const).filter((preset) => matches(preset, [...tags, ...drafts, preset]));
+  return [...drafts, ...tags, ...dates];
 }
 
 export function clearSlotOptions(slots: LeagueSlotListsRequest): LeagueSlotListsRequest {
