@@ -364,10 +364,21 @@ public class FantasyCriticService
         decimal? GetNewCriticScore(PublisherGame publisherGame) => criticScoresByMasterGameID[publisherGame.MasterGame!.MasterGame.MasterGameID];
     }
 
-    private static string GetManualCriticScoreDescription(PublisherGame publisherGame, decimal? manualCriticScore) =>
-        manualCriticScore.HasValue
-            ? $"Manually set critic score for {publisherGame.GameName} to {manualCriticScore.Value}."
-            : $"Cleared manual critic score for {publisherGame.GameName}.";
+    private static string GetManualCriticScoreDescription(PublisherGame publisherGame, decimal? newManualCriticScore)
+    {
+        var existingEffectiveCriticScore = publisherGame.GetEffectiveCriticScore();
+        string existingEffectiveCriticScoreString = "previously did not have a score";
+        if (existingEffectiveCriticScore.HasValue)
+        {
+            existingEffectiveCriticScoreString = $"was {existingEffectiveCriticScore.Value}";
+        }
+        if (newManualCriticScore.HasValue)
+        {
+            return $"Manually set critic score for {publisherGame.GameName} to {newManualCriticScore.Value} ({existingEffectiveCriticScoreString}).";
+        }
+
+        return $"Cleared manual critic score for {publisherGame.GameName} ({existingEffectiveCriticScoreString}).";
+    }
 
     public async Task ManuallySetWillNotRelease(LeagueYear leagueYear, PublisherGame publisherGame, bool willNotRelease)
     {
