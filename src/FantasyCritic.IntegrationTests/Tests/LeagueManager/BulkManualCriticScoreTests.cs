@@ -56,8 +56,8 @@ public class BulkManualCriticScoreTests : IntegrationTestBase
             AssertNoManualScore(after, notInRequest);
             Assert.That(GetPublisher(after, owner.PublisherID).TotalFantasyPoints, Is.EqualTo(15.5m));
             Assert.That(GetPublisher(after, rival.PublisherID).TotalFantasyPoints, Is.EqualTo(-13.5m));
-            await AssertBulkActionAsync(league, $"Manually set critic score for {games[0].GameName} to 85.5.",
-                $"Manually set critic score for {games[1].GameName} to 72.");
+            await AssertBulkActionAsync(league, $"Manually set critic score for {games[0].GameName} to 85.5 (previously did not have a score).",
+                $"Manually set critic score for {games[1].GameName} to 72 (previously did not have a score).");
         }
     }
 
@@ -72,8 +72,8 @@ public class BulkManualCriticScoreTests : IntegrationTestBase
         var neverScored = await ClaimAsync(league, publisher, games[2]);
 
         // Scored through the one-game endpoint, since the two set the same score.
-        await ScoreSingleGameAsync(toClear, 90m);
-        await ScoreSingleGameAsync(toKeep, 80m);
+        await ScoreSingleGameAsync(league, publisher, toClear, 90m);
+        await ScoreSingleGameAsync(league, publisher, toKeep, 80m);
         var before = await league.GetLeagueYearAsync();
 
         await BulkUpdateAsync(league, league.Manager, Score(games[0], null), Score(games[1], 80m), Score(games[2], null));
@@ -89,18 +89,63 @@ public class BulkManualCriticScoreTests : IntegrationTestBase
             AssertManualScore(after, toKeep, 80m, 10m);
             AssertNoManualScore(after, neverScored);
             Assert.That(GetPublisher(after, publisher.PublisherID).TotalFantasyPoints, Is.EqualTo(10m));
-            Assert.That((await GetScoreActionsAsync(league)).Count(a => a.PublisherName == publisher.PublisherName), Is.EqualTo(2),
-                "Each single-game score has its own entry, under the publisher.");
-            await AssertBulkActionAsync(league, $"Cleared manual critic score for {games[0].GameName}.");
+            Assert.That((await GetScoreActionsAsync(league)).Where(a => a.PublisherName == publisher.PublisherName).Select(a => a.Description),
+                Is.EquivalentTo(new[]
+                {
+                    $"Manually set critic score for {games[0].GameName} to 90 (previously did not have a score).",
+                    $"Manually set critic score for {games[1].GameName} to 80 (previously did not have a score).",
+                }), "Each single-game score has its own entry, under the publisher.");
+            await AssertBulkActionAsync(league, $"Cleared manual critic score for {games[0].GameName} (was 90).");
         }
+    }
 
-        Task ScoreSingleGameAsync(PublisherGameViewModel game, decimal score) =>
-            league.Manager.LeagueManager.ManuallyScorePublisherGameAsync(new ManualPublisherGameScoreRequest
-            {
-                PublisherID = publisher.PublisherID,
-                PublisherGameID = game.PublisherGameID,
-                ManualCriticScore = score,
-            });
+    [Test]
+    public async Task ChangingAManualScore_ShowsThePreviousScoreInTheHistory()
+    {
+        await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, BulkScoreScenario, NewUser);
+        var game = (await GetAvailableGamesAsync(league, 1)).Single();
+        var publisher = league.Publishers[0];
+        var publisherGame = await ClaimAsync(league, publisher, game);
+        await ScoreSingleGameAsync(league, publisher, publisherGame, 85.4567m);
+
+        await BulkUpdateAsync(league, league.Manager, Score(game, 90m));
+
+        var after = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            AssertManualScore(after, publisherGame, 90m, 20m);
+            await AssertBulkActionAsync(league, $"Manually set critic score for {game.GameName} to 90 (was 85.4567).");
+        }
+    }
+
+    [Test]
+    public async Task WhenAGameAndItsCounterPickHadDifferentScores_TheHistorySaysWhichIsWhich()
+    {
+        await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, BulkScoreScenario, NewUser);
+        var games = await GetAvailableGamesAsync(league, 2);
+        var (owner, firstRival, secondRival) = (league.Publishers[0], league.Publishers[1], league.Publishers[2]);
+        var bothChange = await ClaimAsync(league, owner, games[0]);
+        var bothChangeCounterPick = await ClaimAsync(league, firstRival, games[0], counterPick: true);
+        var onlyThisChanges = await ClaimAsync(league, owner, games[1]);
+        var alreadyScoredCounterPick = await ClaimAsync(league, secondRival, games[1], counterPick: true);
+        await ScoreSingleGameAsync(league, owner, bothChange, 60m);
+        await ScoreSingleGameAsync(league, firstRival, bothChangeCounterPick, 90m);
+        await ScoreSingleGameAsync(league, secondRival, alreadyScoredCounterPick, 80m);
+
+        await BulkUpdateAsync(league, league.Manager, Score(games[0], 80m), Score(games[1], 80m));
+
+        var after = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            AssertManualScore(after, bothChange, 80m, 10m);
+            AssertManualScore(after, bothChangeCounterPick, 80m, -10m);
+            AssertManualScore(after, onlyThisChanges, 80m, 10m);
+            AssertManualScore(after, alreadyScoredCounterPick, 80m, -10m);
+            await AssertBulkActionAsync(league,
+                $"Manually set critic score for {owner.PublisherName}'s standard pick of {games[0].GameName} to 80 (was 60).",
+                $"Manually set critic score for {firstRival.PublisherName}'s counter pick of {games[0].GameName} to 80 (was 90).",
+                $"Manually set critic score for {owner.PublisherName}'s standard pick of {games[1].GameName} to 80 (previously did not have a score).");
+        }
     }
 
     [Test]
@@ -133,7 +178,7 @@ public class BulkManualCriticScoreTests : IntegrationTestBase
             AssertManualScore(after, scored, 75m, 5m);
             AssertNoManualScore(after, GetPublisher(after, publisher.PublisherID).Games.Single(g => g.MasterGame is null));
             AssertNoManualScore(otherAfter, sameGameInOtherLeague);
-            await AssertBulkActionAsync(league, $"Manually set critic score for {games[0].GameName} to 75.");
+            await AssertBulkActionAsync(league, $"Manually set critic score for {games[0].GameName} to 75 (previously did not have a score).");
         }
     }
 
@@ -175,6 +220,14 @@ public class BulkManualCriticScoreTests : IntegrationTestBase
             LeagueID = league.LeagueID,
             Year = league.Year,
             ScoreUpdates = scoreUpdates.ToList(),
+        });
+
+    private static Task ScoreSingleGameAsync(LeagueFixture league, TestPublisher publisher, PublisherGameViewModel game, decimal score) =>
+        league.Manager.LeagueManager.ManuallyScorePublisherGameAsync(new ManualPublisherGameScoreRequest
+        {
+            PublisherID = publisher.PublisherID,
+            PublisherGameID = game.PublisherGameID,
+            ManualCriticScore = score,
         });
 
     private static void AssertManualScore(LeagueYearViewModel leagueYear, PublisherGameViewModel game, decimal criticScore, decimal fantasyPoints)
