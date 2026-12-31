@@ -58,7 +58,7 @@ function comparable(value: unknown): unknown {
   return value;
 }
 
-function isSame(first: unknown, second: unknown): boolean {
+export function isSame(first: unknown, second: unknown): boolean {
   return JSON.stringify(comparable(first)) === JSON.stringify(comparable(second));
 }
 

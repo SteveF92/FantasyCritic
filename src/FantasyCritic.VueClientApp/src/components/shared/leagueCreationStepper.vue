@@ -45,7 +45,12 @@
     </template>
     <template #roster>
       <validationGroup ref="rosterGroup" v-model:valid="stepValidity.roster" class="text-well">
-        <leagueRosterSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode" :drafts="draftsForSlots(drafts)" show-presets :times-filled="timesFilled"></leagueRosterSettings>
+        <leagueRosterSettings
+          :model-value="leagueYearSettings"
+          :game-mode="presetInput.gameMode"
+          show-presets
+          :times-filled="timesFilled"
+          @update:model-value="updateRoster"></leagueRosterSettings>
       </validationGroup>
     </template>
     <template #draft>
@@ -54,12 +59,16 @@
           <slot name="multi-draft-note"></slot>
         </explainerBox>
         <DraftCreationSettings
-          v-model="drafts"
+          :model-value="drafts"
           :standard-games="leagueYearSettings.slots.standardGameSlots.length"
           :game-mode="presetInput.gameMode"
           :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"
-          :tied-draft-numbers="getTiedDraftNumbers(leagueYearSettings.slots)"
-          @remove-draft="moveSlotsWithTheirDrafts"></DraftCreationSettings>
+          :slot-shortages="slotShortages"
+          :slots="isMultiDraft ? leagueYearSettings.slots : undefined"
+          :offers-pickup="isMultiDraft && leagueYearSettings.enableBids"
+          @update:model-value="updateDrafts"
+          @remove-draft="untieFromRemovedDraft"
+          @send-slot="sendSlot"></DraftCreationSettings>
         <section v-if="asksAboutBids" class="topic-break">
           <h2>Bidding Settings</h2>
           <div class="mb-3">
@@ -135,7 +144,7 @@
     </template>
     <template #review>
       <div class="text-well">
-        <leagueCreationReview :settings="leagueYearSettings" :drafts="drafts" :game-mode="presetInput.gameMode">
+        <leagueCreationReview :settings="settingsToCreate" :drafts="drafts" :game-mode="presetInput.gameMode">
           <slot name="review-intro"></slot>
         </leagueCreationReview>
         <slot name="other-options"></slot>
@@ -152,16 +161,18 @@
 import { computed, nextTick, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useConfirm } from '@/utilities/confirm';
 import { buildDefaultLeagueCreationSteps, type LeagueCreationForm, type LeagueCreationPageRoute, type LeagueCreationStartingPoint, type SameRulesAnswer } from '@/utilities/leagueCreationForm';
-import { buildOneShotDraft, computePreset, draftsForSlots, getDefaultDraftName, playerCountIsValid, type PresetInput, type PresetResult } from '@/utilities/leagueCreationPresets';
-import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
-import { followRemovedDraft, getTiedDraftNumbers } from '@/utilities/leagueSlots';
+import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type PresetInput, type PresetResult } from '@/utilities/leagueCreationPresets';
+import { draftDatesProblem, draftSettingsProblems, findSlotShortages, hasTooManyCounterPicks } from '@/utilities/leagueSettingsValidation';
+import { followRemovedDraft } from '@/utilities/leagueSlots';
 import { legacySettings, withDefaultsFor } from '@/utilities/legacySettings';
 import { countRosterSplit } from '@/utilities/modelPublisher';
 import { savedForm } from '@/utilities/savedForm';
+import { alignSlotsAndDrafts, divideSlotsByNumbers, getSlotsToCreate, type SlotsAndDrafts } from '@/utilities/slotAssignments';
+import { setDraftNumber } from '@/utilities/slotDrafts';
 import { canOpenStep, isForwardMove, nextStepKey, restoredStepKey, stepKeyFromParam, stepParam, type StepperStep } from '@/utilities/stepper';
 import { year2027CreationChangesNote } from '@/utilities/supportedYear';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
@@ -273,6 +284,10 @@ const asksAboutBids = computed(() => {
   const lastYearHadNoBids = sameRulesAsLastYear.value === 'Yes' && startingPoint?.settings.enableBids === false;
   return presetInput.value.gameMode === 'Multi Draft' || (presetInput.value.gameMode === 'Standard' && lastYearHadNoBids);
 });
+const isMultiDraft = computed(() => presetInput.value.gameMode === 'Multi Draft');
+const settingsToCreate = computed<LeagueYearSettingsRequest>(() => ({ ...leagueYearSettings.value, slots: getSlotsToCreate(leagueYearSettings.value.slots) }));
+const slotShortages = computed(() => findSlotShortages(settingsToCreate.value.slots, drafts.value));
+const someDraftIsInvalid = computed(() => isMultiDraft.value && drafts.value.some((draft) => (draft.gamesToDraft === 0 && draft.counterPicksToDraft === 0) || hasTooManyCounterPicks(draft)));
 const settingsProblems = computed(() => draftSettingsProblems(leagueYearSettings.value, presetInput.value.gameMode, drafts.value));
 // Under last year's rules, the preset answers aren't asked, so they can't have changed.
 const presetChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== 'Yes' && !presetAnswersMatch(appliedPreset.value, presetInput.value));
@@ -288,7 +303,7 @@ const legacyNeedsAcknowledging = computed(() => currentLegacySettings.value.leng
 const steps = computed<StepperStep[]>(() => [
   { key: 'basics', title: 'Basics', valid: stepValidity.value.basics && !basicsChanged.value },
   { key: 'roster', title: 'Roster', valid: stepValidity.value.roster },
-  { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && settingsProblems.value.length === 0 && !pickupsNeedBids.value },
+  { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && settingsProblems.value.length === 0 && slotShortages.value.length === 0 && !someDraftIsInvalid.value && !pickupsNeedBids.value },
   { key: 'inSeason', title: 'In-Season', valid: stepValidity.value.inSeason, disabled: presetInput.value.gameMode === 'One Shot' },
   { key: 'advanced', title: 'Advanced Settings', valid: stepValidity.value.advanced && !legacyNeedsAcknowledging.value },
   { key: 'review', title: 'Review + Create', valid: true }
@@ -350,12 +365,44 @@ function keepLegacySettings(): void {
   legacySettingsAcknowledged.value = true;
 }
 
-function moveSlotsWithTheirDrafts(removedDraftNumber: number): void {
-  leagueYearSettings.value = { ...leagueYearSettings.value, slots: followRemovedDraft(leagueYearSettings.value.slots, removedDraftNumber) };
+// With several drafts, the slots and the drafts' numbers each follow the other, so they only change together. In the other
+// modes, changing the settings too would fill in a One Shot league's draft again.
+function setSlotsAndDrafts(changed: Partial<SlotsAndDrafts>, enableBids = leagueYearSettings.value.enableBids): void {
+  const aligned = alignSlotsAndDrafts({ slots: leagueYearSettings.value.slots, drafts: drafts.value, ...changed }, enableBids);
+  drafts.value = aligned.drafts;
+  leagueYearSettings.value = { ...leagueYearSettings.value, enableBids, slots: aligned.slots };
+}
+
+function updateRoster(settings: LeagueYearSettingsRequest): void {
+  leagueYearSettings.value = settings;
+  if (isMultiDraft.value) {
+    setSlotsAndDrafts({});
+  }
+}
+
+function updateDrafts(changed: DraftSettingsRequest[]): void {
+  if (isMultiDraft.value) {
+    setSlotsAndDrafts({ drafts: changed });
+  } else {
+    drafts.value = changed;
+  }
+}
+
+function untieFromRemovedDraft(removedDraftNumber: number): void {
+  setSlotsAndDrafts({ slots: followRemovedDraft(leagueYearSettings.value.slots, removedDraftNumber) });
+}
+
+function sendSlot(listName: keyof LeagueSlotListsRequest, index: number, draftNumber: number): void {
+  const { slots } = leagueYearSettings.value;
+  setSlotsAndDrafts({ slots: { ...slots, [listName]: slots[listName].with(index, setDraftNumber(slots[listName][index], draftNumber)) } });
 }
 
 function setEnableBids(enableBids: boolean): void {
-  leagueYearSettings.value = { ...leagueYearSettings.value, enableBids };
+  if (isMultiDraft.value) {
+    setSlotsAndDrafts({}, enableBids);
+  } else {
+    leagueYearSettings.value = { ...leagueYearSettings.value, enableBids };
+  }
 }
 
 function setBidsOnlyBeforeNextScheduledDraft(bidsOnlyBeforeNextScheduledDraft: boolean): void {
@@ -369,6 +416,9 @@ function applyForm(restored: LeagueCreationForm<P>): void {
   appliedPreset.value = restored.appliedPreset;
   leagueYearSettings.value = restored.leagueYearSettings;
   drafts.value = restored.drafts;
+  if (isMultiDraft.value) {
+    setSlotsAndDrafts(divideSlotsByNumbers({ slots: restored.leagueYearSettings.slots, drafts: restored.drafts }));
+  }
   timesFilled.value++;
   visitedSteps.value = restored.visitedSteps;
   legacySettingsAcknowledged.value = restored.legacySettingsAcknowledged;
@@ -458,7 +508,7 @@ async function checkCurrentStep(): Promise<boolean> {
     return false;
   }
   const { valid } = await group.validate();
-  if (!valid || (stepKey === 'draft' && (settingsProblems.value.length > 0 || pickupsNeedBids.value))) {
+  if (!valid || (stepKey === 'draft' && (settingsProblems.value.length > 0 || slotShortages.value.length > 0 || someDraftIsInvalid.value || pickupsNeedBids.value))) {
     return false;
   }
   return stepKey !== 'basics' || (await applyBasics());
@@ -485,6 +535,9 @@ async function applyBasics(): Promise<boolean> {
   if (startingPoint && sameRulesAsLastYear.value === 'Yes') {
     const numberOfDrafts = startingPoint.gameMode === 'Multi Draft' ? startingPoint.drafts.length : presetInput.value.numberOfDrafts;
     presetInput.value = { ...presetInput.value, gameMode: startingPoint.gameMode, numberOfDrafts };
+  }
+  if (isMultiDraft.value) {
+    setSlotsAndDrafts(divideSlotsByNumbers({ slots: filled.settings.slots, drafts: filled.drafts }));
   }
   appliedSameRulesAsLastYear.value = sameRulesAsLastYear.value;
   appliedPreset.value = { ...presetInput.value };
@@ -521,7 +574,7 @@ async function runCreate(): Promise<void> {
   }
   creating.value = true;
   try {
-    if (await create(leagueYearSettings.value, drafts.value)) {
+    if (await create(settingsToCreate.value, drafts.value)) {
       saved?.clear();
     }
   } finally {

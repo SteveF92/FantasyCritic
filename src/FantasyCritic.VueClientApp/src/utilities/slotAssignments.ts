@@ -1,0 +1,71 @@
+import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
+import { getDefaultCounterPickDraftOrderMode, getGamesPerDraft } from '@/utilities/leagueCreationPresets';
+import { isCustomized } from '@/utilities/leagueSlots';
+import { countSlotsPerDraft, divideAcrossDrafts, getDraftNumber, pickupDraftNumber, setDraftNumber } from '@/utilities/slotDrafts';
+
+// The slots of a new league with several drafts, each given to a draft or left for pickups, and the drafts with how many
+// games and counter picks they have. Once a slot is customized, it matters which ones a draft has, so the slots decide the
+// numbers. Until then, the numbers are typed and divide the slots.
+export interface SlotsAndDrafts {
+  slots: LeagueSlotListsRequest;
+  drafts: DraftSettingsRequest[];
+}
+
+export function slotsDecideNumbers(slots: LeagueSlotRequest[]): boolean {
+  return slots.some(isCustomized);
+}
+
+// Brings the two in line after either has changed.
+export function alignSlotsAndDrafts({ slots, drafts }: SlotsAndDrafts, enableBids: boolean): SlotsAndDrafts {
+  const align = (list: LeagueSlotRequest[], slotsPerDraft: number[]) =>
+    (slotsDecideNumbers(list) ? list : divideAcrossDrafts(list, slotsPerDraft)).map((slot) => {
+      const isLost = getDraftNumber(slot) > drafts.length || (!enableBids && getDraftNumber(slot) === pickupDraftNumber);
+      return isLost ? setDraftNumber(slot, 1) : slot;
+    });
+  const standardGameSlots = align(slots.standardGameSlots, getGamesPerDraft(drafts));
+  const counterPickSlots = align(slots.counterPickSlots, getCounterPicksPerDraft(drafts));
+
+  const games = slotsDecideNumbers(standardGameSlots) ? countSlotsPerDraft(standardGameSlots, drafts.length) : getGamesPerDraft(drafts);
+  const counterPicks = slotsDecideNumbers(counterPickSlots) ? countSlotsPerDraft(counterPickSlots, drafts.length) : getCounterPicksPerDraft(drafts);
+  return { slots: { standardGameSlots, counterPickSlots }, drafts: drafts.map((draft, index) => setCounts(draft, games[index], counterPicks[index])) };
+}
+
+// For settings that only have the numbers, such as last year's. Slots that are already divided the same way stay as they
+// are, except that the first draft can only have as many as it drafts.
+export function divideSlotsByNumbers({ slots, drafts }: SlotsAndDrafts): SlotsAndDrafts {
+  const divide = (list: LeagueSlotRequest[], slotsPerDraft: number[]) => {
+    const current = countSlotsPerDraft(list, drafts.length);
+    if (!slotsPerDraft.slice(1).every((count, index) => count === current[index + 1])) {
+      return divideAcrossDrafts(list, slotsPerDraft);
+    }
+    let firstDraftSlots = 0;
+    return list.map((slot) => (getDraftNumber(slot) === 1 && ++firstDraftSlots > slotsPerDraft[0] ? setDraftNumber(slot, pickupDraftNumber) : slot));
+  };
+  return {
+    slots: { standardGameSlots: divide(slots.standardGameSlots, getGamesPerDraft(drafts)), counterPickSlots: divide(slots.counterPickSlots, getCounterPicksPerDraft(drafts)) },
+    drafts
+  };
+}
+
+// Slots that are all alike aren't tied to drafts, so that players can use any of them.
+export function getSlotsToCreate(slots: LeagueSlotListsRequest): LeagueSlotListsRequest {
+  const prepare = (list: LeagueSlotRequest[]) => {
+    const keepsDrafts = slotsDecideNumbers(list);
+    return list.map((slot) => (keepsDrafts && getDraftNumber(slot) !== pickupDraftNumber ? slot : setDraftNumber(slot, 1)));
+  };
+  return { standardGameSlots: prepare(slots.standardGameSlots), counterPickSlots: prepare(slots.counterPickSlots) };
+}
+
+function getCounterPicksPerDraft(drafts: DraftSettingsRequest[]): number[] {
+  return drafts.map((draft) => draft.counterPicksToDraft);
+}
+
+// The counter pick order follows the number of counter picks, unless the manager chose the other one.
+function setCounts(draft: DraftSettingsRequest, gamesToDraft: number, counterPicksToDraft: number): DraftSettingsRequest {
+  if (Object.is(draft.counterPicksToDraft, counterPicksToDraft)) {
+    return Object.is(draft.gamesToDraft, gamesToDraft) ? draft : { ...draft, gamesToDraft };
+  }
+  const hasDefaultOrder = !draft.counterPicksToDraft || draft.counterPickDraftOrderMode === getDefaultCounterPickDraftOrderMode(draft.counterPicksToDraft);
+  const counterPickDraftOrderMode = hasDefaultOrder ? getDefaultCounterPickDraftOrderMode(counterPicksToDraft) : draft.counterPickDraftOrderMode;
+  return { ...draft, gamesToDraft, counterPicksToDraft, counterPickDraftOrderMode };
+}

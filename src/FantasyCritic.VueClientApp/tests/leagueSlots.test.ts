@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
-import { customScoresAreExplained, duplicateSlot, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, followRemovedDraft, getTiedDraftNumbers, getRemovedSlot, copySlotOptions, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
+import { customScoresAreExplained, duplicateSlot, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, followRemovedDraft, getRemovedSlot, copySlotOptions, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
 import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
@@ -244,11 +244,10 @@ describe('getSlotColor and getSlotBackground', () => {
 });
 
 describe('followRemovedDraft', () => {
-  it('keeps slots with the same draft under its new number', () => {
+  it("unties the removed draft's slots, and keeps the others with the same draft under its new number", () => {
     const tiedTo = (opensStartingWithDraftNumber?: number) => slotRequest({ opensStartingWithDraftNumber });
-    const slots = { standardGameSlots: [tiedTo(), tiedTo(2), tiedTo(4)], counterPickSlots: [tiedTo(5)] };
-    expect(getTiedDraftNumbers(slots)).toEqual([2, 4, 5]);
-    expect(followRemovedDraft(slots, 3)).toEqual({ standardGameSlots: [tiedTo(), tiedTo(2), tiedTo(3)], counterPickSlots: [tiedTo(4)] });
+    const slots = { standardGameSlots: [tiedTo(), tiedTo(2), tiedTo(3), tiedTo(4)], counterPickSlots: [tiedTo(3), tiedTo(5)] };
+    expect(followRemovedDraft(slots, 3)).toEqual({ standardGameSlots: [tiedTo(), tiedTo(2), tiedTo(), tiedTo(3)], counterPickSlots: [tiedTo(), tiedTo(4)] });
   });
 });
 
@@ -359,6 +358,12 @@ describe('resizeSlots', () => {
 
   it('adds new slots to an empty list', () => {
     expect(resizedIDs([], 2)).toEqual(['new', 'new']);
+  });
+
+  it('removes slots tied to a draft last, unless told to ignore drafts', () => {
+    const tied = [slotRequest({ leagueSlotID: 'a' }), slotRequest({ leagueSlotID: 'b', opensStartingWithDraftNumber: 2 })];
+    expect(resizeSlots(tied, 1)).toEqual([tied[1]]);
+    expect(resizeSlots(tied, 1, true)).toEqual([tied[0]]);
   });
 
   it('removes the last slots without requirements first', () => {

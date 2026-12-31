@@ -1,59 +1,74 @@
 <template>
   <div>
     <p v-if="started" :id="startedHint" class="text-body-secondary">Cannot change after draft has started.</p>
-    <div class="form-columns draft-fields">
-      <div class="mb-3">
-        <label :for="`scheduledDate-${idSuffix}`" class="form-label">
-          Scheduled Date
-          <span v-show="!dateRequired">(Optional)</span>
-        </label>
-        <input
-          :id="`scheduledDate-${idSuffix}`"
-          type="date"
-          :value="modelValue.scheduledDate"
-          @input="updateScheduledDate"
-          class="form-control date-input"
-          :disabled="started"
-          :aria-describedby="startedHint" />
-      </div>
-      <div v-if="!fixedCounts" class="mb-3">
-        <label :for="`gamesToDraft-${idSuffix}`" class="form-label">Games to Draft</label>
-        <ValidationField
-          v-slot="{ errors }"
-          :model-value="numberOrEmpty(modelValue.gamesToDraft)"
-          :name="`gamesToDraft-${idSuffix}`"
-          label="Games to Draft"
-          :rules="`required|min_value:${allowNoGames ? 0 : 1}|max_value:50|integer`">
+    <div :class="{ 'beside-slots': $slots.slots }">
+      <div class="form-columns draft-fields">
+        <div class="mb-3">
+          <label :for="`scheduledDate-${idSuffix}`" class="form-label">
+            Scheduled Date
+            <span v-show="!dateRequired">(Optional)</span>
+          </label>
           <input
-            :id="`gamesToDraft-${idSuffix}`"
-            type="number"
-            :value="numberOrEmpty(modelValue.gamesToDraft)"
-            @input="updateGamesToDraft"
+            :id="`scheduledDate-${idSuffix}`"
+            type="date"
+            :value="modelValue.scheduledDate"
+            @input="updateScheduledDate"
+            class="form-control date-input"
             :disabled="started"
-            class="form-control number-input"
-            :aria-describedby="`gamesToDraft-${idSuffix}-error`" />
-          <span :id="`gamesToDraft-${idSuffix}-error`" class="text-danger">{{ errors[0] }}</span>
-        </ValidationField>
+            :aria-describedby="startedHint" />
+        </div>
+        <dl v-if="gamesFromSlots" class="label-value-list">
+          <div>
+            <dt>Games to Draft:</dt>
+            <dd>{{ modelValue.gamesToDraft }}</dd>
+          </div>
+        </dl>
+        <div v-else-if="!fixedCounts" class="mb-3">
+          <label :for="`gamesToDraft-${idSuffix}`" class="form-label">Games to Draft</label>
+          <ValidationField
+            v-slot="{ errors }"
+            :model-value="numberOrEmpty(modelValue.gamesToDraft)"
+            :name="`gamesToDraft-${idSuffix}`"
+            label="Games to Draft"
+            :rules="`required|min_value:${allowNoGames ? 0 : 1}|max_value:50|integer`">
+            <input
+              :id="`gamesToDraft-${idSuffix}`"
+              type="number"
+              :value="numberOrEmpty(modelValue.gamesToDraft)"
+              @input="updateGamesToDraft"
+              :disabled="started"
+              class="form-control number-input"
+              :aria-describedby="`gamesToDraft-${idSuffix}-error`" />
+            <span :id="`gamesToDraft-${idSuffix}-error`" class="text-danger">{{ errors[0] }}</span>
+          </ValidationField>
+        </div>
+        <dl v-if="counterPicksFromSlots" class="label-value-list">
+          <div>
+            <dt>Counter Picks to Draft:</dt>
+            <dd>{{ modelValue.counterPicksToDraft }}</dd>
+          </div>
+        </dl>
+        <div v-else-if="!fixedCounts" class="mb-3">
+          <label :for="`counterPicksToDraft-${idSuffix}`" class="form-label">Counter Picks to Draft</label>
+          <ValidationField
+            v-slot="{ errors }"
+            :model-value="numberOrEmpty(modelValue.counterPicksToDraft)"
+            :name="`counterPicksToDraft-${idSuffix}`"
+            label="Counter Picks to Draft"
+            :rules="`required|min_value:0|max_value:${counterPicksToDraftLimit(modelValue)}|integer`">
+            <input
+              :id="`counterPicksToDraft-${idSuffix}`"
+              type="number"
+              :value="numberOrEmpty(modelValue.counterPicksToDraft)"
+              @input="updateCounterPicksToDraft"
+              :disabled="started"
+              class="form-control number-input"
+              :aria-describedby="`counterPicksToDraft-${idSuffix}-error`" />
+            <span :id="`counterPicksToDraft-${idSuffix}-error`" class="text-danger">{{ errors[0] }}</span>
+          </ValidationField>
+        </div>
       </div>
-      <div v-if="!fixedCounts" class="mb-3">
-        <label :for="`counterPicksToDraft-${idSuffix}`" class="form-label">Counter Picks to Draft</label>
-        <ValidationField
-          v-slot="{ errors }"
-          :model-value="numberOrEmpty(modelValue.counterPicksToDraft)"
-          :name="`counterPicksToDraft-${idSuffix}`"
-          label="Counter Picks to Draft"
-          :rules="`required|min_value:0|max_value:${counterPicksToDraftLimit(modelValue)}|integer`">
-          <input
-            :id="`counterPicksToDraft-${idSuffix}`"
-            type="number"
-            :value="numberOrEmpty(modelValue.counterPicksToDraft)"
-            @input="updateCounterPicksToDraft"
-            :disabled="started"
-            class="form-control number-input"
-            :aria-describedby="`counterPicksToDraft-${idSuffix}-error`" />
-          <span :id="`counterPicksToDraft-${idSuffix}-error`" class="text-danger">{{ errors[0] }}</span>
-        </ValidationField>
-      </div>
+      <slot name="slots"></slot>
     </div>
 
     <div class="draft-styles mb-3">
@@ -143,6 +158,9 @@ export default defineComponent({
     dateRequired: { type: Boolean, required: true },
     // A One Shot league drafts its whole roster.
     fixedCounts: { type: Boolean, default: false },
+    // Where the draft has been given its slots, which are counted.
+    gamesFromSlots: { type: Boolean },
+    counterPicksFromSlots: { type: Boolean },
     // For a draft of only counter picks.
     allowNoGames: { type: Boolean, default: false },
     explainStyles: { type: Boolean, default: false },
@@ -206,6 +224,15 @@ export default defineComponent({
 .draft-fields {
   --form-column-min: 14.5rem;
   column-gap: 2rem;
+}
+
+@media (min-width: 992px) {
+  .beside-slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+    align-items: start;
+  }
 }
 
 .draft-style-columns {

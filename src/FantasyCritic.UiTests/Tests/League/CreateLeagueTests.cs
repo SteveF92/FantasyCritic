@@ -141,40 +141,26 @@ public sealed class CreateLeagueTests : UiTestBase
     }
 
     /// <summary>
-    /// A slot names its draft by number, which changes when an earlier draft is removed. A draft with slots can't be.
+    /// A slot names its draft by number, which changes when an earlier draft is removed.
     /// </summary>
     [Test]
-    public async Task SlotsTiedToDraftsStayWithThemWhenADraftIsRemoved()
+    public async Task SlotsSentToAnotherDraftStayWithItWhenADraftIsRemoved()
     {
         var (page, user, leagueName, year) = await StartAsync("Multi Draft");
-        // The slots start out tied to the default drafts.
-        await page.GetByRole(AriaRole.Button, new() { Name = "Clear all Special Requirements" }).ClickAsync();
         await Ui.NextStepAsync(page, Draft);
         await page.GetByRole(AriaRole.Button, new() { Name = "+ Add Another Draft" }).ClickAsync();
         await page.Locator("#draftName-1").FillAsync("Doomed Draft");
         await page.Locator("#draftName-2").FillAsync("Fall Draft");
-        // Without bids, the drafts left have to fill the roster.
-        await page.Locator("#gamesToDraft-2").FillAsync(await page.Locator("#gamesToDraft-1").InputValueAsync());
-        await page.Locator("#counterPicksToDraft-2").FillAsync(await page.Locator("#counterPicksToDraft-1").InputValueAsync());
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Previous Step" }).ClickAsync();
-        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Roster);
-        await page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Tie this Slot to a Draft") }).ClickAsync();
-        await TieSlotAsync("Game 1", "Doomed Draft");
-        await TieSlotAsync("Game 2", "Fall Draft");
-        await Expect(page.Locator("[data-icon='compass-drafting']")).ToHaveCountAsync(2);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Game 1: Fall Draft", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Game 2: Fall Draft", Exact = true }).ClickAsync();
+        var fallDraftSection = page.GetByRole(AriaRole.Group, new() { Name = "Draft 3", Exact = true });
+        await Expect(fallDraftSection.GetByRole(AriaRole.Row).Filter(new() { HasText = "Game" })).ToHaveCountAsync(2);
 
-        await Ui.NextStepAsync(page, Draft);
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Remove Draft 2" })).ToBeDisabledAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Previous Step" }).ClickAsync();
-        await TieSlotAsync("Game 1", "None");
-        await Ui.NextStepAsync(page, Draft);
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Remove Draft 3" })).ToBeDisabledAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Remove Draft 2" }).ClickAsync();
         await Expect(page.Locator("#draftName-1")).ToHaveValueAsync("Fall Draft");
-
-        await Ui.GoToStepAsync(page, Review);
-        await Expect(page.Locator("[data-icon='lock']")).ToHaveCountAsync(1);
+        // Without bids, the drafts left have to fill the roster, counter picks included.
+        await page.Locator("#counterPicksToDraft-1").FillAsync("1");
         await CreateAsTestLeagueAsync(page, leagueName, year);
 
         var leagueYear = await user.Session.League.GetLeagueYearAsync(LeagueIDFrom(page), year, null);
@@ -183,14 +169,9 @@ public sealed class CreateLeagueTests : UiTestBase
         using (Assert.EnterMultipleScope())
         {
             Assert.That(leagueYear.Drafts, Has.Count.EqualTo(2));
-            Assert.That(tiedDrafts[1], Is.EqualTo(fallDraft.DraftID));
-            Assert.That(tiedDrafts.Where(draftID => draftID is not null), Has.Exactly(1).Items);
-        }
-
-        async Task TieSlotAsync(string slot, string draft)
-        {
-            await page.GetByRole(AriaRole.Button, new() { Name = slot, Exact = true }).ClickAsync();
-            await page.Locator("#slotDraft").SelectOptionAsync(new SelectOptionValue { Label = draft });
+            Assert.That(fallDraft.GamesToDraft, Is.EqualTo(2));
+            Assert.That(tiedDrafts.Take(2), Is.All.EqualTo(fallDraft.DraftID));
+            Assert.That(tiedDrafts.Skip(2), Is.All.Null);
         }
     }
 

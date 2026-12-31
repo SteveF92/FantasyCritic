@@ -1,5 +1,6 @@
 import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueYearSettingsRequest } from '@/api/clients';
 import type { SlotDraft } from '@/types/vueTypes';
+import { divideAcrossDrafts } from '@/utilities/slotDrafts';
 import { applySlotPresets, computeSpecialSlots, fewestGamesPerDraft, splitCounterPicksAcrossDrafts, splitGamesAcrossDrafts } from '@/utilities/slotPresets';
 
 export type GameMode = 'Standard' | 'Multi Draft' | 'One Shot';
@@ -162,7 +163,8 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
       standardGameDraftOrderMode: 'Snake',
       counterPickDraftOrderMode: counterPicksPerDraft[index] > 0 ? getDefaultCounterPickDraftOrderMode(counterPicksPerDraft[index]) : 'Snake'
     }));
-    settings.slots = applySlotPresets(settings.slots, experienceLevel === 'Beginner' ? ['Draft'] : ['Tags', 'Draft'], year, numberOfDrafts);
+    const standardGameSlots = divideAcrossDrafts(settings.slots.standardGameSlots, getGamesPerDraft(drafts));
+    settings.slots = applySlotPresets({ ...settings.slots, standardGameSlots }, experienceLevel === 'Beginner' ? [] : ['Tags'], year, true);
   } else if (gameMode === 'One Shot') {
     drafts = [buildOneShotDraft(standardGames, counterPicks)];
   } else {
@@ -205,6 +207,10 @@ const fewestGamesInFirstDraft: Record<ExperienceLevel, number> = { Beginner: 4, 
 
 function getFewestGamesForDrafts(numberOfDrafts: number, experienceLevel: ExperienceLevel): number {
   return fewestGamesInFirstDraft[experienceLevel] + fewestGamesPerDraft * (numberOfDrafts - 1);
+}
+
+export function getGamesPerDraft(drafts: Pick<DraftSettingsRequest, 'gamesToDraft'>[]): number[] {
+  return drafts.map((draft) => draft.gamesToDraft);
 }
 
 export function getDefaultDraftName(draftIndex: number): string {

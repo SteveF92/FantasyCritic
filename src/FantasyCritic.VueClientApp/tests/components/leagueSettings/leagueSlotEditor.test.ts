@@ -617,18 +617,18 @@ describe('leagueSlotEditor', () => {
     expect(rowIcons()).toEqual(['compass-drafting']);
   });
 
-  it('offers no dates in a One Shot league, except to a slot that already has one', async () => {
+  it('offers no opening or closing dates when they are hidden, except to a slot that already has one', async () => {
     const wrapper = mountEditor(true, [], { ...slots, standardGameSlots: [slots.standardGameSlots[0], slotRequest({ cannotBeFilledStartingOnDate: '2027-08-01' })] });
-    await wrapper.setProps({ oneShotLeague: true });
+    await wrapper.setProps({ hideFillDates: true });
     expect(wrapper.find('#slotOpeningDate').exists()).toBe(false);
 
     await wrapper.findAll('.slot-button')[1].trigger('click');
     expect(wrapper.find('#slotClosingDate').exists()).toBe(true);
   });
 
-  it('sets and clears the dates a game must release between, also in a One Shot league', async () => {
+  it('sets and clears the dates a game must release between, also without opening and closing dates', async () => {
     const wrapper = mountEditor(true);
-    await wrapper.setProps({ oneShotLeague: true });
+    await wrapper.setProps({ hideFillDates: true });
     const [minimum, maximum] = [wrapper.find('#slotMinimumReleaseDate'), wrapper.find('#slotMaximumReleaseDate')];
     await minimum.setValue('2027-07-01');
     await maximum.setValue('2027-09-30');

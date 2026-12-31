@@ -60,7 +60,7 @@
                     :counter-pick="row.leagueSlot.counterPick"
                     :year="year"
                     :drafts="drafts"
-                    :one-shot-league="oneShotLeague"
+                    :hide-fill-dates="hideFillDates"
                     :can-move-up="row.index > 0"
                     :can-move-down="row.index < getList(row).length - 1"
                     :can-duplicate="canAddTo(getListName(row))"
@@ -99,7 +99,7 @@
         :counter-pick="row.leagueSlot.counterPick"
         :year="year"
         :drafts="drafts"
-        :one-shot-league="oneShotLeague"
+        :hide-fill-dates="hideFillDates"
         :can-move-up="row.index > 0"
         :can-move-down="row.index < getList(row).length - 1"
         :can-duplicate="canAddTo(getListName(row))"
@@ -127,6 +127,7 @@ import { counterPicksLimit, maxStandardGames } from '@/utilities/leagueSettingsV
 import {
   closesBeforeYear,
   combinesDraftWithDates,
+  copyAllButDraft,
   copySlotOptions,
   customScoresAreExplained,
   duplicateSlot,
@@ -228,7 +229,7 @@ export default defineComponent({
     modelValue: { type: Object as PropType<LeagueSlotListsRequest>, required: true },
     year: { type: Number, required: true },
     drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] },
-    oneShotLeague: { type: Boolean }
+    hideFillDates: { type: Boolean }
   },
   emits: {
     'update:modelValue': (_value: LeagueSlotListsRequest) => true
@@ -319,7 +320,8 @@ export default defineComponent({
       if (!this.copying || !this.shownRow) {
         this.selectRow(row);
       } else if (!row.removed && row.key !== this.shownRow.key) {
-        this.updateSlot(row, copySlotOptions(row.slot, this.shownRow.slot, this.copying));
+        const copiesAllButDraft = this.copying === 'All' && this.drafts.length < 2;
+        this.updateSlot(row, copiesAllButDraft ? copyAllButDraft(row.slot, this.shownRow.slot) : copySlotOptions(row.slot, this.shownRow.slot, this.copying));
       }
     },
     selectRow(row: SlotRow): void {

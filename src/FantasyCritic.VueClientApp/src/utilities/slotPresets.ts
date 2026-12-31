@@ -1,12 +1,14 @@
 import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel } from '@/api/clients';
 import type { SlotOptionGroupName } from '@/types/vueTypes';
+import { isSame } from '@/utilities/editLeagueForm';
 import type { ExperienceLevel } from '@/utilities/leagueCreationPresets';
-import { copySlotOptions, newSlotRequest } from '@/utilities/leagueSlots';
+import { copyAllButDraft, copySlotOptions, newSlotRequest } from '@/utilities/leagueSlots';
+import { countSlotsPerDraft, divideAcrossDrafts, getDraftNumber } from '@/utilities/slotDrafts';
 
 // Each is named after the kind of slot option it sets.
-export type SlotPreset = Extract<SlotOptionGroupName, 'Tags' | 'ReleaseDates' | 'Draft' | 'FillDates'>;
+export type SlotPreset = Extract<SlotOptionGroupName, 'Tags' | 'ReleaseDates' | 'FillDates'>;
 
-const presetGroups: SlotPreset[] = ['Tags', 'ReleaseDates', 'Draft', 'FillDates'];
+const presetGroups: SlotPreset[] = ['Tags', 'ReleaseDates', 'FillDates'];
 
 export function computeSpecialSlots(standardGames: number, experienceLevel: ExperienceLevel): LeagueSlotRequirementsViewModel[] {
   if (experienceLevel === 'Beginner') return [];
@@ -104,15 +106,23 @@ function addFranchises(slots: number, franchises: number): string[][] {
   return Array.from({ length: slots }, (_slot, index) => (index < slots - franchises ? [] : franchiseTags));
 }
 
-// The expansion pack is in the first draft and the remake in the second. A third of a draft's other slots, rounded down,
-// are new gaming franchises, which leaves at least two regular slots for each.
-function getTagsByDraft(count: number, draftSizes: number[]): string[][] {
-  const { otherTags } = getStandardTags(count);
-  return draftSizes.flatMap((size, draft) => {
-    const draftTags = otherTags.slice(draft, draft + 1);
-    const remaining = size - draftTags.length;
-    return [...addFranchises(remaining, Math.floor(remaining / 3)), ...draftTags];
+// The expansion pack is in the first draft and the remake in the second, if they have room. A third of a draft's other
+// slots, rounded down, are new gaming franchises, which leaves at least two regular slots for each.
+function getTagsByDraft(slots: LeagueSlotRequest[]): string[][] {
+  const draftNumbers = slots.map(getDraftNumber);
+  const drafts = [...new Set(draftNumbers)].map((draftNumber) => ({ draftNumber, slots: draftNumbers.filter((other) => other === draftNumber).length, otherTags: [] as string[][] }));
+  getStandardTags(slots.length).otherTags.forEach((tags, index) => {
+    const draftsWithRoom = drafts.filter((draft) => draft.otherTags.length < draft.slots);
+    (draftsWithRoom.find((draft) => draft.draftNumber === index + 1) ?? draftsWithRoom[0]).otherTags.push(tags);
   });
+
+  const tagsByDraft = new Map(
+    drafts.map((draft) => {
+      const remaining = draft.slots - draft.otherTags.length;
+      return [draft.draftNumber, [...addFranchises(remaining, Math.floor(remaining / 3)), ...draft.otherTags]];
+    })
+  );
+  return draftNumbers.map((draftNumber) => tagsByDraft.get(draftNumber)!.shift()!);
 }
 
 // What a standard league requires, with its new gaming franchises spread over the parts.
@@ -129,28 +139,21 @@ function getStandardTags(count: number): { franchises: number; otherTags: string
 }
 
 // Sets up the game slots for all of the chosen presets together. The options of a preset that isn't chosen are cleared,
-// and those that no preset sets stay as they are. Draft and FillDates are for different leagues, as no slot can have both.
-export function applySlotPresets(slots: LeagueSlotListsRequest, presets: SlotPreset[], year: number, numberOfDrafts: number): LeagueSlotListsRequest {
+// and those that no preset sets stay as they are. With several drafts, each has its own mix of tags.
+export function applySlotPresets(slots: LeagueSlotListsRequest, presets: SlotPreset[], year: number, severalDrafts: boolean): LeagueSlotListsRequest {
   const count = slots.standardGameSlots.length;
-  const usesDrafts = presets.includes('Draft');
   const usesQuarters = presets.includes('ReleaseDates') || presets.includes('FillDates');
-
-  const draftSizes = usesDrafts ? splitGamesAcrossDrafts(count, numberOfDrafts) : [count];
-  const standardTags = usesDrafts ? getTagsByDraft(count, draftSizes) : getTagsByPart(count, usesQuarters ? splitAcrossQuarters : (total) => [total]);
+  const standardTags = severalDrafts ? getTagsByDraft(slots.standardGameSlots) : getTagsByPart(count, usesQuarters ? splitAcrossQuarters : (total) => [total]);
   const tagsOfEachSlot = presets.includes('Tags') ? standardTags : standardTags.map((): string[] => []);
   // The expansion pack and the remake never get dates.
   const isDated = (tags: string[]) => tags.length === 0 || tags === franchiseTags;
   const quartersToGive = getPartOfEachSlot(splitAcrossQuarters(tagsOfEachSlot.filter(isDated).length));
   const quarterOfEachSlot = tagsOfEachSlot.map((tags) => (isDated(tags) ? quartersToGive.shift() : undefined));
-  const draftOfEachSlot = getPartOfEachSlot(draftSizes);
   const quarters = getQuarters(year);
 
   const standardGameSlots = slots.standardGameSlots.map((slot, index) => {
-    const draft = draftOfEachSlot[index];
     const options: LeagueSlotRequest = {
       ...newSlotRequest(),
-      // Nothing waits for the first draft.
-      opensStartingWithDraftNumber: draft > 0 ? draft + 1 : undefined,
       requirements: { requiredTags: tagsOfEachSlot[index], bannedTags: [] }
     };
     const quarter = quarterOfEachSlot[index];
@@ -176,8 +179,6 @@ function describeOptions(slots: LeagueSlotRequest[], group: SlotPreset): string 
         return [requirements.requiredTags.toSorted().join(), requirements.bannedTags.toSorted().join()];
       case 'ReleaseDates':
         return [requirements.mustBeReleasedAfterOrOnDate, requirements.mustBeReleasedBeforeOrOnDate];
-      case 'Draft':
-        return [slot.opensStartingWithDraftNumber];
       case 'FillDates':
         return [slot.canBeFilledStartingOnDate, slot.cannotBeFilledStartingOnDate];
     }
@@ -187,19 +188,33 @@ function describeOptions(slots: LeagueSlotRequest[], group: SlotPreset): string 
 }
 
 // The presets that the slots are already set up for.
-export function getMatchingPresets(slots: LeagueSlotListsRequest, year: number, numberOfDrafts: number): SlotPreset[] {
+export function getMatchingPresets(slots: LeagueSlotListsRequest, year: number, severalDrafts: boolean): SlotPreset[] {
   const matches = (preset: SlotPreset, presets: SlotPreset[]) => {
     const current = describeOptions(slots.standardGameSlots, preset);
-    return !!current && current === describeOptions(applySlotPresets(slots, presets, year, numberOfDrafts).standardGameSlots, preset);
+    return !!current && current === describeOptions(applySlotPresets(slots, presets, year, severalDrafts).standardGameSlots, preset);
   };
-  // The drafts decide which tags there are, and the tags which slots have dates.
-  const drafts: SlotPreset[] = matches('Draft', ['Draft']) ? ['Draft'] : [];
-  const tags: SlotPreset[] = matches('Tags', ['Tags', ...drafts]) ? ['Tags'] : [];
-  const dates = (['ReleaseDates', 'FillDates'] as const).filter((preset) => matches(preset, [...tags, ...drafts, preset]));
-  return [...drafts, ...tags, ...dates];
+  // The tags decide which slots have dates.
+  const tags: SlotPreset[] = matches('Tags', ['Tags']) ? ['Tags'] : [];
+  return [...tags, ...presetGroups.filter((preset) => preset !== 'Tags' && matches(preset, [...tags, preset]))];
+}
+
+const multiDraftPresets: SlotPreset[][] = [[], ['Tags'], ['ReleaseDates'], ['Tags', 'ReleaseDates']];
+
+// After the roster of a league with several drafts has changed size, gives each draft its mix of tags again, unless
+// someone has customized the slots.
+export function keepPresets(slots: LeagueSlotListsRequest, resizedSlots: LeagueSlotListsRequest, year: number): LeagueSlotListsRequest {
+  const plainSlots = clearSlotOptions(slots);
+  const applied = multiDraftPresets.find((presets) => isSame(applySlotPresets(plainSlots, presets, year, true).standardGameSlots, slots.standardGameSlots));
+  if (!applied) {
+    return resizedSlots;
+  }
+  // Keeps each draft's slots together. The new ones went where the last regular slot was.
+  const slotsPerDraft = countSlotsPerDraft(resizedSlots.standardGameSlots, Math.max(...resizedSlots.standardGameSlots.map(getDraftNumber)));
+  const standardGameSlots = divideAcrossDrafts(resizedSlots.standardGameSlots, slotsPerDraft);
+  return applySlotPresets({ ...resizedSlots, standardGameSlots }, applied, year, true);
 }
 
 export function clearSlotOptions(slots: LeagueSlotListsRequest): LeagueSlotListsRequest {
-  const clear = (slot: LeagueSlotRequest) => copySlotOptions(slot, newSlotRequest(), 'All');
+  const clear = (slot: LeagueSlotRequest) => copyAllButDraft(slot, newSlotRequest());
   return { standardGameSlots: slots.standardGameSlots.map(clear), counterPickSlots: slots.counterPickSlots.map(clear) };
 }

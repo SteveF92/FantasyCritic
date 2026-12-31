@@ -1,4 +1,4 @@
-import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 
 export const maxStandardGames = 50;
@@ -32,6 +32,10 @@ export function emptyDraftProblem(draft: { name: string; gamesToDraft: number; c
   return `Draft '${draft.name.trim()}': must draft at least one game.`;
 }
 
+export function hasTooManyCounterPicks(draft: Pick<DraftSettingsRequest, 'gamesToDraft' | 'counterPicksToDraft' | 'counterPicksMustBeFromThisDraft'>): boolean {
+  return draft.counterPicksMustBeFromThisDraft && draft.counterPicksToDraft > draft.gamesToDraft;
+}
+
 export function totalGamesToDraft(drafts: DraftGames[]): number {
   return drafts.reduce((sum, draft) => sum + (draft.gamesToDraft || 0), 0);
 }
@@ -41,6 +45,36 @@ export function totalGamesToDraft(drafts: DraftGames[]): number {
 export function tooManyGamesToDraft(drafts: DraftGames[], standardGames: number, openSlots = 0): boolean {
   const gamesLeftToDraft = totalGamesToDraft(drafts.filter((draft) => !draft.playStarted));
   return totalGamesToDraft(drafts) > standardGames && gamesLeftToDraft > openSlots;
+}
+
+// A draft with more games or counter picks than slots that are open by then, which the server won't start.
+export interface SlotShortage {
+  draftNumber: number;
+  counterPick: boolean;
+  toDraft: number;
+  openSlots: number;
+}
+
+type DraftCounts = Pick<DraftSettingsRequest, 'gamesToDraft' | 'counterPicksToDraft'>;
+
+// For a league that hasn't drafted yet, so every slot is empty. The drafts before one are taken to fill their slots first.
+export function findSlotShortages(slots: LeagueSlotListsRequest, drafts: DraftCounts[]): SlotShortage[] {
+  return [false, true].flatMap((counterPick) => {
+    const slotList = counterPick ? slots.counterPickSlots : slots.standardGameSlots;
+    // Then the drafts themselves don't fit the roster, however its slots are divided.
+    if (!counterPick && totalGamesToDraft(drafts) > slotList.length) {
+      return [];
+    }
+
+    let filledSlots = 0;
+    return drafts.flatMap((draft, index) => {
+      const draftNumber = index + 1;
+      const toDraft = (counterPick ? draft.counterPicksToDraft : draft.gamesToDraft) || 0;
+      const openSlots = slotList.filter((slot) => (slot.opensStartingWithDraftNumber ?? 1) <= draftNumber).length - filledSlots;
+      filledSlots += Math.min(toDraft, openSlots);
+      return toDraft > openSlots ? [{ draftNumber, counterPick, toDraft, openSlots }] : [];
+    });
+  });
 }
 
 export function bidsStopAtNextDraft(settings: Pick<SettingsToCheck, 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft'>): boolean {

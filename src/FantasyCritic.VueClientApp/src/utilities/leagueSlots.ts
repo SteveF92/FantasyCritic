@@ -233,15 +233,15 @@ export function newSlotRequest(): LeagueSlotRequest {
   };
 }
 
-export function getTiedDraftNumbers({ standardGameSlots, counterPickSlots }: LeagueSlotListsRequest): number[] {
-  return [...standardGameSlots, ...counterPickSlots].flatMap((slot) => slot.opensStartingWithDraftNumber ?? []);
-}
-
-// The drafts after a removed one each move up a number, and take their slots with them. A draft with slots can't be removed.
+// The slots of a removed draft no longer wait for one. The drafts after it each move up a number, and take their slots
+// with them.
 export function followRemovedDraft(slots: LeagueSlotListsRequest, removedDraftNumber: number): LeagueSlotListsRequest {
   const follow = (slot: LeagueSlotRequest): LeagueSlotRequest => {
     const draftNumber = slot.opensStartingWithDraftNumber;
-    return draftNumber && draftNumber > removedDraftNumber ? { ...slot, opensStartingWithDraftNumber: draftNumber - 1 } : slot;
+    if (!draftNumber || draftNumber < removedDraftNumber) {
+      return slot;
+    }
+    return { ...slot, opensStartingWithDraftNumber: draftNumber === removedDraftNumber ? undefined : draftNumber - 1 };
   };
   return { standardGameSlots: slots.standardGameSlots.map(follow), counterPickSlots: slots.counterPickSlots.map(follow) };
 }
@@ -276,6 +276,11 @@ export function copySlotOptions(slot: LeagueSlotRequest, source: LeagueSlotReque
     case 'CustomScores':
       return { ...slot, usesCustomScores: source.usesCustomScores };
   }
+}
+
+// For where the draft a slot goes with isn't shown as one of its options.
+export function copyAllButDraft(slot: LeagueSlotRequest, source: LeagueSlotRequest): LeagueSlotRequest {
+  return { ...copySlot(source, slot.leagueSlotID), opensStartingWithDraftNumber: slot.opensStartingWithDraftNumber };
 }
 
 // A saved slot that the next save will remove, and where it was: after another saved slot, or at the start, and then
@@ -334,25 +339,31 @@ function isEdited(slot: LeagueSlotRequest): boolean {
   return hasOwnRules(slot) || [slot.slotName, slot.slotShortName, slot.slotDescription, slot.slotColor].some((value) => !!value);
 }
 
+// Whether the slot differs from others in anything but the draft it goes with.
+export function isCustomized(slot: LeagueSlotRequest): boolean {
+  return isEdited({ ...slot, opensStartingWithDraftNumber: undefined });
+}
+
 // The slots that aren't saved yet go before the ones that are. Of those, the slots nobody has edited go first, then the
 // ones without requirements, then the ones with them.
-function removeLastSlot(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
+function removeLastSlot(slots: LeagueSlotRequest[], ignoresDrafts: boolean): LeagueSlotRequest[] {
   const allSaved = slots.every(isSaved);
   const findLast = (matches: (slot: LeagueSlotRequest) => boolean) => slots.findLastIndex((slot) => (allSaved || !isSaved(slot)) && matches(slot));
-  const lastUnedited = findLast((slot) => !isEdited(slot));
+  const lastUnedited = findLast((slot) => !(ignoresDrafts ? isCustomized(slot) : isEdited(slot)));
   const lastRegular = findLast((slot) => !slotHasRequirements(slot.requirements));
   const removeAt = [lastUnedited, lastRegular, findLast(() => true)].find((index) => index >= 0);
   return slots.filter((_slot, index) => index !== removeAt);
 }
 
-export function resizeSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[] {
+// Ignores drafts where nobody has tied the slots to them by hand.
+export function resizeSlots(slots: LeagueSlotRequest[], count: number, ignoresDrafts = false): LeagueSlotRequest[] {
   if (count >= slots.length) {
     return addSlots(slots, count - slots.length);
   }
 
   let remaining = slots;
   while (remaining.length > count) {
-    remaining = removeLastSlot(remaining);
+    remaining = removeLastSlot(remaining, ignoresDrafts);
   }
   return remaining;
 }

@@ -294,7 +294,7 @@ export default defineComponent({
     year: { type: Number, required: true },
     counterPick: { type: Boolean },
     drafts: { type: Array as PropType<SlotDraft[]>, required: true },
-    oneShotLeague: { type: Boolean },
+    hideFillDates: { type: Boolean },
     canMoveUp: { type: Boolean },
     canMoveDown: { type: Boolean },
     canDuplicate: { type: Boolean },
@@ -356,9 +356,9 @@ export default defineComponent({
         this.$emit('update:modelValue', { ...this.modelValue, opensStartingWithDraftNumber: draftNumber ?? undefined });
       }
     },
-    // A One Shot league fills every slot in its draft. A date set before it became one still shows, so it can be cleared.
+    // A date set before, such as before a league became One Shot, still shows, so it can be cleared.
     showsOpenAndCloseDates(): boolean {
-      return !this.oneShotLeague || this.hasFillDates;
+      return !this.hideFillDates || this.hasFillDates;
     },
     // Neither selector offers the other's tags, but a slot may already have been saved this way.
     requiredAndBannedTags(): MasterGameTagViewModel[] {

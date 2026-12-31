@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computePreset } from '@/utilities/leagueCreationPresets';
-import { clearSlotOptions } from '@/utilities/slotPresets';
+import { computePreset, computeSlots } from '@/utilities/leagueCreationPresets';
 import { getEmptySlotStatus } from '@/utilities/leagueSlots';
 import { buildModelPublisher, countRosterSplit } from '@/utilities/modelPublisher';
 
@@ -73,7 +72,7 @@ describe('buildModelPublisher', () => {
 describe('slots tied to a draft', () => {
   it('are locked until that draft, and have every standard slot just numbered', () => {
     const { settings, drafts } = computePreset('Multi Draft', 'Beginner', 8, 2027);
-    const { standardGameSlots, counterPickSlots } = clearSlotOptions(settings.slots);
+    const { standardGameSlots, counterPickSlots } = computeSlots(8, 1, 'Beginner');
     const lastIndex = standardGameSlots.length - 1;
     const tied = standardGameSlots.with(lastIndex, { ...standardGameSlots[lastIndex], opensStartingWithDraftNumber: 2 });
     const named = drafts.with(1, { ...drafts[1], name: 'Summer Draft', scheduledDate: '2027-06-15', gamesToDraft: 1 });

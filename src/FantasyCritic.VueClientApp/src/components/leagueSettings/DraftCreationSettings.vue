@@ -10,6 +10,14 @@
       class="draft-section"
       :role="modelValue.length > 1 ? 'group' : undefined"
       :aria-label="modelValue.length > 1 ? `Draft ${index + 1}` : undefined">
+      <b-alert v-for="shortage in getSlotShortages(index)" :key="String(shortage.counterPick)" variant="warning" class="slot-shortage" :model-value="true">
+        <template v-if="shortage.counterPick">STEVEWRITES {{ shortage.toDraft }} {{ shortage.openSlots }}</template>
+        <template v-else>STEVEWRITES {{ shortage.toDraft }} {{ shortage.openSlots }}</template>
+      </b-alert>
+      <b-alert v-if="divided.standardGameSlots && getEmptyDraftProblem(index)" variant="warning" class="draft-problem" :model-value="true">{{ getEmptyDraftProblem(index) }}</b-alert>
+      <b-alert v-else-if="divided.counterPickSlots && hasTooManyCounterPicks(draft)" variant="warning" class="draft-problem" :model-value="true">
+        Draft '{{ draftNames[index] }}': can't have more drafted counter picks than drafted games if they must come from this draft.
+      </b-alert>
       <div v-if="modelValue.length > 1" class="mb-3">
         <label :for="`draftName-${index}`" class="form-label">Draft Name</label>
         <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" @change="restoreBlankDraftName(index)" class="form-control" />
@@ -22,18 +30,24 @@
         :first-draft="index === 0"
         :date-required="!isScheduledDateOptional(index)"
         :fixed-counts="gameMode === 'One Shot'"
+        :games-from-slots="divided.standardGameSlots"
+        :counter-picks-from-slots="divided.counterPickSlots"
         :explain-styles="index === 0"
         @update:model-value="(changed) => updateDraft(index, changed)"
-        @update:styles-unlocked="(unlocked) => (unlockedDraftStyles[index] = unlocked)"></draftFields>
+        @update:styles-unlocked="(unlocked) => (unlockedDraftStyles[index] = unlocked)">
+        <template v-if="getSlots(index + 1).length > 0" #slots>
+          <draftSlotList :slots="getSlots(index + 1)" :draft-number="index + 1" :draft-names="draftNames" :offers-pickup="offersPickup" @send="sendSlot"></draftSlotList>
+        </template>
+      </draftFields>
 
       <div v-if="canRemoveDraft(index)">
-        <b-button size="sm" variant="outline-danger" :disabled="hasTiedSlots(index)" :aria-describedby="hasTiedSlots(index) ? `draftHasSlots-${index}` : undefined" @click="removeDraft(index)">
-          Remove Draft {{ index + 1 }}
-        </b-button>
-        <p v-if="hasTiedSlots(index)" :id="`draftHasSlots-${index}`" class="mt-2 mb-0">
-          This draft has slots tied to it, so it cannot be removed. On the Roster step, either delete the linked slots, or untie them from this draft, and then you'll be able to delete this draft.
-        </p>
+        <b-button size="sm" variant="outline-danger" @click="removeDraft(index)">Remove Draft {{ index + 1 }}</b-button>
       </div>
+    </div>
+
+    <div v-if="offersPickup && getSlots(pickupDraftNumber).length > 0" class="draft-section pickup-section" role="group" aria-label="Pickup Games">
+      <h3>Pickup Games</h3>
+      <draftSlotList :slots="getSlots(pickupDraftNumber)" :draft-number="pickupDraftNumber" :draft-names="draftNames" offers-pickup @send="sendSlot"></draftSlotList>
     </div>
 
     <div v-if="showAddButton">
@@ -45,15 +59,19 @@
 <script lang="ts">
 import { defineComponent, toRaw, type PropType } from 'vue';
 
-import type { DraftSettingsRequest } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueSlotListsRequest } from '@/api/clients';
 import { getDefaultDraft, getDefaultDraftName, usesDefaultDraftOrderModes, type GameMode } from '@/utilities/leagueCreationPresets';
-import { tooManyGamesToDraft, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
+import { emptyDraftProblem, hasTooManyCounterPicks, tooManyGamesToDraft, totalGamesToDraft, type SlotShortage } from '@/utilities/leagueSettingsValidation';
+import { slotsDecideNumbers } from '@/utilities/slotAssignments';
+import { getDraftNumber, pickupDraftNumber } from '@/utilities/slotDrafts';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
+import DraftSlotList, { type DraftSlot } from '@/components/leagueSettings/draftSlotList.vue';
 
 interface DraftCreationSettingsData {
   // One per draft. While a draft's styles are locked, they follow its number of counter picks.
   unlockedDraftStyles: boolean[];
   lastSentDrafts: DraftSettingsRequest[];
+  lastSentSlot: Pick<DraftSlot, 'listName' | 'index'> | undefined;
 }
 
 function hasOwnDraftStyles(draft: DraftSettingsRequest): boolean {
@@ -63,7 +81,11 @@ function hasOwnDraftStyles(draft: DraftSettingsRequest): boolean {
 export default defineComponent({
   name: 'DraftCreationSettings',
   components: {
-    DraftFields
+    DraftFields,
+    DraftSlotList
+  },
+  setup() {
+    return { pickupDraftNumber };
   },
   props: {
     modelValue: { type: Array as PropType<DraftSettingsRequest[]>, required: true },
@@ -71,17 +93,22 @@ export default defineComponent({
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
     editMode: { type: Boolean, default: false },
     bidsOnlyBeforeNextScheduledDraft: { type: Boolean, default: false },
-    // The drafts that slots are locked until, which have to be untied before their draft can go.
-    tiedDraftNumbers: { type: Array as PropType<number[]>, default: () => [] }
+    slotShortages: { type: Array as PropType<SlotShortage[]>, default: () => [] },
+    // For a league with several drafts, to choose which of its slots go with each. Slots that are all alike are only counted.
+    slots: { type: Object as PropType<LeagueSlotListsRequest>, default: undefined },
+    // Without bids, only the drafts fill slots.
+    offersPickup: { type: Boolean }
   },
   emits: {
     'update:modelValue': (_value: DraftSettingsRequest[]) => true,
-    removeDraft: (_draftNumber: number) => true
+    removeDraft: (_draftNumber: number) => true,
+    sendSlot: (_listName: keyof LeagueSlotListsRequest, _index: number, _draftNumber: number) => true
   },
   data(): DraftCreationSettingsData {
     return {
       unlockedDraftStyles: this.modelValue.map(hasOwnDraftStyles),
-      lastSentDrafts: []
+      lastSentDrafts: [],
+      lastSentSlot: undefined
     };
   },
   computed: {
@@ -93,6 +120,14 @@ export default defineComponent({
         this.lastSentDrafts = newValue;
         this.$emit('update:modelValue', newValue);
       }
+    },
+    draftNames(): string[] {
+      return this.modelValue.map((draft, index) => draft.name?.trim() || getDefaultDraftName(index));
+    },
+    // Whether each list's slots are given to the drafts one by one.
+    divided(): Record<keyof LeagueSlotListsRequest, boolean> {
+      const { standardGameSlots = [], counterPickSlots = [] } = this.slots ?? {};
+      return { standardGameSlots: slotsDecideNumbers(standardGameSlots), counterPickSlots: slotsDecideNumbers(counterPickSlots) };
     },
     tooManyGames(): boolean {
       return tooManyGamesToDraft(this.modelValue, this.standardGames);
@@ -111,7 +146,23 @@ export default defineComponent({
     }
   },
   methods: {
+    hasTooManyCounterPicks,
     totalGamesToDraft,
+    getEmptyDraftProblem(index: number): string | null {
+      return emptyDraftProblem({ ...this.modelValue[index], name: this.draftNames[index] });
+    },
+    getSlots(draftNumber: number): DraftSlot[] {
+      const lists = (['standardGameSlots', 'counterPickSlots'] as const).filter((listName) => this.divided[listName]);
+      return lists.flatMap((listName) =>
+        this.slots![listName].map((slot, index) => ({ listName, index, slot, moved: this.lastSentSlot?.listName === listName && this.lastSentSlot.index === index })).filter(
+          ({ slot }) => getDraftNumber(slot) === draftNumber
+        )
+      );
+    },
+    sendSlot({ listName, index }: DraftSlot, draftNumber: number): void {
+      this.lastSentSlot = { listName, index };
+      this.$emit('sendSlot', listName, index, draftNumber);
+    },
     updateDraft(indexToUpdate: number, changes: Partial<DraftSettingsRequest>): void {
       this.computedModelValue = this.computedModelValue.map((draft, index) => (index === indexToUpdate ? { ...draft, ...changes } : draft));
     },
@@ -132,8 +183,8 @@ export default defineComponent({
       // Only drafts beyond the first can be removed, and only if at least 2 remain (minimum for multi-draft)
       return !this.editMode && index > 0 && this.computedModelValue.length > 2;
     },
-    hasTiedSlots(index: number): boolean {
-      return this.tiedDraftNumbers.includes(index + 1);
+    getSlotShortages(index: number): SlotShortage[] {
+      return this.slotShortages.filter((shortage) => shortage.draftNumber === index + 1);
     },
     addDraft(): void {
       const newDraft = getDefaultDraft(this.computedModelValue.length, this.standardGames, totalGamesToDraft(this.computedModelValue));
@@ -141,8 +192,9 @@ export default defineComponent({
     },
     removeDraft(indexToRemove: number): void {
       this.unlockedDraftStyles = this.unlockedDraftStyles.filter((_, index) => index !== indexToRemove);
-      this.computedModelValue = this.computedModelValue.filter((_, index) => index !== indexToRemove);
+      // First, while the slots still go by the numbers that the drafts had.
       this.$emit('removeDraft', indexToRemove + 1);
+      this.computedModelValue = this.computedModelValue.filter((_, index) => index !== indexToRemove);
     }
   }
 });

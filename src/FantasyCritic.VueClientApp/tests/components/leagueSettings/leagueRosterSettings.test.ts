@@ -5,6 +5,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { computeSlots } from '@/utilities/leagueCreationPresets';
+import { applySlotPresets } from '@/utilities/slotPresets';
 import { ValidationField } from '@/validation';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
@@ -78,6 +79,29 @@ describe('the slot counts', () => {
     });
     return wrapper;
   }
+
+  it('apply the same presets to the new size on the pages with presets', async () => {
+    const withDates = (count: number) => applySlotPresets({ standardGameSlots: Array.from({ length: count }, () => slotRequest()), counterPickSlots: [] }, ['ReleaseDates'], 2027, true);
+    const wrapper = mountSettings(withDates(8).standardGameSlots, []);
+    await wrapper.setProps({ gameMode: 'Multi Draft' });
+    await setCount(wrapper, 'standardGames', 12);
+    expect(wrapper.props('modelValue').slots).not.toEqual(withDates(12));
+
+    await wrapper.setProps({ modelValue: { ...wrapper.props('modelValue'), slots: withDates(8) }, showPresets: true });
+    await setCount(wrapper, 'standardGames', 12);
+    expect(wrapper.props('modelValue').slots).toEqual(withDates(12));
+  });
+
+  it('offers opening and closing dates with several drafts only on the page that ties slots to them', async () => {
+    const wrapper = mountSettings([slotRequest()], []);
+    const offersDates = () => wrapper.find('#slotOpeningDate').exists();
+    await wrapper.setProps({ gameMode: 'Multi Draft' });
+    expect(offersDates()).toBe(true);
+    await wrapper.setProps({ showPresets: true });
+    expect(offersDates()).toBe(false);
+    await wrapper.setProps({ gameMode: 'Standard' });
+    expect(offersDates()).toBe(true);
+  });
 
   type Settings = ReturnType<typeof mountSettings>;
   const slotIDs = (wrapper: Settings) => wrapper.props('modelValue').slots.standardGameSlots.map((slot) => slot.leagueSlotID ?? 'new');

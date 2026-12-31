@@ -1,7 +1,6 @@
 <template>
   <section class="slot-presets" aria-labelledby="slotPresetsHeading">
     <h3 id="slotPresetsHeading">Presets</h3>
-    <b-form-checkbox v-if="offered.Draft" id="draftPreset" v-model="checked.Draft">I want the games my players publish to be divided across our various drafts.</b-form-checkbox>
     <b-form-checkbox id="tagsPreset" v-model="checked.Tags">I want my players to have to publish a variety of types of games.</b-form-checkbox>
     <b-form-checkbox id="releaseDatesPreset" v-model="checked.ReleaseDates">I want my players to have to publish games that release in a spread out window across the year.</b-form-checkbox>
     <b-form-checkbox v-if="offered.FillDates" id="fillDatesPreset" v-model="checked.FillDates">I want my players to have to pick games to publish at various times in the year.</b-form-checkbox>
@@ -20,7 +19,7 @@ import { applySlotPresets, clearSlotOptions, getMatchingPresets, type SlotPreset
 
 function checkOnly(presets: SlotPreset[]): Record<SlotPreset, boolean> {
   const isChecked = (preset: SlotPreset) => presets.includes(preset);
-  return { Tags: isChecked('Tags'), ReleaseDates: isChecked('ReleaseDates'), Draft: isChecked('Draft'), FillDates: isChecked('FillDates') };
+  return { Tags: isChecked('Tags'), ReleaseDates: isChecked('ReleaseDates'), FillDates: isChecked('FillDates') };
 }
 
 // What a manager might want from their league, to set up all of its slots to match. The boxes start with what the slots
@@ -29,19 +28,18 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<LeagueSlotListsRequest>, required: true },
     year: { type: Number, required: true },
-    numberOfDrafts: { type: Number, required: true },
-    oneShotLeague: { type: Boolean }
+    severalDrafts: { type: Boolean },
+    offersFillDates: { type: Boolean }
   },
   emits: {
     'update:modelValue': (_value: LeagueSlotListsRequest) => true
   },
   data() {
-    return { checked: checkOnly(getMatchingPresets(this.modelValue, this.year, this.numberOfDrafts)) };
+    return { checked: checkOnly(getMatchingPresets(this.modelValue, this.year, this.severalDrafts)) };
   },
   computed: {
     offered(): Record<SlotPreset, boolean> {
-      const isMultiDraft = this.numberOfDrafts >= 2;
-      return { Tags: true, ReleaseDates: true, Draft: isMultiDraft, FillDates: !isMultiDraft && !this.oneShotLeague };
+      return { Tags: true, ReleaseDates: true, FillDates: this.offersFillDates };
     },
     // The league can change after a box is checked, and no longer offer it.
     chosen(): SlotPreset[] {
@@ -50,7 +48,7 @@ export default defineComponent({
   },
   methods: {
     apply(): void {
-      this.$emit('update:modelValue', applySlotPresets(this.modelValue, this.chosen, this.year, this.numberOfDrafts));
+      this.$emit('update:modelValue', applySlotPresets(this.modelValue, this.chosen, this.year, this.severalDrafts));
     },
     clear(): void {
       this.checked = checkOnly([]);

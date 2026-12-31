@@ -5,6 +5,7 @@ import type { DraftSettingsRequest } from '@/api/clients';
 import { ValidationField } from '@/validation';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
+import { slotRequest } from '../../slotRequest';
 
 function draft(counterPicksToDraft: number, counterPickDraftOrderMode: string): DraftSettingsRequest {
   return {
@@ -26,7 +27,7 @@ function mountSettings(drafts: DraftSettingsRequest[]) {
       gameMode: drafts.length > 1 ? ('Multi Draft' as const) : ('Standard' as const),
       'onUpdate:modelValue': (modelValue: DraftSettingsRequest[]) => wrapper.setProps({ modelValue })
     },
-    global: { components: { ValidationField }, stubs: { FontAwesomeIcon: true } },
+    global: { components: { ValidationField }, stubs: { FontAwesomeIcon: true, SlotTypeBadge: true } },
     attachTo: document.body
   });
   return wrapper;
@@ -99,14 +100,6 @@ describe('DraftCreationSettings', () => {
     expect(wrapper.emitted('removeDraft')).toEqual([[2]]);
   });
 
-  it('cannot remove a draft that slots are tied to', async () => {
-    const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake'), draft(1, 'Snake')]);
-    await wrapper.setProps({ tiedDraftNumbers: [3] });
-    const removeButtons = wrapper.findAll('button').filter((button) => button.text().startsWith('Remove Draft'));
-    expect(removeButtons.map((button) => button.attributes('disabled') !== undefined)).toEqual([false, true]);
-    expect(wrapper.find(`#${removeButtons[1].attributes('aria-describedby')}`).exists()).toBe(true);
-  });
-
   it('explains the draft styles once', () => {
     const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake')]);
     expect(wrapper.findAllComponents(ExplainerBox)).toHaveLength(1);
@@ -118,10 +111,72 @@ describe('DraftCreationSettings', () => {
     expect(asks).toEqual([false, true]);
   });
 
+  it("warns of missing slots on the draft that's short of them", async () => {
+    const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake')]);
+    const warnings = () => wrapper.findAll('.draft-section').map((section) => section.findAll('.slot-shortage').length);
+    expect(warnings()).toEqual([0, 0]);
+    await wrapper.setProps({ slotShortages: [{ draftNumber: 2, counterPick: false, toDraft: 6, openSlots: 4 }] });
+    expect(warnings()).toEqual([0, 1]);
+  });
+
   it('locks again when the page replaces the drafts', async () => {
     const wrapper = mountSettings([draft(2, 'Linear')]);
     await editButtons(wrapper)[0].trigger('click');
     await wrapper.setProps({ modelValue: [draft(2, 'Linear')] });
     expect(cardsAreReadonly(wrapper)).toEqual([true, true]);
+  });
+});
+
+describe("the drafts' slots", () => {
+  const buttonsIn = (section: { findAll: Settings['findAll'] }) => section.findAll('.draft-buttons').map((buttons) => buttons.findAll('button'));
+
+  async function mountWithSlots(draftNumbers: (number | undefined)[], offersPickup = false) {
+    const wrapper = mountSettings([draft(0, 'Snake'), draft(0, 'Snake')]);
+    const standardGameSlots = draftNumbers.map((opensStartingWithDraftNumber, index) => slotRequest({ opensStartingWithDraftNumber, slotName: `Slot ${index + 1}` }));
+    await wrapper.setProps({ slots: { standardGameSlots, counterPickSlots: [slotRequest()] }, offersPickup });
+    return wrapper;
+  }
+
+  const namesBySection = (wrapper: Settings) => wrapper.findAll('.draft-section').map((section) => section.findAll('.name-cell').map((name) => name.text()));
+
+  it('are listed with each draft, whose number of games is then only shown', async () => {
+    const wrapper = await mountWithSlots([undefined, 2, undefined]);
+    expect(namesBySection(wrapper)).toEqual([['Slot 1', 'Slot 3'], ['Slot 2']]);
+    expect(wrapper.find('#gamesToDraft-0').exists()).toBe(false);
+    // The counter picks are all alike.
+    expect(wrapper.find('#counterPicksToDraft-0').exists()).toBe(true);
+  });
+
+  it('are only counted while they are all alike', async () => {
+    const wrapper = mountSettings([draft(0, 'Snake'), draft(0, 'Snake')]);
+    await wrapper.setProps({ slots: { standardGameSlots: [slotRequest(), slotRequest({ opensStartingWithDraftNumber: 2 })], counterPickSlots: [] } });
+    expect(wrapper.find('.draft-slots').exists()).toBe(false);
+    expect(wrapper.find('#gamesToDraft-0').exists()).toBe(true);
+  });
+
+  it('have a button for each draft, the current one disabled', async () => {
+    const wrapper = await mountWithSlots([undefined, 2]);
+    const [firstDraft, secondDraft] = wrapper.findAll('.draft-section').map((section) => buttonsIn(section)[0]);
+    expect(firstDraft.map((button) => button.text())).toEqual(['1', '2']);
+    expect(firstDraft.map((button) => button.attributes('disabled') !== undefined)).toEqual([true, false]);
+    expect(secondDraft.map((button) => button.attributes('aria-pressed'))).toEqual(['false', 'true']);
+
+    await firstDraft[1].trigger('click');
+    expect(wrapper.emitted('sendSlot')).toEqual([['standardGameSlots', 0, 2]]);
+  });
+
+  it('can be left for pickups only when asked', async () => {
+    const wrapper = await mountWithSlots([undefined, 2, 0], true);
+    expect(namesBySection(wrapper)).toEqual([['Slot 1'], ['Slot 2'], ['Slot 3']]);
+    const buttons = buttonsIn(wrapper.findAll('.draft-section')[0])[0];
+    expect(buttons.map((button) => button.text())).toEqual(['1', '2', 'P']);
+    await buttons[2].trigger('click');
+    expect(wrapper.emitted('sendSlot')).toEqual([['standardGameSlots', 0, 0]]);
+  });
+
+  it('warn about a draft without any', async () => {
+    const wrapper = await mountWithSlots([undefined, undefined]);
+    await wrapper.setProps({ modelValue: [draft(0, 'Snake'), { ...draft(0, 'Snake'), gamesToDraft: 0 }] });
+    expect(wrapper.findAll('.draft-section').map((section) => section.find('.draft-problem').exists())).toEqual([false, true]);
   });
 });

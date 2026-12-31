@@ -3,7 +3,7 @@ import { defineComponent } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { ValidationField, ValidationForm } from '@/validation';
 import type { LeagueSlotRequest } from '@/api/clients';
-import { counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
+import { counterPicksLimit, counterPicksToDraftLimit, emptyDraftProblem, draftSettingsProblems, findSlotShortages } from '@/utilities/leagueSettingsValidation';
 import { slotRequest } from './slotRequest';
 
 function newSlots(count: number, requiredTags: string[] = []): LeagueSlotRequest[] {
@@ -152,5 +152,39 @@ describe('a counter picks field whose limit follows the standard games', () => {
     await flushPromises();
 
     expect(wrapper.find('#valid').text()).toBe('true');
+  });
+});
+
+describe('findSlotShortages', () => {
+  // One slot for each number, tied to that draft. The first draft's are open from the start.
+  const tiedSlots = (draftNumbers: number[]) => draftNumbers.map((draftNumber) => slotRequest({ opensStartingWithDraftNumber: draftNumber > 1 ? draftNumber : undefined }));
+  const shortages = (slotDrafts: number[], gamesPerDraft: number[]) =>
+    findSlotShortages(
+      { standardGameSlots: tiedSlots(slotDrafts), counterPickSlots: [] },
+      gamesPerDraft.map((gamesToDraft) => ({ gamesToDraft, counterPicksToDraft: 0 }))
+    );
+
+  it('finds nothing when every draft has enough open slots', () => {
+    expect(shortages([1, 1, 2, 2], [2, 2])).toEqual([]);
+    expect(shortages([1, 1, 1, 1], [2, 2])).toEqual([]);
+    expect(shortages([1, 1, 1, 2], [2, 2])).toEqual([]);
+    expect(shortages([1, 1, 2, 2], [1, 1])).toEqual([]);
+  });
+
+  it('finds a draft with more games than slots open by then', () => {
+    expect(shortages([1, 1, 2, 2], [3, 1])).toEqual([{ draftNumber: 1, counterPick: false, toDraft: 3, openSlots: 2 }]);
+    expect(shortages([1, 1, 1, 2, 3, 3], [2, 3, 1])).toEqual([{ draftNumber: 2, counterPick: false, toDraft: 3, openSlots: 2 }]);
+  });
+
+  it('leaves games that do not fit the whole roster to the other warning', () => {
+    expect(shortages([1, 1, 2, 2], [3, 2])).toEqual([]);
+  });
+
+  it('checks the counter picks too, also against the whole roster', () => {
+    const slots = { standardGameSlots: newSlots(4), counterPickSlots: tiedSlots([1, 2]) };
+    const drafts = (counts: number[]) => counts.map((counterPicksToDraft) => ({ gamesToDraft: 2, counterPicksToDraft }));
+    expect(findSlotShortages(slots, drafts([1, 1]))).toEqual([]);
+    expect(findSlotShortages(slots, drafts([2, 0]))).toEqual([{ draftNumber: 1, counterPick: true, toDraft: 2, openSlots: 1 }]);
+    expect(findSlotShortages(slots, drafts([1, 2]))).toEqual([{ draftNumber: 2, counterPick: true, toDraft: 2, openSlots: 1 }]);
   });
 });

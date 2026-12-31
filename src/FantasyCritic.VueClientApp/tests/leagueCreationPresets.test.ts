@@ -84,10 +84,10 @@ describe('computePreset', () => {
     }
     const matching = (gameMode: GameMode, experienceLevel: 'Beginner' | 'Standard') => {
       const { settings, drafts } = computePreset(gameMode, experienceLevel, 6, 2027, 3);
-      return getMatchingPresets(settings.slots, 2027, drafts.length);
+      return getMatchingPresets(settings.slots, 2027, drafts.length > 1);
     };
-    expect(matching('Multi Draft', 'Standard')).toEqual(['Draft', 'Tags']);
-    expect(matching('Multi Draft', 'Beginner')).toEqual(['Draft']);
+    expect(matching('Multi Draft', 'Standard')).toEqual(['Tags']);
+    expect(matching('Multi Draft', 'Beginner')).toEqual([]);
     expect(matching('Standard', 'Standard')).toEqual(['Tags']);
   });
 

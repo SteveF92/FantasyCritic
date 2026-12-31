@@ -78,7 +78,7 @@
             league allows those.
           </li>
           <li v-if="drafts.length >= 2">Lock a slot until a specific draft.</li>
-          <li v-if="!oneShotLeague">
+          <li v-if="offersFillDates">
             Enforce that a slot must be filled before or after a certain date. This can be useful to make sure people have to stay engaged throughout the year, rather than filling their whole roster
             at the start or end of the year.
           </li>
@@ -88,7 +88,7 @@
           <li>Define your own entirely custom scoring rules, to be managed on a per-game basis.</li>
         </ul>
 
-        <p v-if="!oneShotLeague">
+        <p v-if="offersFillDates">
           You can use just about any of these options together to create interesting combinations. For example, maybe you want to require that a slot must be filled by the end of March, but it must
           release in Q4, requiring players to place their bets early. Or, you could require an unannounced game, turn on custom scoring, and grant points if the game gets announced, not released.
         </p>
@@ -112,10 +112,10 @@
           "Copy to..." buttons.
         </p>
       </explainerBox>
-      <slotPresets v-if="showPresets" :key="timesFilled" v-model="slots" :year="modelValue.year" :number-of-drafts="drafts.length" :one-shot-league="oneShotLeague"></slotPresets>
+      <slotPresets v-if="showPresets" :key="timesFilled" v-model="slots" :year="modelValue.year" :several-drafts="severalDrafts" :offers-fill-dates="offersFillDates"></slotPresets>
       <!-- The editor has a form only for the selected slot, so they are all checked here. A slot at fault says so in its row. -->
       <ValidationField :model-value="slots" name="Game Slots" :rules="() => allSlotsAreValid(slots, modelValue.year)">
-        <leagueSlotEditor ref="slotEditor" v-model="slots" :year="modelValue.year" :drafts="drafts" :one-shot-league="oneShotLeague"></leagueSlotEditor>
+        <leagueSlotEditor ref="slotEditor" v-model="slots" :year="modelValue.year" :drafts="drafts" :hide-fill-dates="!offersFillDates"></leagueSlotEditor>
       </ValidationField>
     </section>
   </div>
@@ -129,6 +129,7 @@ import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { counterPicksLimit, maxStandardGames } from '@/utilities/leagueSettingsValidation';
 import { allSlotsAreValid, hasOwnRules, isSaved, resizeSlots } from '@/utilities/leagueSlots';
 import { modelValueFields } from '@/utilities/modelValueFields';
+import { keepPresets } from '@/utilities/slotPresets';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
 import LeagueTagSelector from '@/components/leagueSettings/leagueTagSelector.vue';
@@ -161,6 +162,7 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
+    // Left out where slots are given to the drafts on another step.
     drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] },
     // Only while creating or renewing a league.
     showPresets: { type: Boolean },
@@ -179,6 +181,13 @@ export default defineComponent({
   computed: {
     oneShotLeague(): boolean {
       return this.gameMode === 'One Shot';
+    },
+    severalDrafts(): boolean {
+      return this.gameMode === 'Multi Draft';
+    },
+    // A slot can't have both a draft and dates, so there is no choice where the drafts are given their slots later on.
+    offersFillDates(): boolean {
+      return !this.oneShotLeague && !(this.showPresets && this.severalDrafts);
     },
     // Once some slots have rules of their own, a lower number doesn't say which slots to remove. So it can only go down to
     // the saved slots that are left, and those are removed one by one in the editor.
@@ -233,8 +242,9 @@ export default defineComponent({
     },
     resizeList(listName: keyof LeagueSlotListsRequest, count: number): void {
       const slots = this.slots[listName];
-      const resized = resizeSlots(slots, count);
-      this.slots = { ...this.slots, [listName]: resized };
+      const resized = resizeSlots(slots, count, this.showPresets);
+      const resizedSlots = { ...this.slots, [listName]: resized };
+      this.slots = this.showPresets && this.severalDrafts ? keepPresets(this.slots, resizedSlots, this.modelValue.year) : resizedSlots;
       if (resized.length > slots.length) {
         const firstNewSlot = resized.findIndex((slot) => !slots.includes(slot));
         (this.$refs.slotEditor as InstanceType<typeof LeagueSlotEditor>).selectNewSlot(listName, firstNewSlot);
