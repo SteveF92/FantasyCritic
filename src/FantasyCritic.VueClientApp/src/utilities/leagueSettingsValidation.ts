@@ -1,6 +1,7 @@
 import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 
+export const maxStandardGames = 50;
 const maxCounterPicks = 50;
 
 type SettingsToCheck = Pick<LeagueYearSettingsRequest, 'slots' | 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft'>;

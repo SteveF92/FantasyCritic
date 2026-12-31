@@ -456,6 +456,47 @@ public sealed class LeagueSettingsTests : UiTestBase
     }
 
     [Test]
+    public async Task SlotsAreAddedDuplicatedAndRemovedOneByOne()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(SlotTestHelpers.Scenario("SpecialSlotLast", 4, 1, [["Remake"]]));
+        var savedSlots = (await league.GetLeagueYearAsync()).Settings.Slots.StandardGameSlots.Select(slot => slot.LeagueSlotID).ToList();
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}");
+        var standardGames = page.Locator("#standardGames");
+        var newBadges = page.GetByRole(AriaRole.Row).GetByText("NEW", new() { Exact = true });
+
+        await FillCountAsync(standardGames, "3");
+        await Expect(page.Locator("#standardGames-error")).Not.ToBeEmptyAsync();
+        await Expect(Confirm(page)).ToBeDisabledAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Game 2", Exact = true }).ClickAsync();
+        var remove = page.GetByRole(AriaRole.Button, new() { Name = "Remove Slot" });
+        var restore = page.GetByRole(AriaRole.Button, new() { Name = "Restore Slot" });
+        await remove.ClickAsync();
+        await Expect(standardGames).ToHaveValueAsync("3");
+        await restore.ClickAsync();
+        await Expect(standardGames).ToHaveValueAsync("4");
+        await Expect(Confirm(page)).ToHaveCountAsync(0);
+        await remove.ClickAsync();
+        await Expect(restore).ToBeVisibleAsync();
+        await Expect(page.Locator("#standardGames-error")).ToHaveTextAsync("");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add New Game Slot" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Game 5" })).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Duplicate Slot" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Game 6" })).ToBeVisibleAsync();
+        await Expect(standardGames).ToHaveValueAsync("5");
+        await Expect(newBadges).ToHaveCountAsync(2);
+        await Accessibility.ExpectNoViolationsAsync(page);
+
+        await SaveAsync(page);
+        await Expect(newBadges).ToHaveCountAsync(0);
+        await Expect(page.GetByRole(AriaRole.Row).GetByText("Removed", new() { Exact = true })).ToHaveCountAsync(0);
+        var newSlots = (await league.GetLeagueYearAsync()).Settings.Slots.StandardGameSlots.Select(slot => slot.LeagueSlotID).ToList();
+        Assert.That(newSlots, Has.Count.EqualTo(5));
+        Assert.That(newSlots.Take(3), Is.EqualTo(new[] { savedSlots[0], savedSlots[2], savedSlots[3] }));
+    }
+
+    [Test]
     public async Task InvalidSettingsBlockConfirmingThem()
     {
         var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall);

@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { SlotDraft } from '@/types/vueTypes';
-import { customScoresAreExplained, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel } from '@/utilities/leagueSlots';
+import { customScoresAreExplained, duplicateSlot, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, getRemovedSlot, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
 import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
@@ -243,6 +243,50 @@ describe('getSlotColor and getSlotBackground', () => {
   });
 });
 
+describe('duplicateSlot', () => {
+  it('puts a new slot with the same settings after the one it copies', () => {
+    const original = slotRequest({ leagueSlotID: 'a', slotName: 'Wildcard', opensStartingWithDraftNumber: 2 }, { requiredTags: ['Remake'], mustBeReleasedAfterOrOnDate: '2027-07-01' });
+    const [first, copy, last] = duplicateSlot([original, slot('b')], 0);
+    expect(first).toBe(original);
+    expect(copy).toEqual({ ...original, leagueSlotID: undefined });
+    expect(copy.requirements.requiredTags).not.toBe(original.requirements.requiredTags);
+    expect(last.leagueSlotID).toBe('b');
+  });
+});
+
+describe('placeRemovedSlots', () => {
+  // Removes the slots with these IDs one at a time, as the editor does.
+  function remove(slots: LeagueSlotRequest[], ids: string[]) {
+    let left = slots;
+    let removed: RemovedSlot[] = [];
+    for (const id of ids) {
+      const shown = placeRemovedSlots(left, removed);
+      const index = shown.findIndex((x) => x.leagueSlotID === id);
+      removed = [...removed, getRemovedSlot(shown, index)];
+      left = left.filter((x) => x.leagueSlotID !== id);
+    }
+    return { left, removed };
+  }
+
+  const slots = [slotRequest(), slot('a'), slotRequest(), slotRequest(), slot('b'), slot('c'), slotRequest()];
+
+  it.each([[['a']], [['b']], [['b', 'c']], [['c', 'b']], [['a', 'b', 'c']], [['c', 'b', 'a']], [['b', 'a', 'c']]])('shows slots removed in the order %j where they were', (ids) => {
+    const { left, removed } = remove(slots, ids);
+    expect(left).toHaveLength(slots.length - ids.length);
+    expect(placeRemovedSlots(left, removed)).toEqual(slots);
+  });
+
+  it('follows the slot before it when that one moves', () => {
+    const { removed } = remove([slot('a'), slot('b'), slot('c')], ['b']);
+    expect(placeRemovedSlots([slot('c'), slot('a')], removed).map((x) => x.leagueSlotID)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('goes last when the slot before it is gone', () => {
+    const { removed } = remove([slot('a'), slot('b'), slot('c')], ['b']);
+    expect(placeRemovedSlots([slot('c')], removed).map((x) => x.leagueSlotID)).toEqual(['c', 'b']);
+  });
+});
+
 describe('resizeSlots', () => {
   const slots = [slot('a'), slot('b'), slot('c', ['Remake']), slot('d', ['ExpansionPack'])];
 
@@ -281,6 +325,14 @@ describe('resizeSlots', () => {
   it.each([{ slotShortName: 'WILD' }, { slotDescription: 'Anything goes' }, { slotColor: 'aabbcc' }, { usesCustomScores: true }, { opensStartingWithDraftNumber: 2 }, { canBeFilledStartingOnDate: '2027-03-01' }, { cannotBeFilledStartingOnDate: '2027-08-01' }])('removes unedited slots before one with only %o', (settings) => {
     const withOneEdited = [slotRequest({ leagueSlotID: 'a' }), slotRequest({ leagueSlotID: 'b', ...settings })];
     expect(resizedIDs(withOneEdited, 1)).toEqual(['b']);
+  });
+
+  it('removes slots that are not saved yet before saved ones, whatever is set on them', () => {
+    const newSlots = [slotRequest({ slotName: 'Wildcard' }), slotRequest({}, { requiredTags: ['Remake'] })];
+    const withNew = [slot('a'), ...newSlots, slot('b')];
+    expect(resizeSlots(withNew, 3)).toEqual([withNew[0], newSlots[1], withNew[3]]);
+    expect(resizedIDs(withNew, 2)).toEqual(['a', 'b']);
+    expect(resizedIDs(withNew, 1)).toEqual(['a']);
   });
 
   it('keeps every slot when the count is unchanged', () => {

@@ -13,6 +13,16 @@ export function slotHasRequirements(requirements: LeagueSlotRequirementsViewMode
   return requirements.requiredTags.length > 0 || requirements.bannedTags.length > 0 || hasReleaseDates(requirements);
 }
 
+// Whether it matters which slot this is, beyond its appearance.
+export function hasOwnRules(slot: LeagueSlotRequest): boolean {
+  const limitsWhenFilled = !!(slot.opensStartingWithDraftNumber || slot.canBeFilledStartingOnDate || slot.cannotBeFilledStartingOnDate);
+  return slotHasRequirements(slot.requirements) || slot.usesCustomScores || limitsWhenFilled;
+}
+
+export function isSaved(slot: LeagueSlotRequest): boolean {
+  return !!slot.leagueSlotID;
+}
+
 export function hasReleaseDates(requirements: ReleaseDates): boolean {
   return !!(requirements.mustBeReleasedAfterOrOnDate || requirements.mustBeReleasedBeforeOrOnDate);
 }
@@ -223,6 +233,47 @@ export function newSlotRequest(): LeagueSlotRequest {
   };
 }
 
+export function duplicateSlot(slots: LeagueSlotRequest[], index: number): LeagueSlotRequest[] {
+  const slot = slots[index];
+  const { requiredTags, bannedTags } = slot.requirements;
+  const copy = { ...slot, leagueSlotID: undefined, requirements: { ...slot.requirements, requiredTags: [...requiredTags], bannedTags: [...bannedTags] } };
+  return slots.toSpliced(index + 1, 0, copy);
+}
+
+// A saved slot that the next save will remove, and where it was: after another saved slot, or at the start, and then
+// after some of the new ones.
+export interface RemovedSlot {
+  slot: LeagueSlotRequest;
+  afterSlotID: string | undefined;
+  newSlotsBetween: number;
+}
+
+export function getRemovedSlot(shownSlots: LeagueSlotRequest[], index: number): RemovedSlot {
+  const lastSaved = shownSlots.slice(0, index).findLastIndex(isSaved);
+  return { slot: shownSlots[index], afterSlotID: shownSlots[lastSaved]?.leagueSlotID, newSlotsBetween: index - lastSaved - 1 };
+}
+
+// The removed slots among the ones that are left, in the places they had.
+export function placeRemovedSlots(slots: LeagueSlotRequest[], removedSlots: RemovedSlot[]): LeagueSlotRequest[] {
+  let placed = slots;
+  let waiting = removedSlots;
+  while (waiting.length > 0) {
+    // A removed slot may have been after another one that isn't placed yet.
+    const next = waiting.find(({ afterSlotID }) => !afterSlotID || placed.some((slot) => slot.leagueSlotID === afterSlotID));
+    if (!next) {
+      return [...placed, ...waiting.map(({ slot }) => slot)];
+    }
+    let index = next.afterSlotID ? placed.findIndex((slot) => slot.leagueSlotID === next.afterSlotID) + 1 : 0;
+    const lastIndex = index + next.newSlotsBetween;
+    while (index < lastIndex && index < placed.length && !isSaved(placed[index])) {
+      index++;
+    }
+    placed = placed.toSpliced(index, 0, next.slot);
+    waiting = waiting.filter((removed) => removed !== next);
+  }
+  return placed;
+}
+
 export type SlotMoveDirection = 'Up' | 'Down';
 
 export function moveSlot(slots: LeagueSlotRequest[], index: number, direction: SlotMoveDirection): LeagueSlotRequest[] {
@@ -242,16 +293,17 @@ function addSlots(slots: LeagueSlotRequest[], count: number): LeagueSlotRequest[
 }
 
 function isEdited(slot: LeagueSlotRequest): boolean {
-  const { slotName, slotShortName, slotDescription, slotColor, opensStartingWithDraftNumber, canBeFilledStartingOnDate, cannotBeFilledStartingOnDate } = slot;
-  const hasOwnValue = [slotName, slotShortName, slotDescription, slotColor, opensStartingWithDraftNumber, canBeFilledStartingOnDate, cannotBeFilledStartingOnDate].some((value) => !!value);
-  return slotHasRequirements(slot.requirements) || slot.usesCustomScores || hasOwnValue;
+  return hasOwnRules(slot) || [slot.slotName, slot.slotShortName, slot.slotDescription, slot.slotColor].some((value) => !!value);
 }
 
-// The slots nobody has edited go first, then the ones without requirements, then the ones with them.
+// The slots that aren't saved yet go before the ones that are. Of those, the slots nobody has edited go first, then the
+// ones without requirements, then the ones with them.
 function removeLastSlot(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
-  const lastUnedited = slots.findLastIndex((slot) => !isEdited(slot));
-  const lastRegular = slots.findLastIndex((slot) => !slotHasRequirements(slot.requirements));
-  const removeAt = [lastUnedited, lastRegular, slots.length - 1].find((index) => index >= 0);
+  const allSaved = slots.every(isSaved);
+  const findLast = (matches: (slot: LeagueSlotRequest) => boolean) => slots.findLastIndex((slot) => (allSaved || !isSaved(slot)) && matches(slot));
+  const lastUnedited = findLast((slot) => !isEdited(slot));
+  const lastRegular = findLast((slot) => !slotHasRequirements(slot.requirements));
+  const removeAt = [lastUnedited, lastRegular, findLast(() => true)].find((index) => index >= 0);
   return slots.filter((_slot, index) => index !== removeAt);
 }
 

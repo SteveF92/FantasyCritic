@@ -9,9 +9,18 @@
         </p>
         <p v-else>This is the total number of games that each player will have on their roster. Since you have chosen a "One Shot" league, this is also the amount of games to be drafted.</p>
 
-        <ValidationField v-slot="{ errors }" :model-value="standardGames" name="Total Number of Games" rules="required|min_value:1|max_value:50|integer">
+        <ValidationField
+          v-slot="{ errors }"
+          :model-value="standardGames"
+          name="Total Number of Games"
+          :rules="`required|min_value:${lowestCounts.standardGames}|max_value:${maxStandardGames}|integer`">
           <input id="standardGames" v-model.lazy="standardGames" name="Total Number of Games" type="number" class="form-control number-input" aria-describedby="standardGames-error" />
-          <span id="standardGames-error" class="text-danger">{{ errors[0] }}</span>
+          <span id="standardGames-error" class="text-danger">
+            {{ errors[0]
+            }}<span v-if="wouldRemoveSavedSlots(standardGamesInput, lowestCounts.standardGames)"
+              >, as any less would remove pre-existing slots. If you want to do this, use the slot editor below.</span
+            >
+          </span>
         </ValidationField>
       </div>
 
@@ -32,9 +41,12 @@
           v-slot="{ errors }"
           :model-value="counterPicks"
           name="Number of Counter picks"
-          :rules="`required|min_value:0|max_value:${counterPicksLimit(modelValue.slots.standardGameSlots.length)}|integer`">
+          :rules="`required|min_value:${lowestCounts.counterPicks}|max_value:${counterPicksLimit(modelValue.slots.standardGameSlots.length)}|integer`">
           <input id="counterPicks" v-model.lazy="counterPicks" name="Number of Counter picks" type="number" class="form-control number-input" aria-describedby="counterPicks-error" />
-          <span id="counterPicks-error" class="text-danger">{{ errors[0] }}</span>
+          <span id="counterPicks-error" class="text-danger">
+            {{ errors[0]
+            }}<span v-if="wouldRemoveSavedSlots(counterPicksInput, lowestCounts.counterPicks)">, as any less would remove pre-existing slots. If you want to do this, use the slot editor below.</span>
+          </span>
         </ValidationField>
       </div>
     </div>
@@ -91,7 +103,7 @@
       </explainerBox>
       <!-- The editor has a form only for the selected slot, so they are all checked here. A slot at fault says so in its row. -->
       <ValidationField :model-value="slots" name="Game Slots" :rules="() => allSlotsAreValid(slots, modelValue.year)">
-        <leagueSlotEditor v-model="slots" :year="modelValue.year" :drafts="drafts" :one-shot-league="oneShotLeague"></leagueSlotEditor>
+        <leagueSlotEditor ref="slotEditor" v-model="slots" :year="modelValue.year" :drafts="drafts" :one-shot-league="oneShotLeague"></leagueSlotEditor>
       </ValidationField>
     </section>
   </div>
@@ -99,11 +111,11 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 
-import type { LeagueYearSettingsRequest } from '@/api/clients';
+import type { LeagueSlotListsRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import type { SlotDraft } from '@/types/vueTypes';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
-import { counterPicksLimit } from '@/utilities/leagueSettingsValidation';
-import { allSlotsAreValid, resizeSlots } from '@/utilities/leagueSlots';
+import { counterPicksLimit, maxStandardGames } from '@/utilities/leagueSettingsValidation';
+import { allSlotsAreValid, hasOwnRules, isSaved, resizeSlots } from '@/utilities/leagueSlots';
 import { modelValueFields } from '@/utilities/modelValueFields';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
@@ -124,6 +136,9 @@ function isCountWithin(value: CountInput, min: number, max: number): value is nu
 }
 
 export default defineComponent({
+  setup() {
+    return { maxStandardGames };
+  },
   components: {
     ExplainerBox,
     LeagueSlotEditor,
@@ -148,6 +163,18 @@ export default defineComponent({
     oneShotLeague(): boolean {
       return this.gameMode === 'One Shot';
     },
+    // Once some slots have rules of their own, a lower number doesn't say which slots to remove. So it can only go down to
+    // the saved slots that are left, and those are removed one by one in the editor.
+    lockedToSavedSlots(): boolean {
+      return [...this.slots.standardGameSlots, ...this.slots.counterPickSlots].some(hasOwnRules);
+    },
+    lowestCounts(): { standardGames: number; counterPicks: number } {
+      const { standardGameSlots, counterPickSlots } = this.slots;
+      return {
+        standardGames: this.lockedToSavedSlots ? Math.max(1, standardGameSlots.filter(isSaved).length) : 1,
+        counterPicks: this.lockedToSavedSlots ? counterPickSlots.filter(isSaved).length : 0
+      };
+    },
     tags: settingsField('tags'),
     slots: settingsField('slots'),
     standardGames: {
@@ -156,8 +183,8 @@ export default defineComponent({
       },
       set(value: CountInput): void {
         this.standardGamesInput = value;
-        if (isCountWithin(value, 1, 50)) {
-          this.slots = { ...this.slots, standardGameSlots: resizeSlots(this.slots.standardGameSlots, value) };
+        if (isCountWithin(value, this.lowestCounts.standardGames, maxStandardGames)) {
+          this.resizeList('standardGameSlots', value);
         }
       }
     },
@@ -167,8 +194,8 @@ export default defineComponent({
       },
       set(value: CountInput): void {
         this.counterPicksInput = value;
-        if (isCountWithin(value, 0, counterPicksLimit(this.slots.standardGameSlots.length))) {
-          this.slots = { ...this.slots, counterPickSlots: resizeSlots(this.slots.counterPickSlots, value) };
+        if (isCountWithin(value, this.lowestCounts.counterPicks, counterPicksLimit(this.slots.standardGameSlots.length))) {
+          this.resizeList('counterPickSlots', value);
         }
       }
     }
@@ -184,6 +211,18 @@ export default defineComponent({
   methods: {
     allSlotsAreValid,
     counterPicksLimit,
+    wouldRemoveSavedSlots(count: CountInput, lowestCount: number): boolean {
+      return this.lockedToSavedSlots && isCountWithin(count, 0, lowestCount - 1);
+    },
+    resizeList(listName: keyof LeagueSlotListsRequest, count: number): void {
+      const slots = this.slots[listName];
+      const resized = resizeSlots(slots, count);
+      this.slots = { ...this.slots, [listName]: resized };
+      if (resized.length > slots.length) {
+        const firstNewSlot = resized.findIndex((slot) => !slots.includes(slot));
+        (this.$refs.slotEditor as InstanceType<typeof LeagueSlotEditor>).selectNewSlot(listName, firstNewSlot);
+      }
+    },
     updateModelValue(changes: Partial<LeagueYearSettingsRequest>): void {
       this.$emit('update:modelValue', { ...this.modelValue, ...changes });
     }

@@ -2,6 +2,7 @@
   <div>
     <div class="form-heading">
       <h3>{{ title }}</h3>
+      <span v-if="isNew" class="badge text-bg-info">NEW</span>
       <template v-if="canMoveUp || canMoveDown">
         <b-button ref="moveUp" variant="secondary" size="sm" aria-label="Move Up" :disabled="!canMoveUp" @click="$emit('move', 'Up')">
           <font-awesome-icon icon="arrow-up" />
@@ -10,6 +11,8 @@
           <font-awesome-icon icon="arrow-down" />
         </b-button>
       </template>
+      <b-button ref="duplicate" variant="secondary" size="sm" :disabled="!canDuplicate" @click="$emit('duplicate')">Duplicate Slot</b-button>
+      <b-button ref="remove" variant="outline-danger" size="sm" :disabled="!canRemove" @click="$emit('remove')">Remove Slot</b-button>
     </div>
     <slotOptionGroup id="slotAppearanceOptions" label="Customize Slot Name and Appearance" :open="openGroup === 'Appearance'" :problem="customScoresProblem" @toggle="toggleGroup('Appearance')">
       <template v-if="modelValue.slotShortName || modelValue.slotColor || shownName" #value>
@@ -252,10 +255,15 @@ export default defineComponent({
     oneShotLeague: { type: Boolean },
     canMoveUp: { type: Boolean },
     canMoveDown: { type: Boolean },
+    canDuplicate: { type: Boolean },
+    canRemove: { type: Boolean },
+    isNew: { type: Boolean },
     openGroup: { type: String as PropType<SlotOptionGroupName>, default: undefined }
   },
   emits: {
     move: (_direction: SlotMoveDirection) => true,
+    duplicate: () => true,
+    remove: () => true,
     'update:modelValue': (_value: LeagueSlotRequest) => true,
     'update:openGroup': (_value: SlotOptionGroupName | undefined) => true
   },
@@ -329,6 +337,16 @@ export default defineComponent({
     focusMoveButton(direction: SlotMoveDirection): void {
       const focusUp = direction === 'Up' ? this.canMoveUp : !this.canMoveDown;
       ((focusUp ? this.$refs.moveUp : this.$refs.moveDown) as ComponentPublicInstance).$el.focus({ preventScroll: true });
+    },
+    focusDuplicateButton(): void {
+      if (!this.canDuplicate) {
+        this.focusRemoveButton();
+        return;
+      }
+      (this.$refs.duplicate as ComponentPublicInstance).$el.focus({ preventScroll: true });
+    },
+    focusRemoveButton(): void {
+      (this.$refs.remove as ComponentPublicInstance).$el.focus({ preventScroll: true });
     },
     toggleGroup(group: SlotOptionGroupName): void {
       this.$emit('update:openGroup', this.openGroup === group ? undefined : group);
@@ -411,6 +429,7 @@ export default defineComponent({
 <style scoped>
 .form-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.5rem;

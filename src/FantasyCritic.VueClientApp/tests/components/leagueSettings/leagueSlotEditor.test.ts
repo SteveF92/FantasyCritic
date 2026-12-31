@@ -69,6 +69,33 @@ function moveButton(wrapper: Editor, direction: 'Up' | 'Down') {
   return wrapper.find(`[aria-label="Move ${direction}"]`);
 }
 
+function addButton(wrapper: Editor, listName: keyof LeagueSlotListsRequest) {
+  return wrapper.find(`#${listName}-add`);
+}
+
+function buttonNamed(wrapper: Editor, name: string) {
+  return wrapper.findAll('button').find((button) => button.text() === name)!;
+}
+
+function removeButton(wrapper: Editor) {
+  return buttonNamed(wrapper, 'Remove Slot');
+}
+
+function removedRows(wrapper: Editor): string[] {
+  return wrapper
+    .findAll('.slot-row')
+    .filter((row) => row.text().includes('Removed'))
+    .map((row) => row.find('.slot-button').text());
+}
+
+function slotIDs(wrapper: Editor, listName: keyof LeagueSlotListsRequest) {
+  return wrapper.props('modelValue')[listName].map((slot) => slot.leagueSlotID);
+}
+
+function newRows(wrapper: Editor): number[] {
+  return wrapper.findAll('.slot-row').flatMap((row, index) => (row.text().includes('NEW') ? [index] : []));
+}
+
 function openFields(wrapper: Editor): string[] {
   const openGroups = wrapper.findAllComponents(SlotOptionGroup).filter((group) => group.find('button').attributes('aria-expanded') === 'true');
   return openGroups.map((group) => group.find('input, select').attributes('id')!);
@@ -366,6 +393,120 @@ describe('leagueSlotEditor', () => {
     await flushPromises();
     expect(document.activeElement).toBe(moveButton(wrapper, 'Up').element);
     wrapper.unmount();
+  });
+
+  it.each([true, false])('adds a slot to the end of either list, marks it as new and shows its form (large screen: %s)', async (largeScreen) => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const wrapper = mountEditor(largeScreen, [], slots, document.body);
+    expect(newRows(wrapper)).toEqual([]);
+
+    await addButton(wrapper, 'standardGameSlots').trigger('click');
+    expect(slotIDs(wrapper, 'standardGameSlots')).toEqual(['a', 'b', undefined]);
+    expect(pressedRows(wrapper)).toEqual(['Game 3']);
+    expect(wrapper.find('.form-heading').text()).toContain('NEW');
+
+    await addButton(wrapper, 'counterPickSlots').trigger('click');
+    expect(slotIDs(wrapper, 'counterPickSlots')).toEqual(['x', undefined]);
+    expect(pressedRows(wrapper)).toEqual(['Counter Pick 2']);
+    expect(newRows(wrapper)).toEqual([2, 4]);
+    wrapper.unmount();
+  });
+
+  it('marks no slot as new when none are saved', async () => {
+    const wrapper = mountEditor(true, [], { standardGameSlots: [slotRequest()], counterPickSlots: [] });
+    await addButton(wrapper, 'counterPickSlots').trigger('click');
+    expect(rowNames(wrapper)).toEqual(['Game 1', 'Counter Pick 1']);
+    expect(newRows(wrapper)).toEqual([]);
+  });
+
+  it.each([true, false])('duplicates a slot as a new one, and keeps the focus on the button (large screen: %s)', async (largeScreen) => {
+    const wrapper = mountEditor(largeScreen, [], slots, document.body);
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    await buttonNamed(wrapper, 'Duplicate Slot').trigger('click');
+    await flushPromises();
+    const [, original, copy] = wrapper.props('modelValue').standardGameSlots;
+    expect(copy).toEqual({ ...original, leagueSlotID: undefined });
+    expect(wrapper.find('h3').text()).toBe('Game 3');
+    expect(newRows(wrapper)).toEqual([2]);
+    expect(document.activeElement).toBe(buttonNamed(wrapper, 'Duplicate Slot').element);
+    wrapper.unmount();
+  });
+
+  it.each([true, false])('keeps a removed slot in its place until it is restored (large screen: %s)', async (largeScreen) => {
+    const wrapper = mountEditor(largeScreen, [], slots, document.body);
+    await wrapper.findAll('.slot-button')[0].trigger('click');
+    await wrapper.find('#slotName').setValue('Wildcard');
+    const edited = wrapper.props('modelValue');
+    await removeButton(wrapper).trigger('click');
+    await flushPromises();
+    expect(slotIDs(wrapper, 'standardGameSlots')).toEqual(['b']);
+    expect(rowNames(wrapper)).toEqual(['Wildcard', 'Blast from the Past', 'Counter Pick 1']);
+    expect(removedRows(wrapper)).toEqual(['Wildcard']);
+    expect(pressedRows(wrapper)).toEqual(['Wildcard']);
+    expect(wrapper.find('#slotName').exists()).toBe(false);
+    expect(document.activeElement).toBe(buttonNamed(wrapper, 'Restore Slot').element);
+
+    // The slots left can still be edited.
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    expect(wrapper.find('h3').text()).toBe('Game 2');
+    await wrapper.find('#slotShortName').setValue('PAST');
+    expect(wrapper.props('modelValue').standardGameSlots).toEqual([{ ...slots.standardGameSlots[1], slotShortName: 'PAST' }]);
+    await wrapper.find('#slotShortName').setValue('');
+
+    await wrapper.findAll('.slot-button')[0].trigger('click');
+    await buttonNamed(wrapper, 'Restore Slot').trigger('click');
+    await flushPromises();
+    expect(wrapper.props('modelValue')).toEqual(edited);
+    expect(removedRows(wrapper)).toEqual([]);
+    expect(wrapper.find<HTMLInputElement>('#slotName').element.value).toBe('Wildcard');
+    expect(document.activeElement).toBe(removeButton(wrapper).element);
+    wrapper.unmount();
+  });
+
+  it('cannot restore a counter pick once there are as many as games', async () => {
+    const wrapper = mountEditor(true, [], { standardGameSlots: [slotRequest({ leagueSlotID: 'a' })], counterPickSlots: [slotRequest({ leagueSlotID: 'x' })] });
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    await removeButton(wrapper).trigger('click');
+    expect(buttonNamed(wrapper, 'Restore Slot').attributes('disabled')).toBeUndefined();
+
+    await addButton(wrapper, 'counterPickSlots').trigger('click');
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    expect(removedRows(wrapper)).toEqual(['Counter Pick 1']);
+    expect(buttonNamed(wrapper, 'Restore Slot').attributes('disabled')).toBeDefined();
+  });
+
+  it.each([true, false])('removes a new slot for good, then focuses the one that took its place (large screen: %s)', async (largeScreen) => {
+    const newSlots = { standardGameSlots: [slotRequest(), slots.standardGameSlots[1]], counterPickSlots: [slotRequest()] };
+    const wrapper = mountEditor(largeScreen, [], newSlots, document.body);
+    await wrapper.findAll('.slot-button')[0].trigger('click');
+    await removeButton(wrapper).trigger('click');
+    await flushPromises();
+    expect(rowNames(wrapper)).toEqual(['Blast from the Past', 'Counter Pick 1']);
+    expect(document.activeElement?.textContent).toBe('Blast from the Past');
+    // Under its row, the next slot's form would put its own Remove button in the same place.
+    expect(pressedRows(wrapper)).toEqual(largeScreen ? ['Blast from the Past'] : []);
+
+    await wrapper.findAll('.slot-button')[1].trigger('click');
+    await removeButton(wrapper).trigger('click');
+    await flushPromises();
+    expect(wrapper.props('modelValue').counterPickSlots).toEqual([]);
+    expect(document.activeElement).toBe(addButton(wrapper, 'counterPickSlots').element);
+    wrapper.unmount();
+  });
+
+  it('keeps at least one game, at most 50, and no more counter picks than games', async () => {
+    const disabled = (element: { attributes: (name: string) => string | undefined }) => element.attributes('disabled') !== undefined;
+    const oneOfEach = mountEditor(true, [], { standardGameSlots: [slotRequest()], counterPickSlots: [slotRequest()] });
+    expect(disabled(removeButton(oneOfEach))).toBe(true);
+    expect(disabled(addButton(oneOfEach, 'counterPickSlots'))).toBe(true);
+    await oneOfEach.findAll('.slot-button')[1].trigger('click');
+    expect(disabled(removeButton(oneOfEach))).toBe(false);
+    expect(disabled(buttonNamed(oneOfEach, 'Duplicate Slot'))).toBe(true);
+
+    const full = mountEditor(true, [], { standardGameSlots: Array.from({ length: 50 }, () => slotRequest()), counterPickSlots: [] });
+    expect(disabled(addButton(full, 'standardGameSlots'))).toBe(true);
+    expect(disabled(buttonNamed(full, 'Duplicate Slot'))).toBe(true);
+    expect(disabled(removeButton(full))).toBe(false);
   });
 
   it("shows what is set on each group's button", async () => {

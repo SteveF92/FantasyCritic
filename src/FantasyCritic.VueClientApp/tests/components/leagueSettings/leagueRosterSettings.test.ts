@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
 
@@ -39,4 +39,84 @@ it("is invalid while any slot's dates are less than a week apart or after the en
     await flushPromises();
     expect(wrapper.vm.valid).toBe(false);
   }
+});
+
+describe('the slot counts', () => {
+  const saved = (id: string, requiredTags: string[] = []) => slotRequest({ leagueSlotID: id }, { requiredTags });
+
+  function mountSettings(standardGameSlots: LeagueSlotRequest[], counterPickSlots: LeagueSlotRequest[]) {
+    setActivePinia(createPinia());
+    const masterGameTags = [{ name: 'Remake', readableName: 'Remake', shortName: 'RMKE', badgeColor: '000000', examples: [] }];
+    useInterLeagueStore().basicData = { masterGameTags, supportedYears: [] } as unknown as BasicDataViewModel;
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const modelValue = { year: 2027, slots: { standardGameSlots, counterPickSlots }, tags: { banned: [], required: [] } } as unknown as LeagueYearSettingsRequest;
+    const wrapper = mount(LeagueRosterSettings, {
+      props: { modelValue, 'onUpdate:modelValue': (changed: LeagueYearSettingsRequest) => wrapper.setProps({ modelValue: changed }) },
+      global: { components: { ValidationField }, stubs: { LeagueTagSelector: true, ExplainerBox: true, SlotTypeBadge: true, MasterGameTagSelector: true, MasterGameTagBadge: true } }
+    });
+    return wrapper;
+  }
+
+  type Settings = ReturnType<typeof mountSettings>;
+  const slotIDs = (wrapper: Settings) => wrapper.props('modelValue').slots.standardGameSlots.map((slot) => slot.leagueSlotID ?? 'new');
+  const countInput = (wrapper: Settings, id: string) => wrapper.find<HTMLInputElement>(`#${id}`);
+
+  async function setCount(wrapper: Settings, id: string, count: number) {
+    await countInput(wrapper, id).setValue(count);
+    await flushPromises();
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('can go below the saved slots in a league without special slots', async () => {
+    const wrapper = mountSettings([saved('a'), saved('b')], [saved('x')]);
+    await setCount(wrapper, 'standardGames', 1);
+    expect(slotIDs(wrapper)).toEqual(['a']);
+    await setCount(wrapper, 'counterPicks', 0);
+    expect(wrapper.props('modelValue').slots.counterPickSlots).toEqual([]);
+  });
+
+  it('cannot go below the saved slots of a league with special ones, only remove the new slots', async () => {
+    const wrapper = mountSettings([saved('a'), saved('b'), saved('c', ['Remake'])], [saved('x')]);
+    await setCount(wrapper, 'standardGames', 5);
+    expect(slotIDs(wrapper)).toEqual(['a', 'b', 'new', 'new', 'c']);
+
+    await setCount(wrapper, 'standardGames', 2);
+    expect(slotIDs(wrapper)).toHaveLength(5);
+    expect(wrapper.find('#standardGames-error').text()).toMatch(/must be \d+ or more, \w/);
+
+    await setCount(wrapper, 'standardGames', 3);
+    expect(slotIDs(wrapper)).toEqual(['a', 'b', 'c']);
+    expect(wrapper.find('#standardGames-error').text()).toBe('');
+
+    await setCount(wrapper, 'counterPicks', 0);
+    expect(wrapper.props('modelValue').slots.counterPickSlots).toHaveLength(1);
+    expect(wrapper.find('#counterPicks-error').text()).toMatch(/must be \d+ or more, \w/);
+  });
+
+  it('follows a slot removed in the editor, which clears the error', async () => {
+    const wrapper = mountSettings([saved('a'), saved('b'), saved('c', ['Remake'])], []);
+    await setCount(wrapper, 'standardGames', 2);
+    const remove = wrapper.findAll('button').find((button) => button.text() === 'Remove Slot')!;
+    await remove.trigger('click');
+    await flushPromises();
+    expect(slotIDs(wrapper)).toEqual(['b', 'c']);
+    expect(countInput(wrapper, 'standardGames').element.value).toBe('2');
+    expect(wrapper.find('#standardGames-error').text()).toBe('');
+  });
+
+  it('selects the first new slot when a number is raised', async () => {
+    const wrapper = mountSettings([saved('a'), saved('b'), saved('c', ['Remake'])], []);
+    await setCount(wrapper, 'standardGames', 5);
+    expect(wrapper.find('h3').text()).toBe('Game 3');
+    expect(wrapper.find('.form-heading').text()).toContain('NEW');
+  });
+
+  it('is free to go down while creating a league, whose slots are not saved yet', async () => {
+    const wrapper = mountSettings([slotRequest(), slotRequest(), slotRequest({}, { requiredTags: ['Remake'] })], []);
+    await setCount(wrapper, 'standardGames', 1);
+    expect(wrapper.props('modelValue').slots.standardGameSlots).toHaveLength(1);
+  });
 });
