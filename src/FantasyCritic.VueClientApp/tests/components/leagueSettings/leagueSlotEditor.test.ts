@@ -610,6 +610,7 @@ describe('leagueSlotEditor', () => {
       expect(optionGroup(wrapper, fieldID).props('problem')).toBeDefined();
     }
     expect(rowIcons()).toEqual(['compass-drafting', 'exclamation-triangle']);
+    expect(wrapper.findAllComponents(GameIconPopover).map((icon) => icon.props('number'))).toEqual([2, undefined]);
 
     await wrapper.find('#slotClosingDate').setValue('');
     expect(wrapper.find('.beside-form .alert').exists()).toBe(false);

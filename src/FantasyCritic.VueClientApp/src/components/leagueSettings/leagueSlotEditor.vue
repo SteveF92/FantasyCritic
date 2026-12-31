@@ -20,11 +20,11 @@
                     <span v-if="row.removed" class="badge text-bg-danger">Removed</span>
                     <span v-else-if="isNew(row)" class="badge text-bg-info">NEW</span>
                     <template v-if="!row.removed">
-                      <gameIconPopover v-if="row.draft?.playStarted" icon="compass-drafting" :title="`Unlocked with '${row.draft.name}'`">
+                      <gameIconPopover v-if="row.draft?.playStarted" icon="compass-drafting" :number="row.draft.draftNumber" :title="`Unlocked with '${row.draft.name}'`">
                         This slot was locked until your {{ ordinal_suffix_of(row.draft.draftNumber) }} draft: '{{ row.draft.name }}', which took place on
                         {{ formatDateLong(row.draft.draftStartedTimestamp) }}.
                       </gameIconPopover>
-                      <gameIconPopover v-else-if="row.draft" icon="compass-drafting" :title="`Locked until '${row.draft.name}'`">
+                      <gameIconPopover v-else-if="row.draft" icon="compass-drafting" :number="row.draft.draftNumber" :title="`Locked until '${row.draft.name}'`">
                         This slot cannot be filled until your {{ ordinal_suffix_of(row.draft.draftNumber) }} draft: '{{ row.draft.name }}'<span v-if="row.draft.scheduledDate"
                           >, which is scheduled for {{ formatDateLong(row.draft.scheduledDate) }}</span
                         >.
