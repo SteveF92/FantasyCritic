@@ -1,5 +1,6 @@
 import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueYearSettingsRequest } from '@/api/clients';
 import type { SlotDraft } from '@/types/vueTypes';
+import { applySlotPresets, computeSpecialSlots, splitAcrossDrafts } from '@/utilities/slotPresets';
 
 export type GameMode = 'Standard' | 'Multi Draft' | 'One Shot';
 export type ExperienceLevel = 'Beginner' | 'Standard' | 'Advanced';
@@ -60,29 +61,6 @@ function withoutUnbalancedCounterPicks(counterPicks: number): number {
   return counterPicks > 2 && counterPicks % 2 === 0 ? counterPicks - 1 : counterPicks;
 }
 
-export function computeSpecialSlots(standardGames: number, experienceLevel: ExperienceLevel): LeagueSlotRequirementsViewModel[] {
-  if (experienceLevel === 'Beginner') return [];
-  const numberOfSpecialSlots = Math.floor(standardGames / 2);
-  if (numberOfSpecialSlots < 1) return [];
-
-  const slots: LeagueSlotRequirementsViewModel[] = [];
-  const includeExpansion = numberOfSpecialSlots >= 2;
-  const includeRemake = numberOfSpecialSlots >= 2;
-  const nonNgfCount = (includeExpansion ? 1 : 0) + (includeRemake ? 1 : 0);
-  const ngfCount = Math.max(0, numberOfSpecialSlots - nonNgfCount);
-
-  for (let i = 0; i < ngfCount; i++) {
-    slots.push(buildNewSlotRequirements({ requiredTags: ['NewGamingFranchise'] }));
-  }
-  if (includeExpansion) {
-    slots.push(buildNewSlotRequirements({ requiredTags: ['ExpansionPack'] }));
-  }
-  if (includeRemake) {
-    slots.push(buildNewSlotRequirements({ requiredTags: ['PartialRemake', 'Remake', 'Reimagining', 'DirectorsCut'] }));
-  }
-  return slots;
-}
-
 export function computeSlots(standardGames: number, counterPicks: number, experienceLevel: ExperienceLevel): LeagueSlotListsRequest {
   // The server numbers slots by their order in each list. Special slots go last.
   const specialSlots = computeSpecialSlots(standardGames, experienceLevel);
@@ -113,15 +91,6 @@ function buildNewSlot(slotSettings: Partial<LeagueSlotRequest>, requirements: Pa
       requiredTags: [...(requirements?.requiredTags ?? [])],
       bannedTags: [...(requirements?.bannedTags ?? [])]
     }
-  };
-}
-
-function buildNewSlotRequirements(requirements: Partial<LeagueSlotRequirementsViewModel>): LeagueSlotRequirementsViewModel {
-  return {
-    mustBeReleasedBeforeOrOnDate: requirements.mustBeReleasedBeforeOrOnDate,
-    mustBeReleasedAfterOrOnDate: requirements.mustBeReleasedAfterOrOnDate,
-    requiredTags: [...(requirements?.requiredTags ?? [])],
-    bannedTags: [...(requirements?.bannedTags ?? [])]
   };
 }
 
@@ -193,6 +162,7 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
       standardGameDraftOrderMode: 'Snake',
       counterPickDraftOrderMode: counterPicksPerDraft[index] > 0 ? getDefaultCounterPickDraftOrderMode(counterPicksPerDraft[index]) : 'Snake'
     }));
+    settings.slots = applySlotPresets(settings.slots, experienceLevel === 'Beginner' ? ['Draft'] : ['Tags', 'Draft'], year, draftCount);
   } else if (gameMode === 'One Shot') {
     drafts = [buildOneShotDraft(standardGames, counterPicks)];
   } else {
@@ -227,24 +197,6 @@ export function getAdvancedSettingDefaults(year: number): AdvancedSettings {
     mightReleaseDroppableDate: `${year}-11-01`,
     allowMoveIntoIneligible: false
   };
-}
-
-// Half of the total in the first draft, rounded down, and the rest spread evenly over the others, ties going to earlier
-// drafts. The first draft is one of those, so no draft gets more than an earlier one: one counter pick over four drafts
-// goes to the first, not the second.
-export function splitAcrossDrafts(total: number, numberOfDrafts: number): number[] {
-  const laterDrafts = numberOfDrafts - 1;
-  if (laterDrafts <= 0) {
-    return [total];
-  }
-
-  let firstDraft = Math.floor(total / 2);
-  while (firstDraft < Math.ceil((total - firstDraft) / laterDrafts)) {
-    firstDraft++;
-  }
-  const remaining = total - firstDraft;
-  const later = Array.from({ length: laterDrafts }, (_draft, index) => Math.floor(remaining / laterDrafts) + (index < remaining % laterDrafts ? 1 : 0));
-  return [firstDraft, ...later];
 }
 
 // The most drafts, up to the number asked for, that leave every draft at least one game.

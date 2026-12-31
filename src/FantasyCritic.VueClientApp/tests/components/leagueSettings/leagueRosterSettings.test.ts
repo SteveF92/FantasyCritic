@@ -4,6 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
+import { computeSlots } from '@/utilities/leagueCreationPresets';
 import { ValidationField } from '@/validation';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import LeagueRosterSettings from '@/components/leagueSettings/leagueRosterSettings.vue';
@@ -39,6 +40,27 @@ it("is invalid while any slot's dates are less than a week apart or after the en
     await flushPromises();
     expect(wrapper.vm.valid).toBe(false);
   }
+});
+
+it('shows the presets only when asked, and starts them over when the page fills in the settings again', async () => {
+  setActivePinia(createPinia());
+  useInterLeagueStore().basicData = { supportedYears: [] } as unknown as BasicDataViewModel;
+  const settings = (slots: LeagueYearSettingsRequest['slots']) => ({ year: 2027, slots, tags: { banned: [], required: [] } }) as unknown as LeagueYearSettingsRequest;
+  const wrapper = mount(LeagueRosterSettings, {
+    props: { modelValue: settings(computeSlots(12, 1, 'Beginner')) },
+    global: { components: { ValidationField }, stubs: { LeagueSlotEditor: true, LeagueTagSelector: true, ExplainerBox: true } }
+  });
+  expect(wrapper.find('#applyPresets').exists()).toBe(false);
+  await wrapper.setProps({ showPresets: true });
+  const isChecked = (id: string) => wrapper.find<HTMLInputElement>(`input#${id}`).element.checked;
+  expect(isChecked('tagsPreset')).toBe(false);
+  await wrapper.find('input#releaseDatesPreset').setValue(true);
+
+  // Someone's own changes leave the boxes as they are.
+  await wrapper.setProps({ modelValue: settings(computeSlots(12, 1, 'Standard')) });
+  expect([isChecked('tagsPreset'), isChecked('releaseDatesPreset')]).toEqual([false, true]);
+  await wrapper.setProps({ timesFilled: 1 });
+  expect([isChecked('tagsPreset'), isChecked('releaseDatesPreset')]).toEqual([true, false]);
 });
 
 describe('the slot counts', () => {

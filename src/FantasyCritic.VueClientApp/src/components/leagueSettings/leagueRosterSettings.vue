@@ -109,6 +109,7 @@
           "Copy to..." buttons.
         </p>
       </explainerBox>
+      <slotPresets v-if="showPresets" :key="timesFilled" v-model="slots" :year="modelValue.year" :number-of-drafts="drafts.length" :one-shot-league="oneShotLeague"></slotPresets>
       <!-- The editor has a form only for the selected slot, so they are all checked here. A slot at fault says so in its row. -->
       <ValidationField :model-value="slots" name="Game Slots" :rules="() => allSlotsAreValid(slots, modelValue.year)">
         <leagueSlotEditor ref="slotEditor" v-model="slots" :year="modelValue.year" :drafts="drafts" :one-shot-league="oneShotLeague"></leagueSlotEditor>
@@ -128,6 +129,7 @@ import { modelValueFields } from '@/utilities/modelValueFields';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import LeagueSlotEditor from '@/components/leagueSettings/leagueSlotEditor.vue';
 import LeagueTagSelector from '@/components/leagueSettings/leagueTagSelector.vue';
+import SlotPresets from '@/components/leagueSettings/slotPresets.vue';
 
 type CountInput = number | '';
 
@@ -150,12 +152,17 @@ export default defineComponent({
   components: {
     ExplainerBox,
     LeagueSlotEditor,
-    LeagueTagSelector
+    LeagueTagSelector,
+    SlotPresets
   },
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
-    drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] }
+    drafts: { type: Array as PropType<SlotDraft[]>, default: () => [] },
+    // Only while creating or renewing a league.
+    showPresets: { type: Boolean },
+    // Counts each time the page fills in the settings itself, so the presets start over from them.
+    timesFilled: { type: Number, default: 0 }
   },
   emits: {
     'update:modelValue': (_value: LeagueYearSettingsRequest) => true

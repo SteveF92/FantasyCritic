@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildOneShotDraft, computePreset, computeSlots, computeSpecialSlots, splitAcrossDrafts, type GameMode } from '@/utilities/leagueCreationPresets';
+import { buildOneShotDraft, computePreset, computeSlots, draftsForSlots, type GameMode } from '@/utilities/leagueCreationPresets';
+import { computeSpecialSlots, getMatchingPresets, splitAcrossDrafts } from '@/utilities/slotPresets';
 
 describe('computeSlots', () => {
   it('puts regular slots first, then special slots', () => {
@@ -67,6 +68,28 @@ describe('computePreset', () => {
         }
       }
     }
+  });
+
+  it('ties the slots of a multi-draft league to its drafts, leaving each draft as many open slots as it needs', () => {
+    for (const experienceLevel of ['Beginner', 'Standard', 'Advanced'] as const) {
+      for (const playerCount of [2, 5, 8, 12, 20]) {
+        for (const numberOfDrafts of [2, 3, 4, 6, 10]) {
+          const { settings, drafts } = computePreset('Multi Draft', experienceLevel, playerCount, 2027, numberOfDrafts);
+          const tied = settings.slots.standardGameSlots.map((slot) => slot.opensStartingWithDraftNumber ?? 1);
+          const slotsPerDraft = draftsForSlots(drafts).map(({ draftNumber }) => tied.filter((number) => number === draftNumber).length);
+          expect(slotsPerDraft).toEqual(drafts.map((draft) => draft.gamesToDraft));
+          const laterTags = settings.slots.standardGameSlots.filter((slot) => slot.opensStartingWithDraftNumber).flatMap((slot) => slot.requirements.requiredTags);
+          expect(laterTags.every((tag) => tag === 'NewGamingFranchise')).toBe(true);
+        }
+      }
+    }
+    const matching = (gameMode: GameMode, experienceLevel: 'Beginner' | 'Standard') => {
+      const { settings, drafts } = computePreset(gameMode, experienceLevel, 6, 2027, 3);
+      return getMatchingPresets(settings.slots, 2027, drafts.length);
+    };
+    expect(matching('Multi Draft', 'Standard')).toEqual(['Tags', 'Draft']);
+    expect(matching('Multi Draft', 'Beginner')).toEqual(['Draft']);
+    expect(matching('Standard', 'Standard')).toEqual(['Tags']);
   });
 
   it('never has a draft with an even number of counter picks over 2, which the draft settings warn about', () => {

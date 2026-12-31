@@ -147,6 +147,8 @@ public sealed class CreateLeagueTests : UiTestBase
     public async Task SlotsTiedToDraftsStayWithThemWhenADraftIsRemoved()
     {
         var (page, user, leagueName, year) = await StartAsync("Multi Draft");
+        // The slots start out tied to the default drafts.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Clear all Special Requirements" }).ClickAsync();
         await Ui.NextStepAsync(page, Draft);
         await page.GetByRole(AriaRole.Button, new() { Name = "+ Add Another Draft" }).ClickAsync();
         await page.Locator("#draftName-1").FillAsync("Doomed Draft");

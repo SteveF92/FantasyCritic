@@ -45,7 +45,7 @@
     </template>
     <template #roster>
       <validationGroup ref="rosterGroup" v-model:valid="stepValidity.roster" class="text-well">
-        <leagueRosterSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode" :drafts="draftsForSlots(drafts)"></leagueRosterSettings>
+        <leagueRosterSettings v-model="leagueYearSettings" :game-mode="presetInput.gameMode" :drafts="draftsForSlots(drafts)" show-presets :times-filled="timesFilled"></leagueRosterSettings>
       </validationGroup>
     </template>
     <template #draft>
@@ -235,6 +235,8 @@ const appliedSameRulesAsLastYear = ref<SameRulesAnswer | null>(defaults.appliedS
 const appliedPreset = ref<PresetInput | null>(defaults.appliedPreset);
 const leagueYearSettings = ref<LeagueYearSettingsRequest>(defaults.leagueYearSettings);
 const drafts = ref<DraftSettingsRequest[]>(defaults.drafts);
+// Counts each time Basics, or the saved form, fills in the later steps.
+const timesFilled = ref(0);
 const visitedSteps = ref<string[]>(defaults.visitedSteps);
 const legacySettingsAcknowledged = ref(defaults.legacySettingsAcknowledged);
 
@@ -367,6 +369,7 @@ function applyForm(restored: LeagueCreationForm<P>): void {
   appliedPreset.value = restored.appliedPreset;
   leagueYearSettings.value = restored.leagueYearSettings;
   drafts.value = restored.drafts;
+  timesFilled.value++;
   visitedSteps.value = restored.visitedSteps;
   legacySettingsAcknowledged.value = restored.legacySettingsAcknowledged;
   pageFields.value = restored.pageFields;
@@ -477,6 +480,7 @@ async function applyBasics(): Promise<boolean> {
 
   leagueYearSettings.value = filled.settings;
   drafts.value = filled.drafts;
+  timesFilled.value++;
   // Last year's rules come with last year's game mode, which decides what the later steps show.
   if (startingPoint && sameRulesAsLastYear.value === 'Yes') {
     const numberOfDrafts = startingPoint.gameMode === 'Multi Draft' ? startingPoint.drafts.length : presetInput.value.numberOfDrafts;
