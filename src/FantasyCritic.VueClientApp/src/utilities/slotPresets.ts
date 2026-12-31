@@ -2,8 +2,9 @@ import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsV
 import type { SlotOptionGroupName } from '@/types/vueTypes';
 import { isSame } from '@/utilities/editLeagueForm';
 import type { ExperienceLevel } from '@/utilities/leagueCreationPresets';
-import { copyAllButDraft, copySlotOptions, newSlotRequest } from '@/utilities/leagueSlots';
-import { countSlotsPerDraft, divideAcrossDrafts, getDraftNumber } from '@/utilities/slotDrafts';
+import { copyAllButDraft, copySlotOptions, newSlotRequest, resizeSlots } from '@/utilities/leagueSlots';
+import { getDraftNumber, pickupDraftNumber } from '@/utilities/slotDrafts';
+import { compareSpecialness } from '@/utilities/slotOrder';
 
 // Each is named after the kind of slot option it sets.
 export type SlotPreset = Extract<SlotOptionGroupName, 'Tags' | 'ReleaseDates' | 'FillDates'>;
@@ -138,12 +139,26 @@ function getStandardTags(count: number): { franchises: number; otherTags: string
   return { franchises: specialTags.length - otherTags.length, otherTags };
 }
 
+// Any slots left for pickups go last.
+function sortByDraft(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
+  const position = (slot: LeagueSlotRequest) => (getDraftNumber(slot) === pickupDraftNumber ? Number.MAX_SAFE_INTEGER : getDraftNumber(slot));
+  return slots.toSorted((first, second) => position(first) - position(second));
+}
+
+// The order a league with one draft has: special slots last, and with release dates, quarter by quarter.
+function sortInUsualOrder(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
+  const firstReleaseDate = (slot: LeagueSlotRequest) => slot.requirements.mustBeReleasedAfterOrOnDate ?? '9999';
+  return slots.toSorted((first, second) => firstReleaseDate(first).localeCompare(firstReleaseDate(second)) || compareSpecialness(first, second));
+}
+
 // Sets up the game slots for all of the chosen presets together. The options of a preset that isn't chosen are cleared,
-// and those that no preset sets stay as they are. With several drafts, each has its own mix of tags.
+// and those that no preset sets stay as they are. With several drafts, each has its own mix of tags, and the slots end up in
+// the usual order rather than draft by draft.
 export function applySlotPresets(slots: LeagueSlotListsRequest, presets: SlotPreset[], year: number, severalDrafts: boolean): LeagueSlotListsRequest {
-  const count = slots.standardGameSlots.length;
+  const gameSlots = severalDrafts ? sortByDraft(slots.standardGameSlots) : slots.standardGameSlots;
+  const count = gameSlots.length;
   const usesQuarters = presets.includes('ReleaseDates') || presets.includes('FillDates');
-  const standardTags = severalDrafts ? getTagsByDraft(slots.standardGameSlots) : getTagsByPart(count, usesQuarters ? splitAcrossQuarters : (total) => [total]);
+  const standardTags = severalDrafts ? getTagsByDraft(gameSlots) : getTagsByPart(count, usesQuarters ? splitAcrossQuarters : (total) => [total]);
   const tagsOfEachSlot = presets.includes('Tags') ? standardTags : standardTags.map((): string[] => []);
   // The expansion pack and the remake never get dates.
   const isDated = (tags: string[]) => tags.length === 0 || tags === franchiseTags;
@@ -151,7 +166,7 @@ export function applySlotPresets(slots: LeagueSlotListsRequest, presets: SlotPre
   const quarterOfEachSlot = tagsOfEachSlot.map((tags) => (isDated(tags) ? quartersToGive.shift() : undefined));
   const quarters = getQuarters(year);
 
-  const standardGameSlots = slots.standardGameSlots.map((slot, index) => {
+  const standardGameSlots = gameSlots.map((slot, index) => {
     const options: LeagueSlotRequest = {
       ...newSlotRequest(),
       requirements: { requiredTags: tagsOfEachSlot[index], bannedTags: [] }
@@ -168,7 +183,7 @@ export function applySlotPresets(slots: LeagueSlotListsRequest, presets: SlotPre
     }
     return presetGroups.reduce((applied, group) => copySlotOptions(applied, options, group), slot);
   });
-  return { ...slots, standardGameSlots };
+  return { ...slots, standardGameSlots: severalDrafts ? sortInUsualOrder(standardGameSlots) : standardGameSlots };
 }
 
 // What each slot has of one kind of option, in any order. Undefined when no slot has any.
@@ -201,16 +216,17 @@ export function getMatchingPresets(slots: LeagueSlotListsRequest, year: number, 
 const multiDraftPresets: SlotPreset[][] = [[], ['Tags'], ['ReleaseDates'], ['Tags', 'ReleaseDates']];
 
 // After the roster of a league with several drafts has changed size, gives each draft its mix of tags again, unless
-// someone has customized the slots.
+// someone has customized the slots or their order. Sending slots to other drafts mixes up only the drafts.
 export function keepPresets(slots: LeagueSlotListsRequest, resizedSlots: LeagueSlotListsRequest, year: number): LeagueSlotListsRequest {
   const plainSlots = clearSlotOptions(slots);
-  const applied = multiDraftPresets.find((presets) => isSame(applySlotPresets(plainSlots, presets, year, true).standardGameSlots, slots.standardGameSlots));
-  if (!applied) {
+  const inUsualOrder = isSame(sortInUsualOrder(slots.standardGameSlots), slots.standardGameSlots);
+  const slotsByDraft = sortInUsualOrder(sortByDraft(slots.standardGameSlots));
+  const applied = multiDraftPresets.find((presets) => isSame(applySlotPresets(plainSlots, presets, year, true).standardGameSlots, slotsByDraft));
+  if (!applied || !inUsualOrder) {
     return resizedSlots;
   }
-  // Keeps each draft's slots together. The new ones went where the last regular slot was.
-  const slotsPerDraft = countSlotsPerDraft(resizedSlots.standardGameSlots, Math.max(...resizedSlots.standardGameSlots.map(getDraftNumber)));
-  const standardGameSlots = divideAcrossDrafts(resizedSlots.standardGameSlots, slotsPerDraft);
+  // Resized while they are all alike, the first draft gets the new slots, and the last one loses its slots first.
+  const standardGameSlots = resizeSlots(sortByDraft(plainSlots.standardGameSlots), resizedSlots.standardGameSlots.length, true);
   return applySlotPresets({ ...resizedSlots, standardGameSlots }, applied, year, true);
 }
 

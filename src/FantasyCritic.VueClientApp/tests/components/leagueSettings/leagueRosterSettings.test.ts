@@ -167,7 +167,7 @@ describe('the slot counts', () => {
   it('selects the first new slot when a number is raised', async () => {
     const wrapper = mountSettings([saved('a'), saved('b'), saved('c', ['Remake'])], []);
     await setCount(wrapper, 'standardGames', 5);
-    expect(wrapper.find('h3').text()).toBe('Game 3');
+    expect(wrapper.find('h3').text()).toBe('Regular Game 3');
     expect(wrapper.find('.form-heading').text()).toContain('NEW');
   });
 

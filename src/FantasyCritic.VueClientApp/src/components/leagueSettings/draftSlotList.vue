@@ -12,7 +12,7 @@
           <td class="badge-cell">
             <slotTypeBadge :league-slot="{ ...entry.slot, counterPick: entry.listName === 'counterPickSlots' }" stretched></slotTypeBadge>
           </td>
-          <td class="name-cell">{{ getName(entry) }}</td>
+          <td class="name-cell">{{ entry.name }}</td>
           <td class="draft-cell">
             <div class="draft-buttons">
               <b-button
@@ -20,7 +20,7 @@
                 :key="choice.draftNumber"
                 size="sm"
                 :variant="choice.draftNumber === draftNumber ? 'primary' : 'secondary'"
-                :aria-label="`${getName(entry)}: ${choice.name}`"
+                :aria-label="`${entry.name}: ${choice.name}`"
                 :aria-pressed="choice.draftNumber === draftNumber"
                 :disabled="choice.draftNumber === draftNumber || (choice.draftNumber > 1 && !canWaitForDraft(entry.slot))"
                 @click="send(position, choice.draftNumber)">
@@ -45,6 +45,7 @@ export interface DraftSlot {
   listName: keyof LeagueSlotListsRequest;
   index: number;
   slot: LeagueSlotRequest;
+  name: string;
   // The last one that was sent to another draft, to find it there.
   moved: boolean;
 }
@@ -77,9 +78,6 @@ export default defineComponent({
   },
   methods: {
     canWaitForDraft,
-    getName({ slot, listName, index }: DraftSlot): string {
-      return slot.slotName || `${listName === 'counterPickSlots' ? 'Counter Pick' : 'Game'} ${index + 1}`;
-    },
     // The next slot takes this one's place, under the pointer and with the focus, to be sent to the same draft.
     async send(position: number, draftNumber: number): Promise<void> {
       const topBefore = this.getRow(position)!.getBoundingClientRect().top;

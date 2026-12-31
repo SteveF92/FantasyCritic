@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 
-import type { DraftSettingsRequest } from '@/api/clients';
+import type { BasicDataViewModel, DraftSettingsRequest } from '@/api/clients';
+import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { ValidationField } from '@/validation';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
@@ -111,14 +113,6 @@ describe('DraftCreationSettings', () => {
     expect(asks).toEqual([false, true]);
   });
 
-  it("warns of missing slots on the draft that's short of them", async () => {
-    const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake')]);
-    const warnings = () => wrapper.findAll('.draft-section').map((section) => section.findAll('.slot-shortage').length);
-    expect(warnings()).toEqual([0, 0]);
-    await wrapper.setProps({ slotShortages: [{ draftNumber: 2, counterPick: false, toDraft: 6, openSlots: 4 }] });
-    expect(warnings()).toEqual([0, 1]);
-  });
-
   it('locks again when the page replaces the drafts', async () => {
     const wrapper = mountSettings([draft(2, 'Linear')]);
     await editButtons(wrapper)[0].trigger('click');
@@ -145,6 +139,34 @@ describe("the drafts' slots", () => {
     expect(wrapper.find('#gamesToDraft-0').exists()).toBe(false);
     // The counter picks are all alike.
     expect(wrapper.find('#counterPicksToDraft-0').exists()).toBe(true);
+  });
+
+  it('are listed from the least to the most special, under the names they have in the whole league', async () => {
+    setActivePinia(createPinia());
+    const masterGameTags = [
+      { name: 'NewGamingFranchise', readableName: 'New Gaming Franchise' },
+      { name: 'ExpansionPack', readableName: 'Expansion Pack' }
+    ];
+    useInterLeagueStore().basicData = { masterGameTags } as unknown as BasicDataViewModel;
+    const tagged = (requiredTags: string[], opensStartingWithDraftNumber?: number) => slotRequest({ opensStartingWithDraftNumber }, { requiredTags });
+    const wrapper = mountSettings([draft(0, 'Snake'), draft(0, 'Snake')]);
+    const standardGameSlots = [
+      tagged(['Remake', 'Reimagining'], 2),
+      tagged(['ExpansionPack']),
+      tagged(['NewGamingFranchise']),
+      tagged(['NewGamingFranchise'], 2),
+      slotRequest({ slotName: 'House Rules', usesCustomScores: true, opensStartingWithDraftNumber: 2 }),
+      tagged([]),
+      tagged([], 2)
+    ];
+    await wrapper.setProps({ slots: { standardGameSlots, counterPickSlots: [slotRequest({ slotShortName: 'BET' })] } });
+    expect(namesBySection(wrapper)).toEqual([
+      ['Regular Game 2', 'New Gaming Franchise 1', 'Expansion Pack 1', 'Counter Pick 1'],
+      ['Regular Game 3', 'New Gaming Franchise 2', 'Flex Slot 1', 'House Rules']
+    ]);
+
+    await buttonsIn(wrapper.findAll('.draft-section')[0])[1][1].trigger('click');
+    expect(wrapper.emitted('sendSlot')).toEqual([['standardGameSlots', 2, 2]]);
   });
 
   it('are only counted while they are all alike', async () => {

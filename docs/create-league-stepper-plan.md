@@ -270,6 +270,13 @@ Added after the layout pass (2026-12-20):
 - With the slots divided across drafts, the Expansion Pack slot is in the first draft and the Flex remake in the
   second. A third of each draft's other slots, rounded down, are New Gaming Franchise slots, so it has at least twice as
   many regular ones (2026-12-30). A league with one draft keeps its number of them.
+- The Roster step says nothing about drafts, and lists the slots by kind: regular, New Gaming Franchise, Expansion Pack,
+  Flex remake. With the preset for release dates, they go quarter by quarter first. Each draft's section on the Draft step
+  lists its slots, always from the least to the most special, with a button for every draft (and P for pickups while bids
+  are on) that sends the slot there (2026-12-31). While a league's slots are all alike, the drafts keep their number fields
+  and nothing is tied, which is why Beginner leagues have no slot editor.
+- A slot without a name of its own is called after the kind of game it needs, numbered within the kind: Regular Game 2, New
+  Gaming Franchise 1, Flex Slot 1. This goes for Edit League too.
 - Multi Draft's Enable Bids moved to the Draft step, with "only allow bids before the next draft" under it, in a Bidding
   Settings section. With bids off, any game or counter pick left to pick up blocks the Draft step.
 - The Draft step ends with a Game Breakdown: drafted and pickup games and counter picks, each draft's games for Multi

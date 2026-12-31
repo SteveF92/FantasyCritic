@@ -59,12 +59,12 @@
         <explainerBox v-if="presetInput.gameMode === 'Multi Draft'">
           <slot name="multi-draft-note"></slot>
         </explainerBox>
+        <b-alert v-if="tooManyCounterPicks" variant="warning" :model-value="true">{{ tooManyCounterPicks }}</b-alert>
         <DraftCreationSettings
           :model-value="drafts"
           :standard-games="leagueYearSettings.slots.standardGameSlots.length"
           :game-mode="presetInput.gameMode"
           :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"
-          :slot-shortages="slotShortages"
           :slots="isMultiDraft ? leagueYearSettings.slots : undefined"
           :offers-pickup="isMultiDraft && leagueYearSettings.enableBids"
           @update:model-value="updateDrafts"
@@ -167,7 +167,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useConfirm } from '@/utilities/confirm';
 import { buildDefaultLeagueCreationSteps, type LeagueCreationForm, type LeagueCreationPageRoute, type LeagueCreationStartingPoint, type SameRulesAnswer } from '@/utilities/leagueCreationForm';
 import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type PresetInput, type PresetResult } from '@/utilities/leagueCreationPresets';
-import { draftDatesProblem, draftSettingsProblems, findSlotShortages, hasTooManyCounterPicks } from '@/utilities/leagueSettingsValidation';
+import { counterPicksProblem, draftDatesProblem, draftSettingsProblems, hasTooManyCounterPicks } from '@/utilities/leagueSettingsValidation';
 import { followRemovedDraft } from '@/utilities/leagueSlots';
 import { legacySettings, withDefaultsFor } from '@/utilities/legacySettings';
 import { countRosterSplit } from '@/utilities/modelPublisher';
@@ -288,9 +288,12 @@ const asksAboutBids = computed(() => {
 });
 const isMultiDraft = computed(() => presetInput.value.gameMode === 'Multi Draft');
 const settingsToCreate = computed<LeagueYearSettingsRequest>(() => ({ ...leagueYearSettings.value, slots: getSlotsToCreate(leagueYearSettings.value.slots) }));
-const slotShortages = computed(() => findSlotShortages(settingsToCreate.value.slots, drafts.value));
 const someDraftIsInvalid = computed(() => isMultiDraft.value && drafts.value.some((draft) => (draft.gamesToDraft === 0 && draft.counterPicksToDraft === 0) || hasTooManyCounterPicks(draft)));
-const settingsProblems = computed(() => draftSettingsProblems(leagueYearSettings.value, presetInput.value.gameMode, drafts.value));
+const tooManyCounterPicks = computed(() => counterPicksProblem(drafts.value, leagueYearSettings.value.slots.counterPickSlots.length));
+const settingsProblems = computed(() => [
+  ...draftSettingsProblems(leagueYearSettings.value, presetInput.value.gameMode, drafts.value),
+  ...(tooManyCounterPicks.value ? [tooManyCounterPicks.value] : [])
+]);
 // Under last year's rules, the preset answers aren't asked, so they can't have changed.
 const presetChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== 'Yes' && !presetAnswersMatch(appliedPreset.value, presetInput.value));
 // Switching between last year's rules and a fresh start refills the later steps without asking, since that's what the
@@ -305,7 +308,7 @@ const legacyNeedsAcknowledging = computed(() => currentLegacySettings.value.leng
 const steps = computed<StepperStep[]>(() => [
   { key: 'basics', title: 'Basics', valid: stepValidity.value.basics && !basicsChanged.value },
   { key: 'roster', title: 'Roster', valid: stepValidity.value.roster },
-  { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && settingsProblems.value.length === 0 && slotShortages.value.length === 0 && !someDraftIsInvalid.value && !pickupsNeedBids.value },
+  { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && settingsProblems.value.length === 0 && !someDraftIsInvalid.value && !pickupsNeedBids.value },
   { key: 'inSeason', title: 'In-Season', valid: stepValidity.value.inSeason, disabled: presetInput.value.gameMode === 'One Shot' },
   { key: 'advanced', title: 'Advanced Settings', valid: stepValidity.value.advanced && !legacyNeedsAcknowledging.value },
   { key: 'review', title: 'Review + Create', valid: true }
@@ -510,7 +513,7 @@ async function checkCurrentStep(): Promise<boolean> {
     return false;
   }
   const { valid } = await group.validate();
-  if (!valid || (stepKey === 'draft' && (settingsProblems.value.length > 0 || slotShortages.value.length > 0 || someDraftIsInvalid.value || pickupsNeedBids.value))) {
+  if (!valid || (stepKey === 'draft' && (settingsProblems.value.length > 0 || someDraftIsInvalid.value || pickupsNeedBids.value))) {
     return false;
   }
   return stepKey !== 'basics' || (await applyBasics());

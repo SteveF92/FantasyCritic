@@ -468,7 +468,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.Locator("#standardGames-error")).Not.ToBeEmptyAsync();
         await Expect(Confirm(page)).ToBeDisabledAsync();
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Game 2", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 2", Exact = true }).ClickAsync();
         var remove = page.GetByRole(AriaRole.Button, new() { Name = "Remove Slot" });
         var restore = page.GetByRole(AriaRole.Button, new() { Name = "Restore Slot" });
         await remove.ClickAsync();
@@ -481,9 +481,9 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Expect(page.Locator("#standardGames-error")).ToHaveTextAsync("");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Add New Game Slot" }).ClickAsync();
-        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Game 5" })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Regular Game 4" })).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Duplicate Slot" }).ClickAsync();
-        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Game 6" })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Regular Game 5" })).ToBeVisibleAsync();
         await Expect(standardGames).ToHaveValueAsync("5");
         await Expect(newBadges).ToHaveCountAsync(2);
         await Accessibility.ExpectNoViolationsAsync(page);
@@ -590,7 +590,7 @@ public sealed class LeagueSettingsTests : UiTestBase
         await Accessibility.ExpectNoViolationsAsync(page);
 
         await page.Locator("#draftHasSlots-2").GetByRole(AriaRole.Link).ClickAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Game {LeagueScenarios.TwoPlayerSmall.StandardGames}", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Regular Game {LeagueScenarios.TwoPlayerSmall.StandardGames}", Exact = true }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Tie this Slot to a Draft") }).ClickAsync();
         await page.Locator("#slotDraft").SelectOptionAsync(new SelectOptionValue { Label = "None" });
         await SaveAsync(page);

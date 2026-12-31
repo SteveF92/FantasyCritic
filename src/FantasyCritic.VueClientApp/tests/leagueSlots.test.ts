@@ -4,7 +4,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { SlotDraft, SlotOptionGroupName } from '@/types/vueTypes';
-import { customScoresAreExplained, duplicateSlot, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, followRemovedDraft, getRemovedSlot, copySlotOptions, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
+import { customScoresAreExplained, duplicateSlot, getDefaultSlotNames, getEmptySlotStatus, getReleaseDateProblems, getSlotBackground, getSlotColor, resizeSlots, slotDatesAreValid, slotRequestFromViewModel, followRemovedDraft, getRemovedSlot, copySlotOptions, placeRemovedSlots, type RemovedSlot } from '@/utilities/leagueSlots';
+import { compareSpecialness } from '@/utilities/slotOrder';
 import { slotRequest } from './slotRequest';
 
 function slot(id: string, requiredTags: string[] = [], slotName?: string): LeagueSlotRequest {
@@ -396,4 +397,30 @@ describe('resizeSlots', () => {
   it('keeps every slot when the count is unchanged', () => {
     expect(resizeSlots(slots, 4)).toEqual(slots);
   });
+});
+
+it('names slots after the kind of game they need, numbered within each kind, whatever else is set on them', () => {
+  setActivePinia(createPinia());
+  useInterLeagueStore().basicData = { masterGameTags: [{ name: 'Remake', readableName: 'Remake' }] } as unknown as BasicDataViewModel;
+  const slots = [slot('a'), slot('b', ['Remake']), slot('c', [], 'Early Bird'), slotRequest({}, { bannedTags: ['Remake'] }), slot('e', ['Remake', 'Remaster']), slot('f', ['Remake'])];
+  expect(getDefaultSlotNames(slots, false)).toEqual(['Regular Game 1', 'Remake 1', 'Regular Game 2', 'Regular Game 3', 'Flex Slot 1', 'Remake 2']);
+  expect(getDefaultSlotNames(slots.slice(0, 2), true)).toEqual(['Counter Pick 1', 'Counter Pick 2']);
+});
+
+it('orders slots by how special they are, the same tags together, and leaves equal ones as they were', () => {
+  const fromLeastSpecial = [
+    slotRequest({ slotName: 'plain' }),
+    slotRequest({ slotName: 'tied', opensStartingWithDraftNumber: 2 }),
+    slotRequest({ slotName: 'banned' }, { bannedTags: ['Remake'] }),
+    slotRequest({ slotName: 'dated' }, { mustBeReleasedAfterOrOnDate: '2027-04-01' }),
+    slotRequest({ slotName: 'closing', cannotBeFilledStartingOnDate: '2027-04-01' }),
+    slotRequest({ slotName: 'franchise' }, { requiredTags: ['NewGamingFranchise'] }),
+    slotRequest({ slotName: 'expansion 1' }, { requiredTags: ['ExpansionPack'] }),
+    slotRequest({ slotName: 'expansion 2' }, { requiredTags: ['ExpansionPack'] }),
+    slotRequest({ slotName: 'remake' }, { requiredTags: ['Remake'] }),
+    slotRequest({ slotName: 'flex' }, { requiredTags: ['ExpansionPack', 'Remake'] }),
+    slotRequest({ slotName: 'custom', usesCustomScores: true })
+  ];
+  const mixed = [10, 9, 0, 6, 8, 7, 5, 1, 2, 3, 4].map((index) => fromLeastSpecial[index]);
+  expect(mixed.toSorted(compareSpecialness).map((x) => x.slotName)).toEqual(fromLeastSpecial.map((x) => x.slotName));
 });

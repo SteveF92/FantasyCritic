@@ -1,8 +1,10 @@
 <template>
   <div>
     <div class="form-heading">
-      <h3>{{ title }}</h3>
-      <span v-if="isNew" class="badge text-bg-info">NEW</span>
+      <div class="form-title">
+        <h3>{{ title }}</h3>
+        <span v-if="isNew" class="badge text-bg-info">NEW</span>
+      </div>
       <template v-if="!copying">
         <template v-if="canMoveUp || canMoveDown">
           <b-button ref="moveUp" variant="secondary" size="sm" aria-label="Move Up" :disabled="!canMoveUp" @click="$emit('move', 'Up')">
@@ -480,7 +482,18 @@ export default defineComponent({
   margin-bottom: 0.5rem;
 }
 
-.form-heading h3,
+/* On a line of its own, so that the buttons stay in one place from slot to slot, however long the names are. */
+.form-title {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-title h3 {
+  margin-bottom: 0;
+}
+
 .options-heading h4 {
   flex: 1;
   margin-bottom: 0;

@@ -38,6 +38,11 @@ function tagKind({ requirements }: LeagueSlotRequest): string {
   return others.length > 0 ? 'FLEX' : { NewGamingFranchise: 'NGF', ExpansionPack: 'EXP' }[firstTag]!;
 }
 
+function kindsByDraft(slots: LeagueSlotRequest[]): Record<number, string> {
+  const inDraft = (draftNumber: number) => slots.filter((_slot, index) => drafts(slots)[index] === draftNumber).map(tagKind);
+  return Object.fromEntries([...new Set(drafts(slots))].map((draftNumber) => [draftNumber, inDraft(draftNumber).join(' ')]));
+}
+
 beforeEach(() => {
   setActivePinia(createPinia());
   useInterLeagueStore().basicData = { supportedYears: [{ year, startDate: '2026-12-04T00:00:00' }] } as unknown as BasicDataViewModel;
@@ -88,7 +93,13 @@ describe('applySlotPresets', () => {
 
   it('gives every draft its new gaming franchises, the first the expansion pack and the second the remake', () => {
     const slots = applySlotPresets(dividedSlots([6, 4, 4]), ['Tags'], year, true).standardGameSlots;
-    expect(slots.map(tagKind)).toEqual(['REG', 'REG', 'REG', 'REG', 'NGF', 'EXP', 'REG', 'REG', 'NGF', 'FLEX', 'REG', 'REG', 'REG', 'NGF']);
+    expect(kindsByDraft(slots)).toEqual({ 1: 'REG REG REG REG NGF EXP', 2: 'REG REG NGF FLEX', 3: 'REG REG REG NGF' });
+  });
+
+  it('lists the slots of several drafts by kind, in the order of the drafts', () => {
+    const slots = applySlotPresets(dividedSlots([6, 4, 4]), ['Tags'], year, true).standardGameSlots;
+    expect(slots.map(tagKind).join(' ')).toBe('REG REG REG REG REG REG REG REG REG NGF NGF NGF EXP FLEX');
+    expect(drafts(slots)).toEqual([1, 1, 1, 1, 2, 2, 3, 3, 3, 1, 2, 3, 1, 2]);
   });
 
   it('has as many new gaming franchises in each draft as leave twice as many regular slots, whatever the numbers', () => {
@@ -96,7 +107,7 @@ describe('applySlotPresets', () => {
       for (let numberOfDrafts = 2; numberOfDrafts <= 12; numberOfDrafts++) {
         const divided = dividedSlots(splitGamesAcrossDrafts(count, numberOfDrafts));
         const slots = applySlotPresets(divided, ['Tags'], year, true).standardGameSlots;
-        expect(drafts(slots)).toEqual(drafts(divided.standardGameSlots));
+        expect(drafts(slots).toSorted((first, second) => first - second)).toEqual(drafts(divided.standardGameSlots));
         expect(applySlotPresets(divided, [], year, true).standardGameSlots.every((slot) => tagKind(slot) === 'REG')).toBe(true);
 
         for (let draft = 1; draft <= numberOfDrafts; draft++) {
@@ -112,17 +123,24 @@ describe('applySlotPresets', () => {
 
   it('has them without dates when the quarters are spread over the drafts', () => {
     const slots = applySlotPresets(dividedSlots([6, 4, 4]), ['Tags', 'ReleaseDates'], year, true).standardGameSlots;
-    expect(slots.map(tagKind)).toEqual(['REG', 'REG', 'REG', 'REG', 'NGF', 'EXP', 'REG', 'REG', 'NGF', 'FLEX', 'REG', 'REG', 'REG', 'NGF']);
-    const quarterStarts = slots.map((slot) => slot.requirements.mustBeReleasedAfterOrOnDate?.slice(5, 7));
-    expect(quarterStarts).toEqual(['01', '01', '01', '04', '04', undefined, '04', '07', '07', undefined, '07', '10', '10', '10']);
+    expect(kindsByDraft(slots)).toEqual({ 1: 'REG REG REG REG NGF EXP', 2: 'REG REG NGF FLEX', 3: 'REG REG REG NGF' });
+    const describeSlot = (slot: LeagueSlotRequest, index: number) => `${tagKind(slot)} ${drafts(slots)[index]} ${slot.requirements.mustBeReleasedAfterOrOnDate?.slice(5, 7) ?? 'any'}`;
+    // Quarter by quarter, the earlier drafts having the earlier ones.
+    expect(slots.map(describeSlot)).toEqual([
+      ...['REG 1 01', 'REG 1 01', 'REG 1 01'],
+      ...['REG 1 04', 'REG 2 04', 'NGF 1 04'],
+      ...['REG 2 07', 'REG 3 07', 'NGF 2 07'],
+      ...['REG 3 10', 'REG 3 10', 'NGF 3 10'],
+      ...['EXP 1 any', 'FLEX 2 any']
+    ]);
   });
 
   it('gives each draft its mix wherever its slots are, and those left for pickups their own', () => {
     const divided = dividedSlots([4, 4], 11);
     const mixed = { ...divided, standardGameSlots: divided.standardGameSlots.toReversed() };
     const slots = applySlotPresets(mixed, ['Tags'], year, true).standardGameSlots;
-    expect(drafts(slots)).toEqual([0, 0, 0, 2, 2, 2, 2, 1, 1, 1, 1]);
-    expect(slots.map(tagKind)).toEqual(['REG', 'REG', 'NGF', 'REG', 'REG', 'NGF', 'FLEX', 'REG', 'REG', 'NGF', 'EXP']);
+    expect(kindsByDraft(slots)).toEqual({ 0: 'REG REG NGF', 1: 'REG REG NGF EXP', 2: 'REG REG NGF FLEX' });
+    expect(drafts(slots)).toEqual([1, 1, 2, 2, 0, 0, 1, 2, 0, 1, 2]);
   });
 
   it('always has the expansion pack and the remake, even when a draft has no slots', () => {
@@ -165,6 +183,21 @@ describe('keepPresets', () => {
       const slots = preset([6, 4, 4], presets);
       expect(withoutIDs(keepPresets(slots, resize(slots, 16), year))).toEqual(withoutIDs(preset([8, 4, 4], presets)));
     }
+  });
+
+  it('takes slots from the last draft first', () => {
+    const slots = preset([6, 4, 4], ['Tags']);
+    expect(withoutIDs(keepPresets(slots, resize(slots, 12), year))).toEqual(withoutIDs(preset([6, 4, 2], ['Tags'])));
+  });
+
+  it('still applies after a slot was sent to another draft that keeps its mix, but not after the slots were reordered', () => {
+    const slots = preset([6, 4, 4], ['Tags']);
+    const sent = { ...slots, standardGameSlots: slots.standardGameSlots.with(1, { ...slots.standardGameSlots[1], opensStartingWithDraftNumber: 2 }) };
+    expect(withoutIDs(keepPresets(sent, resize(sent, 16), year))).toEqual(withoutIDs(preset([7, 5, 4], ['Tags'])));
+
+    const reordered = { ...slots, standardGameSlots: slots.standardGameSlots.toReversed() };
+    const resized = resize(reordered, 16);
+    expect(keepPresets(reordered, resized, year)).toBe(resized);
   });
 
   it('leaves slots alone once anything about them has been customized', () => {

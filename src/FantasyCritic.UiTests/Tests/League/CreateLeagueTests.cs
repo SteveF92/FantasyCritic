@@ -152,8 +152,8 @@ public sealed class CreateLeagueTests : UiTestBase
         await page.Locator("#draftName-1").FillAsync("Doomed Draft");
         await page.Locator("#draftName-2").FillAsync("Fall Draft");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Game 1: Fall Draft", Exact = true }).ClickAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Game 2: Fall Draft", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 1: Fall Draft", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 2: Fall Draft", Exact = true }).ClickAsync();
         var fallDraftSection = page.GetByRole(AriaRole.Group, new() { Name = "Draft 3", Exact = true });
         await Expect(fallDraftSection.GetByRole(AriaRole.Row).Filter(new() { HasText = "Game" })).ToHaveCountAsync(2);
 
@@ -238,6 +238,24 @@ public sealed class CreateLeagueTests : UiTestBase
     }
 
     [Test]
+    public async Task DraftingMoreCounterPicksThanTheLeagueHasKeepsNextStepOnDraft()
+    {
+        var (page, _, _, _) = await StartAsync("Classic");
+        await FillCountAsync(page.Locator("#counterPicks"), "2");
+        await Ui.NextStepAsync(page, Draft);
+        var problem = page.GetByRole(AriaRole.Alert).Filter(new() { HasText = "Total counter picks to draft across all drafts (3) cannot exceed counter picks (2)." });
+
+        await page.Locator("#counterPicksToDraft-0").FillAsync("3");
+        await Expect(problem).ToBeVisibleAsync();
+        await Ui.NextStep(page).ClickAsync();
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Draft);
+
+        await page.Locator("#counterPicksToDraft-0").FillAsync("2");
+        await Expect(problem).ToHaveCountAsync(0);
+        await Ui.NextStepAsync(page, InSeason);
+    }
+
+    [Test]
     public async Task MinimumBidOver100KeepsNextStepOnInSeason()
     {
         var (page, _, _, _) = await StartAsync("Classic");
@@ -256,10 +274,12 @@ public sealed class CreateLeagueTests : UiTestBase
     {
         var (page, user, leagueName, year) = await StartAsync("Classic");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Game 1", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 1", Exact = true }).ClickAsync();
         await page.Locator("#slotAppearanceOptions").GetByRole(AriaRole.Button, new() { Expanded = false }).ClickAsync();
         await page.Locator("#slotName").FillAsync("Remake Slot");
         await page.Locator("#slotTagOptions").GetByRole(AriaRole.Button, new() { Expanded = false }).ClickAsync();
+        // Playwright can't scroll to the options, which move with the field.
+        await page.Locator("#slotRequiredTags").EvaluateAsync("field => field.scrollIntoView({ block: 'center', behavior: 'instant' })");
         await page.Locator("#slotRequiredTags").ClickAsync();
         await page.GetByRole(AriaRole.Option, new() { Name = "Remake", Exact = true }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Remake Slot", Exact = true })).ToBeVisibleAsync();

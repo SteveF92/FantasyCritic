@@ -10,10 +10,6 @@
       class="draft-section"
       :role="modelValue.length > 1 ? 'group' : undefined"
       :aria-label="modelValue.length > 1 ? `Draft ${index + 1}` : undefined">
-      <b-alert v-for="shortage in getSlotShortages(index)" :key="String(shortage.counterPick)" variant="warning" class="slot-shortage" :model-value="true">
-        <template v-if="shortage.counterPick">STEVEWRITES {{ shortage.toDraft }} {{ shortage.openSlots }}</template>
-        <template v-else>STEVEWRITES {{ shortage.toDraft }} {{ shortage.openSlots }}</template>
-      </b-alert>
       <b-alert v-if="divided.standardGameSlots && getEmptyDraftProblem(index)" variant="warning" class="draft-problem" :model-value="true">{{ getEmptyDraftProblem(index) }}</b-alert>
       <b-alert v-else-if="divided.counterPickSlots && hasTooManyCounterPicks(draft)" variant="warning" class="draft-problem" :model-value="true">
         Draft '{{ draftNames[index] }}': can't have more drafted counter picks than drafted games if they must come from this draft.
@@ -61,9 +57,11 @@ import { defineComponent, toRaw, type PropType } from 'vue';
 
 import type { DraftSettingsRequest, LeagueSlotListsRequest } from '@/api/clients';
 import { getDefaultDraft, getDefaultDraftName, usesDefaultDraftOrderModes, type GameMode } from '@/utilities/leagueCreationPresets';
-import { emptyDraftProblem, hasTooManyCounterPicks, tooManyGamesToDraft, totalGamesToDraft, type SlotShortage } from '@/utilities/leagueSettingsValidation';
+import { emptyDraftProblem, hasTooManyCounterPicks, tooManyGamesToDraft, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
+import { getDefaultSlotNames } from '@/utilities/leagueSlots';
 import { slotsDecideNumbers } from '@/utilities/slotAssignments';
 import { getDraftNumber, pickupDraftNumber } from '@/utilities/slotDrafts';
+import { compareSpecialness } from '@/utilities/slotOrder';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
 import DraftSlotList, { type DraftSlot } from '@/components/leagueSettings/draftSlotList.vue';
 
@@ -93,7 +91,6 @@ export default defineComponent({
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
     editMode: { type: Boolean, default: false },
     bidsOnlyBeforeNextScheduledDraft: { type: Boolean, default: false },
-    slotShortages: { type: Array as PropType<SlotShortage[]>, default: () => [] },
     // For a league with several drafts, to choose which of its slots go with each. Slots that are all alike are only counted.
     slots: { type: Object as PropType<LeagueSlotListsRequest>, default: undefined },
     // Without bids, only the drafts fill slots.
@@ -151,13 +148,20 @@ export default defineComponent({
     getEmptyDraftProblem(index: number): string | null {
       return emptyDraftProblem({ ...this.modelValue[index], name: this.draftNames[index] });
     },
+    // Always from the least to the most special, since the order within a draft isn't saved.
     getSlots(draftNumber: number): DraftSlot[] {
       const lists = (['standardGameSlots', 'counterPickSlots'] as const).filter((listName) => this.divided[listName]);
-      return lists.flatMap((listName) =>
-        this.slots![listName].map((slot, index) => ({ listName, index, slot, moved: this.lastSentSlot?.listName === listName && this.lastSentSlot.index === index })).filter(
-          ({ slot }) => getDraftNumber(slot) === draftNumber
-        )
-      );
+      return lists.flatMap((listName) => {
+        const slots = this.slots![listName];
+        const defaultNames = getDefaultSlotNames(slots, listName === 'counterPickSlots');
+        return slots
+          .map((slot, index) => {
+            const moved = this.lastSentSlot?.listName === listName && this.lastSentSlot.index === index;
+            return { listName, index, slot, name: slot.slotName || defaultNames[index], moved };
+          })
+          .filter(({ slot }) => getDraftNumber(slot) === draftNumber)
+          .toSorted((first, second) => compareSpecialness(first.slot, second.slot));
+      });
     },
     sendSlot({ listName, index }: DraftSlot, draftNumber: number): void {
       this.lastSentSlot = { listName, index };
@@ -182,9 +186,6 @@ export default defineComponent({
     canRemoveDraft(index: number): boolean {
       // Only drafts beyond the first can be removed, and only if at least 2 remain (minimum for multi-draft)
       return !this.editMode && index > 0 && this.computedModelValue.length > 2;
-    },
-    getSlotShortages(index: number): SlotShortage[] {
-      return this.slotShortages.filter((shortage) => shortage.draftNumber === index + 1);
     },
     addDraft(): void {
       const newDraft = getDefaultDraft(this.computedModelValue.length, this.standardGames, totalGamesToDraft(this.computedModelValue));

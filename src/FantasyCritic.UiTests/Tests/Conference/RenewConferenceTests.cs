@@ -46,8 +46,8 @@ public sealed class RenewConferenceTests : UiTestBase
         await Ui.NextStepAsync(page, "Draft");
         await Expect(page.Locator("#draftName-2")).ToHaveValueAsync("Last Draft");
         await Expect(page.Locator("#scheduledDate-1")).ToHaveValueAsync("");
-        await page.Locator("#gamesToDraft-1").FillAsync("3");
-        await page.Locator("#gamesToDraft-1").PressAsync("Tab");
+        // Last year's drafts left out the special slot.
+        await page.GetByRole(AriaRole.Button, new() { Name = "New Game 1: Draft 2", Exact = true }).ClickAsync();
 
         await RenewAsync(page, setup);
 

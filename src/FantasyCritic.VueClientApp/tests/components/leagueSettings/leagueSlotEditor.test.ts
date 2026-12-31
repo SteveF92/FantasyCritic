@@ -116,16 +116,16 @@ describe('leagueSlotEditor', () => {
   });
 
   it('has a row for every game and then every counter pick, under its name if it has one', () => {
-    expect(rowNames(mountEditor(true))).toEqual(['Game 1', 'Blast from the Past', 'Counter Pick 1']);
+    expect(rowNames(mountEditor(true))).toEqual(['Regular Game 1', 'Blast from the Past', 'Counter Pick 1']);
   });
 
   it('starts on the first slot when the form is beside the table, and shows the slot that is clicked', async () => {
     const wrapper = mountEditor(true);
-    expect(pressedRows(wrapper)).toEqual(['Game 1']);
+    expect(pressedRows(wrapper)).toEqual(['Regular Game 1']);
 
     await wrapper.findAll('.slot-button')[1].trigger('click');
     expect(pressedRows(wrapper)).toEqual(['Blast from the Past']);
-    expect(wrapper.find('h3').text()).toBe('Game 2');
+    expect(wrapper.find('h3').text()).toBe('Remake 1');
     expect(wrapper.find<HTMLInputElement>('#slotName').element.value).toBe('Blast from the Past');
   });
 
@@ -366,11 +366,11 @@ describe('leagueSlotEditor', () => {
     expect(wrapper.props('modelValue').standardGameSlots.map((slot) => slot.leagueSlotID)).toEqual(['b', 'a']);
     expect(wrapper.props('modelValue').standardGameSlots[0]).toEqual(slots.standardGameSlots[1]);
     expect(wrapper.props('modelValue').counterPickSlots).toEqual(slots.counterPickSlots);
-    expect(pressedRows(wrapper)).toEqual(['Game 2']);
+    expect(pressedRows(wrapper)).toEqual(['Regular Game 1']);
 
     await moveButton(wrapper, 'Up').trigger('click');
     expect(wrapper.props('modelValue')).toEqual(slots);
-    expect(pressedRows(wrapper)).toEqual(['Game 1']);
+    expect(pressedRows(wrapper)).toEqual(['Regular Game 1']);
   });
 
   it('only moves a slot within its own list, and has no buttons for the only slot of its kind', async () => {
@@ -406,7 +406,7 @@ describe('leagueSlotEditor', () => {
 
     await addButton(wrapper, 'standardGameSlots').trigger('click');
     expect(slotIDs(wrapper, 'standardGameSlots')).toEqual(['a', 'b', undefined]);
-    expect(pressedRows(wrapper)).toEqual(['Game 3']);
+    expect(pressedRows(wrapper)).toEqual(['Regular Game 2']);
     expect(wrapper.find('.form-heading').text()).toContain('NEW');
 
     await addButton(wrapper, 'counterPickSlots').trigger('click');
@@ -419,7 +419,7 @@ describe('leagueSlotEditor', () => {
   it('marks no slot as new when none are saved', async () => {
     const wrapper = mountEditor(true, [], { standardGameSlots: [slotRequest()], counterPickSlots: [] });
     await addButton(wrapper, 'counterPickSlots').trigger('click');
-    expect(rowNames(wrapper)).toEqual(['Game 1', 'Counter Pick 1']);
+    expect(rowNames(wrapper)).toEqual(['Regular Game 1', 'Counter Pick 1']);
     expect(newRows(wrapper)).toEqual([]);
   });
 
@@ -430,7 +430,7 @@ describe('leagueSlotEditor', () => {
     await flushPromises();
     const [, original, copy] = wrapper.props('modelValue').standardGameSlots;
     expect(copy).toEqual({ ...original, leagueSlotID: undefined });
-    expect(wrapper.find('h3').text()).toBe('Game 3');
+    expect(wrapper.find('h3').text()).toBe('Remake 2');
     expect(newRows(wrapper)).toEqual([2]);
     expect(document.activeElement).toBe(buttonNamed(wrapper, 'Duplicate Slot').element);
     wrapper.unmount();
@@ -452,7 +452,7 @@ describe('leagueSlotEditor', () => {
 
     // The slots left can still be edited.
     await wrapper.findAll('.slot-button')[1].trigger('click');
-    expect(wrapper.find('h3').text()).toBe('Game 2');
+    expect(wrapper.find('h3').text()).toBe('Remake 1');
     await wrapper.find('#slotShortName').setValue('PAST');
     expect(wrapper.props('modelValue').standardGameSlots).toEqual([{ ...slots.standardGameSlots[1], slotShortName: 'PAST' }]);
     await wrapper.find('#slotShortName').setValue('');
@@ -557,8 +557,8 @@ describe('leagueSlotEditor', () => {
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await wrapper.findAll('.slot-button')[0].trigger('click');
-    expect(removedRows(wrapper)).toEqual(['Game 1']);
-    expect(pressedRows(wrapper)).toEqual(['Game 1']);
+    expect(removedRows(wrapper)).toEqual(['Regular Game 1']);
+    expect(pressedRows(wrapper)).toEqual(['Regular Game 1']);
     wrapper.unmount();
   });
 
@@ -568,7 +568,7 @@ describe('leagueSlotEditor', () => {
     await addButton(wrapper, 'standardGameSlots').trigger('click');
     await flushPromises();
     expect(buttonNamed(wrapper, 'Copy All to...')).toBeDefined();
-    expect(pressedRows(wrapper)).toEqual(['Game 3']);
+    expect(pressedRows(wrapper)).toEqual(['Regular Game 2']);
   });
 
   it("shows what is set on each group's button", async () => {

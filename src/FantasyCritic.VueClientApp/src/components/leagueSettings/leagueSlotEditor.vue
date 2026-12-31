@@ -131,6 +131,7 @@ import {
   copySlotOptions,
   customScoresAreExplained,
   duplicateSlot,
+  getDefaultSlotNames,
   getMovedIndex,
   getReleaseDateProblems,
   getRemovedSlot,
@@ -196,12 +197,13 @@ function getRemovedRowKey(slot: LeagueSlotRequest): string {
 function slotRows(slots: LeagueSlotRequest[], removedSlots: RemovedSlot[], counterPick: boolean, drafts: SlotDraft[]): SlotRow[] {
   const removedIDs = new Set(removedSlots.map((removed) => removed.slot.leagueSlotID));
   const shownSlots = placeRemovedSlots(slots, removedSlots);
+  const titles = getDefaultSlotNames(shownSlots, counterPick);
   return shownSlots.map((slot, position) => {
     const removed = isSaved(slot) && removedIDs.has(slot.leagueSlotID);
     const index = shownSlots.slice(0, position).filter((earlier) => !isSaved(earlier) || !removedIDs.has(earlier.leagueSlotID)).length;
     return {
       key: removed ? getRemovedRowKey(slot) : getRowKey(index, counterPick),
-      title: `${counterPick ? 'Counter Pick' : 'Game'} ${position + 1}`,
+      title: titles[position],
       index,
       removed,
       slot,

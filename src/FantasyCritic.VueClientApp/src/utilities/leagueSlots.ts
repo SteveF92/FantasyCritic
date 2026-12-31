@@ -201,6 +201,20 @@ export function getSlotBackground(slot: DisplayedLeagueSlot): CSSProperties {
   return { backgroundColor: getSlotColor(slot) };
 }
 
+// What to call each slot that has no name of its own: the kind of game it needs, numbered among the slots of that kind.
+export function getDefaultSlotNames(slots: Pick<LeagueSlotRequest, 'requirements'>[], counterPick: boolean): string[] {
+  const kinds = slots.map(({ requirements: { requiredTags } }) => {
+    if (counterPick) {
+      return 'Counter Pick';
+    }
+    if (requiredTags.length === 0) {
+      return 'Regular Game';
+    }
+    return requiredTags.length === 1 ? getMatchingTag(requiredTags[0]).readableName : 'Flex Slot';
+  });
+  return kinds.map((kind, index) => `${kind} ${kinds.slice(0, index + 1).filter((other) => other === kind).length}`);
+}
+
 export function slotRequestFromViewModel(slot: LeagueSlotViewModel, drafts: Pick<SlotDraft, 'draftID' | 'draftNumber'>[]): LeagueSlotRequest {
   return {
     leagueSlotID: slot.leagueSlotID,

@@ -1,4 +1,4 @@
-import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueYearSettingsRequest } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 
 export const maxStandardGames = 50;
@@ -47,34 +47,10 @@ export function tooManyGamesToDraft(drafts: DraftGames[], standardGames: number,
   return totalGamesToDraft(drafts) > standardGames && gamesLeftToDraft > openSlots;
 }
 
-// A draft with more games or counter picks than slots that are open by then, which the server won't start.
-export interface SlotShortage {
-  draftNumber: number;
-  counterPick: boolean;
-  toDraft: number;
-  openSlots: number;
-}
-
-type DraftCounts = Pick<DraftSettingsRequest, 'gamesToDraft' | 'counterPicksToDraft'>;
-
-// For a league that hasn't drafted yet, so every slot is empty. The drafts before one are taken to fill their slots first.
-export function findSlotShortages(slots: LeagueSlotListsRequest, drafts: DraftCounts[]): SlotShortage[] {
-  return [false, true].flatMap((counterPick) => {
-    const slotList = counterPick ? slots.counterPickSlots : slots.standardGameSlots;
-    // Then the drafts themselves don't fit the roster, however its slots are divided.
-    if (!counterPick && totalGamesToDraft(drafts) > slotList.length) {
-      return [];
-    }
-
-    let filledSlots = 0;
-    return drafts.flatMap((draft, index) => {
-      const draftNumber = index + 1;
-      const toDraft = (counterPick ? draft.counterPicksToDraft : draft.gamesToDraft) || 0;
-      const openSlots = slotList.filter((slot) => (slot.opensStartingWithDraftNumber ?? 1) <= draftNumber).length - filledSlots;
-      filledSlots += Math.min(toDraft, openSlots);
-      return toDraft > openSlots ? [{ draftNumber, counterPick, toDraft, openSlots }] : [];
-    });
-  });
+// A new league can't draft more counter picks than it has. The words are the server's, which refuses it too.
+export function counterPicksProblem(drafts: Pick<DraftSettingsRequest, 'counterPicksToDraft'>[], counterPicks: number): string | null {
+  const total = drafts.reduce((sum, draft) => sum + (draft.counterPicksToDraft || 0), 0);
+  return total > counterPicks ? `Total counter picks to draft across all drafts (${total}) cannot exceed counter picks (${counterPicks}).` : null;
 }
 
 export function bidsStopAtNextDraft(settings: Pick<SettingsToCheck, 'enableBids' | 'bidsOnlyBeforeNextScheduledDraft'>): boolean {
