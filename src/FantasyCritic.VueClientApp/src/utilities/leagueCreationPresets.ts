@@ -154,8 +154,8 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
   // A One Shot league drafts every counter pick in its one draft.
   const counterPicks = gameMode === 'One Shot' ? withoutUnbalancedCounterPicks(gameCounts.counterPicks) : gameCounts.counterPicks;
 
-  const alwaysBanned = ['Port', 'PlannedForEarlyAccess', 'CurrentlyInEarlyAccess', 'ReleasedInternationally'];
-  const standardBanned = ['YearlyInstallment', 'DirectorsCut', 'PartialRemake', 'Remaster', 'ExpansionPack'];
+  const alwaysBanned = ['Port', 'PlannedForEarlyAccess', 'CurrentlyInEarlyAccess', 'ReleasedInternationally', 'DirectorsCut', 'PartialRemake', 'Remaster'];
+  const standardBanned = ['YearlyInstallment', 'ExpansionPack'];
   const bannedTags = experienceLevel === 'Beginner' ? alwaysBanned : [...alwaysBanned, ...standardBanned];
 
   const settings: LeagueYearSettingsRequest = {
