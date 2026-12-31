@@ -17,7 +17,7 @@ function resizedIDs(slots: LeagueSlotRequest[], count: number): string[] {
 
 describe('slotRequestFromViewModel', () => {
   // Edit League sends back every slot it loaded, so a setting missing here would be cleared by the next save.
-  it('keeps every setting of the slot', () => {
+  it('keeps every setting of the slot, naming its draft by number', () => {
     // Required makes a new setting a type error here until it is added.
     const requirements: Required<LeagueSlotRequirementsViewModel> = {
       mustBeReleasedBeforeOrOnDate: '2027-09-30',
@@ -38,7 +38,12 @@ describe('slotRequestFromViewModel', () => {
       requirements
     };
 
-    expect(slotRequestFromViewModel({ ...settings, counterPick: false, slotNumber: 1 })).toEqual(settings);
+    const { opensStartingWithDraftID, ...sharedSettings } = settings;
+    const drafts = [
+      { draftID: 'first', draftNumber: 1 },
+      { draftID: opensStartingWithDraftID, draftNumber: 2 }
+    ];
+    expect(slotRequestFromViewModel({ ...settings, counterPick: false, slotNumber: 1 }, drafts)).toEqual({ ...sharedSettings, opensStartingWithDraftNumber: 2 });
   });
 });
 
@@ -57,8 +62,8 @@ describe('getEmptySlotStatus', () => {
     vi.useRealTimers();
   });
 
-  function status(settings: Partial<Pick<LeagueSlotRequest, 'opensStartingWithDraftID' | 'canBeFilledStartingOnDate' | 'cannotBeFilledStartingOnDate'>>, publisherGame?: PublisherGameViewModel) {
-    const leagueSlot = { ...slotRequest(settings), leagueSlotID: 'a', counterPick: false, slotNumber: 1 };
+  function status(settings: Partial<Pick<LeagueSlotViewModel, 'opensStartingWithDraftID' | 'canBeFilledStartingOnDate' | 'cannotBeFilledStartingOnDate'>>, publisherGame?: PublisherGameViewModel) {
+    const leagueSlot = { ...slotRequest(), ...settings, leagueSlotID: 'a', counterPick: false, slotNumber: 1 };
     return getEmptySlotStatus({ leagueSlot, publisherGame }, [pendingDraft]);
   }
 
@@ -75,8 +80,8 @@ describe('getEmptySlotStatus', () => {
     expect(status(settings)).toEqual(expected);
   });
 
-  function releasedBy(maximumDate: string, settings: Partial<Omit<LeagueSlotRequest, 'requirements'>> = {}) {
-    const leagueSlot = { ...slotRequest(settings, { mustBeReleasedBeforeOrOnDate: maximumDate }), leagueSlotID: 'a', counterPick: false, slotNumber: 1 };
+  function releasedBy(maximumDate: string, settings: Partial<Omit<LeagueSlotViewModel, 'requirements'>> = {}) {
+    const leagueSlot = { ...slotRequest({}, { mustBeReleasedBeforeOrOnDate: maximumDate }), ...settings, leagueSlotID: 'a', counterPick: false, slotNumber: 1 };
     return getEmptySlotStatus({ leagueSlot, publisherGame: undefined }, [pendingDraft]);
   }
 
@@ -132,7 +137,7 @@ describe('slotDatesAreValid', () => {
 
   it.each([{ canBeFilledStartingOnDate: '2027-03-01' }, { cannotBeFilledStartingOnDate: '2027-08-01' }])('is false for a slot tied to a draft with %o', (dates) => {
     expect(slotDatesAreValid(slotRequest(dates), 2027)).toBe(true);
-    expect(slotDatesAreValid(slotRequest({ ...dates, opensStartingWithDraftID: 'fall' }), 2027)).toBe(false);
+    expect(slotDatesAreValid(slotRequest({ ...dates, opensStartingWithDraftNumber: 2 }), 2027)).toBe(false);
   });
 
   it('is false for a slot with a problem in its release dates', () => {
@@ -273,7 +278,7 @@ describe('resizeSlots', () => {
     expect(resizedIDs(withName, 1)).toEqual(['c']);
   });
 
-  it.each([{ slotShortName: 'WILD' }, { slotDescription: 'Anything goes' }, { slotColor: 'aabbcc' }, { usesCustomScores: true }, { opensStartingWithDraftID: 'draft' }, { canBeFilledStartingOnDate: '2027-03-01' }, { cannotBeFilledStartingOnDate: '2027-08-01' }])('removes unedited slots before one with only %o', (settings) => {
+  it.each([{ slotShortName: 'WILD' }, { slotDescription: 'Anything goes' }, { slotColor: 'aabbcc' }, { usesCustomScores: true }, { opensStartingWithDraftNumber: 2 }, { canBeFilledStartingOnDate: '2027-03-01' }, { cannotBeFilledStartingOnDate: '2027-08-01' }])('removes unedited slots before one with only %o', (settings) => {
     const withOneEdited = [slotRequest({ leagueSlotID: 'a' }), slotRequest({ leagueSlotID: 'b', ...settings })];
     expect(resizedIDs(withOneEdited, 1)).toEqual(['b']);
   });

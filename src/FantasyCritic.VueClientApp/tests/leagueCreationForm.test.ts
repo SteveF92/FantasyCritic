@@ -60,7 +60,7 @@ const stepFields = [
   'leagueYearSettings.slots.counterPickSlots[].canBeFilledStartingOnDate',
   'leagueYearSettings.slots.counterPickSlots[].cannotBeFilledStartingOnDate',
   'leagueYearSettings.slots.counterPickSlots[].leagueSlotID',
-  'leagueYearSettings.slots.counterPickSlots[].opensStartingWithDraftID',
+  'leagueYearSettings.slots.counterPickSlots[].opensStartingWithDraftNumber',
   'leagueYearSettings.slots.counterPickSlots[].requirements',
   'leagueYearSettings.slots.counterPickSlots[].requirements.bannedTags',
   'leagueYearSettings.slots.counterPickSlots[].requirements.mustBeReleasedAfterOrOnDate',
@@ -75,7 +75,7 @@ const stepFields = [
   'leagueYearSettings.slots.standardGameSlots[].canBeFilledStartingOnDate',
   'leagueYearSettings.slots.standardGameSlots[].cannotBeFilledStartingOnDate',
   'leagueYearSettings.slots.standardGameSlots[].leagueSlotID',
-  'leagueYearSettings.slots.standardGameSlots[].opensStartingWithDraftID',
+  'leagueYearSettings.slots.standardGameSlots[].opensStartingWithDraftNumber',
   'leagueYearSettings.slots.standardGameSlots[].requirements',
   'leagueYearSettings.slots.standardGameSlots[].requirements.bannedTags',
   'leagueYearSettings.slots.standardGameSlots[].requirements.mustBeReleasedAfterOrOnDate',
@@ -110,13 +110,13 @@ const stepFields = [
 
 // The fields of each page's saved form at the version below, its own under pageFields. When a form changes shape, bump
 // its version, so forms saved in the old shape are thrown away, then record the new fields and version here.
-const recordedLeagueVersion = 6;
+const recordedLeagueVersion = 7;
 const recordedLeagueFields = ['customRulesLeague', 'leagueName', 'publicLeague', 'testLeague'];
-const recordedConferenceVersion = 5;
+const recordedConferenceVersion = 6;
 const recordedConferenceFields = ['conferenceName', 'customRulesConference', 'primaryLeagueName'];
-const recordedRenewLeagueVersion = 4;
+const recordedRenewLeagueVersion = 5;
 const recordedRenewLeagueFields = ['leagueYearName'];
-const recordedRenewConferenceVersion = 3;
+const recordedRenewConferenceVersion = 4;
 
 function savedFields<P>(pageFields: P): string[] {
   const form: LeagueCreationForm<P> = { ...buildDefaultLeagueCreationSteps(2027), pageFields };

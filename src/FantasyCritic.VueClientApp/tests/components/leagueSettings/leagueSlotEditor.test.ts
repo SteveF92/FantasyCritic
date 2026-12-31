@@ -232,11 +232,11 @@ describe('leagueSlotEditor', () => {
   it('ties a slot to any draft but the first, with an icon on its row, and unties it', async () => {
     const wrapper = mountEditor(true, drafts);
     const select = wrapper.find<HTMLSelectElement>('#slotDraft');
-    expect(select.findAll('option').map((option) => option.attributes('value'))).toEqual(['', 'fall']);
+    expect(select.findAll('option').map((option) => option.attributes('value'))).toEqual([undefined, '2']);
     expect(wrapper.findComponent(GameIconPopover).exists()).toBe(false);
 
-    await select.setValue('fall');
-    expect(wrapper.props('modelValue').standardGameSlots).toEqual([slotRequest({ leagueSlotID: 'a', opensStartingWithDraftID: 'fall' }), slots.standardGameSlots[1]]);
+    await select.setValue('2');
+    expect(wrapper.props('modelValue').standardGameSlots).toEqual([slotRequest({ leagueSlotID: 'a', opensStartingWithDraftNumber: 2 }), slots.standardGameSlots[1]]);
     expect(wrapper.findAll('.slot-row').map((row) => row.findComponent(GameIconPopover).exists())).toEqual([true, false, false]);
 
     await select.setValue('');
@@ -249,7 +249,7 @@ describe('leagueSlotEditor', () => {
     const iconTitle = (playStarted: boolean) => {
       const wrapper = mountEditor(true, [springDraft, { ...fallDraft, playStarted }], {
         ...slots,
-        standardGameSlots: [slotRequest({ leagueSlotID: 'a', opensStartingWithDraftID: 'fall' })]
+        standardGameSlots: [slotRequest({ leagueSlotID: 'a', opensStartingWithDraftNumber: 2 })]
       });
       return wrapper.findComponent(GameIconPopover).props('title');
     };
@@ -385,7 +385,7 @@ describe('leagueSlotEditor', () => {
 
   it('offers either a draft or dates once a slot has the other', async () => {
     const wrapper = mountEditor(true, drafts);
-    await wrapper.find('#slotDraft').setValue('fall');
+    await wrapper.find('#slotDraft').setValue('2');
     expect(wrapper.find('#slotClosingDate').exists()).toBe(false);
 
     await wrapper.find('#slotDraft').setValue('');
@@ -399,7 +399,7 @@ describe('leagueSlotEditor', () => {
   it('warns in both groups and on the row about a slot that already has both a draft and a date', async () => {
     const wrapper = mountEditor(true, drafts, {
       ...slots,
-      standardGameSlots: [slotRequest({ leagueSlotID: 'a', opensStartingWithDraftID: 'fall', cannotBeFilledStartingOnDate: '2027-10-01' })]
+      standardGameSlots: [slotRequest({ leagueSlotID: 'a', opensStartingWithDraftNumber: 2, cannotBeFilledStartingOnDate: '2027-10-01' })]
     });
     const rowIcons = () => wrapper.findAllComponents(GameIconPopover).map((icon) => icon.props('icon'));
     for (const fieldID of ['slotDraft', 'slotClosingDate']) {

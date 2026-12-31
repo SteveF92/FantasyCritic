@@ -45,7 +45,7 @@ describe('minimalPlayerGameSlotRow', () => {
     { kind: 'an empty slot whose draft has started', playStarted: true, publisherGame: undefined, locked: false },
     { kind: 'a slot that has a game', playStarted: false, publisherGame: { gameName: 'Game' }, locked: false }
   ])('locked: $locked for $kind', ({ playStarted, publisherGame, locked }) => {
-    const gameSlot = { leagueSlot: { ...slotRequest({ opensStartingWithDraftID: 'fall' }), counterPick: false }, publisherGame } as unknown as PublisherSlotViewModel;
+    const gameSlot = { leagueSlot: { ...slotRequest(), opensStartingWithDraftID: 'fall', counterPick: false }, publisherGame } as unknown as PublisherSlotViewModel;
     const drafts = [{ draftID: 'fall', name: 'Fall Draft', playStarted }];
     const leagueYear = { drafts, settings: { hasSpecialSlots: true }, supportedYear: { finished: false } } as unknown as GameTableLeagueYear;
     const wrapper = mount(MinimalPlayerGameSlotRow, { props: { gameSlot, leagueYear }, global: { stubs: { SlotTypeBadge: true, EmptySlotIcon: true } } });
