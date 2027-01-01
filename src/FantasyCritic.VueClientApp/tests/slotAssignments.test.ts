@@ -69,11 +69,21 @@ describe('alignSlotsAndDrafts', () => {
     expect(games(withoutBids.drafts)).toEqual([2, 1]);
   });
 
-  it('counts the counter picks separately, whose order follows their number', () => {
-    const { drafts } = align(plain([1, 2]), [draft(1, 1), draft(1, 1)], false, special([1, 1]));
+  it('counts the counter picks too, whose order follows their number', () => {
+    const { drafts } = align(special([1, 2]), [draft(1, 1), draft(1, 1)], false, plain([1, 1]));
     expect(drafts.map((x) => x.counterPicksToDraft)).toEqual([2, 0]);
     expect(drafts[0].counterPickDraftOrderMode).toBe('Linear');
-    expect(games(drafts)).toEqual([1, 1]);
+  });
+
+  it('counts the games too when only a counter pick is customized', () => {
+    expect(games(align(plain([1, 1, 2]), [draft(1, 1), draft(2, 0)], false, special([1])).drafts)).toEqual([2, 1]);
+  });
+
+  it('keeps the counter picks with the drafts they were divided across once a game slot is customized', () => {
+    const counted = align(plain([1, 1]), [draft(1, 1), draft(1, 1)], false, plain([1, 1]));
+    const { slots, drafts } = align(special([1, 2]), counted.drafts, false, counted.slots.counterPickSlots);
+    expect(draftsOf(slots.counterPickSlots)).toEqual([1, 2]);
+    expect(drafts.map((x) => x.counterPicksToDraft)).toEqual([1, 1]);
   });
 
   it('returns the same drafts when their numbers stay the same', () => {
@@ -96,8 +106,23 @@ describe('divideSlotsByNumbers', () => {
   });
 });
 
-it('ties slots to drafts for the server only when it matters which, and never to pickups', () => {
-  const slots = getSlotsToCreate({ standardGameSlots: special([1, 2, 0]), counterPickSlots: plain([1, 2, 0]) });
-  expect(slots.standardGameSlots.map((slot) => slot.opensStartingWithDraftNumber)).toEqual([undefined, 2, undefined]);
-  expect(slots.counterPickSlots.map((slot) => slot.opensStartingWithDraftNumber)).toEqual([undefined, undefined, undefined]);
+describe('getSlotsToCreate', () => {
+  const draftsToCreate = (standardGameSlots: LeagueSlotRequest[]) => {
+    const slots = getSlotsToCreate({ standardGameSlots, counterPickSlots: plain([1, 2, 0]) });
+    return [slots.standardGameSlots, slots.counterPickSlots].map((list) => list.map((slot) => slot.opensStartingWithDraftNumber));
+  };
+
+  it('ties every slot to its draft once one is customized, and none to pickups', () => {
+    expect(draftsToCreate(special([1, 2, 0]))).toEqual([
+      [undefined, 2, undefined],
+      [undefined, 2, undefined]
+    ]);
+  });
+
+  it('ties no slots that are all alike', () => {
+    expect(draftsToCreate(plain([1, 2, 0]))).toEqual([
+      [undefined, undefined, undefined],
+      [undefined, undefined, undefined]
+    ]);
+  });
 });

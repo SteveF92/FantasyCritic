@@ -159,19 +159,21 @@ public sealed class CreateLeagueTests : UiTestBase
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Remove Draft 2" }).ClickAsync();
         await Expect(page.Locator("#draftName-1")).ToHaveValueAsync("Fall Draft");
-        // Without bids, the drafts left have to fill the roster, counter picks included.
-        await page.Locator("#counterPicksToDraft-1").FillAsync("1");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Counter Pick 1: Fall Draft", Exact = true }).ClickAsync();
         await CreateAsTestLeagueAsync(page, leagueName, year);
 
         var leagueYear = await user.Session.League.GetLeagueYearAsync(LeagueIDFrom(page), year, null);
         var fallDraft = leagueYear.Drafts.Single(draft => draft.Name == "Fall Draft");
         var tiedDrafts = leagueYear.Settings.Slots.StandardGameSlots.Select(slot => slot.OpensStartingWithDraftID).ToList();
+        var counterPicksTiedToFallDraft = leagueYear.Settings.Slots.CounterPickSlots.Count(slot => slot.OpensStartingWithDraftID == fallDraft.DraftID);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(leagueYear.Drafts, Has.Count.EqualTo(2));
             Assert.That(fallDraft.GamesToDraft, Is.EqualTo(2));
             Assert.That(tiedDrafts.Take(2), Is.All.EqualTo(fallDraft.DraftID));
             Assert.That(tiedDrafts.Skip(2), Is.All.Null);
+            Assert.That(fallDraft.CounterPicksToDraft, Is.EqualTo(1));
+            Assert.That(counterPicksTiedToFallDraft, Is.EqualTo(1));
         }
     }
 

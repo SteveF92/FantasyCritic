@@ -275,6 +275,8 @@ Added after the layout pass (2026-12-20):
   lists its slots, always from the least to the most special, with a button for every draft (and P for pickups while bids
   are on) that sends the slot there (2026-12-31). While a league's slots are all alike, the drafts keep their number fields
   and nothing is tied, which is why Beginner leagues have no slot editor.
+- Once any slot is special, games and counter picks are both listed, and the numbers are only shown. A counter pick that
+  goes with a later draft is then tied to it, like a game slot, even if the counter picks are all alike (2026-12-31).
 - A slot without a name of its own is called after the kind of game it needs, numbered within the kind: Regular Game 2, New
   Gaming Franchise 1, Flex Slot 1. This goes for Edit League too.
 - Multi Draft's Enable Bids moved to the Draft step, with "only allow bids before the next draft" under it, in a Bidding

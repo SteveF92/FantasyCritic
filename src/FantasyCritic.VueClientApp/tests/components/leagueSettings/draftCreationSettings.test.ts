@@ -133,12 +133,12 @@ describe("the drafts' slots", () => {
 
   const namesBySection = (wrapper: Settings) => wrapper.findAll('.draft-section').map((section) => section.findAll('.name-cell').map((name) => name.text()));
 
-  it('are listed with each draft, whose number of games is then only shown', async () => {
+  it('are listed with each draft, whose numbers are then only shown', async () => {
     const wrapper = await mountWithSlots([undefined, 2, undefined]);
-    expect(namesBySection(wrapper)).toEqual([['Slot 1', 'Slot 3'], ['Slot 2']]);
+    expect(namesBySection(wrapper)).toEqual([['Slot 1', 'Slot 3', 'Counter Pick 1'], ['Slot 2']]);
     expect(wrapper.find('#gamesToDraft-0').exists()).toBe(false);
-    // The counter picks are all alike.
-    expect(wrapper.find('#counterPicksToDraft-0').exists()).toBe(true);
+    expect(wrapper.find('#counterPicksToDraft-0').exists()).toBe(false);
+    expect(wrapper.find('.draft-section').text()).toMatch(/Games to Draft:\s*6\s*Counter Picks to Draft:\s*0/);
   });
 
   it('are listed from the least to the most special, under the names they have in the whole league', async () => {
@@ -174,6 +174,7 @@ describe("the drafts' slots", () => {
     await wrapper.setProps({ slots: { standardGameSlots: [slotRequest(), slotRequest({ opensStartingWithDraftNumber: 2 })], counterPickSlots: [] } });
     expect(wrapper.find('.draft-slots').exists()).toBe(false);
     expect(wrapper.find('#gamesToDraft-0').exists()).toBe(true);
+    expect(wrapper.find('#counterPicksToDraft-0').exists()).toBe(true);
   });
 
   it('have a button for each draft, the current one disabled', async () => {
@@ -187,9 +188,21 @@ describe("the drafts' slots", () => {
     expect(wrapper.emitted('sendSlot')).toEqual([['standardGameSlots', 0, 2]]);
   });
 
+  it('cannot move to a later draft when they have opening dates', async () => {
+    const wrapper = await mountWithSlots([undefined], true);
+    const standardGameSlots = [slotRequest({ canBeFilledStartingOnDate: '2027-04-01' }), slotRequest({ opensStartingWithDraftNumber: 2 })];
+    await wrapper.setProps({ slots: { standardGameSlots, counterPickSlots: [] } });
+    const buttons = buttonsIn(wrapper.findAll('.draft-section')[0])[0];
+    expect(buttons.map((button) => [button.text(), button.attributes('disabled') !== undefined])).toEqual([
+      ['1', true],
+      ['2', true],
+      ['P', false]
+    ]);
+  });
+
   it('can be left for pickups only when asked', async () => {
     const wrapper = await mountWithSlots([undefined, 2, 0], true);
-    expect(namesBySection(wrapper)).toEqual([['Slot 1'], ['Slot 2'], ['Slot 3']]);
+    expect(namesBySection(wrapper)).toEqual([['Slot 1', 'Counter Pick 1'], ['Slot 2'], ['Slot 3']]);
     const buttons = buttonsIn(wrapper.findAll('.draft-section')[0])[0];
     expect(buttons.map((button) => button.text())).toEqual(['1', '2', 'P']);
     await buttons[2].trigger('click');

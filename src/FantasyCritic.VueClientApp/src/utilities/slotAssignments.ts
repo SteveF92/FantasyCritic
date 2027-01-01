@@ -4,29 +4,30 @@ import { isCustomized } from '@/utilities/leagueSlots';
 import { countSlotsPerDraft, divideAcrossDrafts, getDraftNumber, pickupDraftNumber, setDraftNumber } from '@/utilities/slotDrafts';
 
 // The slots of a new league with several drafts, each given to a draft or left for pickups, and the drafts with how many
-// games and counter picks they have. Once a slot is customized, it matters which ones a draft has, so the slots decide the
-// numbers. Until then, the numbers are typed and divide the slots.
+// games and counter picks they have. Once any slot is customized, it matters which ones a draft has, so the slots decide the
+// numbers, of counter picks too. Until then, the numbers are typed and divide the slots.
 export interface SlotsAndDrafts {
   slots: LeagueSlotListsRequest;
   drafts: DraftSettingsRequest[];
 }
 
-export function slotsDecideNumbers(slots: LeagueSlotRequest[]): boolean {
-  return slots.some(isCustomized);
+export function slotsDecideNumbers({ standardGameSlots, counterPickSlots }: LeagueSlotListsRequest): boolean {
+  return [...standardGameSlots, ...counterPickSlots].some(isCustomized);
 }
 
 // Brings the two in line after either has changed.
 export function alignSlotsAndDrafts({ slots, drafts }: SlotsAndDrafts, enableBids: boolean): SlotsAndDrafts {
+  const fromSlots = slotsDecideNumbers(slots);
   const align = (list: LeagueSlotRequest[], slotsPerDraft: number[]) =>
-    (slotsDecideNumbers(list) ? list : divideAcrossDrafts(list, slotsPerDraft)).map((slot) => {
+    (fromSlots ? list : divideAcrossDrafts(list, slotsPerDraft)).map((slot) => {
       const isLost = getDraftNumber(slot) > drafts.length || (!enableBids && getDraftNumber(slot) === pickupDraftNumber);
       return isLost ? setDraftNumber(slot, 1) : slot;
     });
   const standardGameSlots = align(slots.standardGameSlots, getGamesPerDraft(drafts));
   const counterPickSlots = align(slots.counterPickSlots, getCounterPicksPerDraft(drafts));
 
-  const games = slotsDecideNumbers(standardGameSlots) ? countSlotsPerDraft(standardGameSlots, drafts.length) : getGamesPerDraft(drafts);
-  const counterPicks = slotsDecideNumbers(counterPickSlots) ? countSlotsPerDraft(counterPickSlots, drafts.length) : getCounterPicksPerDraft(drafts);
+  const games = fromSlots ? countSlotsPerDraft(standardGameSlots, drafts.length) : getGamesPerDraft(drafts);
+  const counterPicks = fromSlots ? countSlotsPerDraft(counterPickSlots, drafts.length) : getCounterPicksPerDraft(drafts);
   return { slots: { standardGameSlots, counterPickSlots }, drafts: drafts.map((draft, index) => setCounts(draft, games[index], counterPicks[index])) };
 }
 
@@ -49,10 +50,8 @@ export function divideSlotsByNumbers({ slots, drafts }: SlotsAndDrafts): SlotsAn
 
 // Slots that are all alike aren't tied to drafts, so that players can use any of them.
 export function getSlotsToCreate(slots: LeagueSlotListsRequest): LeagueSlotListsRequest {
-  const prepare = (list: LeagueSlotRequest[]) => {
-    const keepsDrafts = slotsDecideNumbers(list);
-    return list.map((slot) => (keepsDrafts && getDraftNumber(slot) !== pickupDraftNumber ? slot : setDraftNumber(slot, 1)));
-  };
+  const keepsDrafts = slotsDecideNumbers(slots);
+  const prepare = (list: LeagueSlotRequest[]) => list.map((slot) => (keepsDrafts && getDraftNumber(slot) !== pickupDraftNumber ? slot : setDraftNumber(slot, 1)));
   return { standardGameSlots: prepare(slots.standardGameSlots), counterPickSlots: prepare(slots.counterPickSlots) };
 }
 

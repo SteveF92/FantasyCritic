@@ -10,8 +10,8 @@
       class="draft-section"
       :role="modelValue.length > 1 ? 'group' : undefined"
       :aria-label="modelValue.length > 1 ? `Draft ${index + 1}` : undefined">
-      <b-alert v-if="divided.standardGameSlots && getEmptyDraftProblem(index)" variant="warning" class="draft-problem" :model-value="true">{{ getEmptyDraftProblem(index) }}</b-alert>
-      <b-alert v-else-if="divided.counterPickSlots && hasTooManyCounterPicks(draft)" variant="warning" class="draft-problem" :model-value="true">
+      <b-alert v-if="listsSlots && getEmptyDraftProblem(index)" variant="warning" class="draft-problem" :model-value="true">{{ getEmptyDraftProblem(index) }}</b-alert>
+      <b-alert v-else-if="listsSlots && hasTooManyCounterPicks(draft)" variant="warning" class="draft-problem" :model-value="true">
         Draft '{{ draftNames[index] }}': can't have more drafted counter picks than drafted games if they must come from this draft.
       </b-alert>
       <div v-if="modelValue.length > 1" class="mb-3">
@@ -26,8 +26,7 @@
         :first-draft="index === 0"
         :date-required="!isScheduledDateOptional(index)"
         :fixed-counts="gameMode === 'One Shot'"
-        :games-from-slots="divided.standardGameSlots"
-        :counter-picks-from-slots="divided.counterPickSlots"
+        :counts-from-slots="listsSlots"
         :explain-styles="index === 0"
         @update:model-value="(changed) => updateDraft(index, changed)"
         @update:styles-unlocked="(unlocked) => (unlockedDraftStyles[index] = unlocked)">
@@ -121,10 +120,9 @@ export default defineComponent({
     draftNames(): string[] {
       return this.modelValue.map((draft, index) => draft.name?.trim() || getDefaultDraftName(index));
     },
-    // Whether each list's slots are given to the drafts one by one.
-    divided(): Record<keyof LeagueSlotListsRequest, boolean> {
-      const { standardGameSlots = [], counterPickSlots = [] } = this.slots ?? {};
-      return { standardGameSlots: slotsDecideNumbers(standardGameSlots), counterPickSlots: slotsDecideNumbers(counterPickSlots) };
+    // Whether the slots are given to the drafts one by one.
+    listsSlots(): boolean {
+      return !!this.slots && slotsDecideNumbers(this.slots);
     },
     tooManyGames(): boolean {
       return tooManyGamesToDraft(this.modelValue, this.standardGames);
@@ -150,9 +148,12 @@ export default defineComponent({
     },
     // Always from the least to the most special, since the order within a draft isn't saved.
     getSlots(draftNumber: number): DraftSlot[] {
-      const lists = (['standardGameSlots', 'counterPickSlots'] as const).filter((listName) => this.divided[listName]);
-      return lists.flatMap((listName) => {
-        const slots = this.slots![listName];
+      if (!this.slots || !this.listsSlots) {
+        return [];
+      }
+      const lists = this.slots;
+      return (['standardGameSlots', 'counterPickSlots'] as const).flatMap((listName) => {
+        const slots = lists[listName];
         const defaultNames = getDefaultSlotNames(slots, listName === 'counterPickSlots');
         return slots
           .map((slot, index) => {

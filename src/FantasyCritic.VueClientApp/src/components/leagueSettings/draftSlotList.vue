@@ -19,11 +19,12 @@
                 v-for="choice in choices"
                 :key="choice.draftNumber"
                 size="sm"
-                :variant="choice.draftNumber === draftNumber ? 'primary' : 'secondary'"
+                :variant="choice.draftNumber === draftNumber ? 'primary' : 'outline-primary'"
                 :aria-label="`${entry.name}: ${choice.name}`"
                 :aria-pressed="choice.draftNumber === draftNumber"
                 :disabled="choice.draftNumber === draftNumber || (choice.draftNumber > 1 && !canWaitForDraft(entry.slot))"
                 @click="send(position, choice.draftNumber)">
+                <font-awesome-icon v-if="choice.draftNumber === draftNumber" icon="check" size="sm" />
                 {{ choice.text }}
               </b-button>
             </div>
@@ -155,9 +156,16 @@ export default defineComponent({
 .draft-buttons .btn {
   min-width: 1.9rem;
   padding: 0.1rem 0.4rem;
+  white-space: nowrap;
 }
 
 .draft-buttons .btn-primary:disabled {
   opacity: 1;
+}
+
+/* A draft the slot can't go to. */
+.draft-buttons .btn-outline-primary:disabled {
+  --bs-btn-disabled-color: var(--bs-gray-500);
+  --bs-btn-disabled-border-color: var(--bs-gray-600);
 }
 </style>

@@ -17,10 +17,14 @@
             :disabled="started"
             :aria-describedby="startedHint" />
         </div>
-        <dl v-if="gamesFromSlots" class="label-value-list">
+        <dl v-if="countsFromSlots" class="label-value-list">
           <div>
             <dt>Games to Draft:</dt>
             <dd>{{ modelValue.gamesToDraft }}</dd>
+          </div>
+          <div>
+            <dt>Counter Picks to Draft:</dt>
+            <dd>{{ modelValue.counterPicksToDraft }}</dd>
           </div>
         </dl>
         <div v-else-if="!fixedCounts" class="mb-3">
@@ -42,13 +46,7 @@
             <span :id="`gamesToDraft-${idSuffix}-error`" class="text-danger">{{ errors[0] }}</span>
           </ValidationField>
         </div>
-        <dl v-if="counterPicksFromSlots" class="label-value-list">
-          <div>
-            <dt>Counter Picks to Draft:</dt>
-            <dd>{{ modelValue.counterPicksToDraft }}</dd>
-          </div>
-        </dl>
-        <div v-else-if="!fixedCounts" class="mb-3">
+        <div v-if="!countsFromSlots && !fixedCounts" class="mb-3">
           <label :for="`counterPicksToDraft-${idSuffix}`" class="form-label">Counter Picks to Draft</label>
           <ValidationField
             v-slot="{ errors }"
@@ -159,8 +157,7 @@ export default defineComponent({
     // A One Shot league drafts its whole roster.
     fixedCounts: { type: Boolean, default: false },
     // Where the draft has been given its slots, which are counted.
-    gamesFromSlots: { type: Boolean },
-    counterPicksFromSlots: { type: Boolean },
+    countsFromSlots: { type: Boolean },
     // For a draft of only counter picks.
     allowNoGames: { type: Boolean, default: false },
     explainStyles: { type: Boolean, default: false },
