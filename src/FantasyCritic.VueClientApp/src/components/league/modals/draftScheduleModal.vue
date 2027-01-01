@@ -6,6 +6,7 @@
           <th scope="col">#</th>
           <th scope="col">Name</th>
           <th scope="col">Scheduled Date</th>
+          <th scope="col">Date Held</th>
           <th scope="col">Games / CPKs</th>
           <th scope="col">Status</th>
         </tr>
@@ -16,6 +17,7 @@
           <td class="d-none d-md-table-cell">{{ draft.draftNumber }}</td>
           <td class="card-table-title">{{ draft.name }}</td>
           <td data-label="Scheduled Date">{{ draft.scheduledDate || '—' }}</td>
+          <td data-label="Date Held">{{ getDateHeld(draft) ?? '—' }}</td>
           <td data-label="Games / CPKs">{{ draft.gamesToDraft }} / {{ draft.counterPicksToDraft }}</td>
           <td data-label="Status">
             <b-badge :variant="statusVariant(draft)">{{ statusLabel(draft) }}</b-badge>
@@ -33,6 +35,7 @@ import type { ColorVariant } from 'bootstrap-vue-next';
 
 import type { LeagueDraftViewModel } from '@/api/clients';
 import { useLeagueStore } from '@/store/leagueStore';
+import { getDateHeld } from '@/utilities/draftStart';
 import ResponsiveModal from '@/components/generic/responsiveModal.vue';
 
 const statusLabels: Record<string, string> = {
@@ -57,6 +60,7 @@ export default defineComponent({
     ...mapState(useLeagueStore, ['requiredLeagueYear'])
   },
   methods: {
+    getDateHeld,
     statusLabel(draft: LeagueDraftViewModel): string {
       return statusLabels[draft.playStatus] ?? draft.playStatus;
     },

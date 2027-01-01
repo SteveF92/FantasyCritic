@@ -41,6 +41,7 @@
             :standard-games="form.leagueYearSettings.slots.standardGameSlots.length"
             game-mode="Standard"
             edit-mode
+            :date-held="getDateHeld(leagueYear.drafts[0])"
             :start-problems="draftStartProblems"
             :bids-only-before-next-scheduled-draft="form.leagueYearSettings.enableBids && form.leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
         </validationGroup>
@@ -86,7 +87,7 @@ import {
 } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
 import { mostOpenStandardSlots } from '@/utilities/draftSlots';
-import { getDraftStartProblems, getFilledSlots, type DraftStartProblem } from '@/utilities/draftStart';
+import { getDateHeld, getDraftStartProblems, getFilledSlots, type DraftStartProblem } from '@/utilities/draftStart';
 import { changedSections, isOneShot, type EditLeagueYearForm, type YearSectionKey } from '@/utilities/editLeagueForm';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
@@ -326,6 +327,7 @@ export default defineComponent({
     await this.fetchLeagueYear();
   },
   methods: {
+    getDateHeld,
     sectionRoute(key: YearSectionKey | 'general'): RouteLocationRaw {
       return { name: 'editLeague', params: { leagueid: this.leagueid, year: this.year }, query: key === 'roster' ? {} : { section: stepParam(key) } };
     },

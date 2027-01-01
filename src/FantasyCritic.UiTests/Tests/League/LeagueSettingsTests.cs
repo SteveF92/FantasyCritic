@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -192,6 +193,53 @@ public sealed class LeagueSettingsTests : UiTestBase
             Assert.That(leagueYear.Settings.LeagueYearName, Is.EqualTo("Dated"));
             Assert.That(leagueYear.Drafts.Single().ScheduledDate?.ToString("yyyy-MM-dd"), Is.EqualTo(date));
         }
+    }
+
+    private static readonly Regex LongDate = new(@"^[A-Z][a-z]+ \d{2}, \d{4}$");
+
+    private static ILocator DateHeld(IPage page) =>
+        page.Locator("form dl > div").Filter(new() { Has = page.GetByText("Date Held:", new() { Exact = true }) }).Locator("dd");
+
+    /// <summary>
+    /// The server refuses a new scheduled date by then, but not more games to draft.
+    /// </summary>
+    [Test]
+    public async Task AStartedDraftShowsTheDateItWasHeld()
+    {
+        var (league, managerUserID) = await NewLeagueAsync(LeagueScenarios.TwoPlayerSmall, startDraft: true);
+        var page = await NewSignedInPageAsync(managerUserID, $"/edit-league/{league.LeagueID}/{league.Year}?section=draft");
+
+        await Expect(DateHeld(page)).ToHaveTextAsync(LongDate);
+        await Expect(page.Locator("#scheduledDate-0")).ToHaveCountAsync(0);
+        await Expect(page.Locator("#gamesToDraft-0")).ToBeEnabledAsync();
+
+        await OpenSectionAsync(page, Roster);
+        await page.Locator("#leagueYearName").FillAsync("Started");
+        await SaveAsync(page);
+        Assert.That((await league.GetLeagueYearAsync()).Settings.LeagueYearName, Is.EqualTo("Started"));
+    }
+
+    [Test]
+    public async Task TheDraftScheduleShowsWhenEachDraftWasHeld()
+    {
+        var laterDraft = new DraftSettingsRequest
+        {
+            ScheduledDate = new DateTimeOffset(DateTime.UtcNow.Year + 1, 11, 15, 0, 0, 0, TimeSpan.Zero),
+            GamesToDraft = 1,
+            CounterPicksToDraft = 0,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake"
+        };
+        var scenario = new LeagueScenario { Name = "UiDraftSchedule", PlayerCount = 2, StandardGames = 2, GamesToDraft = 1, CounterPicks = 0, CounterPicksToDraft = 0, LaterDrafts = [laterDraft] };
+        var (league, managerUserID) = await NewLeagueAsync(scenario, startDraft: true);
+        var page = await NewSignedInPageAsync(managerUserID, $"/league/{league.LeagueID}/{league.Year}");
+
+        await Ui.ClickSidebarActionAsync(page, "Draft Schedule");
+        var rows = page.GetByRole(AriaRole.Dialog, new() { Name = "Draft Schedule" }).GetByRole(AriaRole.Row);
+        await Expect(rows.Nth(1).Locator("[data-label='Scheduled Date']")).ToHaveTextAsync("—");
+        await Expect(rows.Nth(1).Locator("[data-label='Date Held']")).ToHaveTextAsync(LongDate);
+        await Expect(rows.Nth(2).Locator("[data-label='Scheduled Date']")).ToHaveTextAsync(laterDraft.ScheduledDate.Value.ToString("yyyy-MM-dd"));
+        await Expect(rows.Nth(2).Locator("[data-label='Date Held']")).ToHaveTextAsync("—");
     }
 
     [Test]
@@ -669,7 +717,8 @@ public sealed class LeagueSettingsTests : UiTestBase
         var page = await NewSignedInPageAsync(managerUserID, $"/manage-drafts/{league.LeagueID}/{league.Year}");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).ClickAsync();
-        await Expect(page.Locator("#scheduledDate-edit")).ToBeDisabledAsync();
+        await Expect(page.Locator("#scheduledDate-edit")).ToHaveCountAsync(0);
+        await Expect(DateHeld(page)).ToHaveTextAsync(LongDate);
         await Expect(page.Locator("#gamesToDraft-edit")).ToBeDisabledAsync();
         await Expect(page.Locator("#counterPicksToDraft-edit")).ToBeDisabledAsync();
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Edit Draft Styles" })).ToHaveCountAsync(0);

@@ -1,5 +1,6 @@
-import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest, LeagueYearViewModel } from '@/api/clients';
+import type { DraftSettingsRequest, LeagueDraftViewModel, LeagueSlotListsRequest, LeagueSlotRequest, LeagueYearViewModel } from '@/api/clients';
 import { getEasternToday } from '@/utilities/easternToday';
+import { formatDateLong } from '@/utilities/formatters';
 import { newSlotRequest } from '@/utilities/leagueSlots';
 import { getDraftNumber } from '@/utilities/slotDrafts';
 
@@ -19,6 +20,11 @@ export interface DraftStartProblem {
   counterPicks?: SlotShortage;
   // Whether it's already too late for a slot that no one had a chance to fill.
   missesSlots: boolean;
+}
+
+// The day a draft really started, which may not be its scheduled date, or undefined if it hasn't.
+export function getDateHeld(draft: Pick<LeagueDraftViewModel, 'playStarted' | 'draftStartedTimestamp'>): string | undefined {
+  return draft.playStarted ? formatDateLong(draft.draftStartedTimestamp) || '—' : undefined;
 }
 
 // A game counts as released on its release day, so the last day for releases is already too late to pick one up.

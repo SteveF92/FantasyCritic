@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LeagueSlotRequest } from '@/api/clients';
-import { getDraftStartProblems } from '@/utilities/draftStart';
+import { getDateHeld, getDraftStartProblems } from '@/utilities/draftStart';
 import { slotRequest } from './slotRequest';
 
 const today = '2027-02-10';
@@ -26,6 +26,16 @@ function problems(standardGameSlots: LeagueSlotRequest[], drafts: ReturnType<typ
 }
 
 // The same cases as the server's StartDraftSlotTests.
+describe('the date held', () => {
+  it('is the day the draft really started', () => {
+    expect(getDateHeld({ playStarted: true, draftStartedTimestamp: '2027-02-03T17:00:00Z' })).toBe('February 03, 2027');
+  });
+
+  it('is unknown until the draft starts', () => {
+    expect(getDateHeld({ playStarted: false, draftStartedTimestamp: undefined })).toBeUndefined();
+  });
+});
+
 describe('as on the server', () => {
   it('a draft can replace dropped games, and games picked up between drafts do not stop it', () => {
     const late = slotRequest({ canBeFilledStartingOnDate: tomorrow });

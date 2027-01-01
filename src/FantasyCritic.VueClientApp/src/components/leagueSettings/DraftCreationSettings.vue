@@ -36,6 +36,7 @@
         :id-suffix="`${index}`"
         :first-draft="index === 0"
         :date-required="!isScheduledDateOptional(index)"
+        :date-held="dateHeld"
         :fixed-counts="gameMode === 'One Shot'"
         :counts-from-slots="listsSlots"
         :explain-styles="index === 0"
@@ -107,6 +108,8 @@ export default defineComponent({
     standardGames: { type: Number, default: 0 },
     gameMode: { type: String as PropType<GameMode>, default: 'Standard' },
     editMode: { type: Boolean, default: false },
+    // For an existing league's only draft, once it has started.
+    dateHeld: { type: String, default: undefined },
     bidsOnlyBeforeNextScheduledDraft: { type: Boolean, default: false },
     // For a league with several drafts, to choose which of its slots go with each. Slots that are all alike are only counted.
     slots: { type: Object as PropType<LeagueSlotListsRequest>, default: undefined },

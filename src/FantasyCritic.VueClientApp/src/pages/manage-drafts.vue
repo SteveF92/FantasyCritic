@@ -90,7 +90,7 @@
             <dl class="label-value-list mb-0">
               <div>
                 <dt>{{ draftDateLabel(draft) }}:</dt>
-                <dd>{{ draft.playStarted ? draftStartedDisplay(draft) : draft.scheduledDate || '—' }}</dd>
+                <dd>{{ getDateHeld(draft) ?? (draft.scheduledDate || '—') }}</dd>
               </div>
               <div>
                 <dt>Games to Draft:</dt>
@@ -167,6 +167,7 @@
                 id-suffix="edit"
                 :first-draft="draft.draftNumber === 1"
                 :date-required="draft.draftNumber > 1 && laterDraftsNeedDates"
+                :date-held="getDateHeld(draft)"
                 allow-no-games
                 :started="draft.playStarted"
                 @update:model-value="(changed) => Object.assign(editForm, changed)"></draftFields>
@@ -242,7 +243,6 @@
 import { defineComponent } from 'vue';
 import type { RouteLocationNormalized } from 'vue-router';
 import type { ColorVariant } from 'bootstrap-vue-next';
-import { DateTime } from 'luxon';
 
 import {
   leagueClient,
@@ -256,7 +256,7 @@ import {
 } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
 import { gapsLeftByDrafts, mostOpenStandardSlots, picksSkippedByDraft, type DraftGap, type DraftGaps, type SkippedPicks } from '@/utilities/draftSlots';
-import { getDraftStartProblems, getFilledSlots, type DraftStartProblem } from '@/utilities/draftStart';
+import { getDateHeld, getDraftStartProblems, getFilledSlots, type DraftStartProblem } from '@/utilities/draftStart';
 import { usesDefaultDraftOrderModes } from '@/utilities/leagueCreationPresets';
 import { bidsStopAtNextDraft, draftDatesProblem, emptyDraftProblem, tooManyGamesToDraft, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
 import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
@@ -449,6 +449,7 @@ export default defineComponent({
     await this.fetchLeagueYear();
   },
   methods: {
+    getDateHeld,
     totalGamesToDraft,
     draftProblems(draft: DraftForm, isLaterDraft: boolean): string[] {
       const datesProblem = this.leagueYear && isLaterDraft ? draftDatesProblem(this.leagueYear.settings, 'Multi Draft', [this.leagueYear.drafts[0], draft]) : null;
@@ -468,12 +469,6 @@ export default defineComponent({
     },
     draftDateLabel(draft: LeagueDraftViewModel): string {
       return draft.playStarted ? 'Date Held' : 'Scheduled Date';
-    },
-    draftStartedDisplay(draft: LeagueDraftViewModel): string {
-      if (!draft.draftStartedTimestamp) {
-        return '—';
-      }
-      return DateTime.fromISO(draft.draftStartedTimestamp).toFormat('MMMM dd, yyyy');
     },
     statusLabel(draft: LeagueDraftViewModel): string {
       return DRAFT_STATUS_LABELS[draft.playStatus] ?? draft.playStatus;

@@ -3,19 +3,18 @@
     <p v-if="started" :id="startedHint" class="text-body-secondary">Cannot change after draft has started.</p>
     <div :class="{ 'beside-slots': $slots.slots }">
       <div class="form-columns draft-fields">
-        <div class="mb-3">
+        <dl v-if="dateHeld" class="label-value-list">
+          <div>
+            <dt>Date Held:</dt>
+            <dd>{{ dateHeld }}</dd>
+          </div>
+        </dl>
+        <div v-else class="mb-3">
           <label :for="`scheduledDate-${idSuffix}`" class="form-label">
             Scheduled Date
             <span v-show="!dateRequired">(Optional)</span>
           </label>
-          <input
-            :id="`scheduledDate-${idSuffix}`"
-            type="date"
-            :value="modelValue.scheduledDate"
-            @input="updateScheduledDate"
-            class="form-control date-input"
-            :disabled="started"
-            :aria-describedby="startedHint" />
+          <input :id="`scheduledDate-${idSuffix}`" type="date" :value="modelValue.scheduledDate" @input="updateScheduledDate" class="form-control date-input" />
         </div>
         <dl v-if="countsFromSlots" class="label-value-list">
           <div>
@@ -160,6 +159,8 @@ export default defineComponent({
     // The first draft has no earlier draft's games to counter pick.
     firstDraft: { type: Boolean, required: true },
     dateRequired: { type: Boolean, required: true },
+    // Shown in place of the scheduled date once the draft has started.
+    dateHeld: { type: String, default: undefined },
     // A One Shot league drafts its whole roster.
     fixedCounts: { type: Boolean, default: false },
     // Where the draft has been given its slots, which are counted.
