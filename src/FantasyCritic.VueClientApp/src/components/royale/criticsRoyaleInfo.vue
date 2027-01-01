@@ -129,7 +129,7 @@
         </p>
       </div>
     </section>
-    <section v-if="is2026Q3Q4">
+    <section v-if="is2026Q3Q4 || isPre2026">
       <h2>What's an "advertising budget"?</h2>
       <div class="text-well">
         <p>
