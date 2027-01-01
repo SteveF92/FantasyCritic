@@ -65,7 +65,8 @@ definePage({
   name: 'games',
   meta: {
     title: 'Games',
-    isPublic: true
+    isPublic: true,
+    keepScrollOnQueryChange: true
   }
 });
 
