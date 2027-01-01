@@ -170,7 +170,7 @@ export default defineComponent({
     hideBadge: { type: Boolean }
   },
   computed: {
-    ...mapState(usePublisherStore, ['moveMode', 'heldSlot', 'counterPicksCanMove']),
+    ...mapState(usePublisherStore, ['moveMode', 'heldSlot', 'counterPicksCanMove', 'heldGameCanMoveTo']),
     gameCanMove(): boolean {
       if (!this.moveMode || this.heldSlot || !this.publisherGame || !this.gameSlot) {
         return false;
@@ -178,7 +178,7 @@ export default defineComponent({
       return !this.gameSlot.leagueSlot.counterPick || this.counterPicksCanMove;
     },
     heldGameCanMoveHere(): boolean {
-      return !!this.heldSlot && !!this.gameSlot && this.heldSlot.leagueSlot.counterPick === this.gameSlot.leagueSlot.counterPick;
+      return !!this.gameSlot && this.heldGameCanMoveTo(this.gameSlot);
     },
     supportedYear(): GameTableLeagueYear['supportedYear'] {
       return this.leagueYear.supportedYear;

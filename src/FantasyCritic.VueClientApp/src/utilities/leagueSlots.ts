@@ -75,6 +75,11 @@ export function isUnfillable(status: EmptySlotStatus | undefined): boolean {
   return status?.state === 'Locked' || status?.state === 'Closed';
 }
 
+// Whether the slot is open today, whatever is in it.
+export function isOpen(leagueSlot: LeagueSlotViewModel, drafts: SlotDraft[]): boolean {
+  return !isUnfillable(getEmptySlotStatus({ leagueSlot }, drafts));
+}
+
 function addDays(date: string, days: number): string {
   return DateTime.fromISO(date).plus({ days }).toFormat('yyyy-MM-dd');
 }

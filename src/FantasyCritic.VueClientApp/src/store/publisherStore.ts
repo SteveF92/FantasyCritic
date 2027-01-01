@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia';
 
-import { isNoAnswer, leagueClient, LeagueYearViewModel, PublisherSlotViewModel, PublisherViewModel, ReorderPublisherGamesRequest } from '@/api/clients';
+import { isNoAnswer, leagueClient, LeagueYearViewModel, PublisherGameViewModel, PublisherSlotViewModel, PublisherViewModel, ReorderPublisherGamesRequest } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { getApiErrorMessage } from '@/utilities/apiError';
 import { deepClone } from '@/utilities/deepClone';
-import { slotHasRequirements } from '@/utilities/leagueSlots';
+import { isOpen, slotHasRequirements } from '@/utilities/leagueSlots';
 
 interface PublisherStoreState {
   requestedPublisherID: string | null;
@@ -47,6 +47,22 @@ export const usePublisherStore = defineStore('publisher', {
     // Regular counter pick slots are all the same, so there is nothing to gain by moving between them.
     counterPicksCanMove: (state): boolean =>
       state.editableGameSlots?.some(({ leagueSlot }) => leagueSlot.counterPick && (leagueSlot.usesCustomScores || slotHasRequirements(leagueSlot.requirements))) ?? false,
+    // The server refuses to put a game in a slot that isn't open, unless that is where the game was before any moves.
+    // That goes for both games when two of them swap.
+    heldGameCanMoveTo(state) {
+      const canHold = (slot: PublisherSlotViewModel, game: PublisherGameViewModel | undefined): boolean => {
+        const savedSlot = state.cleanGameSlots?.find((x) => x.publisherGame && x.publisherGame.publisherGameID === game?.publisherGameID);
+        return !game || savedSlot?.leagueSlot.leagueSlotID === slot.leagueSlot.leagueSlotID || isOpen(slot.leagueSlot, state.leagueYear?.drafts ?? []);
+      };
+      return (slot: PublisherSlotViewModel): boolean => {
+        const heldSlot = state.heldSlot;
+        if (!heldSlot || heldSlot.leagueSlot.counterPick !== slot.leagueSlot.counterPick) {
+          return false;
+        }
+        // Putting the game back where it was picked up is always fine.
+        return heldSlot.leagueSlot.leagueSlotID === slot.leagueSlot.leagueSlotID || (canHold(slot, heldSlot.publisherGame) && canHold(heldSlot, slot.publisherGame));
+      };
+    },
     hasFormerGames: (state) => (state.publisher?.formerGames.length ?? 0) > 0
   },
   actions: {
