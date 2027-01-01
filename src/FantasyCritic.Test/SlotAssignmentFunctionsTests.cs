@@ -23,7 +23,7 @@ public class SlotAssignmentFunctionsTests
         var leagueYear = BuildLeagueYear(standardGames: 8, specialSlotCount: 2, filledStandardSlotNumbers: [0, 1, 6, 7]);
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 8, specialSlotCount: 2);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         Assert.That(assignments, Is.Empty);
     }
@@ -38,7 +38,7 @@ public class SlotAssignmentFunctionsTests
         var leagueYear = BuildLeagueYear(standardGames: 8, specialSlotCount: 2, filledStandardSlotNumbers: [0, 1, 2, 3, 4, 5, 6, 7]);
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 10, specialSlotCount: 4);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         Assert.That(assignments, Is.Empty);
     }
@@ -55,7 +55,7 @@ public class SlotAssignmentFunctionsTests
         var normalGames = publisher.PublisherGames.Where(g => GetSlotNumber(leagueYear.Options, g) is >= 0 and <= 5).ToList();
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 13, specialSlotCount: 2);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         Assert.Multiple(() =>
         {
@@ -79,7 +79,7 @@ public class SlotAssignmentFunctionsTests
         var specialGames = publisher.PublisherGames.Where(g => GetSlotNumber(leagueYear.Options, g) is 6 or 7).ToList();
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 13, specialSlotCount: 2);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         Assert.Multiple(() =>
         {
@@ -100,7 +100,7 @@ public class SlotAssignmentFunctionsTests
         var specialGames = publisher.PublisherGames.Where(g => GetSlotNumber(leagueYear.Options, g) is 6 or 7).ToList();
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 13, specialSlotCount: 4);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         Assert.Multiple(() =>
         {
@@ -118,7 +118,7 @@ public class SlotAssignmentFunctionsTests
         var normalGames = publisher.PublisherGames.Where(g => GetSlotNumber(leagueYear.Options, g) is >= 0 and <= 5).ToList();
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 13, specialSlotCount: 4);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         Assert.Multiple(() =>
         {
@@ -143,7 +143,7 @@ public class SlotAssignmentFunctionsTests
         var gamesBySlot = leagueYear.Publishers.Single().PublisherGames.ToDictionary(g => GetSlotNumber(leagueYear.Options, g));
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 8, specialSlotCount: 2);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         var expectedNewSlotByOldSlot = new Dictionary<int, int> { [0] = 0, [1] = 1, [2] = 2, [3] = 3, [6] = 4, [7] = 5, [8] = 6, [9] = 7 };
         Assert.Multiple(() =>
@@ -167,7 +167,7 @@ public class SlotAssignmentFunctionsTests
         var leagueYear = BuildLeagueYear(standardGames: 8, specialSlotCount: 4, filledStandardSlotNumbers: [0, 1, 2, 3, 4, 5, 6, 7]);
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 8, specialSlotCount: 2);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         AssertEveryGameIsInARealSlot(leagueYear, assignments, newOptions);
     }
@@ -183,7 +183,7 @@ public class SlotAssignmentFunctionsTests
         var gamesBySlot = leagueYear.Publishers.Single().PublisherGames.ToDictionary(g => GetSlotNumber(leagueYear.Options, g));
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 8, specialSlotCount: 2);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         var expectedNewSlotByOldSlot = new Dictionary<int, int> { [0] = 0, [1] = 1, [4] = 6, [5] = 7, [6] = 2, [7] = 3 };
         Assert.Multiple(() =>
@@ -205,9 +205,80 @@ public class SlotAssignmentFunctionsTests
         var leagueYear = BuildLeagueYear(standardGames: 10, specialSlotCount: 4, filledStandardSlotNumbers: [0, 1, 2, 3, 6, 7, 8, 9]);
         var newOptions = BuildEditedLeagueOptions(leagueYear.Options, standardGames: 8, specialSlotCount: 2);
 
-        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions);
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newOptions, _currentDate).Value;
 
         AssertEveryGameIsInARealSlot(leagueYear, assignments, newOptions);
+    }
+
+    // ── Slots that can't be filled now ────────────────────────────────────────
+
+    private static IEnumerable<TestCaseData> SlotsThatCannotBeFilledNow()
+    {
+        yield return new TestCaseData(BuildSlot(1, opensStartingWithDraftID: _draftNotStartedID)).SetArgDisplayNames("WaitingForDraft");
+        yield return new TestCaseData(BuildSlot(1, canBeFilledStartingOnDate: _currentDate.PlusDays(1))).SetArgDisplayNames("NotOpenYet");
+        yield return new TestCaseData(BuildSlot(1, cannotBeFilledStartingOnDate: _currentDate)).SetArgDisplayNames("Closed");
+    }
+
+    [TestCaseSource(nameof(SlotsThatCannotBeFilledNow))]
+    public void GetNewSlotAssignments_WhenAnotherSlotCanBeFilledNow_LeavesTheOneThatCannot(LeagueSlot unfillableSlot)
+    {
+        // The slot that can be filled is special and comes last, so only being fillable puts it first.
+        var removedSlot = BuildSlot(0);
+        var fillableSlot = BuildSlot(2, requiredTag: "NG");
+        var leagueYear = BuildLeagueYear([removedSlot, unfillableSlot, fillableSlot], [0]);
+
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, BuildLeagueOptions([unfillableSlot, fillableSlot]), _currentDate);
+
+        Assert.That(assignments.Value.Values.Single().LeagueSlotID, Is.EqualTo(fillableSlot.LeagueSlotID));
+    }
+
+    [TestCaseSource(nameof(SlotsThatCannotBeFilledNow))]
+    public void GetNewSlotAssignments_WhenNoOpenSlotCanBeFilledNow_Fails(LeagueSlot unfillableSlot)
+    {
+        var leagueYear = BuildLeagueYear([BuildSlot(0), unfillableSlot], [0]);
+
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, BuildLeagueOptions([unfillableSlot]), _currentDate);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(assignments.IsFailure, Is.True);
+            Assert.That(assignments.Error, Does.Contain("Publisher 1").And.Contain("Game-0"));
+        }
+    }
+
+    [Test]
+    public void GetNewSlotAssignments_WhenTheGameIsOnlyEligibleInASlotThatCannotBeFilledNow_Fails()
+    {
+        var waitingSlot = BuildSlot(1, opensStartingWithDraftID: _draftNotStartedID);
+        var ineligibleSlot = BuildSlot(2, requiredTag: "RMKE");
+        var leagueYear = BuildLeagueYear([BuildSlot(0), waitingSlot, ineligibleSlot], [0]);
+
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, BuildLeagueOptions([waitingSlot, ineligibleSlot]), _currentDate);
+
+        Assert.That(assignments.IsFailure, Is.True);
+    }
+
+    [Test]
+    public void GetNewSlotAssignments_WhenTheGameIsEligibleNowhere_TakesTheSlotThatCanBeFilledNow()
+    {
+        var waitingSlot = BuildSlot(1, requiredTag: "RMKE", opensStartingWithDraftID: _draftNotStartedID);
+        var fillableSlot = BuildSlot(2, requiredTag: "RMKE");
+        var leagueYear = BuildLeagueYear([BuildSlot(0), waitingSlot, fillableSlot], [0]);
+
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, BuildLeagueOptions([waitingSlot, fillableSlot]), _currentDate);
+
+        Assert.That(assignments.Value.Values.Single().LeagueSlotID, Is.EqualTo(fillableSlot.LeagueSlotID));
+    }
+
+    [Test]
+    public void GetNewSlotAssignments_WhenTheRemovedSlotIsEmpty_LeavesGamesInClosedSlots()
+    {
+        var closedSlot = BuildSlot(0, cannotBeFilledStartingOnDate: _currentDate);
+        var leagueYear = BuildLeagueYear([closedSlot, BuildSlot(1)], [0]);
+
+        var assignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, BuildLeagueOptions([closedSlot]), _currentDate);
+
+        Assert.That(assignments.Value, Is.Empty);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -243,6 +314,17 @@ public class SlotAssignmentFunctionsTests
     }
 
     private static readonly int _year = 2026;
+    private static readonly LocalDate _currentDate = new LocalDate(_year, 3, 1);
+    private static readonly Guid _draftNotStartedID = Guid.NewGuid();
+
+    private static LeagueSlot BuildSlot(int slotNumber, string? requiredTag = null, Guid? opensStartingWithDraftID = null,
+        LocalDate? canBeFilledStartingOnDate = null, LocalDate? cannotBeFilledStartingOnDate = null)
+    {
+        return TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, slotNumber,
+            requiredTags: requiredTag is null ? [] : [MasterGameTagDictionary.TagDictionary[requiredTag]],
+            opensStartingWithDraftID: opensStartingWithDraftID,
+            canBeFilledStartingOnDate: canBeFilledStartingOnDate, cannotBeFilledStartingOnDate: cannotBeFilledStartingOnDate);
+    }
 
     private static LeagueOptions BuildLeagueOptions(int standardGames, int specialSlotCount)
     {
@@ -269,8 +351,11 @@ public class SlotAssignmentFunctionsTests
         var specialSlots = Enumerable.Range(0, specialSlotCount)
             .Select(position => TestSlotCreationUtilities.BuildSlot(GetSlotID(specialSlotIDs, position), false, regularSlotCount + position, null,
                 [MasterGameTagDictionary.TagDictionary["NG"]]));
-        var leagueSlots = regularSlots.Concat(specialSlots).ToList();
+        return BuildLeagueOptions(regularSlots.Concat(specialSlots).ToList());
+    }
 
+    private static LeagueOptions BuildLeagueOptions(IReadOnlyList<LeagueSlot> leagueSlots)
+    {
         return new LeagueOptions(
             5, 1, 0,
             false, false, false, false,
@@ -294,6 +379,11 @@ public class SlotAssignmentFunctionsTests
 
     private static LeagueYear BuildLeagueYear(int standardGames, int specialSlotCount, IReadOnlyList<int> filledStandardSlotNumbers)
     {
+        return BuildLeagueYear(BuildLeagueOptions(standardGames, specialSlotCount).LeagueSlots, filledStandardSlotNumbers);
+    }
+
+    private static LeagueYear BuildLeagueYear(IReadOnlyList<LeagueSlot> leagueSlots, IReadOnlyList<int> filledStandardSlotNumbers)
+    {
         var leagueID = Guid.NewGuid();
         var leagueYearKey = new LeagueYearKey(leagueID, _year);
         var draftID = Guid.NewGuid();
@@ -306,7 +396,7 @@ public class SlotAssignmentFunctionsTests
 
         var supportedYear = new SupportedYear(_year, true, true, true, new LocalDate(_year - 1, 12, 8), false);
 
-        var options = BuildLeagueOptions(standardGames, specialSlotCount);
+        var options = BuildLeagueOptions(leagueSlots);
 
         var publisherDraftInfo = new List<PublisherDraftInfo>
         {
@@ -314,7 +404,9 @@ public class SlotAssignmentFunctionsTests
         };
 
         var draft = new LeagueDraft(draftID, leagueYearKey, 1, "Draft 1",
-            null, standardGames, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
+            null, options.StandardGames, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, true, PlayStatus.DraftFinal, publisherDraftInfo, null);
+        var draftNotStarted = new LeagueDraft(_draftNotStartedID, leagueYearKey, 2, "Draft 2",
+            null, 1, 0, false, DraftOrderMode.Snake, DraftOrderMode.Snake, false, PlayStatus.NotStartedDraft, [], null);
 
         var publisherGames = filledStandardSlotNumbers
             .Select(slotNumber => CreatePublisherGame(publisherID, options.LeagueSlots.Single(x => !x.CounterPick && x.SlotNumber == slotNumber), $"Game-{slotNumber}"))
@@ -329,7 +421,7 @@ public class SlotAssignmentFunctionsTests
             100, 0, 0, 0, 0,
             new AutoDraftSettings(AutoDraftMode.Off, false));
 
-        return new LeagueYear(league, supportedYear, options, [draft], [], [], null, [publisher], null, false, null);
+        return new LeagueYear(league, supportedYear, options, [draft, draftNotStarted], [], [], null, [publisher], null, false, null);
     }
 
     private static PublisherGame CreatePublisherGame(Guid publisherID, LeagueSlot leagueSlot, string gameName)

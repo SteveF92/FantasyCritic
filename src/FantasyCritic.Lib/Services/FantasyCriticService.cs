@@ -195,7 +195,13 @@ public class FantasyCriticService
             return Result.Failure($"Cannot reduce number of 'will release' droppable games to {newLeagueOptions.WillReleaseDroppableGames} as a publisher has already dropped {maxWillReleaseGamesDropped} games.");
         }
 
-        var slotAssignments = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newLeagueOptions);
+        var slotAssignmentsResult = SlotAssignmentFunctions.GetNewSlotAssignments(leagueYear, newLeagueOptions, _clock.GetToday());
+        if (slotAssignmentsResult.IsFailure)
+        {
+            return Result.Failure(slotAssignmentsResult.Error);
+        }
+
+        var slotAssignments = slotAssignmentsResult.Value;
         var publishersWithNewSlots = publishers.Select(x => x.GetUpdatedPublisherWithNewSlots(slotAssignments)).ToList();
         var eligibilityOverrides = leagueYear.EligibilityOverrides;
         var tagOverrides = leagueYear.TagOverrides;

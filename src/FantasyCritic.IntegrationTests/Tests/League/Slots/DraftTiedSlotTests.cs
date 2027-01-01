@@ -116,6 +116,30 @@ public class DraftTiedSlotTests : IntegrationTestBase
         }
     }
 
+    [Test]
+    public async Task RemovingAFilledSlot_IsRefusedWhenOnlyTiedSlotsAreLeftForItsGame()
+    {
+        await using var league = await LeagueFixtureBuilder.CreateAndStartDraftAsync(Factory, OneSlotOfEachKind, NewUser);
+        await league.DraftToCompletionAsync();
+        await AddSecondDraftWithTiedSlotsAsync(league);
+        var before = await league.GetLeagueYearAsync();
+
+        var exception = Assert.ThrowsAsync<ApiException>(() => EditSettingsAsync(league, s =>
+        {
+            s.Slots.StandardGameSlots.Remove(s.Slots.StandardGameSlots.First());
+            s.Slots.StandardGameSlots.Add(NewTiedSlot());
+        }));
+
+        var after = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(exception!.StatusCode, Is.EqualTo(400));
+            Assert.That(before.Publishers.SelectMany(p => p.Games.Where(g => !g.CounterPick)).Select(g => g.GameName), Has.Some.Matches<string>(name => exception!.Response!.Contains(name)));
+            Assert.That(DraftTies(after), Is.EqualTo(DraftTies(before)));
+            Assert.That(FilledSlots(after), Is.EqualTo(FilledSlots(before)));
+        }
+    }
+
     /// <summary>
     /// The tied slots come first, so a pick that ignored the tie would take them. Everyone auto-drafts.
     /// </summary>
