@@ -24,6 +24,7 @@
       <b-alert v-else-if="listsSlots && hasTooManyCounterPicks(draft)" variant="warning" class="draft-problem" :model-value="true">
         Draft '{{ draftNames[index] }}': can't have more drafted counter picks than drafted games if they must come from this draft.
       </b-alert>
+      <draftStartWarning v-if="startProblems[index]" :problem="startProblems[index]" :draft-name="modelValue.length > 1 ? draftNames[index] : undefined"></draftStartWarning>
       <div v-if="modelValue.length > 1" class="mb-3">
         <label :for="`draftName-${index}`" class="form-label">Draft Name</label>
         <input :id="`draftName-${index}`" type="text" :value="draft.name" @input="updateDraftName(index, $event)" @change="restoreBlankDraftName(index)" class="form-control" />
@@ -66,6 +67,7 @@
 import { defineComponent, type ComponentPublicInstance, type PropType } from 'vue';
 
 import type { DraftSettingsRequest, LeagueSlotListsRequest } from '@/api/clients';
+import type { DraftStartProblem } from '@/utilities/draftStart';
 import { getDefaultDraft, getDefaultDraftName, usesDefaultDraftOrderModes, withStylesOfFirstDraft, type GameMode } from '@/utilities/leagueCreationPresets';
 import { emptyDraftProblem, hasTooManyCounterPicks, tooManyGamesToDraft, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
 import { getDefaultSlotNames } from '@/utilities/leagueSlots';
@@ -76,6 +78,7 @@ import { isDividedAsRecommended } from '@/utilities/slotPresets';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
 import DraftSlotList, { type DraftSlot } from '@/components/leagueSettings/draftSlotList.vue';
+import DraftStartWarning from '@/components/leagueSettings/draftStartWarning.vue';
 
 interface DraftCreationSettingsData {
   // One per draft. While they are locked, the first draft's styles follow its number of counter picks, and a later draft's
@@ -93,6 +96,7 @@ export default defineComponent({
   components: {
     DraftFields,
     DraftSlotList,
+    DraftStartWarning,
     ExplainerBox
   },
   setup() {
@@ -109,7 +113,9 @@ export default defineComponent({
     // Without bids, only the drafts fill slots.
     offersPickup: { type: Boolean },
     // For a new year that started from last year's rules, whose drafts had their own numbers of games.
-    usesLastYearsRules: { type: Boolean }
+    usesLastYearsRules: { type: Boolean },
+    // What would stop each draft from starting on its date.
+    startProblems: { type: Array as PropType<(DraftStartProblem | null)[]>, default: () => [] }
   },
   emits: {
     'update:modelValue': (_value: DraftSettingsRequest[]) => true,

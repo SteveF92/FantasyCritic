@@ -32,12 +32,16 @@
             <router-link :to="{ name: 'manageDrafts', params: { leagueid: leagueid, year: year } }">Visit the Manage Drafts page</router-link>
             to configure draft settings (games to draft, counter picks, etc.).
           </div>
+          <div v-if="isMultiDraft" class="mt-3">
+            <draftStartWarnings :problems="draftStartProblems" :drafts="leagueYear.drafts"></draftStartWarnings>
+          </div>
           <DraftCreationSettings
             v-else-if="form.firstDraft"
             v-model="firstDraftAsList"
             :standard-games="form.leagueYearSettings.slots.standardGameSlots.length"
             game-mode="Standard"
             edit-mode
+            :start-problems="draftStartProblems"
             :bids-only-before-next-scheduled-draft="form.leagueYearSettings.enableBids && form.leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"></DraftCreationSettings>
         </validationGroup>
         <validationGroup v-show="currentSection === 'inSeason'" v-model:valid="sectionValidity.inSeason">
@@ -56,6 +60,8 @@
             <li v-for="problem in settingsProblems" :key="problem">{{ problem }}</li>
           </ul>
         </div>
+        <!-- The dates are on Roster, and the Draft section already shows these. -->
+        <draftStartWarnings v-if="currentSection !== 'draft'" :problems="draftStartProblems" :drafts="leagueYear.drafts"></draftStartWarnings>
         <b-button class="w-100" variant="primary" :disabled="!yearIsValid || saving" @click="saveYear">Confirm Settings</b-button>
       </saveBar>
     </form>
@@ -80,6 +86,7 @@ import {
 } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
 import { mostOpenStandardSlots } from '@/utilities/draftSlots';
+import { getDraftStartProblems, getFilledSlots, type DraftStartProblem } from '@/utilities/draftStart';
 import { changedSections, isOneShot, type EditLeagueYearForm, type YearSectionKey } from '@/utilities/editLeagueForm';
 import type { GameMode } from '@/utilities/leagueCreationPresets';
 import { draftDatesProblem, draftSettingsProblems } from '@/utilities/leagueSettingsValidation';
@@ -93,6 +100,7 @@ import SectionDropdown from '@/components/generic/sectionDropdown.vue';
 import SectionNav, { type NavSection } from '@/components/generic/sectionNav.vue';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
+import DraftStartWarnings from '@/components/leagueSettings/draftStartWarnings.vue';
 import GeneralLeagueOptionsForm, { type GeneralLeagueOptions } from '@/components/leagueSettings/generalLeagueOptions.vue';
 import LeagueAdvancedSettings from '@/components/leagueSettings/leagueAdvancedSettings.vue';
 import LeagueInSeasonSettings from '@/components/leagueSettings/leagueInSeasonSettings.vue';
@@ -199,6 +207,7 @@ export default defineComponent({
   },
   components: {
     DraftCreationSettings,
+    DraftStartWarnings,
     GeneralLeagueOptions: GeneralLeagueOptionsForm,
     LeagueAdvancedSettings,
     LeagueInSeasonSettings,
@@ -263,6 +272,15 @@ export default defineComponent({
       }
       const addedSlots = this.form.leagueYearSettings.slots.standardGameSlots.length - this.leagueYear.settings.slots.standardGameSlots.length;
       return draftSettingsProblems(this.form.leagueYearSettings, this.gameMode, this.firstDraftAsList, mostOpenStandardSlots(this.leagueYear) + addedSlots);
+    },
+    // Only warned about, since a draft can have its date changed after its slots, or the other way around.
+    draftStartProblems(): (DraftStartProblem | null)[] {
+      if (!this.form || !this.leagueYear) {
+        return [];
+      }
+      const { drafts } = this.leagueYear;
+      const draftsAsEdited = this.form.firstDraft ? [{ ...drafts[0], ...this.form.firstDraft }] : drafts;
+      return getDraftStartProblems(this.form.leagueYearSettings.slots, draftsAsEdited, getFilledSlots(this.leagueYear));
     },
     yearIsValid(): boolean {
       return Object.values(this.sectionValidity).every((valid) => valid) && this.settingsProblems.length === 0;

@@ -286,6 +286,10 @@ Added after the layout pass (2026-12-20):
 
   A kind with no slots left to give isn't offered. Under the server's rules for starting a draft, a league made this way can
   always start its first draft for at least 31 days (called shots), 92 days (releases) or all year (picks).
+- Each draft is checked by the server's own rules for starting one (`getDraftStartProblems`, 2026-12-31): enough slots that
+  can be filled on its date, and none that it was the first chance to fill already missed. The first draft is checked as of
+  today when it has no date, and a later one without a date isn't checked. The steps of a new league or year don't go on
+  until it's solved. Edit League and Manage Drafts only warn, and count the slots that players have already filled.
 - Once any slot is special, games and counter picks are both listed, and the numbers are only shown. A counter pick that
   goes with a later draft is then tied to it, like a game slot, even if the counter picks are all alike (2026-12-31).
 - While the slots are listed, a box at the top of the drafts explains them, with a button that divides them as a new

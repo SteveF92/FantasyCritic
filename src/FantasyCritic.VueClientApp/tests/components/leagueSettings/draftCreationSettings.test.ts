@@ -7,6 +7,7 @@ import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { ValidationField } from '@/validation';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
 import DraftCreationSettings from '@/components/leagueSettings/DraftCreationSettings.vue';
+import DraftStartWarning from '@/components/leagueSettings/draftStartWarning.vue';
 import { slotRequest } from '../../slotRequest';
 
 function draft(counterPicksToDraft: number, counterPickDraftOrderMode: string): DraftSettingsRequest {
@@ -291,4 +292,21 @@ describe("the drafts' slots", () => {
     await wrapper.setProps({ modelValue: [draft(0, 'Snake'), { ...draft(0, 'Snake'), gamesToDraft: 0 }] });
     expect(wrapper.findAll('.draft-section').map((section) => section.find('.draft-problem').exists())).toEqual([false, true]);
   });
+});
+
+it('shows what would stop a draft with that draft, and names it only when there are several', async () => {
+  const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake')]);
+  expect(wrapper.findComponent(DraftStartWarning).exists()).toBe(false);
+
+  const problem = { date: '2027-08-01', isScheduled: true, games: { toDraft: 6, fillable: 4 }, counterPicks: { toDraft: 1, fillable: 0 }, missesSlots: true };
+  await wrapper.setProps({ startProblems: [null, problem] });
+  expect(wrapper.findAllComponents(DraftStartWarning)).toHaveLength(1);
+  const warning = wrapper.findAll('.draft-section')[1].findComponent(DraftStartWarning);
+  expect(warning.props('draftName')).toBe('Draft');
+  expect(warning.text()).toContain('August 01, 2027');
+  expect(warning.findAll('li').map((item) => item.text())).toEqual([expect.stringMatching(/6 games.*4/), expect.stringMatching(/1 counter pick,.*0/), expect.any(String)]);
+
+  const onlyDraft = mountSettings([draft(1, 'Snake')]);
+  await onlyDraft.setProps({ startProblems: [problem] });
+  expect(onlyDraft.findComponent(DraftStartWarning).props('draftName')).toBeUndefined();
 });

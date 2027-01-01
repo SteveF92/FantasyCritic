@@ -76,6 +76,11 @@
             <b-badge :variant="statusVariant(draft)">{{ statusLabel(draft) }}</b-badge>
           </div>
 
+          <draftStartWarning
+            v-if="draftStartProblems[index]"
+            class="mt-2"
+            :problem="draftStartProblems[index]"
+            :draft-name="leagueYear.drafts.length > 1 ? draftsWithEdit[index].name : undefined"></draftStartWarning>
           <div v-if="editingDraftId !== draft.draftID" class="mt-2">
             <div v-if="skippedByDraft[index].length > 0" :id="`skippedPlayers-${draft.draftNumber}`" class="alert alert-info">
               <p v-for="skipped in skippedByDraft[index]" :key="String(skipped.counterPick)">
@@ -251,11 +256,14 @@ import {
 } from '@/api/clients';
 import { useConfirm } from '@/utilities/confirm';
 import { gapsLeftByDrafts, mostOpenStandardSlots, picksSkippedByDraft, type DraftGap, type DraftGaps, type SkippedPicks } from '@/utilities/draftSlots';
+import { getDraftStartProblems, getFilledSlots, type DraftStartProblem } from '@/utilities/draftStart';
 import { usesDefaultDraftOrderModes } from '@/utilities/leagueCreationPresets';
 import { bidsStopAtNextDraft, draftDatesProblem, emptyDraftProblem, tooManyGamesToDraft, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
+import { slotRequestFromViewModel } from '@/utilities/leagueSlots';
 import { confirmLeavingOneShot } from '@/utilities/leavingOneShot';
 import LoadingSpinner from '@/components/generic/loadingSpinner.vue';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
+import DraftStartWarning from '@/components/leagueSettings/draftStartWarning.vue';
 import SkippedPicksMessage from '@/components/leagueSettings/skippedPicksMessage.vue';
 import { useRequest } from '@/composables/useRequest';
 import { parseNumberParam } from '@/router';
@@ -328,6 +336,7 @@ export default defineComponent({
   },
   components: {
     DraftFields,
+    DraftStartWarning,
     LoadingSpinner,
     SkippedPicksMessage
   },
@@ -412,6 +421,18 @@ export default defineComponent({
     },
     draftsWithEdit(): (LeagueDraftViewModel | DraftForm)[] {
       return this.leagueYear?.drafts.map((draft) => (draft.draftID === this.editingDraftId ? this.editForm : draft)) ?? [];
+    },
+    draftStartProblems(): (DraftStartProblem | null)[] {
+      if (!this.leagueYear || this.yearFinished) {
+        return [];
+      }
+      const { drafts, settings } = this.leagueYear;
+      const slots = {
+        standardGameSlots: settings.slots.standardGameSlots.map((slot) => slotRequestFromViewModel(slot, drafts)),
+        counterPickSlots: settings.slots.counterPickSlots.map((slot) => slotRequestFromViewModel(slot, drafts))
+      };
+      const draftsAsEdited = drafts.map((draft, index) => ({ ...draft, ...this.draftsWithEdit[index] }));
+      return getDraftStartProblems(slots, draftsAsEdited, getFilledSlots(this.leagueYear));
     },
     editTooManyGames(): boolean {
       return !!this.editingDraft && !this.editingDraft.playStarted && tooManyGamesToDraft(this.draftsWithEdit, this.currentSlotCounts.standardGames, this.openSlots);

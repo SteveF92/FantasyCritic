@@ -69,6 +69,7 @@
           :slots="isMultiDraft ? leagueYearSettings.slots : undefined"
           :offers-pickup="isMultiDraft && leagueYearSettings.enableBids"
           :uses-last-years-rules="sameRulesAsLastYear === 'Yes'"
+          :start-problems="draftStartProblems"
           @update:model-value="updateDrafts"
           @remove-draft="untieFromRemovedDraft"
           @reset-slots="resetDraftSlots"
@@ -168,6 +169,7 @@ import { useRoute, useRouter } from 'vue-router';
 import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import { useAuthStore } from '@/store/authStore';
 import { useConfirm } from '@/utilities/confirm';
+import { getDraftStartProblems } from '@/utilities/draftStart';
 import { buildDefaultLeagueCreationSteps, type LeagueCreationForm, type LeagueCreationPageRoute, type LeagueCreationStartingPoint, type SameRulesAnswer } from '@/utilities/leagueCreationForm';
 import { buildOneShotDraft, computePreset, getDefaultDraftName, playerCountIsValid, type PresetInput, type PresetResult } from '@/utilities/leagueCreationPresets';
 import { counterPicksProblem, draftDatesProblem, draftSettingsProblems, hasTooManyCounterPicks } from '@/utilities/leagueSettingsValidation';
@@ -298,6 +300,8 @@ const settingsProblems = computed(() => [
   ...draftSettingsProblems(leagueYearSettings.value, presetInput.value.gameMode, drafts.value),
   ...(tooManyCounterPicks.value ? [tooManyCounterPicks.value] : [])
 ]);
+const draftStartProblems = computed(() => getDraftStartProblems(leagueYearSettings.value.slots, drafts.value));
+const draftsAreValid = computed(() => settingsProblems.value.length === 0 && !someDraftIsInvalid.value && !pickupsNeedBids.value && draftStartProblems.value.every((problem) => !problem));
 // Under last year's rules, the preset answers aren't asked, so they can't have changed.
 const presetChanged = computed(() => !!appliedPreset.value && sameRulesAsLastYear.value !== 'Yes' && !presetAnswersMatch(appliedPreset.value, presetInput.value));
 // Switching between last year's rules and a fresh start refills the later steps without asking, since that's what the
@@ -312,7 +316,7 @@ const legacyNeedsAcknowledging = computed(() => currentLegacySettings.value.leng
 const steps = computed<StepperStep[]>(() => [
   { key: 'basics', title: 'Basics', valid: stepValidity.value.basics && !basicsChanged.value },
   { key: 'roster', title: 'Roster', valid: stepValidity.value.roster },
-  { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && settingsProblems.value.length === 0 && !someDraftIsInvalid.value && !pickupsNeedBids.value },
+  { key: 'draft', title: 'Draft', valid: stepValidity.value.draft && draftsAreValid.value },
   { key: 'inSeason', title: 'In-Season', valid: stepValidity.value.inSeason, disabled: presetInput.value.gameMode === 'One Shot' },
   { key: 'advanced', title: 'Advanced Settings', valid: stepValidity.value.advanced && !legacyNeedsAcknowledging.value },
   { key: 'review', title: 'Review + Create', valid: true }
@@ -521,7 +525,7 @@ async function checkCurrentStep(): Promise<boolean> {
     return false;
   }
   const { valid } = await group.validate();
-  if (!valid || (stepKey === 'draft' && (settingsProblems.value.length > 0 || someDraftIsInvalid.value || pickupsNeedBids.value))) {
+  if (!valid || (stepKey === 'draft' && !draftsAreValid.value)) {
     return false;
   }
   return stepKey !== 'basics' || (await applyBasics());
