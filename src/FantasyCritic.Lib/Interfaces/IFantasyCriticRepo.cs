@@ -75,6 +75,7 @@ public interface IFantasyCriticRepo
     Task ManagerRemovePublisherGame(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame, FormerPublisherGame formerPublisherGame, LeagueAction leagueAction);
     Task SuperDropGame(LeagueYear leagueYear, Publisher publisher, PublisherGame publisherGame, FormerPublisherGame formerPublisherGame, LeagueAction leagueAction);
     Task ManuallyScoreGame(PublisherGame publisherGame, decimal? manualCriticScore, decimal? manualBonusFantasyPoints, IReadOnlyList<LeagueAction> actions);
+    Task BulkManuallyScoreGames(IReadOnlyDictionary<Guid, decimal?> manualCriticScoresByPublisherGameID, LeagueManagerAction action);
     Task ManuallySetWillNotRelease(PublisherGame publisherGame, bool willNotRelease, LeagueManagerAction action);
 
     Task CreatePickupBid(PickupBid currentBid);

@@ -239,4 +239,19 @@ public class PublisherGame : IEquatable<PublisherGame>, IPublisherGame
     {
         return PublisherGameID.GetHashCode();
     }
+
+    public decimal? GetEffectiveCriticScore()
+    {
+        if (ManualCriticScore.HasValue)
+        {
+            return ManualCriticScore;
+        }
+
+        if (MasterGame?.MasterGame.CriticScore.HasValue ?? false)
+        {
+            return MasterGame.MasterGame.CriticScore;
+        }
+
+        return null;
+    }
 }
