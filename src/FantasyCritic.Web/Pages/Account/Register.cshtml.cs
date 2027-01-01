@@ -1,6 +1,7 @@
 #nullable disable
 
 using System.ComponentModel.DataAnnotations;
+using FantasyCritic.Lib.DependencyInjection;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Services;
 using FantasyCritic.Web.Utilities;
@@ -19,14 +20,16 @@ public class RegisterModel : PageModel
     private readonly FantasyCriticUserManager _userManager;
     private readonly ILogger<RegisterModel> _logger;
     private readonly EmailSendingService _emailSendingService;
+    private readonly EnvironmentConfiguration _environmentConfiguration;
 
     public RegisterModel(FantasyCriticUserManager userManager, FantasyCriticSignInManager signInManager,
-        ILogger<RegisterModel> logger, EmailSendingService emailSendingService)
+        ILogger<RegisterModel> logger, EmailSendingService emailSendingService, EnvironmentConfiguration environmentConfiguration)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _logger = logger;
         _emailSendingService = emailSendingService;
+        _environmentConfiguration = environmentConfiguration;
     }
 
     [BindProperty]
@@ -98,7 +101,7 @@ public class RegisterModel : PageModel
                 _logger.LogInformation("User created a new account with password.");
 
                 var fullUser = await _userManager.FindByIdAsync(user.Id.ToString());
-                var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, fullUser, Request);
+                var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, fullUser, _environmentConfiguration.BaseAddress);
                 await _emailSendingService.SendConfirmationEmail(fullUser, confirmLink);
 
                 if (_userManager.Options.SignIn.RequireConfirmedAccount)

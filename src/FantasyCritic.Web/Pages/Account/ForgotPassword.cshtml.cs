@@ -2,6 +2,7 @@
 
 
 using System.ComponentModel.DataAnnotations;
+using FantasyCritic.Lib.DependencyInjection;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Services;
 using FantasyCritic.Web.Utilities;
@@ -16,11 +17,13 @@ public class ForgotPasswordModel : PageModel
 {
     private readonly FantasyCriticUserManager _userManager;
     private readonly EmailSendingService _emailSendingService;
+    private readonly EnvironmentConfiguration _environmentConfiguration;
 
-    public ForgotPasswordModel(FantasyCriticUserManager userManager, EmailSendingService emailSendingService)
+    public ForgotPasswordModel(FantasyCriticUserManager userManager, EmailSendingService emailSendingService, EnvironmentConfiguration environmentConfiguration)
     {
         _userManager = userManager;
         _emailSendingService = emailSendingService;
+        _environmentConfiguration = environmentConfiguration;
     }
 
     [BindProperty]
@@ -44,7 +47,7 @@ public class ForgotPasswordModel : PageModel
                 return RedirectToPage("./ForgotPasswordConfirmation");
             }
 
-            var forgotPasswordLink = await LinkBuilder.GetForgotPasswordLink(_userManager, user, Request);
+            var forgotPasswordLink = await LinkBuilder.GetForgotPasswordLink(_userManager, user, _environmentConfiguration.BaseAddress);
             await _emailSendingService.SendForgotPasswordEmail(user, forgotPasswordLink);
 
             return RedirectToPage("./ForgotPasswordConfirmation");

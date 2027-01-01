@@ -33,6 +33,9 @@ public sealed class CapturingEmailSender : IEmailSender
     public IReadOnlyList<CapturedEmail> GetEmailsWithSubject(string subject)
         => _emails.Where(x => x.Subject == subject).ToList();
 
+    public IReadOnlyList<CapturedEmail> GetEmailsTo(string email)
+        => _emails.Where(x => x.Email.Equals(email, System.StringComparison.OrdinalIgnoreCase)).ToList();
+
     /// <summary>
     /// Returns the relative path (e.g. <c>/Account/ConfirmEmail?userId=...&amp;code=...</c>)
     /// extracted from the most recent email sent to <paramref name="email"/>.

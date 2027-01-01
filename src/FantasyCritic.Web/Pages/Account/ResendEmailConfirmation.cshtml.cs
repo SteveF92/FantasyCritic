@@ -1,6 +1,7 @@
 #nullable disable
 
 using System.ComponentModel.DataAnnotations;
+using FantasyCritic.Lib.DependencyInjection;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Services;
 using FantasyCritic.Web.Utilities;
@@ -15,11 +16,13 @@ public class ResendEmailConfirmationModel : PageModel
 {
     private readonly FantasyCriticUserManager _userManager;
     private readonly EmailSendingService _emailSendingService;
+    private readonly EnvironmentConfiguration _environmentConfiguration;
 
-    public ResendEmailConfirmationModel(FantasyCriticUserManager userManager, EmailSendingService emailSendingService)
+    public ResendEmailConfirmationModel(FantasyCriticUserManager userManager, EmailSendingService emailSendingService, EnvironmentConfiguration environmentConfiguration)
     {
         _userManager = userManager;
         _emailSendingService = emailSendingService;
+        _environmentConfiguration = environmentConfiguration;
     }
 
     [BindProperty]
@@ -51,7 +54,7 @@ public class ResendEmailConfirmationModel : PageModel
             return Page();
         }
 
-        var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, user, Request);
+        var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, user, _environmentConfiguration.BaseAddress);
         await _emailSendingService.SendConfirmationEmail(user, confirmLink);
 
         ModelState.AddModelError(string.Empty, message);

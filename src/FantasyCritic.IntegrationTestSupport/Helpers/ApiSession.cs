@@ -56,6 +56,30 @@ public sealed class ApiSession : IDisposable
     public JobManagerClient JobManager { get; }
 
     /// <summary>
+    /// Has every later request claim to be for <paramref name="host"/>, as an attacker's can.
+    /// </summary>
+    public void ClaimHost(string host) => _client.DefaultRequestHeaders.Host = host;
+
+    /// <summary>
+    /// POSTs to the /Account/ForgotPassword Razor Page, which emails a link to reset the password.
+    /// </summary>
+    public async Task RequestPasswordResetAsync(string email)
+    {
+        var token = await GetAntiForgeryTokenAsync("/Account/ForgotPassword");
+        var response = await _client.PostAsync("/Account/ForgotPassword",
+            new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["Input.Email"] = email,
+                ["__RequestVerificationToken"] = token,
+            }));
+
+        if (response.StatusCode is not (HttpStatusCode.Redirect or HttpStatusCode.Found))
+        {
+            throw new InvalidOperationException($"RequestPasswordResetAsync failed. Status: {response.StatusCode}.");
+        }
+    }
+
+    /// <summary>
     /// POSTs to the /Account/Register Razor Page and then follows the confirmation
     /// link captured by <see cref="CapturingEmailSender"/> so that
     /// <c>EmailConfirmed</c> is <c>true</c> before any invite-acceptance calls.

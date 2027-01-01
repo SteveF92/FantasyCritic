@@ -124,17 +124,17 @@ public class EmailSendingService
         await _emailSender.SendEmailAsync(newEmailAddress, newEmailSubject, newEmailHtmlResult);
     }
 
-    public async Task SendSiteInviteEmail(string inviteEmail, League league, string baseURL)
+    public async Task SendSiteInviteEmail(string inviteEmail, League league)
     {
         const string emailSubject = "You have been invited to join a FantasyCritic league!";
-        var htmlResult = await _emailBuilder.BuildLeagueInviteEmail(league, baseURL);
+        var htmlResult = await _emailBuilder.BuildLeagueInviteEmail(league, _baseAddress);
         await _emailSender.SendEmailAsync(inviteEmail, emailSubject, htmlResult);
     }
 
-    public async Task SendLeagueInviteEmail(string inviteEmail, League league, string baseURL)
+    public async Task SendLeagueInviteEmail(string inviteEmail, League league)
     {
         const string emailSubject = "You have been invited to join a FantasyCritic league!";
-        var htmlResult = await _emailBuilder.BuildSiteInviteEmail(league, baseURL);
+        var htmlResult = await _emailBuilder.BuildSiteInviteEmail(league, _baseAddress);
         await _emailSender.SendEmailAsync(inviteEmail, emailSubject, htmlResult);
     }
 }

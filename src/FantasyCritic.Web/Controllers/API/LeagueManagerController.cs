@@ -259,7 +259,6 @@ public class LeagueManagerController : BaseLeagueController
         var validResult = leagueRecord.ValidResult!;
         var league = validResult.League;
 
-        string baseURL = $"{Request.Scheme}://{Request.Host.Value}";
         FantasyCriticUser? inviteUser;
         if (!request.IsDisplayNameInvite())
         {
@@ -278,7 +277,7 @@ public class LeagueManagerController : BaseLeagueController
                     return BadRequest(userlessInviteResult.Error);
                 }
 
-                await _emailSendingService.SendSiteInviteEmail(inviteEmail, league, baseURL);
+                await _emailSendingService.SendSiteInviteEmail(inviteEmail, league);
                 return Ok();
             }
         }
@@ -298,7 +297,7 @@ public class LeagueManagerController : BaseLeagueController
             return BadRequest(userInviteResult.Error);
         }
 
-        await _emailSendingService.SendLeagueInviteEmail(inviteUser.Email, league, baseURL);
+        await _emailSendingService.SendLeagueInviteEmail(inviteUser.Email, league);
         return Ok();
     }
 

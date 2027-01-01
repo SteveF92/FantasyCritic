@@ -2,6 +2,7 @@
 
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using FantasyCritic.Lib.DependencyInjection;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Services;
 using FantasyCritic.Web.Utilities;
@@ -18,15 +19,17 @@ public class ExternalLoginModel : PageModel
     private readonly FantasyCriticSignInManager _signInManager;
     private readonly FantasyCriticUserManager _userManager;
     private readonly EmailSendingService _emailSendingService;
+    private readonly EnvironmentConfiguration _environmentConfiguration;
     private readonly ILogger<ExternalLoginModel> _logger;
 
     public ExternalLoginModel(FantasyCriticSignInManager signInManager, FantasyCriticUserManager userManager,
-        ILogger<ExternalLoginModel> logger, EmailSendingService emailSendingService)
+        ILogger<ExternalLoginModel> logger, EmailSendingService emailSendingService, EnvironmentConfiguration environmentConfiguration)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _logger = logger;
         _emailSendingService = emailSendingService;
+        _environmentConfiguration = environmentConfiguration;
     }
 
     [BindProperty]
@@ -126,7 +129,7 @@ public class ExternalLoginModel : PageModel
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
-                    var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, fullUser, Request);
+                    var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, fullUser, _environmentConfiguration.BaseAddress);
                     await _emailSendingService.SendConfirmationEmail(fullUser, confirmLink);
 
                     await _signInManager.SignInAsync(fullUser, isPersistent: true, info.LoginProvider);

@@ -1,6 +1,7 @@
 #nullable disable
 
 using System.ComponentModel.DataAnnotations;
+using FantasyCritic.Lib.DependencyInjection;
 using FantasyCritic.Lib.Identity;
 using FantasyCritic.Lib.Services;
 using FantasyCritic.Web.Utilities;
@@ -13,11 +14,13 @@ public class EmailModel : PageModel
 {
     private readonly FantasyCriticUserManager _userManager;
     private readonly EmailSendingService _emailSendingService;
+    private readonly EnvironmentConfiguration _environmentConfiguration;
 
-    public EmailModel(FantasyCriticUserManager userManager, EmailSendingService emailSendingService)
+    public EmailModel(FantasyCriticUserManager userManager, EmailSendingService emailSendingService, EnvironmentConfiguration environmentConfiguration)
     {
         _userManager = userManager;
         _emailSendingService = emailSendingService;
+        _environmentConfiguration = environmentConfiguration;
     }
 
     public string Username { get; set; }
@@ -88,7 +91,7 @@ public class EmailModel : PageModel
         var email = await _userManager.GetEmailAsync(user);
         if (Input.NewEmail != email)
         {
-            var changeEmailLink = await LinkBuilder.GetChangeEmailLink(_userManager, user, Input.NewEmail, Request);
+            var changeEmailLink = await LinkBuilder.GetChangeEmailLink(_userManager, user, Input.NewEmail, _environmentConfiguration.BaseAddress);
             await _emailSendingService.SendChangeEmail(user, Input.NewEmail, changeEmailLink);
 
             StatusMessage = "Confirmation link to change email sent. Please check your email.";
@@ -113,7 +116,7 @@ public class EmailModel : PageModel
             return Page();
         }
 
-        var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, user, Request);
+        var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, user, _environmentConfiguration.BaseAddress);
         await _emailSendingService.SendConfirmationEmail(user, confirmLink);
 
         StatusMessage = "Verification email sent. Please check your email.";

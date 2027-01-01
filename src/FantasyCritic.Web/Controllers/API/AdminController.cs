@@ -179,7 +179,7 @@ public class AdminController : BaseJobQueuingController
             return BadRequest();
         }
 
-        var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, user, Request);
+        var confirmLink = await LinkBuilder.GetConfirmEmailLink(_userManager, user, _environmentConfiguration.BaseAddress);
         await _emailSendingService.SendConfirmationEmail(user, confirmLink);
 
         return Ok();
