@@ -143,6 +143,7 @@ public class FantasyCriticService
         if (leagueYear.Drafts.Count == 1 && firstDraft is not null)
         {
             if (leagueYear.FirstDraft.PlayStatus.PlayStarted && (
+                    firstDraft.ScheduledDate != leagueYear.FirstDraft.ScheduledDate ||
                     !firstDraft.StandardGameDraftOrderMode.Equals(leagueYear.FirstDraft.StandardGameDraftOrderMode) ||
                     !firstDraft.CounterPickDraftOrderMode.Equals(leagueYear.FirstDraft.CounterPickDraftOrderMode)
                 ))

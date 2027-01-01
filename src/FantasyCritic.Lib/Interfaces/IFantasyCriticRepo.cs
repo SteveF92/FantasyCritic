@@ -117,7 +117,7 @@ public interface IFantasyCriticRepo
 
     Task StartDraft(LeagueYear leagueYear, LeagueDraft draftToStart);
     Task CompleteDraft(LeagueYear leagueYear, LeagueDraft draftToComplete);
-    Task ResetDraft(LeagueYear leagueYear, LeagueDraft draftToReset, Instant timestamp);
+    Task ResetDraft(LeagueYear leagueYear, LeagueDraft draftToReset, LeagueManagerAction resetDraftAction);
     Task SetDraftPause(LeagueYear leagueYear, LeagueDraft draftToPause, bool pause);
     Task SetDraftOrder(IReadOnlyList<KeyValuePair<Publisher, int>> draftPositions, LeagueDraft pendingDraft, LeagueManagerAction draftSetAction);
     Task AddDraftPickSkip(LeagueDraft draft, Publisher publisher, bool counterPick, int pickNumber, bool isManualSkip, LeagueAction action);

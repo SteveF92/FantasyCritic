@@ -48,6 +48,11 @@ describe('buildOneShotDraft', () => {
     const chosen = { ...buildOneShotDraft(10, 2), counterPickDraftOrderMode: 'Snake' };
     expect(buildOneShotDraft(10, 4, chosen).counterPickDraftOrderMode).toBe('Snake');
   });
+
+  it("keeps the draft's name when the roster changes", () => {
+    const renamed = { ...buildOneShotDraft(10, 2), name: 'The Big One' };
+    expect(buildOneShotDraft(12, 2, renamed).name).toBe('The Big One');
+  });
 });
 
 describe('computePreset', () => {

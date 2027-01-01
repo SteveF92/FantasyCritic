@@ -411,13 +411,16 @@ public class DraftService
         return true;
     }
 
-    public Task ResetDraft(LeagueYear leagueYear)
+    public async Task ResetDraft(LeagueYear leagueYear)
     {
         if (leagueYear.ActiveDraft is null)
         {
             throw new Exception($"No active draft found for league: {leagueYear.Key}");
         }
-        return _fantasyCriticRepo.ResetDraft(leagueYear, leagueYear.ActiveDraft, _clock.GetCurrentInstant());
+
+        var resetDraftAction = new LeagueManagerAction(leagueYear.Key, _clock.GetCurrentInstant(), "Draft Reset", $"Draft '{leagueYear.ActiveDraft.Name}' was reset.");
+        await _fantasyCriticRepo.ResetDraft(leagueYear, leagueYear.ActiveDraft, resetDraftAction);
+        await _discordPushService.SendLeagueActionMessage(resetDraftAction);
     }
 
     public async Task<Result> CreateDraft(LeagueYear leagueYear, CreateLeagueDraftParameters domainRequest)
@@ -467,6 +470,7 @@ public class DraftService
         }
 
         await _fantasyCriticRepo.CreateLeagueDraft(draft, newDraftAction);
+        await _discordPushService.SendLeagueActionMessage(newDraftAction);
 
         return Result.Success();
     }
@@ -519,6 +523,7 @@ public class DraftService
         var timestamp = _clock.GetCurrentInstant();
         var managerAction = new LeagueManagerAction(leagueYear.Key, timestamp, "Edit Draft", differences.ToString());
         await _fantasyCriticRepo.EditLeagueDraft(updatedDraft, managerAction);
+        await _discordPushService.SendLeagueActionMessage(managerAction);
         return Result.Success();
     }
 
@@ -544,6 +549,7 @@ public class DraftService
         string description = $"Deleted draft: {draft.Name}";
         var managerAction = new LeagueManagerAction(leagueYear.Key, timestamp, "Delete Draft", description);
         await _fantasyCriticRepo.DeleteLeagueDraft(draft, managerAction);
+        await _discordPushService.SendLeagueActionMessage(managerAction);
         return Result.Success();
     }
 }

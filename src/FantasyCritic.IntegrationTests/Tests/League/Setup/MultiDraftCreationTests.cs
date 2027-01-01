@@ -119,6 +119,87 @@ public class MultiDraftCreationTests : IntegrationTestBase
     }
 
     [Test]
+    public async Task EditLeagueYearSettings_WithFirstDraft_SavesNameAndScheduledDate()
+    {
+        var (email, password, displayName) = NewUser();
+        using var session = new ApiSession(Factory);
+        await session.RegisterAsync(email, password, displayName);
+
+        var year = await LeagueTestHelpers.GetOpenYearAsync(session);
+        var leagueID = await LeagueTestHelpers.CreateLeagueAsync(session, LeagueScenarios.Standard, year);
+        var scheduledDate = new DateTimeOffset(year, 3, 14, 0, 0, 0, TimeSpan.Zero);
+
+        var afterSet = await SaveFirstDraftAsync("Renamed Draft", scheduledDate);
+        var afterNoName = await SaveFirstDraftAsync(null, scheduledDate);
+        var afterDateRemoved = await SaveFirstDraftAsync("Renamed Draft", null);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(afterSet.Name, Is.EqualTo("Renamed Draft"));
+            Assert.That(afterSet.ScheduledDate?.Date, Is.EqualTo(scheduledDate.Date));
+            Assert.That(afterNoName.Name, Is.EqualTo("Renamed Draft"), "Leaving out the name should keep the draft's current one.");
+            Assert.That(afterNoName.ScheduledDate?.Date, Is.EqualTo(scheduledDate.Date));
+            Assert.That(afterDateRemoved.ScheduledDate, Is.Null);
+        }
+
+        async Task<LeagueDraftViewModel> SaveFirstDraftAsync(string? name, DateTimeOffset? date)
+        {
+            var before = (await session.League.GetLeagueYearAsync(leagueID, year, null)).Drafts.Single();
+            await session.LeagueManager.EditLeagueYearSettingsAsync(new EditLeagueYearRequest
+            {
+                LeagueID = leagueID,
+                Year = year,
+                LeagueYearName = null,
+                LeagueYearSettings = (await session.League.GetLeagueYearOptionsAsync(leagueID, year)).ToRequest(),
+                FirstDraft = new()
+                {
+                    Name = name,
+                    ScheduledDate = date,
+                    GamesToDraft = before.GamesToDraft,
+                    CounterPicksToDraft = before.CounterPicksToDraft,
+                    CounterPicksMustBeFromThisDraft = before.CounterPicksMustBeFromThisDraft,
+                    StandardGameDraftOrderMode = before.StandardGameDraftOrderMode,
+                    CounterPickDraftOrderMode = before.CounterPickDraftOrderMode,
+                },
+            });
+            return (await session.League.GetLeagueYearAsync(leagueID, year, null)).Drafts.Single();
+        }
+    }
+
+    [Test]
+    public async Task EditLeagueYearSettings_ChangingScheduledDateAfterDraftStarts_IsRejected()
+    {
+        await using var league = await LeagueFixtureBuilder.CreateAndStartDraftAsync(Factory, LeagueScenarios.Standard, NewUser);
+        var draft = (await league.GetLeagueYearAsync()).Drafts.Single();
+        var settings = (await league.Manager.League.GetLeagueYearOptionsAsync(league.LeagueID, league.Year)).ToRequest();
+
+        var exception = Assert.ThrowsAsync<ApiException>(() => league.Manager.LeagueManager.EditLeagueYearSettingsAsync(new EditLeagueYearRequest
+        {
+            LeagueID = league.LeagueID,
+            Year = league.Year,
+            LeagueYearName = null,
+            LeagueYearSettings = settings,
+            FirstDraft = new()
+            {
+                Name = draft.Name,
+                ScheduledDate = new DateTimeOffset(league.Year, 3, 14, 0, 0, 0, TimeSpan.Zero),
+                GamesToDraft = draft.GamesToDraft,
+                CounterPicksToDraft = draft.CounterPicksToDraft,
+                CounterPicksMustBeFromThisDraft = draft.CounterPicksMustBeFromThisDraft,
+                StandardGameDraftOrderMode = draft.StandardGameDraftOrderMode,
+                CounterPickDraftOrderMode = draft.CounterPickDraftOrderMode,
+            },
+        }));
+
+        var after = await league.GetLeagueYearAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(exception!.StatusCode, Is.EqualTo(400));
+            Assert.That(after.Drafts.Single().ScheduledDate, Is.Null);
+        }
+    }
+
+    [Test]
     public async Task EditLeagueYearSettings_MultiDraftLeague_FirstDraftIgnored()
     {
         var (email, password, displayName) = NewUser();

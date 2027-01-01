@@ -233,7 +233,7 @@ export function buildOneShotDraft(standardGames: number, counterPicks: number, e
   const choseCounterPickOrder = !!existing?.counterPickDraftOrderMode && existing.counterPickDraftOrderMode !== getDefaultCounterPickDraftOrderMode(existing.counterPicksToDraft ?? 0);
   const counterPickDraftOrderMode = choseCounterPickOrder ? existing.counterPickDraftOrderMode : undefined;
   return {
-    name: getDefaultDraftName(0),
+    name: existing?.name ?? getDefaultDraftName(0),
     scheduledDate: existing?.scheduledDate,
     gamesToDraft: standardGames,
     counterPicksToDraft: counterPicks,
