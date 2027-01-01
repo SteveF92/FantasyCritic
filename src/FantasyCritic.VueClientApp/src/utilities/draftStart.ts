@@ -4,7 +4,7 @@ import { formatDateLong } from '@/utilities/formatters';
 import { newSlotRequest } from '@/utilities/leagueSlots';
 import { getDraftNumber } from '@/utilities/slotDrafts';
 
-type DraftToStart = Pick<DraftSettingsRequest, 'scheduledDate' | 'gamesToDraft' | 'counterPicksToDraft'> & { playStarted?: boolean; draftFinished?: boolean };
+type DraftToStart = Pick<DraftSettingsRequest, 'scheduledDate' | 'gamesToDraft' | 'counterPicksToDraft'> & { draftNumber?: number; playStarted?: boolean; draftFinished?: boolean };
 
 interface SlotShortage {
   toDraft: number;
@@ -70,7 +70,8 @@ export function getDraftStartProblems(slots: LeagueSlotListsRequest, drafts: Dra
       return null;
     }
     const date = draft.scheduledDate && draft.scheduledDate > today ? draft.scheduledDate : today;
-    const draftNumber = index + 1;
+    // Deleting a draft doesn't renumber the later ones. The drafts of a league that doesn't exist yet have no numbers.
+    const draftNumber = draft.draftNumber ?? index + 1;
 
     const getShortage = (list: LeagueSlotRequest[], getCount: (draft: DraftToStart) => number): SlotShortage | undefined => {
       const sumEarlier = (started: boolean) => drafts.slice(0, index).reduce((sum, earlier) => (!!earlier.playStarted === started ? sum + getCount(earlier) : sum), 0);

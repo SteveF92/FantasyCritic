@@ -15,7 +15,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const draft = (gamesToDraft: number, options: { counterPicksToDraft?: number; scheduledDate?: string; playStarted?: boolean; draftFinished?: boolean } = {}) => ({ gamesToDraft, counterPicksToDraft: 0, ...options });
+const draft = (gamesToDraft: number, options: { draftNumber?: number; counterPicksToDraft?: number; scheduledDate?: string; playStarted?: boolean; draftFinished?: boolean } = {}) => ({ gamesToDraft, counterPicksToDraft: 0, ...options });
 const finished = { playStarted: true, draftFinished: true };
 const plain = (count: number) => Array.from({ length: count }, () => slotRequest());
 const withIDs = (slots: LeagueSlotRequest[]) => slots.map((slot, index) => ({ ...slot, leagueSlotID: `${index + 1}` }));
@@ -60,6 +60,15 @@ describe('as on the server', () => {
     const slots = [...plain(2), slotRequest({ opensStartingWithDraftNumber: 2 })];
     expect(problems(slots, [draft(2), draft(1, { scheduledDate: tomorrow })])).toEqual([null, null]);
     expect(problems(slots, [draft(3), draft(0, { scheduledDate: tomorrow })])[0]?.games).toEqual({ toDraft: 3, fillable: 2 });
+  });
+
+  it('a draft keeps its number, and its slots, after an earlier one is deleted', () => {
+    const own = slotRequest({ opensStartingWithDraftNumber: 3 });
+    const closed = slotRequest({ opensStartingWithDraftNumber: 3 }, { mustBeReleasedBeforeOrOnDate: today });
+    const thirdDraft = draft(2, { draftNumber: 3, scheduledDate: tomorrow });
+    const thirdDraftWith = (...slots: LeagueSlotRequest[]) => problems(withIDs([...plain(2), ...slots]), [draft(2, { ...finished, draftNumber: 1 }), thirdDraft], [filled(2)])[1];
+    expect(thirdDraftWith(own, own)).toBeNull();
+    expect(thirdDraftWith(own, own, closed)?.missesSlots).toBe(true);
   });
 
   it.each([
