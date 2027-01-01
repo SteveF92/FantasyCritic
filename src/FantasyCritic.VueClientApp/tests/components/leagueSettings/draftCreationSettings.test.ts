@@ -49,6 +49,21 @@ function counterPickMode(wrapper: Settings, index = 0): string {
   return wrapper.props('modelValue')[index].counterPickDraftOrderMode;
 }
 
+function sameStylesBoxes(wrapper: Settings) {
+  return wrapper
+    .findAll('.form-check')
+    .filter((check) => check.text() === 'Keep the same draft styles as the first draft')
+    .map((check) => check.find<HTMLInputElement>('input'));
+}
+
+function sameStyles(wrapper: Settings): boolean[] {
+  return sameStylesBoxes(wrapper).map((box) => box.element.checked);
+}
+
+function styles(wrapper: Settings): string[] {
+  return wrapper.props('modelValue').map((x) => `${x.standardGameDraftOrderMode} ${x.counterPickDraftOrderMode}`);
+}
+
 const draftStyleWarning = '.draft-styles .alert-warning';
 
 describe('DraftCreationSettings', () => {
@@ -89,17 +104,55 @@ describe('DraftCreationSettings', () => {
     expect(wrapper.find(draftStyleWarning).exists()).toBe(true);
   });
 
-  it('unlocks one draft at a time, and keeps track when a draft is removed', async () => {
+  it("shows a later draft's styles, ready to change, only when it does not keep the first draft's", async () => {
     const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake'), draft(1, 'Snake')]);
-    await editButtons(wrapper)[2].trigger('click');
-    expect(cardsAreReadonly(wrapper)).toEqual([true, true, true, true, false, false]);
+    expect(cardsAreReadonly(wrapper)).toEqual([true, true]);
+    expect(sameStyles(wrapper)).toEqual([true, true]);
+
+    await sameStylesBoxes(wrapper)[1].setValue(false);
+    expect(cardsAreReadonly(wrapper)).toEqual([true, true, false, false]);
+    expect(editButtons(wrapper)).toHaveLength(1);
 
     await wrapper
       .findAll('button')
       .find((button) => button.text() === 'Remove Draft 2')!
       .trigger('click');
+    expect(sameStyles(wrapper)).toEqual([false]);
     expect(cardsAreReadonly(wrapper)).toEqual([true, true, false, false]);
     expect(wrapper.emitted('removeDraft')).toEqual([[2]]);
+  });
+
+  it("changes the later drafts' styles with the first one's, except those with their own", async () => {
+    const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake'), draft(1, 'Snake')]);
+    await sameStylesBoxes(wrapper)[1].setValue(false);
+    await editButtons(wrapper)[0].trigger('click');
+    await wrapper.findAll('fieldset')[0].find('input[value="Linear"]').setValue(true);
+    await wrapper.findAll('fieldset')[1].find('input[value="Linear"]').setValue(true);
+    expect(styles(wrapper)).toEqual(['Linear Linear', 'Linear Linear', 'Snake Snake']);
+
+    await sameStylesBoxes(wrapper)[1].setValue(true);
+    expect(styles(wrapper)).toEqual(['Linear Linear', 'Linear Linear', 'Linear Linear']);
+  });
+
+  it("goes by each draft's own number of counter picks until the first draft's style is changed", async () => {
+    const wrapper = mountSettings([draft(1, 'Snake'), draft(2, 'Linear')]);
+    expect(sameStyles(wrapper)).toEqual([true]);
+
+    await editButtons(wrapper)[0].trigger('click');
+    await wrapper.find('#counterPicksToDraft-0').setValue(2);
+    expect(styles(wrapper)).toEqual(['Snake Snake', 'Snake Snake']);
+  });
+
+  it('keeps them the same when the page changes the numbers of counter picks', async () => {
+    const wrapper = mountSettings([draft(2, 'Snake'), draft(1, 'Snake')]);
+    await wrapper.setProps({ modelValue: [draft(2, 'Snake'), draft(2, 'Linear')] });
+    expect(styles(wrapper)).toEqual(['Snake Snake', 'Snake Snake']);
+  });
+
+  it('starts with the box unchecked for a draft with other styles than the first', () => {
+    const wrapper = mountSettings([draft(1, 'Snake'), { ...draft(1, 'Snake'), standardGameDraftOrderMode: 'Linear' }]);
+    expect(sameStyles(wrapper)).toEqual([false]);
+    expect(cardsAreReadonly(wrapper)).toEqual([true, true, false, false]);
   });
 
   it('explains the draft styles once', () => {
@@ -113,11 +166,11 @@ describe('DraftCreationSettings', () => {
     expect(asks).toEqual([false, true]);
   });
 
-  it('locks again when the page replaces the drafts', async () => {
-    const wrapper = mountSettings([draft(2, 'Linear')]);
-    await editButtons(wrapper)[0].trigger('click');
-    await wrapper.setProps({ modelValue: [draft(2, 'Linear')] });
-    expect(cardsAreReadonly(wrapper)).toEqual([true, true]);
+  it('leaves the box unchecked when the page changes the drafts, as when a slot is sent to another one', async () => {
+    const wrapper = mountSettings([draft(1, 'Snake'), draft(1, 'Snake')]);
+    await sameStylesBoxes(wrapper)[0].setValue(false);
+    await wrapper.setProps({ modelValue: [draft(0, 'Snake'), draft(2, 'Linear')] });
+    expect(sameStyles(wrapper)).toEqual([false]);
   });
 });
 

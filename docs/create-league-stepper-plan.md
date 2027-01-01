@@ -277,6 +277,9 @@ Added after the layout pass (2026-12-20):
   and nothing is tied, which is why Beginner leagues have no slot editor.
 - Once any slot is special, games and counter picks are both listed, and the numbers are only shown. A counter pick that
   goes with a later draft is then tied to it, like a game slot, even if the counter picks are all alike (2026-12-31).
+- Every draft after the first has a checkbox for keeping the first draft's styles, and shows its own only when it's
+  unchecked (2026-12-31). While the first draft has the recommended style for its number of counter picks, the others have
+  the one for theirs. Once the manager changes it, they have the same one. Manage Drafts still shows each draft's own.
 - A slot without a name of its own is called after the kind of game it needs, numbered within the kind: Regular Game 2, New
   Gaming Franchise 1, Flex Slot 1. This goes for Edit League too.
 - Multi Draft's Enable Bids moved to the Draft step, with "only allow bids before the next draft" under it, in a Bidding

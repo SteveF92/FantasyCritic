@@ -61,6 +61,7 @@
         </explainerBox>
         <b-alert v-if="tooManyCounterPicks" variant="warning" :model-value="true">{{ tooManyCounterPicks }}</b-alert>
         <DraftCreationSettings
+          :key="timesFilled"
           :model-value="drafts"
           :standard-games="leagueYearSettings.slots.standardGameSlots.length"
           :game-mode="presetInput.gameMode"

@@ -262,6 +262,19 @@ export function getDefaultCounterPickDraftOrderMode(numberOfCounterPicksToDraft:
   return numberOfCounterPicksToDraft % 2 === 0 ? 'Linear' : 'Snake';
 }
 
+// A later draft, with the first draft's styles. Until the manager changes the first draft's style for counter picks, each
+// draft has the one that suits its own number of them.
+export function withStylesOfFirstDraft(draft: DraftSettingsRequest, firstDraft: DraftSettingsRequest): DraftSettingsRequest {
+  const { standardGameDraftOrderMode } = firstDraft;
+  const changedByManager = firstDraft.counterPicksToDraft > 0 && firstDraft.counterPickDraftOrderMode !== getDefaultCounterPickDraftOrderMode(firstDraft.counterPicksToDraft);
+  let { counterPickDraftOrderMode } = draft;
+  if (draft.counterPicksToDraft > 0) {
+    counterPickDraftOrderMode = changedByManager ? firstDraft.counterPickDraftOrderMode : getDefaultCounterPickDraftOrderMode(draft.counterPicksToDraft);
+  }
+  const hasThem = draft.standardGameDraftOrderMode === standardGameDraftOrderMode && draft.counterPickDraftOrderMode === counterPickDraftOrderMode;
+  return hasThem ? draft : { ...draft, standardGameDraftOrderMode, counterPickDraftOrderMode };
+}
+
 export function usesDefaultDraftOrderModes(draft: DraftSettingsRequest): boolean {
   const counterPickOrderIsDefault = !(draft.counterPicksToDraft > 0) || draft.counterPickDraftOrderMode === getDefaultCounterPickDraftOrderMode(draft.counterPicksToDraft);
   return draft.standardGameDraftOrderMode === 'Snake' && counterPickOrderIsDefault;

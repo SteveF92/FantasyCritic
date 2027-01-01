@@ -81,7 +81,22 @@
           order is reversed.
         </p>
       </explainerBox>
-      <div class="form-columns draft-style-columns">
+
+      <!-- The first draft has no earlier draft's games to counter pick. -->
+      <div v-if="!firstDraft && modelValue.counterPicksToDraft > 0" class="mb-3">
+        <b-form-checkbox :model-value="modelValue.counterPicksMustBeFromThisDraft" @update:model-value="(checked) => update({ counterPicksMustBeFromThisDraft: checked === true })" :disabled="started">
+          <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
+          <p>
+            If checked, all of the counter picks included in this draft must be of the standard games taken in this draft. If you don't enable this, players will be able to counter pick a game that
+            was drafted in a previous draft. It's recommended that you keep this enabled.
+          </p>
+        </b-form-checkbox>
+      </div>
+
+      <b-form-checkbox v-if="canFollowFirstDraft" class="mb-3" :model-value="!stylesUnlocked" @update:model-value="(checked) => $emit('update:stylesUnlocked', checked !== true)">
+        <span class="checkbox-label">Keep the same draft styles as the first draft</span>
+      </b-form-checkbox>
+      <div v-if="!canFollowFirstDraft || stylesUnlocked" class="form-columns draft-style-columns">
         <optionCards
           :model-value="modelValue.standardGameDraftOrderMode"
           :options="standardGameOrderOptions"
@@ -107,24 +122,13 @@
           </template>
         </optionCards>
       </div>
-      <b-button v-if="!started && !stylesUnlocked" size="sm" variant="warning" @click="unlockStyles">
+      <b-button v-if="!started && !stylesUnlocked && !canFollowFirstDraft" size="sm" variant="warning" @click="unlockStyles">
         <font-awesome-icon icon="pen" />
         Edit Draft Styles
       </b-button>
-      <b-alert v-if="!started && !usesDefaultDraftOrderModes(modelValue)" variant="warning" class="mb-0" :model-value="true">
+      <b-alert v-if="!started && (!canFollowFirstDraft || stylesUnlocked) && !usesDefaultDraftOrderModes(modelValue)" variant="warning" class="mb-0" :model-value="true">
         Your chosen draft order settings are not recommended. If you are sure you know what you are doing, you are free to choose them, but be aware you may have an unbalanced experience.
       </b-alert>
-    </div>
-
-    <!-- The first draft has no earlier draft's games to counter pick. -->
-    <div v-if="!firstDraft && modelValue.counterPicksToDraft > 0" class="mb-3">
-      <b-form-checkbox :model-value="modelValue.counterPicksMustBeFromThisDraft" @update:model-value="(checked) => update({ counterPicksMustBeFromThisDraft: checked === true })" :disabled="started">
-        <span class="checkbox-label">Require counter picks to be made on games taken during this draft.</span>
-        <p>
-          If checked, all of the counter picks included in this draft must be of the standard games taken in this draft. If you don't enable this, players will be able to counter pick a game that was
-          drafted in a previous draft. It's recommended that you keep this enabled.
-        </p>
-      </b-form-checkbox>
     </div>
   </div>
 </template>
@@ -149,6 +153,8 @@ export default defineComponent({
     modelValue: { type: Object as PropType<DraftSettingsRequest>, required: true },
     // While the styles are locked, the counter picks' style follows how many there are.
     stylesUnlocked: { type: Boolean, required: true },
+    // For a later draft beside the first, which has the same styles until they are unlocked.
+    canFollowFirstDraft: { type: Boolean },
     // Tells this draft's fields from another's on the same page.
     idSuffix: { type: String, required: true },
     // The first draft has no earlier draft's games to counter pick.

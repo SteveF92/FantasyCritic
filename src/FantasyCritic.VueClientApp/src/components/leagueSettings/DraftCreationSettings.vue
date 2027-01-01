@@ -28,8 +28,9 @@
         :fixed-counts="gameMode === 'One Shot'"
         :counts-from-slots="listsSlots"
         :explain-styles="index === 0"
+        :can-follow-first-draft="index > 0"
         @update:model-value="(changed) => updateDraft(index, changed)"
-        @update:styles-unlocked="(unlocked) => (unlockedDraftStyles[index] = unlocked)">
+        @update:styles-unlocked="(unlocked) => setStylesUnlocked(index, unlocked)">
         <template v-if="getSlots(index + 1).length > 0" #slots>
           <draftSlotList :slots="getSlots(index + 1)" :draft-number="index + 1" :draft-names="draftNames" :offers-pickup="offersPickup" @send="sendSlot"></draftSlotList>
         </template>
@@ -52,10 +53,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, toRaw, type PropType } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 
 import type { DraftSettingsRequest, LeagueSlotListsRequest } from '@/api/clients';
-import { getDefaultDraft, getDefaultDraftName, usesDefaultDraftOrderModes, type GameMode } from '@/utilities/leagueCreationPresets';
+import { getDefaultDraft, getDefaultDraftName, usesDefaultDraftOrderModes, withStylesOfFirstDraft, type GameMode } from '@/utilities/leagueCreationPresets';
 import { emptyDraftProblem, hasTooManyCounterPicks, tooManyGamesToDraft, totalGamesToDraft } from '@/utilities/leagueSettingsValidation';
 import { getDefaultSlotNames } from '@/utilities/leagueSlots';
 import { slotsDecideNumbers } from '@/utilities/slotAssignments';
@@ -65,14 +66,14 @@ import DraftFields from '@/components/leagueSettings/draftFields.vue';
 import DraftSlotList, { type DraftSlot } from '@/components/leagueSettings/draftSlotList.vue';
 
 interface DraftCreationSettingsData {
-  // One per draft. While a draft's styles are locked, they follow its number of counter picks.
+  // One per draft. While they are locked, the first draft's styles follow its number of counter picks, and a later draft's
+  // follow the first draft's.
   unlockedDraftStyles: boolean[];
-  lastSentDrafts: DraftSettingsRequest[];
   lastSentSlot: Pick<DraftSlot, 'listName' | 'index'> | undefined;
 }
 
-function hasOwnDraftStyles(draft: DraftSettingsRequest): boolean {
-  return !usesDefaultDraftOrderModes(draft);
+function hasOwnDraftStyles(draft: DraftSettingsRequest, index: number, [firstDraft]: DraftSettingsRequest[]): boolean {
+  return index === 0 ? !usesDefaultDraftOrderModes(draft) : withStylesOfFirstDraft(draft, firstDraft) !== draft;
 }
 
 export default defineComponent({
@@ -103,7 +104,6 @@ export default defineComponent({
   data(): DraftCreationSettingsData {
     return {
       unlockedDraftStyles: this.modelValue.map(hasOwnDraftStyles),
-      lastSentDrafts: [],
       lastSentSlot: undefined
     };
   },
@@ -113,8 +113,7 @@ export default defineComponent({
         return this.modelValue;
       },
       set(newValue: DraftSettingsRequest[]): void {
-        this.lastSentDrafts = newValue;
-        this.$emit('update:modelValue', newValue);
+        this.$emit('update:modelValue', this.followFirstDraft(newValue));
       }
     },
     draftNames(): string[] {
@@ -132,17 +131,25 @@ export default defineComponent({
     }
   },
   watch: {
-    // New drafts from the page, such as a changed preset's, start locked again.
+    // A slot that goes with another draft can change the numbers of counter picks, and with them the styles.
     modelValue(drafts: DraftSettingsRequest[]): void {
-      const sentFromHere = drafts.length === this.lastSentDrafts.length && drafts.every((draft, index) => toRaw(draft) === toRaw(this.lastSentDrafts[index]));
-      if (!sentFromHere) {
-        this.unlockedDraftStyles = drafts.map(hasOwnDraftStyles);
+      if (this.followFirstDraft(drafts).some((draft, index) => draft !== drafts[index])) {
+        this.computedModelValue = drafts;
       }
     }
   },
   methods: {
     hasTooManyCounterPicks,
     totalGamesToDraft,
+    followFirstDraft(drafts: DraftSettingsRequest[]): DraftSettingsRequest[] {
+      return drafts.map((draft, index) => (index === 0 || this.unlockedDraftStyles[index] ? draft : withStylesOfFirstDraft(draft, drafts[0])));
+    },
+    setStylesUnlocked(index: number, unlocked: boolean): void {
+      this.unlockedDraftStyles[index] = unlocked;
+      if (!unlocked) {
+        this.computedModelValue = this.modelValue;
+      }
+    },
     getEmptyDraftProblem(index: number): string | null {
       return emptyDraftProblem({ ...this.modelValue[index], name: this.draftNames[index] });
     },
@@ -190,6 +197,7 @@ export default defineComponent({
     },
     addDraft(): void {
       const newDraft = getDefaultDraft(this.computedModelValue.length, this.standardGames, totalGamesToDraft(this.computedModelValue));
+      this.unlockedDraftStyles.push(false);
       this.computedModelValue = [...this.computedModelValue, newDraft];
     },
     removeDraft(indexToRemove: number): void {
