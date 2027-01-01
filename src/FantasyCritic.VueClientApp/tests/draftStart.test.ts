@@ -38,6 +38,14 @@ describe('as on the server', () => {
     expect(secondDraftWith(4, 7, 7)).toBeUndefined();
   });
 
+  it('a draft cannot start when pickups filled every slot that is open, even the ones it was planned to fill', () => {
+    const slots = withIDs([...plain(3), slotRequest({ canBeFilledStartingOnDate: tomorrow })]);
+    const secondDraftWith = (...filledSlots: number[]) => problems(slots, [draft(1, finished), draft(2, { scheduledDate: today })], filledSlots.map(filled))[1]?.games;
+    expect(secondDraftWith(3, 3)).toEqual({ toDraft: 2, fillable: 0 });
+    expect(secondDraftWith(3, 2)).toBeUndefined();
+    expect(secondDraftWith(4, 4)).toBeUndefined();
+  });
+
   it('slots tied to a later draft do not count, and those tied to the draft do', () => {
     const slots = [...plain(2), slotRequest({ opensStartingWithDraftNumber: 2 })];
     expect(problems(slots, [draft(2), draft(1, { scheduledDate: tomorrow })])).toEqual([null, null]);

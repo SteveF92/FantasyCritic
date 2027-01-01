@@ -54,6 +54,25 @@ public class LeagueSetupTests : IntegrationTestBase
     }
 
     [Test]
+    public async Task ANewLeague_WithNoPublishersYet_SaysNothingAboutFilledSlots()
+    {
+        var (email, password, displayName) = NewUser();
+        using var session = new ApiSession(Factory);
+        await session.RegisterAsync(email, password, displayName);
+
+        var year = await LeagueTestHelpers.GetOpenYearAsync(session);
+        var leagueID = await LeagueTestHelpers.CreateLeagueAsync(session, LeagueScenarios.Standard, year);
+
+        var errors = (await session.League.GetLeagueYearAsync(leagueID, year, null)).Drafts.Single().StartDraftErrors;
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(errors, Has.Some.Contains("Not every player has created a publisher."));
+            Assert.That(errors, Has.None.Contains("slots"));
+        }
+    }
+
+    [Test]
     public async Task GetLeagueYearOptions_AfterCreate_RoundTripsStandardGameCount()
     {
         var (email, password, displayName) = NewUser();

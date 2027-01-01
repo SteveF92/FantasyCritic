@@ -50,6 +50,14 @@ public sealed class LeagueScenario
     public IReadOnlyList<string[]> SpecialSlotTags { get; init; } = [];
 
     /// <summary>
+    /// Builds the slots for the league's year, when the counts and tags above can't describe them, and replaces those.
+    /// </summary>
+    public Func<int, LeagueSlotListsRequest>? BuildSlots { get; init; }
+
+    // The drafts after the first.
+    public IReadOnlyList<DraftSettingsRequest> LaterDrafts { get; init; } = [];
+
+    /// <summary>
     /// Builds the <see cref="LeagueYearSettingsRequest"/> request body for the given year.
     /// </summary>
     public LeagueYearSettingsRequest BuildSettings(int year) =>
@@ -57,7 +65,7 @@ public sealed class LeagueScenario
         {
             Year = year,
             LeagueYearName = null,
-            Slots = LeagueSlotLists.New(StandardGames, CounterPicks, SpecialSlotTags),
+            Slots = BuildSlots?.Invoke(year) ?? LeagueSlotLists.New(StandardGames, CounterPicks, SpecialSlotTags),
             UnrestrictedReleaseStatusDroppableGames = UnrestrictedReleaseStatusDroppableGames,
             WillNotReleaseDroppableGames = WillNotReleaseDroppableGames,
             WillReleaseDroppableGames = WillReleaseDroppableGames,
@@ -84,18 +92,18 @@ public sealed class LeagueScenario
         };
 
     public IReadOnlyList<DraftSettingsRequest> BuildDraftSettings() =>
-        new List<DraftSettingsRequest>
+    [
+        new()
         {
-            new()
-            {
-                Name = null,
-                ScheduledDate = null,
-                GamesToDraft = GamesToDraft,
-                CounterPicksToDraft = CounterPicksToDraft,
-                StandardGameDraftOrderMode = "Snake",
-                CounterPickDraftOrderMode = "Snake",
-            }
-        };
+            Name = null,
+            ScheduledDate = null,
+            GamesToDraft = GamesToDraft,
+            CounterPicksToDraft = CounterPicksToDraft,
+            StandardGameDraftOrderMode = "Snake",
+            CounterPickDraftOrderMode = "Snake",
+        },
+        .. LaterDrafts
+    ];
 
     public override string ToString() => Name;
 }

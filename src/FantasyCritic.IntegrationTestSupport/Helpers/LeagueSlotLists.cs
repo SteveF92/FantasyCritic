@@ -44,6 +44,19 @@ public static class LeagueSlotLists
         };
 
     /// <summary>
+    /// A slot the league scores itself. The server wants everything that explains its rules to be filled in.
+    /// </summary>
+    public static LeagueSlotRequest NewCustomScoringSlot()
+    {
+        var slot = NewSlot();
+        slot.UsesCustomScores = true;
+        slot.SlotName = "House Rules";
+        slot.SlotShortName = "HOUSE";
+        slot.SlotDescription = "Scored by the league";
+        return slot;
+    }
+
+    /// <summary>
     /// A new slot with a value for every option that can be set together: a draft tie rules out opening and closing dates.
     /// </summary>
     public static LeagueSlotRequest NewSlotWithEveryOption(int year, int? draftNumber = null)

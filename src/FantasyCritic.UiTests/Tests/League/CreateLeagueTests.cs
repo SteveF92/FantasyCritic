@@ -170,8 +170,8 @@ public sealed class CreateLeagueTests : UiTestBase
         {
             Assert.That(leagueYear.Drafts, Has.Count.EqualTo(2));
             Assert.That(fallDraft.GamesToDraft, Is.EqualTo(2));
-            Assert.That(tiedDrafts.Take(2), Is.All.EqualTo(fallDraft.DraftID));
-            Assert.That(tiedDrafts.Skip(2), Is.All.Null);
+            Assert.That(tiedDrafts.Where(draftID => draftID is not null), Is.EqualTo(new Guid?[] { fallDraft.DraftID, fallDraft.DraftID }));
+            Assert.That(tiedDrafts.First(), Is.Null, "The slots are created in the order of their drafts.");
             Assert.That(fallDraft.CounterPicksToDraft, Is.EqualTo(1));
             Assert.That(counterPicksTiedToFallDraft, Is.EqualTo(1));
         }
@@ -313,6 +313,76 @@ public sealed class CreateLeagueTests : UiTestBase
             Assert.That(firstSlot.SlotName, Is.EqualTo("Remake Slot"));
             Assert.That(firstSlot.Requirements.RequiredTags, Is.EqualTo(new[] { "Remake" }));
         }
+    }
+
+    [Test]
+    public async Task PresetsSetUpTheSlots()
+    {
+        var (page, user, leagueName, year) = await StartAsync("Classic");
+        var franchiseBadges = page.GetByRole(AriaRole.Row).GetByText("New Gaming Franchise", new() { Exact = true });
+
+        await page.Locator("#clearSlots").ClickAsync();
+        await Expect(franchiseBadges).ToHaveCountAsync(0);
+        await page.Locator("#varietyPreset").CheckAsync();
+        await page.Locator("#applyPresets").ClickAsync();
+        await Expect(franchiseBadges).Not.ToHaveCountAsync(0);
+        var franchises = await franchiseBadges.CountAsync();
+
+        await CreateAsTestLeagueAsync(page, leagueName, year);
+
+        var tags = (await user.Session.League.GetLeagueYearAsync(LeagueIDFrom(page), year, null)).Settings.Slots.StandardGameSlots.Select(slot => slot.Requirements.RequiredTags).ToList();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(tags.Count(x => x.SequenceEqual(["NewGamingFranchise"])), Is.EqualTo(franchises));
+            Assert.That(tags.Count(x => x.SequenceEqual(["ExpansionPack"])), Is.EqualTo(1));
+            Assert.That(tags.Count(x => x.Contains("Remake")), Is.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public async Task ASlotsOptionsAreCopiedToTheSlotsClicked()
+    {
+        var (page, user, leagueName, year) = await StartAsync("Classic");
+        await page.Locator("#clearSlots").ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 1", Exact = true }).ClickAsync();
+        await page.Locator("#slotAppearanceOptions").GetByRole(AriaRole.Button, new() { Expanded = false }).ClickAsync();
+        await page.Locator("#slotName").FillAsync("Copied Slot");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Copy to... Customize Slot Name and Appearance" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 2", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 4", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Stop Copying Customize Slot Name and Appearance" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Copied Slot", Exact = true })).ToHaveCountAsync(3);
+
+        await CreateAsTestLeagueAsync(page, leagueName, year);
+
+        var names = (await user.Session.League.GetLeagueYearAsync(LeagueIDFrom(page), year, null)).Settings.Slots.StandardGameSlots.Select(slot => slot.SlotName).Take(4);
+        Assert.That(names, Is.EqualTo(new[] { "Copied Slot", "Copied Slot", null, "Copied Slot" }));
+    }
+
+    /// <summary>
+    /// The first draft has no date, so it is held to today, before the slot opens.
+    /// </summary>
+    [Test]
+    public async Task ADraftThatCouldNotStartKeepsNextStepOnDraft()
+    {
+        var (page, _, _, year) = await StartAsync("Classic");
+        var standardGames = int.Parse(await page.Locator("#standardGames").InputValueAsync());
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 1", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Require this slot to be filled at specific times in the year", Expanded = false }).ClickAsync();
+        await page.Locator("#slotOpeningDate").FillAsync($"{year}-12-20");
+        await Ui.NextStepAsync(page, Draft);
+        var warning = page.GetByRole(AriaRole.Alert).Filter(new() { HasText = "There are issues that will prevent the draft from being started" });
+        await Expect(warning).ToHaveCountAsync(0);
+
+        await page.Locator("#gamesToDraft-0").FillAsync(standardGames.ToString());
+        await Expect(warning).ToContainTextAsync($"You've chosen to draft {standardGames} games, but only {standardGames - 1} of your slots will be usable at draft time");
+        await Ui.NextStep(page).ClickAsync();
+        await Expect(Ui.CurrentStep(page)).ToContainTextAsync(Draft);
+
+        await page.Locator("#gamesToDraft-0").FillAsync((standardGames - 1).ToString());
+        await Expect(warning).ToHaveCountAsync(0);
+        await Ui.NextStepAsync(page, InSeason);
     }
 
     [Test]

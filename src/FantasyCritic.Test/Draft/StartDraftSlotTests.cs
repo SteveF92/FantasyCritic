@@ -143,6 +143,19 @@ public class StartDraftSlotTests
         AssertHasError(StartErrors(leagueYear, 2), string.Format(NothingOpen, "standard game"), true);
     }
 
+    [TestCase(3, true)]
+    [TestCase(2, false)]
+    public void ADraftCannotStartWhenPickupsFilledEverySlotThatIsOpen(int slotsFilledByTheSecondPlayer, bool stopped)
+    {
+        var leagueYear = new GetDraftStatusTestBuilder().WithPublishers(2)
+            .WithSlots(Slot(1), Slot(2), Slot(3), Slot(4, opensInDays: 1))
+            .WithDraft(1, 0, PlayStatus.DraftFinal).PrefillAllStandardSlots(1, 3).PrefillAllStandardSlots(2, slotsFilledByTheSecondPlayer)
+            .WithDraft(2, 0, PlayStatus.NotStartedDraft)
+            .Build();
+
+        AssertHasError(StartErrors(leagueYear, 2), string.Format(NothingFillable, "standard game"), stopped);
+    }
+
     [TestCase(0, null, true)]
     [TestCase(1, null, false)]
     [TestCase(null, 0, true)]
