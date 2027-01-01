@@ -133,7 +133,7 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
     minimumBidAmount: 0,
     enableBids: gameMode !== 'One Shot' && gameMode !== 'Multi Draft',
     tradingSystem: gameMode === 'One Shot' || experienceLevel === 'Beginner' ? 'NoTrades' : 'Standard',
-    grantSuperDrops: experienceLevel === 'Beginner',
+    grantSuperDrops: experienceLevel === 'Beginner' && gameMode !== 'One Shot',
     pickupSystem: experienceLevel === 'Advanced' ? 'SecretBidding' : 'SemiPublicBiddingSecretCounterPicks',
     counterPicksBlockDrops: experienceLevel === 'Advanced',
     unrestrictedReleaseStatusDroppableGames: 0,

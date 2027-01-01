@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isOneShot } from '@/utilities/editLeagueForm';
 import { buildOneShotDraft, computePreset, computeSlots, draftsForSlots, type GameMode } from '@/utilities/leagueCreationPresets';
 import { maxStandardGames } from '@/utilities/leagueSettingsValidation';
 import { computeSpecialSlots, getMatchingPresets, splitCounterPicksAcrossDrafts, splitGamesAcrossDrafts } from '@/utilities/slotPresets';
@@ -114,6 +115,13 @@ describe('computePreset', () => {
     const { settings, drafts } = computePreset('One Shot', 'Advanced', 2, 2027);
     expect(drafts[0].counterPicksToDraft).toBe(3);
     expect(settings.slots.counterPickSlots).toHaveLength(3);
+  });
+
+  it('creates a league that counts as One Shot at every experience level', () => {
+    for (const experienceLevel of ['Beginner', 'Standard', 'Advanced'] as const) {
+      const { settings, drafts } = computePreset('One Shot', experienceLevel, 6, 2027);
+      expect(isOneShot({ leagueYearName: '', leagueYearSettings: settings, firstDraft: drafts[0] }), experienceLevel).toBe(true);
+    }
   });
 
   it('recommends enough games for at least 4 in every draft, and more in the first for a higher experience level', () => {
