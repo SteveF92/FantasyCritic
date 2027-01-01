@@ -61,7 +61,8 @@ public static class DraftFunctions
             errors.Add("This draft has no games or counter picks configured. Please edit the draft settings to add games to draft.");
         }
 
-        if (leagueDraft.GamesToDraft > 0)
+        var anyoneHasAPublisher = leagueYear.Publishers.Any();
+        if (leagueDraft.GamesToDraft > 0 && anyoneHasAPublisher)
         {
             var openStandardSlots = leagueYear.Publishers.SelectMany(x => GetOpenSlots(x, leagueYear, false)).ToList();
             if (!openStandardSlots.Any())
@@ -74,7 +75,7 @@ public static class DraftFunctions
             }
         }
 
-        if (leagueDraft.CounterPicksToDraft > 0)
+        if (leagueDraft.CounterPicksToDraft > 0 && anyoneHasAPublisher)
         {
             var openCounterPickSlots = leagueYear.Publishers.SelectMany(x => GetOpenSlots(x, leagueYear, true)).ToList();
             if (!openCounterPickSlots.Any())

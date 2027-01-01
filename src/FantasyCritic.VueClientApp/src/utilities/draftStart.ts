@@ -35,17 +35,18 @@ export function getFilledSlots({ publishers }: Pick<LeagueYearViewModel, 'publis
 // that close in the meantime first.
 function countFillableSlots(slots: LeagueSlotRequest[], filledSlots: Set<string>[], draftNumber: number, date: string, gamesInStartedDrafts: number, gamesInEarlierDrafts: number): number {
   const rosters = filledSlots.length > 0 ? filledSlots : [new Set<string>()];
-  return Math.max(
-    ...rosters.map((filled) => {
-      const openSlots = slots.filter((slot) => !slot.leagueSlotID || !filled.has(slot.leagueSlotID));
-      const unlocked = openSlots.filter((slot) => getDraftNumber(slot) <= draftNumber);
-      const closed = unlocked.filter((slot) => isTooLate(slot, date)).length;
-      const fillable = unlocked.filter((slot) => !isTooLate(slot, date) && !(slot.canBeFilledStartingOnDate && date < slot.canBeFilledStartingOnDate)).length;
-      // Games picked up between drafts never stop a draft, so the slots they took still count.
-      const pickedUp = Math.max(0, slots.length - gamesInStartedDrafts - openSlots.length);
-      return Math.max(0, Math.min(fillable, fillable + closed - gamesInEarlierDrafts)) + pickedUp;
-    })
-  );
+  const counts = rosters.map((filled) => {
+    const openSlots = slots.filter((slot) => !slot.leagueSlotID || !filled.has(slot.leagueSlotID));
+    const unlocked = openSlots.filter((slot) => getDraftNumber(slot) <= draftNumber);
+    const closed = unlocked.filter((slot) => isTooLate(slot, date)).length;
+    const usable = unlocked.filter((slot) => !isTooLate(slot, date) && !(slot.canBeFilledStartingOnDate && date < slot.canBeFilledStartingOnDate)).length;
+    return {
+      fillable: Math.max(0, Math.min(usable, usable + closed - gamesInEarlierDrafts)),
+      // Games picked up between drafts never stop a draft that someone can still pick in, so the slots they took still count.
+      pickedUp: Math.max(0, slots.length - gamesInStartedDrafts - openSlots.length)
+    };
+  });
+  return counts.some(({ fillable }) => fillable > 0) ? Math.max(...counts.map(({ fillable, pickedUp }) => fillable + pickedUp)) : 0;
 }
 
 // What would stop each draft, by the rules of DraftFunctions.GetStartDraftResult. A later draft without a date could be held at
