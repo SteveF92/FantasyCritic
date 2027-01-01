@@ -457,13 +457,13 @@ public class DiscordPushService
 
     private async Task<string> GetLeagueText(LeagueYearKey leagueYearKey, bool endWithNewLine, string? leagueTextPrefix = "")
     {
-        var leagueYear = await GetLeagueYear(leagueYearKey);
-        if (leagueYear is null)
+        var leagueName = await GetLeagueYearDisplayName(leagueYearKey);
+        if (leagueName is null)
         {
             return "";
         }
 
-        var leagueText = $"{leagueTextPrefix ?? ""}**{leagueYear.DisplayName}**{(endWithNewLine ? "\n" : "")}";
+        var leagueText = $"{leagueTextPrefix ?? ""}**{leagueName}**{(endWithNewLine ? "\n" : "")}";
         return leagueText;
     }
 
@@ -658,13 +658,13 @@ public class DiscordPushService
         await DiscordRateLimitUtilities.RateLimitMessages(preparedMessages);
     }
 
-    private async Task<LeagueYear?> GetLeagueYear(LeagueYearKey key)
+    private async Task<string?> GetLeagueYearDisplayName(LeagueYearKey key)
     {
         var serviceScopeFactory = _serviceProvider.GetRequiredService<IServiceScopeFactory>();
         using var scope = serviceScopeFactory.CreateScope();
-        var combinedDataRepo = scope.ServiceProvider.GetRequiredService<ICombinedDataRepo>();
+        var fantasyCriticRepo = scope.ServiceProvider.GetRequiredService<IFantasyCriticRepo>();
 
-        return await combinedDataRepo.GetLeagueYear(key.LeagueID, key.Year);
+        return await fantasyCriticRepo.GetLeagueYearDisplayName(key);
     }
 
     public async Task SendLeagueManagerManualPublisherGameMessage(Publisher publisher, string gameName, bool isAdd, bool isCounterPick)

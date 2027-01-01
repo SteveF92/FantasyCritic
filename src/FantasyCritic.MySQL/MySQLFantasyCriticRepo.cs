@@ -58,6 +58,21 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         return league;
     }
 
+    public async Task<string?> GetLeagueYearDisplayName(LeagueYearKey key)
+    {
+        const string sql =
+            """
+            SELECT tbl_league.LeagueName, tbl_league_year.LeagueYearName
+            FROM tbl_league_year
+            JOIN tbl_league ON tbl_league.LeagueID = tbl_league_year.LeagueID
+            WHERE tbl_league_year.LeagueID = @leagueID AND tbl_league_year.Year = @year AND tbl_league.IsDeleted = 0;
+            """;
+
+        await using var connection = new MySqlConnection(_connectionString);
+        var entity = await connection.QuerySingleOrDefaultAsync<LeagueYearNameEntity>(sql, new { leagueID = key.LeagueID, year = key.Year });
+        return entity is null ? null : LeagueYear.GetDisplayName(entity.LeagueName, entity.LeagueYearName);
+    }
+
     private async Task<IReadOnlyList<League>> GetAllLeagues(bool includeDeleted = false)
     {
         await using var connection = new MySqlConnection(_connectionString);

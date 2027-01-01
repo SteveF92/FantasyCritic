@@ -2,6 +2,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using FantasyCritic.ApiClient;
 using FantasyCritic.IntegrationTests.Helpers;
+using FantasyCritic.Lib.Domain;
+using FantasyCritic.Lib.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using static FantasyCritic.IntegrationTests.Helpers.SlotTestHelpers;
 
@@ -21,9 +24,13 @@ public class LeagueYearNameHistoryTests : IntegrationTestBase
         await using var league = await LeagueFixtureBuilder.CreateLeagueWithMembersAsync(Factory, NameScenario, NewUser);
 
         var afterSet = await SaveNameAsync("First Name");
+        var displayNameAfterSet = await GetDisplayNameAsync(league.Year);
         var afterResave = await SaveNameAsync("First Name");
         var afterChange = await SaveNameAsync("Second Name");
         var afterRemove = await SaveNameAsync(null);
+        var displayNameAfterRemove = await GetDisplayNameAsync(league.Year);
+        var displayNameOfMissingYear = await GetDisplayNameAsync(league.Year - 1);
+        var leagueName = (await league.GetLeagueYearAsync()).League.LeagueName;
 
         var actions = await league.Manager.League.GetLeagueActionsAsync(league.LeagueID, league.Year);
         var descriptions = actions.Where(x => x.ActionType == "League Year Settings Changed").Select(x => x.Description);
@@ -33,6 +40,9 @@ public class LeagueYearNameHistoryTests : IntegrationTestBase
             Assert.That(afterResave, Is.EqualTo("First Name"));
             Assert.That(afterChange, Is.EqualTo("Second Name"));
             Assert.That(afterRemove, Is.Null);
+            Assert.That(displayNameAfterSet, Is.EqualTo("First Name"));
+            Assert.That(displayNameAfterRemove, Is.EqualTo(leagueName));
+            Assert.That(displayNameOfMissingYear, Is.Null);
             Assert.That(descriptions, Is.EquivalentTo(new[]
             {
                 "League Year Name changed from No Value to 'First Name'.",
@@ -53,6 +63,13 @@ public class LeagueYearNameHistoryTests : IntegrationTestBase
                 FirstDraft = null,
             });
             return (await league.GetLeagueYearAsync()).Settings.LeagueYearName;
+        }
+
+        // The name Discord messages use
+        async Task<string?> GetDisplayNameAsync(int year)
+        {
+            using var scope = Factory.Services.CreateScope();
+            return await scope.ServiceProvider.GetRequiredService<IFantasyCriticRepo>().GetLeagueYearDisplayName(new LeagueYearKey(league.LeagueID, year));
         }
     }
 }
