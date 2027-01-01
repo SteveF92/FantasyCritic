@@ -172,7 +172,7 @@ export default defineComponent({
     getEmptyDraftProblem(index: number): string | null {
       return emptyDraftProblem({ ...this.modelValue[index], name: this.draftNames[index] });
     },
-    // Always from the least to the most special, since the order within a draft isn't saved.
+    // Always from the least to the most special, whatever order the Roster step has them in.
     getSlots(draftNumber: number): DraftSlot[] {
       if (!this.slots || !this.listsSlots) {
         return [];

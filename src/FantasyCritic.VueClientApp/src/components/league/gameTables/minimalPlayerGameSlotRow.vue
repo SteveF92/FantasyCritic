@@ -1,5 +1,5 @@
 <template>
-  <tr :class="{ 'table-warning': gameSlot.showWarningRow, 'unfillable-slot': unfillable }" class="minimal-game-row">
+  <tr :class="{ 'table-warning': gameSlot.showWarningRow, 'unfillable-slot': unfillable, 'align-middle': modelLine }" class="minimal-game-row">
     <td v-if="showsBadge" class="badge-cell">
       <slotTypeBadge :league-slot="gameSlot.leagueSlot" stretched></slotTypeBadge>
     </td>

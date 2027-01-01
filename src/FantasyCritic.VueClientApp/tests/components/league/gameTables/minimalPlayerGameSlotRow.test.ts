@@ -53,6 +53,22 @@ describe('minimalPlayerGameSlotRow', () => {
     expect(wrapper.findComponent(EmptySlotIcon).exists()).toBe(locked);
   });
 
+  it('says which draft a slot waits for, and which are for the first on a model publisher', () => {
+    const gameSlot = { leagueSlot: { ...slotRequest(), opensStartingWithDraftID: 'fall', counterPick: false } } as unknown as PublisherSlotViewModel;
+    const nameOf = (drafts: object[], isForFirstDraft: boolean, isModel = true) => {
+      const modelLine = isModel ? { gameName: 'Regular Game 5', isForFirstDraft, showCounterPickWarning: false } : undefined;
+      const leagueYear = { drafts, settings: { hasSpecialSlots: true }, supportedYear: { finished: false } } as unknown as GameTableLeagueYear;
+      const wrapper = mount(MinimalPlayerGameSlotRow, { props: { gameSlot, leagueYear, modelLine }, global: { stubs: { SlotTypeBadge: true, EmptySlotIcon: true } } });
+      return wrapper.findAll('td')[1].text();
+    };
+    const fallDraft = { draftID: 'fall', draftNumber: 2, name: 'Fall Draft', playStarted: false };
+    expect(nameOf([fallDraft], false)).toBe('Regular Game 5(Unlocks in Draft 2)');
+    expect(nameOf([fallDraft], false, false)).toBe('(Unlocks in Draft 2)');
+    expect(nameOf([{ ...fallDraft, playStarted: true }], false, false)).toBe('');
+    expect(nameOf([], true)).toBe('Regular Game 5First Draft');
+    expect(nameOf([], false)).toBe('Regular Game 5');
+  });
+
   it('keeps a slot that will close clear of bars until it does', () => {
     vi.useFakeTimers({ now: new Date('2027-07-31T16:00:00Z'), toFake: ['Date'] });
     const gameSlot = { leagueSlot: { ...slotRequest({ cannotBeFilledStartingOnDate: '2027-08-01' }), counterPick: false } } as unknown as PublisherSlotViewModel;

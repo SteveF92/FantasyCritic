@@ -12,6 +12,12 @@ export function setDraftNumber(slot: LeagueSlotRequest, draftNumber: number): Le
   return getDraftNumber(slot) === draftNumber ? slot : { ...slot, opensStartingWithDraftNumber: draftNumber === 1 ? undefined : draftNumber };
 }
 
+// Any slots left for pickups go last.
+export function sortByDraft(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
+  const position = (slot: LeagueSlotRequest) => (getDraftNumber(slot) === pickupDraftNumber ? Number.MAX_SAFE_INTEGER : getDraftNumber(slot));
+  return slots.toSorted((first, second) => position(first) - position(second));
+}
+
 // A slot can't have both a draft and opening or closing dates.
 export function canWaitForDraft(slot: LeagueSlotRequest): boolean {
   return !slot.canBeFilledStartingOnDate && !slot.cannotBeFilledStartingOnDate;

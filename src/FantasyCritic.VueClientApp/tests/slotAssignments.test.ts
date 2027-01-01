@@ -119,6 +119,13 @@ describe('getSlotsToCreate', () => {
     ]);
   });
 
+  it('puts the slots in the order of their drafts, pickups last, and keeps the order within each', () => {
+    const named = [3, 0, 1, 2, 1, 0, 3].map((draftNumber, index) => slotRequest({ opensStartingWithDraftNumber: draftNumber === 1 ? undefined : draftNumber, slotName: String(index) }));
+    const { standardGameSlots, counterPickSlots } = getSlotsToCreate({ standardGameSlots: named, counterPickSlots: plain([0, 2, 1]) });
+    expect(standardGameSlots.map((slot) => slot.slotName)).toEqual(['2', '4', '3', '0', '6', '1', '5']);
+    expect(counterPickSlots.map((slot) => slot.opensStartingWithDraftNumber)).toEqual([undefined, 2, undefined]);
+  });
+
   it('ties no slots that are all alike', () => {
     expect(draftsToCreate(plain([1, 2, 0]))).toEqual([
       [undefined, undefined, undefined],

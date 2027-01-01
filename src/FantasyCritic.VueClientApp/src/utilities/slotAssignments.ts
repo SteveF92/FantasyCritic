@@ -1,7 +1,7 @@
 import type { DraftSettingsRequest, LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
 import { getDefaultCounterPickDraftOrderMode, getGamesPerDraft } from '@/utilities/leagueCreationPresets';
 import { isCustomized } from '@/utilities/leagueSlots';
-import { countSlotsPerDraft, divideAcrossDrafts, getDraftNumber, pickupDraftNumber, setDraftNumber } from '@/utilities/slotDrafts';
+import { countSlotsPerDraft, divideAcrossDrafts, getDraftNumber, pickupDraftNumber, setDraftNumber, sortByDraft } from '@/utilities/slotDrafts';
 
 // The slots of a new league with several drafts, each given to a draft or left for pickups, and the drafts with how many
 // games and counter picks they have. Once any slot is customized, it matters which ones a draft has, so the slots decide the
@@ -48,10 +48,12 @@ export function divideSlotsByNumbers({ slots, drafts }: SlotsAndDrafts): SlotsAn
   };
 }
 
-// Slots that are all alike aren't tied to drafts, so that players can use any of them.
+// Slots that are all alike aren't tied to drafts, so that players can use any of them. The others go in the order of their
+// drafts, with the ones for pickups last. Within a draft, they keep the manager's order.
 export function getSlotsToCreate(slots: LeagueSlotListsRequest): LeagueSlotListsRequest {
   const keepsDrafts = slotsDecideNumbers(slots);
-  const prepare = (list: LeagueSlotRequest[]) => list.map((slot) => (keepsDrafts && getDraftNumber(slot) !== pickupDraftNumber ? slot : setDraftNumber(slot, 1)));
+  const untie = (slot: LeagueSlotRequest) => setDraftNumber(slot, 1);
+  const prepare = (list: LeagueSlotRequest[]) => (keepsDrafts ? sortByDraft(list).map((slot) => (getDraftNumber(slot) === pickupDraftNumber ? untie(slot) : slot)) : list.map(untie));
   return { standardGameSlots: prepare(slots.standardGameSlots), counterPickSlots: prepare(slots.counterPickSlots) };
 }
 

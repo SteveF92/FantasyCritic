@@ -2,11 +2,14 @@ import type { DraftSettingsRequest, LeagueSlotRequest, LeagueYearSettingsRequest
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import type { SlotDraft } from '@/types/vueTypes';
 import { draftsForSlots } from '@/utilities/leagueCreationPresets';
-import { hasOwnRules, slotHasRequirements } from '@/utilities/leagueSlots';
+import { getDefaultSlotNames, slotHasRequirements } from '@/utilities/leagueSlots';
+import { slotsDecideNumbers } from '@/utilities/slotAssignments';
 
 // What a model publisher's slot shows in place of a game.
 export interface ModelSlotLine {
   gameName: string;
+  // Only said of a league with several drafts.
+  isForFirstDraft: boolean;
   showCounterPickWarning: boolean;
 }
 
@@ -48,21 +51,23 @@ export function countRosterSplit(settings: LeagueYearSettingsRequest, drafts: Dr
   };
 }
 
-// The drafted slots come first, then the pickups, each numbered from one. Only a pickup counter pick can be left empty at
-// the end of the year, so only those warn. The slots are just numbered when none are picked up, as in a one shot league,
-// and the standard ones too when any have rules of their own, since then the drafted games aren't simply the first ones.
-function buildLines(slots: PublisherSlotViewModel[], drafted: number, counterPick: boolean, justNumbered: boolean): [string, ModelSlotLine][] {
+// The drafted slots come first, then the pickups. Only a pickup counter pick can be left empty at the end of the year, so
+// only those warn. The slots have the names that the slot editor gives them, unless they are all alike and some are for
+// pickups. Then it only matters which are drafted, and each kind is numbered from one.
+function buildLines(slots: PublisherSlotViewModel[], drafted: number, forFirstDraft: number, counterPick: boolean, allAlike: boolean): [string, ModelSlotLine][] {
   const kind = counterPick ? 'Counter Pick' : 'Game';
+  const leagueSlots = slots.map((slot) => slot.leagueSlot);
+  const defaultNames = getDefaultSlotNames(leagueSlots, counterPick);
   return slots.map((slot, index) => {
     const isDrafted = index < drafted;
     let gameName: string;
-    if (justNumbered || drafted >= slots.length) {
-      gameName = `${kind} ${index + 1}`;
+    if (!allAlike || drafted >= slots.length) {
+      gameName = slot.leagueSlot.slotName || defaultNames[index];
     } else {
       const number = isDrafted ? index + 1 : index - drafted + 1;
       gameName = `${isDrafted ? 'Drafted' : 'Pickup'} ${kind} ${number}`;
     }
-    return [slot.leagueSlot.leagueSlotID, { gameName, showCounterPickWarning: counterPick && !isDrafted }];
+    return [slot.leagueSlot.leagueSlotID, { gameName, isForFirstDraft: index < forFirstDraft, showCounterPickWarning: counterPick && !isDrafted }];
   });
 }
 
@@ -112,9 +117,11 @@ export function buildModelPublisher(settings: LeagueYearSettingsRequest, drafts:
   const counterPickSlots = settings.slots.counterPickSlots.map((slot, index) => buildSlot(slot, index, true, slotDrafts));
   const split = countRosterSplit(settings, drafts);
   const hasSpecialSlots = settings.slots.standardGameSlots.some((slot) => slot.usesCustomScores || slotHasRequirements(slot.requirements));
+  const allAlike = !slotsDecideNumbers(settings.slots);
+  const [gamesForFirstDraft, counterPicksForFirstDraft] = drafts.length > 1 ? [drafts[0].gamesToDraft, drafts[0].counterPicksToDraft] : [0, 0];
   const lines = Object.fromEntries([
-    ...buildLines(standardSlots, split.draftedGames, false, settings.slots.standardGameSlots.some(hasOwnRules)),
-    ...buildLines(counterPickSlots, split.draftedCounterPicks, true, false)
+    ...buildLines(standardSlots, split.draftedGames, gamesForFirstDraft, false, allAlike),
+    ...buildLines(counterPickSlots, split.draftedCounterPicks, counterPicksForFirstDraft, true, allAlike)
   ]);
 
   const publisher: PublisherViewModel = {

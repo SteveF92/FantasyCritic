@@ -1,5 +1,5 @@
 <template>
-  <span class="game-name-column" :class="{ 'model-game-name-column': modelLine }">
+  <span class="game-name-column" :class="{ 'wrapping-column': modelLine || emptySlotStatus?.draft }">
     <span class="game-name-side">
       <b-button v-if="gameCanMove" variant="danger" class="move-button outlined-text position-relative me-1" @click="holdGame">
         Move
@@ -19,7 +19,11 @@
       <span v-if="emptySlotStatus" class="slot-status">
         <emptySlotIcon :status="emptySlotStatus" :counter-pick="gameSlot?.leagueSlot.counterPick"></emptySlotIcon>
       </span>
-      <span v-if="modelLine" class="model-game-name">{{ modelLine.gameName }}</span>
+      <span v-if="modelLine || emptySlotStatus?.draft">
+        <span v-if="modelLine" class="d-block">{{ modelLine.gameName }}</span>
+        <span v-if="modelLine?.isForFirstDraft" class="badge text-bg-info">First Draft</span>
+        <span v-if="emptySlotStatus?.draft" class="small text-body-secondary">(Unlocks in Draft {{ emptySlotStatus.draft.draftNumber }})</span>
+      </span>
       <span v-if="publisherGame" class="master-game-popover">
         <masterGamePopover v-if="publisherGame.masterGame" :master-game="publisherGame.masterGame" :show-as-warning="gameSlot?.showWarningRow ?? false"></masterGamePopover>
         <span v-if="!publisherGame.masterGame">{{ publisherGame.gameName }}</span>
@@ -262,14 +266,10 @@ export default defineComponent({
   margin-left: auto;
 }
 
-/* A model publisher's placeholder names keep to one line, and a warning beside one moves below it when they don't fit. */
-.model-game-name-column {
+/* A warning that doesn't fit beside a placeholder name or the draft that a slot waits for moves below it. */
+.wrapping-column {
   flex-wrap: wrap;
   column-gap: 0.5rem;
-}
-
-.model-game-name {
-  white-space: nowrap;
 }
 
 .dropped-badge {

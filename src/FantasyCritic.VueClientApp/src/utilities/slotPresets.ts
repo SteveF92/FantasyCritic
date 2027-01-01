@@ -3,7 +3,7 @@ import type { SlotOptionGroupName } from '@/types/vueTypes';
 import { isSame } from '@/utilities/editLeagueForm';
 import type { ExperienceLevel } from '@/utilities/leagueCreationPresets';
 import { copyAllButDraft, copySlotOptions, newSlotRequest, resizeSlots } from '@/utilities/leagueSlots';
-import { canWaitForDraft, divideAcrossDrafts, getDraftNumber, pickupDraftNumber, setDraftNumber } from '@/utilities/slotDrafts';
+import { canWaitForDraft, divideAcrossDrafts, getDraftNumber, setDraftNumber, sortByDraft } from '@/utilities/slotDrafts';
 import { compareSpecialness } from '@/utilities/slotOrder';
 
 // Each is named after the kind of slot option it sets.
@@ -181,12 +181,6 @@ function getStandardTags(count: number): { franchises: number; otherTags: string
   const specialTags = computeSpecialSlots(count, 'Standard').map((requirements) => requirements.requiredTags);
   const otherTags = specialTags.filter((tags) => !tags.includes('NewGamingFranchise'));
   return { franchises: specialTags.length - otherTags.length, otherTags };
-}
-
-// Any slots left for pickups go last.
-function sortByDraft(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
-  const position = (slot: LeagueSlotRequest) => (getDraftNumber(slot) === pickupDraftNumber ? Number.MAX_SAFE_INTEGER : getDraftNumber(slot));
-  return slots.toSorted((first, second) => position(first) - position(second));
 }
 
 // The order a league with one draft has: special slots last, and with release dates, quarter by quarter.

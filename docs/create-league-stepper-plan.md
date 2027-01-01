@@ -303,7 +303,7 @@ The Multi Draft and One Shot passes (2026-12-20):
 - The Advanced section takes the game mode and leaves out, for One Shot, the four settings about bids, drops and pickup
   counter picks, on all three pages.
 - One Shot leaves out the Game Breakdown and the review's bids and trades lines. The example publisher says drafted or
-  pickup only when that kind of slot has pickups, so a One Shot roster reads plain "Game N" and "Counter Pick N".
+  pickup only when that kind of slot has pickups, so a One Shot roster reads plain "Regular Game N" and "Counter Pick N".
 - Created in the browser on the seeded database, as test leagues: "Multi Draft Pass" (three drafts of 5, 3 and 2 games,
   1 counter pick in the first, bids off) and "One Shot Pass" (7 games, 1 counter pick, no bids, trades or drops). The
   server saved both as built.
@@ -327,6 +327,15 @@ How it came out (2026-12-20), during Steve's layout pass:
   is "Example Publisher" and its player is the signed-in user.
 - `minimalPlayerGameTable`'s `model` flag hides Details and Share. The drop counts stay, since they show the drop
   settings.
+- The slots have the names the Roster and Draft steps give them (2026-12-31), except that a league whose slots are all
+  alike, with some for pickups, still reads "Drafted Game N" and "Pickup Game N".
+- Once a Multi Draft league has any customized slot, it is created with its slots in the order of their drafts, and the
+  ones for pickups last (`getSlotsToCreate`, 2026-12-31). Within a draft they keep the Roster step's order. The Roster step
+  doesn't change, so the default names can be numbered differently there.
+- A Multi Draft league's example publisher marks the slots for the first draft with a badge. Nothing says which slots
+  are drafted in a league with one draft and special slots, since a drafted game goes to whichever open slot suits it, so
+  there is no such badge there. Slots that wait for a draft say which, on real league and publisher pages too
+  (2026-12-31).
 
 ## Step 7: The step in the URL and saved progress
 
