@@ -36,7 +36,7 @@
           Select the next counter pick for publisher:
           <strong>{{ publisher.publisherName }} (Display Name: {{ publisher.playerName }})</strong>
         </p>
-        <managerClaimSubmit :claim="claim" button-text="Select Game as Counter Pick"></managerClaimSubmit>
+        <managerClaimSubmit :claim="claim" button-text="Select Game as Counter Pick" ineligible-slot-question="Do you want to draft this game anyway?"></managerClaimSubmit>
       </form>
     </section>
   </responsiveModal>
@@ -138,7 +138,7 @@ export default defineComponent({
         counterPick: true,
         masterGameID: game.masterGame?.masterGameID,
         managerOverride: this.claim.managerOverride,
-        allowIneligibleSlot: false
+        allowIneligibleSlot: this.claim.allowIneligibleSlot
       };
 
       const drafted = await this.claim.send(() => leagueManagerClient.managerDraftGame(request), 'Something went wrong when selecting the counter pick.');
