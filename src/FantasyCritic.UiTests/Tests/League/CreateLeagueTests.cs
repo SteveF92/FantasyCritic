@@ -178,6 +178,25 @@ public sealed class CreateLeagueTests : UiTestBase
     }
 
     [Test]
+    public async Task ResettingTheDraftSlotsSendsThemBackToTheirDrafts()
+    {
+        var (page, _, _, _) = await StartAsync("Multi Draft");
+        await Ui.NextStepAsync(page, Draft);
+        var firstDraft = page.GetByRole(AriaRole.Group, new() { Name = "Draft 1", Exact = true });
+        var gameRows = firstDraft.GetByRole(AriaRole.Row).Filter(new() { HasText = "Regular Game 1" });
+        var reset = page.GetByRole(AriaRole.Button, new() { Name = "Reset Draft Slots to Recommended" });
+        await Expect(gameRows).ToHaveCountAsync(1);
+        await Expect(reset).ToHaveCountAsync(0);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Regular Game 1: Draft 2", Exact = true }).ClickAsync();
+        await Expect(gameRows).ToHaveCountAsync(0);
+
+        await reset.ClickAsync();
+        await Expect(gameRows).ToHaveCountAsync(1);
+        await Expect(reset).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task OneShotLeagueSkipsTheInSeasonStep()
     {
         var (page, user, leagueName, year) = await StartAsync("One Shot");

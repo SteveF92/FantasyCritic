@@ -277,6 +277,10 @@ Added after the layout pass (2026-12-20):
   and nothing is tied, which is why Beginner leagues have no slot editor.
 - Once any slot is special, games and counter picks are both listed, and the numbers are only shown. A counter pick that
   goes with a later draft is then tied to it, like a game slot, even if the counter picks are all alike (2026-12-31).
+- While the slots are listed, a box at the top of the drafts explains them, with a button that divides them as a new
+  league's are: the recommended number for each draft, with its mix of kinds as far as the slots allow, and none for
+  pickups (2026-12-31). The slots and their order on the Roster step stay as they are. The button only shows while the
+  slots are divided some other way.
 - Every draft after the first has a checkbox for keeping the first draft's styles, and shows its own only when it's
   unchecked (2026-12-31). While the first draft has the recommended style for its number of counter picks, the others have
   the one for theirs. Once the manager changes it, they have the same one. Manage Drafts still shows each draft's own.

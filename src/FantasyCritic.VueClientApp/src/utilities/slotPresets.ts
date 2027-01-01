@@ -3,7 +3,7 @@ import type { SlotOptionGroupName } from '@/types/vueTypes';
 import { isSame } from '@/utilities/editLeagueForm';
 import type { ExperienceLevel } from '@/utilities/leagueCreationPresets';
 import { copyAllButDraft, copySlotOptions, newSlotRequest, resizeSlots } from '@/utilities/leagueSlots';
-import { getDraftNumber, pickupDraftNumber } from '@/utilities/slotDrafts';
+import { canWaitForDraft, divideAcrossDrafts, getDraftNumber, pickupDraftNumber, setDraftNumber } from '@/utilities/slotDrafts';
 import { compareSpecialness } from '@/utilities/slotOrder';
 
 // Each is named after the kind of slot option it sets.
@@ -124,6 +124,50 @@ function getTagsByDraft(slots: LeagueSlotRequest[]): string[][] {
     })
   );
   return draftNumbers.map((draftNumber) => tagsByDraft.get(draftNumber)!.shift()!);
+}
+
+// Divides the slots across the drafts as a new league's are, with none left for pickups, and nothing else about them
+// changed. Slots of the kinds that a preset gives a draft go there first. Any others go wherever there is the most room.
+// Without any required tags, the slots go to the drafts in order.
+export function divideAsRecommended({ standardGameSlots, counterPickSlots }: LeagueSlotListsRequest, numberOfDrafts: number): LeagueSlotListsRequest {
+  const describeTags = (tags: string[]) => tags.toSorted().join();
+  const divided = divideAcrossDrafts(standardGameSlots.map(newSlotRequest), splitGamesAcrossDrafts(standardGameSlots.length, numberOfDrafts));
+  const anyTags = standardGameSlots.some((slot) => slot.requirements.requiredTags.length > 0);
+  const tagsOfEachPlace = anyTags ? getTagsByDraft(divided) : divided.map((): string[] => []);
+  const openPlaces = divided.map((slot, index) => ({ draftNumber: getDraftNumber(slot), tags: describeTags(tagsOfEachPlace[index]) }));
+  const takePlace = (index: number) => openPlaces.splice(index, 1)[0].draftNumber;
+  const draftNumbers = new Map<LeagueSlotRequest, number>();
+
+  // Ones with opening or closing dates can only go with the first draft.
+  const [dated, undated] = [false, true].map((canWait) => standardGameSlots.filter((slot) => canWaitForDraft(slot) === canWait));
+  for (const slot of dated) {
+    takePlace(0);
+    draftNumbers.set(slot, 1);
+  }
+  for (const slot of undated) {
+    const index = openPlaces.findIndex((place) => place.tags === describeTags(slot.requirements.requiredTags));
+    if (index >= 0) {
+      draftNumbers.set(slot, takePlace(index));
+    }
+  }
+  for (const slot of undated.filter((other) => !draftNumbers.has(other))) {
+    const countRoom = (draftNumber: number) => openPlaces.filter((place) => place.draftNumber === draftNumber).length;
+    const mostRoom = Math.max(...openPlaces.map((place) => countRoom(place.draftNumber)));
+    draftNumbers.set(slot, takePlace(openPlaces.findIndex((place) => countRoom(place.draftNumber) === mostRoom)));
+  }
+
+  return {
+    standardGameSlots: standardGameSlots.map((slot) => setDraftNumber(slot, draftNumbers.get(slot)!)),
+    counterPickSlots: divideAcrossDrafts(counterPickSlots, splitCounterPicksAcrossDrafts(counterPickSlots.length, numberOfDrafts))
+  };
+}
+
+// Whether each draft has the recommended slots. It doesn't matter which of several that are alike a draft has.
+export function isDividedAsRecommended(slots: LeagueSlotListsRequest, numberOfDrafts: number): boolean {
+  const describe = (list: LeagueSlotRequest[]) =>
+    list.map((slot) => `${getDraftNumber(slot)} ${JSON.stringify({ ...copyAllButDraft(slot, slot), leagueSlotID: undefined, opensStartingWithDraftNumber: undefined })}`).toSorted();
+  const recommended = divideAsRecommended(slots, numberOfDrafts);
+  return isSame(describe(slots.standardGameSlots), describe(recommended.standardGameSlots)) && isSame(describe(slots.counterPickSlots), describe(recommended.counterPickSlots));
 }
 
 // What a standard league requires, with its new gaming franchises spread over the parts.

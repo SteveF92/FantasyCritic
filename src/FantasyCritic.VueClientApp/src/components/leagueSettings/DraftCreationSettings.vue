@@ -4,6 +4,16 @@
       Total games to draft across all drafts ({{ totalGamesToDraft(modelValue) }}) exceeds the total number of games ({{ standardGames }}). Please adjust the numbers below.
     </b-alert>
 
+    <explainerBox v-if="listsSlots" ref="slotsExplainer" class="slots-explainer" tabindex="-1">
+      <p>Your league uses slots with special requirements, so you need to divide those up between the drafts.</p>
+      <p v-if="usesLastYearsRules">
+        We've started off with what your league used last year, but you can use the buttons on each slot to rearrange what is drafted when.
+        <template v-if="!slotsAreRecommended">You can also use the button below to use the recommended settings.</template>
+      </p>
+      <p v-else>We've started off with the basic recommendations, but you can use the buttons on each slot to rearrange what is drafted when.</p>
+      <b-button v-if="!slotsAreRecommended" variant="secondary" @click="resetSlots">Reset Draft Slots to Recommended</b-button>
+    </explainerBox>
+
     <div
       v-for="(draft, index) in modelValue"
       :key="index"
@@ -53,7 +63,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue';
+import { defineComponent, type ComponentPublicInstance, type PropType } from 'vue';
 
 import type { DraftSettingsRequest, LeagueSlotListsRequest } from '@/api/clients';
 import { getDefaultDraft, getDefaultDraftName, usesDefaultDraftOrderModes, withStylesOfFirstDraft, type GameMode } from '@/utilities/leagueCreationPresets';
@@ -62,6 +72,8 @@ import { getDefaultSlotNames } from '@/utilities/leagueSlots';
 import { slotsDecideNumbers } from '@/utilities/slotAssignments';
 import { getDraftNumber, pickupDraftNumber } from '@/utilities/slotDrafts';
 import { compareSpecialness } from '@/utilities/slotOrder';
+import { isDividedAsRecommended } from '@/utilities/slotPresets';
+import ExplainerBox from '@/components/generic/explainerBox.vue';
 import DraftFields from '@/components/leagueSettings/draftFields.vue';
 import DraftSlotList, { type DraftSlot } from '@/components/leagueSettings/draftSlotList.vue';
 
@@ -80,7 +92,8 @@ export default defineComponent({
   name: 'DraftCreationSettings',
   components: {
     DraftFields,
-    DraftSlotList
+    DraftSlotList,
+    ExplainerBox
   },
   setup() {
     return { pickupDraftNumber };
@@ -94,11 +107,14 @@ export default defineComponent({
     // For a league with several drafts, to choose which of its slots go with each. Slots that are all alike are only counted.
     slots: { type: Object as PropType<LeagueSlotListsRequest>, default: undefined },
     // Without bids, only the drafts fill slots.
-    offersPickup: { type: Boolean }
+    offersPickup: { type: Boolean },
+    // For a new year that started from last year's rules, whose drafts had their own numbers of games.
+    usesLastYearsRules: { type: Boolean }
   },
   emits: {
     'update:modelValue': (_value: DraftSettingsRequest[]) => true,
     removeDraft: (_draftNumber: number) => true,
+    resetSlots: () => true,
     sendSlot: (_listName: keyof LeagueSlotListsRequest, _index: number, _draftNumber: number) => true
   },
   data(): DraftCreationSettingsData {
@@ -122,6 +138,9 @@ export default defineComponent({
     // Whether the slots are given to the drafts one by one.
     listsSlots(): boolean {
       return !!this.slots && slotsDecideNumbers(this.slots);
+    },
+    slotsAreRecommended(): boolean {
+      return !!this.slots && isDividedAsRecommended(this.slots, this.modelValue.length);
     },
     tooManyGames(): boolean {
       return tooManyGamesToDraft(this.modelValue, this.standardGames);
@@ -175,6 +194,13 @@ export default defineComponent({
       this.lastSentSlot = { listName, index };
       this.$emit('sendSlot', listName, index, draftNumber);
     },
+    async resetSlots(): Promise<void> {
+      this.lastSentSlot = undefined;
+      this.$emit('resetSlots');
+      // The button goes away.
+      await this.$nextTick();
+      (this.$refs.slotsExplainer as ComponentPublicInstance | undefined)?.$el.focus({ preventScroll: true });
+    },
     updateDraft(indexToUpdate: number, changes: Partial<DraftSettingsRequest>): void {
       this.computedModelValue = this.computedModelValue.map((draft, index) => (index === indexToUpdate ? { ...draft, ...changes } : draft));
     },
@@ -211,6 +237,10 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.slots-explainer:focus {
+  outline: none;
+}
+
 .draft-section + .draft-section {
   margin-top: 0.5rem;
   padding-top: 1.5rem;

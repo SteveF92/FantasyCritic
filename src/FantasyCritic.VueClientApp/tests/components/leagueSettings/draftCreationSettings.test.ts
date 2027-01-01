@@ -253,6 +253,30 @@ describe("the drafts' slots", () => {
     ]);
   });
 
+  it('can be reset to the recommended ones, only while they are listed and not already those', async () => {
+    const wrapper = await mountWithSlots([2, 2]);
+    const resetButtons = () => wrapper.findAll('button').filter((button) => button.text() === 'Reset Draft Slots to Recommended');
+    await resetButtons()[0].trigger('click');
+    expect(wrapper.emitted('resetSlots')).toHaveLength(1);
+
+    const standardGameSlots = [slotRequest({ slotName: 'Slot 1' }), slotRequest({ opensStartingWithDraftNumber: 2 })];
+    await wrapper.setProps({ slots: { standardGameSlots, counterPickSlots: [] } });
+    expect(wrapper.find('.draft-slots').exists()).toBe(true);
+    expect(resetButtons()).toHaveLength(0);
+
+    await wrapper.setProps({ slots: { standardGameSlots: [slotRequest(), slotRequest()], counterPickSlots: [] } });
+    expect(wrapper.find('.draft-slots').exists()).toBe(false);
+    expect(resetButtons()).toHaveLength(0);
+  });
+
+  it("are explained differently when they come from last year's rules", async () => {
+    const wrapper = await mountWithSlots([undefined, 2]);
+    const explanation = () => wrapper.find('.slots-explainer').text();
+    const forNewRules = explanation();
+    await wrapper.setProps({ usesLastYearsRules: true });
+    expect(explanation()).not.toBe(forNewRules);
+  });
+
   it('can be left for pickups only when asked', async () => {
     const wrapper = await mountWithSlots([undefined, 2, 0], true);
     expect(namesBySection(wrapper)).toEqual([['Slot 1', 'Counter Pick 1'], ['Slot 2'], ['Slot 3']]);

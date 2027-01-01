@@ -3,10 +3,10 @@ import { createPinia, setActivePinia } from 'pinia';
 
 import type { BasicDataViewModel, LeagueSlotListsRequest, LeagueSlotRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
-import { computeSlots } from '@/utilities/leagueCreationPresets';
+import { computePreset, computeSlots } from '@/utilities/leagueCreationPresets';
 import { allSlotsAreValid, resizeSlots } from '@/utilities/leagueSlots';
-import { applySlotPresets, clearSlotOptions, getMatchingPresets, keepPresets, splitAcrossQuarters, splitGamesAcrossDrafts, type SlotPreset } from '@/utilities/slotPresets';
-import { divideAcrossDrafts } from '@/utilities/slotDrafts';
+import { applySlotPresets, clearSlotOptions, divideAsRecommended, getMatchingPresets, isDividedAsRecommended, keepPresets, splitAcrossQuarters, splitGamesAcrossDrafts, type SlotPreset } from '@/utilities/slotPresets';
+import { divideAcrossDrafts, setDraftNumber } from '@/utilities/slotDrafts';
 import { slotRequest } from './slotRequest';
 
 const year = 2027;
@@ -53,6 +53,57 @@ it('splits slots evenly across the quarters, the later ones getting any left ove
   expect(splitAcrossQuarters(13)).toEqual([3, 3, 3, 4]);
   expect(splitAcrossQuarters(14)).toEqual([3, 3, 4, 4]);
   expect(splitAcrossQuarters(3)).toEqual([0, 1, 1, 1]);
+});
+
+describe('divideAsRecommended', () => {
+  const sendAllTo = (slots: LeagueSlotListsRequest, draftNumber: number): LeagueSlotListsRequest => ({
+    standardGameSlots: slots.standardGameSlots.map((slot) => setDraftNumber(slot, draftNumber)),
+    counterPickSlots: slots.counterPickSlots.map((slot) => setDraftNumber(slot, draftNumber))
+  });
+
+  it.each([2, 3, 4, 6, 10])('gives the slots of a new league with %i drafts back to the drafts they had', (numberOfDrafts) => {
+    for (const experienceLevel of ['Beginner', 'Standard', 'Advanced'] as const) {
+      const { settings, drafts: newDrafts } = computePreset('Multi Draft', experienceLevel, 4, year, numberOfDrafts);
+      const counterPickSlots = divideAcrossDrafts(
+        settings.slots.counterPickSlots,
+        newDrafts.map((draft) => draft.counterPicksToDraft)
+      );
+      const slots = { ...settings.slots, counterPickSlots };
+      for (const presets of [['Tags'], ['ReleaseDates'], ['Tags', 'ReleaseDates']] as SlotPreset[][]) {
+        const newSlots = applySlotPresets(slots, presets, year, true);
+        expect(divideAsRecommended(sendAllTo(newSlots, 2), numberOfDrafts)).toEqual(newSlots);
+        expect(divideAsRecommended(sendAllTo(newSlots, 0), numberOfDrafts)).toEqual(newSlots);
+      }
+    }
+  });
+
+  it('recognizes its own split, whichever of several like slots a draft has', () => {
+    const slots = applySlotPresets(dividedSlots([4, 4]), ['Tags'], year, true);
+    expect(kindsByDraft(slots.standardGameSlots)).toEqual({ 1: 'REG REG NGF EXP', 2: 'REG REG NGF FLEX' });
+    const swapDrafts = (first: number, second: number) => {
+      const { standardGameSlots } = slots;
+      const [firstDraft, secondDraft] = [first, second].map((index) => drafts(standardGameSlots)[index]);
+      return { ...slots, standardGameSlots: standardGameSlots.with(first, setDraftNumber(standardGameSlots[first], secondDraft)).with(second, setDraftNumber(standardGameSlots[second], firstDraft)) };
+    };
+    const [firstRegular, lastRegular, expansion] = [0, 3, 6];
+    expect(isDividedAsRecommended(slots, 2)).toBe(true);
+    expect(isDividedAsRecommended(swapDrafts(firstRegular, lastRegular), 2)).toBe(true);
+    expect(isDividedAsRecommended(swapDrafts(expansion, lastRegular), 2)).toBe(false);
+  });
+
+  it('spreads slots that no preset has, and changes only their drafts', () => {
+    const slots = plainSlots(12);
+    slots.standardGameSlots = slots.standardGameSlots.map((slot, index) => (index < 8 ? { ...slot, requirements: { requiredTags: ['VirtualReality'], bannedTags: [] } } : slot));
+    const divided = divideAsRecommended(slots, 3);
+    expect([1, 2, 3].map((draftNumber) => drafts(divided.standardGameSlots).filter((draft) => draft === draftNumber).length)).toEqual([4, 4, 4]);
+    expect(new Set(drafts(divided.standardGameSlots.slice(0, 8)))).toEqual(new Set([1, 2, 3]));
+    expect(sendAllTo(divided, 1)).toEqual(slots);
+  });
+
+  it('keeps slots with opening or closing dates in the first draft', () => {
+    const { standardGameSlots } = divideAsRecommended({ standardGameSlots: [slotRequest(), slotRequest(), slotRequest({ canBeFilledStartingOnDate: '2027-04-01' })], counterPickSlots: [] }, 2);
+    expect(drafts(standardGameSlots)).toEqual([1, 2, 1]);
+  });
 });
 
 describe('applySlotPresets', () => {

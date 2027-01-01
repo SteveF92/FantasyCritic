@@ -68,8 +68,10 @@
           :bids-only-before-next-scheduled-draft="leagueYearSettings.enableBids && leagueYearSettings.bidsOnlyBeforeNextScheduledDraft"
           :slots="isMultiDraft ? leagueYearSettings.slots : undefined"
           :offers-pickup="isMultiDraft && leagueYearSettings.enableBids"
+          :uses-last-years-rules="sameRulesAsLastYear === 'Yes'"
           @update:model-value="updateDrafts"
           @remove-draft="untieFromRemovedDraft"
+          @reset-slots="resetDraftSlots"
           @send-slot="sendSlot"></DraftCreationSettings>
         <section v-if="asksAboutBids" class="topic-break">
           <h2>Bidding Settings</h2>
@@ -175,6 +177,7 @@ import { countRosterSplit } from '@/utilities/modelPublisher';
 import { savedForm } from '@/utilities/savedForm';
 import { alignSlotsAndDrafts, divideSlotsByNumbers, getSlotsToCreate, type SlotsAndDrafts } from '@/utilities/slotAssignments';
 import { setDraftNumber } from '@/utilities/slotDrafts';
+import { divideAsRecommended } from '@/utilities/slotPresets';
 import { canOpenStep, isForwardMove, nextStepKey, restoredStepKey, stepKeyFromParam, stepParam, type StepperStep } from '@/utilities/stepper';
 import { year2027CreationChangesNote } from '@/utilities/supportedYear';
 import ExplainerBox from '@/components/generic/explainerBox.vue';
@@ -401,6 +404,10 @@ function untieFromRemovedDraft(removedDraftNumber: number): void {
 function sendSlot(listName: keyof LeagueSlotListsRequest, index: number, draftNumber: number): void {
   const { slots } = leagueYearSettings.value;
   setSlotsAndDrafts({ slots: { ...slots, [listName]: slots[listName].with(index, setDraftNumber(slots[listName][index], draftNumber)) } });
+}
+
+function resetDraftSlots(): void {
+  setSlotsAndDrafts({ slots: divideAsRecommended(leagueYearSettings.value.slots, drafts.value.length) });
 }
 
 function setEnableBids(enableBids: boolean): void {
