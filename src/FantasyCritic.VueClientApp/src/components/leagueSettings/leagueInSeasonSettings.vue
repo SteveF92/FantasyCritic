@@ -11,7 +11,7 @@
       </div>
 
       <template v-if="enableBids">
-        <explainerBox>
+        <explainerBox v-if="!editMode">
           <p>
             This is probably the most consequential choice for your league. Select either bidding system for a description of each. Further details are available on the
             <a href="/faq#bidding-system" target="_blank">FAQ page</a>.
@@ -313,6 +313,7 @@ export default defineComponent({
   props: {
     modelValue: { type: Object as PropType<LeagueYearSettingsRequest>, required: true },
     isMultiDraft: { type: Boolean, default: false },
+    editMode: { type: Boolean, default: false },
     // The create pages ask whether a multi-draft league has bids on the Draft step instead.
     showBidToggles: { type: Boolean, default: true },
     // What the league has saved. Turning bids off hides these settings, so they go back to it.
