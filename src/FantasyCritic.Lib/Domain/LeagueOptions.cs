@@ -103,10 +103,13 @@ public class LeagueOptions
     public IReadOnlyList<LeagueSlot> GetSearchableSlots()
     {
         // Sorting by UsesCustomScores prioritizes non-custom score slots, if there is a custom and non custom score slot with otherwise identical requirements.
+        // After that comes a slot without a name or color of its own, since the slot we keep stands for every slot with the same requirements.
         return StandardGameSlots
         .OrderBy(x => x.UsesCustomScores)
+        .ThenBy(x => x.SlotName is not null || x.SlotShortName is not null || x.SlotColor is not null)
         .ThenBy(x => x.SlotNumber)
         .DistinctBy(x => x.Requirements.ToString())
+        .OrderBy(x => x.SlotNumber)
         .ToList();
     }
 

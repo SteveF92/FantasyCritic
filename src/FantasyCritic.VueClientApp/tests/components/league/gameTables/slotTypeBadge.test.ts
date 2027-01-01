@@ -35,6 +35,15 @@ function badgeIcons(wrapper: ReturnType<typeof mountBadge>): (string | undefined
 }
 
 describe('slotTypeBadge', () => {
+  it('is a button only when it can be pressed', () => {
+    const leagueSlot = { ...slotRequest({ slotShortName: 'WILD' }), counterPick: false };
+    const badgeFor = (pressed?: boolean) => mount(SlotTypeBadge, { props: { leagueSlot, pressed }, global: { stubs: { BPopover: popoverStub } } }).find('.badge');
+    const describeBadge = (badge: ReturnType<typeof badgeFor>) => [badge.element.tagName, badge.attributes('aria-pressed'), badge.attributes('tabindex')];
+    expect(describeBadge(badgeFor())).toEqual(['SPAN', undefined, '0']);
+    expect(describeBadge(badgeFor(false))).toEqual(['BUTTON', 'false', undefined]);
+    expect(describeBadge(badgeFor(true))).toEqual(['BUTTON', 'true', undefined]);
+  });
+
   beforeEach(() => {
     setActivePinia(createPinia());
     useInterLeagueStore().basicData = { masterGameTags: [port, remake, expansion] } as unknown as BasicDataViewModel;

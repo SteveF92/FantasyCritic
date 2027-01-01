@@ -272,6 +272,18 @@ public class LeagueOptionsTests
         Assert.That(options.GetSearchableSlots(), Is.EqualTo(new[] { regular, newGameOrRemake, noRemakes, fourthQuarter, customScoresRemake }));
     }
 
+    [Test]
+    public void GetSearchableSlots_PrefersASlotWithNoNameOrColorAndKeepsTheSlotOrder()
+    {
+        var named = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 0, slotName: "Wildcard", slotShortName: "WILD");
+        var colored = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 1, slotColor: "aabbcc");
+        var namedRemake = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 2, slotShortName: "OLD", requiredTags: [_remake]);
+        var regular = TestSlotCreationUtilities.BuildSlot(Guid.NewGuid(), false, 3);
+        var options = BuildLeagueOptions([named, colored, namedRemake, regular]);
+
+        Assert.That(options.GetSearchableSlots(), Is.EqualTo(new[] { namedRemake, regular }));
+    }
+
     private static void AssertValidation(LeagueSlot slot, string? expectedError)
     {
         var result = BuildLeagueOptions([slot]).Validate(_supportedYear);

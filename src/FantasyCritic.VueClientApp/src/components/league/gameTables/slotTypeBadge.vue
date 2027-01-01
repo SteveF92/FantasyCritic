@@ -2,11 +2,14 @@
   <span>
     <b-popover placement="top" :title="title" lazy teleport-to="body">
       <template #target="{ id, active }">
-        <span
+        <component
+          :is="isButton ? 'button' : 'span'"
+          :type="isButton ? 'button' : undefined"
+          :aria-pressed="pressed"
           class="badge tag-badge slot-badge mg-badge-text"
           :class="{ stretched }"
           :style="hideBackground ? undefined : getSlotBackground(leagueSlot)"
-          tabindex="0"
+          :tabindex="isButton ? undefined : 0"
           :aria-describedby="active ? id : undefined">
           <span aria-hidden="true">{{ leagueSlot.slotShortName ?? kind.shortName }}</span>
           <span v-if="showsIcons" class="badge-icons">
@@ -14,7 +17,7 @@
             <font-awesome-icon v-if="hasReleaseDates" icon="calendar-day" />
           </span>
           <span class="visually-hidden">{{ title }}</span>
-        </span>
+        </component>
       </template>
 
       <p v-if="leagueSlot.slotDescription" class="preserve-whitespace">{{ leagueSlot.slotDescription }}</p>
@@ -72,9 +75,14 @@ export default defineComponent({
     leagueSlot: { type: Object as PropType<DisplayedLeagueSlot>, required: true },
     hideBackground: { type: Boolean },
     // For a badge in a table column of its own, so that they are all as wide as the widest.
-    stretched: { type: Boolean }
+    stretched: { type: Boolean },
+    // Makes the badge a button that is pressed or not.
+    pressed: { type: Boolean, default: undefined }
   },
   computed: {
+    isButton(): boolean {
+      return this.pressed !== undefined;
+    },
     requiredTags(): MasterGameTagViewModel[] {
       return this.leagueSlot.requirements.requiredTags.map((tagName) => getMatchingTag(tagName));
     },
@@ -156,6 +164,10 @@ export default defineComponent({
 .slot-badge {
   position: relative;
   margin-right: 8px;
+}
+
+button.slot-badge {
+  border: 0;
 }
 
 .slot-badge.stretched {
