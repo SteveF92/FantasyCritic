@@ -6,6 +6,8 @@ internal class MyGameNewsEntity
     public bool CounterPick { get; set; }
     public Guid LeagueID { get; set; }
     public string LeagueName { get; set; } = null!;
+    //Not returned by sp_gethomepagedata, so null for the home page.
+    public string? LeagueYearName { get; set; }
     public int Year { get; set; }
     public Guid PublisherID { get; set; }
     public string PublisherName { get; set; } = null!;
@@ -20,7 +22,7 @@ internal class MyGameNewsEntity
         {
             var highestYear = masterGameGroup.Select(x => x.Year).Max();
             var masterGameYear = masterGameYears[new MasterGameYearKey(masterGameGroup.Key, highestYear)];
-            var publisherInfos = masterGameGroup.Select(x => new PublisherInfo(x.LeagueID, x.LeagueName, x.Year, x.PublisherID, x.PublisherName, x.CounterPick)).ToList();
+            var publisherInfos = masterGameGroup.Select(x => new PublisherInfo(x.LeagueID, x.LeagueName, x.LeagueYearName, x.Year, x.PublisherID, x.PublisherName, x.CounterPick)).ToList();
             domains.Add(new SingleGameNews(masterGameYear, publisherInfos));
         }
 

@@ -58,6 +58,21 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         return league;
     }
 
+    public async Task<string?> GetLeagueYearDisplayName(LeagueYearKey key)
+    {
+        const string sql =
+            """
+            SELECT tbl_league.LeagueName, tbl_league_year.LeagueYearName
+            FROM tbl_league_year
+            JOIN tbl_league ON tbl_league.LeagueID = tbl_league_year.LeagueID
+            WHERE tbl_league_year.LeagueID = @leagueID AND tbl_league_year.Year = @year AND tbl_league.IsDeleted = 0;
+            """;
+
+        await using var connection = new MySqlConnection(_connectionString);
+        var entity = await connection.QuerySingleOrDefaultAsync<LeagueYearNameEntity>(sql, new { leagueID = key.LeagueID, year = key.Year });
+        return entity is null ? null : LeagueYear.GetDisplayName(entity.LeagueName, entity.LeagueYearName);
+    }
+
     private async Task<IReadOnlyList<League>> GetAllLeagues(bool includeDeleted = false)
     {
         await using var connection = new MySqlConnection(_connectionString);
@@ -3975,10 +3990,11 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         const string sql =
             """
             SELECT tbl_league_publishergame.MasterGameId, tbl_league_publishergame.CounterPick, tbl_league.LeagueID, 
-            tbl_league.LeagueName, tbl_league_publisher.Year, tbl_league_publisher.PublisherID, tbl_league_publisher.PublisherName
+            tbl_league.LeagueName, tbl_league_year.LeagueYearName, tbl_league_publisher.Year, tbl_league_publisher.PublisherID, tbl_league_publisher.PublisherName
             FROM tbl_league_publishergame
             JOIN tbl_league_publisher ON tbl_league_publisher.PublisherID = tbl_league_publishergame.PublisherID
             JOIN tbl_league ON tbl_league.LeagueID = tbl_league_publisher.LeagueID
+            JOIN tbl_league_year ON tbl_league_year.LeagueID = tbl_league_publisher.LeagueID AND tbl_league_year.Year = tbl_league_publisher.Year
             WHERE tbl_league_publishergame.MasterGameID is not null 
                 AND tbl_league.TestLeague = 0
                 AND tbl_league_publisher.UserID = @userID AND tbl_league_publisher.Year IN (SELECT YEAR FROM tbl_meta_supportedyear WHERE OpenForPlay = 1 AND Finished = 0);
@@ -4032,19 +4048,5 @@ public class MySQLFantasyCriticRepo : IFantasyCriticRepo
         await AddLeagueManagerAction(action, connection, transaction);
         await connection.ExecuteAsync(sql, param, transaction);
         await transaction.CommitAsync();
-    }
-
-    public async Task ChangeLeagueYearName(LeagueYearKey key, string? leagueYearName)
-    {
-        const string sql = "UPDATE tbl_league_year SET LeagueYearName = @LeagueYearName WHERE LeagueID = @LeagueID AND Year = @Year;";
-        var param = new
-        {
-            LeagueID = key.LeagueID,
-            Year = key.Year,
-            LeagueYearName = leagueYearName
-        };
-
-        await using var connection = new MySqlConnection(_connectionString);
-        await connection.ExecuteAsync(sql, param);
     }
 }

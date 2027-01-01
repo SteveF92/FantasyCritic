@@ -57,7 +57,7 @@ public class LinkToLeagueCommand : InteractionModuleBase<SocketInteractionContex
         var leagueUrl = leagueUrlBuilder.BuildUrl();
 
         await FollowupAsync(embed: _discordFormatter.BuildRegularEmbedWithUserFooter(
-            $"Click here to visit the site for the league {leagueChannel.LeagueYear.League.LeagueName} ({leagueChannel.LeagueYear.Year})",
+            $"Click here to visit the site for the league {leagueChannel.LeagueYear.DisplayName} ({leagueChannel.LeagueYear.Year})",
             "",
             Context.User,
             url: leagueUrl));

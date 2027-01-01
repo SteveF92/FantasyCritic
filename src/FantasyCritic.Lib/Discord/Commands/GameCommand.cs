@@ -183,7 +183,7 @@ public class GameCommand : InteractionModuleBase<SocketInteractionContext>
                 var gameEmbeds = gamesToDisplay
                     .Select(matchedGameDisplay => new EmbedFieldBuilder
                     {
-                        Name = matchedGameDisplay.LeagueYear!.League.LeagueName,
+                        Name = matchedGameDisplay.LeagueYear!.DisplayName,
                         Value = BuildConferenceGameDisplayText(matchedGameDisplay),
                         IsInline = false
                     }).ToList();

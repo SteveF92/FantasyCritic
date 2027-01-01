@@ -185,9 +185,13 @@ public class SetLeagueCommand : InteractionModuleBase<SocketInteractionContext>
                 Context.User));
             return;
         }
+
+        //Resolve the year the same way the other commands will, so the name and the link are for the same year.
+        var supportedYears = await _fantasyCriticRepo.GetSupportedYears();
+        var leagueChannel = await _discordRepo.GetLeagueChannel(Context.Guild.Id, Context.Channel.Id, supportedYears, year);
         var leagueUrlBuilder =
-            new LeagueUrlBuilder(_environmentConfiguration.BaseAddress, league.LeagueID, dateToCheck.Year);
-        var leagueLinkWithName = leagueUrlBuilder.BuildUrl(league.LeagueName);
+            new LeagueUrlBuilder(_environmentConfiguration.BaseAddress, league.LeagueID, leagueChannel?.LeagueYear.Year ?? dateToCheck.Year);
+        var leagueLinkWithName = leagueUrlBuilder.BuildUrl(leagueChannel?.LeagueYear.DisplayName ?? league.LeagueName);
 
         var hasPermissionToSendMessages = Context.Channel.HasPermissionToSendMessagesInChannel(Context.Client.CurrentUser.Id);
         var permissionToSendMessagesText = hasPermissionToSendMessages

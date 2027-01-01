@@ -10,6 +10,7 @@ namespace FantasyCritic.Lib.Interfaces;
 public interface IFantasyCriticRepo
 {
     Task<League?> GetLeague(Guid id);
+    Task<string?> GetLeagueYearDisplayName(LeagueYearKey key);
     Task<LeagueYearKey?> GetLeagueYearKeyForPublisherID(Guid publisherID);
     Task CreateLeague(League league, int initialYear, LeagueOptions options, IReadOnlyList<LeagueDraft> drafts);
     Task AddNewLeagueYear(League league, int year, LeagueOptions options, IReadOnlyList<FantasyCriticUser> mostRecentActivePlayers, IReadOnlyList<LeagueDraft> drafts, string? leagueYearName);
@@ -176,5 +177,4 @@ public interface IFantasyCriticRepo
     Task<IReadOnlyList<SingleGameNews>> GetMyGameNews(FantasyCriticUser user);
     Task<bool> HasUnfinishedDraft(Guid leagueID, int year);
     Task SetUnderReview(LeagueYear leagueYear, bool underReview, LeagueManagerAction action);
-    Task ChangeLeagueYearName(LeagueYearKey key, string? leagueYearName);
 }

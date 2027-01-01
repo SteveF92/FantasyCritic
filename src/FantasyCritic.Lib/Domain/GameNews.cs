@@ -20,4 +20,4 @@ public record MyGameNewsSet(IReadOnlyList<SingleGameNews> UpcomingGames, IReadOn
     }
 }
 public record SingleGameNews(MasterGameYear MasterGameYear, IReadOnlyList<PublisherInfo> PublisherInfo);
-public record PublisherInfo(Guid LeagueID, string LeagueName, int Year, Guid PublisherID, string PublisherName, bool CounterPick);
+public record PublisherInfo(Guid LeagueID, string LeagueName, string? LeagueYearName, int Year, Guid PublisherID, string PublisherName, bool CounterPick);
