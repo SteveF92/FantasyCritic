@@ -3,6 +3,12 @@ server {
     listen [::]:80;
     server_name   fantasycritic.games *.fantasycritic.games;
 
+    # Drop requests that claim to be for another host. server_name alone does not once certbot moves this block to 443,
+    # where it is the only one.
+    if ($host !~* ^(.+\.)?fantasycritic\.games$) {
+        return 444;
+    }
+
     # Serves /var/www/maintenance/maintenance.html for 502/503, and whenever the flag file
     # /var/www/maintenance.on exists. See infrastructure/nginx_maintenance.conf.
     include /etc/nginx/maintenance.conf;
