@@ -144,8 +144,7 @@ public class FantasyCriticService
         {
             if (leagueYear.FirstDraft.PlayStatus.PlayStarted && (
                     firstDraft.ScheduledDate != leagueYear.FirstDraft.ScheduledDate ||
-                    !firstDraft.StandardGameDraftOrderMode.Equals(leagueYear.FirstDraft.StandardGameDraftOrderMode) ||
-                    !firstDraft.CounterPickDraftOrderMode.Equals(leagueYear.FirstDraft.CounterPickDraftOrderMode)
+                    !firstDraft.StandardGameDraftOrderMode.Equals(leagueYear.FirstDraft.StandardGameDraftOrderMode)
                 ))
             {
                 return Result.Failure("Cannot edit draft settings once a draft has started. Reset the draft first.");
@@ -175,6 +174,12 @@ public class FantasyCriticService
                 {
                     return Result.Failure("Cannot change the number of drafted counter picks after the draft.");
                 }
+            }
+
+            //The client changes this on its own when the number of counter picks changes, so the manager may not know that they changed it.
+            if (leagueYear.FirstDraft.PlayStatus.PlayStarted && !firstDraft.CounterPickDraftOrderMode.Equals(leagueYear.FirstDraft.CounterPickDraftOrderMode))
+            {
+                return Result.Failure($"You cannot change the draft style after a draft has started. Your chosen settings would change from '{leagueYear.FirstDraft.CounterPickDraftOrderMode}' to '{firstDraft.CounterPickDraftOrderMode}' for counter picks.");
             }
         }
 
