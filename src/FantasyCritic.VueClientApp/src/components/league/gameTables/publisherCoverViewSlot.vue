@@ -17,8 +17,9 @@
       <template v-if="game">
         <template v-if="game.willRelease">
           <div class="outlined-text game-text">{{ formatPublisherGameReleaseDate(game, true) }}</div>
-          <div v-if="game.criticScore" class="outlined-text game-text">Score: {{ roundNumber(game.criticScore, 2) }}</div>
-          <div v-if="!game.criticScore" class="outlined-text game-text">
+          <div v-if="criticScoreIsIgnored(gameSlot.leagueSlot, game)" class="outlined-text game-text">Score: N/A</div>
+          <div v-else-if="game.criticScore" class="outlined-text game-text">Score: {{ roundNumber(game.criticScore, 2) }}</div>
+          <div v-else class="outlined-text game-text">
             <span v-show="!useSmallImages" class="projection-label">Projection:</span>
             <span v-show="useSmallImages" class="projection-label">Proj.</span>
             <span v-if="gameSlot.projectedFantasyPoints != null" class="projected-text">~{{ roundNumber(gameSlot.projectedFantasyPoints, 2) }}</span>
@@ -41,7 +42,7 @@ import type { MasterGameYearViewModel, PublisherGameViewModel, PublisherSlotView
 import { formatPublisherGameReleaseDate, roundNumber } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import { getGGCoverArtLinkForGame } from '@/utilities/ggLinks';
-import { getEmptySlotStatus, getSlotBackground, isUnfillable, type EmptySlotStatus } from '@/utilities/leagueSlots';
+import { criticScoreIsIgnored, getEmptySlotStatus, getSlotBackground, isUnfillable, type EmptySlotStatus } from '@/utilities/leagueSlots';
 import EmptySlotIcon from '@/components/league/gameTables/emptySlotIcon.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
 import MasterGamePopover from '@/components/shared/masterGamePopover.vue';
@@ -96,6 +97,7 @@ export default defineComponent({
     }
   },
   methods: {
+    criticScoreIsIgnored,
     formatPublisherGameReleaseDate,
     getSlotBackground,
     roundNumber

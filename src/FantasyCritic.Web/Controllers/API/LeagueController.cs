@@ -1676,7 +1676,7 @@ public class LeagueController : BaseLeagueController
             return BadRequest(reorderResult.Error);
         }
 
-        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear.Key);
 
         return Ok();
     }

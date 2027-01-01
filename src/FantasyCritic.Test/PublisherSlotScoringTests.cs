@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using FantasyCritic.Lib.Domain;
 using FantasyCritic.Lib.Domain.ScoringSystems;
 using FantasyCritic.Lib.Enums;
@@ -190,6 +192,32 @@ public class PublisherSlotScoringTests
             Assert.That(GetRealPoints(slot, gameIsValidInSlot), Is.EqualTo(expectedReal), "Real points");
             Assert.That(GetProjectedPoints(slot, gameIsValidInSlot), Is.EqualTo(expectedProjected), "Projected points");
         }
+    }
+
+    [Test]
+    public void AverageCriticScore_LeavesOutCounterPicksAndGamesInCustomScoreSlots()
+    {
+        var regularSlots = new[] { BuildSlot(BuildMasterGame(80)), BuildSlot(BuildMasterGame(90)), BuildSlot(BuildMasterGame(null)) };
+        var customScoreSlot = BuildSlot(BuildMasterGame(40), usesCustomScores: true);
+        var counterPickSlot = BuildSlot(BuildMasterGame(50), counterPick: true);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(GetAverageCriticScore([.. regularSlots, customScoreSlot, counterPickSlot]), Is.EqualTo(85m));
+            Assert.That(GetAverageCriticScore([customScoreSlot]), Is.Null);
+        }
+    }
+
+    private static decimal? GetAverageCriticScore(IReadOnlyList<PublisherSlot> slots)
+    {
+        var options = new LeagueOptions(5, 1, 0, false, false, false, false, 0, false, [], slots.Select(x => x.LeagueSlot).ToList(),
+            PickupSystem.SemiPublicBiddingSecretCounterPicks, _scoringSystem, TradingSystem.Standard, TiebreakSystem.LowestProjectedPoints, _releaseSystem,
+            IneligibleGameSystem.CaseByCase, new AnnualDate(12, 1), null, false);
+        var publisherID = Guid.NewGuid();
+        var publisher = new Publisher(publisherID, new LeagueYearKey(Guid.NewGuid(), Year), FantasyCriticUser.GetFakeUser(), "", null, null,
+            [new PublisherDraftInfo(Guid.NewGuid(), 1, publisherID, 1, [])],
+            slots.Select(x => x.PublisherGame!).ToList(), [], 100, 0, 0, 0, 0, new AutoDraftSettings(AutoDraftMode.Off, false));
+        return publisher.GetAverageCriticScore(options);
     }
 
     private static decimal? GetRealPoints(PublisherSlot slot, bool gameIsValidInSlot = true) =>

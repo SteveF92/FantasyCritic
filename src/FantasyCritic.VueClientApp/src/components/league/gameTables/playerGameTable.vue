@@ -45,7 +45,8 @@
 
     <template #cell(publisherGame.criticScore)="data">
       <template v-if="data.item.publisherGame">
-        {{ formatScore(data.item.publisherGame.criticScore, 2) }}
+        <template v-if="criticScoreIsIgnored(data.item.slot?.leagueSlot, data.item.publisherGame)">N/A</template>
+        <template v-else>{{ formatScore(data.item.publisherGame.criticScore, 2) }}</template>
       </template>
     </template>
 
@@ -87,7 +88,7 @@ import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clien
 import { formatPublisherGameReleaseDate, formatPublisherGameRemovedDate, numericComparer } from '@/globalFunctions';
 import { usePublisherStore } from '@/store/publisherStore';
 import { formatScore } from '@/utilities/formatters';
-import { getEmptySlotStatus, isUnfillable } from '@/utilities/leagueSlots';
+import { criticScoreIsIgnored, getEmptySlotStatus, isUnfillable } from '@/utilities/leagueSlots';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 import PublisherGameAcquiredMessage from '@/components/league/gameTables/publisherGameAcquiredMessage.vue';
 
@@ -174,6 +175,7 @@ export default defineComponent({
     }
   },
   methods: {
+    criticScoreIsIgnored,
     formatScore,
     publisherGameRowClass(item: PlayerGameTableRow | null, type: TableRowType): TableStrictClassValue {
       if (!item || type !== 'row') {

@@ -1,6 +1,11 @@
 <template>
   <responsiveModal id="manually-score-game-form" size="lg" title="Manually Score Publisher Game" no-footer @show="clearData">
-    <div class="alert alert-warning">
+    <div v-if="hasCustomSlots" class="alert alert-info">
+      Your league uses slots with Custom Scoring Logic. The points for those games can be set here. In all other cases, this feature should only be used to deal with exceptional circumstances. See the
+      <a href="/faq#scoring" target="_blank">FAQ</a>
+      page for more info.
+    </div>
+    <div v-else class="alert alert-warning">
       Warning! This feature is intended to deal with exceptional circumstances. See the
       <a href="/faq#scoring" target="_blank">FAQ</a>
       page for more info.
@@ -76,6 +81,10 @@ export default defineComponent({
   },
   computed: {
     ...mapState(useLeagueStore, ['requiredLeagueYear']),
+    hasCustomSlots(): boolean {
+      const { standardGameSlots, counterPickSlots } = this.requiredLeagueYear.settings.slots;
+      return [...standardGameSlots, ...counterPickSlots].some((slot) => slot.usesCustomScores);
+    },
     scoreChanged(): boolean {
       return this.manualScore !== getManualScore(this.choice.game);
     },

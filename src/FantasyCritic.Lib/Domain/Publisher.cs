@@ -74,25 +74,23 @@ public class Publisher : IEquatable<Publisher>
             .ToList();
     }
 
-    public decimal? AverageCriticScore
+    public decimal? GetAverageCriticScore(LeagueOptions leagueOptions)
     {
-        get
+        List<decimal> gamesWithCriticScores = PublisherGames
+            .Where(x => !x.CounterPick)
+            .Where(x => !leagueOptions.LeagueSlotDictionary[x.LeagueSlotID].UsesCustomScores)
+            .Where(x => x.MasterGame is not null)
+            .Where(x => x.MasterGame!.MasterGame.CriticScore.HasValue)
+            .Select(x => x.MasterGame!.MasterGame.CriticScore!.Value)
+            .ToList();
+
+        if (gamesWithCriticScores.Count == 0)
         {
-            List<decimal> gamesWithCriticScores = PublisherGames
-                .Where(x => !x.CounterPick)
-                .Where(x => x.MasterGame is not null)
-                .Where(x => x.MasterGame!.MasterGame.CriticScore.HasValue)
-                .Select(x => x.MasterGame!.MasterGame.CriticScore!.Value)
-                .ToList();
-
-            if (gamesWithCriticScores.Count == 0)
-            {
-                return null;
-            }
-
-            decimal average = gamesWithCriticScores.Sum(x => x) / gamesWithCriticScores.Count;
-            return average;
+            return null;
         }
+
+        decimal average = gamesWithCriticScores.Sum(x => x) / gamesWithCriticScores.Count;
+        return average;
     }
 
     public decimal GetTotalFantasyPoints(SupportedYear year, LeagueOptions leagueOptions)

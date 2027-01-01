@@ -99,17 +99,17 @@ describe('slotTypeBadge', () => {
     expect(mountBadge(requiredTags, true, { slotName: 'Wildcard' }).find('h3').text()).toBe('Counter Pick - Wildcard');
   });
 
-  it('has icons for its bans and custom scores, unless the league gave it a short name', () => {
+  it('has an icon for its bans but not its custom scores, unless the league gave it a short name', () => {
     const icons = (slotShortName?: string) => badgeIcons(mountBadge([], false, { slotShortName, usesCustomScores: true }, ['Port']));
-    expect(icons()).toEqual(['ban', 'pen']);
+    expect(icons()).toEqual(['ban']);
     expect(icons('WILD')).toEqual([]);
   });
 
   it.each([
-    { requiredTags: [], bannedTags: [], text: 'TIMED', icons: ['calendar-day', 'pen'] },
-    { requiredTags: ['Remake'], bannedTags: [], text: 'RMKE', icons: ['calendar-day', 'pen'] },
-    { requiredTags: ['Port', 'Remake'], bannedTags: [], text: 'FLEX', icons: ['calendar-day', 'pen'] },
-    { requiredTags: [], bannedTags: ['Port'], text: 'LTD', icons: ['ban', 'calendar-day', 'pen'] }
+    { requiredTags: [], bannedTags: [], text: 'TIMED', icons: ['calendar-day'] },
+    { requiredTags: ['Remake'], bannedTags: [], text: 'RMKE', icons: ['calendar-day'] },
+    { requiredTags: ['Port', 'Remake'], bannedTags: [], text: 'FLEX', icons: ['calendar-day'] },
+    { requiredTags: [], bannedTags: ['Port'], text: 'LTD', icons: ['ban', 'calendar-day'] }
   ])('says $text with one calendar for its release dates when it requires $requiredTags and bans $bannedTags', ({ requiredTags, bannedTags, text, icons }) => {
     const custom = { usesCustomScores: true };
     for (const releaseDates of [firstDate, lastDate, { ...firstDate, ...lastDate }]) {

@@ -297,8 +297,12 @@ public class FantasyCriticService
         return new YearCalculatedStatsSet(publisherGameCalculatedStats, winningUsers);
     }
 
-    public async Task UpdatePublisherGameCalculatedStats(LeagueYear leagueYear)
+    /// <summary>
+    /// Takes the key instead of the league year, so that the points always come from what has been saved.
+    /// </summary>
+    public async Task UpdatePublisherGameCalculatedStats(LeagueYearKey leagueYearKey)
     {
+        var leagueYear = await _combinedDataRepo.GetLeagueYearOrThrow(leagueYearKey.LeagueID, leagueYearKey.Year);
         Dictionary<Guid, PublisherGameCalculatedStats> calculatedStats = [];
 
         var currentDate = _clock.GetToday();

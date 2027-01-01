@@ -12,7 +12,6 @@
           <span v-if="showsIcons" class="badge-icons">
             <font-awesome-icon v-if="bannedTags.length > 0" icon="ban" />
             <font-awesome-icon v-if="hasReleaseDates" icon="calendar-day" />
-            <font-awesome-icon v-if="leagueSlot.usesCustomScores" icon="pen" />
           </span>
           <span class="visually-hidden">{{ title }}</span>
         </span>
@@ -99,7 +98,7 @@ export default defineComponent({
     },
     // A league's own short name is trusted to say what the icons would.
     showsIcons(): boolean {
-      return !this.leagueSlot.slotShortName && (this.bannedTags.length > 0 || this.hasReleaseDates || this.leagueSlot.usesCustomScores);
+      return !this.leagueSlot.slotShortName && (this.bannedTags.length > 0 || this.hasReleaseDates);
     },
     kind(): SlotKind {
       if (this.leagueSlot.counterPick) {

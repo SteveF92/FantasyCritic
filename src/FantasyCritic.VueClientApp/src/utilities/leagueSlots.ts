@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'vue';
 import { DateTime } from 'luxon';
 
-import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherSlotViewModel } from '@/api/clients';
+import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel, LeagueSlotViewModel, PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import type { CopiedOptions, DisplayedLeagueSlot, SlotDraft } from '@/types/vueTypes';
 import { getEasternToday } from '@/utilities/easternToday';
@@ -17,6 +17,11 @@ export function slotHasRequirements(requirements: LeagueSlotRequirementsViewMode
 export function hasOwnRules(slot: LeagueSlotRequest): boolean {
   const limitsWhenFilled = !!(slot.opensStartingWithDraftNumber || slot.canBeFilledStartingOnDate || slot.cannotBeFilledStartingOnDate);
   return slotHasRequirements(slot.requirements) || slot.usesCustomScores || limitsWhenFilled;
+}
+
+// A slot with custom scores ignores the game's real score, but not one that the manager gave it.
+export function criticScoreIsIgnored(leagueSlot: Pick<LeagueSlotViewModel, 'usesCustomScores'> | undefined, game: Pick<PublisherGameViewModel, 'manualCriticScore'>): boolean {
+  return !!leagueSlot?.usesCustomScores && !game.manualCriticScore;
 }
 
 export function isSaved(slot: LeagueSlotRequest): boolean {

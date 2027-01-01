@@ -50,6 +50,7 @@ public class AllTimeStatsService
         var oldLeagueActionsByPublisher = oldLeagueActions.ToLookup(x => x.Publisher);
 
         var leagueYearDictionary = leagueYears.ToDictionary(x => x.Key);
+        var customScoreSlotIDs = leagueYears.SelectMany(x => x.Options.LeagueSlots).Where(x => x.UsesCustomScores).Select(x => x.LeagueSlotID).ToHashSet();
         var playerAllTimeStats = new List<LeaguePlayerAllTimeStats>();
         var groupedByPlayer = leagueYears.SelectMany(x => x.Publishers).Where(x => x.User is not null).GroupBy(x => x.User!);
         foreach (var playerGroup in groupedByPlayer)
@@ -82,7 +83,11 @@ public class AllTimeStatsService
             var averageFinishRanking = allFinishRankings.Average();
             var averageGamesReleased = (double)gamesReleased.Count / yearsPlayedIn;
             var averageFantasyPoints = totalFantasyPoints / yearsPlayedIn;
-            var averageCriticScore = gamesReleased.Where(x => x.MasterGame!.MasterGame.CriticScore.HasValue).Select(x => x.MasterGame!.MasterGame.CriticScore).Average() ?? 0m;
+            var averageCriticScore = gamesReleased
+                .Where(x => !customScoreSlotIDs.Contains(x.LeagueSlotID))
+                .Where(x => x.MasterGame!.MasterGame.CriticScore.HasValue)
+                .Select(x => x.MasterGame!.MasterGame.CriticScore)
+                .Average() ?? 0m;
 
             playerAllTimeStats.Add(new LeaguePlayerAllTimeStats(player, yearsPlayedIn, yearsWon, totalFantasyPoints, gamesReleased.Count,
                 averageFinishRanking, averageGamesReleased, averageFantasyPoints, averageCriticScore, timesCounterPicked));

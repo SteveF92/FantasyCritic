@@ -7,7 +7,10 @@
       <gameNameColumn hide-badge :league-year="leagueYear" :publisher-game="game" :game-slot="gameSlot" :model-line="modelLine"></gameNameColumn>
     </td>
     <td class="score-column">
-      <template v-if="scoreColumnMode === 'RealScore'">{{ formatScore(game?.criticScore, decimalsToShow) }}</template>
+      <template v-if="scoreColumnMode === 'RealScore'">
+        <template v-if="ignoresCriticScore">N/A</template>
+        <template v-else>{{ formatScore(game?.criticScore, decimalsToShow) }}</template>
+      </template>
     </td>
     <td class="score-column" :class="{ 'projected-text': showProjectedScore }">
       <template v-if="scoreColumnMode === 'RealScore'">{{ formatScore(game?.fantasyPoints, decimalsToShow) }}</template>
@@ -25,7 +28,7 @@ import type { PublisherGameViewModel, PublisherSlotViewModel } from '@/api/clien
 import { useAuthStore } from '@/store/authStore';
 import type { GameTableLeagueYear } from '@/types/gameTableLeagueYear';
 import { formatScore } from '@/utilities/formatters';
-import { getEmptySlotStatus, isUnfillable } from '@/utilities/leagueSlots';
+import { criticScoreIsIgnored, getEmptySlotStatus, isUnfillable } from '@/utilities/leagueSlots';
 import type { ModelSlotLine } from '@/utilities/modelPublisher';
 import GameNameColumn from '@/components/league/gameTables/gameNameColumn.vue';
 import SlotTypeBadge from '@/components/league/gameTables/slotTypeBadge.vue';
@@ -54,8 +57,16 @@ export default defineComponent({
     showsBadge(): boolean {
       return this.leagueYear.settings.hasSpecialSlots || this.gameSlot.leagueSlot.counterPick;
     },
+    ignoresCriticScore(): boolean {
+      return !!this.game && criticScoreIsIgnored(this.gameSlot.leagueSlot, this.game);
+    },
+    // Bonus points of 0 are a result too.
+    hasPoints(): boolean {
+      return !!this.game?.fantasyPoints || typeof this.game?.manualBonusFantasyPoints === 'number';
+    },
     scoreColumnMode(): ScoreColumnMode {
-      if (this.game && (this.game.fantasyPoints || !this.game.willRelease || this.game.criticScore || this.game.released || this.leagueYear.supportedYear.finished)) {
+      const hasCriticScore = !!this.game?.criticScore && !this.ignoresCriticScore;
+      if (this.game && (this.hasPoints || !this.game.willRelease || hasCriticScore || this.game.released || this.leagueYear.supportedYear.finished)) {
         return 'RealScore';
       }
       if (this.showProjections) {
@@ -65,7 +76,7 @@ export default defineComponent({
       return 'Empty';
     },
     showProjectedScore(): boolean {
-      return this.showProjections && !(this.game && (this.game.fantasyPoints || !this.game.willRelease));
+      return this.showProjections && !(this.game && (this.hasPoints || !this.game.willRelease));
     },
     emptySlotScore(): string {
       if (this.gameSlot.leagueSlot.counterPick && this.leagueYear.supportedYear.finished) {

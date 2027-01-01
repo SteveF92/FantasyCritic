@@ -239,7 +239,7 @@ public class LeagueManagerController : BaseLeagueController
             return BadRequest(result.Error);
         }
 
-        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear.Key);
 
         return Ok();
     }
@@ -690,7 +690,7 @@ public class LeagueManagerController : BaseLeagueController
         ClaimGameDomainRequest domainRequest = new ClaimGameDomainRequest(ClaimType.ManagerClaim, leagueYear, publisher, request.GameName, request.CounterPick, counterPickedGameIsManualWillNotRelease, request.ManagerOverride, false, masterGame, null, null);
         ClaimResult result = await _gameAcquisitionService.ClaimGame(domainRequest, true, null, request.AllowIneligibleSlot);
         var viewModel = new ManagerClaimResultViewModel(result);
-        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear.Key);
         return viewModel;
     }
 
@@ -723,7 +723,7 @@ public class LeagueManagerController : BaseLeagueController
         ClaimResult result = await _gameAcquisitionService.AssociateGame(domainRequest);
         var viewModel = new ManagerClaimResultViewModel(result);
 
-        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear.Key);
 
         if (result.Success && leagueYear.IsAnyDraftInProgress)
         {
@@ -752,7 +752,7 @@ public class LeagueManagerController : BaseLeagueController
         var publisherGame = validResult.PublisherGame;
 
         await _publisherService.RemovePublisherGame(leagueYear, publisher, publisherGame);
-        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear.Key);
 
         return Ok();
     }
@@ -776,8 +776,7 @@ public class LeagueManagerController : BaseLeagueController
         var publisher = leagueYear.GetPublisherByID(request.PublisherID);
 
         await _fantasyCriticService.ManuallyScoreGame(publisher!, publisherGame, request.ManualCriticScore, request.ManualBonusFantasyPoints);
-        var updatedLeagueYear = await _fantasyCriticService.GetLeagueYear(leagueYear.League.LeagueID, leagueYear.Year);
-        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(updatedLeagueYear!);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear.Key);
 
         return Ok();
     }
@@ -1201,12 +1200,7 @@ public class LeagueManagerController : BaseLeagueController
         }
 
         await _fantasyCriticService.SetEligibilityOverride(leagueYear, masterGame, request.Eligible);
-        var refreshedLeagueYear = await _fantasyCriticService.GetLeagueYear(leagueYear.League.LeagueID, request.Year);
-        if (refreshedLeagueYear is null)
-        {
-            return BadRequest();
-        }
-        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(refreshedLeagueYear);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear.Key);
 
         return Ok();
     }
@@ -1253,12 +1247,7 @@ public class LeagueManagerController : BaseLeagueController
         }
 
         await _fantasyCriticService.SetTagOverride(leagueYear, masterGame, requestedTags);
-        var refreshedLeagueYear = await _fantasyCriticService.GetLeagueYear(leagueYear.League.LeagueID, request.Year);
-        if (refreshedLeagueYear is null)
-        {
-            return BadRequest();
-        }
-        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(refreshedLeagueYear);
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(leagueYear.Key);
 
         return Ok();
     }
@@ -1398,6 +1387,8 @@ public class LeagueManagerController : BaseLeagueController
         {
             return BadRequest(result.Error);
         }
+
+        await _fantasyCriticService.UpdatePublisherGameCalculatedStats(trade.LeagueYear.Key);
 
         return Ok();
     }

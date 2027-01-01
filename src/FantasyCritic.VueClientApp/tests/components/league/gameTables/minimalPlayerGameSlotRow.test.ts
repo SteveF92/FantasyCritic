@@ -41,6 +41,20 @@ describe('minimalPlayerGameSlotRow', () => {
   });
 
   it.each([
+    { kind: 'a real score is N/A', custom: true, game: { criticScore: 88, released: true }, shown: ['N/A', '--'] },
+    { kind: 'a real score before release shows nothing', custom: true, game: { criticScore: 88 }, shown: ['', ''] },
+    { kind: 'points from the league are beside an N/A', custom: true, game: { fantasyPoints: 12, manualBonusFantasyPoints: 12 }, shown: ['N/A', '12'] },
+    { kind: 'a 0 from the league shows before release', custom: true, game: { fantasyPoints: 0, manualBonusFantasyPoints: 0 }, shown: ['N/A', '0'] },
+    { kind: 'a score from the manager shows', custom: true, game: { criticScore: 90, manualCriticScore: true, fantasyPoints: 20 }, shown: ['90', '20'] },
+    { kind: 'a usual slot shows the real score', custom: false, game: { criticScore: 88, fantasyPoints: 18, released: true }, shown: ['88', '18'] }
+  ])('$kind (custom scores: $custom)', ({ custom, game, shown }) => {
+    const gameSlot = { leagueSlot: { ...slotRequest({ usesCustomScores: custom }), counterPick: false }, publisherGame: { willRelease: true, ...game } } as unknown as PublisherSlotViewModel;
+    const leagueYear = { drafts: [], settings: { hasSpecialSlots: true }, supportedYear: { finished: false } } as unknown as GameTableLeagueYear;
+    const wrapper = mount(MinimalPlayerGameSlotRow, { props: { gameSlot, leagueYear }, global: { stubs: { GameNameColumn: true, SlotTypeBadge: true } } });
+    expect(wrapper.findAll('.score-column').map((cell) => cell.text())).toEqual(shown);
+  });
+
+  it.each([
     { kind: 'an empty slot whose draft has not started', playStarted: false, publisherGame: undefined, locked: true },
     { kind: 'an empty slot whose draft has started', playStarted: true, publisherGame: undefined, locked: false },
     { kind: 'a slot that has a game', playStarted: false, publisherGame: { gameName: 'Game' }, locked: false }

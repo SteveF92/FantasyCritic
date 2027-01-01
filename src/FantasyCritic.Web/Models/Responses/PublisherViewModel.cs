@@ -39,7 +39,7 @@ public class PublisherViewModel
             .Select(x => new PublisherSlotViewModel(x, currentDate, leagueYear, publisher, systemWideValues, counterPickedByDictionary))
             .ToList();
 
-        AverageCriticScore = publisher.AverageCriticScore;
+        AverageCriticScore = publisher.GetAverageCriticScore(leagueYear.Options);
         TotalFantasyPoints = publisher.GetTotalFantasyPoints(leagueYear.SupportedYear, leagueYear.Options);
         TotalProjectedPoints = publisher.GetProjectedFantasyPoints(leagueYear, systemWideValues);
         Budget = publisher.Budget;

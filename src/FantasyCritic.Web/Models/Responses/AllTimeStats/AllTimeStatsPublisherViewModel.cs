@@ -12,7 +12,7 @@ public class AllTimeStatsPublisherViewModel
         Year = publisher.LeagueYearKey.Year;
         DraftPosition = publisher.FirstDraftInfo.DraftPosition;
 
-        AverageCriticScore = publisher.AverageCriticScore;
+        AverageCriticScore = publisher.GetAverageCriticScore(leagueYear.Options);
         TotalFantasyPoints = publisher.GetTotalFantasyPoints(leagueYear.SupportedYear, leagueYear.Options);
         TotalProjectedPoints = publisher.GetProjectedFantasyPoints(leagueYear, systemWideValues);
         Ranking = ranking;

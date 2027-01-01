@@ -19,7 +19,7 @@ public class PlayerPublisherViewModel
         AutoDraftMode = publisher.AutoDraftMode.Value;
         OnlyAutoDraftFromWatchlist = publisher.AutoDraftSettings.OnlyDraftFromWatchlist;
 
-        AverageCriticScore = publisher.AverageCriticScore;
+        AverageCriticScore = publisher.GetAverageCriticScore(leagueYear.Options);
         TotalFantasyPoints = publisher.GetTotalFantasyPoints(leagueYear.SupportedYear, leagueYear.Options);
         TotalProjectedPoints = publisher.GetProjectedFantasyPoints(leagueYear, systemWideValues);
         Budget = publisher.Budget;

@@ -803,15 +803,22 @@
           <a href="#eligibility">eligibility</a>
           section for more on episodic games.
         </p>
+        <p>This same feature can be used in conjunction with "Custom Scoring" slots to create special "house rules".</p>
       </template>
     </collapseCard>
     <collapseCard>
       <template #header>My game has a critic score but no points. What gives?</template>
       <template #body>
         <p>
-          The game needs to release before you get the points. So if reviews come out 3 days before the game, you will see a critic score but no points for a few days. The only time this will actually
-          make a difference is if a game comes out in early January but has reviews come out in late December. In that case, you won't get the points for the year, because the game didn't come out.
+          In most leagues, the game needs to release before you get the points. So if reviews come out 3 days before the game, you will see a critic score but no points for a few days. The only time
+          this will actually make a difference is if a game comes out in early January but has reviews come out in late December. In that case, you won't get the points for the year, because the game
+          didn't come out.
         </p>
+        <p>The two exceptions to this rule are:</p>
+        <ul>
+          <li>Leagues that use "Only Needs Score" mode, which means you can get points as soon as a game has an OpenCritic score.</li>
+          <li>Slots that use "Custom Scoring", which lets a league define their own rules separate from critic scores.</li>
+        </ul>
       </template>
     </collapseCard>
     <collapseCard>
