@@ -1,15 +1,27 @@
 import type { LeagueSlotListsRequest, LeagueSlotRequest, LeagueSlotRequirementsViewModel } from '@/api/clients';
-import type { SlotOptionGroupName } from '@/types/vueTypes';
+import { getEasternToday } from '@/utilities/easternToday';
 import { isSame } from '@/utilities/editLeagueForm';
 import type { ExperienceLevel } from '@/utilities/leagueCreationPresets';
-import { copyAllButDraft, copySlotOptions, newSlotRequest, resizeSlots } from '@/utilities/leagueSlots';
+import { copyAllButDraft, newSlotRequest, resizeSlots } from '@/utilities/leagueSlots';
 import { canWaitForDraft, divideAcrossDrafts, getDraftNumber, setDraftNumber, sortByDraft } from '@/utilities/slotDrafts';
 import { compareSpecialness } from '@/utilities/slotOrder';
 
-// Each is named after the kind of slot option it sets.
-export type SlotPreset = Extract<SlotOptionGroupName, 'Tags' | 'ReleaseDates' | 'FillDates'>;
+// SpreadReleases has slots for games that release in different quarters, SpreadPicks has slots that open in different
+// quarters, and CalledShots has slots to fill early with a game that releases at the end of the year.
+export type TimedPreset = 'SpreadReleases' | 'SpreadPicks' | 'CalledShots';
 
-const presetGroups: SlotPreset[] = ['Tags', 'ReleaseDates', 'FillDates'];
+export interface ChosenPresets {
+  // Requires different kinds of games.
+  variety: boolean;
+  timed?: TimedPreset;
+}
+
+interface SlotDates {
+  opens?: string;
+  closes?: string;
+  releasesFrom?: string;
+  releasesUntil?: string;
+}
 
 export function computeSpecialSlots(standardGames: number, experienceLevel: ExperienceLevel): LeagueSlotRequirementsViewModel[] {
   if (experienceLevel === 'Beginner') return [];
@@ -82,23 +94,52 @@ export function splitCounterPicksAcrossDrafts(counterPicks: number, numberOfDraf
   return [firstDraft, ...later];
 }
 
-// The number of slots for each quarter. When they don't divide evenly, the later quarters get one more.
-export function splitAcrossQuarters(total: number): number[] {
-  return [0, 1, 2, 3].map((quarter) => Math.floor((total + quarter) / 4));
+// Only a few slots get dates, whatever the size of the roster. Only quarters that haven't started count, so that a league has
+// months to hold its draft before it's too late to fill a slot, and never the first, since many leagues draft during it.
+function getDatesToGive(preset: TimedPreset, year: number): SlotDates[] {
+  const today = getEasternToday();
+  const second = { releasesFrom: `${year}-04-01`, releasesUntil: `${year}-06-30` };
+  const third = { releasesFrom: `${year}-07-01`, releasesUntil: `${year}-09-30` };
+  const fourth = { releasesFrom: `${year}-10-01`, releasesUntil: `${year}-12-31` };
+  const upcoming = [second, third, fourth].filter((quarter) => quarter.releasesFrom > today);
+
+  switch (preset) {
+    case 'SpreadReleases':
+      return upcoming;
+    case 'SpreadPicks':
+      return upcoming.map((quarter) => ({ opens: quarter.releasesFrom }));
+    case 'CalledShots':
+      return getCalledShots(fourth, year, today);
+  }
 }
 
-function getQuarters(year: number): { firstDay: string; lastDay: string }[] {
-  return [
-    { firstDay: `${year}-01-01`, lastDay: `${year}-03-31` },
-    { firstDay: `${year}-04-01`, lastDay: `${year}-06-30` },
-    { firstDay: `${year}-07-01`, lastDay: `${year}-09-30` },
-    { firstDay: `${year}-10-01`, lastDay: `${year}-12-31` }
-  ];
+// To be filled by the end of this quarter, or of the next one when this one has less than a month left. By the third quarter,
+// that would be too close to the releases.
+function getCalledShots(lastQuarter: SlotDates, year: number, today: string): SlotDates[] {
+  let closes: string;
+  if (today < `${year}-03-01`) {
+    closes = `${year}-04-01`;
+  } else if (today < `${year}-06-01`) {
+    closes = `${year}-07-01`;
+  } else {
+    return [];
+  }
+  const calledShot = { closes, ...lastQuarter };
+  return [calledShot, calledShot];
 }
 
-// For each slot, the index of the part it's in: [2, 1] gives [0, 0, 1].
-function getPartOfEachSlot(sizes: number[]): number[] {
-  return sizes.flatMap((size, part) => Array.from({ length: size }, () => part));
+// Late in the year, there may be nothing left for a preset to do.
+export function getOfferedTimedPresets(year: number, offersFillDates: boolean): TimedPreset[] {
+  const presets: TimedPreset[] = offersFillDates ? ['SpreadReleases', 'SpreadPicks', 'CalledShots'] : ['SpreadReleases'];
+  return presets.filter((preset) => getDatesToGive(preset, year).length > 0);
+}
+
+// Later drafts may be held at any time, so only slots for the end of the year are safe with them.
+function getDraftForReleases(releasesFrom: string | undefined, releasesUntil: string | undefined, lastDraft: number): number | undefined {
+  if (releasesFrom && releasesFrom.slice(5) >= '10-01') {
+    return lastDraft;
+  }
+  return releasesUntil ? 1 : undefined;
 }
 
 const franchiseTags = ['NewGamingFranchise'];
@@ -127,8 +168,8 @@ function getTagsByDraft(slots: LeagueSlotRequest[]): string[][] {
 }
 
 // Divides the slots across the drafts as a new league's are, with none left for pickups, and nothing else about them
-// changed. Slots of the kinds that a preset gives a draft go there first. Any others go wherever there is the most room.
-// Without any required tags, the slots go to the drafts in order.
+// changed. Slots with release dates, and then ones of the kinds that a preset gives a draft, go there first. Any others go
+// wherever there is the most room. Without any required tags, those go to the drafts in order.
 export function divideAsRecommended({ standardGameSlots, counterPickSlots }: LeagueSlotListsRequest, numberOfDrafts: number): LeagueSlotListsRequest {
   const describeTags = (tags: string[]) => tags.toSorted().join();
   const divided = divideAcrossDrafts(standardGameSlots.map(newSlotRequest), splitGamesAcrossDrafts(standardGameSlots.length, numberOfDrafts));
@@ -144,11 +185,20 @@ export function divideAsRecommended({ standardGameSlots, counterPickSlots }: Lea
     takePlace(0);
     draftNumbers.set(slot, 1);
   }
-  for (const slot of undated) {
-    const index = openPlaces.findIndex((place) => place.tags === describeTags(slot.requirements.requiredTags));
+  const giveMatchingPlace = (slot: LeagueSlotRequest, draftNumber?: number) => {
+    const index = openPlaces.findIndex((place) => place.tags === describeTags(slot.requirements.requiredTags) && (!draftNumber || place.draftNumber === draftNumber));
     if (index >= 0) {
       draftNumbers.set(slot, takePlace(index));
     }
+  };
+  for (const slot of undated) {
+    const draftNumber = getDraftForReleases(slot.requirements.mustBeReleasedAfterOrOnDate, slot.requirements.mustBeReleasedBeforeOrOnDate, numberOfDrafts);
+    if (draftNumber) {
+      giveMatchingPlace(slot, draftNumber);
+    }
+  }
+  for (const slot of undated.filter((other) => !draftNumbers.has(other))) {
+    giveMatchingPlace(slot);
   }
   for (const slot of undated.filter((other) => !draftNumbers.has(other))) {
     const countRoom = (draftNumber: number) => openPlaces.filter((place) => place.draftNumber === draftNumber).length;
@@ -170,11 +220,9 @@ export function isDividedAsRecommended(slots: LeagueSlotListsRequest, numberOfDr
   return isSame(describe(slots.standardGameSlots), describe(recommended.standardGameSlots)) && isSame(describe(slots.counterPickSlots), describe(recommended.counterPickSlots));
 }
 
-// What a standard league requires, with its new gaming franchises spread over the parts.
-function getTagsByPart(count: number, getPartSizes: (total: number) => number[]): string[][] {
+function getTagsOfOneDraft(count: number): string[][] {
   const { franchises, otherTags } = getStandardTags(count);
-  const franchisesPerPart = getPartSizes(franchises);
-  return [...getPartSizes(count - otherTags.length).flatMap((size, part) => addFranchises(size, franchisesPerPart[part])), ...otherTags];
+  return [...addFranchises(count - otherTags.length, franchises), ...otherTags];
 }
 
 function getStandardTags(count: number): { franchises: number; otherTags: string[][] } {
@@ -183,75 +231,84 @@ function getStandardTags(count: number): { franchises: number; otherTags: string
   return { franchises: specialTags.length - otherTags.length, otherTags };
 }
 
-// The order a league with one draft has: special slots last, and with release dates, quarter by quarter.
+// The order a league with one draft has: special slots last, and ones with release dates by date.
 function sortInUsualOrder(slots: LeagueSlotRequest[]): LeagueSlotRequest[] {
-  const firstReleaseDate = (slot: LeagueSlotRequest) => slot.requirements.mustBeReleasedAfterOrOnDate ?? '9999';
-  return slots.toSorted((first, second) => firstReleaseDate(first).localeCompare(firstReleaseDate(second)) || compareSpecialness(first, second));
+  const firstReleaseDate = (slot: LeagueSlotRequest) => slot.requirements.mustBeReleasedAfterOrOnDate ?? '';
+  return slots.toSorted((first, second) => compareSpecialness(first, second) || firstReleaseDate(first).localeCompare(firstReleaseDate(second)));
+}
+
+// The dates go to the last slots that don't require any tags, in order.
+function getDatesOfEachSlot(draftNumbers: number[], tagsOfEachSlot: string[][], datesToGive: SlotDates[]): (SlotDates | undefined)[] {
+  const datesOfEachSlot = draftNumbers.map((): SlotDates | undefined => undefined);
+  const lastDraft = Math.max(...draftNumbers);
+  for (const dates of datesToGive.toReversed()) {
+    const isFree = (index: number) => tagsOfEachSlot[index].length === 0 && !datesOfEachSlot[index];
+    const suitedDraft = getDraftForReleases(dates.releasesFrom, dates.releasesUntil, lastDraft);
+    const indexInDraft = draftNumbers.findLastIndex((draftNumber, index) => draftNumber === suitedDraft && isFree(index));
+    const index = indexInDraft >= 0 ? indexInDraft : draftNumbers.findLastIndex((_draftNumber, other) => isFree(other));
+    if (index >= 0) {
+      datesOfEachSlot[index] = dates;
+    }
+  }
+  return datesOfEachSlot;
 }
 
 // Sets up the game slots for all of the chosen presets together. The options of a preset that isn't chosen are cleared,
 // and those that no preset sets stay as they are. With several drafts, each has its own mix of tags, and the slots end up in
 // the usual order rather than draft by draft.
-export function applySlotPresets(slots: LeagueSlotListsRequest, presets: SlotPreset[], year: number, severalDrafts: boolean): LeagueSlotListsRequest {
+export function applySlotPresets(slots: LeagueSlotListsRequest, { variety, timed }: ChosenPresets, year: number, severalDrafts: boolean): LeagueSlotListsRequest {
   const gameSlots = severalDrafts ? sortByDraft(slots.standardGameSlots) : slots.standardGameSlots;
-  const count = gameSlots.length;
-  const usesQuarters = presets.includes('ReleaseDates') || presets.includes('FillDates');
-  const standardTags = severalDrafts ? getTagsByDraft(gameSlots) : getTagsByPart(count, usesQuarters ? splitAcrossQuarters : (total) => [total]);
-  const tagsOfEachSlot = presets.includes('Tags') ? standardTags : standardTags.map((): string[] => []);
-  // The expansion pack and the remake never get dates.
-  const isDated = (tags: string[]) => tags.length === 0 || tags === franchiseTags;
-  const quartersToGive = getPartOfEachSlot(splitAcrossQuarters(tagsOfEachSlot.filter(isDated).length));
-  const quarterOfEachSlot = tagsOfEachSlot.map((tags) => (isDated(tags) ? quartersToGive.shift() : undefined));
-  const quarters = getQuarters(year);
+  const standardTags = severalDrafts ? getTagsByDraft(gameSlots) : getTagsOfOneDraft(gameSlots.length);
+  const tagsOfEachSlot = variety ? standardTags : standardTags.map((): string[] => []);
+  const draftNumbers = gameSlots.map((slot) => (severalDrafts ? getDraftNumber(slot) : 1));
+  const datesOfEachSlot = getDatesOfEachSlot(draftNumbers, tagsOfEachSlot, timed ? getDatesToGive(timed, year) : []);
 
-  const standardGameSlots = gameSlots.map((slot, index) => {
-    const options: LeagueSlotRequest = {
-      ...newSlotRequest(),
-      requirements: { requiredTags: tagsOfEachSlot[index], bannedTags: [] }
+  const standardGameSlots = gameSlots.map((slot, index): LeagueSlotRequest => {
+    const dates = datesOfEachSlot[index];
+    return {
+      ...slot,
+      canBeFilledStartingOnDate: dates?.opens,
+      cannotBeFilledStartingOnDate: dates?.closes,
+      requirements: {
+        requiredTags: [...tagsOfEachSlot[index]],
+        bannedTags: [],
+        mustBeReleasedAfterOrOnDate: dates?.releasesFrom,
+        mustBeReleasedBeforeOrOnDate: dates?.releasesUntil
+      }
     };
-    const quarter = quarterOfEachSlot[index];
-    if (quarter !== undefined && presets.includes('ReleaseDates')) {
-      options.requirements.mustBeReleasedAfterOrOnDate = quarters[quarter].firstDay;
-      options.requirements.mustBeReleasedBeforeOrOnDate = quarters[quarter].lastDay;
-    }
-    if (quarter !== undefined && presets.includes('FillDates')) {
-      // A slot closes on the first day of the next quarter. The first is open before the year starts, for the draft.
-      options.canBeFilledStartingOnDate = quarter > 0 ? quarters[quarter].firstDay : undefined;
-      options.cannotBeFilledStartingOnDate = quarters[quarter + 1]?.firstDay;
-    }
-    return presetGroups.reduce((applied, group) => copySlotOptions(applied, options, group), slot);
   });
   return { ...slots, standardGameSlots: severalDrafts ? sortInUsualOrder(standardGameSlots) : standardGameSlots };
 }
 
-// What each slot has of one kind of option, in any order. Undefined when no slot has any.
-function describeOptions(slots: LeagueSlotRequest[], group: SlotPreset): string | undefined {
-  const values = slots.map(({ requirements, ...slot }) => {
-    switch (group) {
-      case 'Tags':
-        return [requirements.requiredTags.toSorted().join(), requirements.bannedTags.toSorted().join()];
-      case 'ReleaseDates':
-        return [requirements.mustBeReleasedAfterOrOnDate, requirements.mustBeReleasedBeforeOrOnDate];
-      case 'FillDates':
-        return [slot.canBeFilledStartingOnDate, slot.cannotBeFilledStartingOnDate];
-    }
-  });
+// What each slot has of some options, in any order. Undefined when no slot has any.
+function describeOptions(slots: LeagueSlotListsRequest, getOptions: (slot: LeagueSlotRequest) => (string | undefined)[]): string | undefined {
+  const values = slots.standardGameSlots.map(getOptions);
   const descriptions = values.map((slotValues) => slotValues.map((value) => value ?? '').join('|'));
   return values.some((slotValues) => slotValues.some(Boolean)) ? descriptions.toSorted().join(';') : undefined;
 }
 
-// The presets that the slots are already set up for.
-export function getMatchingPresets(slots: LeagueSlotListsRequest, year: number, severalDrafts: boolean): SlotPreset[] {
-  const matches = (preset: SlotPreset, presets: SlotPreset[]) => {
-    const current = describeOptions(slots.standardGameSlots, preset);
-    return !!current && current === describeOptions(applySlotPresets(slots, presets, year, severalDrafts).standardGameSlots, preset);
-  };
-  // The tags decide which slots have dates.
-  const tags: SlotPreset[] = matches('Tags', ['Tags']) ? ['Tags'] : [];
-  return [...tags, ...presetGroups.filter((preset) => preset !== 'Tags' && matches(preset, [...tags, preset]))];
+function describeTagsOfSlots(slots: LeagueSlotListsRequest): string | undefined {
+  return describeOptions(slots, ({ requirements }) => [requirements.requiredTags.toSorted().join(), requirements.bannedTags.toSorted().join()]);
 }
 
-const multiDraftPresets: SlotPreset[][] = [[], ['Tags'], ['ReleaseDates'], ['Tags', 'ReleaseDates']];
+function describeDatesOfSlots(slots: LeagueSlotListsRequest): string | undefined {
+  return describeOptions(slots, ({ requirements, ...slot }) => [
+    slot.canBeFilledStartingOnDate,
+    slot.cannotBeFilledStartingOnDate,
+    requirements.mustBeReleasedAfterOrOnDate,
+    requirements.mustBeReleasedBeforeOrOnDate
+  ]);
+}
+
+// The presets that the slots are already set up for.
+export function getMatchingPresets(slots: LeagueSlotListsRequest, year: number, severalDrafts: boolean): ChosenPresets {
+  const [tags, dates] = [describeTagsOfSlots(slots), describeDatesOfSlots(slots)];
+  const variety = !!tags && tags === describeTagsOfSlots(applySlotPresets(slots, { variety: true }, year, severalDrafts));
+  const timed = getOfferedTimedPresets(year, true).find((preset) => !!dates && dates === describeDatesOfSlots(applySlotPresets(slots, { variety, timed: preset }, year, severalDrafts)));
+  return { variety, timed };
+}
+
+const multiDraftPresets: ChosenPresets[] = [{ variety: false }, { variety: true }, { variety: false, timed: 'SpreadReleases' }, { variety: true, timed: 'SpreadReleases' }];
 
 // After the roster of a league with several drafts has changed size, gives each draft its mix of tags again, unless
 // someone has customized the slots or their order. Sending slots to other drafts mixes up only the drafts.

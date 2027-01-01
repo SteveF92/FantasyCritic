@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
 
 import type { BasicDataViewModel, LeagueSlotRequest, LeagueYearSettingsRequest } from '@/api/clients';
 import { useInterLeagueStore } from '@/store/interLeagueStore';
 import { computeSlots } from '@/utilities/leagueCreationPresets';
+import { divideAcrossDrafts } from '@/utilities/slotDrafts';
 import { applySlotPresets } from '@/utilities/slotPresets';
 import { ValidationField } from '@/validation';
 import ValidationGroup from '@/components/generic/validationGroup.vue';
@@ -19,6 +20,15 @@ function settingsWith(secondSlot: LeagueSlotRequest): LeagueYearSettingsRequest 
 function settingsClosingOn(cannotBeFilledStartingOnDate: string): LeagueYearSettingsRequest {
   return settingsWith(slotRequest({ canBeFilledStartingOnDate: '2027-03-01', cannotBeFilledStartingOnDate }));
 }
+
+// Which presets there are depends on the date.
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2027-01-15T17:00:00Z'), toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 // The second slot isn't the selected one, so its own form isn't there to check it.
 it("is invalid while any slot's dates are less than a week apart or after the end of the year, or its custom scores aren't explained", async () => {
@@ -54,14 +64,14 @@ it('shows the presets only when asked, and starts them over when the page fills 
   expect(wrapper.find('#applyPresets').exists()).toBe(false);
   await wrapper.setProps({ showPresets: true });
   const isChecked = (id: string) => wrapper.find<HTMLInputElement>(`input#${id}`).element.checked;
-  expect(isChecked('tagsPreset')).toBe(false);
-  await wrapper.find('input#releaseDatesPreset').setValue(true);
+  expect(isChecked('varietyPreset')).toBe(false);
+  await wrapper.find('input#spreadReleasesPreset').setValue(true);
 
-  // Someone's own changes leave the boxes as they are.
+  // Someone's own changes leave the choices as they are.
   await wrapper.setProps({ modelValue: settings(computeSlots(12, 1, 'Standard')) });
-  expect([isChecked('tagsPreset'), isChecked('releaseDatesPreset')]).toEqual([false, true]);
+  expect([isChecked('varietyPreset'), isChecked('spreadReleasesPreset')]).toEqual([false, true]);
   await wrapper.setProps({ timesFilled: 1 });
-  expect([isChecked('tagsPreset'), isChecked('releaseDatesPreset')]).toEqual([true, false]);
+  expect([isChecked('varietyPreset'), isChecked('spreadReleasesPreset')]).toEqual([true, false]);
 });
 
 describe('the slot counts', () => {
@@ -81,7 +91,11 @@ describe('the slot counts', () => {
   }
 
   it('apply the same presets to the new size on the pages with presets', async () => {
-    const withDates = (count: number) => applySlotPresets({ standardGameSlots: Array.from({ length: count }, () => slotRequest()), counterPickSlots: [] }, ['ReleaseDates'], 2027, true);
+    const withDates = (count: number) => {
+      const plainSlots = Array.from({ length: count }, () => slotRequest());
+      const slots = { standardGameSlots: divideAcrossDrafts(plainSlots, [count - 4, 4]), counterPickSlots: [] };
+      return applySlotPresets(slots, { variety: false, timed: 'SpreadReleases' }, 2027, true);
+    };
     const wrapper = mountSettings(withDates(8).standardGameSlots, []);
     await wrapper.setProps({ gameMode: 'Multi Draft' });
     await setCount(wrapper, 'standardGames', 12);

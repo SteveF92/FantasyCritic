@@ -271,10 +271,21 @@ Added after the layout pass (2026-12-20):
   second. A third of each draft's other slots, rounded down, are New Gaming Franchise slots, so it has at least twice as
   many regular ones (2026-12-30). A league with one draft keeps its number of them.
 - The Roster step says nothing about drafts, and lists the slots by kind: regular, New Gaming Franchise, Expansion Pack,
-  Flex remake. With the preset for release dates, they go quarter by quarter first. Each draft's section on the Draft step
-  lists its slots, always from the least to the most special, with a button for every draft (and P for pickups while bids
+  Flex remake. Ones with release dates are the last of the regular ones. Each draft's section on the Draft step lists its
+  slots, always from the least to the most special, with a button for every draft (and P for pickups while bids
   are on) that sends the slot there (2026-12-31). While a league's slots are all alike, the drafts keep their number fields
   and nothing is tied, which is why Beginner leagues have no slot editor.
+- The Presets box has a checkbox for a variety of games, and a choice of one kind of timed slots (2026-12-31). Each kind
+  gives dates to at most three regular slots, going by today's date, so that a league has months to hold its draft:
+  - Spread out releases: a slot for each quarter that hasn't started, except Q1, that needs a release in it. With several
+    drafts, the Q4 slot is in the last draft and the others are in the first.
+  - Picks at various times: a slot that opens with each of those quarters and never closes. Classic only.
+  - Called shots: two slots that need a Q4 release, to fill by the end of the quarter the league is created in, or of the
+    next one in a quarter's last month. Not offered from June on, when that would be too close to the releases. Classic
+    only.
+
+  A kind with no slots left to give isn't offered. Under the server's rules for starting a draft, a league made this way can
+  always start its first draft for at least 31 days (called shots), 92 days (releases) or all year (picks).
 - Once any slot is special, games and counter picks are both listed, and the numbers are only shown. A counter pick that
   goes with a later draft is then tied to it, like a game slot, even if the counter picks are all alike (2026-12-31).
 - While the slots are listed, a box at the top of the drafts explains them, with a button that divides them as a new

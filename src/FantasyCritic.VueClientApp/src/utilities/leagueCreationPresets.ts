@@ -164,7 +164,7 @@ export function computePreset(gameMode: GameMode, experienceLevel: ExperienceLev
       counterPickDraftOrderMode: counterPicksPerDraft[index] > 0 ? getDefaultCounterPickDraftOrderMode(counterPicksPerDraft[index]) : 'Snake'
     }));
     const standardGameSlots = divideAcrossDrafts(settings.slots.standardGameSlots, getGamesPerDraft(drafts));
-    settings.slots = applySlotPresets({ ...settings.slots, standardGameSlots }, experienceLevel === 'Beginner' ? [] : ['Tags'], year, true);
+    settings.slots = applySlotPresets({ ...settings.slots, standardGameSlots }, { variety: experienceLevel !== 'Beginner' }, year, true);
   } else if (gameMode === 'One Shot') {
     drafts = [buildOneShotDraft(standardGames, counterPicks)];
   } else {

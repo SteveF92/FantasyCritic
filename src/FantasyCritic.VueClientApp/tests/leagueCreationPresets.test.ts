@@ -86,9 +86,9 @@ describe('computePreset', () => {
       const { settings, drafts } = computePreset(gameMode, experienceLevel, 6, 2027, 3);
       return getMatchingPresets(settings.slots, 2027, drafts.length > 1);
     };
-    expect(matching('Multi Draft', 'Standard')).toEqual(['Tags']);
-    expect(matching('Multi Draft', 'Beginner')).toEqual([]);
-    expect(matching('Standard', 'Standard')).toEqual(['Tags']);
+    expect(matching('Multi Draft', 'Standard')).toEqual({ variety: true });
+    expect(matching('Multi Draft', 'Beginner')).toEqual({ variety: false });
+    expect(matching('Standard', 'Standard')).toEqual({ variety: true });
   });
 
   it('never has a draft with an even number of counter picks over 2, which the draft settings warn about', () => {
