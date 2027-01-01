@@ -1213,9 +1213,34 @@
       <template #header>What is a 'Special Game Slot'?</template>
       <template #body>
         <p>
-          Special game slots allow your league to specify a requirement of certain game types in each roster, including games that are banned in your normal league rules. For example even if your
-          league doesn’t allow yearly installments, you can require each publisher to have one yearly installment on their roster. This slot will only give points for games that meet its designated
-          requirements.
+          Special game slots have been around for a while, but have been significantly expanded for 2027. You can use these options to deeply customize the rules for your league, on a game by game
+          basis. Some examples:
+        </p>
+
+        <ul>
+          <li>
+            Require that games in a slot must have certain tags. For example, you can choose to ban 'Expansion Packs' in general, but then specify that one slot
+            <em>must</em>
+            be an expansion pack. Then, every player must have exactly one 'Expansion Pack'.
+          </li>
+          <li>
+            Require that a slot cannot have certain tags. This is particularly useful for counter picks. You can, for example, ban counter picking unannounced games or yearly installments, if your
+            league allows those.
+          </li>
+          <li>In a Multi-Draft League, lock a slot until a specific draft.</li>
+          <li>
+            Enforce that a slot must be filled before or after a certain date. This can be useful to make sure people have to stay engaged throughout the year, rather than filling their whole roster
+            at the start or end of the year.
+          </li>
+          <li>
+            Enforce that a game must be released within a certain date range. You could use this to enforce that every player must have a certain number of games releasing per quarter, for example.
+          </li>
+          <li>Define your own entirely custom scoring rules, to be managed on a per-game basis.</li>
+        </ul>
+
+        <p>
+          In each case, a slot will only give points for games that meet its designated requirements. If you use the "Custom Scoring" option, those requirements are entirely up to your league, and
+          points are granted manually by the league manager.
         </p>
 
         <p>
