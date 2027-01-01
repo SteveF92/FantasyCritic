@@ -1,5 +1,7 @@
 # Edit League with sections
 
+**Status: done** (2027-01-01). Merged into main in `ffed7c8d1`.
+
 ## Context
 
 Edit League (`edit-league.vue`) stacks every year setting on one long page with a Confirm Settings button at the end.

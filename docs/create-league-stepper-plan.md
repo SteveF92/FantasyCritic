@@ -1,5 +1,7 @@
 # Create League as a stepper
 
+**Status: done** (2027-01-01). Merged into main in `ffed7c8d1`.
+
 ## Context
 
 [The slot editor plan](publisher-slot-editor-plan.md) moves the Web API and the client to slot lists. Its Step 4, the
@@ -138,6 +140,8 @@ neither plan covers yet:
    on main's side, whose client can't read the new slot data; this branch's client had no errors. Manage Drafts'
    unfilled slots and skipped rounds came after it, with the client tests and the league settings UI tests run again.
 7. Then, in a later chat, new requirement options for special slots, and choosing a new draft's slots on Manage Drafts, closing out the slot plans.
+   Done 2027-01-01: see [What came after](publisher-slot-editor-plan.md#what-came-after) in the slot editor plan. A new draft's slots
+   are added on Edit League, not Manage Drafts.
 
 ---
 

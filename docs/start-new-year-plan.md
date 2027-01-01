@@ -1,5 +1,7 @@
 # Start New Year on the stepper
 
+**Status: done** (2027-01-01). Merged into main in `ffed7c8d1`.
+
 ## Context
 
 Item 3 of "What's left, in order" in [the stepper plan](create-league-stepper-plan.md). Today Start New Year is a modal

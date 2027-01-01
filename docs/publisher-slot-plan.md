@@ -1,5 +1,7 @@
 # Publisher slots as data: league-level slot rows
 
+**Status: done** (2026-12-09). Followed by [the slot editor plan](publisher-slot-editor-plan.md), also done.
+
 ## Context
 
 Today a publisher's slots don't exist in the database. `tbl_league_publishergame.SlotNumber` is an integer, and

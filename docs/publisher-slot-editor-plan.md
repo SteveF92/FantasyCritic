@@ -1,5 +1,8 @@
 # Publisher slots in the API and a slot editor
 
+**Status: done** (2027-01-01). Merged into main in `ffed7c8d1`. The second piece of work below, the new kinds of slot
+requirement, was built on the same branch without a plan of its own; see [What came after](#what-came-after).
+
 ## Context
 
 [The publisher slot plan](publisher-slot-plan.md) moved the database and Lib to league slots: one row per slot per
@@ -95,7 +98,7 @@ use, and `npm run type-check` lists every client use, the way warnings-as-errors
 | 3 A table that can render outside the League page | Done. |
 | 4 Slot editor and model publisher | Done: the slot editor on the Roster step (`d6b001c56`), the model publisher through [the stepper plan](create-league-stepper-plan.md). |
 | 5 Manage Drafts | Done. Part 2 ended with a new draft's slots being added on Edit League instead. |
-| 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The full run on 2026-12-22 passed, apart from the Discord Bot page's contrast failures, which main has too. |
+| 6 Tests and screenshots | The test projects build on the slot lists, and the unit and integration tests pass (`fb4cd9754`). The full run on 2026-12-22 passed, apart from the Discord Bot page's contrast failures, which main has too. So did the one on 2027-01-01, after the merge. |
 
 The order of what's left, this plan's steps and the stepper plan's together, is in
 [the stepper plan](create-league-stepper-plan.md#whats-left-in-order).
@@ -294,6 +297,21 @@ Both work from the rosters' open slot counts, which the League page already has.
 - Integration tests, unit tests and Vitest, all passing.
 - Screenshot compare against main. The League and Publisher pages should look the same except where a special slot is
   now mid-roster; the settings pages are expected to change.
+
+## What came after
+
+Built on `slot-editor` between 2026-12-24 and 2027-01-01, once the steps above were done:
+
+- **New slot options** (`2026-12-24_000_newslotrequirements.sql`): banned tags, tags on counter pick slots, slots that wait for a
+  later draft, opening and closing dates, release date windows, custom scoring, and a color and description. The server checks
+  them for draft picks, claims, bids, drops, trades and moves.
+- **Presets** on the create and renew pages, for variety, for dates, and for which draft each slot belongs to.
+- **Draft ties by number.** Requests name a slot's draft by its number, and Manage Drafts won't remove a draft with slots tied to it.
+- **Draft start checks.** The create and renew pages won't make a league whose draft couldn't start; Edit League and Manage Drafts
+  warn.
+
+Left as a known issue: [a league can't require a slot to be filled in the first
+draft](known-issues/slots-not-guaranteed-filled-in-first-draft.md).
 
 ## Deploying
 
