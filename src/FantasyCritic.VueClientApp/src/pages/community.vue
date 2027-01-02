@@ -72,18 +72,23 @@
             <a href="/documents/HikarW's 2027 FantasyCritic Draft Guide.pdf" target="_blank" rel="noopener">HikarW's 2027 FantasyCritic Draft Guide</a>
           </li>
           <li>
-            <a href="/documents/On the Clock 2027 - A Fantasy Critic Draft Guide.pdf" target="_blank" rel="noopener">On the Clock 2027 - A Fantasy Critic Draft Guide</a>
+            <a href="/documents/On the Clock 2027 - A Fantasy Critic Draft Guide.pdf" target="_blank" rel="noopener">On the Clock 2027 - A Fantasy Critic Draft Guide by Sol, Jesse, and Cade</a>
+            <ul>
+              <li>
+                The creators of this guide have also created an interactive cheat sheet you can use as you do your drafts.
+                <a href="/documents/On The Clock 2027 Cheat Sheet.pdf" target="_blank" rel="noopener">Download the interactive cheat sheet.</a>
+              </li>
+            </ul>
           </li>
         </ul>
-        <p>Both guides also come with cheat sheets you can see and download over to the right.</p>
         <p>2027 is HikarW's second year making this guide. The 2026 guide is <a href="/documents/HikarW's 2026 FantasyCritic Draft Guide.pdf" target="_blank" rel="noopener">here.</a></p>
       </div>
-      <div class="col-xl-6 d-flex justify-content-center gap-5">
+      <div class="col-xl-6 d-flex flex-wrap justify-content-center align-items-center gap-4">
         <a href="/images/2027_FantasyCritic_Draft_Cheat_Sheet.png" target="_blank" rel="noopener">
-          <b-img src="/images/2027_FantasyCritic_Draft_Cheat_Sheet.png" fluid alt="Draft Guide Summary" class="fixed-image"></b-img>
+          <b-img src="/images/2027_FantasyCritic_Draft_Cheat_Sheet.png" fluid alt="HikarW's 2027 Fantasy Critic Cheat Sheet" class="fixed-image"></b-img>
         </a>
         <a href="/images/On_The_Clock_2027_Cheat_Sheet.png" target="_blank" rel="noopener">
-          <b-img src="/images/On_The_Clock_2027_Cheat_Sheet.png" fluid alt="Draft Guide Summary" class="fixed-image"></b-img>
+          <b-img src="/images/On_The_Clock_2027_Cheat_Sheet.png" fluid alt="On the Clock 2027 Fantasy Critic Cheat Sheet" class="fixed-image"></b-img>
         </a>
       </div>
     </section>
