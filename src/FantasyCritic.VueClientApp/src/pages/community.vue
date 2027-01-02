@@ -62,18 +62,28 @@
 
     <section class="row topic-break">
       <div class="col-xl-6">
-        <h2>2026 Draft Guide</h2>
+        <h2>Draft Guides</h2>
         <p>
-          Created by HikarW from the Fantasy Critic Discord, this is an
-          <em>extremely</em>
-          in depth drafting guide for the 2026 season. Again, I, Steve Fallon, cannot guarantee its accuracy, but I wanted to feature it here as it is very clearly well researched. Click
-          <a href="/documents/HikarW's 2026 FantasyCritic Draft Guide.pdf" target="_blank" rel="noopener">here</a>
-          for the full guide.
+          A few members of the Discord have created draft guides for the 2027 season. Both guides are <em>extremely</em> in depth. Again, I, Steve Fallon, cannot guarantee the accuracy of these
+          guides, but I will say that they are worth your time and consideration.
         </p>
+        <ul>
+          <li>
+            <a href="/documents/HikarW's 2027 FantasyCritic Draft Guide.pdf" target="_blank" rel="noopener">HikarW's 2027 FantasyCritic Draft Guide</a>
+          </li>
+          <li>
+            <a href="/documents/On the Clock 2027 - A Fantasy Critic Draft Guide.pdf" target="_blank" rel="noopener">On the Clock 2027 - A Fantasy Critic Draft Guide</a>
+          </li>
+        </ul>
+        <p>Both guides also come with cheat sheets you can see and download over to the right.</p>
+        <p>2027 is HikarW's second year making this guide. The 2026 guide is <a href="/documents/HikarW's 2026 FantasyCritic Draft Guide.pdf" target="_blank" rel="noopener">here.</a></p>
       </div>
-      <div class="col-xl-6 d-flex justify-content-center">
-        <a href="/images/2026-draft-guide.jpg" target="_blank" rel="noopener">
-          <b-img src="/images/2026-draft-guide.jpg" fluid alt="Draft Guide Summary" class="fixed-image"></b-img>
+      <div class="col-xl-6 d-flex justify-content-center gap-5">
+        <a href="/images/2027_FantasyCritic_Draft_Cheat_Sheet.png" target="_blank" rel="noopener">
+          <b-img src="/images/2027_FantasyCritic_Draft_Cheat_Sheet.png" fluid alt="Draft Guide Summary" class="fixed-image"></b-img>
+        </a>
+        <a href="/images/On_The_Clock_2027_Cheat_Sheet.png" target="_blank" rel="noopener">
+          <b-img src="/images/On_The_Clock_2027_Cheat_Sheet.png" fluid alt="Draft Guide Summary" class="fixed-image"></b-img>
         </a>
       </div>
     </section>
